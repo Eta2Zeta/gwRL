@@ -1889,17 +1889,45 @@ trained on, so this measures fit, not foresight.
 
 ### 8.4 One training step, and one network update
 
-**Where training samples wait: the replay buffer.** A training sample is made in
-a game process at the moment of its decision, and its final scores are added when
-its game ends. The game processes hand their training samples to the main
-training process, which adds a game's training samples to its *replay buffer*
-when the game ends (in alternating training iterations, once all the games of
-the training iteration have ended). The replay buffer is a list of the latest
-training samples, at most 8,000, from which the oldest leave first. On 5 November
-one training iteration kept 1,611 training samples from 33,062 decisions, so a
-full replay buffer holds about the last five training iterations' training
-samples
+**Where training samples wait: the replay buffer.** Think of the *replay
+buffer* as a fixed-size study deck of flash cards held in memory by the main
+training process (`self.replay` in `CampaignLearner`,
+`studies/campaign/learning.py`). Each card is one kept decision (section 7.2):
+the board state as numbers, which alliance was choosing, the search's visit
+shares (the policy target), and the game's final scores for all three alliances
+(the value target).
+
+1. **Made during play, labeled at game end.** While a game process plays a game
+   (`play_episode` in `studies/campaign/learning.py`), each decision flips a
+   random coin (`--sample-fraction`, e.g. 25% in the 256×16 run). Every kept
+   decision waits in a temporary `pending` list because the game's final scores
+   are not known yet. The moment the game reaches its end, every card in
+   `pending` is stamped with the game's true final scores.
+2. **First in, first out (FIFO).** The finished game hands its stamped cards to
+   the main training process, which appends them to the back of `self.replay`
+   (`CampaignLearner.accept_episode`, `studies/campaign/learning.py`; in
+   alternating training iterations, `finish_batch` appends the whole batch at
+   once). Whenever the list grows past its maximum length (`--replay-capacity`),
+   the oldest cards at the front are dropped immediately
+   (`self.replay[-replay_capacity:]`).
+3. **Why keep a deck instead of training on each finished game immediately?**
+   Decisions from one game are tightly correlated—consecutive positions look
+   nearly identical and all share the exact same final scores. Training directly
+   on just the latest few games pushes the network to memorize those few games
+   and forget earlier ones. Shuffling random minibatches from a deck spanning
+   hundreds of past games breaks that correlation and keeps older patterns alive
+   while newer games arrive.
+
+A replay buffer's capacity is set in *training samples*, not games: how many
+games stay in the deck is `replay_capacity` divided by the average number of
+kept decisions per game. On 5 November, with `--replay-capacity 8000` and 5% of
+decisions kept, one training iteration of 32 games kept 1,611 training samples
+from 33,062 decisions, so a full buffer held about five training iterations
 ([record](../archive/records/training_sample_2026_11_05.md#the-update-after-the-batch)).
+In the 256×16 training run (`3-four-games`), with `--replay-capacity 100000`
+and `--sample-fraction 0.25`, each game keeps about 322 to 372 decisions on
+average, so the full deck holds only about **270 to 310 recent games** (about
+14 to 15 network updates, roughly four hours of play).
 
 **A network update** follows each training iteration's games. It runs in the main
 training process, on the CPU: beside the games, which go on, in self-play that
@@ -2061,57 +2089,71 @@ numbers of training steps suit this game has not been tested.
 
 ### 8.7 How often a training sample is drawn
 
-Each network update draws 700 × 32 = 22,400 times. Once the replay buffer is
-full, a training sample is drawn 2.8 times per network update and stays about
-five network updates, until newer training samples push it out:
+During each network update (`CampaignLearner.update` in
+`studies/campaign/learning.py`), each training step draws a fresh random
+minibatch without replacement from the whole replay buffer
+(`self.replay_random.sample(self.replay, min(batch_size, len(self.replay)))`).
+Once the buffer is full, a sample's expected lifetime in network updates is
+`replay_capacity / new_samples_per_update`, while its chance of being picked in
+one network update is `(training_steps × minibatch_size) / replay_capacity`.
+Multiplying the two cancels `replay_capacity`:
 
 $$
-\text{draws per training sample} \approx \underbrace{\frac{700 \times 32}{8{,}000}}_{\text{per network update}} \times \underbrace{\frac{8{,}000}{1{,}611}}_{\text{network updates in the buffer}} = \frac{22{,}400}{1{,}611} \approx 14
+\text{draws per training sample} \approx \underbrace{\frac{\text{training steps} \times \text{minibatch size}}{\text{replay capacity}}}_{\text{per network update}} \times \underbrace{\frac{\text{replay capacity}}{\text{new samples per network update}}}_{\text{network updates in the buffer}} = \frac{\text{training steps} \times \text{minibatch size}}{\text{new samples per network update}}
 $$
 
-The replay buffer's size cancels: it sets how old a training sample may be, about
-five training iterations, not how often a training sample is drawn. Longer games
-keep more training samples per training iteration, and each is then drawn less
-often: 8 times on 31 October, when a training iteration of longer games kept
-about 2,750 training samples
-([record](../archive/records/training_sample_2026_11_05.md#draws-per-kept-sample-in-recorded-runs)).
-A run's first training samples are drawn more often, because the replay buffer is
-not yet full: in the first network update of the 5 November run, its 1,611
-training samples shared all 22,400 draws, 14 each in that one network update.
+So once the replay buffer holds at least one network update's worth of new
+samples, **buffer capacity does not control how many times a sample is trained
+on—it controls how far back in time the training deck reaches** (and how many
+distinct games are mixed into every minibatch):
 
-The 525 training steps kept this for the training iterations of 24 games that
-the Mac profile played until 25 November 2026: they draw 525 × 32 = 16,800
-times, 700 for each game of a training iteration as before, and 840 for each of
-the 20 games it plays since. A training iteration of 24 games kept 1,354
-training samples on
-15 November, so each would be drawn about 12 times; those games were longer than
-on 5 November.
+| Setting | Kept share | Replay capacity | Games per update | New samples per update | Games held in full buffer | Network updates held | Draws per sample |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 November run | 5% | 8,000 | 32 | ~1,611 | ~160 | ~5 | ~14 |
+| 19–21 Nov run (part 4, Q-013) | 1% | 25,000 | 252 | ~3,700 | ~1,700 | ~7 | ~4.6 |
+| 256×16 run (`3-four-games`) | 25% | 100,000 | 20 | ~6,440–7,450 | ~270–310 | ~14–15 | ~1.4–1.6 |
 
-The replay buffer's size cancels only while the replay buffer holds more than
-one training iteration's training samples. The training run of 19 to 21 November on the Mac's GPU
-played 252 concurrent games, and a network update followed 252 games. Keeping 5% of
-their decisions, those games kept about 18,300 training samples, more than twice
-a replay buffer of 8,000: more than half of those training samples left the
-replay buffer before a training step could draw them, and a network update's
-16,800 draws fell on the training samples of only the latest 110 games or so,
-which the network then fit about 3.3 times better, by value loss, than the games
-it played next ([record](../archive/records/replay_buffer_fit_2026_11_20.md)).
-A game's training samples all share its final scores, so a network can fit a
-few games by learning which game a position comes from rather than how
-positions lead to final scores. AlphaGo's value network was trained on 30
-million positions, each from a different self-play game, to avoid overfitting
-to the strong correlations between the positions of self-play (Sutton and
-Barto, *Reinforcement Learning: An Introduction*, 2nd edition, section 16.6.1,
-page 446). So since the evening of 20 November 2026 training keeps 1% of
-each game's decisions and 25,000 training samples
-(`--sample-fraction 0.01 --replay-capacity 25000`; Q-013 in
-[the questions page](../questions.md#answered)): a network update's 252 games
-keep about 3,700 training samples, the replay
-buffer holds those of about seven network updates, some 1,700 games, and each training sample is drawn about 4.6 times while it stays. In the fourth
-part of the training run of 19 to 21 November, which kept these, the network fit the
-games in its replay buffer a median of 1.3 times better, by value loss, than the
-games it played next, once its replay buffer was full, against 3.3 with 5% and 8,000
-([record](../archive/records/long_run_progress_2026_11_21.md)).
+- **Too short a window causes forgetting and overfitting.** In the first three
+  parts of the 19 to 21 November run, 252 games at 5% kept ~18,300 samples per
+  update—more than twice the 8,000-sample buffer—so over half the samples left
+  before ever being drawn, and all 16,800 draws fell on only the latest ~110
+  games, which the network fit 3.3 times better by value loss than the next games
+  ([record](../archive/records/replay_buffer_fit_2026_11_20.md)). Switching to
+  1% kept and 25,000 samples (Q-013, [answered](../questions.md#answered))
+  stretched the buffer to ~1,700 games and lowered that buffer-to-fresh gap from
+  3.3× to 1.3×
+  ([record](../archive/records/long_run_progress_2026_11_21.md)). In the 256×16
+  run (`3-four-games`), keeping 25% of decisions puts ~322–372 correlated cards
+  from each game into a 100,000-sample buffer, so only ~270–310 games (~14–15
+  updates) fit at once; whenever self-play Japan stops invading China for a
+  couple of dozen updates, China-invasion games are flushed out completely
+  ([update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md)).
+- **Too long a window feeds stale targets.** Cards from hundreds of updates ago
+  carry search visit shares and game outcomes generated by a much weaker past
+  network, so an overly old buffer slows down adapting to stronger play.
+- **Two levers widen the game window, with different costs.** Each training
+  sample takes about 17 KB in Python memory (8,000 samples measured 133 MB on
+  18 November, [record](../archive/records/memory_in_training_2026_11_18.md);
+  100,000 samples take ~1.7 GB in RAM and ~1.9 GB in `checkpoint.pt`).
+  Raising `--replay-capacity` (for example to 250,000 samples, ~4.2 GB) widens
+  the window directly at the cost of RAM; lowering `--sample-fraction` (for
+  example from 0.25 to 0.10) keeps fewer correlated cards from each game so the
+  *same* byte budget holds 2.5× as many games—and also requires fewer
+  800-simulation full searches per game—at the cost of keeping fewer training
+  samples per game.
+- **Early updates while the buffer fills.** Until `replay_capacity` is reached,
+  the earliest samples share all draws and are trained on more often (on 5
+  November, the first 1,611 samples shared all 22,400 draws—14 each in the very
+  first update). Longer games keep more samples per update and are drawn fewer
+  times each (8 times on 31 October,
+  [record](../archive/records/training_sample_2026_11_05.md#draws-per-kept-sample-in-recorded-runs)).
+
+A game's training samples all share its final scores, so a network can fit a few
+games by recognizing which game a position came from rather than how positions
+lead to final scores. AlphaGo's value network was trained on 30 million
+positions, each from a different self-play game, to avoid overfitting to
+within-game correlations (Sutton and Barto, *Reinforcement Learning: An
+Introduction*, 2nd edition, section 16.6.1, page 446).
 
 ## 9. The whole loop, and running it
 
@@ -4605,9 +4647,78 @@ against the scripted Allies' 20.3, and the scripted Axis with 15.8 against 8.9.
 In the 31 self-play games that finished just after the 595th network update,
 Japan invaded no zone of China
 ([record](../archive/records/training_land_weighted_update_595_2026_11_24.md#play-against-the-scripted-balanced-policy)).
-Scripted opponents in some self-play games are a third kind of opponent.
+The same pattern repeated in the 256×16 training run: after peaking in all three
+seats at network update 55 (+21.4 Axis, −35.1 Allies, −82.1 Comintern), pure
+self-play regressed at update 138 (−68.2 Allies, −88.8 Comintern) and did not
+recover by update 230 (−60.8 Allies, −92.0 Comintern, +20.4 Axis), even while
+Comintern climbed to −69.6 in self-play and predicted its held-out outcome
++25.6 points too optimistically
+([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
+[update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md),
+[Q-024](../questions.md#open-questions)).
 
-**Would settle it:** the equal-compute comparison the plan describes.
+**How opponent diversity would be built in this codebase.** Because gwRL is a
+three-alliance game played with a shared GPU inference server
+(`SharedEvaluatorServer` in `studies/campaign/shared_evaluator.py`) under an
+8-core / 20 GB Mac budget, opponent diversity fits into four clean pieces:
+
+1. **Per-game seat assignments (`task` in `episode_workers.py`).** Each self-play
+   game task carries a seat map naming which policy controls `axis`, `allies`
+   and `comintern`:
+   - **Pure current self-play** (e.g., 50%–70% of games): all three seats use
+     the live learning network, preserving peak-strength co-evolution.
+   - **Historical self-play / league** (e.g., 20%–35% of games, as in OpenAI
+     Five): one or two seats use the live learning network and the remaining
+     seat(s) use a frozen past model export drawn from a pool of saved
+     generations (for example, seeding the pool with update 55's
+     `generation-000036.pt` and adding periodic exports thereafter).
+   - **Optional scripted anchor seats** (e.g., 10%–15% of games): one or two
+     seats play a scripted policy from `studies/campaign/baselines.py` directly
+     in the game thread (no GPU inference needed). *Evaluation caveat:* if
+     `scripted_policy("balanced")` is used during training, it ceases to be an
+     unseen held-out test; to keep held-out evaluation clean, either train only
+     against past networks and a distinct scripted style (such as `"cautious"`
+     or a randomized aggressive variant) while reserving `"balanced"` for
+     evaluation, or add a separate unseen benchmark suite alongside it.
+2. **Which decisions enter the replay buffer (`play_episode` in
+   `studies/campaign/learning.py`).** Only seats controlled by the **live
+   learning network** generate kept training samples. Opponent seats (past
+   networks or scripted policies) never contribute policy targets, so the
+   network never trains to imitate weaker or older moves. Every kept decision of
+   a live seat is still labeled with the game's true final scores against that
+   opponent mix: because the network input (`src/zone_encoding.cpp`) does not
+   identify which opponent is across the table, the value head learns expected
+   outcomes averaged over the opponent distribution instead of overfitting to
+   one self-play partner.
+3. **Separate search trees and cheaper opponent search.** `play_episode`
+   currently keeps one `SearchTree()` shared across all three alliances. With
+   mixed opponents, each distinct network in a game keeps its own `SearchTree`
+   (or resets across opponent changes) so tree nodes never mix cached priors and
+   values from different networks. Inside a live seat's MCTS (`search_decision`
+   in `src/native_search.cpp`), simulated future turns still query the live
+   network—only real moves on the opponent's turn use the opponent policy.
+   Because frozen past-network seats produce no training samples, they never
+   need 800-simulation kept searches and can play with fast searches alone
+   (e.g., 64–150 simulations), saving GPU evaluations for the learning seats.
+4. **Serving a small rotating opponent roster on the GPU
+   (`SharedEvaluatorServer` in `studies/campaign/shared_evaluator.py`).**
+   `SharedEvaluatorServer` already groups positions across multiple networks
+   into one batched `NetworkStack` pass (`self._network_of` in `submit`), which
+   is how `--networks three` worked. Rather than keeping dozens of 81 MB
+   checkpoints resident on the GPU, the server keeps only the live network plus
+   a small active roster of **2 to 4 frozen past checkpoints** (~160–320 MB
+   extra memory), rotating slots periodically from the saved exports on disk.
+   Each inference request (`REQUEST` / `SEVERAL` in `shared_evaluator.py` and
+   `include/game/inference_client.hpp`) carries a small model-slot byte so the
+   server routes each game thread's positions to the right network while still
+   batching requests per active network cleanly on the GPU. Pairing this with a
+   wider replay window (higher `--replay-capacity` and/or lower
+   `--sample-fraction`, section 8.7) and slightly longer move sampling
+   (`--sampling-game-rounds` beyond round 1) keeps diverse openings in the
+   training deck without exceeding 8 CPU cores or 20 GB.
+
+**Would settle it:** an equal-compute comparison against pure self-play on all
+24 held-out seeds and head-to-head matches across saved checkpoints.
 
 #### Should the engine leave out actions that are never better?
 
