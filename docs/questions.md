@@ -30,60 +30,68 @@ Other open things stay in the pages that own them, and
 
 ## Open questions
 
-### Q-024: What to do with the 256×16 training run after its Allies regressed between network updates 55 and 138
+### Q-024: What to do with the 256×16 training run after pure self-play failed to recover by network update 230
 
 **What the program does now.** `studies/campaign/runs/training-256x16-2026-11-25/3-four-games`
-resumed from its checkpoint at 06:26 on 27 November 2026 and is still playing
-single-network self-play with a 100,000-sample replay buffer (~290 recent games,
-about 14.5 network updates). On all 24 held-out seeds against the scripted
-balanced policy, the network after 55 network updates had improved in every seat
-over its untrained network (+11.3 Axis, +34.0 Allies, +12.5 Comintern;
-[record](archive/records/training_256x16_update_55_2026_11_26.md)), but after
-138 network updates (2,855 games, 1.10 billion network evaluations) its Allies
-fell 33.2 ± 7.1 points to −68.2 (indistinguishable from the untrained network's
-−69.1, higher on 12 of 24 seeds, and −66.1 ± 6.9 below the scripted Allies), its
-Comintern fell 6.8 ± 3.3 points to −88.8 (+2.2 ± 4.1 above the scripted
-Comintern), and its Axis stayed flat at +20.7 (−0.8 ± 4.0 from update 55,
-+27.4 ± 5.9 above the scripted Axis;
-[record](archive/records/training_256x16_update_138_2026_11_27.md)). During
-network updates 56 to 109, self-play games ending with all warlords aligned
-(which follows a Japanese invasion of China) fell from 59%–92% (updates 1 to 37)
-to 25%–35%, before rebounding to 37%–45% overnight in updates 110 to 138.
+is paused at 06:52 on 28 November 2026 after 230 network updates in all (19 in
+part 2, 211 in part 3; 4,695 self-play games trained on, 69.2 wall hours, 1.69
+billion network evaluations) of single-network self-play with a 100,000-sample
+replay buffer (~290 recent games, about 14.5 network updates). On all 24
+held-out seeds against the scripted balanced policy:
 
-**Why it matters.** Pure self-play against only the current network with a
-short replay buffer appears to be repeating the single-opponent forgetting seen
-in `training-land-weighted-2026-11-22` (where Allies fell to −74.1 after 595
-network updates;
-[design document](design/README.md#why-did-training-stop-improving)): once
-self-play Japan stops invading China for several dozen updates, the replay
-buffer flushes out China-invasion games and the Allies forget how to fight an
-invading Japan. Keeping the run unchanged risks spending days of compute
-cycling between forgetting and relearning, whereas stopping prematurely without
-measuring the intermediate exports (`generation-000072.pt` at update 91 and
-`generation-000108.pt` at update 127) would leave open whether the overnight
-rebound in China wars is already pulling the Allies back up.
+- After 55 network updates, the network improved over its untrained network in
+  every seat (+21.4 Axis, −35.1 Allies, −82.1 Comintern; +28.2 Axis, −32.9
+  Allies and +8.9 Comintern relative to the scripted balanced policy;
+  [record](archive/records/training_256x16_update_55_2026_11_26.md)).
+- After 138 network updates, its Allies fell 33.2 ± 7.1 points to −68.2
+  (indistinguishable from the untrained network's −69.1), its Comintern fell
+  6.8 ± 3.3 points to −88.8 (+2.2 ± 4.1 above scripted), and its Axis stayed
+  flat at +20.7
+  ([record](archive/records/training_256x16_update_138_2026_11_27.md)).
+- After another 24.4 hours and 92 more network updates, at network update 230
+  (local generation 211), pure self-play **did not recover**: its Allies scored
+  −60.8 (still −25.7 ± 6.7 below update 55 and −58.6 ± 6.4 below scripted, with
+  only 8.5 KMT land zones against 14.0 at update 55), its Comintern slipped
+  further to −92.0 (−9.9 ± 3.4 below update 55 and −1.0 ± 4.2 below scripted,
+  even while climbing to −69.6 and 7.1 land zones in self-play with a value head
+  +25.6 points too optimistic on held-out play), and its Axis stayed flat at
+  +20.4 (+27.1 ± 5.3 above scripted, aligning all warlords in 23 of 24 games;
+  [record](archive/records/training_256x16_update_230_2026_11_28.md)). Meanwhile
+  self-play warlord alignment slid back from 48% (updates 139–150) to 26%–28%
+  (updates 211–230) as fresh-game explained variance climbed to +0.50–+0.56.
+
+**Why it matters.** Pure single-network self-play with a short 100,000-sample
+replay buffer has now reproduced the single-opponent co-adaptation and
+forgetting seen in `training-land-weighted-2026-11-22`
+([design document](design/README.md#why-did-training-stop-improving)) even at
+256×16 with KataGo search budgets, across 4.2 times the compute of update 55.
+Waiting through update 230 ruled out automatic recovery. Because `3-four-games`
+is paused and the naval screening fix ([Q-025](#answered)) is already on `main`,
+any new part (`4-...`) can also pick up the fixed engine while carrying over
+existing weights via `--initial-models` (e.g., from `generation-000036.pt` at
+update 55 or `generation-000211.pt` at update 230).
 
 **Choices.**
 
-- **Choice A — Let the run keep going unchanged** and evaluate again after
-  another day (around network update 200) to see whether self-play's overnight
-  rebound to 45% warlord-aligned games recovers the Allies by itself. Changes
-  nothing in the code; risks another day of compute if pure self-play stays
-  non-stationary.
-- **Choice B (recommended) — Evaluate the saved exports at updates 91 and 127
-  to see whether the Allies are still falling or starting to recover, and plan
-  an opponent-diversity change (playing a share of self-play games against past
-  model exports and/or the scripted policy, plus a larger replay buffer or
-  wider exploration)**
+- **Choice A (recommended) — Design and implement opponent diversity plus a
+  wider replay buffer on `main`, then launch `4-...` from update 55's export
+  (`generation-000036.pt`) or fresh weights:** play a share of self-play games
+  against a pool of past model exports (league / historical self-play) and/or
+  the scripted balanced policy, and widen the replay buffer beyond 100,000
+  samples so aggressive openings stay in the training mix
   ([open design question](design/README.md#search-guided-self-play-or-direct-policy-learning-and-which-opponents)).
-  Pins down the trajectory before changing the run, then directly addresses the
-  forgetting mechanism.
-- **Choice C — Stop the 256×16 run now and restart with mixed opponents**
-  (past exports and/or scripted opponents in a fraction of self-play games),
-  continuing from `generation-000036.pt` (update 55, before the Allies
-  regressed) or from fresh weights. Saves compute immediately if pure self-play
-  is already ruled out, at the cost of not seeing whether the current run
-  recovers on its own.
+  Directly addresses both the forgetting mechanism and the screening fix in one
+  new part.
+- **Choice B — First run a diagnostic check on the saved checkpoints**
+  (head-to-head matches between update 230, update 138 and update 55, and/or
+  evaluating intermediate exports `generation-000072.pt` at update 91 and
+  `generation-000144.pt` at update 163) to distinguish true skill loss from
+  non-transitive style drift before changing the training algorithm. Costs ~1–2
+  hours of CPU evaluation before designing `4-...`.
+- **Choice C — Resume `3-four-games` unchanged (or cut over to `4-...` on `main`
+  with the same pure self-play settings)** for further updates. Low effort, but
+  175 network updates of pure self-play since update 55 have already failed to
+  improve held-out play in any seat.
 
 ## Open elsewhere
 

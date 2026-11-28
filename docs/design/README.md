@@ -3723,9 +3723,13 @@ but its games' final scores varied 21% more, so the two explained 15.4% and
 that the value head predicts the outcomes of the run's *current self-play* well;
 it does not establish stronger play against outside opponents. In the 256×16
 training run, fresh-game explained variance rose from near 0 around network
-update 55 to +0.41 around network update 138 while the Allies' held-out score
-against the scripted balanced policy fell by 33.2 points
-([record](../archive/records/training_256x16_update_138_2026_11_27.md)).
+update 55 to +0.41 around network update 138 and +0.50–+0.56 around network
+updates 139 to 230 while the Allies' held-out score against the scripted
+balanced policy fell by 33.2 points at update 138 and remained 25.7 points below
+update 55 at update 230, and the Comintern fell 9.9 points below update 55 even
+as its self-play score climbed 7.2 points
+([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
+[update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md)).
 
 ## 11. Known gaps and open questions
 
@@ -4014,16 +4018,19 @@ the search should be](#how-big-should-the-network-and-the-search-be). After 55 n
 those sizes scored above this run's network after 595 network updates in all
 three seats on the 24 held-out seeds, its Allies by 39.1 ± 7.4 points, with
 about 2.4 times the network evaluations of a network twice as deep
-([record](../archive/records/training_256x16_update_55_2026_11_26.md)). After
-138 network updates, 2,855 games and 1.10 billion network evaluations, however,
-it did not hold those gains against the scripted balanced policy: its Allies
-fell 33.2 ± 7.1 points back to −68.2 (indistinguishable from its untrained
-network's −69.1), its Comintern fell 6.8 ± 3.3 points to −88.8 (+2.2 ± 4.1
-above the scripted policy), and its Axis stayed flat at +20.7 (−0.8 ± 4.0 from
-update 55), after self-play games in which all warlords aligned dropped from
-59%–92% in updates 1 to 37 to 25%–35% in updates 56 to 109 before rebounding to
-45% in updates 128 to 138
-([record](../archive/records/training_256x16_update_138_2026_11_27.md),
+([record](../archive/records/training_256x16_update_55_2026_11_26.md)). After 138 network updates, 2,855 games and 1.10 billion network evaluations,
+however, it did not hold those gains against the scripted balanced policy: its
+Allies fell 33.2 ± 7.1 points back to −68.2 (indistinguishable from its
+untrained network's −69.1), its Comintern fell 6.8 ± 3.3 points to −88.8
+(+2.2 ± 4.1 above the scripted policy), and its Axis stayed flat at +20.7
+([record](../archive/records/training_256x16_update_138_2026_11_27.md)).
+Another 24.4 hours and 92 network updates—to 230 network updates, 4,695 games
+and 1.69 billion network evaluations—did not recover held-out strength: Allies
+stood at −60.8 (−25.7 ± 6.7 below update 55), Comintern fell further to −92.0
+(−9.9 ± 3.4 below update 55 and −1.0 ± 4.2 below scripted, with a value head
++25.6 points too optimistic on held-out play), and Axis remained flat at +20.4,
+while self-play warlord alignment slid back to 26%–28%
+([record](../archive/records/training_256x16_update_230_2026_11_28.md),
 [Q-024](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
