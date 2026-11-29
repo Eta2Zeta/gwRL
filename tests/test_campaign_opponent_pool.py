@@ -310,12 +310,10 @@ class MixedSeatPlayAndRunTests(unittest.TestCase):
             self.assertTrue(all("seats" in ep for ep in u0["episodes"]))
             self.assertTrue(any(any(label != "live" for label in ep["seats"].values()) for ep in u0["episodes"]))
 
-            # Resume rejects passing --opponent-pool again, and resumes cleanly without it.
-            with self.assertRaisesRegex(ValueError, "fresh run"):
-                run.main(["train", "--resume", str(run_dir / "checkpoint.pt"),
-                          "--opponent-pool", str(seeds_dir)])
-
-            code2 = run.main(["train", "--resume", str(run_dir / "checkpoint.pt")])
+            # Repeating --opponent-pool on resume (as supervise_campaign_training.py does)
+            # is ignored in favor of the checkpoint's saved pool and completes cleanly.
+            code2 = run.main(["train", "--resume", str(run_dir / "checkpoint.pt"),
+                              "--opponent-pool", str(seeds_dir)])
             self.assertEqual(code2, 0)
             manifest2 = json.loads((run_dir / "manifest.json").read_text())
             self.assertEqual(manifest2["status"], "completed")

@@ -332,8 +332,6 @@ def train(args) -> int:
         "active_episode_seeds": [], "total_waves": 0,
         "episode_wave_limit": config.transitions_per_batch, "budget_extensions": []}
     if loaded:
-        if getattr(args, "opponent_pool", None):
-            raise ValueError("--opponent-pool applies only to a fresh run; resume keeps the checkpoint's pool")
         learner.restore(loaded["learner"], env_template=template)
     elif getattr(args, "initial_models", None) is not None:
         runner["initial_models"] = load_initial_weights(args.initial_models, learner)
@@ -907,7 +905,7 @@ def main(argv=None) -> int:
                           help="Model export whose weights start a fresh run; nothing else of that run carries over")
     training.add_argument("--opponent-pool", action="append", type=Path, default=None,
                           help="Seed frozen model export file or directory for historical opponent self-play "
-                               "(may be repeated; fresh runs only)")
+                               "(may be repeated; matters only to a fresh run, as --initial-models does)")
     training.add_argument("--extend-episode-budget", type=int,
                           help="Explicitly increase the resumable complete-episode transition guard")
     for field in fields(RunConfig):
