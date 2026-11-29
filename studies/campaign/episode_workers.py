@@ -43,7 +43,8 @@ def _play_game(settings: Mapping[str, Any], evaluator: Any, task: Mapping[str, A
         env = make_env(task["seed"], calendar_rounds=settings["calendar_rounds"])
         result = play_episode(env, evaluator, config=LearningConfig(**settings["learning_config"]),
                               rules_version=settings["rules_version"], batch_version=task["batch_version"],
-                              environment_seed=task["seed"], max_transitions=task["max_transitions"], moves=moves)
+                              environment_seed=task["seed"], max_transitions=task["max_transitions"], moves=moves,
+                              seats=task.get("seats"))
     except Exception as error:
         # Its seed and weights reproduce it in EpisodeWorkers. A shared evaluator
         # need not repeat a game, so an error that carries a position keeps it:
@@ -52,6 +53,8 @@ def _play_game(settings: Mapping[str, Any], evaluator: Any, task: Mapping[str, A
         # the game ended because the inference server closed its pipe, as a stop does.
         failure = {"root": task["root"], "seed": task["seed"], "failure": f"{type(error).__name__}: {error}",
                    "seconds": time.perf_counter() - started}
+        if task.get("seats") is not None:
+            failure["seat_slots"] = {player: int(info["slot"]) for player, info in task["seats"].items()}
         state = getattr(error, "state", None)
         if state is not None:
             failure.update(_keep_failed_position(settings.get("failed_positions"), task, state))
@@ -146,6 +149,8 @@ def _lost_game(settings: Mapping[str, Any], task: Mapping[str, Any], reason: str
     as _play_game reports one. Its position died with the process, but its move
     log, when the run keeps them, rebuilds it (tools/replay_game_moves.py)."""
     record = {"root": task["root"], "seed": task["seed"], "failure": reason, "seconds": seconds}
+    if isinstance(task, Mapping) and task.get("seats") is not None:
+        record["seat_slots"] = {player: int(info["slot"]) for player, info in task["seats"].items()}
     folder = settings.get("game_moves")
     if folder is not None and (Path(folder) / game_moves_name(task)).exists():
         record["moves"] = f"{Path(folder).name}/{game_moves_name(task)}"
@@ -264,7 +269,8 @@ class SharedEpisodeWorkers:
         return sorted(records, key=lambda record: record["root"])
 
     def play_continuously(self, feed: Callable[[], Mapping[str, Any] | None], *, weights: Mapping[str, Any],
-                          version: str, keep_playing: Callable[[Any, list[dict[str, Any]]], bool]) -> list[dict[str, Any]]:
+                          version: str, keep_playing: Callable[[Any, list[dict[str, Any]]], bool],
+                          initial_opponents: Mapping[int, tuple[Mapping[str, Any], str]] | None = None) -> list[dict[str, Any]]:
         """Self-play that never stops: games from `feed` until it returns None or
         `keep_playing(server, records)` returns false.
 
@@ -295,13 +301,15 @@ class SharedEpisodeWorkers:
                                                   exit_seconds=120.0, stop_seconds=15.0, feed=feed,
                                                   lost_game=partial(_lost_game, self.settings),
                                                   compiled_forward=self.compiled_forward,
-                                                  crash_reports=self.crash_reports)
+                                                  crash_reports=self.crash_reports,
+                                                  initial_opponents=initial_opponents)
         return records
 
     def report(self, server: Any = None) -> dict[str, Any]:
         """The evaluator traffic of the last batch, or of a server still serving."""
         stats = self.serving if server is None else server.stats
-        return {"evaluations": stats.evaluations, "requests": stats.requests, "serving_rounds": stats.rounds,
+        return {"evaluations": stats.evaluations, "opponent_evaluations": stats.opponent_evaluations,
+                "requests": stats.requests, "serving_rounds": stats.rounds,
                 "network_passes": stats.passes, "forward_seconds": stats.forward_seconds,
                 "idle_seconds": stats.idle_seconds,
                 # Positions in an inference batch: [inference batches, their seconds in serve()].

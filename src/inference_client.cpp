@@ -144,16 +144,28 @@ void InferenceClient::evaluate(const std::shared_ptr<const ZoneInput>& input, co
         if (size) std::memcpy(buffer_ + offset, part->data(), size);
         offset += size;
     }
-    message_.assign(4 + requestHeader + layout.size(), 0);
-    const auto payload = static_cast<std::uint32_t>(requestHeader + layout.size());
+    const std::size_t header = modelSlot_ ? requestHeader + 1 : requestHeader;
+    message_.assign(4 + header + layout.size(), 0);
+    const auto payload = static_cast<std::uint32_t>(header + layout.size());
     for (int i = 0; i < 4; ++i) message_[static_cast<std::size_t>(i)] = static_cast<unsigned char>(payload >> (8 * (3 - i)));
     unsigned char* request = message_.data() + 4;
-    request[0] = 1;
-    request[1] = static_cast<unsigned char>(static_cast<std::int8_t>(actor));
-    put16(request + 2, static_cast<std::uint16_t>(layout.size()));
-    put32(request + 4, static_cast<std::uint32_t>(options));
-    for (std::size_t i = 0; i < fieldCount; ++i) put32(request + 8 + 4 * i, static_cast<std::uint32_t>(parts[i]->size()));
-    std::memcpy(request + requestHeader, layout.data(), layout.size());
+    if (modelSlot_) {
+        request[0] = 3;
+        request[1] = static_cast<unsigned char>(static_cast<std::int8_t>(actor));
+        request[2] = modelSlot_;
+        put16(request + 3, static_cast<std::uint16_t>(layout.size()));
+        put32(request + 5, static_cast<std::uint32_t>(options));
+        for (std::size_t i = 0; i < fieldCount; ++i)
+            put32(request + 9 + 4 * i, static_cast<std::uint32_t>(parts[i]->size()));
+    } else {
+        request[0] = 1;
+        request[1] = static_cast<unsigned char>(static_cast<std::int8_t>(actor));
+        put16(request + 2, static_cast<std::uint16_t>(layout.size()));
+        put32(request + 4, static_cast<std::uint32_t>(options));
+        for (std::size_t i = 0; i < fieldCount; ++i)
+            put32(request + 8 + 4 * i, static_cast<std::uint32_t>(parts[i]->size()));
+    }
+    std::memcpy(request + header, layout.data(), layout.size());
     writeAll(message_.data(), message_.size());
     const auto sent = SteadyClock::now();
 
@@ -223,7 +235,7 @@ void InferenceClient::evaluateMany(const std::string& layout, const std::vector<
         for (int i = 0; i < 4; ++i) message_[static_cast<std::size_t>(i)] = static_cast<unsigned char>(payload >> (8 * (3 - i)));
         unsigned char* request = message_.data() + 4;
         request[0] = 2;
-        request[1] = 0;
+        request[1] = modelSlot_;
         put16(request + 2, static_cast<std::uint16_t>(layout.size()));
         put32(request + 4, static_cast<std::uint32_t>(count));
         for (std::size_t j = 0; j < count; ++j) {

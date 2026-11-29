@@ -35,6 +35,7 @@ from .learning import CampaignLearner, LearningConfig, ReplayTraceWriter, add_fr
 from .model_export import load_evaluation_models, load_initial_weights, save_model_export, validate_model_export
 from .neural import (CampaignModelConfig, NeuralEvaluator, alliance_networks, alliance_weights,
                      resolve_neural_device)
+from .opponent_pool import OpponentPool, expand_pool_paths
 
 RUN_SCHEMA = "campaign-foreground-run-v1"
 # How often self-play that never stops writes the inference server's totals to serving.jsonl.
@@ -98,6 +99,14 @@ class RunConfig:
     # update every ten minutes, each exported, would fill the Mac's free disk
     # within days.
     model_export_every: int = 1
+    # Historical opponent pool settings (design document, section 11).
+    # opponent_fraction: share of games in which one or two seats play frozen
+    # past checkpoints while only live-network seats produce training samples.
+    opponent_fraction: float = 0.0
+    opponent_two_seat_fraction: float = 0.5
+    opponent_slots: int = 2
+    opponent_games_per_slot: int = 8
+    opponent_simulations: int | None = None
 
     def __post_init__(self):
         if not isinstance(self.neural_device, str) or self.neural_device not in {"cpu", "mps", "cuda"} and not (
@@ -105,11 +114,23 @@ class RunConfig:
             raise ValueError("Neural device must be cpu, mps or an explicit CUDA device")
         positive = ("batches", "transitions_per_batch", "parallel_envs", "simulations", "max_depth",
                     "hidden_dim", "message_layers", "batch_size", "epochs",
-                    "replay_capacity", "threads", "simulations_per_request", "model_export_every")
+                    "replay_capacity", "threads", "simulations_per_request", "model_export_every",
+                    "opponent_slots", "opponent_games_per_slot")
         if any(type(getattr(self, key)) is not int or getattr(self, key) <= 0 for key in positive):
             raise ValueError("Run counts and dimensions must be positive integers")
         if self.kept_simulations is not None and (type(self.kept_simulations) is not int or self.kept_simulations <= 0):
             raise ValueError("Kept simulations must be a positive integer")
+        if self.opponent_simulations is not None and (
+                type(self.opponent_simulations) is not int or self.opponent_simulations <= 0):
+            raise ValueError("Opponent simulations must be a positive integer")
+        if not math.isfinite(self.opponent_fraction) or not 0.0 <= self.opponent_fraction <= 1.0:
+            raise ValueError("Opponent fraction must be between 0 and 1")
+        if not math.isfinite(self.opponent_two_seat_fraction) or not 0.0 <= self.opponent_two_seat_fraction <= 1.0:
+            raise ValueError("Opponent two-seat fraction must be between 0 and 1")
+        if self.opponent_slots > 255:
+            raise ValueError("Opponent slots must be at most 255")
+        if self.opponent_fraction > 0.0 and not self.continuous:
+            raise ValueError("Historical opponent pool requires --continuous self-play")
         if self.sampling_game_rounds is not None and (
                 type(self.sampling_game_rounds) is not int or self.sampling_game_rounds < 0):
             raise ValueError("Sampling game rounds must be a nonnegative integer")
@@ -217,7 +238,8 @@ def _learner(config: RunConfig, template):
         batch_size=config.batch_size, epochs=config.epochs, learning_rate=config.learning_rate,
         replay_capacity=config.replay_capacity, value_scale=config.value_scale, seed=config.seed,
         sample_fraction=config.sample_fraction, networks=config.networks,
-        simulations_per_request=config.simulations_per_request)
+        simulations_per_request=config.simulations_per_request,
+        opponent_simulations=config.opponent_simulations)
     return CampaignLearner(models, model_config, learning, compatibility=compatibility(template),
                            runtime_policy=runtime_policy)
 
@@ -310,9 +332,20 @@ def train(args) -> int:
         "active_episode_seeds": [], "total_waves": 0,
         "episode_wave_limit": config.transitions_per_batch, "budget_extensions": []}
     if loaded:
+        if getattr(args, "opponent_pool", None):
+            raise ValueError("--opponent-pool applies only to a fresh run; resume keeps the checkpoint's pool")
         learner.restore(loaded["learner"], env_template=template)
     elif getattr(args, "initial_models", None) is not None:
         runner["initial_models"] = load_initial_weights(args.initial_models, learner)
+    if not loaded and getattr(args, "opponent_pool", None):
+        runner["opponent_pool"] = expand_pool_paths(args.opponent_pool)
+    opponent_pool = (OpponentPool(runner.get("opponent_pool", []), model_config=learner.model_config,
+                                  networks=config.networks, layout_version=learner.layout_version,
+                                  opponent_fraction=config.opponent_fraction,
+                                  two_seat_fraction=config.opponent_two_seat_fraction,
+                                  active_slots=config.opponent_slots,
+                                  games_per_slot=config.opponent_games_per_slot)
+                     if config.opponent_fraction > 0.0 else None)
     # Restore owns its committed state. Keeping the input archive alive pins
     # every original replay row even after the learner evicts those examples.
     loaded = None
@@ -379,6 +412,10 @@ def train(args) -> int:
                 metadata = save_model_export(output / relative, learner, runner)
                 model_exports += 1
         latest_model_export = {**metadata, "path": relative.as_posix()}
+        if opponent_pool is not None:
+            exported_path = str((output / relative).resolve())
+            if opponent_pool.add_export(exported_path, validate=True):
+                runner["opponent_pool"] = list(opponent_pool.archive)
 
     def export_if_due():
         # After a network update: every config.model_export_every network updates.
@@ -456,6 +493,8 @@ def train(args) -> int:
         state = {"version": learner.network_version(), "root": len(runner["training_environment_seeds"]),
                  "fed": 0, "accepted": 0, "finished": [], "failed": 0, "feeding": True, "exhausted": False,
                  "mark": None, "logged": time.perf_counter()}
+        pool_rng = random.Random(f"campaign-opponent-pool:{config.seed}:{runner['batch_index']}:{state['root']}")
+        initial_opponents = opponent_pool.initial_slot_payloads(pool_rng) if opponent_pool is not None else None
 
         def serving_mark(server):
             # The inference server's totals now, to time its work while an update runs and between updates.
@@ -477,7 +516,8 @@ def train(args) -> int:
             state["logged"] = now
             stats = server.stats
             line = {"time": datetime.now().isoformat(timespec="seconds"), "seconds": round(now - started, 1),
-                    "requests": stats.requests, "evaluations": stats.evaluations, "inference_batches": stats.rounds,
+                    "requests": stats.requests, "evaluations": stats.evaluations,
+                    "opponent_evaluations": stats.opponent_evaluations, "inference_batches": stats.rounds,
                     "states": sum(size * count for size, count in stats.positions_per_pass.items()),
                     "answering_seconds": round(stats.forward_seconds, 3), "idle_seconds": round(stats.idle_seconds, 3),
                     "receiving_seconds": round(stats.receive_seconds, 3),
@@ -501,6 +541,8 @@ def train(args) -> int:
             runner["training_environment_seeds"].append(seed)
             task = {"root": state["root"], "seed": seed, "batch_version": state["version"],
                     "max_transitions": runner["episode_wave_limit"]}
+            if opponent_pool is not None:
+                task["seats"] = opponent_pool.assign_game(pool_rng)
             state["root"] += 1
             state["fed"] += 1
             return task
@@ -556,7 +598,7 @@ def train(args) -> int:
             state["version"] = trainer["version"]
             episodes = trainer["episodes"]
             samples = sum(len(result["records"]) for result in episodes)
-            runner["updates"].append({
+            update_entry = {
                 "rollout": {"samples": samples, "terminal_samples": samples, "bootstrap_samples": 0,
                             "terminal": True, "games": len(episodes),
                             "rollout_versions": sorted({version for result in episodes
@@ -574,7 +616,11 @@ def train(args) -> int:
                               "clock": result["clock"], "wealth": result["wealth"],
                               "observed_terminal_returns": result["returns"], "worker_seconds": result["seconds"],
                               "network_versions": result["network_versions"],
-                              "fresh_losses": result["fresh_losses"]} for result in episodes]})
+                              "fresh_losses": result["fresh_losses"],
+                              **({"seats": result["seats"]} if "seats" in result else {})} for result in episodes]}
+            if opponent_pool is not None:
+                update_entry["opponent_pool"] = opponent_pool.status()
+            runner["updates"].append(update_entry)
             runner["batch_index"] += 1
             runner["total_waves"] += 1  # A network update counts as one wave, as a worker batch does.
             learner.counters["batches"] += 1
@@ -590,6 +636,8 @@ def train(args) -> int:
             # records of every game played would grow memory without end.
             while records:
                 result = records.pop(0)
+                if opponent_pool is not None:
+                    opponent_pool.release_game(result.get("seat_slots") or result.get("seats"))
                 state["accepted"] += 1
                 if "failure" in result:
                     _record_failed_games(output, runner, [result])
@@ -606,6 +654,8 @@ def train(args) -> int:
                     state["finished"].append(result)
             if trainer["thread"] is not None and not trainer["thread"].is_alive():
                 finish_update(server)
+            if opponent_pool is not None:
+                opponent_pool.rotate_idle(server, pool_rng)
             log_serving(server)
             if stopped or state["exhausted"] or runner["batch_index"] >= config.batches:
                 return False
@@ -620,7 +670,8 @@ def train(args) -> int:
         nested = ("checkpoint_save", "model_export", "progress_reporting")
         before = sum(timings[name] for name in nested)
         began = time.perf_counter()
-        workers.play_continuously(feed, weights=live_weights(), version=state["version"], keep_playing=keep_playing)
+        workers.play_continuously(feed, weights=live_weights(), version=state["version"], keep_playing=keep_playing,
+                                  initial_opponents=initial_opponents)
         # Self-play's own time, without the exports and checkpoints saved between two
         # inference batches; network updates ran beside it and are timed apart.
         timings["collection"] += time.perf_counter() - began - (sum(timings[name] for name in nested) - before)
@@ -854,6 +905,9 @@ def main(argv=None) -> int:
                           help="Epoch seconds: finish the running batch, then end as completed")
     training.add_argument("--initial-models", type=Path,
                           help="Model export whose weights start a fresh run; nothing else of that run carries over")
+    training.add_argument("--opponent-pool", action="append", type=Path, default=None,
+                          help="Seed frozen model export file or directory for historical opponent self-play "
+                               "(may be repeated; fresh runs only)")
     training.add_argument("--extend-episode-budget", type=int,
                           help="Explicitly increase the resumable complete-episode transition guard")
     for field in fields(RunConfig):
@@ -881,7 +935,8 @@ def main(argv=None) -> int:
                                        "one after every --parallel-envs finished games")
             continue
         kind = float if field.name in {"value_scale", "learning_rate", "checkpoint_interval_seconds",
-                                       "sample_fraction"} else int
+                                       "sample_fraction", "opponent_fraction",
+                                       "opponent_two_seat_fraction"} else int
         training.add_argument("--" + field.name.replace("_", "-"), type=kind, default=None)
     training.add_argument("--full-campaign", action="store_true", help="Use the original July1936–July1941 target")
     evaluation = commands.add_parser("evaluate", help="Held-out fixed-opponent games without training noise")
@@ -902,7 +957,8 @@ def main(argv=None) -> int:
     profiling.add_argument("--output", type=Path, required=True)
     profiling.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args(argv)
-    torch.set_num_interop_threads(1)
+    if torch.get_num_interop_threads() != 1:
+        torch.set_num_interop_threads(1)
     if getattr(args, "stop_after_waves", None) is not None and args.stop_after_waves < 1:
         parser.error("--stop-after-waves must be positive")
     return {"train": train, "evaluate": evaluate_command, "profile": profile_command}[args.command](args)

@@ -353,6 +353,13 @@ PYBIND11_MODULE(gwrl_cpp, module) {
         }, py::arg("zone"), py::arg("actor"),
            "Priors for the zone input's options and its value vector; actor None at a chance position.")
         .def("close", &game::campaign::InferenceClient::close)
+        .def_property("model_slot",
+            [](const game::campaign::InferenceClient& self) { return static_cast<int>(self.modelSlot()); },
+            [](game::campaign::InferenceClient& self, int slot) {
+                if (slot < 0 || slot > 255) throw std::invalid_argument("Model slot must be between 0 and 255");
+                self.setModelSlot(static_cast<std::uint8_t>(slot));
+            },
+            "Model slot queried on the inference server: 0 for the live network, 1..255 for frozen opponents.")
         .def_property_readonly("network_version", &game::campaign::InferenceClient::networkVersion)
         .def_property_readonly("requests", &game::campaign::InferenceClient::requests)
         .def_property_readonly("evaluations", &game::campaign::InferenceClient::evaluations)

@@ -164,19 +164,28 @@ def episode_streams(learner_seed: int, environment_seed: int) -> tuple[random.Ra
 
 def play_episode(env: Any, evaluator: Any, *, config: LearningConfig, rules_version: str,
                  batch_version: str, environment_seed: int, max_transitions: int,
-                 moves: Any = None) -> dict[str, Any]:
+                 moves: Any = None, seats: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
     """Play one game to its end, or to the transition guard, with frozen policies.
 
     Each decision is searched in C++ (native_search.search_decision), in a
-    search tree the game keeps from decision to decision. A finished game
-    returns terminal-labelled samples. A game stopped by the guard returns no
-    samples: complete-episode batches never bootstrap.
+    search tree the game keeps from decision to decision (one per distinct model
+    slot when `seats` mixes the live network with frozen historical opponents).
+    Only live-network seats (slot 0) produce kept training samples; frozen
+    opponent seats run fast searches without root noise and never enter the
+    replay buffer. A finished game returns terminal-labelled samples. A game
+    stopped by the guard returns no samples: complete-episode batches never
+    bootstrap.
 
     `moves`, a text file or None, gets one JSON line per move as it is played
     (`write_move`): with the game's seed they rebuild its position, so a game
     whose process dies can be replayed to where it was
     (tools/replay_game_moves.py).
     """
+    seat_map = ({player: {"slot": 0, "kind": "live", "label": "live"} for player in PLAYERS}
+                if seats is None else {player: {"slot": int(seats[player]["slot"]),
+                                                "kind": seats[player].get("kind", "live" if int(seats[player]["slot"]) == 0 else "opponent"),
+                                                "label": str(seats[player].get("label", "live" if int(seats[player]["slot"]) == 0 else f"slot-{seats[player]['slot']}"))}
+                                       for player in PLAYERS})
     search_random, policy_random = episode_streams(config.seed, environment_seed)
     # Its own stream: which decisions are kept depends only on the run seed,
     # the game's seed and the share kept. A decision is kept or not before its
@@ -192,46 +201,69 @@ def play_episode(env: Any, evaluator: Any, *, config: LearningConfig, rules_vers
     # decision records the version that answered its search's last evaluation,
     # and `network_versions` lists the decisions at which the version changed.
     network_versions: list[list[Any]] = []
-    tree = SearchTree()
-    while not env.is_terminal() and counts["transitions"] < max_transitions:
-        before = env.planning_key()
-        if env.decision_kind() == "chance":
-            env.resolve_chance()
-            counts["chance_events"] += 1
-            event = {"kind": "chance", "owner": None, "action": None}
-            write_move(moves, {"move": counts["transitions"], "kind": "chance"})
-        else:
-            kept = sample_random.random() < config.sample_fraction
-            simulations = config.search_simulations(kept)
-            noise = config.root_noise and kept
-            search = MctsConfig(
-                simulations=simulations, max_depth=config.max_depth, c_puct=config.c_puct,
-                seed=search_random.getrandbits(64), rules_version=rules_version, mode=config.mode,
-                root_dirichlet_alpha=config.root_dirichlet_alpha, root_dirichlet_epsilon=config.root_dirichlet_epsilon,
-                simulations_per_request=config.simulations_per_request, count_reused_visits=not kept)
-            write_move(moves, {"move": counts["transitions"], "kind": "search", "search_seed": search.seed,
-                               "tree": tree.size, "simulations": simulations, "root_noise": noise,
-                               "count_reused_visits": not kept, "max_depth": config.max_depth,
-                               "simulations_per_request": config.simulations_per_request})
-            result = search_decision(env, evaluator, search, add_root_noise=noise, tree=tree)
-            version = getattr(evaluator, "network_version", None) or batch_version
-            if not network_versions or network_versions[-1][1] != version:
-                network_versions.append([counts["decisions"], version])
-            event = _decide(env, result, pending if kept else None, config=config, rng=policy_random,
-                            batch_version=version, simulations=simulations)
-            write_move(moves, {"move": counts["transitions"], "kind": "action", "action": event["action"],
-                               "network": version})
-            counts["decisions"] += 1
-        counts["transitions"] += 1
-        event.update(before=before, after=env.planning_key(), terminal=env.is_terminal())
-        events.append(event)
+    trees: dict[int, SearchTree] = {slot: SearchTree() for slot in sorted({info["slot"] for info in seat_map.values()})}
+    has_slot = hasattr(evaluator, "model_slot")
+    try:
+        while not env.is_terminal() and counts["transitions"] < max_transitions:
+            before = env.planning_key()
+            if env.decision_kind() == "chance":
+                env.resolve_chance()
+                counts["chance_events"] += 1
+                event = {"kind": "chance", "owner": None, "action": None}
+                write_move(moves, {"move": counts["transitions"], "kind": "chance"})
+            else:
+                owner = env.current_decision_player()
+                seat = seat_map[owner]
+                slot = seat["slot"]
+                is_live = slot == 0
+                if has_slot:
+                    evaluator.model_slot = slot
+                elif not is_live:
+                    raise ValueError("Opponent seat slots require an inference client that supports model_slot")
+                draw = sample_random.random()
+                kept = is_live and (draw < config.sample_fraction)
+                simulations = config.search_simulations(kept) if is_live else config.opponent_search_simulations()
+                noise = config.root_noise and kept
+                count_reused = (not kept) if is_live else True
+                tree = trees[slot]
+                search = MctsConfig(
+                    simulations=simulations, max_depth=config.max_depth, c_puct=config.c_puct,
+                    seed=search_random.getrandbits(64), rules_version=rules_version, mode=config.mode,
+                    root_dirichlet_alpha=config.root_dirichlet_alpha, root_dirichlet_epsilon=config.root_dirichlet_epsilon,
+                    simulations_per_request=config.simulations_per_request, count_reused_visits=count_reused)
+                move_line = {"move": counts["transitions"], "kind": "search", "search_seed": search.seed,
+                             "tree": tree.size, "simulations": simulations, "root_noise": noise,
+                             "count_reused_visits": count_reused, "max_depth": config.max_depth,
+                             "simulations_per_request": config.simulations_per_request}
+                if slot:
+                    move_line["model_slot"] = slot
+                write_move(moves, move_line)
+                result = search_decision(env, evaluator, search, add_root_noise=noise, tree=tree)
+                version = getattr(evaluator, "network_version", None) or batch_version
+                if is_live and (not network_versions or network_versions[-1][1] != version):
+                    network_versions.append([counts["decisions"], version])
+                event = _decide(env, result, pending if kept else None, config=config, rng=policy_random,
+                                batch_version=version, simulations=simulations)
+                write_move(moves, {"move": counts["transitions"], "kind": "action", "action": event["action"],
+                                   "network": version})
+                counts["decisions"] += 1
+            counts["transitions"] += 1
+            event.update(before=before, after=env.planning_key(), terminal=env.is_terminal())
+            events.append(event)
+    finally:
+        if has_slot:
+            evaluator.model_slot = 0
     terminal = env.is_terminal()
     target = list(vector(env.returns())) if terminal else None
     records = [{**sample, "values": target.copy(), "target_source": "terminal", "target_schema": TARGET_SCHEMA}
                for sample in pending] if terminal else []
-    return {"terminal": terminal, "records": records, "events": events, "counts": counts,
-            "returns": target, "clock": env.observation()["state"]["clock"], "wealth": env.wealth(),
-            "network_versions": network_versions}
+    out = {"terminal": terminal, "records": records, "events": events, "counts": counts,
+           "returns": target, "clock": env.observation()["state"]["clock"], "wealth": env.wealth(),
+           "network_versions": network_versions}
+    if seats is not None:
+        out["seats"] = {player: seat_map[player]["label"] for player in PLAYERS}
+        out["seat_slots"] = {player: seat_map[player]["slot"] for player in PLAYERS}
+    return out
 
 
 def fresh_game_losses(models: Mapping[str, nn.Module], records: Any, value_scale: float) -> dict[str, dict[str, float]]:
@@ -363,6 +395,8 @@ class LearningConfig:
     # Simulations of a search whose positions go to the inference server in one
     # request (native_search, design document section 4.7); one asks one at a time.
     simulations_per_request: int = 1
+    # Simulations for frozen opponent seats in mixed-opponent self-play (None: simulations).
+    opponent_simulations: int | None = None
 
     def __post_init__(self) -> None:
         for name in ("simulations", "max_depth", "batch_size", "epochs", "replay_capacity"):
@@ -380,6 +414,9 @@ class LearningConfig:
             raise ValueError("Sample fraction must be above zero and at most one")
         if self.kept_simulations is not None and (type(self.kept_simulations) is not int or self.kept_simulations <= 0):
             raise ValueError("kept_simulations must be a positive integer or None")
+        if self.opponent_simulations is not None and (
+                type(self.opponent_simulations) is not int or self.opponent_simulations <= 0):
+            raise ValueError("opponent_simulations must be a positive integer or None")
         if self.sampling_game_rounds is not None and (
                 type(self.sampling_game_rounds) is not int or self.sampling_game_rounds < 0):
             raise ValueError("sampling_game_rounds must be a nonnegative integer or None")
@@ -393,6 +430,10 @@ class LearningConfig:
     def search_simulations(self, kept: bool) -> int:
         """Simulations of the search at a decision kept as a training sample, or not."""
         return self.kept_simulations if kept and self.kept_simulations is not None else self.simulations
+
+    def opponent_search_simulations(self) -> int:
+        """Simulations for a frozen opponent seat's fast search."""
+        return self.opponent_simulations if self.opponent_simulations is not None else self.simulations
 
 
 class ReplayTraceCapture:

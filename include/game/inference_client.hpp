@@ -38,7 +38,8 @@ class InferenceClosed : public std::runtime_error {
 // only when it differs from the last one this pipe was told.
 //
 // Several positions go in one request of kind 2 (evaluateMany): a byte 2, a
-// zero byte, the layout version's length, 2 bytes, and the number of positions,
+// model-slot byte (0 for the live network, 1..255 for a frozen opponent slot),
+// the layout version's length, 2 bytes, and the number of positions,
 // 4 bytes; then for each position its actor, its number of options and its 13
 // fields' lengths, 4 bytes each; then the layout version. Each position's fields
 // lie in the buffer after the previous position's. Its reply is the number of
@@ -46,6 +47,11 @@ class InferenceClosed : public std::runtime_error {
 // position its number of options, 4 bytes, its priors and its three values; then
 // the network version. Positions that do not all fit the buffer go in several
 // requests, one after another.
+//
+// A single-position request for a non-zero model slot uses kind 3: byte 3, the
+// actor as a signed byte, the model-slot byte (1..255), the layout version's
+// length (2 bytes), the number of options (4 bytes), the 13 field lengths
+// (4 bytes each), and the layout version; its reply matches kind 1.
 class InferenceClient final : public SearchEvaluator {
   public:
     // The pipe end by its file descriptor, which stays the caller's, and the
@@ -63,6 +69,11 @@ class InferenceClient final : public SearchEvaluator {
     // Unmaps the buffer; later evaluations fail.
     void close();
 
+    // Active inference server model slot: 0 for the live learning network,
+    // 1..255 for a frozen opponent slot loaded in SharedEvaluatorServer.
+    std::uint8_t modelSlot() const { return modelSlot_; }
+    void setModelSlot(std::uint8_t slot) { modelSlot_ = slot; }
+
     // The version of the networks that answered last, once the server has named one.
     const std::optional<std::string>& networkVersion() const { return networkVersion_; }
     std::uint64_t requests() const { return requests_; }        // Requests sent, of one position or several.
@@ -76,6 +87,7 @@ class InferenceClient final : public SearchEvaluator {
     int descriptor_;
     unsigned char* buffer_{nullptr};
     std::size_t bytes_{0};
+    std::uint8_t modelSlot_{0};
     std::optional<std::string> networkVersion_;
     std::vector<unsigned char> message_;
     std::uint64_t requests_{0};

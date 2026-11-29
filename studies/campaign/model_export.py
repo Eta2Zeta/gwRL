@@ -170,6 +170,57 @@ def load_initial_weights(path: str | Path, learner) -> dict[str, Any]:
     return {"path": str(path), "generation": value["generation"], "model_versions": value["model_versions"]}
 
 
+def load_opponent_export(path: str | Path, *, model_config: dict[str, Any], networks: str,
+                         layout_version: str) -> dict[str, Any]:
+    """Load a frozen historical model export for an opponent slot.
+
+    Validates architecture, network-sharing mode, zone-input layout, tensor
+    finiteness and version digests, while allowing exports from older runtime
+    sources so historical checkpoints remain playable across rules/engine fixes.
+    """
+    import hashlib
+    import json
+
+    path = Path(path)
+    value = torch.load(path, map_location="cpu", weights_only=False)
+    if not isinstance(value, dict) or set(value) != _KEYS or value.get("schema") != MODEL_EXPORT_SCHEMA:
+        raise ValueError(f"Unsupported campaign model export: {path}")
+    if value["model_config"] != model_config:
+        raise ValueError(f"Opponent export has a different network size: {path}")
+    if value["config"].get("networks", "three") != networks:
+        raise ValueError(f"Opponent export has a different number of networks: {path}")
+    if value["compatibility"].get("network_input") != layout_version:
+        raise ValueError(f"Opponent export has a different network input layout: {path}")
+    if type(value["generation"]) is not int or value["generation"] < 0:
+        raise ValueError(f"Invalid opponent export generation: {path}")
+    if (not isinstance(value["models"], dict) or set(value["models"]) != set(PLAYERS)
+            or not isinstance(value["model_versions"], dict)
+            or set(value["model_versions"]) != set(PLAYERS)):
+        raise ValueError(f"Opponent export must contain all three actor policies: {path}")
+    with torch.random.fork_rng(devices=[]):
+        models = alliance_networks(CampaignModelConfig(**value["model_config"]), networks)
+        for player, model in models.items():
+            model.load_state_dict(value["models"][player], strict=True)
+            if any(tensor.is_floating_point() and not torch.isfinite(tensor).all()
+                   for tensor in model.state_dict().values()):
+                raise ValueError(f"Opponent export contains nonfinite weights: {path}")
+            expected_version = f"{player}:generation-{value['generation']}:{_model_digest(model)}"
+            if value["model_versions"][player] != expected_version:
+                raise ValueError(f"Opponent export version does not match weights: {path}")
+    fingerprint = hashlib.sha256(json.dumps({
+        "models": value["model_versions"],
+        "model_config": value["model_config"],
+        "layout": layout_version,
+    }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return {
+        "path": str(path),
+        "generation": value["generation"],
+        "model_versions": dict(value["model_versions"]),
+        "version": fingerprint,
+        "weights": value["models"],
+    }
+
+
 def load_evaluation_models(path: str | Path, *, device: str | torch.device | None = None) -> dict[str, Any]:
     """Load policies without creating an optimizer or restoring rollout games.
 

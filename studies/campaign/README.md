@@ -387,6 +387,23 @@ time, and the run ends once the games in play have ended and a network update
 has trained on them. `--initial-models EXPORT` starts a fresh run from an export's weights
 and nothing else of that run, even if the sources have changed since, so a run
 stopped by a bug continues from its latest networks after the fix.
+
+In continuous self-play, `--opponent-fraction F` plays that share of games with
+one or two alliances controlled by frozen historical checkpoints drawn from an
+archive (`OpponentPool` in `studies/campaign/opponent_pool.py`), while keeping
+the scripted balanced policy strictly unseen for held-out evaluation
+([Q-024](../../docs/questions.md#answered),
+[design document](../../docs/design/README.md#search-guided-self-play-or-direct-policy-learning-and-which-opponents)).
+`--opponent-pool PATH` (repeatable, files or directories) seeds the archive on a
+fresh run with compatible past exports (`load_opponent_export` in
+`model_export.py`), and every new export saved by `--model-export-every` joins
+the archive automatically. `--opponent-two-seat-fraction` splits mixed games
+between 2-opponent / 1-live and 1-opponent / 2-live seatings;
+`--opponent-slots` caps how many frozen checkpoints stay loaded on the GPU at
+once (default 2, rotated once `--opponent-games-per-slot` games finish so no
+running search tree sees weights change underneath it); and
+`--opponent-simulations` sets the fast-search budget for opponent seats (which
+never generate training samples).
 `tools/record_campaign_games.py` plays recorded games from a model export, each in
 its own process, for the Campaign Observatory.
 

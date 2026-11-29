@@ -4614,13 +4614,18 @@ each. **Would settle it:** comparing learning at equal compute.
 
 #### Search-guided self-play or direct policy learning, and which opponents?
 
-**Now.** AlphaZero-style: every decision is searched, and all three alliances play
-with their latest network.
+**Now.** AlphaZero-style search-guided self-play. With `--opponent-fraction 0`
+(the default), all three alliances play with the live network. With
+`--opponent-fraction F` in continuous self-play (adopted on 29 November 2026 in
+[Q-024](../questions.md#answered)), that share of games mixes the live network
+with frozen historical checkpoints from an archive (`OpponentPool` in
+`studies/campaign/opponent_pool.py`), while the scripted balanced policy stays
+strictly unseen for held-out evaluation.
 
 **Open.** The [plan](../plans/japan_china_full_rules_plan.md#2-training-approach)
-keeps masked PPO, a policy trained without a search at every decision, as a
-competing method, and older networks as extra opponents for when held-out
-evaluation shows overfitting to the current ones. Neither has been tried.
+still keeps masked PPO, a policy trained without a search at every decision, as
+a competing method. Whether historical self-play plus a wider replay buffer
+beats pure self-play at equal compute is being measured next.
 
 **Measured** on 21 November: as the Allies against the scripted policy on the
 six held-out seeds, the network after the last network update of the training run of 19 to 21 November made 249
@@ -4657,65 +4662,52 @@ Comintern climbed to −69.6 in self-play and predicted its held-out outcome
 [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md),
 [Q-024](../questions.md#open-questions)).
 
-**How opponent diversity would be built in this codebase.** Because gwRL is a
-three-alliance game played with a shared GPU inference server
-(`SharedEvaluatorServer` in `studies/campaign/shared_evaluator.py`) under an
-8-core / 20 GB Mac budget, opponent diversity fits into four clean pieces:
+**How historical opponent diversity works in the code.** To run mixed-opponent
+games on the Mac's GPU under the 8-core / 20 GB allowance without splitting
+compiled inference batches across multiple networks, four pieces work together:
 
-1. **Per-game seat assignments (`task` in `episode_workers.py`).** Each self-play
-   game task carries a seat map naming which policy controls `axis`, `allies`
-   and `comintern`:
-   - **Pure current self-play** (e.g., 50%–70% of games): all three seats use
-     the live learning network, preserving peak-strength co-evolution.
-   - **Historical self-play / league** (e.g., 20%–35% of games, as in OpenAI
-     Five): one or two seats use the live learning network and the remaining
-     seat(s) use a frozen past model export drawn from a pool of saved
-     generations (for example, seeding the pool with update 55's
-     `generation-000036.pt` and adding periodic exports thereafter).
-   - **Optional scripted anchor seats** (e.g., 10%–15% of games): one or two
-     seats play a scripted policy from `studies/campaign/baselines.py` directly
-     in the game thread (no GPU inference needed). *Evaluation caveat:* if
-     `scripted_policy("balanced")` is used during training, it ceases to be an
-     unseen held-out test; to keep held-out evaluation clean, either train only
-     against past networks and a distinct scripted style (such as `"cautious"`
-     or a randomized aggressive variant) while reserving `"balanced"` for
-     evaluation, or add a separate unseen benchmark suite alongside it.
-2. **Which decisions enter the replay buffer (`play_episode` in
-   `studies/campaign/learning.py`).** Only seats controlled by the **live
-   learning network** generate kept training samples. Opponent seats (past
-   networks or scripted policies) never contribute policy targets, so the
-   network never trains to imitate weaker or older moves. Every kept decision of
-   a live seat is still labeled with the game's true final scores against that
-   opponent mix: because the network input (`src/zone_encoding.cpp`) does not
-   identify which opponent is across the table, the value head learns expected
-   outcomes averaged over the opponent distribution instead of overfitting to
-   one self-play partner.
-3. **Separate search trees and cheaper opponent search.** `play_episode`
-   currently keeps one `SearchTree()` shared across all three alliances. With
-   mixed opponents, each distinct network in a game keeps its own `SearchTree`
-   (or resets across opponent changes) so tree nodes never mix cached priors and
-   values from different networks. Inside a live seat's MCTS (`search_decision`
-   in `src/native_search.cpp`), simulated future turns still query the live
-   network—only real moves on the opponent's turn use the opponent policy.
-   Because frozen past-network seats produce no training samples, they never
-   need 800-simulation kept searches and can play with fast searches alone
-   (e.g., 64–150 simulations), saving GPU evaluations for the learning seats.
-4. **Serving a small rotating opponent roster on the GPU
-   (`SharedEvaluatorServer` in `studies/campaign/shared_evaluator.py`).**
-   `SharedEvaluatorServer` already groups positions across multiple networks
-   into one batched `NetworkStack` pass (`self._network_of` in `submit`), which
-   is how `--networks three` worked. Rather than keeping dozens of 81 MB
-   checkpoints resident on the GPU, the server keeps only the live network plus
-   a small active roster of **2 to 4 frozen past checkpoints** (~160–320 MB
-   extra memory), rotating slots periodically from the saved exports on disk.
-   Each inference request (`REQUEST` / `SEVERAL` in `shared_evaluator.py` and
-   `include/game/inference_client.hpp`) carries a small model-slot byte so the
-   server routes each game thread's positions to the right network while still
-   batching requests per active network cleanly on the GPU. Pairing this with a
-   wider replay window (higher `--replay-capacity` and/or lower
-   `--sample-fraction`, section 8.7) and slightly longer move sampling
-   (`--sampling-game-rounds` beyond round 1) keeps diverse openings in the
-   training deck without exceeding 8 CPU cores or 20 GB.
+1. **Per-game seat assignments (`OpponentPool` in
+   `studies/campaign/opponent_pool.py`, wired in `studies/campaign/run.py`).**
+   Each new game in `feed()` receives a `seats` map naming whether `axis`,
+   `allies` and `comintern` play on slot `0` (live learning network) or an
+   active frozen opponent slot (`1..K`). Pure self-play games (`1 - F`) keep
+   all three seats on slot `0`; mixed games (`F`) assign either one opponent
+   seat and two live seats, or two opponent seats and one live seat
+   (`--opponent-two-seat-fraction`). The archive starts from any seed exports
+   passed via `--opponent-pool` (validated for matching architecture and zone
+   input layout by `load_opponent_export` in `studies/campaign/model_export.py`,
+   which accepts exports from older engine commits) plus every new periodic
+   export written by `export_model()`, deduplicated by path and weights digest.
+   Each game records its `seats` in `manifest.json` so live performance against
+   every historical opponent can be tracked separately from pure self-play.
+2. **Only live seats produce training samples (`play_episode` in
+   `studies/campaign/learning.py`).** Decisions belonging to an opponent seat
+   (`slot > 0`) never enter `pending` or `self.replay`, so the policy head
+   never learns to imitate older or weaker moves. Live seats' kept decisions
+   are stamped with the game's true final scores against that opponent mix,
+   teaching the value head expected outcomes across diverse opponents rather
+   than one self-play partner.
+3. **Separate search trees and cheaper opponent searches (`play_episode`,
+   `LearningConfig.opponent_search_simulations`).** `play_episode` keeps one
+   `SearchTree` per distinct model slot used in the game so cached priors and
+   values from different networks never mix. Opponent seats run fast searches
+   only (`--opponent-simulations`, defaulting to `--simulations`, with no root
+   noise and reused visits counted), never expensive kept searches.
+4. **Single-network compiled passes per slot on the GPU
+   (`InferenceClient::modelSlot` in `include/game/inference_client.hpp` and
+   `SharedEvaluatorServer` in `studies/campaign/shared_evaluator.py`).**
+   Requests carry the active `model_slot` byte (kind 2 byte 1 for batched
+   `evaluateMany`, kind 3 for non-zero single-position `evaluate`). The server
+   allocates one network per active opponent slot once on the device and copies
+   weights in place on rotation (`set_opponent`), retiring a slot after
+   `--opponent-games-per-slot` assignments and rotating it only once its
+   in-flight game refcount reaches zero so no running search tree ever sees
+   weights change mid-game. To preserve `--compiled-forward` throughput,
+   `_next_slot_batch` dispatches one model slot per compiled GPU pass—picking
+   the slot with the most waiting positions while guaranteeing no waiting slot
+   waits more than two passes—so live positions and opponent positions coalesce
+   into separate single-network compiled passes that share the same compiled
+   kernels.
 
 **Would settle it:** an equal-compute comparison against pure self-play on all
 24 held-out seeds and head-to-head matches across saved checkpoints.

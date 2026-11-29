@@ -68,12 +68,16 @@ ZONE_FIELDS = ("zone_index", "zone_column", "zone_value", "global_column", "glob
 # A request: kind 1, the actor's number (-1 at chance), the layout version's
 # length, the option count and each field's length; the layout version follows.
 REQUEST = struct.Struct("<BbHI" + "I" * len(ZONE_FIELDS))
+# A single-position request for a non-zero opponent model slot (1..255): kind 3,
+# actor, slot, layout version's length, option count and each field's length.
+REQUEST_SLOT = struct.Struct("<BbBHI" + "I" * len(ZONE_FIELDS))
 # A reply: the option count and the network version's length; then the priors
 # and the three values as doubles, and the network version.
 REPLY = struct.Struct("<II")
 VALUES = struct.Struct("<3d")
 # A request of several positions, which a search sends when it gathers several
-# simulations before asking (simulations_per_request): kind 2, a zero byte, the
+# simulations before asking (simulations_per_request): kind 2, the model-slot
+# byte (0 for the live network, 1..255 for an active frozen opponent slot), the
 # layout version's length and the number of positions; then for each position
 # its actor's number (-1 at chance), its option count and each field's length,
 # its fields lying in the buffer after the previous position's; the layout
@@ -104,16 +108,27 @@ def read_request(buffer: memoryview, message: bytes) -> tuple[str | None, int, s
     return (None if actor < 0 else PLAYERS[actor]), count, layout, arrays
 
 
-def read_positions(buffer: memoryview, message: bytes) -> tuple[list[tuple[str | None, int, dict[str, np.ndarray]]], str, bool]:
+def read_slot_positions(buffer: memoryview, message: bytes) -> tuple[list[tuple[str | None, int, dict[str, np.ndarray]]], str, bool, int]:
     """A request of one position or of several: each position's actor (None at
     chance), option count and zone-input arrays, read in place from the thread's
-    buffer; the layout version; and whether the request was of several."""
-    if message[:1] != bytes((2,)):
+    buffer; the layout version; whether the request was of several; and the
+    model slot (0 for the live network, 1..255 for a frozen opponent slot)."""
+    tag = message[:1]
+    if tag == bytes((1,)):
         actor, count, layout, arrays = read_request(buffer, message)
-        return [(actor, count, arrays)], layout, False
-    kind, zero, layout_length, positions = SEVERAL.unpack_from(message)
+        return [(actor, count, arrays)], layout, False, 0
+    if tag == bytes((3,)):
+        kind, actor, slot, layout_length, count, *lengths = REQUEST_SLOT.unpack_from(message)
+        if kind != 3 or not -1 <= actor < len(PLAYERS) or len(message) != REQUEST_SLOT.size + layout_length:
+            raise ValueError("A game sent a malformed inference request")
+        layout = message[REQUEST_SLOT.size:].decode()
+        arrays, _ = _arrays(buffer, lengths, 0)
+        return [((None if actor < 0 else PLAYERS[actor]), count, arrays)], layout, False, slot
+    if tag != bytes((2,)):
+        raise ValueError("A game sent a malformed inference request")
+    kind, slot, layout_length, positions = SEVERAL.unpack_from(message)
     start = SEVERAL.size + positions * POSITION.size
-    if zero or not positions or len(message) != start + layout_length:
+    if not positions or len(message) != start + layout_length:
         raise ValueError("A game sent a malformed inference request")
     found, offset = [], 0
     for index in range(positions):
@@ -122,7 +137,13 @@ def read_positions(buffer: memoryview, message: bytes) -> tuple[list[tuple[str |
             raise ValueError("A game sent a malformed inference request")
         arrays, offset = _arrays(buffer, lengths, offset)
         found.append(((None if actor < 0 else PLAYERS[actor]), count, arrays))
-    return found, message[start:].decode(), True
+    return found, message[start:].decode(), True, slot
+
+
+def read_positions(buffer: memoryview, message: bytes) -> tuple[list[tuple[str | None, int, dict[str, np.ndarray]]], str, bool]:
+    """A request of one position or of several, without its model slot (read_slot_positions)."""
+    positions, layout, several, _ = read_slot_positions(buffer, message)
+    return positions, layout, several
 
 
 def reply_bytes(priors: Any, values: Sequence[float], version: str | None) -> bytes:
@@ -172,7 +193,20 @@ class RemoteEvaluator:
         self.connection, self.version = connection, version
         self.client = gwrl_cpp.InferenceClient(connection.fileno(), buffer_name, BUFFER_BYTES) if native else None
         self.memory = None if native else shared_memory.SharedMemory(name=buffer_name)
-        self._stats, self._network_version = ClientStats(), None
+        self._stats, self._network_version, self._model_slot = ClientStats(), None, 0
+
+    @property
+    def model_slot(self) -> int:
+        return self.client.model_slot if self.client is not None else self._model_slot
+
+    @model_slot.setter
+    def model_slot(self, slot: int) -> None:
+        if type(slot) is not int or not 0 <= slot <= 255:
+            raise ValueError("Model slot must be between 0 and 255")
+        if self.client is not None:
+            self.client.model_slot = slot
+        else:
+            self._model_slot = slot
 
     @property
     def network_version(self) -> str | None:
@@ -216,7 +250,11 @@ class RemoteEvaluator:
         number = -1 if actor is None else PLAYERS.index(actor)
         sent = time.perf_counter()
         try:
-            self.connection.send_bytes(REQUEST.pack(1, number, len(layout), zone.action_count, *lengths) + layout)
+            if self._model_slot:
+                payload = REQUEST_SLOT.pack(3, number, self._model_slot, len(layout), zone.action_count, *lengths) + layout
+            else:
+                payload = REQUEST.pack(1, number, len(layout), zone.action_count, *lengths) + layout
+            self.connection.send_bytes(payload)
             reply = self.connection.recv_bytes()
         except (EOFError, OSError) as error:  # BrokenPipeError is an OSError.
             raise EvaluatorClosed("The shared evaluator closed this game thread's pipe") from error
@@ -320,6 +358,7 @@ class _Pass:
     batch: Any                       # The laid-out positions, whose host buffers the device may still read.
     version: str | None              # The networks' version that answers it.
     seconds: float                   # The server's time on it so far.
+    slot: int = 0                    # Model slot (0 live, 1..255 frozen opponent).
 
 
 def _device_event(device: Any) -> Any:
@@ -337,6 +376,7 @@ def _device_event(device: Any) -> Any:
 class ServerStats:
     requests: int = 0                # Requests answered, each of one position or of several.
     evaluations: int = 0             # Positions answered: network evaluations.
+    opponent_evaluations: int = 0    # Subset of evaluations answered by frozen opponent slots.
     rounds: int = 0                  # Serving rounds: the waiting requests answered together.
     requests_per_round: dict[int, int] = field(default_factory=dict)
     passes: int = 0                  # Network passes: one per round, for every alliance's positions.
@@ -379,6 +419,15 @@ class SharedEvaluatorServer:
         self.memories: dict[Connection, shared_memory.SharedMemory] = {}
         self._buffers: dict[str, shared_memory.SharedMemory] = {}
         self._stack = None
+        self._network_of: dict[str, int] = {}
+        # Active frozen opponent slots (slot >= 1): models allocated once per slot
+        # on `device`, weights updated in place on rotation, each with its own stack
+        # so compiled_forward keeps running one single network per pass.
+        self._opponent_models: dict[int, dict[str, Any]] = {}
+        self._opponent_versions: dict[int, str] = {}
+        self._opponent_stacks: dict[int, tuple[Any, dict[str, int]]] = {}
+        self._pending_by_slot: dict[int, list[tuple[Connection, tuple]]] = {}
+        self._pending_age: dict[int, int] = {}
         self._computing: _Pass | None = None  # The inference batch handed to the device and not yet finished.
         # A release of the device's caches another thread asked for (release_between_steps),
         # and the event that tells it the release is done.
@@ -416,9 +465,39 @@ class SharedEvaluatorServer:
     def take_up(self, weights: dict[str, Any], version: str) -> None:
         """Answer every later request with these weights: between two inference batches."""
         from .neural import load_alliance_weights
+        if self._computing is not None and self._computing.slot == 0:
+            computing, self._computing = self._computing, None
+            self._finished(computing)
         load_alliance_weights(self.models, weights)  # One network serving all three alliances loads once.
         self._stack = None  # The stack copied the old tables; the next batch builds a new one.
         self.network_version = version
+
+    def set_opponent(self, slot: int, weights: dict[str, Any], version: str) -> None:
+        """Load frozen opponent weights into active slot >= 1 (reusing GPU tensors in place)."""
+        from .neural import alliance_networks, distinct_networks, load_alliance_weights
+        if type(slot) is not int or not 1 <= slot <= 255:
+            raise ValueError("Opponent slot must be between 1 and 255")
+        if self._computing is not None and self._computing.slot == slot:
+            computing, self._computing = self._computing, None
+            self._finished(computing)
+        opp_models = self._opponent_models.get(slot)
+        if opp_models is None:
+            distinct = distinct_networks(self.models)
+            mode = "one" if len(distinct) == 1 else "three"
+            opp_models = alliance_networks(distinct[0].config, mode, device=self.device)
+            self._opponent_models[slot] = opp_models
+        load_alliance_weights(opp_models, weights)
+        self._opponent_versions[slot] = version
+        self._opponent_stacks.pop(slot, None)
+
+    def clear_opponent(self, slot: int) -> None:
+        """Unload a frozen opponent slot when it is no longer used."""
+        if self._computing is not None and self._computing.slot == slot:
+            computing, self._computing = self._computing, None
+            self._finished(computing)
+        self._opponent_models.pop(slot, None)
+        self._opponent_versions.pop(slot, None)
+        self._opponent_stacks.pop(slot, None)
 
     def answer_as_written(self, as_written: bool) -> None:
         """Run the layers as written, not compiled, from the next inference batch while
@@ -434,6 +513,7 @@ class SharedEvaluatorServer:
         if as_written != self.as_written:
             self.as_written = as_written
             self._stack = None  # The next inference batch builds the stack it needs.
+            self._opponent_stacks.clear()
 
     def release_between_steps(self, timeout: float = 60.0) -> bool:
         """Have the serving thread release the device's caches between two inference
@@ -476,6 +556,45 @@ class SharedEvaluatorServer:
             self._stack = NetworkStack(networks, compiled=self.compiled_forward and not self.as_written)
         return self._stack
 
+    def _slot_target(self, slot: int) -> tuple[Any, dict[str, Any], dict[str, int], str | None]:
+        """Return (stack, models_by_player, network_index_by_player, version) for `slot`."""
+        if slot == 0:
+            return self.stack, self.models, self._network_of, self.network_version
+        opp_models = self._opponent_models.get(slot)
+        if opp_models is None:
+            raise ValueError(f"Inference request asked for unloaded opponent slot {slot}")
+        cached = self._opponent_stacks.get(slot)
+        if cached is None:
+            from .neural import NetworkStack, distinct_networks
+            networks = distinct_networks(opp_models)
+            network_of = {player: next(index for index, network in enumerate(networks)
+                                       if network is opp_models[player]) for player in PLAYERS}
+            stack = NetworkStack(networks, compiled=self.compiled_forward and not self.as_written)
+            cached = (stack, network_of)
+            self._opponent_stacks[slot] = cached
+        return cached[0], opp_models, cached[1], self._opponent_versions.get(slot)
+
+    def _next_slot_batch(self) -> tuple[int, list[tuple[Connection, tuple]]] | None:
+        """Pick one model slot from pending requests, keeping each pass single-network.
+
+        Prefers any slot that has waited two rounds (preventing starvation) and
+        otherwise the slot with the most waiting positions so batches coalesce.
+        """
+        if not self._pending_by_slot:
+            return None
+        starved = [(self._pending_age.get(slot, 0), sum(len(req[1][0]) for req in reqs), slot)
+                   for slot, reqs in self._pending_by_slot.items() if self._pending_age.get(slot, 0) >= 2]
+        if starved:
+            chosen = max(starved)[2]
+        else:
+            chosen = max(self._pending_by_slot,
+                         key=lambda slot: (sum(len(req[1][0]) for req in self._pending_by_slot[slot]), slot == 0))
+        batch = self._pending_by_slot.pop(chosen)
+        self._pending_age.pop(chosen, None)
+        for other in self._pending_by_slot:
+            self._pending_age[other] = self._pending_age.get(other, 0) + 1
+        return chosen, batch
+
     def serve(self, keep_running: Callable[[], bool], *, until_closed: bool = True) -> None:
         """Answer requests until keep_running() is false or, with until_closed, every
         game thread has closed its pipe. Without until_closed, serving goes on while
@@ -509,20 +628,22 @@ class SharedEvaluatorServer:
                 if self._computing is not None:
                     computing, self._computing = self._computing, None
                     self._finished(computing)
+                self._pending_by_slot.clear()
+                self._pending_age.clear()
                 for connection in self.connections:
                     connection.close()
                 self.connections = []
                 return
             before = time.perf_counter()
-            if not self.connections:  # Until a new game process's threads are added.
+            if not self.connections and not self._pending_by_slot:  # Until a new game process's threads are added.
                 time.sleep(0.05)
                 self.stats.idle_seconds += time.perf_counter() - before
                 continue
-            ready = wait(self.connections, timeout=0 if self._computing is not None else 0.05)
+            poll_zero = self._computing is not None or bool(self._pending_by_slot)
+            ready = wait(self.connections, timeout=0 if poll_zero else 0.05) if self.connections else []
             received = time.perf_counter()
-            if self._computing is None:
+            if not poll_zero:
                 self.stats.idle_seconds += received - before
-            requests = []
             for connection in ready:
                 try:
                     message = connection.recv_bytes()
@@ -530,12 +651,15 @@ class SharedEvaluatorServer:
                     self._forget(connection)
                     connection.close()
                     continue
-                requests.append((connection, read_positions(self.memories[connection].buf, message)))
+                parsed = read_slot_positions(self.memories[connection].buf, message)
+                self._pending_by_slot.setdefault(parsed[3], []).append((connection, parsed))
             receiving = time.perf_counter() - received
             self.stats.receive_seconds += receiving
+            picked = self._next_slot_batch()
             overlapping = self.overlapped and not self.as_written
-            if requests and overlapping:
-                handed = self.submit(requests, overlapped=True)
+            if picked is not None and overlapping:
+                slot, requests = picked
+                handed = self.submit(requests, overlapped=True, slot=slot)
                 handed.seconds += receiving
                 computing, self._computing = self._computing, handed
                 if computing is not None:
@@ -544,8 +668,9 @@ class SharedEvaluatorServer:
             if self._computing is not None:
                 computing, self._computing = self._computing, None
                 self._finished(computing)
-            if requests:
-                handed = self.submit(requests, overlapped=False)
+            if picked is not None:
+                slot, requests = picked
+                handed = self.submit(requests, overlapped=False, slot=slot)
                 handed.seconds += receiving
                 self._finished(handed)
 
@@ -557,28 +682,36 @@ class SharedEvaluatorServer:
 
     def answer(self, requests: Sequence[tuple[Connection, tuple]]) -> int:
         """Answer requests of one position or of several (read_positions) in one
-        network pass; returns the pass's positions."""
-        return self.finish(self.submit(requests, overlapped=False))
+        network pass per model slot; returns total positions answered."""
+        grouped: dict[int, list[tuple[Connection, tuple]]] = {}
+        for connection, payload in requests:
+            slot = payload[3] if len(payload) > 3 else 0
+            grouped.setdefault(slot, []).append((connection, payload))
+        total = 0
+        for slot, group in grouped.items():
+            total += self.finish(self.submit(group, overlapped=False, slot=slot))
+        return total
 
-    def submit(self, requests: Sequence[tuple[Connection, tuple]], *, overlapped: bool) -> _Pass:
+    def submit(self, requests: Sequence[tuple[Connection, tuple]], *, overlapped: bool, slot: int = 0) -> _Pass:
         """Lay the requests' positions out and hand their network pass to the device.
         With `overlapped`, the outputs start on their way to the host behind the pass,
         so that finishing this batch waits for its own work only."""
         import torch
         started = time.perf_counter()
-        stack = self.stack
+        stack, models, network_of, version = self._slot_target(slot)
         rows: list[list[int]] = [[] for _ in stack.models]
         items, actors, first = [], [], []
-        for connection, (positions, layout, _) in requests:
+        for connection, payload in requests:
+            positions, layout = payload[0], payload[1]
             first.append(len(items))
             for actor, count, arrays in positions:
                 readers = PLAYERS if actor is None else (actor,)
-                if any(self.models[player].layout_version != layout for player in readers):
+                if any(models[player].layout_version != layout for player in readers):
                     raise ValueError("A game sent a zone input of another layout")
                 if count != len(arrays["action_source"]):
                     raise ValueError("A game's request and zone input list different options")
                 # A chance position is rated by every network, once by each.
-                for network in sorted({self._network_of[player] for player in readers}):
+                for network in sorted({network_of[player] for player in readers}):
                     rows[network].append(len(items))
                 items.append(arrays)
                 actors.append(actor)
@@ -593,8 +726,8 @@ class SharedEvaluatorServer:
             if overlapped:
                 outputs = outputs.to("cpu", non_blocking=True)
                 event = _device_event(self.device)
-        return _Pass(requests, first, actors, order, lengths, outputs, event, batch, self.network_version,
-                     time.perf_counter() - started)
+        return _Pass(requests, first, actors, order, lengths, outputs, event, batch, version,
+                     time.perf_counter() - started, slot=slot)
 
     def finish(self, handed: _Pass) -> int:
         """Read a handed-over batch's outputs, waiting for the device, and send its
@@ -618,7 +751,8 @@ class SharedEvaluatorServer:
             values[row] = [sum(value[i] for value in found) / len(found) for i in range(3)]
         sending = time.perf_counter()
         version = handed.version
-        for index, (connection, (_, _, several)) in enumerate(requests):
+        for index, (connection, payload) in enumerate(requests):
+            several = payload[2]
             naming = version is not None and self._named.get(connection) != version
             named = version if naming else None
             start, end = first[index], first[index + 1]
@@ -639,6 +773,8 @@ class SharedEvaluatorServer:
         stats = self.stats
         stats.requests += len(requests)
         stats.evaluations += len(actors)
+        if handed.slot > 0:
+            stats.opponent_evaluations += len(actors)
         stats.rounds += 1
         stats.requests_per_round[len(requests)] = stats.requests_per_round.get(len(requests), 0) + 1
         stats.passes += 1
@@ -783,7 +919,8 @@ def play_shared_games(target: Callable[..., None], tasks: Sequence[Any], *, proc
                       feed: Callable[[], Any] | None = None,
                       lost_game: Callable[[Any, str, float], Any] | None = None,
                       compiled_forward: bool = False,
-                      crash_reports: str | None = None) -> tuple[list[Any], ServerStats]:
+                      crash_reports: str | None = None,
+                      initial_opponents: dict[int, tuple[dict[str, Any], str]] | None = None) -> tuple[list[Any], ServerStats]:
     """Play tasks in game processes, evaluating every waiting position here.
 
     `target(slots, connections, buffer_names, tasks, results)` is the game process,
@@ -994,6 +1131,9 @@ def play_shared_games(target: Callable[..., None], tasks: Sequence[Any], *, proc
             games.append(start(group))
         server = SharedEvaluatorServer(models, device, [connection for game in games for connection in game.connections],
                                        names, runtime_policy, compiled_forward=compiled_forward)
+        if initial_opponents:
+            for slot_id, (opp_weights, opp_version) in initial_opponents.items():
+                server.set_opponent(slot_id, opp_weights, opp_version)
         receiver.start()
         top_up()
         server.serve(keep_running, until_closed=False)
