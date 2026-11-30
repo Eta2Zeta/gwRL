@@ -4078,7 +4078,14 @@ stood at −60.8 (−25.7 ± 6.7 below update 55), Comintern fell further to −
 +25.6 points too optimistic on held-out play), and Axis remained flat at +20.4,
 while self-play warlord alignment slid back to 26%–28%
 ([record](../archive/records/training_256x16_update_230_2026_11_28.md),
-[Q-024](../questions.md#open-questions)).
+[Q-024](../questions.md#answered)). Switching to 93 network updates with a
+historical self-play opponent pool (`4-opponent-pool` and `5-opponent-pool`,
+~30% mixed games, 150,000-sample replay buffer) kept training games in the same
+~23-battle, ~10-influence-roll regime and still regressed against the unseen
+scripted balanced policy on Allies (−57.3, −22.2 ± 8.0 below update 55) and
+Comintern (−94.3, −12.3 ± 2.3 below update 55), while Axis stayed strong at
++19.5 ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+[Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
 
@@ -4665,7 +4672,14 @@ Comintern climbed to −69.6 in self-play and predicted its held-out outcome
 +25.6 points too optimistically
 ([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
 [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md),
-[Q-024](../questions.md#open-questions)).
+[Q-024](../questions.md#answered)). Ninety-three network updates with the
+historical self-play opponent pool below (`4-opponent-pool` and
+`5-opponent-pool`, ~30% mixed games, 150,000-sample replay buffer) still did not
+recover Allies (−57.3) or Comintern (−94.3) against the unseen scripted balanced
+policy, because every historical neural opponent played the same ~23-battle,
+~10-influence-roll regime rather than the scripted policy's 76–91 land battles
+([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+[Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
 games on the Mac's GPU under the 8-core / 20 GB allowance without splitting

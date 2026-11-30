@@ -30,7 +30,75 @@ Other open things stay in the pages that own them, and
 
 ## Open questions
 
-None at the moment.
+### Q-026: Why did historical opponent-pool training still regress on Allies and Comintern against the scripted balanced policy, and what should change next?
+
+**What the program does now.** After [Q-024](#answered), `4-opponent-pool` and
+`5-opponent-pool` trained from update 55's weights for **93 opponent-pool
+network updates** (~1,880 games, ~493 million evaluations) with ~30% mixed
+games against frozen historical self-play checkpoints (`OpponentPool` in
+`studies/campaign/opponent_pool.py`) and a 150,000-sample replay buffer while
+keeping the scripted balanced policy unseen. On all 24 held-out seeds against
+the scripted balanced policy (`evaluations-2026-11-30`,
+[pool-93 record](archive/records/training_256x16_pool_93_2026_11_30.md)),
+`pool-93` (`5-opponent-pool/run/models/generation-000048.pt`) repeated the
+pure self-play regression:
+
+- **Axis:** +19.5 (SE 2.6), +26.3 ± 6.0 above scripted (20 of 24), −1.9 ± 3.2
+  vs update 55 (9 of 24).
+- **Allies:** −57.3 (SE 3.9), **−22.2 ± 8.0 below update 55** (6 of 24) and
+  −55.1 ± 7.6 below scripted (3 of 24), with 2 war declarations on 24 of 24
+  seeds (against 1 in 24 of 24 scripted games and 22 of 24 update-55 games)
+  and `pass_interrupt` jumping from 0.2 to 13.8 per game.
+- **Comintern:** −94.3 (SE 1.6), **−12.3 ± 2.3 below update 55** (2 of 24),
+  back at the untrained baseline (−94.6), with CCP reduced to 0.38 land zones.
+
+Every training block across `3-four-games`, `4-opponent-pool` and
+`5-opponent-pool` stayed in the same low-combat, diplomacy-heavy regime (**23
+land battles** and **10 influence rolls** per game), whereas scripted balanced
+opponents play **76 to 91 land battles** and **1 influence roll** per game.
+
+**Why it matters.** Continuing `5-opponent-pool` as configured risks spending
+more days training inside the same narrow self-play regime without improving
+Allies or Comintern. At the same time, we have not yet separated two distinct
+causes:
+
+1. **Opponent-style distribution shift:** `pool-93` may actually beat update 55
+   head-to-head in neural play while failing only because no neural checkpoint
+   in the pool ever plays high-combat, aggressive land warfare.
+2. **Optimization, architecture or search regression:** Allies and Comintern
+   may have degraded even against neural opponents (for example because one
+   shared network serves three asymmetric seats, Comintern's small score
+   variance is dwarfed by Axis/Allies in the value loss, or constant learning
+   rate / 150-sim fast searches cause late forgetting).
+
+**Choices.**
+
+- **Choice A (diagnostic first — recommended):** Run a quick matched
+  **head-to-head 24-seed evaluation of `pool-93` vs `update-55`** (about 25
+  minutes, pausing `5-opponent-pool` only for the match — or evaluating while
+  deciding whether to pause `5-opponent-pool`) to distinguish cause (1) from
+  cause (2) directly before designing the next run:
+  - If `pool-93` beats `update-55` head-to-head → add **genuinely diverse
+    aggressive / exploratory training opponents** (such as a separate scripted
+    aggressive/cautious training bot, high-temperature / heavy-Dirichlet
+    search opponents, or separate-policy league agents) while keeping
+    `balanced` strictly unseen as the held-out test set.
+  - If `pool-93` loses to `update-55` head-to-head in Allies or Comintern →
+    investigate the Allies `dw=2` / Comintern collapse in the training setup
+    itself (per-seat value normalization or `--networks three`, learning-rate
+    decay, or search/sampling settings).
+- **Choice B (add training-only non-balanced scripted / noisy opponents now):**
+  Stop `5-opponent-pool` and add a separate aggressive / cautious training
+  opponent (keeping `balanced` strictly unseen) into `OpponentPool` right away,
+  without first running the head-to-head check.
+- **Choice C (let `5-opponent-pool` run longer):** Continue `5-opponent-pool`
+  through full 150,000-sample replay turnover (e.g. local update 96) to see if
+  longer opponent-pool training recovers on its own.
+
+**Recommendation.** **Choice A** — run the 25-minute `pool-93` vs `update-55`
+head-to-head diagnostic (and inspect one held-out Allies game to see exactly
+what causes the 2nd war declaration and 13.8 `pass_interrupt`s) before spending
+more GPU days on `5-opponent-pool`.
 
 ## Open elsewhere
 
