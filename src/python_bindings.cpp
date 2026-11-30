@@ -16,6 +16,7 @@
 #include <array>
 #include <cstring>
 #include <functional>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -151,6 +152,68 @@ ZoneInput zoneFromArrays(const py::dict& arrays) {
     return z;
 }
 
+// Pack all 13 int32 vectors into one flat little-endian bytes object: 13 uint32
+// lengths followed by the concatenated int32 entries. Avoids per-sample dicts
+// and 13 temporary NumPy arrays when pickling across pipes or checkpoints.
+py::bytes zonePackBytes(const ZoneInput& z) {
+    const auto fields = zoneFields(z);
+    std::array<std::uint32_t, 13> lengths{};
+    std::uint64_t totalEntries = 0;
+    for (std::size_t i = 0; i < fields.size(); ++i) {
+        const auto count = fields[i]->size();
+        if (count > std::numeric_limits<std::uint32_t>::max())
+            throw std::overflow_error("Zone input field exceeds packed format size");
+        lengths[i] = static_cast<std::uint32_t>(count);
+        totalEntries += count;
+    }
+    const std::uint64_t headerBytes = lengths.size() * sizeof(std::uint32_t);
+    const std::uint64_t totalBytes = headerBytes + totalEntries * sizeof(std::int32_t);
+    if (totalBytes > static_cast<std::uint64_t>(std::numeric_limits<py::ssize_t>::max()))
+        throw std::overflow_error("Zone input exceeds packed format size");
+    py::bytes out(nullptr, static_cast<py::ssize_t>(totalBytes));
+    char* cursor = PyBytes_AS_STRING(out.ptr());
+    std::memcpy(cursor, lengths.data(), headerBytes);
+    cursor += headerBytes;
+    for (std::size_t i = 0; i < fields.size(); ++i) {
+        const auto byteCount = fields[i]->size() * sizeof(std::int32_t);
+        if (byteCount) {
+            std::memcpy(cursor, fields[i]->data(), byteCount);
+            cursor += byteCount;
+        }
+    }
+    return out;
+}
+
+ZoneInput zoneFromBytes(const py::bytes& raw) {
+    char* data = nullptr;
+    py::ssize_t length = 0;
+    if (PyBytes_AsStringAndSize(raw.ptr(), &data, &length) != 0) throw py::error_already_set();
+    constexpr std::size_t headerBytes = 13 * sizeof(std::uint32_t);
+    if (length < static_cast<py::ssize_t>(headerBytes))
+        throw std::invalid_argument("Packed zone input is truncated");
+    std::array<std::uint32_t, 13> lengths{};
+    std::memcpy(lengths.data(), data, headerBytes);
+    std::uint64_t totalEntries = 0;
+    for (const auto count : lengths) totalEntries += count;
+    if (headerBytes + totalEntries * sizeof(std::int32_t) != static_cast<std::uint64_t>(length))
+        throw std::invalid_argument("Packed zone input length does not match its header");
+    ZoneInput z;
+    const auto fields = zoneFields(z);
+    const char* cursor = data + headerBytes;
+    for (std::size_t i = 0; i < fields.size(); ++i) {
+        const auto count = static_cast<std::size_t>(lengths[i]);
+        std::vector<std::int32_t> values(count);
+        if (count) {
+            const auto byteCount = count * sizeof(std::int32_t);
+            std::memcpy(values.data(), cursor, byteCount);
+            cursor += byteCount;
+        }
+        *fields[i] = std::move(values);
+    }
+    validateZoneInput(z);
+    return z;
+}
+
 py::dict zoneArrays(const ZoneInput& z) {
     py::dict out;
     const auto fields = zoneFields(z);
@@ -280,10 +343,13 @@ PYBIND11_MODULE(gwrl_cpp, module) {
         .def("__copy__", [](py::object self) { return self; })
         .def("__deepcopy__", [](py::object self, py::dict) { return self; })
         .def(py::pickle(
-            [](const ZoneInputHandle& self) { return py::make_tuple(self.version, zoneArrays(*self.input)); },
+            [](const ZoneInputHandle& self) { return py::make_tuple(self.version, zonePackBytes(*self.input)); },
             [](const py::tuple& state) {
                 if (state.size() != 2) throw std::invalid_argument("Invalid zone input pickle");
-                return ZoneInputHandle{std::make_shared<const ZoneInput>(zoneFromArrays(state[1].cast<py::dict>())),
+                ZoneInput decoded = py::isinstance<py::bytes>(state[1])
+                    ? zoneFromBytes(state[1].cast<py::bytes>())
+                    : zoneFromArrays(state[1].cast<py::dict>());
+                return ZoneInputHandle{std::make_shared<const ZoneInput>(std::move(decoded)),
                                        state[0].cast<std::string>()};
             }));
     module.def("campaign_zone_input", [](const std::string& version, const py::dict& arrays) {

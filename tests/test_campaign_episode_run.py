@@ -165,7 +165,7 @@ class CampaignEpisodeRunTests(unittest.TestCase):
 
     @staticmethod
     def read(path):
-        return torch.load(path, map_location="cpu", weights_only=False)
+        return run.load_checkpoint(path)
 
     @staticmethod
     def digest(path):

@@ -197,6 +197,7 @@ def open_run(run: Path) -> dict[str, Any]:
     sys.path.insert(0, str(code))
     import torch
     torch.set_num_threads(1)
+    from studies.campaign import run as campaign_run
     from studies.campaign.curriculum import make_env
     from studies.campaign.learning import _fingerprint
     from studies.campaign.model_export import load_evaluation_models
@@ -204,7 +205,11 @@ def open_run(run: Path) -> dict[str, Any]:
 
     env = make_env(1, calendar_rounds=1)
     spec = getattr(env, "raw", env).zone_encoding_spec()
-    learner = torch.load(run / "run" / "checkpoint.pt", map_location="cpu", weights_only=False)["learner"]
+    loader = getattr(campaign_run, "load_checkpoint", None)
+    loaded = (loader(run / "run" / "checkpoint.pt") if loader is not None else
+              torch.load(run / "run" / "checkpoint.pt", map_location="cpu", weights_only=False))
+    learner = loaded["learner"]
+    del loaded
     replay, metadata = learner["replay"], learner["metadata"]
     del learner
     # The version a sample records is the fingerprint the learner made of its generation's networks.

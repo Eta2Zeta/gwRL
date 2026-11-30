@@ -6,15 +6,18 @@ this module never launches another process or a background training job.
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import math
 import os
+import pickle
 import random
 import signal
 import tempfile
 import threading
 import time
+import zipfile
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
@@ -38,6 +41,11 @@ from .neural import (CampaignModelConfig, NeuralEvaluator, alliance_networks, al
 from .opponent_pool import OpponentPool, expand_pool_paths
 
 RUN_SCHEMA = "campaign-foreground-run-v1"
+# Streaming single-file checkpoint container: small torch state plus chunked
+# replay pickles so writing or loading a large replay buffer never buffers the
+# full pickled buffer twice in memory.
+CHECKPOINT_STREAM_FORMAT = "campaign-checkpoint-stream-v1"
+REPLAY_CHUNK_SIZE = 2000
 # How often self-play that never stops writes the inference server's totals to serving.jsonl.
 SERVING_LOG_SECONDS = 60.0
 
@@ -245,13 +253,31 @@ def _learner(config: RunConfig, template):
 
 
 def _save(path: Path, learner: CampaignLearner, runner: dict, *, backup_current=True):
-    payload = {"schema": RUN_SCHEMA, "runner": runner, "learner": learner.checkpoint()}
+    if isinstance(learner, CampaignLearner):
+        learner_state = learner.checkpoint(include_replay=False)
+        replay = learner.replay
+    else:
+        learner_state = learner.checkpoint()
+        replay = []
+    state_payload = {"schema": RUN_SCHEMA, "runner": runner, "learner": learner_state}
     descriptor, temporary = tempfile.mkstemp(prefix=".checkpoint-", suffix=".pt", dir=path.parent)
     try:
         with os.fdopen(descriptor, "wb") as handle:
-            # Protocol 5 writes replay arrays' bytes directly; protocol 2 creates
-            # Latin-1 text copies of them.
-            torch.save(payload, handle, pickle_protocol=5)
+            # Write an uncompressed ZIP64 container directly to disk: `state.pt`
+            # holds the models, optimizer and runner (tiny `data.pkl`), and each
+            # `replay/NNNNNN.pkl` streams REPLAY_CHUNK_SIZE samples with a fresh
+            # pickler memo table so saving never holds gigabyte BytesIO copies.
+            with zipfile.ZipFile(handle, mode="w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                with archive.open("state.pt", "w", force_zip64=True) as entry:
+                    torch.save(state_payload, entry, pickle_protocol=5)
+                chunks = 0
+                for start in range(0, len(replay), REPLAY_CHUNK_SIZE):
+                    with archive.open(f"replay/{chunks:06d}.pkl", "w", force_zip64=True) as entry:
+                        pickle.Pickler(entry, protocol=5).dump(replay[start:start + REPLAY_CHUNK_SIZE])
+                    chunks += 1
+                manifest = {"format": CHECKPOINT_STREAM_FORMAT, "schema": RUN_SCHEMA,
+                            "replay_chunks": chunks, "replay_count": len(replay)}
+                archive.writestr("manifest.json", json.dumps(manifest, sort_keys=True).encode("utf-8"))
             handle.flush()
             os.fsync(handle.fileno())
         if backup_current and path.exists():
@@ -273,9 +299,44 @@ def _save(path: Path, learner: CampaignLearner, runner: dict, *, backup_current=
             os.unlink(temporary)
 
 
-def _read(path: Path):
+def load_checkpoint(path: str | Path) -> Any:
+    """Load a foreground-run checkpoint (streaming ZIP64 container or legacy torch.save)."""
+    target = Path(path)
+    if zipfile.is_zipfile(target):
+        with zipfile.ZipFile(target, "r") as archive:
+            if "manifest.json" in archive.namelist():
+                manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+                if manifest.get("format") != CHECKPOINT_STREAM_FORMAT:
+                    raise ValueError("Unsupported foreground-run checkpoint")
+                chunk_count = manifest.get("replay_chunks")
+                expected_count = manifest.get("replay_count")
+                if (type(chunk_count) is not int or chunk_count < 0
+                        or type(expected_count) is not int or expected_count < 0):
+                    raise ValueError("Unsupported foreground-run checkpoint")
+                with archive.open("state.pt", "r") as entry:
+                    value = torch.load(entry, map_location="cpu", weights_only=False)
+                if not isinstance(value, dict) or not isinstance(value.get("learner"), dict):
+                    raise ValueError("Unsupported foreground-run checkpoint")
+                if chunk_count:
+                    replay: list[Any] = []
+                    for index in range(chunk_count):
+                        with archive.open(f"replay/{index:06d}.pkl", "r") as entry:
+                            chunk = pickle.load(entry)
+                        if not isinstance(chunk, list):
+                            raise ValueError("Unsupported foreground-run checkpoint")
+                        replay.extend(chunk)
+                    if len(replay) != expected_count:
+                        raise ValueError("Checkpoint replay count disagrees with manifest")
+                    value["learner"]["replay"] = replay
+                elif expected_count:
+                    raise ValueError("Checkpoint replay count disagrees with manifest")
+                return value
     # Our own local checkpoints contain optimizer/RNG objects as well as tensors.
-    value = torch.load(path, map_location="cpu", weights_only=False)
+    return torch.load(target, map_location="cpu", weights_only=False)
+
+
+def _read(path: Path):
+    value = load_checkpoint(path)
     if not isinstance(value, dict) or set(value) != {"schema", "runner", "learner"} or value["schema"] != RUN_SCHEMA:
         raise ValueError("Unsupported foreground-run checkpoint")
     if value["runner"]["runtime_source_sha256"] != source_hashes():
@@ -332,7 +393,7 @@ def train(args) -> int:
         "active_episode_seeds": [], "total_waves": 0,
         "episode_wave_limit": config.transitions_per_batch, "budget_extensions": []}
     if loaded:
-        learner.restore(loaded["learner"], env_template=template)
+        learner.restore(loaded["learner"], env_template=template, copy_replay=False)
     elif getattr(args, "initial_models", None) is not None:
         runner["initial_models"] = load_initial_weights(args.initial_models, learner)
     if not loaded and getattr(args, "opponent_pool", None):
@@ -347,6 +408,8 @@ def train(args) -> int:
     # Restore owns its committed state. Keeping the input archive alive pins
     # every original replay row even after the learner evicts those examples.
     loaded = None
+    if resuming:
+        gc.collect()
     extension = getattr(args, "extend_episode_budget", None)
     if extension is not None:
         old_limit = runner["episode_wave_limit"]
@@ -580,9 +643,17 @@ def train(args) -> int:
             trainer["thread"] = None
             learner.release_between_steps = None
             if learner._device_runtime is not None:
-                learner._device_runtime.release()
+                learner._device_runtime.held = False
             if trainer["error"] is not None:
+                if learner._device_runtime is not None:
+                    learner._device_runtime.release()
                 raise trainer["error"]
+            # Release MPS training buffers while no other thread touches the
+            # device (trainer has joined and server runs non-overlapped while
+            # as_written holds), keeping steady inference and checkpoint saves
+            # well within the memory allowance.
+            gc.collect()
+            learner.release_device_memory()
             timings["learning_updates"] += trainer["seconds"]
             serving = {}
             if server is not None:
@@ -876,8 +947,9 @@ def profile_command(args) -> int:
     config = RunConfig(**loaded["runner"]["config"])
     template = make_env(config.seed, calendar_rounds=config.calendar_rounds)
     learner = _learner(config, template)
-    learner.restore(loaded["learner"], env_template=template)
+    learner.restore(loaded["learner"], env_template=template, copy_replay=False)
     loaded = None
+    gc.collect()
     versions = learner.model_versions()
     version = hashlib.sha256(json.dumps(versions, sort_keys=True).encode()).hexdigest()
     evaluator = NeuralEvaluator(learner.models, version=version, runtime_policy=learner._device_runtime)

@@ -1013,15 +1013,19 @@ class CampaignLearner:
                              "torch_threads": torch.get_num_threads(),
                              "devices": {p: str(next(self.models[p].parameters()).device) for p in PLAYERS}}}
 
-    def checkpoint(self) -> dict[str, Any]:
-        """Snapshot also works halfway through a frozen rollout batch."""
-        return copy.deepcopy({
+    def checkpoint(self, *, include_replay: bool = True) -> dict[str, Any]:
+        """Snapshot also works halfway through a frozen rollout batch.
+
+        Streaming checkpoint writers pass include_replay=False and serialize
+        self.replay directly in chunks without deep-copying the whole buffer.
+        """
+        payload = copy.deepcopy({
             "schema": CHECKPOINT_SCHEMA, "metadata": self._metadata(),
             "models": {p: self.models[p].state_dict() for p in PLAYERS}, "model_versions": self.model_versions(),
             "optimizers": {p: self.optimizers[p].state_dict() for p in PLAYERS},
             "frozen_models": {p: self.frozen_models[p].state_dict() for p in PLAYERS} if self.frozen_models else None,
             "frozen_versions": self.frozen_versions, "batch_version": self.batch_version,
-            "replay": self.replay, "pending": self.pending, "batch_records": self.batch_records,
+            "replay": [], "pending": self.pending, "batch_records": self.batch_records,
             "generation": self.generation, "counters": self.counters, "action_history": self.action_history,
             "env": self.env.serialize() if self.env is not None else None,
             "env_context": _fingerprint(self.env.context()) if self.env is not None else None,
@@ -1035,13 +1039,26 @@ class CampaignLearner:
                     "policy": self.policy_random.getstate(), "search": self.search_random.getstate(),
                     "replay": self.replay_random.getstate(), "environment": self.environment_random.getstate()},
         })
+        if include_replay:
+            payload["replay"] = copy.deepcopy(self.replay)
+        return payload
 
     def _validate_sample(self, sample: Any, *, labeled: bool) -> None:
         validate_sample(sample, labeled=labeled, spec=self.zone_spec)
 
-    def restore(self, payload: Mapping[str, Any], *, env_template: Any = None) -> None:
-        """Validate staged replacements before changing models, environment or RNG."""
-        value = copy.deepcopy(dict(payload))  # Zone inputs are immutable and copy as themselves.
+    def restore(self, payload: Mapping[str, Any], *, env_template: Any = None, copy_replay: bool = True) -> None:
+        """Validate staged replacements before changing models, environment or RNG.
+
+        Callers that just loaded a checkpoint from disk and immediately discard
+        `payload` may pass copy_replay=False to avoid duplicating a large replay
+        buffer in RAM; validation still completes before any learner field changes.
+        """
+        if copy_replay or "replay" not in payload:
+            value = copy.deepcopy(dict(payload))  # Zone inputs are immutable and copy as themselves.
+        else:
+            replay_ref = payload["replay"]
+            value = copy.deepcopy({key: item for key, item in payload.items() if key != "replay"})
+            value["replay"] = list(replay_ref) if isinstance(replay_ref, list) else replay_ref
         expected = {"schema", "metadata", "models", "model_versions", "optimizers", "frozen_models",
                     "frozen_versions", "batch_version", "replay", "pending", "batch_records", "generation",
                     "counters", "action_history", "env", "env_context", "rng", "parallel_envs", "parallel_pending"}
@@ -1148,9 +1165,9 @@ class CampaignLearner:
             if value["pending"] or parallel[0].serialize() != env.serialize():
                 raise ValueError("Parallel primary environment state disagrees")
             env = parallel[0]
-        samples = [sample for name in ("replay", "pending", "batch_records") for sample in value[name]]
-        samples.extend(sample for rows in value["parallel_pending"] for sample in rows)
-        if samples and env is None:
+        has_samples = (any(value[name] for name in ("replay", "pending", "batch_records"))
+                       or any(value["parallel_pending"]))
+        if has_samples and env is None:
             raise ValueError("Replay requires an environment with a verified static context")
         rng = value["rng"]
         if set(rng) != {"python", "numpy", "torch", "cuda", "mps", "policy", "search", "replay", "environment"}:

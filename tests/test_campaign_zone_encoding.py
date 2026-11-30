@@ -86,8 +86,20 @@ class ZoneEncodingTests(unittest.TestCase):
 
     def test_pickles_and_rebuilds_without_change(self):
         zone = self.env.zone_input(tuple(self.env.legal_actions()))
-        restored = pickle.loads(pickle.dumps(zone))
+        state = zone.__getstate__()
+        self.assertEqual(len(state), 2)
+        self.assertEqual(state[0], zone.version)
+        self.assertIsInstance(state[1], bytes)
+        restored = pickle.loads(pickle.dumps(zone, protocol=5))
         self.assertTrue(restored == zone)
+        # Legacy dict-of-arrays pickles remain readable for archived checkpoints.
+        legacy = gwrl_cpp.CampaignZoneInput.__new__(gwrl_cpp.CampaignZoneInput)
+        legacy.__setstate__((zone.version, zone.arrays()))
+        self.assertTrue(legacy == zone)
+        for bad_bytes in (b"", state[1][:-4], state[1] + b"\x00\x00\x00\x00"):
+            broken_obj = gwrl_cpp.CampaignZoneInput.__new__(gwrl_cpp.CampaignZoneInput)
+            with self.assertRaises(ValueError):
+                broken_obj.__setstate__((zone.version, bad_bytes))
         rebuilt = gwrl_cpp.campaign_zone_input(zone.version, zone.arrays())
         self.assertTrue(rebuilt == zone)
         for name, change in (("action_offsets", lambda a: a[:-1]), ("zone_index", lambda a: a[::-1]),

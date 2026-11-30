@@ -124,7 +124,7 @@ class EpisodeWorkerTests(unittest.TestCase):
             stop_after_waves=stop_after_waves, extend_episode_budget=None)
         with contextlib.redirect_stdout(io.StringIO()):
             code = run.train(args)
-        return code, torch.load(directory / "checkpoint.pt", map_location="cpu", weights_only=False)
+        return code, run.load_checkpoint(directory / "checkpoint.pt")
 
     def test_resuming_after_a_batch_matches_an_uninterrupted_run(self):
         with tempfile.TemporaryDirectory() as directory:

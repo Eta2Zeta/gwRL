@@ -228,9 +228,9 @@ def load_evaluation_models(path: str | Path, *, device: str | torch.device | Non
     learner validation. This legacy path is intentionally expensive; new exports
     need only tensor loading, three model constructors and task compatibility.
     """
-    from .run import RUN_SCHEMA, RunConfig, _learner, source_hashes
+    from .run import RUN_SCHEMA, RunConfig, _learner, load_checkpoint, source_hashes
 
-    value = torch.load(path, map_location="cpu", weights_only=False)
+    value = load_checkpoint(path)
     if not isinstance(value, dict):
         raise ValueError("Unsupported campaign model export or foreground-run checkpoint")
     if value.get("schema") == RUN_SCHEMA:
@@ -247,7 +247,7 @@ def load_evaluation_models(path: str | Path, *, device: str | torch.device | Non
             raise ValueError("Model export task differs from current scenario or rules")
         with _preserve_random_and_threads():
             learner = _learner(config, template)
-            learner.restore(value["learner"], env_template=template)
+            learner.restore(value["learner"], env_template=template, copy_replay=False)
         target = resolve_neural_device(config.neural_device if device is None else device)
         models = {player: model.to(target) for player, model in learner.models.items()}
         return {"config": runner["config"], "task": runner["task"],

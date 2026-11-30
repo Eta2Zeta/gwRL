@@ -67,7 +67,8 @@ class CampaignRunTests(unittest.TestCase):
 
     @staticmethod
     def read(path):
-        return torch.load(path, map_location="cpu", weights_only=False)
+        from studies.campaign import run
+        return run.load_checkpoint(path)
 
     @staticmethod
     def files(directory):
@@ -383,6 +384,54 @@ class CampaignAtomicCheckpointTests(unittest.TestCase):
             run._save(path, learner, {"generation": 2}, backup_current=False)
             self.assertEqual(previous.read_bytes(), first)
             self.assertEqual(CampaignRunTests.read(path)["runner"], {"generation": 2})
+
+    def test_streaming_checkpoint_chunks_replay_and_validates_manifest(self):
+        import zipfile
+        from studies.campaign import run
+        from studies.campaign.curriculum import make_env
+        config = run.RunConfig(seed=1942, calendar_rounds=1, batches=1, transitions_per_batch=8,
+                               parallel_envs=1, simulations=2, max_depth=2, hidden_dim=16, message_layers=1,
+                               batch_size=4, epochs=1, replay_capacity=64, threads=1, cpu_budget=None)
+        template = make_env(config.seed, calendar_rounds=config.calendar_rounds)
+        learner = run._learner(config, template)
+        learner.run_batch(lambda seed: make_env(seed, calendar_rounds=1), 6)
+        self.assertGreaterEqual(len(learner.replay), 3)
+        runner = {"config": {"seed": 1942}, "runtime_source_sha256": run.source_hashes(), "batch_index": 1}
+        with tempfile.TemporaryDirectory(prefix="campaign-stream-tests-") as temporary:
+            path = Path(temporary) / "checkpoint.pt"
+            with patch.object(run, "REPLAY_CHUNK_SIZE", 2):
+                run._save(path, learner, runner)
+            with zipfile.ZipFile(path, "r") as archive:
+                names = set(archive.namelist())
+                self.assertIn("manifest.json", names)
+                self.assertIn("state.pt", names)
+                manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+                self.assertEqual(manifest["format"], run.CHECKPOINT_STREAM_FORMAT)
+                self.assertEqual(manifest["replay_count"], len(learner.replay))
+                self.assertGreaterEqual(manifest["replay_chunks"], 2)
+                for index in range(manifest["replay_chunks"]):
+                    self.assertIn(f"replay/{index:06d}.pkl", names)
+            loaded = run.load_checkpoint(path)
+            self.assertEqual(len(loaded["learner"]["replay"]), len(learner.replay))
+            resumed = run._learner(config, template)
+            resumed.restore(loaded["learner"], env_template=template, copy_replay=False)
+            self.assertEqual(len(resumed.replay), len(learner.replay))
+            for original, restored in zip(learner.replay, resumed.replay, strict=True):
+                self.assertTrue(original["input"] == restored["input"])
+                self.assertEqual(original["policy"], restored["policy"])
+                self.assertEqual(original["values"], restored["values"])
+            # Corrupting replay_count in manifest.json must be rejected.
+            tampered = Path(temporary) / "tampered.pt"
+            with zipfile.ZipFile(path, "r") as src, zipfile.ZipFile(tampered, "w") as dst:
+                for info in src.infolist():
+                    data = src.read(info.filename)
+                    if info.filename == "manifest.json":
+                        bad = json.loads(data.decode("utf-8"))
+                        bad["replay_count"] += 1
+                        data = json.dumps(bad).encode("utf-8")
+                    dst.writestr(info.filename, data)
+            with self.assertRaisesRegex(ValueError, "replay count disagrees"):
+                run.load_checkpoint(tampered)
 
 
 if __name__ == "__main__":
