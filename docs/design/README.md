@@ -3706,6 +3706,37 @@ below test each finished training game on new seeds *before* it enters the
 replay buffer, but still against the training mix rather than an unseen
 opponent.
 
+**How to read paired score comparisons (`+2.3 ± 2.0 (14/24)`).** Evaluation
+records report checkpoint comparisons as three numbers computed over the same
+24 held-out seeds (`uncertainty` in `studies/campaign/evaluation.py`, and
+`mean_se` in the record scripts). For example, in the Axis seat against
+`update-55` in the other two seats, `pool-189` minus `update-55` is
+**`+2.3 ± 2.0 (14/24)`**
+([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)):
+
+- **How each pair is formed:** Both checkpoints play the same seat against the
+  same opponents on each of the 24 held-out seeds, and we subtract the second
+  checkpoint's final score from the first's on every seed—on seed 1009,
+  `+26.30 − (+26.95) = −0.65`; on seed 1013, `+46.95 − (+37.25) = +9.70`; on
+  seed 1019, `+31.25 − (+24.85) = +6.40`; and so on for all 24 seeds.
+- **`+2.3` (mean difference in campaign points):** The average of those 24
+  seed-by-seed differences. Positive means the first checkpoint scored higher on
+  average; negative means the second did. One point is one point of the final
+  wealth gap defined in section 1.2.
+- **`± 2.0` (one standard error, the uncertainty on that average):** The spread
+  of the 24 differences divided by √24 (`stdev / √24`). It tells you how much
+  the 24-game average could wobble from dice and game-to-game noise alone; an
+  approximate 95% confidence interval spans roughly two standard errors either
+  side (`mean − 1.96 × SE` to `mean + 1.96 × SE`). As a quick rule of thumb:
+  when the mean is about one standard error or smaller (`+2.3 ± 2.0`, ratio
+  1.1×), the edge leans positive but 24 games alone cannot rule out luck; when
+  the mean exceeds two standard errors (`+8.0 ± 2.8`, ratio 2.9×, or
+  `+7.4 ± 1.6`, ratio 4.5×), the advantage is far above noise.
+- **`(14/24)` (paired seed win count):** How many of the 24 seeds the first
+  checkpoint beat the second on (here higher on 14 seeds, lower on 10). Reading
+  the win count beside the mean guards against one freak blowout game
+  masquerading as consistent improvement.
+
 **Repeated-state guard.** Held-out evaluation stops a game after 20 visits to the
 same full state and reports it as unfinished, with no final score.
 
