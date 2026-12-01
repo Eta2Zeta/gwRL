@@ -3829,8 +3829,11 @@ play:
   9.9 points below update 55 even as its self-play score climbed 7.2 points
   ([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
   [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md);
-  similarly after 93 opponent-pool updates,
-  [pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md)).
+  similarly after 93 and 189 opponent-pool updates, where fresh policy KL fell
+  monotonically from 0.333 to 0.282 nats and Axis rose to a new high of +24.3
+  while Allies and Comintern remained −28.7 and −13.8 below update 55,
+  [pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+  [pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md)).
 
 In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
 **health checks** (showing that optimization is stable, not diverging and not
@@ -4138,13 +4141,17 @@ stood at −60.8 (−25.7 ± 6.7 below update 55), Comintern fell further to −
 +25.6 points too optimistic on held-out play), and Axis remained flat at +20.4,
 while self-play warlord alignment slid back to 26%–28%
 ([record](../archive/records/training_256x16_update_230_2026_11_28.md),
-[Q-024](../questions.md#answered)). Switching to 93 network updates with a
-historical self-play opponent pool (`4-opponent-pool` and `5-opponent-pool`,
-~30% mixed games, 150,000-sample replay buffer) kept training games in the same
-~23-battle, ~10-influence-roll regime and still regressed against the unseen
-scripted balanced policy on Allies (−57.3, −22.2 ± 8.0 below update 55) and
-Comintern (−94.3, −12.3 ± 2.3 below update 55), while Axis stayed strong at
-+19.5 ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+[Q-024](../questions.md#answered)). Switching to a historical self-play opponent pool (`4-opponent-pool` and
+`5-opponent-pool`, ~31% mixed games, 150,000-sample replay buffer) kept
+training games in the same 23–29-battle, ~10-influence-roll regime with a
+65%–71% Axis sample share: by 93 opponent-pool updates Allies stood at −57.3,
+Comintern at −94.3 and Axis at +19.5
+([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md)),
+and after 189 opponent-pool updates (3,780 games, 855.1 million evaluations)
+Axis climbed to a new project-wide high of +24.3 (+31.0 ± 5.4 above scripted,
+21 of 24 seeds) while Allies (−63.8, −28.7 ± 7.8 below update 55) and Comintern
+(−95.8, −13.8 ± 2.7 below update 55) still did not recover
+([pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
 [Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4732,13 +4739,16 @@ Comintern climbed to −69.6 in self-play and predicted its held-out outcome
 +25.6 points too optimistically
 ([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
 [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md),
-[Q-024](../questions.md#answered)). Ninety-three network updates with the
-historical self-play opponent pool below (`4-opponent-pool` and
-`5-opponent-pool`, ~30% mixed games, 150,000-sample replay buffer) still did not
-recover Allies (−57.3) or Comintern (−94.3) against the unseen scripted balanced
-policy, because every historical neural opponent played the same ~23-battle,
-~10-influence-roll regime rather than the scripted policy's 76–91 land battles
+[Q-024](../questions.md#answered)). Through 93 and 189 network updates with the historical self-play opponent pool
+below (`4-opponent-pool` and `5-opponent-pool`, ~31% mixed games, 150,000-sample
+replay buffer), Axis climbed to a new project-wide high of +24.3 (+31.0 ± 5.4
+above scripted), yet Allies (−57.3 at `pool-93`, −63.8 at `pool-189`) and
+Comintern (−94.3, −95.8) still did not recover against the unseen scripted
+balanced policy, because every historical neural opponent played the same
+23–29-battle, ~10-influence-roll regime rather than the scripted policy's 76–91
+land battles (and 65%–71% of kept training samples belonged to Axis)
 ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+[pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
 [Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
