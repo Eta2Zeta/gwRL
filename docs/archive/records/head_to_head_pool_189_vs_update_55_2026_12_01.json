@@ -1,0 +1,838 @@
+{
+ "record": "docs/archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md",
+ "run_folder": "studies/campaign/runs/training-256x16-2026-11-25/head-to-head-2026-12-01",
+ "settings": {
+  "simulations": 64,
+  "max_depth": 16,
+  "root_noise": false,
+  "sampling_game_rounds": 0,
+  "count_reused_visits": true,
+  "simulations_per_request": 8,
+  "max_transitions": 10000,
+  "calendar_rounds": 11,
+  "processes": 5,
+  "games_per_process": 4,
+  "device": "mps",
+  "compiled_forward": true
+ },
+ "models": {
+  "pool-189": {
+   "slot": 1,
+   "path": "studies/campaign/runs/training-256x16-2026-11-25/head-to-head-2026-12-01/models/pool-189-generation-000144.pt",
+   "generation": 144,
+   "version": "96d7b50fd150989e36cfb6653008affcbff19e9bd2f7ee6e098430841edbb705",
+   "model_versions": {
+    "axis": "axis:generation-144:6a54422b21cd46d11deef365d7a7ae651ee66266d1be697eb69cef262b29c307",
+    "allies": "allies:generation-144:6a54422b21cd46d11deef365d7a7ae651ee66266d1be697eb69cef262b29c307",
+    "comintern": "comintern:generation-144:6a54422b21cd46d11deef365d7a7ae651ee66266d1be697eb69cef262b29c307"
+   }
+  },
+  "update-55": {
+   "slot": 2,
+   "path": "studies/campaign/runs/training-256x16-2026-11-25/head-to-head-2026-12-01/models/update-55-generation-000036.pt",
+   "generation": 36,
+   "version": "c9551b239249c5b17d855c70e1de95e50212caf51ffa3943a1db8ee28817faad",
+   "model_versions": {
+    "axis": "axis:generation-36:508d81b071097f59ab31b1b5d119a1f55c4617fe74387ee1f123e855730060dc",
+    "allies": "allies:generation-36:508d81b071097f59ab31b1b5d119a1f55c4617fe74387ee1f123e855730060dc",
+    "comintern": "comintern:generation-36:508d81b071097f59ab31b1b5d119a1f55c4617fe74387ee1f123e855730060dc"
+   }
+  }
+ },
+ "heldout_seed_validation": {
+  "distinct_training_seeds": 3703,
+  "disjoint_from_training": true,
+  "seeds": [
+   1009,
+   1013,
+   1019,
+   1021,
+   1031,
+   1033,
+   1039,
+   1049,
+   1051,
+   1061,
+   1063,
+   1069,
+   1087,
+   1091,
+   1093,
+   1097,
+   1103,
+   1109,
+   1117,
+   1123,
+   1129,
+   1151,
+   1153,
+   1163
+  ]
+ },
+ "compute": {
+  "total_games": 192,
+  "completed_games": 192,
+  "failed_games": 0,
+  "elapsed_seconds": 1948.96,
+  "evaluations": 11377622,
+  "evaluations_per_second": 5837.8
+ },
+ "configurations": {
+  "AAA": {
+   "seats": {
+    "axis": "pool-189",
+    "allies": "pool-189",
+    "comintern": "pool-189"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 27.194,
+     "standard_error": 1.763,
+     "n": 24
+    },
+    "allies": {
+     "mean": -46.181,
+     "standard_error": 2.073,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -75.285,
+     "standard_error": 1.871,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 13.08,
+    "allies": 8.62,
+    "comintern": 4.38
+   },
+   "wealth_mean": {
+    "axis": 60.73,
+    "allies": 24.05,
+    "comintern": 9.49
+   },
+   "decisions_by_actor_mean": {
+    "axis": 926.0,
+    "allies": 257.0,
+    "comintern": 211.6
+   },
+   "land_battles_begun_per_game": 32.1,
+   "land_battles_by_actor": {
+    "axis": 7.4,
+    "allies": 19.0,
+    "comintern": 5.8
+   },
+   "air_flights_by_actor": {
+    "axis": 22.8,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 4.3,
+    "allies": 0,
+    "comintern": 8.2
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 26.4,
+    "allies": 73.3,
+    "comintern": 16.1
+   }
+  },
+  "BBB": {
+   "seats": {
+    "axis": "update-55",
+    "allies": "update-55",
+    "comintern": "update-55"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 31.627,
+     "standard_error": 1.528,
+     "n": 24
+    },
+    "allies": {
+     "mean": -52.985,
+     "standard_error": 1.441,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -75.548,
+     "standard_error": 1.855,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 14.21,
+    "allies": 6.67,
+    "comintern": 4.25
+   },
+   "wealth_mean": {
+    "axis": 64.27,
+    "allies": 21.96,
+    "comintern": 10.68
+   },
+   "decisions_by_actor_mean": {
+    "axis": 978.0,
+    "allies": 257.0,
+    "comintern": 180.8
+   },
+   "land_battles_begun_per_game": 9.2,
+   "land_battles_by_actor": {
+    "axis": 7.0,
+    "allies": 0.5,
+    "comintern": 1.8
+   },
+   "air_flights_by_actor": {
+    "axis": 2.7,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 5.8,
+    "allies": 0,
+    "comintern": 8.0
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 0.96
+   },
+   "land_moves_by_actor": {
+    "axis": 17.4,
+    "allies": 147.8,
+    "comintern": 3.2
+   }
+  },
+  "ABB": {
+   "seats": {
+    "axis": "pool-189",
+    "allies": "update-55",
+    "comintern": "update-55"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 33.9,
+     "standard_error": 1.801,
+     "n": 24
+    },
+    "allies": {
+     "mean": -54.429,
+     "standard_error": 1.353,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -78.758,
+     "standard_error": 1.956,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 15.71,
+    "allies": 7.04,
+    "comintern": 3.75
+   },
+   "wealth_mean": {
+    "axis": 66.59,
+    "allies": 22.43,
+    "comintern": 10.26
+   },
+   "decisions_by_actor_mean": {
+    "axis": 1093.2,
+    "allies": 248.6,
+    "comintern": 176.7
+   },
+   "land_battles_begun_per_game": 9.2,
+   "land_battles_by_actor": {
+    "axis": 5.2,
+    "allies": 2.9,
+    "comintern": 1.0
+   },
+   "air_flights_by_actor": {
+    "axis": 22.5,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 7,
+    "allies": 0,
+    "comintern": 5.5
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 0.96
+   },
+   "land_moves_by_actor": {
+    "axis": 30.9,
+    "allies": 132.1,
+    "comintern": 1.7
+   }
+  },
+  "BAB": {
+   "seats": {
+    "axis": "update-55",
+    "allies": "pool-189",
+    "comintern": "update-55"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 26.827,
+     "standard_error": 2.173,
+     "n": 24
+    },
+    "allies": {
+     "mean": -44.969,
+     "standard_error": 2.541,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -74.581,
+     "standard_error": 1.336,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 12.25,
+    "allies": 8.67,
+    "comintern": 3.79
+   },
+   "wealth_mean": {
+    "axis": 59.77,
+    "allies": 23.88,
+    "comintern": 9.07
+   },
+   "decisions_by_actor_mean": {
+    "axis": 740.8,
+    "allies": 231.4,
+    "comintern": 183.4
+   },
+   "land_battles_begun_per_game": 25.2,
+   "land_battles_by_actor": {
+    "axis": 7.8,
+    "allies": 16.6,
+    "comintern": 0.9
+   },
+   "air_flights_by_actor": {
+    "axis": 0.1,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 7.1,
+    "allies": 0,
+    "comintern": 7.6
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 13.4,
+    "allies": 54.5,
+    "comintern": 1.6
+   }
+  },
+  "BBA": {
+   "seats": {
+    "axis": "update-55",
+    "allies": "update-55",
+    "comintern": "pool-189"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 25.706,
+     "standard_error": 1.694,
+     "n": 24
+    },
+    "allies": {
+     "mean": -55.065,
+     "standard_error": 1.314,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -68.035,
+     "standard_error": 2.037,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 13.04,
+    "allies": 6.46,
+    "comintern": 6.46
+   },
+   "wealth_mean": {
+    "axis": 61.55,
+    "allies": 21.16,
+    "comintern": 14.68
+   },
+   "decisions_by_actor_mean": {
+    "axis": 931.0,
+    "allies": 286.9,
+    "comintern": 225.4
+   },
+   "land_battles_begun_per_game": 17.2,
+   "land_battles_by_actor": {
+    "axis": 8.8,
+    "allies": 0.5,
+    "comintern": 7.9
+   },
+   "air_flights_by_actor": {
+    "axis": 4.0,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 3.8,
+    "allies": 0,
+    "comintern": 8.7
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 19.3,
+    "allies": 170.4,
+    "comintern": 24.8
+   }
+  },
+  "BAA": {
+   "seats": {
+    "axis": "update-55",
+    "allies": "pool-189",
+    "comintern": "pool-189"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 24.944,
+     "standard_error": 2.042,
+     "n": 24
+    },
+    "allies": {
+     "mean": -42.744,
+     "standard_error": 2.78,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -75.656,
+     "standard_error": 1.799,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 12.33,
+    "allies": 9.08,
+    "comintern": 4.08
+   },
+   "wealth_mean": {
+    "axis": 59.2,
+    "allies": 25.36,
+    "comintern": 8.9
+   },
+   "decisions_by_actor_mean": {
+    "axis": 779.9,
+    "allies": 237.1,
+    "comintern": 202.5
+   },
+   "land_battles_begun_per_game": 33.3,
+   "land_battles_by_actor": {
+    "axis": 7.7,
+    "allies": 19.7,
+    "comintern": 5.9
+   },
+   "air_flights_by_actor": {
+    "axis": 4.2,
+    "allies": 0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 4.9,
+    "allies": 0,
+    "comintern": 7.5
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 21.9,
+    "allies": 50.3,
+    "comintern": 15.5
+   }
+  },
+  "ABA": {
+   "seats": {
+    "axis": "pool-189",
+    "allies": "update-55",
+    "comintern": "pool-189"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 30.694,
+     "standard_error": 1.291,
+     "n": 24
+    },
+    "allies": {
+     "mean": -49.798,
+     "standard_error": 1.505,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -79.823,
+     "standard_error": 1.958,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 14.58,
+    "allies": 7.79,
+    "comintern": 4.21
+   },
+   "wealth_mean": {
+    "axis": 64.81,
+    "allies": 24.56,
+    "comintern": 9.55
+   },
+   "decisions_by_actor_mean": {
+    "axis": 990.0,
+    "allies": 291.4,
+    "comintern": 200.8
+   },
+   "land_battles_begun_per_game": 13.0,
+   "land_battles_by_actor": {
+    "axis": 5.3,
+    "allies": 2.7,
+    "comintern": 5
+   },
+   "air_flights_by_actor": {
+    "axis": 24.2,
+    "allies": 0.2,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 5.2,
+    "allies": 0,
+    "comintern": 8.2
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 25.0,
+    "allies": 155.8,
+    "comintern": 16.0
+   }
+  },
+  "AAB": {
+   "seats": {
+    "axis": "pool-189",
+    "allies": "pool-189",
+    "comintern": "update-55"
+   },
+   "games": 24,
+   "final_scores": {
+    "axis": {
+     "mean": 32.379,
+     "standard_error": 1.63,
+     "n": 24
+    },
+    "allies": {
+     "mean": -48.729,
+     "standard_error": 2.235,
+     "n": 24
+    },
+    "comintern": {
+     "mean": -78.388,
+     "standard_error": 1.882,
+     "n": 24
+    }
+   },
+   "land_zones_mean": {
+    "axis": 14.33,
+    "allies": 8.29,
+    "comintern": 3.54
+   },
+   "wealth_mean": {
+    "axis": 63.56,
+    "allies": 23.0,
+    "comintern": 8.18
+   },
+   "decisions_by_actor_mean": {
+    "axis": 983.6,
+    "allies": 236.7,
+    "comintern": 179.1
+   },
+   "land_battles_begun_per_game": 24.9,
+   "land_battles_by_actor": {
+    "axis": 5.3,
+    "allies": 18.6,
+    "comintern": 1.0
+   },
+   "air_flights_by_actor": {
+    "axis": 18.8,
+    "allies": 0.0,
+    "comintern": 0
+   },
+   "influence_rolls_by_actor": {
+    "axis": 7.6,
+    "allies": 0,
+    "comintern": 5.2
+   },
+   "declare_war_by_actor": {
+    "axis": 0,
+    "allies": 1,
+    "comintern": 1
+   },
+   "land_moves_by_actor": {
+    "axis": 21.0,
+    "allies": 59.4,
+    "comintern": 1.3
+   }
+  }
+ },
+ "paired_pool_189_minus_update_55": {
+  "axis": {
+   "by_opponent_pairing": {
+    "ABB minus BBB (vs (update-55, update-55))": {
+     "mean": 2.273,
+     "standard_error": 1.977,
+     "n": 24,
+     "median": 4.525,
+     "pool_189_higher_on_seeds": 14,
+     "land_zones_diff": {
+      "mean": 1.5,
+      "standard_error": 0.542,
+      "n": 24
+     }
+    },
+    "AAA minus BAA (vs (pool-189, pool-189))": {
+     "mean": 2.25,
+     "standard_error": 3.211,
+     "n": 24,
+     "median": -0.775,
+     "pool_189_higher_on_seeds": 11,
+     "land_zones_diff": {
+      "mean": 0.75,
+      "standard_error": 0.771,
+      "n": 24
+     }
+    },
+    "AAB minus BAB (vs (pool-189, update-55))": {
+     "mean": 5.552,
+     "standard_error": 2.768,
+     "n": 24,
+     "median": 5.825,
+     "pool_189_higher_on_seeds": 16,
+     "land_zones_diff": {
+      "mean": 2.083,
+      "standard_error": 0.59,
+      "n": 24
+     }
+    },
+    "ABA minus BBA (vs (update-55, pool-189))": {
+     "mean": 4.988,
+     "standard_error": 1.816,
+     "n": 24,
+     "median": 6.1,
+     "pool_189_higher_on_seeds": 18,
+     "land_zones_diff": {
+      "mean": 1.542,
+      "standard_error": 0.561,
+      "n": 24
+     }
+    }
+   },
+   "overall_across_four_pairings_seed_clustered": {
+    "mean": 3.766,
+    "standard_error": 1.171,
+    "n": 24,
+    "median": 2.95,
+    "pool_189_higher_on_seed_means": 18,
+    "pool_189_higher_on_raw_pairs": 59,
+    "raw_pairs": 96
+   }
+  },
+  "allies": {
+   "by_opponent_pairing": {
+    "BAB minus BBB (vs (update-55, update-55))": {
+     "mean": 8.017,
+     "standard_error": 2.824,
+     "n": 24,
+     "median": 8.625,
+     "pool_189_higher_on_seeds": 16,
+     "land_zones_diff": {
+      "mean": 2,
+      "standard_error": 0.558,
+      "n": 24
+     }
+    },
+    "AAA minus ABA (vs (pool-189, pool-189))": {
+     "mean": 3.617,
+     "standard_error": 2.613,
+     "n": 24,
+     "median": 3.875,
+     "pool_189_higher_on_seeds": 13,
+     "land_zones_diff": {
+      "mean": 0.833,
+      "standard_error": 0.534,
+      "n": 24
+     }
+    },
+    "AAB minus ABB (vs (pool-189, update-55))": {
+     "mean": 5.7,
+     "standard_error": 2.848,
+     "n": 24,
+     "median": 4.6,
+     "pool_189_higher_on_seeds": 14,
+     "land_zones_diff": {
+      "mean": 1.25,
+      "standard_error": 0.69,
+      "n": 24
+     }
+    },
+    "BAA minus BBA (vs (update-55, pool-189))": {
+     "mean": 12.321,
+     "standard_error": 2.769,
+     "n": 24,
+     "median": 12.3,
+     "pool_189_higher_on_seeds": 21,
+     "land_zones_diff": {
+      "mean": 2.625,
+      "standard_error": 0.558,
+      "n": 24
+     }
+    }
+   },
+   "overall_across_four_pairings_seed_clustered": {
+    "mean": 7.414,
+    "standard_error": 1.64,
+    "n": 24,
+    "median": 6.244,
+    "pool_189_higher_on_seed_means": 20,
+    "pool_189_higher_on_raw_pairs": 64,
+    "raw_pairs": 96
+   }
+  },
+  "comintern": {
+   "by_opponent_pairing": {
+    "BBA minus BBB (vs (update-55, update-55))": {
+     "mean": 7.512,
+     "standard_error": 2.71,
+     "n": 24,
+     "median": 8.05,
+     "pool_189_higher_on_seeds": 18,
+     "land_zones_diff": {
+      "mean": 2.208,
+      "standard_error": 0.64,
+      "n": 24
+     }
+    },
+    "AAA minus AAB (vs (pool-189, pool-189))": {
+     "mean": 3.102,
+     "standard_error": 2.196,
+     "n": 24,
+     "median": 1.7,
+     "pool_189_higher_on_seeds": 14,
+     "land_zones_diff": {
+      "mean": 0.833,
+      "standard_error": 0.51,
+      "n": 24
+     }
+    },
+    "ABA minus ABB (vs (pool-189, update-55))": {
+     "mean": -1.065,
+     "standard_error": 2.951,
+     "n": 24,
+     "median": 2.775,
+     "pool_189_higher_on_seeds": 13,
+     "land_zones_diff": {
+      "mean": 0.458,
+      "standard_error": 0.611,
+      "n": 24
+     }
+    },
+    "BAA minus BAB (vs (update-55, pool-189))": {
+     "mean": -1.075,
+     "standard_error": 2.071,
+     "n": 24,
+     "median": 1.0,
+     "pool_189_higher_on_seeds": 14,
+     "land_zones_diff": {
+      "mean": 0.292,
+      "standard_error": 0.516,
+      "n": 24
+     }
+    }
+   },
+   "overall_across_four_pairings_seed_clustered": {
+    "mean": 2.119,
+    "standard_error": 1.267,
+    "n": 24,
+    "median": 3.006,
+    "pool_189_higher_on_seed_means": 15,
+    "pool_189_higher_on_raw_pairs": 59,
+    "raw_pairs": 96
+   }
+  }
+ },
+ "scripted_balanced_pool_189_minus_update_55": {
+  "axis": {
+   "mean": 2.896,
+   "standard_error": 3.232,
+   "n": 24,
+   "first_higher_on_seeds": 17
+  },
+  "allies": {
+   "mean": -28.708,
+   "standard_error": 7.828,
+   "n": 24,
+   "first_higher_on_seeds": 6
+  },
+  "comintern": {
+   "mean": -13.75,
+   "standard_error": 2.733,
+   "n": 24,
+   "first_higher_on_seeds": 5
+  }
+ },
+ "strict_pure_strategy_nash_equilibria_on_mean_payoffs": [
+  {
+   "profile": "AAA",
+   "unilateral_deviation_gains": [
+    [
+     "axis",
+     "BAA",
+     -2.25
+    ],
+    [
+     "allies",
+     "ABA",
+     -3.617
+    ],
+    [
+     "comintern",
+     "AAB",
+     -3.103
+    ]
+   ]
+  }
+ ],
+ "method": "Record of the matched 192-game head-to-head neural evaluation of pool-189 vs update-55,\n1 December 2026. Reads head-to-head-2026-12-01/results.jsonl and summary.json alongside\nthe scripted held-out comparison in docs/archive/records/training_256x16_pool_189_2026_12_01.json.\nWrites docs/archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.json and draws\ndocs/archive/records/figures/head_to_head_pool_189_vs_update_55_2026_12_01.svg.\n"
+}

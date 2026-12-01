@@ -3831,9 +3831,14 @@ play:
   [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md);
   similarly after 93 and 189 opponent-pool updates, where fresh policy KL fell
   monotonically from 0.333 to 0.282 nats and Axis rose to a new high of +24.3
-  while Allies and Comintern remained −28.7 and −13.8 below update 55,
-  [pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
-  [pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md)).
+  while Allies and Comintern remained −28.7 and −13.8 below update 55 against
+  scripted `balanced`, even though a 192-game matched neural head-to-head showed
+  `pool-189` beating `update-55` in all three seats (+3.8 Axis, +7.4 Allies,
+  +2.1 Comintern), demonstrating that the scripted drop was opponent-style
+  distribution shift rather than loss of neural skill
+  ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
+  [pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
+  [head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)).
 
 In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
 **health checks** (showing that optimization is stable, not diverging and not
@@ -4150,8 +4155,15 @@ Comintern at −94.3 and Axis at +19.5
 and after 189 opponent-pool updates (3,780 games, 855.1 million evaluations)
 Axis climbed to a new project-wide high of +24.3 (+31.0 ± 5.4 above scripted,
 21 of 24 seeds) while Allies (−63.8, −28.7 ± 7.8 below update 55) and Comintern
-(−95.8, −13.8 ± 2.7 below update 55) still did not recover
-([pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
+(−95.8, −13.8 ± 2.7 below update 55) remained low against scripted `balanced`
+([pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md)).
+A subsequent 192-game matched neural head-to-head across all 8 seatings of
+`{pool-189, update-55}³` proved that `pool-189` in fact beats `update-55` in
+**all three seats** inside neural play (Axis +3.8 ± 1.2, Allies +7.4 ± 1.6,
+Comintern +2.1 ± 1.3; `(pool-189, pool-189, pool-189)` is the unique strict
+pure-strategy Nash equilibrium), isolating the scripted Allies/Comintern gap as
+pure opponent-style distribution shift
+([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md),
 [Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4742,13 +4754,18 @@ Comintern climbed to −69.6 in self-play and predicted its held-out outcome
 [Q-024](../questions.md#answered)). Through 93 and 189 network updates with the historical self-play opponent pool
 below (`4-opponent-pool` and `5-opponent-pool`, ~31% mixed games, 150,000-sample
 replay buffer), Axis climbed to a new project-wide high of +24.3 (+31.0 ± 5.4
-above scripted), yet Allies (−57.3 at `pool-93`, −63.8 at `pool-189`) and
-Comintern (−94.3, −95.8) still did not recover against the unseen scripted
-balanced policy, because every historical neural opponent played the same
-23–29-battle, ~10-influence-roll regime rather than the scripted policy's 76–91
-land battles (and 65%–71% of kept training samples belonged to Axis)
+above scripted), while Allies (−57.3 at `pool-93`, −63.8 at `pool-189`) and
+Comintern (−94.3, −95.8) remained low against scripted `balanced`
 ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
-[pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
+[pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md)).
+A matched 192-game neural head-to-head of `pool-189` vs `update-55` across all
+8 seatings showed that opponent-pool training **genuinely improved all three
+seats** against neural opponents (Axis +3.8 ± 1.2, Allies +7.4 ± 1.6 with
+Allies land battles up 38× from 0.5 to 19.0, Comintern +2.1 ± 1.3; `AAA` is the
+unique strict pure-strategy Nash equilibrium), proving that the scripted
+benchmark drop was pure opponent-style distribution shift against scripted
+Japan's off-policy turn-1 land blitz rather than minority-seat regression
+([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md),
 [Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent

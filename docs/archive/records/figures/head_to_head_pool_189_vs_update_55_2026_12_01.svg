@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="670" viewBox="0 0 980 670" role="img" aria-labelledby="title desc">
+  <title id="title">pool-189 vs update-55: neural head-to-head vs scripted balanced</title>
+  <desc id="desc">A dot chart comparing pool-189 minus update-55 in each seat on the same 24 held-out seeds across all four neural opponent pairings and their overall neural head-to-head mean against the scripted balanced difference. For Axis, the neural head-to-head mean is +3.8 (+2.3, +2.2, +5.6 and +5.0 across the four pairings) and scripted balanced is +2.9. For Allies, the neural head-to-head mean is +7.4 (+8.0, +3.6, +5.7 and +12.3 across the four pairings) while scripted balanced is −28.7. For Comintern, the neural head-to-head mean is +2.1 (+7.5, +3.1, −1.1 and −1.1 across the four pairings) while scripted balanced is −13.8.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .title { font-size: 15px; font-weight: 600; }
+      .sub { font-size: 12px; fill: #57606a; font-style: italic; }
+      .group { font-size: 13px; font-weight: 600; }
+      .label { font-size: 12px; fill: #57606a; }
+      .label-hi { font-size: 12px; fill: #1f2328; font-weight: 600; }
+      .label-sc { font-size: 12px; fill: #b42318; font-weight: 600; }
+      .tick { font-size: 12px; fill: #57606a; font-variant-numeric: tabular-nums; }
+      .value { font-size: 12px; fill: #1f2328; font-variant-numeric: tabular-nums; }
+      .value-hi { font-size: 12px; fill: #0e7490; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .value-sc { font-size: 12px; fill: #cf222e; font-weight: 600; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="979" height="669" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text class="title" x="24" y="36">pool-189 vs update-55: neural head-to-head vs scripted balanced</text>
+  <text class="sub" x="24" y="58">Paired score difference (pool-189 minus update-55) in each seat on the same 24 held-out seeds, 64 simulations to depth 16, zero noise; bars span one standard error</text>
+  <text class="sub" x="24" y="76">Positive values favor pool-189: it beats update-55 in every seat against neural opponents, losing only against scripted balanced</text>
+  <line x1="430.8" y1="100" x2="430.8" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="430.8" y="624" text-anchor="middle">−40</text>
+  <line x1="509.8" y1="100" x2="509.8" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="509.8" y="624" text-anchor="middle">−30</text>
+  <line x1="588.9" y1="100" x2="588.9" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="588.9" y="624" text-anchor="middle">−20</text>
+  <line x1="667.9" y1="100" x2="667.9" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="667.9" y="624" text-anchor="middle">−10</text>
+  <line x1="746.9" y1="100" x2="746.9" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="746.9" y="624" text-anchor="middle">0</text>
+  <line x1="826.0" y1="100" x2="826.0" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="826.0" y="624" text-anchor="middle">+10</text>
+  <line x1="905.0" y1="100" x2="905.0" y2="606" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="905.0" y="624" text-anchor="middle">+20</text>
+  <line x1="746.9" y1="100" x2="746.9" y2="606" stroke="#57606a" stroke-width="1.5"/>
+  <text class="label" x="660" y="648" text-anchor="middle">pool-189 minus update-55 in the same seat on the same 24 held-out seeds (points of final score)</text>
+  <text class="group" x="24" y="110">Axis</text>
+  <circle cx="46" cy="132" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="136">other two seats: update-55, update-55</text>
+  <line x1="749.3" y1="132" x2="780.5" y2="132" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="749.3" y1="127" x2="749.3" y2="137" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="780.5" y1="127" x2="780.5" y2="137" stroke="#54aeff" stroke-width="1.8"/>
+  <circle cx="764.9" cy="132" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="788.5" y="136">+2.3</text>
+  <circle cx="46" cy="154" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="158">other two seats: pool-189, pool-189</text>
+  <line x1="739.3" y1="154" x2="790.1" y2="154" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="739.3" y1="149" x2="739.3" y2="159" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="790.1" y1="149" x2="790.1" y2="159" stroke="#2a78d6" stroke-width="1.8"/>
+  <circle cx="764.7" cy="154" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="798.1" y="158">+2.2</text>
+  <circle cx="46" cy="176" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="180">other two seats: pool-189, update-55</text>
+  <line x1="768.9" y1="176" x2="812.7" y2="176" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="768.9" y1="171" x2="768.9" y2="181" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="812.7" y1="171" x2="812.7" y2="181" stroke="#6e7781" stroke-width="1.8"/>
+  <circle cx="790.8" cy="176" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="820.7" y="180">+5.6</text>
+  <circle cx="46" cy="198" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="202">other two seats: update-55, pool-189</text>
+  <line x1="772.0" y1="198" x2="800.7" y2="198" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="772.0" y1="193" x2="772.0" y2="203" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="800.7" y1="193" x2="800.7" y2="203" stroke="#8c959f" stroke-width="1.8"/>
+  <circle cx="786.4" cy="198" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="808.7" y="202">+5.0</text>
+  <circle cx="46" cy="220" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="224">neural head-to-head mean (all 4 pairings)</text>
+  <line x1="767.4" y1="220" x2="786.0" y2="220" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="767.4" y1="215" x2="767.4" y2="225" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="786.0" y1="215" x2="786.0" y2="225" stroke="#0e7490" stroke-width="2.5"/>
+  <circle cx="776.7" cy="220" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="794.0" y="224">+3.8</text>
+  <line x1="46" y1="233" x2="905" y2="233" stroke="#d8dee4" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="46" cy="248" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-sc" x="60" y="252">against scripted balanced (other two seats scripted)</text>
+  <line x1="744.3" y1="248" x2="795.4" y2="248" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="744.3" y1="243" x2="744.3" y2="253" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="795.4" y1="243" x2="795.4" y2="253" stroke="#cf222e" stroke-width="2.5"/>
+  <circle cx="769.8" cy="248" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-sc" x="803.4" y="252">+2.9</text>
+  <text class="group" x="24" y="282">Allies</text>
+  <circle cx="46" cy="304" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="308">other two seats: update-55, update-55</text>
+  <line x1="788.0" y1="304" x2="832.6" y2="304" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="788.0" y1="299" x2="788.0" y2="309" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="832.6" y1="299" x2="832.6" y2="309" stroke="#54aeff" stroke-width="1.8"/>
+  <circle cx="810.3" cy="304" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="840.6" y="308">+8.0</text>
+  <circle cx="46" cy="326" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="330">other two seats: pool-189, pool-189</text>
+  <line x1="754.9" y1="326" x2="796.2" y2="326" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="754.9" y1="321" x2="754.9" y2="331" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="796.2" y1="321" x2="796.2" y2="331" stroke="#2a78d6" stroke-width="1.8"/>
+  <circle cx="775.5" cy="326" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="804.2" y="330">+3.6</text>
+  <circle cx="46" cy="348" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="352">other two seats: pool-189, update-55</text>
+  <line x1="769.5" y1="348" x2="814.5" y2="348" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="769.5" y1="343" x2="769.5" y2="353" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="814.5" y1="343" x2="814.5" y2="353" stroke="#6e7781" stroke-width="1.8"/>
+  <circle cx="792.0" cy="348" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="822.5" y="352">+5.7</text>
+  <circle cx="46" cy="370" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="374">other two seats: update-55, pool-189</text>
+  <line x1="822.4" y1="370" x2="866.2" y2="370" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="822.4" y1="365" x2="822.4" y2="375" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="866.2" y1="365" x2="866.2" y2="375" stroke="#8c959f" stroke-width="1.8"/>
+  <circle cx="844.3" cy="370" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="874.2" y="374">+12.3</text>
+  <circle cx="46" cy="392" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="396">neural head-to-head mean (all 4 pairings)</text>
+  <line x1="792.6" y1="392" x2="818.5" y2="392" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="792.6" y1="387" x2="792.6" y2="397" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="818.5" y1="387" x2="818.5" y2="397" stroke="#0e7490" stroke-width="2.5"/>
+  <circle cx="805.5" cy="392" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="826.5" y="396">+7.4</text>
+  <line x1="46" y1="405" x2="905" y2="405" stroke="#d8dee4" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="46" cy="420" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-sc" x="60" y="424">against scripted balanced (other two seats scripted)</text>
+  <line x1="458.2" y1="420" x2="581.9" y2="420" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="458.2" y1="415" x2="458.2" y2="425" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="581.9" y1="415" x2="581.9" y2="425" stroke="#cf222e" stroke-width="2.5"/>
+  <circle cx="520.0" cy="420" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-sc" x="589.9" y="424">−28.7</text>
+  <text class="group" x="24" y="454">Comintern</text>
+  <circle cx="46" cy="476" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="480">other two seats: update-55, update-55</text>
+  <line x1="784.9" y1="476" x2="827.7" y2="476" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="784.9" y1="471" x2="784.9" y2="481" stroke="#54aeff" stroke-width="1.8"/>
+  <line x1="827.7" y1="471" x2="827.7" y2="481" stroke="#54aeff" stroke-width="1.8"/>
+  <circle cx="806.3" cy="476" r="4.5" fill="#54aeff" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="835.7" y="480">+7.5</text>
+  <circle cx="46" cy="498" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="502">other two seats: pool-189, pool-189</text>
+  <line x1="754.1" y1="498" x2="788.8" y2="498" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="754.1" y1="493" x2="754.1" y2="503" stroke="#2a78d6" stroke-width="1.8"/>
+  <line x1="788.8" y1="493" x2="788.8" y2="503" stroke="#2a78d6" stroke-width="1.8"/>
+  <circle cx="771.5" cy="498" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="796.8" y="502">+3.1</text>
+  <circle cx="46" cy="520" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="524">other two seats: pool-189, update-55</text>
+  <line x1="715.2" y1="520" x2="761.8" y2="520" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="715.2" y1="515" x2="715.2" y2="525" stroke="#6e7781" stroke-width="1.8"/>
+  <line x1="761.8" y1="515" x2="761.8" y2="525" stroke="#6e7781" stroke-width="1.8"/>
+  <circle cx="738.5" cy="520" r="4.5" fill="#6e7781" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="769.8" y="524">−1.1</text>
+  <circle cx="46" cy="542" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="546">other two seats: update-55, pool-189</text>
+  <line x1="722.1" y1="542" x2="754.8" y2="542" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="722.1" y1="537" x2="722.1" y2="547" stroke="#8c959f" stroke-width="1.8"/>
+  <line x1="754.8" y1="537" x2="754.8" y2="547" stroke="#8c959f" stroke-width="1.8"/>
+  <circle cx="738.4" cy="542" r="4.5" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="762.8" y="546">−1.1</text>
+  <circle cx="46" cy="564" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="568">neural head-to-head mean (all 4 pairings)</text>
+  <line x1="753.7" y1="564" x2="773.7" y2="564" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="753.7" y1="559" x2="753.7" y2="569" stroke="#0e7490" stroke-width="2.5"/>
+  <line x1="773.7" y1="559" x2="773.7" y2="569" stroke="#0e7490" stroke-width="2.5"/>
+  <circle cx="763.7" cy="564" r="5.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="781.7" y="568">+2.1</text>
+  <line x1="46" y1="577" x2="905" y2="577" stroke="#d8dee4" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="46" cy="592" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-sc" x="60" y="596">against scripted balanced (other two seats scripted)</text>
+  <line x1="616.7" y1="592" x2="659.9" y2="592" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="616.7" y1="587" x2="616.7" y2="597" stroke="#cf222e" stroke-width="2.5"/>
+  <line x1="659.9" y1="587" x2="659.9" y2="597" stroke="#cf222e" stroke-width="2.5"/>
+  <circle cx="638.3" cy="592" r="5.5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-sc" x="667.9" y="596">−13.8</text>
+</svg>

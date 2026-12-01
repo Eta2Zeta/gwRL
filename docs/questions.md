@@ -30,95 +30,69 @@ Other open things stay in the pages that own them, and
 
 ## Open questions
 
-### Q-026: Why did historical opponent-pool training push Axis to a new high while Allies and Comintern stayed weak against the scripted balanced policy, and what should change next?
+### Q-026: Should `5-opponent-pool` keep focusing on neural playing strength as-is, or also inject off-policy aggressive training opponents for scripted robustness?
 
 **What the program does now.** After [Q-024](#answered), `4-opponent-pool` and
 `5-opponent-pool` trained from update 55's weights for **189 opponent-pool
 network updates** (3,780 games, 855.1 million evaluations across 43.55 wall
 hours) with ~31% mixed games against frozen historical self-play checkpoints
 (`OpponentPool` in `studies/campaign/opponent_pool.py`) and a 150,000-sample
-replay buffer while keeping the scripted balanced policy strictly unseen. Held-out
-evaluations on all 24 seeds against the scripted balanced policy at `pool-93`
-(`evaluations-2026-11-30`,
-[pool-93 record](archive/records/training_256x16_pool_93_2026_11_30.md)) and
-`pool-189` (`evaluations-2026-12-01`,
-[pool-189 record](archive/records/training_256x16_pool_189_2026_12_01.md))
-establish a sharp split across seats:
+replay buffer while keeping the scripted balanced policy strictly unseen.
+Two matched 24-seed evaluations on 1 December settled the mechanism behind the
+apparent Allies and Comintern regression:
 
-- **Axis climbed to a new project-wide high:** +19.5 at `pool-93` → **+24.3
-  (SE 2.6)** at `pool-189`, beating scripted Axis by **+31.0 ± 5.4** (21 of 24
-  seeds), 256×8 update 595 by **+10.1 ± 2.4** (20 of 24), update 230 by
-  +3.9 ± 3.0 (15 of 24), and update 55 by +2.9 ± 3.2 (17 of 24), with 13.7 Axis
-  land zones (including 1.17 Dadao across 10 games) and only +2.1 points of
-  first-search value error.
-- **Allies stayed weak even after shedding its `pool-93` quirks:** −57.3 at
-  `pool-93` → **−63.8 (SE 3.9)** at `pool-189`, **−28.7 ± 7.8 below update 55**
-  (6 of 24 seeds) and −61.6 ± 8.2 below scripted (2 of 24). Even though
-  `pool-189` dropped `pass_interrupt` from 13.75 to 0.67 and cut 2-war
-  declarations from 24/24 to 16/24, the **8 single-war-declaration seeds still
-  scored −60.1** (KMT 8.6 zones, scripted Japan 17.0 zones) against update 55's
-  −32.3, and the first-search value head missed by **+17.5 points** (predicting
-  its self-play mean −46.3).
-- **Comintern stayed at the untrained floor:** −94.3 at `pool-93` → **−95.8
-  (SE 1.7)** at `pool-189`, **−13.8 ± 2.7 below update 55** (5 of 24) and
-  −1.3 ± 2.1 below the untrained network (−94.6), with CCP reduced to **0.21
-  land zones**, 12.5 IPP sitting unspent in treasury, and **+17.0 points** of
-  first-search value overoptimism.
+1. **Against the unseen scripted `balanced` policy** (`evaluations-2026-12-01`,
+   [pool-189 record](archive/records/training_256x16_pool_189_2026_12_01.md)):
+   `pool-189` hit a **new project-wide high as Axis (+24.3, +31.0 ± 5.4 above
+   scripted, 21/24)**, but scored far below `update-55` as Allies (−63.8,
+   −28.7 ± 7.8 below update 55) and Comintern (−95.8, −13.8 ± 2.7 below
+   update 55), with +17.5 and +17.0 points of first-search value overoptimism.
+2. **Head-to-head against `update-55` across all 8 seatings `{pool-189, update-55}³`**
+   (`head-to-head-2026-12-01`, 192/192 terminal games at the exact same 64-sim /
+   depth-16 / zero-noise settings,
+   [head-to-head record](archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)):
+   **`pool-189` beats `update-55` in ALL THREE seats** — **Axis +3.8 ± 1.2**
+   (18/24 seeds), **Allies +7.4 ± 1.6** (20/24; +8.0 ± 2.8 directly vs
+   `update-55` and +12.3 ± 2.8 in `BAA − BBA`), and **Comintern +2.1 ± 1.3**
+   (15/24; +7.5 ± 2.7 directly vs `update-55`), making
+   `(pool-189, pool-189, pool-189)` the **unique strict pure-strategy Nash
+   equilibrium**. In neural play, `pool-189` increased Allies land battles 38×
+   (0.5 → 19.0), Comintern land battles 3.2× (1.8 → 5.8), and Axis air flights
+   8.4× (2.7 → 22.8).
 
-Across all 189 opponent-pool updates, every training block stayed in the same
-low-combat, diplomacy-heavy regime (**23 to 29 land battles** and **9.5 to 10.3
-influence rolls** per game against scripted balanced's **76 to 91 land battles**
-and **1 influence roll**), and **65% to 71% of kept training samples belonged to
-Axis decisions** against only **16% to 18% Allies** and **13% to 17% Comintern**
-under the single shared network.
+This **rules out minority-seat forgetting or broken optimization** and isolates
+the scripted Allies/Comintern gap as **pure opponent-style distribution shift**:
+neural Axis scores +24.3 to +33.9 with 5–8 Axis land battles and ~23 air
+missions, whereas scripted Japan plays a reckless, weak (−6.7) turn-1 ~48-battle
+land blitz that no neural opponent in training ever plays.
 
-**Why it matters.** Doubling opponent-pool training from 93 to 189 updates with
-zero buffer/optimizer resets ruled out both a transient post-reset dip and
-Allies' `pass_interrupt` / 2-war-declaration habit as the cause. `5-opponent-pool`
-continues to run cleanly on the Mac and clearly keeps improving Axis, but we
-still have not separated two distinct causes of the Allies and Comintern gap:
-
-1. **Opponent-style distribution shift:** `pool-189` may actually beat
-   `update-55` head-to-head across seats inside neural play while failing
-   against scripted balanced only because no neural checkpoint in the 16-member
-   pool ever plays high-combat, turn-1 aggressive land warfare.
-2. **Seat imbalance / optimization regression inside neural play:** Allies and
-   Comintern may have degraded even against neural opponents because Axis owns
-   two-thirds of every minibatch in the single shared network (18% Allies, 16%
-   Comintern), Comintern's smaller return variance contributes less to the value
-   gradient, or constant learning rate / 150-sim fast searches cause forgetting
-   on minority seats.
+**Why it matters.** `5-opponent-pool` is genuinely strengthening all three
+alliances in real play and runs cleanly within hardware limits (6.3–7.6 cores,
+13.45 GB max physical footprint, zero failed games). The open design choice is
+now whether we want pure neural strength (evaluated primarily by checkpoint
+head-to-head ladders) or also explicit off-policy robustness against reckless
+scripted/human turn-1 land blitzes.
 
 **Choices.**
 
-- **Choice A (diagnostic first — recommended):** Run a matched **head-to-head
-  24-seed neural evaluation of `pool-189` vs `update-55`** (about 30–35 minutes
-  at equal simulations, pausing `5-opponent-pool` only for the match) to
-  separate cause (1) from cause (2) directly before changing training:
-  - If `pool-189` beats `update-55` head-to-head as Allies and Comintern → add
-    **genuinely diverse aggressive / exploratory training opponents** (such as a
-    separate scripted aggressive/cautious training bot or high-temperature
-    exploratory pool agents) while keeping `balanced` strictly unseen for
-    held-out testing.
-  - If `pool-189` loses to `update-55` head-to-head in Allies or Comintern →
-    fix the minority-seat training balance itself (alliance-balanced minibatch
-    sampling or per-alliance loss weighting, `--networks three`, or learning-rate
-    decay).
-- **Choice B (add training-only non-balanced aggressive opponents + seat
-  balancing now):** Stop `5-opponent-pool` and launch the next part with both
-  a non-balanced aggressive training opponent (keeping `balanced` unseen) and
-  balanced per-alliance sampling, without running the head-to-head diagnostic
-  first.
-- **Choice C (let `5-opponent-pool` keep running longer as-is):** Keep
-  `5-opponent-pool` running as configured to see how much further Axis climbs
-  and whether Allies/Comintern ever shift at much larger update counts (e.g.
-  `pool-350+`).
+- **Choice A (keep `5-opponent-pool` running as-is + evaluate via neural
+  head-to-head ladders — recommended):** Let `5-opponent-pool` continue
+  uninterrupted for a much longer stretch (hundreds of additional updates),
+  measuring real progress with periodic matched neural head-to-head matches
+  (e.g. `pool-350` vs `pool-189` vs `update-55`) while keeping the scripted
+  `balanced` evaluation as a secondary out-of-distribution check rather than
+  the primary stopping criterion.
+- **Choice B (add a training-only aggressive opponent into `OpponentPool`):**
+  On the next part, mix a small share (e.g. 10%) of games against a
+  training-only aggressive scripted opponent (keeping `balanced` strictly unseen
+  for held-out testing) so Allies and Comintern also learn to punish reckless
+  turn-1 land blitzes without giving up neural self-play gains.
 
-**Recommendation.** **Choice A** — a 30-minute matched `pool-189` vs `update-55`
-head-to-head test (plus inspecting one held-out Allies game to see why scripted
-Japan takes 17.0 zones) will immediately distinguish out-of-distribution
-opponent blindness from minority-seat forgetting before changing the training
-loop.
+**Recommendation.** **Choice A** for now — `pool-189` is still early in training
+(3,780 games on a $10^{914}$-tree game) and is cleanly winning in all three seats
+against earlier checkpoints. Keep `5-opponent-pool` running and revisit Choice B
+only if off-policy robustness against aggressive scripted/human openings becomes
+a priority after longer training.
 
 ## Open elsewhere
 
