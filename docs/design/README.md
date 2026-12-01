@@ -3766,17 +3766,57 @@ but its games' final scores varied 21% more, so the two explained 15.4% and
 ([record](../archive/records/one_network_comparison_2026_11_17.md#learning-on-each-game-before-training-on-it)).
 `tools/compare_training_runs.py` reports both for each hour of a run.
 
-**What it does not measure.** High explained variance on fresh games only shows
-that the value head predicts the outcomes of the run's *current self-play* well;
-it does not establish stronger play against outside opponents. In the 256×16
-training run, fresh-game explained variance rose from near 0 around network
-update 55 to +0.41 around network update 138 and +0.50–+0.56 around network
-updates 139 to 230 while the Allies' held-out score against the scripted
-balanced policy fell by 33.2 points at update 138 and remained 25.7 points below
-update 55 at update 230, and the Comintern fell 9.9 points below update 55 even
-as its self-play score climbed 7.2 points
-([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
-[update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md)).
+**Why there is no "superhuman" target value for KL or loss.** Unlike supervised
+learning on a fixed dataset, self-play targets move with the network, so no
+threshold of policy cross-entropy, KL divergence or value loss proves strong
+play:
+
+- **Policy cross-entropy has a game-dependent entropy floor.** Because
+  $H(\pi, p) = H(\pi) + D_{\text{KL}}(\pi \parallel p)$, even an optimal player
+  has high target entropy $H(\pi)$ in wide movement or build phases (mean 65
+  legal actions in this scenario,
+  [game-size record](../archive/records/game_size_2026_11_24.md)) and under
+  root exploration noise; in KataGo's superhuman Go runs, policy cross-entropy
+  plateaus around ~1.8–2.3 nats rather than approaching zero, and playing
+  strength keeps climbing long after the loss curves flatten. A low policy loss
+  can just as easily reflect a collapsed, deterministic habit as strong play.
+- **Search-to-prior KL divergence should stay small but non-zero while
+  learning.** The logged KL divergence
+  $D_{\text{KL}}(\pi_{\text{search}} \parallel p_{\text{net}})$ measures how
+  much the 800-simulation search shifts the raw network's prior—not the
+  update-to-update step-size KL penalized in policy-gradient methods such as PPO
+  (which is typically kept around 0.01–0.05 nats). Very large search-to-prior KL
+  (> 1 nat) means the prior is not guiding search well; KL collapsing toward 0
+  early means search is no longer finding better moves than the prior (for
+  example because the value head is flat or the prior is overconfident). During
+  active learning, a non-zero band around ~0.15–0.40 nats indicates that the
+  prior focuses search while search still supplies a real policy-improvement
+  signal.
+- **Value loss and explained variance are capped by dice and only test the
+  current training distribution.** With hundreds of combat and recruitment dice
+  rolls per game, even an exact value function has a nonzero error floor in
+  early game rounds (high explained variance by late rounds, lower when pooled
+  over rounds 1 to 11). A **buffer-to-fresh value loss ratio** near 1.0–1.7×
+  signals that the network generalizes to unseen games from the same training
+  mix rather than memorizing the replay buffer (compared with 3.3× when the
+  buffer was too small, [record](../archive/records/replay_buffer_fit_2026_11_20.md)),
+  but it does not guarantee strength or value calibration against outside
+  opponents. In the 256×16 training run, fresh-game explained variance rose from
+  near 0 around network update 55 to +0.41 around network update 138 and
+  +0.50–+0.56 around network updates 139 to 230 while the Allies' held-out score
+  against the scripted balanced policy fell by 33.2 points at update 138 and
+  remained 25.7 points below update 55 at update 230, and the Comintern fell
+  9.9 points below update 55 even as its self-play score climbed 7.2 points
+  ([update-138 record](../archive/records/training_256x16_update_138_2026_11_27.md),
+  [update-230 record](../archive/records/training_256x16_update_230_2026_11_28.md);
+  similarly after 93 opponent-pool updates,
+  [pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md)).
+
+In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
+**health checks** (showing that optimization is stable, not diverging and not
+memorizing the replay buffer), while actual strength—and whether a network is
+approaching superhuman play—can only be established by held-out matches against
+strong outside opponents and tournament ladders across checkpoints.
 
 ## 11. Known gaps and open questions
 
