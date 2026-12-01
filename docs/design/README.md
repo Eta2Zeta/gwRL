@@ -3677,14 +3677,34 @@ forward. [Replay example and checks](../../tools/verify_campaign_replay_viewer.m
 
 ## 10. Measuring strength
 
-**Held-out evaluation** (`studies/campaign/evaluation.py`) fixes the networks
-being tested and plays them against simple scripted opponents (`balanced` and
-`cautious`), one side at a time, on seeds that training never used: unless told
-otherwise, the 24 seeds of `HELDOUT_SEEDS` in the same file, the primes from
-1009 to 1163. With 24 games a network's mean final score has half the standard
-error it has with 6. Its searches have no exploration noise, and it plays the
-most visited action at every decision (section 4.5). It measures playing strength; it is not a network
-evaluation (section 9.2).
+**What "held-out" means.** In machine learning, *held-out* means set aside from
+training and reserved strictly for testing—like exam questions a student has
+never seen while studying—so the test measures genuine skill rather than
+memorizing training cases. **Held-out evaluation**
+(`studies/campaign/evaluation.py`) holds three things out from training:
+
+- **Held-out seeds (unseen dice).** A game's seed determines its random dice
+  rolls. Training draws random 63-bit seeds; evaluation plays the fixed 24 prime
+  seeds from 1009 to 1163 (`HELDOUT_SEEDS` in `studies/campaign/evaluation.py`),
+  and `validate_heldout_seeds` refuses to run if any evaluation seed ever
+  appeared in training. Reusing those same 24 seeds across checkpoints also lets
+  us pair results seed by seed to cancel out dice luck; 24 games give half the
+  standard error of 6.
+- **Held-out opponents (unseen play style).** The tested network plays one
+  alliance at a time against simple scripted opponents (`balanced` and
+  `cautious`, `studies/campaign/baselines.py`) that training never plays
+  against—even with historical opponent diversity ([Q-024](../questions.md#answered)),
+  `balanced` stays strictly out of training so the network cannot overfit to
+  exploits of the benchmark bot.
+- **Frozen exam conditions.** The network's weights never update during
+  evaluation, its searches have no exploration noise, and it plays the most
+  visited action at every decision (section 4.5).
+
+Held-out evaluation measures playing strength; it is not a network evaluation
+(section 9.2). By contrast, [losses on fresh games](#losses-on-fresh-games)
+below test each finished training game on new seeds *before* it enters the
+replay buffer, but still against the training mix rather than an unseen
+opponent.
 
 **Repeated-state guard.** Held-out evaluation stops a game after 20 visits to the
 same full state and reports it as unfinished, with no final score.
