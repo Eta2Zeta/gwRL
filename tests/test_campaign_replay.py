@@ -147,7 +147,7 @@ class CampaignReplayTests(unittest.TestCase):
         seed = 8734813948184186716
         env = make_env(seed, calendar_rounds=1)
         metadata = {"seed": seed}
-        replay = replay_module._new_replay(env, metadata)
+        replay = replay_module.new_replay(env, metadata)
         self.assertEqual(json.loads(json.dumps(replay))["metadata"]["seed"], str(seed))
         self.assertEqual(metadata["seed"], seed)
 

@@ -3675,6 +3675,70 @@ priors, the simulations' visit counts and the action actually played. If the nex
 event is a dice roll, the combat and dice panel shows the outcome once you go
 forward. [Replay example and checks](../../tools/verify_campaign_replay_viewer.mjs)
 
+### 9.5 Playing a network yourself
+
+A person can take one alliance and play a whole game against a network, in the
+browser, on the Observatory's board. It measures nothing and trains nothing: it
+lets a person see how a network plays, and it saves each game in a form later
+work can read. [Guide](../../web/campaign_viewer/play.md)
+
+**One game, three alliances.** A local server holds one game, started from a
+seed as a self-play game is (section 7.1). The person plays one alliance, and
+the network of one model export (section 8.4) plays the other two. The server
+goes through the game's states (section 2.2) one at a time: at a chance event
+it has the engine roll the dice; at a decision of one of the network's
+alliances it searches and plays the action; at a decision of the person's
+alliance it waits for the person. [Server](../../studies/campaign/play.py)
+
+**The same legal actions.** The person chooses from the list of legal actions
+of section 2.3, through the adapter the search uses
+(`studies/shared/campaign_adapter.py`), so nothing is open to a person that is
+closed to a network, or the other way round. The page shows each legal action
+as a sentence, grouped by the units that act, and marks on the board the zones
+it touches; units a person cannot tell apart are shown as one stack. It decides
+nothing about what is legal: the server plays an action only if the engine
+lists it at that moment.
+[Sentences](../../studies/campaign/action_text.py) ·
+[The list](../../web/campaign_viewer/play-model.js) ·
+[The page](../../web/campaign_viewer/play.js)
+
+**The network's search.** The C++ search of section 4, set as a fast search of
+self-play is (section 7.1): 150 simulations, counting the visits its reused
+tree already holds, no exploration noise and no depth limit. It plays the most
+visited action (section 4.5) in every game round, where self-play draws its
+action from the visit shares in game round 1. The network runs in the server's
+own process on the CPU, one state at a time, without an inference server
+(section 9.2), so a game can be played beside a training run that has the GPU.
+On one CPU thread of the Mac, beside a training run, a searched decision of the
+256×16 network took 0.98 seconds on average in one game, and the longest wait
+for the network, its actions of one game round, was 4 minutes
+([record](../archive/records/play_server_2026_12_02.md)).
+
+**What is saved.** After every action and every dice roll the server adds a
+line to the game's move log, in the form a training run's game processes write
+(`write_move` in `studies/campaign/learning.py`): the game's seed first, then
+every action and every dice roll in order. With the seed they rebuild the game
+exactly, because the game's own random stream rolls its dice. The log also says
+which alliance the person played, for each action whether the person or the
+network chose it, and at the end the three final scores (section 2.4). The
+server saves the events too, as the Observatory draws them (section 9.4), with
+the search behind each of the network's decisions, and at the end writes the
+game as a replay. A game that was closed is rebuilt from its move log and goes
+on from where it stopped.
+
+For example, in the game with seed 19361941 in which the person's alliance was
+the Axis, played on 2 December 2026 to check the page
+([record](../archive/records/play_server_2026_12_02.md)), the 2nd event is the
+network's decision for the Comintern, whether the CCP declares war on Japan: two
+legal actions, declare or pass. Its search gave the declaration 119 of the 150
+visits and the pass 31, and expected final scores of +23.5 for the Axis, −45.2
+for the Allies and −76.7 for the Comintern; the server played the declaration.
+The 59th event is the person's: an Infantry attacks Beiping from Rehe. The page
+asked first, because the attack, tried on a copy of the game, put Japan at war
+with the KMT and eight warlords (`PlayGame._new_wars`). In the move log the
+network's action follows a line with its search's seed and settings, and the
+person's action is marked `"by": "human"`.
+
 ## 10. Measuring strength
 
 **What "held-out" means.** In machine learning, *held-out* means set aside from

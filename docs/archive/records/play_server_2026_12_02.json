@@ -1,0 +1,553 @@
+{
+ "method": "The numbers of docs/archive/records/play_server_2026_12_02.md, from the saved games.\n\nThree whole games were played on 2 December 2026 through the play page\n(web/campaign_viewer/play.html) against the play server\n(studies/campaign/play.py), one as each alliance; the server saved them in\ngames/. This script reads each game's steps.jsonl, the events as the server\nwrote them, and counts who chose what, how long the network's searches took and\nhow long the person waited; it rebuilds each game from its moves.jsonl with\ntools/replay_game_moves.py; it reads the 192 games of the head-to-head\nmatch of 1 December for each alliance's decisions and passes on declaration\noffers; and it adds the forward-pass times that forward_pass_times.py wrote\nbeside it. Run it from the repository root:\n\n    ./.venv/bin/python studies/campaign/runs/play-page-check-2026-12-02/summarize.py OUT.json\n",
+ "games": [
+  {
+   "game": "2026-12-02-152511-comintern-seed-1293006003",
+   "person_plays": "comintern",
+   "seed": "1293006003",
+   "model_export": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000264.pt",
+   "generation": 264,
+   "simulations": 150,
+   "events": 2036,
+   "dice_rolls": 100,
+   "actions_by_alliance": {
+    "axis": {
+     "one legal action": 33,
+     "searched, two or more legal actions": 726
+    },
+    "allies": {
+     "declarations of war at an offer": 1,
+     "one legal action": 44,
+     "passes on a declaration offer": 21,
+     "searched, two or more legal actions": 130
+    },
+    "comintern": {
+     "chosen by the person or the stand-in": 92,
+     "played for the person: only legal action": 120,
+     "played for the person: pass on a declaration offer": 791
+    }
+   },
+   "kinds_of_action_the_person_or_stand_in_chose": {
+    "movement_route": 22,
+    "recruitment_roll": 20,
+    "end_phase": 12,
+    "land_take_casualty": 7,
+    "economy_purchase": 7,
+    "land_retreat_begin": 5,
+    "recruitment_place_militia": 5,
+    "influence_roll": 4,
+    "economy_place": 4,
+    "land_begin_battle": 3,
+    "land_continue_fighting": 2,
+    "pass_interrupt": 1
+   },
+   "final_scores": {
+    "axis": 19.25,
+    "allies": -29.75,
+    "comintern": -89.15
+   },
+   "the_server_rebuilt_the_game_from_its_move_log": true,
+   "the_replay_tool_rebuilds_the_game_from_its_move_log": true,
+   "resumed_from_its_saved_moves_before_events": [
+    7,
+    30,
+    140
+   ],
+   "started": "2026-12-02T15:25:12",
+   "finished": "2026-12-02T16:18:21",
+   "seconds_from_start_to_end": 3189.0,
+   "search_seconds": {
+    "timed_from_event": 140,
+    "game_round_of_the_first_timed_event": 2,
+    "searched_decisions": {
+     "count": 823,
+     "sum": 808.2,
+     "mean": 0.982,
+     "median": 0.966,
+     "tenth_percentile": 0.816,
+     "ninetieth_percentile": 1.193,
+     "least": 0.013,
+     "most": 2.086
+    },
+    "by_what_came_before": {
+     "an action of the network, tree reused": {
+      "count": 271,
+      "sum": 258.6,
+      "mean": 0.954,
+      "median": 0.942,
+      "tenth_percentile": 0.691,
+      "ninetieth_percentile": 1.221,
+      "least": 0.013,
+      "most": 1.703
+     },
+     "an action of the person, new tree": {
+      "count": 50,
+      "sum": 52.8,
+      "mean": 1.056,
+      "median": 1.016,
+      "tenth_percentile": 0.896,
+      "ninetieth_percentile": 1.258,
+      "least": 0.872,
+      "most": 1.563
+     },
+     "an action of the person, tree reused": {
+      "count": 487,
+      "sum": 481.7,
+      "mean": 0.989,
+      "median": 0.966,
+      "tenth_percentile": 0.846,
+      "ninetieth_percentile": 1.164,
+      "least": 0.058,
+      "most": 2.086
+     },
+     "dice, new tree": {
+      "count": 6,
+      "sum": 6.2,
+      "mean": 1.032,
+      "median": 1.048,
+      "tenth_percentile": 0.898,
+      "ninetieth_percentile": 1.08,
+      "least": 0.898,
+      "most": 1.141
+     },
+     "dice, tree reused": {
+      "count": 9,
+      "sum": 8.8,
+      "mean": 0.982,
+      "median": 1.012,
+      "tenth_percentile": 0.834,
+      "ninetieth_percentile": 1.034,
+      "least": 0.834,
+      "most": 1.111
+     }
+    },
+    "with_a_new_tree": {
+     "count": 56,
+     "sum": 59.0,
+     "mean": 1.053,
+     "median": 1.02,
+     "tenth_percentile": 0.898,
+     "ninetieth_percentile": 1.246,
+     "least": 0.872,
+     "most": 1.563
+    },
+    "with_the_reused_tree": {
+     "count": 767,
+     "sum": 749.2,
+     "mean": 0.977,
+     "median": 0.961,
+     "tenth_percentile": 0.806,
+     "ninetieth_percentile": 1.186,
+     "least": 0.013,
+     "most": 2.086
+    },
+    "by_game_round": {
+     "2": {
+      "network_actions": 27,
+      "seconds": 18.7
+     },
+     "3": {
+      "network_actions": 32,
+      "seconds": 21.9
+     },
+     "4": {
+      "network_actions": 31,
+      "seconds": 23.9
+     },
+     "5": {
+      "network_actions": 33,
+      "seconds": 26.5
+     },
+     "6": {
+      "network_actions": 246,
+      "seconds": 248.9
+     },
+     "7": {
+      "network_actions": 41,
+      "seconds": 35.5
+     },
+     "8": {
+      "network_actions": 161,
+      "seconds": 160.5
+     },
+     "9": {
+      "network_actions": 109,
+      "seconds": 94.5
+     },
+     "10": {
+      "network_actions": 92,
+      "seconds": 74.3
+     },
+     "11": {
+      "network_actions": 122,
+      "seconds": 103.9
+     }
+    }
+   },
+   "waits_between_the_persons_own_choices": {
+    "waits": 73,
+    "with_a_network_action": 15,
+    "seconds_of_those_with_a_network_action": {
+     "count": 15,
+     "sum": 808.5,
+     "mean": 53.9,
+     "median": 23.9,
+     "tenth_percentile": 1.0,
+     "ninetieth_percentile": 102.0,
+     "least": 1.0,
+     "most": 248.9
+    },
+    "five_longest": [
+     {
+      "from_event": 566,
+      "game_round": 6,
+      "events": 428,
+      "network_actions": 246,
+      "seconds": 248.9
+     },
+     {
+      "from_event": 1136,
+      "game_round": 8,
+      "events": 258,
+      "network_actions": 161,
+      "seconds": 160.5
+     },
+     {
+      "from_event": 1844,
+      "game_round": 11,
+      "events": 178,
+      "network_actions": 115,
+      "seconds": 102.0
+     },
+     {
+      "from_event": 1424,
+      "game_round": 9,
+      "events": 156,
+      "network_actions": 99,
+      "seconds": 86.7
+     },
+     {
+      "from_event": 1636,
+      "game_round": 10,
+      "events": 159,
+      "network_actions": 92,
+      "seconds": 74.3
+     }
+    ]
+   }
+  },
+  {
+   "game": "2026-12-02-153352-axis-seed-19361941",
+   "person_plays": "axis",
+   "seed": "19361941",
+   "model_export": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000264.pt",
+   "generation": 264,
+   "simulations": 150,
+   "events": 1266,
+   "dice_rolls": 159,
+   "actions_by_alliance": {
+    "axis": {
+     "chosen by the person or the stand-in": 628,
+     "played for the person: only legal action": 78
+    },
+    "allies": {
+     "one legal action": 74,
+     "passes on a declaration offer": 25,
+     "searched, two or more legal actions": 135
+    },
+    "comintern": {
+     "declarations of war at an offer": 1,
+     "one legal action": 94,
+     "searched, two or more legal actions": 98
+    }
+   },
+   "kinds_of_action_the_person_or_stand_in_chose": {
+    "naval_start_move": 136,
+    "naval_route": 130,
+    "movement_route": 62,
+    "economy_purchase": 43,
+    "naval_enter_port": 32,
+    "naval_force_add": 27,
+    "end_phase": 26,
+    "air_fly": 26,
+    "economy_place": 22,
+    "air_land_noncombat": 21,
+    "naval_load": 12,
+    "economy_research": 11,
+    "naval_unload": 11,
+    "land_begin_battle": 9,
+    "air_ground_attack": 8,
+    "air_start_patrol": 6,
+    "land_continue_fighting": 5,
+    "air_end_patrol": 5,
+    "air_support": 3,
+    "air_land": 3,
+    "naval_decline_scramble": 3,
+    "naval_scramble": 3,
+    "air_defend": 3,
+    "naval_strategic_pickup": 3,
+    "air_failed_landing": 3,
+    "economy_advance": 2,
+    "naval_declare_assault": 2,
+    "land_take_casualty": 2,
+    "naval_sub_protected": 2,
+    "naval_strategic_continue": 2,
+    "naval_select_bombardment": 1,
+    "economy_request_rail": 1,
+    "naval_designate_raider": 1,
+    "naval_begin_assault": 1,
+    "land_retreat_begin": 1
+   },
+   "final_scores": {
+    "axis": 16.65,
+    "allies": -33.85,
+    "comintern": -86.15
+   },
+   "the_server_rebuilt_the_game_from_its_move_log": true,
+   "the_replay_tool_rebuilds_the_game_from_its_move_log": true,
+   "resumed_from_its_saved_moves_before_events": [
+    40,
+    53,
+    102
+   ],
+   "started": "2026-12-02T15:33:53",
+   "finished": "2026-12-02T15:46:10",
+   "seconds_from_start_to_end": 737.0
+  },
+  {
+   "game": "2026-12-02-154918-allies-seed-424242",
+   "person_plays": "allies",
+   "seed": "424242",
+   "model_export": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000264.pt",
+   "generation": 264,
+   "simulations": 150,
+   "events": 1666,
+   "dice_rolls": 129,
+   "actions_by_alliance": {
+    "axis": {
+     "one legal action": 41,
+     "searched, two or more legal actions": 818
+    },
+    "allies": {
+     "chosen by the person or the stand-in": 156,
+     "played for the person: only legal action": 60,
+     "played for the person: pass on a declaration offer": 281
+    },
+    "comintern": {
+     "declarations of war at an offer": 1,
+     "one legal action": 104,
+     "searched, two or more legal actions": 77
+    }
+   },
+   "kinds_of_action_the_person_or_stand_in_chose": {
+    "movement_route": 58,
+    "economy_purchase": 29,
+    "economy_place": 27,
+    "end_phase": 21,
+    "land_continue_fighting": 8,
+    "land_begin_battle": 8,
+    "land_take_casualty": 4,
+    "land_retreat_begin": 1
+   },
+   "final_scores": {
+    "axis": 43.85,
+    "allies": -55.65,
+    "comintern": -80.65
+   },
+   "the_server_rebuilt_the_game_from_its_move_log": true,
+   "the_replay_tool_rebuilds_the_game_from_its_move_log": true,
+   "resumed_from_its_saved_moves_before_events": [],
+   "started": "2026-12-02T15:49:19",
+   "finished": "2026-12-02T16:03:28",
+   "seconds_from_start_to_end": 849.0
+  }
+ ],
+ "kinds_of_action_chosen_through_the_page_in_any_of_the_games": {
+  "count": 39,
+  "kinds": [
+   "air_defend",
+   "air_end_patrol",
+   "air_failed_landing",
+   "air_fly",
+   "air_ground_attack",
+   "air_land",
+   "air_land_noncombat",
+   "air_start_patrol",
+   "air_support",
+   "economy_advance",
+   "economy_place",
+   "economy_purchase",
+   "economy_request_rail",
+   "economy_research",
+   "end_phase",
+   "influence_roll",
+   "land_begin_battle",
+   "land_continue_fighting",
+   "land_retreat_begin",
+   "land_take_casualty",
+   "movement_route",
+   "naval_begin_assault",
+   "naval_declare_assault",
+   "naval_decline_scramble",
+   "naval_designate_raider",
+   "naval_enter_port",
+   "naval_force_add",
+   "naval_load",
+   "naval_route",
+   "naval_scramble",
+   "naval_select_bombardment",
+   "naval_start_move",
+   "naval_strategic_continue",
+   "naval_strategic_pickup",
+   "naval_sub_protected",
+   "naval_unload",
+   "pass_interrupt",
+   "recruitment_place_militia",
+   "recruitment_roll"
+  ]
+ },
+ "the_networks_decisions_with_two_or_more_legal_actions_a_game": {
+  "axis": [
+   726,
+   818
+  ],
+  "allies": [
+   130,
+   135
+  ],
+  "comintern": [
+   98,
+   77
+  ]
+ },
+ "head_to_head_match_of_1_december": {
+  "source": "studies/campaign/runs/training-256x16-2026-11-25/head-to-head-2026-12-01/results.jsonl",
+  "games": 192,
+  "by_alliance": {
+   "axis": {
+    "decisions_a_game": {
+     "count": 192,
+     "sum": 178144,
+     "mean": 927.8,
+     "median": 949.5,
+     "tenth_percentile": 510,
+     "ninetieth_percentile": 1290,
+     "least": 161,
+     "most": 1952
+    },
+    "passes_on_declaration_offers_a_game": {
+     "count": 192,
+     "sum": 0,
+     "mean": 0.0,
+     "median": 0.0,
+     "tenth_percentile": 0,
+     "ninetieth_percentile": 0,
+     "least": 0,
+     "most": 0
+    }
+   },
+   "allies": {
+    "decisions_a_game": {
+     "count": 192,
+     "sum": 49104,
+     "mean": 255.8,
+     "median": 251.0,
+     "tenth_percentile": 200,
+     "ninetieth_percentile": 318,
+     "least": 69,
+     "most": 384
+    },
+    "passes_on_declaration_offers_a_game": {
+     "count": 192,
+     "sum": 2470,
+     "mean": 12.86,
+     "median": 14.5,
+     "tenth_percentile": 1,
+     "ninetieth_percentile": 19,
+     "least": 1,
+     "most": 94
+    }
+   },
+   "comintern": {
+    "decisions_a_game": {
+     "count": 192,
+     "sum": 37444,
+     "mean": 195.0,
+     "median": 189.0,
+     "tenth_percentile": 169,
+     "ninetieth_percentile": 233,
+     "least": 149,
+     "most": 285
+    },
+    "passes_on_declaration_offers_a_game": {
+     "count": 192,
+     "sum": 47,
+     "mean": 0.24,
+     "median": 0.0,
+     "tenth_percentile": 0,
+     "ninetieth_percentile": 1,
+     "least": 0,
+     "most": 4
+    }
+   }
+  }
+ },
+ "the_forward_pass_alone": [
+  {
+   "model_export": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000264.pt",
+   "cpu_threads": 1,
+   "states": 48,
+   "legal_actions_mean": 44.2,
+   "milliseconds_a_state": {
+    "1 in a forward pass": {
+     "mean": 6.24,
+     "median": 5.95
+    },
+    "2 in a forward pass": {
+     "mean": 4.57,
+     "median": 4.41
+    },
+    "4 in a forward pass": {
+     "mean": 3.5,
+     "median": 3.4
+    },
+    "8 in a forward pass": {
+     "mean": 3.13,
+     "median": 3.01
+    },
+    "16 in a forward pass": {
+     "mean": 3.6,
+     "median": 3.55
+    }
+   }
+  },
+  {
+   "model_export": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000264.pt",
+   "cpu_threads": 2,
+   "states": 48,
+   "legal_actions_mean": 44.2,
+   "milliseconds_a_state": {
+    "1 in a forward pass": {
+     "mean": 8.8,
+     "median": 7.83
+    },
+    "2 in a forward pass": {
+     "mean": 6.33,
+     "median": 5.8
+    },
+    "4 in a forward pass": {
+     "mean": 4.62,
+     "median": 4.46
+    },
+    "8 in a forward pass": {
+     "mean": 3.42,
+     "median": 3.39
+    },
+    "16 in a forward pass": {
+     "mean": 3.11,
+     "median": 3.07
+    }
+   }
+  }
+ ]
+}

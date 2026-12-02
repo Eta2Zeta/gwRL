@@ -18,6 +18,7 @@ from typing import Any
 
 import gwrl_cpp
 
+from .action_text import ActionText
 from .curriculum import ROOT, make_env, task_manifest
 
 SCHEMA = "campaign-replay-v1"
@@ -115,39 +116,17 @@ def _raw(action: dict) -> dict:
     return action.get("action") or action
 
 
+_TEXT: tuple[Any, ActionText] | None = None
+
+
 def action_label(action: dict, context: dict, state: dict | None = None) -> str:
-    raw = _raw(action)
-    kind = raw["kind"]
-    parameters = raw.get("parameters", {})
-    nodes = context["geography"]["nodes"]
-    factions = context["factions"]
-    units = state.get("units", {}) if state else {}
-
-    def name(value):
-        if isinstance(value, str):
-            row = nodes.get(value) or factions.get(value)
-            if row:
-                return row.get("name", value)
-            if value in units:
-                return units[value]["type"].replace("_", " ")
-            return value
-        if isinstance(value, list):
-            return " → ".join(str(name(item)) for item in value)
-        return str(value)
-
-    if kind == "pass_interrupt":
-        return "Pass declaration opportunity"
-    if kind == "end_phase" and state:
-        return "Finish " + state["clock"]["phase"].replace("_", " ")
-    if kind == "movement_route":
-        return f"Move {name(parameters.get('unit', 'units'))} · {name(parameters.get('path', []))}"
-    if kind == "politics_declare_war":
-        return f"{name(raw.get('nation', ''))} declares war on {name(parameters.get('target', ''))}"
-    if "take_casualty" in kind:
-        return f"Remove casualty · {name(parameters.get('unit', 'unit'))}"
-    label = kind.replace("_", " ")
-    detail = ", ".join(f"{key.replace('_', ' ')}: {name(value)}" for key, value in parameters.items())
-    return f"{label}: {detail}" if detail else label
+    """An action as one sentence, from `ActionText` (studies/campaign/action_text.py):
+    the sentence a person playing the game is shown for the same action."""
+    global _TEXT
+    if _TEXT is None or _TEXT[0] is not context:
+        _TEXT = context, ActionText(context)  # One scenario's names, built once.
+    features = action if "action" in action else {"id": action.get("id"), "kind": action.get("kind"), "action": action}
+    return _TEXT[1].describe(features, state or {})["label"]
 
 
 def _search(env, result: dict, config: dict) -> dict:
@@ -189,7 +168,8 @@ def _search(env, result: dict, config: dict) -> dict:
             "values": result["values"], "simulations": simulations, "depth_cap": config["max_depth"]}
 
 
-def _new_replay(env, metadata: dict) -> dict:
+def new_replay(env, metadata: dict) -> dict:
+    """A replay of the game `env` is about to play: its map, nations, initial state and no events yet."""
     metadata = dict(metadata)
     # Episode seeds are 63-bit identifiers. JavaScript numbers would round
     # them before display/export, so the browser contract stores decimal text.
@@ -294,7 +274,7 @@ def export_report(report_path: Path, *, root: int = 0, allow_source_drift: bool 
     _require(task_manifest(env)["compatibility"] == report["task"]["compatibility"], "Recorded task/rules are incompatible with current engine")
     _require(report["preparation"]["roots"][root]["transitions"] == 0, "Episode trace must begin at the approved initial position")
     _require(digest(env.serialize()) == report["prepared_state_sha256"][root], "Initial state/execution RNG hash differs")
-    replay = _new_replay(env, {"title": f"Full campaign · seed {config['seed'] + root}" if config["calendar_rounds"] is None
+    replay = new_replay(env, {"title": f"Full campaign · seed {config['seed'] + root}" if config["calendar_rounds"] is None
             else f"{config['calendar_rounds']}-round self-play · seed {config['seed'] + root}",
         "origin": "fixed-policy self-play benchmark", "policy": "Neural-guided stochastic MCTS; fixed network weights",
         "source": str(report_path), "source_report_sha256": hashlib.sha256(report_path.read_bytes()).hexdigest(),
@@ -351,7 +331,7 @@ def _stream_initial(trace_path: Path, run: dict, start: dict, context: dict,
     if "initial_observation" in start:
         _require(env.observation() == start["initial_observation"], "Initial observation differs")
     origin = "training self-play" if run["kind"] == "training" else "fixed-policy self-play benchmark"
-    replay = _new_replay(env, {"title": f"{'Training' if run['kind'] == 'training' else 'Benchmark'} self-play · seed {start['seed']}",
+    replay = new_replay(env, {"title": f"{'Training' if run['kind'] == 'training' else 'Benchmark'} self-play · seed {start['seed']}",
         "origin": origin, "policy": "Neural-guided stochastic MCTS; weights fixed for this collection batch",
         "source": str(trace_path),
         "root": root, "episode": episode, "episode_id": start["episode_id"], "seed": start["seed"],

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Play the campaign · GW36</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./play.css">
+</head>
+<body data-play="true">
+  <header class="toolbar play-toolbar">
+    <a class="brand" href="./" aria-label="Play the campaign"><span class="brand-mark" aria-hidden="true">◈</span><span>CAMPAIGN <b>PLAY</b><small>GLOBAL WAR 1936 · CHINA THEATRE</small></span></a>
+    <div class="toolbar-title"><strong id="replay-title">Play a network</strong><span id="replay-subtitle"></span></div>
+    <div class="toolbar-actions">
+      <button id="open-start" class="button" type="button">New or saved game</button>
+      <a id="observatory-link" class="button subtle" href="./observatory" target="_blank" rel="noopener">Watch in the Observatory</a>
+      <button id="download" class="button subtle" disabled>Export JSON</button>
+      <span hidden><select id="recordings"></select><input id="file-input" type="file"><button id="refresh"></button><input id="follow-latest" type="checkbox"><span id="record-badges"></span></span>
+    </div>
+  </header>
+  <main class="play-main">
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="start" class="panel start-panel" aria-label="Start or resume a game" hidden>
+      <div class="panel-heading"><div><h2>Play a whole game against a trained network</h2><span class="caption">You take one alliance. The network plays the other two. The game is saved after every action.</span></div></div>
+      <form id="start-form" class="start-body">
+        <fieldset><legend>Your alliance</legend><div id="start-alliances" class="start-alliances"></div></fieldset>
+        <div class="start-row">
+          <label for="start-export">The network: a model export<select id="start-export"></select></label>
+          <label for="start-seed">Seed of the game's dice<input id="start-seed" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off"></label>
+          <label for="start-simulations">Simulations a decision<input id="start-simulations" type="number" min="1" max="20000" step="1"></label>
+        </div>
+        <p class="panel-note start-note">More simulations make the network search longer at each of its decisions: with 150, a decision of the 256×16 network takes about a second on one CPU core. The network plays the most visited action of its search, without exploration noise.</p>
+        <div class="start-actions"><button id="start-button" class="button primary" type="submit">Start the game</button><span id="start-status" role="status"></span></div>
+      </form>
+      <div class="start-saved"><h3>Saved games</h3><div id="start-games"><p class="empty-copy">No saved games yet.</p></div></div>
+    </section>
+    <div id="game" hidden>
+      <section class="position-strip play-strip" aria-label="Where the game stands">
+        <div><span class="stat-label">CAMPAIGN CLOCK</span><strong id="clock">—</strong></div>
+        <div><span class="stat-label">TURN AND PHASE</span><strong id="turn-phase">—</strong><span hidden id="phase"></span></div>
+        <div><span class="stat-label">DECISION BELONGS TO</span><strong id="decision-owner">—</strong><small id="decision-kind" class="decision-kind"></small></div>
+        <div><span class="stat-label">SCORES AS THINGS STAND</span><strong id="scores-now">—</strong><small class="decision-kind" id="treasuries-now">own wealth minus the other two alliances’ wealth</small></div>
+        <div class="position-count"><span class="stat-label">EVENT</span><strong id="position-count">0 / 0</strong></div>
+      </section>
+      <div class="workspace play-workspace">
+        <section class="map-panel panel" aria-label="Campaign map">
+          <div class="panel-heading"><div><h2>Theatre map</h2><span class="caption" id="map-hint">Choose a zone to see what its units can do · scroll or pinch to zoom · drag to pan</span></div><div class="map-controls"><label><input type="checkbox" id="show-connections"> Connections</label><div class="zoom-controls"><button id="zoom-out" class="icon-button" title="Zoom out" aria-label="Zoom map out" disabled>−</button><span id="zoom-level" aria-live="polite">100%</span><button id="zoom-in" class="icon-button" title="Zoom in" aria-label="Zoom map in">+</button><button id="reset-view" class="icon-button" title="Show full map" aria-label="Reset map to full view">↺</button></div></div></div>
+          <div class="map-container" id="map-container"><svg id="map" viewBox="0 0 2197 1774" tabindex="0" role="group" aria-label="China campaign board. Choose a zone to see its units and what they can do. Use the arrow keys to pan and plus or minus to zoom.">
+              <defs>
+                <marker id="move-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 11 6 L 1 11 Z" fill="#ffd15a" stroke="#513710" stroke-width="1"/>
+                </marker>
+                <marker id="plan-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 11 6 L 1 11 Z" fill="#7fe0a2" stroke="#0e4025" stroke-width="1"/>
+                </marker>
+              </defs>
+              <image id="board-art" href="./campaign-map.png" x="0" y="0" width="2197" height="1774" aria-hidden="true"/>
+              <g id="map-overlays"></g>
+              <g id="play-overlays"></g>
+            </svg><div id="map-empty" class="map-empty"><span aria-hidden="true">◈</span><strong>The board is being set up.</strong><p>Start a game to play.</p></div></div>
+          <p id="map-art-status" class="map-art-status" role="status" hidden>To include the printed board, place gw36map_china_campaign.png in game_content/maps, then reload this page.</p>
+          <div class="map-legend"><span><i style="--faction:#b54d43"></i>Japan</span><span><i style="--faction:#34658a"></i>KMT</span><span><i style="--faction:#ad812b"></i>CCP</span><span><i style="--faction:#4f7c63"></i>Mongolia</span><span><i style="--faction:#858073"></i>Other nations</span><span class="legend-play source"><i></i>Your units can act</span><span class="legend-play target"><i></i>Where the chosen units can go</span><span class="legend-highlight"><i></i>Changed this event</span></div><div class="politics-status" id="politics-status"></div>
+        </section>
+        <div class="side">
+          <section class="panel decision-panel" aria-label="Your decision">
+            <div class="panel-heading"><div><h2 id="decision-title">Your decision</h2><span class="caption" id="decision-caption"></span></div><span class="small-tag" id="decision-tag">WAITING</span></div>
+            <div id="decision-body" class="decision-body" aria-live="polite"></div>
+            <div class="decision-foot">
+              <button id="undo" class="button subtle-dark" type="button" disabled title="Take back your last action, while no dice were rolled and the network has not acted since">Take back</button>
+              <button id="end-phase" class="button primary" type="button" hidden></button>
+            </div>
+            <details class="decision-settings"><summary>How the game asks you</summary>
+              <label><input type="checkbox" id="auto-pass"> Pass declaration offers for me. Untick it when you want to declare war: you are then asked at the next opportunity.</label>
+              <label><input type="checkbox" id="auto-forced"> Play my move for me when it is my only legal action.</label>
+              <label for="pace">Show the network’s moves <select id="pace"><option value="700">slowly</option><option value="320" selected>at a steady pace</option><option value="110">quickly</option><option value="0">at once</option></select></label>
+            </details>
+          </section>
+          <section class="panel combat-panel play-combat" id="combat-panel" aria-label="Combat and dice" hidden>
+            <div class="panel-heading"><div><h2>Combat &amp; dice</h2><span class="caption" id="combat-caption">Battles and dice rolls</span></div><span class="small-tag" id="combat-tag">NO COMBAT</span></div>
+            <div id="combat-details" class="combat-body"></div>
+          </section>
+          <aside class="inspector panel" aria-label="Location inspector"><div class="panel-heading"><h2>Location inspector</h2><span class="small-tag" id="location-type">MAP</span></div><div id="location-details" class="inspector-body"><div class="empty-detail"><span aria-hidden="true">⌖</span><h3>Select a location</h3><p>Inspect its possessor, units, facilities and work in progress.</p></div></div></aside>
+          <section class="panel network-panel" aria-label="What the network did">
+            <div class="panel-heading"><div><h2>The network</h2><span class="caption" id="network-caption">What it just did, and what it expects</span></div><span class="small-tag" id="network-tag">—</span></div>
+            <div id="network-body" class="network-body"></div>
+          </section>
+        </div>
+      </div>
+      <section class="playback panel" aria-label="Look back through the game">
+        <div class="playback-row"><div class="transport"><button id="first" class="icon-button" disabled title="Initial position" aria-label="Initial position">|◀</button><button id="prev" class="icon-button" disabled title="Previous event (Left arrow)" aria-label="Previous event">◀</button><button id="play" class="play-button" disabled title="Play or pause (Space)" aria-label="Play replay">▶</button><button id="next" class="icon-button" disabled title="Next event (Right arrow)" aria-label="Next event">▶</button><button id="last" class="icon-button" disabled title="The present" aria-label="The present">▶|</button></div><div class="event-now"><span class="stat-label" id="event-kind">INITIAL POSITION</span><strong id="event-summary">No game yet</strong></div><label class="speed-label" for="speed">Speed<select id="speed"><option value="1800">0.5×</option><option value="900" selected>1×</option><option value="450">2×</option><option value="180">5×</option></select></label></div>
+        <label class="sr-only" for="timeline">Event of the game</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><div class="timeline-labels"><span>Start of the game</span><span id="timeline-help">Look back through the game: ← → to step · Home / End to jump. You choose your moves at the present.</span><span>The present</span></div><details class="event-record" id="event-record" hidden><summary>Inspect this recorded event</summary><pre id="event-record-json"></pre></details>
+      </section>
+      <section class="panel politics-panel" aria-label="Political status">
+        <div class="panel-heading"><div><h2>Political status</h2><span class="caption">Alliances, wars and treaties at the selected position</span></div><span class="small-tag" id="politics-tag">—</span></div>
+        <div id="politics-details" class="politics-body"></div>
+      </section>
+      <div class="analysis-grid">
+        <section class="panel wealth-panel"><div class="panel-heading"><h2>Alliance ledger</h2><span class="caption">At the selected position</span></div><div id="wealth-cards" class="wealth-cards"></div><p class="panel-note">Wealth follows the engine’s campaign scoring. An alliance’s score is its own wealth minus the other two alliances’ wealth; the final score is taken at the end of the game. Cash is shown separately; queued purchases are not counted twice.</p></section>
+        <section class="panel search-panel" id="search-panel"><div class="panel-heading"><div><h2>Inside the network’s decision</h2><span class="caption" id="search-caption">Recorded search statistics</span></div><span class="small-tag">IMAGINED SEARCH</span></div><div id="search-details" class="search-body"></div></section>
+        <section class="panel event-panel"><div class="panel-heading"><div><h2>Event journal</h2><span class="caption">Every action and dice roll of the game</span></div><label class="sr-only" for="event-filter">Filter event journal</label><select id="event-filter"><option value="all">All events</option><option value="action">Actions</option><option value="chance">Dice events</option><option value="combat">Combat</option><option value="ownership">Possession changes</option></select></div><div id="event-list" class="event-list"></div></section>
+      </div>
+      <footer><span>THE ACTUAL GAME ≠ IMAGINED SEARCH</span><p>The board shows what happened. The network’s panels show what it considered and what it expects; its value estimates are predictions of the final scores, not measured results.</p></footer>
+    </div>
+  </main>
+  <dialog id="confirm" class="confirm-dialog"><form method="dialog"><p id="confirm-text"></p><div class="confirm-actions"><button value="cancel" class="button subtle-dark" id="confirm-cancel">Not yet</button><button value="confirm" class="button primary" id="confirm-ok">Do it</button></div></form></dialog>
+  <script type="module" src="./play.js"></script>
+</body>
+</html>

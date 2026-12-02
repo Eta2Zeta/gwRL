@@ -1,0 +1,1249 @@
+"""A legal action in words and in map terms, for a person.
+
+The engine names an action by its kind and its parameters, such as a unit's
+identifier and the zones of its path. `ActionText.describe` turns one action,
+as `ScheduledAction.features()` gives it, into what a person needs to choose
+it: a sentence, the group it is listed under, the unit or item that acts (its
+*subject*), the zone it starts from and the zone it aims at. The play server
+(studies/campaign/play.py) sends every legal action of a person's decision in
+this form, and the event journal of a replay uses the sentence
+(`action_label` in studies/campaign/replay.py).
+
+Nothing here decides what is legal: every description is built from an action
+the engine listed, and an action of a kind this module does not know gets a
+generic description from its kind and parameters.
+"""
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+# The headings a person's legal actions are listed under, in display order.
+GROUPS: tuple[tuple[str, str], ...] = (
+    ("politics", "War and peace"),
+    ("battle", "Battles"),
+    ("casualty", "Casualties"),
+    ("retreat", "Fight on or retreat"),
+    ("fleet", "Fleet order"),
+    ("research", "Research"),
+    ("construction", "Pay for construction"),
+    ("buy_land", "Buy land units"),
+    ("buy_air", "Buy aircraft"),
+    ("buy_sea", "Buy ships"),
+    ("buy_facility", "Buy facilities"),
+    ("buy_upgrade", "Buy upgrades"),
+    ("repair", "Repairs"),
+    ("rail", "Railroads"),
+    ("lease", "Lend-lease"),
+    ("place", "Place units and facilities"),
+    ("recruit", "Recruitment and influence"),
+    ("land", "Land units"),
+    ("air", "Aircraft"),
+    ("sea", "Ships"),
+    ("cargo", "Units aboard transports"),
+    ("other", "Other"),
+    ("end", "End the phase"),
+)
+GROUP_ORDER = {key: index for index, (key, _title) in enumerate(GROUPS)}
+
+# Kinds of action that a person may want played for every unit of a stack, one
+# after another: each leaves the same decision open for the next unit.
+REPEATABLE = frozenset({
+    "movement_route", "naval_load", "naval_unload", "air_load", "air_unload", "air_fly", "air_land_noncombat",
+    "air_end_patrol", "air_ground_attack", "air_support", "air_start_patrol", "naval_enter_port",
+    "naval_force_add", "naval_screen_add", "naval_select_bombardment", "economy_place", "economy_advance",
+})
+
+PHASES = {"production": "Production", "combat_movement": "Combat Movement", "combat": "Combat",
+          "non_combat_movement": "Noncombat Movement", "place_units": "Place Units"}
+
+# What ending each phase gives up, for the confirmation a person sees.
+END_PHASE_NOTES = {
+    "production": "Nothing more can be bought, paid for, repaired or researched this turn.",
+    "combat_movement": "No more units can be moved into attacks, and no more air missions, sea attacks or landings "
+                       "declared, this turn.",
+    "combat": "Every battle of this turn is over.",
+    "non_combat_movement": "No more units can be moved this turn.",
+    "place_units": "The turn ends: income is collected and the next nation's turn begins.",
+}
+
+# What a person is asked at each kind of decision.
+PROMPTS = {
+    "production": "Research first, if you can, then buy units and facilities, pay the next stage of what is being "
+                  "built, and repair. End the phase when you are done.",
+    "combat_movement": "Move the units that will attack: land units into enemy land, aircraft onto their missions, "
+                       "ships toward sea battles and landings. Everything else moves later, in Noncombat Movement.",
+    "combat": "Fight the battles you declared, in the order you choose. The dice are rolled for you.",
+    "non_combat_movement": "Move everything that did not attack, land aircraft that are still in the air, unload "
+                           "transports and bring ships into port.",
+    "place_units": "Put finished units and facilities on the map, and make this turn's recruitment and influence "
+                   "rolls. Ending this phase ends the turn and collects income.",
+    "declaration_offer": "You may declare war now. Passing costs nothing: the offer comes back whenever the "
+                         "state of the game changes.",
+    "politics_declaration_priority": "Another alliance is declaring war during your turn. You may make a "
+                                     "declaration of your own first.",
+    "politics_evolution": "Your nation has become a major power. Choose its capital, with or without the free "
+                          "factory.",
+    "politics_chinese_liberation": "You captured land of the Chinese Home Country. Keep it, or give it to a "
+                                   "Chinese nation.",
+    "politics_neutral_relocation": "Your units stand in land that was just captured. Move them to friendly land.",
+    "truce_offer_decision": "A foreign power has invaded China. Offer the KMT the Chinese Truce, or not.",
+    "truce_response_decision": "The CCP offers the Chinese Truce. Accept or refuse it.",
+    "land_casualty": "A hit must be taken. Choose the unit that is removed.",
+    "land_casualty_consent": "You defend this zone together with another nation. Accept the proposed casualties, "
+                             "or dispute them and let the dice decide.",
+    "land_retreat_or_continue": "Both sides still have units. Fight another combat round, or retreat.",
+    "land_retreat_destination": "Choose where each retreating unit goes.",
+    "land_artillery_pairing": "Pair your artillery with a unit it supports in this combat round.",
+    "land_blitz_pairing": "Your armour won quickly and may move on. Pair companions with it, or finish.",
+    "air_ground_or_defend": "A battle begins where you have aircraft. Each takes part, or stays on the ground.",
+    "air_scramble": "A battle begins near your airbase. Scramble the aircraft into it, or keep it on the ground.",
+    "air_interception": "Bombers are coming. Intercept them with your fighters, or not.",
+    "air_interception_choices": "Bombers are coming. Intercept them with your fighters, or not.",
+    "air_landing": "The battle is over. Choose where the aircraft lands.",
+    "air_casualty": "A hit must be taken in the air battle. Choose the aircraft that is lost.",
+    "air_rail_border": "Choose which railroad out of the zone the bombs damage.",
+    "naval_force_selection": "You are giving a fleet its order. Add more ships from the same sea zone, one at a "
+                             "time, then choose where the fleet sails. An order cannot be cancelled; Take back "
+                             "undoes your last choice.",
+    "naval_movement_reaction": "Enemy ships are passing. Fight them for one combat round, or let them pass.",
+    "naval_screening_force": "Enemy units block the route. Choose the ships that stay behind to fight them as "
+                             "a screening force, then confirm.",
+    "naval_screening_continuation": "The screening force won. Sail on along the route, or stop here.",
+    "naval_entry_intent": "Your fleet meets ships of a nation you are not at war with. Declare war, or enter "
+                          "in peace.",
+    "naval_entry_response": "Ships of a nation you are not at war with enter your sea zone. Declare war, or "
+                            "let them pass.",
+    "naval_scramble": "A sea battle begins next to your base. Scramble the aircraft into it, or not.",
+    "naval_submarine_participation": "A sea battle begins where you have a submarine. It takes part, or stays "
+                                     "out.",
+    "naval_patrol_participation": "A sea battle begins where your aircraft is on patrol. It takes part, or "
+                                  "stays out.",
+    "naval_destroyer_pairing": "Pair a destroyer with your patrol aircraft, or not.",
+    "naval_casualty": "A hit must be taken in the sea battle. Choose the unit that takes it.",
+    "naval_casualty_consent": "You defend this sea zone together with another nation. Accept the proposed "
+                              "casualties, or dispute them.",
+    "naval_retreat_or_continue": "Both sides still have ships. Fight another combat round, or retreat.",
+    "naval_retreat_destination": "Choose where each retreating ship goes.",
+    "naval_shore_selection": "Choose the warships that bombard the shore before the landing, then finish.",
+    "naval_shore_casualty": "Shore fire hit your side. Choose the unit that takes the hit.",
+    "naval_shore_consent": "Accept the proposed shore casualties, or dispute them.",
+    "naval_strategic_pickup": "Your transports may pick up more units on their way. Pick one up, or sail on.",
+    "naval_carrier_landing": "A carrier was sunk. Choose where its aircraft lands.",
+    "naval_port_evacuation": "The port was damaged and its ships must put to sea.",
+    "naval_raider_discovery": "A raider is in the sea zone. Try to find it, or ignore it.",
+    "naval_raider_slip_choice": "Your raider was not found. Slip away, or stay.",
+    "economy_rail_permission": "Another nation asks leave to build a railroad across the border into your land.",
+    "recruitment_choice": "The recruitment roll succeeded. Choose what the nation gets.",
+}
+
+
+def words(identifier: Any) -> str:
+    """An identifier as words: "tactical_bomber" becomes "Tactical Bomber"."""
+    return str(identifier).replace("_", " ").strip().title()
+
+
+def listed(items: list[str]) -> str:
+    """Items in a sentence: "a", "a and b", "a, b and c"."""
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+class ActionText:
+    """Descriptions of actions for one scenario; `context` is `CampaignAdapter.context()`."""
+
+    def __init__(self, context: Mapping[str, Any]):
+        geography = context.get("geography", {})
+        self.nodes = geography.get("nodes", {})
+        self.map_facilities = geography.get("facilities", {})
+        self.factions = context.get("factions", {})
+        catalog = context.get("catalog", {})
+        self.unit_names: dict[str, str] = {}
+        self.unit_classes: dict[str, tuple[str, ...]] = {}
+        self.unit_values: dict[str, str] = {}
+        for unit in [*catalog.get("land_air", {}).get("units", []), *catalog.get("naval", {}).get("units", [])]:
+            printed = (unit.get("states") or [{}])[0]  # The undamaged unit's printed values.
+            values = [f"{label} {printed[key]}" for key, label in (("attack", "attack"), ("defense", "defence"),
+                                                                    ("movement", "movement")) if printed.get(key)]
+            values += [f"{label} {printed[key]}" for key, label in (("cargo_capacity", "carries"),
+                                                                    ("carrier_capacity", "aircraft"))
+                       if printed.get(key)]
+            self.unit_values[unit["id"]] = ", ".join(values)
+            name = str(unit.get("name", words(unit["id"])))
+            # The catalog prints some types in the plural ("Fighters"); a label names one unit.
+            if name.endswith("s") and not str(unit["id"]).endswith("s"):
+                name = name[:-1]
+            self.unit_names[unit["id"]] = name
+            self.unit_classes[unit["id"]] = tuple(unit.get("classes", ()))
+        self.facility_names = {facility["id"]: str(facility.get("name", words(facility["id"])))
+                               for facility in catalog.get("facilities", {}).get("facilities", [])}
+        self.technology_names = {technology["id"]: str(technology.get("name", words(technology["id"])))
+                                 for technology in catalog.get("technologies", {}).get("technologies", [])}
+        self.rows = {row["id"]: row for row in catalog.get("build_charts", {}).get("rows", [])}
+
+    # Names -----------------------------------------------------------------
+
+    def zone(self, identifier: Any) -> str:
+        node = self.nodes.get(identifier)
+        if node is None:
+            return words(identifier)
+        name = str(node.get("name", identifier))
+        return f"sea zone {name}" if self.is_sea(identifier) else name
+
+    def is_sea(self, identifier: Any) -> bool:
+        node = self.nodes.get(identifier, {})
+        return node.get("type") == "sea" or str(identifier).startswith("sea_")
+
+    def nation(self, identifier: Any) -> str:
+        faction = self.factions.get(identifier)
+        if faction is not None:
+            return str(faction.get("name", identifier))
+        return {"axis": "the Axis", "allies": "the Allies", "comintern": "the Comintern"}.get(
+            str(identifier), words(identifier))
+
+    def the_nation(self, identifier: Any, *, capital: bool = False) -> str:
+        """A nation inside a sentence: "the KMT", "Japan", "the Zhili Clique"."""
+        name = self.nation(identifier)
+        if name not in {"Japan", "Mongolia", "Dadao", "Tibet", "Mengjiang"} and not name.lower().startswith("the "):
+            name = f"the {name}"
+        return name[:1].upper() + name[1:] if capital else name
+
+    def unit_type(self, identifier: Any) -> str:
+        return self.unit_names.get(identifier) or self.facility_names.get(identifier) or words(identifier)
+
+    def domain(self, unit_type: Any) -> str:
+        classes = self.unit_classes.get(unit_type, ())
+        if "naval" in classes:
+            return "sea"
+        if "aircraft" in classes:
+            return "air"
+        return "land"
+
+    def facility(self, identifier: Any, state: Mapping[str, Any]) -> str:
+        """A facility by its type and zone: "the Major Port in Formosa"."""
+        record = (state.get("facilities") or {}).get(identifier) or {}
+        mapped = self.map_facilities.get(identifier) or {}
+        kind = record.get("type") or mapped.get("type")
+        zone = record.get("zone") or mapped.get("land_id")
+        if kind is None:
+            return words(identifier)
+        name = self.facility_names.get(kind, words(kind))
+        return f"the {name} in {self.zone(zone)}" if zone else f"the {name}"
+
+    def facility_zone(self, identifier: Any, state: Mapping[str, Any]) -> str | None:
+        record = (state.get("facilities") or {}).get(identifier) or {}
+        return record.get("zone") or (self.map_facilities.get(identifier) or {}).get("land_id")
+
+    # Units -----------------------------------------------------------------
+
+    @staticmethod
+    def unit(state: Mapping[str, Any], identifier: Any) -> Mapping[str, Any] | None:
+        return (state.get("units") or {}).get(identifier)
+
+    def unit_name(self, state: Mapping[str, Any], identifier: Any, nation: Any = None) -> str:
+        """A unit by its type, with its owner when that is not `nation`."""
+        unit = self.unit(state, identifier)
+        if unit is None:
+            return words(identifier)
+        name = self.unit_type(unit.get("type"))
+        owner = unit.get("owner")
+        return name if nation is None or owner == nation else f"{name} of {self.the_nation(owner)}"
+
+    def unit_notes(self, state: Mapping[str, Any], unit: Mapping[str, Any], *, movement: bool = False) -> list[str]:
+        """What sets a unit apart from others of its type in its zone; with
+        `movement`, also a movement allowance it has partly used."""
+        notes = []
+        carrier = self.unit(state, unit.get("carried_by")) if unit.get("carried_by") else None
+        if carrier is not None:
+            notes.append(f"aboard a {self.unit_type(carrier.get('type'))}")
+        cargo = [self.unit_type(item.get("type")) for item in
+                 (self.unit(state, identifier) for identifier in unit.get("cargo") or ()) if item is not None]
+        if cargo:
+            notes.append("carrying " + listed(cargo))
+        if unit.get("damage"):
+            notes.append(f"damaged {unit['damage']}")
+        allowance, remaining = unit.get("movement_allowance"), unit.get("movement_remaining")
+        if movement and isinstance(allowance, int) and isinstance(remaining, int) and 0 < remaining < allowance:
+            notes.append(f"{remaining} of {allowance} movement left")
+        return notes
+
+    def stack(self, state: Mapping[str, Any], identifier: Any, *,
+              movement: bool = False) -> tuple[str, str, str | None] | None:
+        """A unit's stack: the key shared by the units a person cannot tell apart
+        (same zone, owner, type and notes), its label and its zone."""
+        unit = self.unit(state, identifier)
+        if unit is None:
+            return None
+        notes = self.unit_notes(state, unit, movement=movement)
+        label = self.unit_type(unit.get("type")) + (f" ({', '.join(notes)})" if notes else "")
+        key = "|".join(["unit", str(unit.get("zone")), str(unit.get("owner")), str(unit.get("type")), *notes])
+        return key, label, unit.get("zone")
+
+    # Other records ----------------------------------------------------------
+
+    def battle(self, state: Mapping[str, Any], identifier: Any) -> Mapping[str, Any]:
+        return (state.get("battles") or {}).get(identifier) or {}
+
+    def battle_place(self, state: Mapping[str, Any], identifier: Any) -> tuple[str | None, str]:
+        """A battle's zone and how to name it: "the battle in Hopeh"."""
+        battle = self.battle(state, identifier)
+        zone = battle.get("zone")
+        flags = battle.get("flags") or {}
+        if flags.get("air_mission"):
+            noun = "the air mission over"
+        elif flags.get("naval_battle"):
+            noun = "the sea battle in"
+        elif flags.get("amphibious_preparation"):
+            noun = "the landing in"
+        else:
+            noun = "the battle in"
+        return zone, f"{noun} {self.zone(zone)}" if zone else "the battle"
+
+    def project(self, state: Mapping[str, Any], identifier: Any) -> tuple[str, Mapping[str, Any]]:
+        record = (state.get("construction") or {}).get(identifier) or {}
+        return self.unit_type(record.get("type")) if record.get("type") else words(identifier), record
+
+    def payments(self, row: Mapping[str, Any], price: Any) -> list[int]:
+        costs = [int(cost) for cost in row.get("purchase_costs") or ()]
+        if price == "improved_construction_discount":
+            return [max(0, cost - 1) for cost in costs]
+        return costs
+
+    @staticmethod
+    def cost_text(payments: list[int]) -> str:
+        if not payments:
+            return ""
+        if len(payments) == 1:
+            return f"{payments[0]} IPP"
+        return f"{payments[0]} IPP now, {sum(payments)} IPP in {len(payments)} payments"
+
+    def route(self, path: list[str]) -> str:
+        """The zones between a path's two ends: "via Honshu and sea zone P15"."""
+        middle = [self.zone(zone) for zone in path[1:-1]]
+        return f"via {listed(middle)}" if middle else ""
+
+    def value(self, state: Mapping[str, Any], value: Any) -> str:
+        """Any parameter value as words, for the generic description."""
+        if isinstance(value, bool):
+            return "yes" if value else "no"
+        if isinstance(value, (list, tuple)):
+            return ", ".join(self.value(state, item) for item in value)
+        if isinstance(value, Mapping):
+            return ", ".join(f"{words(key).lower()} {self.value(state, item)}" for key, item in value.items()
+                             if item not in (None, [], {}))
+        if not isinstance(value, str):
+            return str(value)
+        if value in self.nodes:
+            return self.zone(value)
+        if value in self.factions:
+            return self.nation(value)
+        if self.unit(state, value) is not None:
+            return self.unit_name(state, value)
+        if value in (state.get("facilities") or {}) or value in self.map_facilities:
+            return self.facility(value, state)
+        if value in (state.get("construction") or {}):
+            return self.project(state, value)[0]
+        if value in (state.get("battles") or {}):
+            return self.battle_place(state, value)[1]
+        if value in self.technology_names:
+            return self.technology_names[value]
+        if value in self.rows:
+            return self.unit_type(self.rows[value].get("type"))
+        return words(value) if "_" in value else value
+
+    # The description ---------------------------------------------------------
+
+    def describe(self, features: Mapping[str, Any], state: Mapping[str, Any]) -> dict[str, Any]:
+        """One legal action for a person. `features` is `ScheduledAction.features()`:
+        the adapter's id, kind and player, and under "action" the engine's action
+        (None for a pass on a declaration offer). `state` is the observation's state.
+
+        The result holds: "id"; "kind", the engine's kind of action; "nation";
+        "group", a key of GROUPS; "subject" and "subject_label", the stack of
+        units or the item that acts, or None; "unit", the acting unit, or
+        "item", the project an action places or pays for; "from", the zone
+        the subject is in; "to", the zone the action aims at; "text",
+        what it does; "detail", what tells it from actions with the same text;
+        "note", the printed values of the unit that acts or is bought;
+        "label", the whole as one sentence; "zones" and "units", everything it
+        touches; "route", the zones a unit or fleet passes from start to end,
+        when the action moves one; "repeat", whether the same may be asked for
+        every unit of a stack at once; "role", "end_phase" or "pass" for those two; "confirm", a
+        warning to show before it is played, or None; and, for an attack on a
+        land zone, "attacks", that zone.
+        """
+        raw = features.get("action") or {}
+        kind = raw.get("kind") or features.get("kind")
+        nation = raw.get("nation")
+        parameters = raw.get("parameters") or {}
+        result: dict[str, Any] = {"id": features["id"], "kind": kind, "nation": nation, "group": "other",
+                                  "repeat": kind in REPEATABLE,
+                                  "subject": None, "subject_label": None, "unit": None, "item": None,
+                                  "from": None, "to": None,
+                                  "text": words(kind), "detail": "", "note": "", "zones": [], "units": [],
+                                  "role": None, "confirm": None}
+        handler = getattr(self, f"_{kind}", None)
+        if handler is not None:
+            handler(result, parameters, state, nation)
+        else:
+            self._generic(result, parameters, state, nation)
+        if result["unit"] is not None and result["subject"] is None:
+            # Only where a unit is chosen to move does its remaining movement tell stacks apart.
+            stack = self.stack(state, result["unit"], movement=result["group"] in {"land", "sea", "cargo"})
+            if stack is not None:
+                result["subject"], result["subject_label"], origin = stack
+                if result["from"] is None:
+                    result["from"] = origin
+                if not result["note"]:
+                    result["note"] = self.unit_values.get((self.unit(state, result["unit"]) or {}).get("type"), "")
+        zones = [zone for zone in [result["from"], *result["zones"], result["to"]] if zone in self.nodes]
+        result["zones"] = list(dict.fromkeys(zones))
+        units = [unit for unit in [result["unit"], *result["units"]] if unit]
+        result["units"] = list(dict.fromkeys(units))
+        moves = (result["unit"] is not None or result["subject"] == "fleet|route") and result["from"] in self.nodes \
+            and result["to"] in self.nodes and result["from"] != result["to"]
+        result["route"] = result["zones"] if moves else []
+        text = result["text"] + (f" ({result['detail']})" if result["detail"] else "")
+        if result["subject_label"]:
+            place = f", {self.zone(result['from'])}" if result["from"] in self.nodes and result["unit"] else ""
+            result["label"] = f"{result['subject_label']}{place}: {text}"
+        else:
+            result["label"] = text
+        return result
+
+    def sort_key(self, described: Mapping[str, Any]) -> tuple:
+        """Display order: by group, then subject, then target zone, then the shorter description."""
+        return (GROUP_ORDER.get(described["group"], len(GROUPS)),
+                self.zone(described["from"]) if described["from"] else "", described["subject_label"] or "",
+                described["text"], len(described["detail"]), described["detail"], described["unit"] or "")
+
+    def _generic(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        if self.unit(state, unit) is not None:
+            result["unit"] = unit
+            result["group"] = {"land": "land", "air": "air", "sea": "sea"}[self.domain(self.unit(state, unit)["type"])]
+        path = parameters.get("path")
+        for key in ("zone", "destination", "target", "sea"):
+            if parameters.get(key) in self.nodes:
+                result["to"] = parameters[key]
+                break
+        else:
+            if isinstance(path, (list, tuple)) and path:
+                result["to"] = path[-1]
+            elif parameters.get("battle"):
+                result["to"] = self.battle_place(state, parameters["battle"])[0]
+        if isinstance(path, (list, tuple)):
+            result["zones"] = list(path)
+        rest = {key: value for key, value in parameters.items() if key not in {"unit", "path", "plan"}
+                and value not in (None, [], {})}
+        result["detail"] = "; ".join(f"{words(key).lower()} {self.value(state, value)}" for key, value in rest.items())
+
+    # Ending a phase, declarations and politics --------------------------------
+
+    def _end_phase(self, result, parameters, state, nation) -> None:
+        phase = (state.get("clock") or {}).get("phase")
+        name = PHASES.get(phase, words(phase))
+        result.update(group="end", role="end_phase", text=f"End {name}",
+                      confirm=f"End {name}? {END_PHASE_NOTES.get(phase, '')}".strip())
+
+    def _pass_interrupt(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", role="pass", text="Declare nothing now")
+
+    def _politics_declare_war(self, result, parameters, state, nation) -> None:
+        target = parameters.get("target")
+        text = f"{self.the_nation(nation, capital=True)} declares war on {self.the_nation(target)}"
+        result.update(group="politics", text=text, confirm=f"{text}. A declaration of war cannot be withdrawn.")
+
+    def _politics_priority_declare(self, result, parameters, state, nation) -> None:
+        declaring = parameters.get("declaring_nation", nation)
+        text = (f"{self.the_nation(declaring, capital=True)} declares war on "
+                f"{self.the_nation(parameters.get('target'))} first")
+        result.update(group="politics", text=text, confirm=f"{text}. A declaration of war cannot be withdrawn.")
+
+    def _politics_priority_decline(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", text="Declare nothing")
+
+    def _movement_grant_rail(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="politics", detail="",
+                      text=f"{self.the_nation(nation, capital=True)} lets its railroads be used this turn")
+
+    def _truce_offer(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", text="Offer the KMT the Chinese Truce")
+
+    def _truce_decline_offer(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", text="Offer no truce")
+
+    def _truce_accept(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", text="Accept the Chinese Truce")
+
+    def _truce_reject(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", text="Refuse the Chinese Truce")
+
+    def _truce_break(self, result, parameters, state, nation) -> None:
+        text = "Break the Chinese Truce"
+        result.update(group="politics", text=text,
+                      confirm=f"{text}? Battles start at once in every zone the KMT and the CCP share, and the "
+                              "Truce cannot be signed again.")
+
+    def _politics_choose_capital(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="politics", subject=f"capital|{nation}",
+                      subject_label=f"Capital of {self.the_nation(nation)}", to=zone, text=self.zone(zone),
+                      detail="with the free factory" if parameters.get("factory") else "without a factory")
+
+    def _politics_keep_capture(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="politics", to=zone, text=f"Keep {self.zone(zone)}")
+
+    def _politics_give_capture(self, result, parameters, state, nation) -> None:
+        zone, recipient = parameters.get("zone"), parameters.get("recipient")
+        text = f"Give {self.zone(zone)} to {self.the_nation(recipient)}"
+        leave = " Your land units there must leave it in this turn's Noncombat Movement." \
+            if parameters.get("requires_withdrawal") else ""
+        result.update(group="politics", to=zone, text=text, confirm=f"{text}?{leave}")
+
+    def _politics_relocate_neutral(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        if result["to"]:
+            result.update(text=f"Move to {self.zone(result['to'])}", detail="")
+
+    def _influence_roll(self, result, parameters, state, nation) -> None:
+        target, spend = parameters.get("target"), parameters.get("spend", 0)
+        zones = [zone for zone, territory in (state.get("territories") or {}).items()
+                 if territory.get("possessor") == target]
+        result.update(group="recruit", subject=f"influence|{target}",
+                      subject_label=f"Try to win over {self.the_nation(target)}",
+                      text="Roll without paying" if not spend else f"Pay {spend} IPP and roll",
+                      zones=zones, to=zones[0] if len(zones) == 1 else None)
+
+    def _recruitment_roll(self, result, parameters, state, nation) -> None:
+        result.update(group="recruit",
+                      text=f"Roll to recruit for {self.the_nation(parameters.get('beneficiary', nation))}")
+
+    def _recruitment_place_infantry(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="recruit", subject="recruit|infantry", subject_label="Take an Infantry", to=zone,
+                      text=f"in {self.zone(zone)}")
+
+    def _recruitment_place_militia(self, result, parameters, state, nation) -> None:
+        zones = list(parameters.get("zones") or ())
+        names = [self.zone(zone) for zone in zones]
+        text = f"both in {names[0]}" if len(set(zones)) == 1 and len(zones) == 2 else "in " + listed(names)
+        result.update(group="recruit", subject="recruit|militia", subject_label=f"Take {len(zones)} Militia",
+                      to=zones[0] if len(set(zones)) == 1 else None, zones=zones, text=text)
+
+    def _recruitment_advance_ship(self, result, parameters, state, nation) -> None:
+        name, _record = self.project(state, parameters.get("project"))
+        result.update(group="recruit", text=f"Take the next stage of the {name} under construction")
+
+    def _recruitment_repair_facility(self, result, parameters, state, nation) -> None:
+        facility = parameters.get("facility") or parameters.get("target")
+        result.update(group="recruit", to=self.facility_zone(facility, state),
+                      text=f"Repair {self.facility(facility, state)}")
+
+    # Land units ----------------------------------------------------------------
+
+    def _movement_route(self, result, parameters, state, nation) -> None:
+        path = list(parameters.get("path") or ())
+        destination = path[-1] if path else None
+        details = [self.route(path)] if len(path) > 2 else []
+        mode = parameters.get("mode")
+        if mode == "strategic_rail":
+            details.append("by rail")
+        elif mode == "blitz":
+            details.append("blitz")
+        elif mode == "narrow_crossing":
+            details.append("across the strait")
+        elif mode not in (None, "ordinary"):
+            details.append(words(mode).lower())
+        towed = parameters.get("towed")
+        if towed:
+            details.append(f"towing the {self.unit_name(state, towed)}")
+        # An aircraft or a ship that rides the railroad stays listed with its own kind.
+        mover = self.unit(state, parameters.get("unit")) or {}
+        result.update(group=self.domain(mover.get("type")), unit=parameters.get("unit"), to=destination, zones=path,
+                      units=[towed] if towed else [],
+                      text=(f"Attack {self.zone(destination)}" if parameters.get("combat")
+                            else f"Move to {self.zone(destination)}"),
+                      detail=", ".join(detail for detail in details if detail))
+        if parameters.get("combat"):
+            result["attacks"] = destination
+
+    def _movement_factory_rail(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="land", text="Move the factory by rail"
+                      + (f" to {self.zone(result['to'])}" if result["to"] else ""))
+
+    def _land_declare_attrition(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        zone = result["to"]
+        result.update(group="land", detail="", text=f"Bombard {self.zone(zone)} without entering it")
+        result["attacks"] = zone
+
+    def _land_select_surprise_zone(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="battle", to=zone, text=f"Make the Surprise Attack in {self.zone(zone)}")
+
+    def _naval_select_surprise_zone(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone") or parameters.get("sea")
+        result.update(group="battle", to=zone, text=f"Make the Surprise Attack in {self.zone(zone)}")
+
+    def _boarding(self, result, parameters, state, nation, *, cargo_key: str, carrier_key: str) -> None:
+        carrier = self.unit(state, parameters.get(carrier_key)) or {}
+        notes = self.unit_notes(state, carrier)
+        result.update(group="land", unit=parameters.get(cargo_key), to=carrier.get("zone"),
+                      units=[parameters.get(carrier_key)],
+                      text=f"Board the {self.unit_type(carrier.get('type'))} in {self.zone(carrier.get('zone'))}",
+                      detail=", ".join(notes))
+
+    def _naval_load(self, result, parameters, state, nation) -> None:
+        self._boarding(result, parameters, state, nation, cargo_key="unit", carrier_key="transport")
+
+    def _air_load(self, result, parameters, state, nation) -> None:
+        self._boarding(result, parameters, state, nation, cargo_key="cargo", carrier_key="unit")
+
+    def _air_allied_load(self, result, parameters, state, nation) -> None:
+        self._boarding(result, parameters, state, nation, cargo_key="cargo", carrier_key="unit")
+
+    def _naval_unload(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="cargo", unit=parameters.get("unit"), to=zone, units=[parameters.get("transport")],
+                      text=f"Go ashore in {self.zone(zone)}")
+
+    def _air_unload(self, result, parameters, state, nation) -> None:
+        carrier = self.unit(state, parameters.get("unit")) or {}
+        zone = parameters.get("zone") or carrier.get("zone")
+        result.update(group="cargo", unit=parameters.get("cargo"), to=zone, units=[parameters.get("unit")],
+                      text=f"Leave the {self.unit_type(carrier.get('type'))} in {self.zone(zone)}")
+
+    def _air_allied_unload(self, result, parameters, state, nation) -> None:
+        self._air_unload(result, parameters, state, nation)
+
+    def _naval_declare_assault(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="cargo", unit=parameters.get("cargo"), to=zone, units=[parameters.get("transport")],
+                      text=f"Land in {self.zone(zone)}: amphibious assault")
+        result["attacks"] = zone
+
+    # Ships ---------------------------------------------------------------------
+
+    def _naval_start_move(self, result, parameters, state, nation) -> None:
+        result.update(group="sea", unit=parameters.get("unit"), text="Start a fleet order with this ship")
+
+    def _naval_designate_raider(self, result, parameters, state, nation) -> None:
+        result.update(group="sea", unit=parameters.get("unit"), text="Name it a raider",
+                      detail="a raider attacks alone")
+
+    def _naval_remove_raider(self, result, parameters, state, nation) -> None:
+        result.update(group="sea", unit=parameters.get("unit"), text="It is no longer a raider")
+
+    def _naval_enter_port(self, result, parameters, state, nation) -> None:
+        facility = parameters.get("facility")
+        unit = self.unit(state, parameters.get("unit")) or {}
+        detail = ""
+        if unit.get("cargo"):
+            detail = "its cargo goes ashore" if parameters.get("unload") else "its cargo stays aboard"
+        result.update(group="sea", unit=parameters.get("unit"), to=self.facility_zone(facility, state),
+                      text=f"Enter port at {self.facility(facility, state)}", detail=detail)
+
+    def _naval_roll_capture(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        zone = (self.unit(state, unit) or {}).get("zone")
+        result.update(group="place", to=zone, units=[unit], item=unit,
+                      text=f"Roll for the {self.unit_name(state, unit, nation)} caught in the captured port",
+                      detail="1 to 9 scuttled, 10 to 12 captured")
+
+    def _plan_zone(self, state, parameters) -> str | None:
+        return self.battle(state, parameters.get("plan")).get("zone")
+
+    def _naval_force_add(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        stack = self.stack(state, unit)
+        result.update(group="fleet", to=self._plan_zone(state, parameters), units=[unit], item=unit,
+                      text=f"Add a {stack[1] if stack else self.unit_name(state, unit)} to the fleet")
+
+    def _naval_route(self, result, parameters, state, nation) -> None:
+        request = parameters.get("request") or {}
+        path = list(request.get("path") or ())
+        origin, destination = request.get("origin_facility"), request.get("destination_facility")
+        end = path[-1] if path else None
+        details = []
+        if len(path) > 2:
+            details.append(self.route(path))
+        if origin:
+            details.append(f"leaving port at {self.facility(origin, state)}")
+        if request.get("strategic"):
+            details.append("strategic movement")
+        if destination:
+            target, text = self.facility_zone(destination, state), f"Sail into port at {self.facility(destination, state)}"
+        elif len(path) <= 1:
+            target, text = end, f"Put to sea in {self.zone(end)}" if origin else f"Stay in {self.zone(end)}"
+        else:
+            target, text = end, f"Sail to {self.zone(end)}"
+        result.update(group="fleet", subject="fleet|route", subject_label="Send the fleet", to=target, zones=path,
+                      units=list(request.get("units") or ()), text=text,
+                      detail=", ".join(detail for detail in details if detail))
+        result["from"] = path[0] if path else None
+
+    def _naval_engage_force(self, result, parameters, state, nation) -> None:
+        zone = self._plan_zone(state, parameters)
+        result.update(group="fleet", to=zone, text=f"Attack the enemy units in {self.zone(zone)}")
+
+    def _naval_screen_add(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        result.update(group="fleet", to=self._plan_zone(state, parameters), units=[unit], item=unit,
+                      text=f"Leave the {self.unit_name(state, unit)} behind in the screening force")
+
+    def _naval_screen_remove(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        result.update(group="fleet", units=[unit],
+                      text=f"Take the {self.unit_name(state, unit)} out of the screening force")
+
+    def _naval_screen_confirm(self, result, parameters, state, nation) -> None:
+        result.update(group="fleet", to=self._plan_zone(state, parameters), text="The screening force is complete")
+
+    def _naval_screen_continue_route(self, result, parameters, state, nation) -> None:
+        result.update(group="fleet", text="Sail on along the route")
+
+    def _naval_screen_stop_route(self, result, parameters, state, nation) -> None:
+        result.update(group="fleet", text="Stop here")
+
+    def _naval_reaction_engage(self, result, parameters, state, nation) -> None:
+        zone = self._plan_zone(state, parameters)
+        result.update(group="battle", to=zone, text=f"Fight the ships passing through {self.zone(zone)}")
+
+    def _naval_reaction_decline(self, result, parameters, state, nation) -> None:
+        result.update(group="battle", to=self._plan_zone(state, parameters), text="Let them pass")
+
+    def _naval_entry_declare(self, result, parameters, state, nation) -> None:
+        text = "Declare war and enter"
+        result.update(group="politics", to=self._plan_zone(state, parameters), text=text,
+                      confirm=f"{text}? A declaration of war cannot be withdrawn.")
+
+    def _naval_entry_peaceful(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", to=self._plan_zone(state, parameters), text="Enter in peace")
+
+    def _naval_entry_defender_declare(self, result, parameters, state, nation) -> None:
+        text = "Declare war on the nation whose ships are entering"
+        result.update(group="politics", to=self._plan_zone(state, parameters), text=text,
+                      confirm=f"{text}? A declaration of war cannot be withdrawn.")
+
+    def _naval_entry_neutral(self, result, parameters, state, nation) -> None:
+        result.update(group="politics", to=self._plan_zone(state, parameters), text="Let them pass in peace")
+
+    def _naval_strategic_pickup(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        zone = (self.unit(state, unit) or {}).get("zone")
+        result.update(group="fleet", to=zone, units=[unit, parameters.get("transport")],
+                      text=f"Pick up the {self.unit_name(state, unit)} in {self.zone(zone)}")
+
+    def _naval_strategic_continue(self, result, parameters, state, nation) -> None:
+        result.update(group="fleet", text="Sail on without picking up more")
+
+    # Aircraft --------------------------------------------------------------------
+
+    def _flight(self, result, parameters, state, text: str, *, group: str = "air") -> None:
+        path = list(parameters.get("path") or ())
+        destination = path[-1] if path else parameters.get("destination")
+        result.update(group=group, unit=parameters.get("unit"), to=destination, zones=path,
+                      text=text.format(zone=self.zone(destination)), detail=self.route(path))
+
+    def _air_fly(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Fly to {zone}")
+
+    def _air_ground_attack(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Attack {zone} from the air")
+        result["attacks"] = result["to"]
+
+    def _air_support(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Support the battle in {zone}")
+
+    def _air_assault(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Drop the airborne troops into {zone}")
+        result["attacks"] = result["to"]
+
+    def _air_escort(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Escort the bombing mission over {zone}")
+
+    def _air_screen_continue(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Fight the enemy fighters, then fly on to {zone}")
+
+    def _air_blitz(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Follow the armour's blitz to {zone}")
+
+    def _air_rocket_attack(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="air", text=f"Rocket strike on {self.zone(result['to'])}" if result["to"]
+                      else "Rocket strike")
+
+    def _air_artillery_city_bomb(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="land", detail="",
+                      text=f"Bombard the city of {self.zone(result['to'])}" if result["to"] else "Bombard the city")
+
+    def _air_start_patrol(self, result, parameters, state, nation) -> None:
+        self._flight(result, parameters, state, "Patrol over {zone}")
+
+    def _air_end_patrol(self, result, parameters, state, nation) -> None:
+        destination = parameters.get("destination")
+        path = list(parameters.get("path") or ())
+        self._landing(result, parameters, state, destination, "End the patrol and land")
+        result.update(zones=path, detail=self.route(path))
+
+    def _landing(self, result, parameters, state, destination, verb: str) -> None:
+        carrier = self.unit(state, destination)
+        if carrier is not None:
+            zone, where = carrier.get("zone"), f"on the {self.unit_type(carrier.get('type'))} in " \
+                                               f"{self.zone(carrier.get('zone'))}"
+            result["units"] = [destination]
+        else:
+            zone, where = destination, f"in {self.zone(destination)}"
+        result.update(group="air", unit=parameters.get("unit"), to=zone, text=f"{verb} {where}")
+
+    def _air_land_noncombat(self, result, parameters, state, nation) -> None:
+        self._landing(result, parameters, state, parameters.get("destination"), "Land")
+
+    def _air_land(self, result, parameters, state, nation) -> None:
+        self._landing(result, parameters, state, parameters.get("destination"), "Land")
+
+    def _naval_carrier_land(self, result, parameters, state, nation) -> None:
+        self._landing(result, parameters, state, parameters.get("destination") or parameters.get("zone"), "Land")
+
+    def _air_failed_landing(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        text = "Give up this aircraft: it has nowhere to land"
+        result.update(group="air", unit=unit, text=text,
+                      confirm=f"Give up the {self.unit_name(state, unit)}? It is removed from the game.")
+
+    def _air_bomb(self, result, parameters, state, nation) -> None:
+        target, what = parameters.get("target"), parameters.get("kind")
+        if what == "facility":
+            aim = self.facility(target, state)
+        elif what in ("project", "construction"):
+            aim = f"the {self.project(state, target)[0]} under construction"
+        elif what == "city":
+            aim = "the city"
+        elif what == "rail":
+            aim = "a railroad"
+        else:
+            aim = self.value(state, target)
+        path = list(parameters.get("path") or ())
+        zone = path[-1] if path else None
+        text = f"Bomb {aim}" + ("" if what == "facility" or zone is None else f" in {self.zone(zone)}")
+        result.update(group="air", unit=parameters.get("unit"), to=zone, zones=path, text=text,
+                      detail=self.route(path))
+
+    def _naval_port_attack(self, result, parameters, state, nation) -> None:
+        facility = parameters.get("facility")
+        path = list(parameters.get("path") or ())
+        result.update(group="air", unit=parameters.get("unit"), to=self.facility_zone(facility, state), zones=path,
+                      text=f"Attack the ships in port at {self.facility(facility, state)}", detail=self.route(path))
+
+    def _naval_air_attack(self, result, parameters, state, nation) -> None:
+        sea = parameters.get("sea")
+        path = list(parameters.get("path") or ())
+        result.update(group="air", unit=parameters.get("unit"), to=sea, zones=path,
+                      text=f"Attack the ships in {self.zone(sea)}", detail=self.route(path))
+
+    def _naval_patrol_attack(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        zone = (self.unit(state, unit) or {}).get("zone")
+        result.update(group="battle", to=zone, units=[unit],
+                      text=f"Attack the {self.unit_name(state, unit, nation)} on patrol over {self.zone(zone)}")
+
+    # Battles ---------------------------------------------------------------------
+
+    def _in_battle(self, result, parameters, state, text: str, *, group: str = "battle") -> None:
+        zone, place = self.battle_place(state, parameters.get("battle"))
+        result.update(group=group, to=zone, text=text.format(place=place, zone=self.zone(zone)))
+
+    def _sides(self, state, parameters) -> str:
+        battle = self.battle(state, parameters.get("battle"))
+        if not battle.get("attacker") or not battle.get("defender"):
+            return ""
+        return f"{self.the_nation(battle['attacker'])} attacks {self.the_nation(battle['defender'])}"
+
+    def _land_begin_battle(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Fight {place}")
+        result["detail"] = self._sides(state, parameters)
+
+    def _naval_begin_battle(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Fight {place}")
+        result["detail"] = self._sides(state, parameters)
+
+    def _naval_begin_assault(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Begin {place}")
+
+    def _air_begin_bombing(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Begin the bombing of {zone}")
+
+    def _air_resume_bombing(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Carry on the bombing of {zone}")
+
+    def _land_progress_battle(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Carry on {place}")
+
+    def _naval_progress_battle(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Carry on {place}")
+
+    def _naval_finish_battle(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Close {place}")
+
+    def _land_continue_fighting(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Fight another combat round in {zone}", group="retreat")
+
+    def _naval_continue_fighting(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Fight another combat round in {zone}", group="retreat")
+
+    def _land_retreat_begin(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Retreat from {zone}", group="retreat")
+
+    def _naval_retreat_begin(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Retreat from {zone}", group="retreat")
+
+    def _retreat_unit(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        result.update(group="retreat", unit=parameters.get("unit"), to=zone, text=f"Retreat to {self.zone(zone)}")
+
+    _land_retreat_unit = _retreat_unit
+    _naval_retreat_unit = _retreat_unit
+
+    def _casualty(self, result, parameters, state, nation) -> None:
+        unit = parameters.get("unit")
+        record = self.unit(state, unit) or {}
+        stack = self.stack(state, unit)
+        name = stack[1] if stack else self.unit_name(state, unit)
+        if record.get("owner") not in (None, nation):
+            name += f" of {self.the_nation(record.get('owner'))}"
+        zone, _place = self.battle_place(state, parameters.get("battle"))
+        result.update(group="casualty", to=record.get("zone") or zone, units=[unit], item=unit,
+                      text=f"The {name} takes the hit", detail="your targeted hit" if parameters.get("targeted") else "")
+
+    _land_take_casualty = _casualty
+    _naval_take_casualty = _casualty
+    _naval_shore_casualty = _casualty
+    _air_choose_casualty = _casualty
+
+    def _accept(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Accept the proposed casualties", group="casualty")
+
+    def _dispute(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Dispute the casualties: the dice decide", group="casualty")
+
+    _land_casualty_accept = _accept
+    _naval_casualty_accept = _accept
+    _naval_shore_accept = _accept
+    _land_casualty_dispute = _dispute
+    _naval_casualty_dispute = _dispute
+    _naval_shore_dispute = _dispute
+
+    def _unit_choice(self, result, parameters, state, nation, text: str, *, group: str = "battle") -> None:
+        unit = parameters.get("unit")
+        zone, place = self.battle_place(state, parameters.get("battle"))
+        result.update(group=group, to=zone, units=[unit], item=unit,
+                      text=text.format(unit=self.unit_name(state, unit, nation), place=place, zone=self.zone(zone)))
+
+    def _air_defend(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} takes part in {place}")
+
+    def _air_ground(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} stays on the ground")
+
+    def _air_scramble(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "Scramble the {unit} into {place}")
+
+    def _air_decline_scramble(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} does not scramble")
+
+    def _naval_scramble(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "Scramble the {unit} into {place}")
+
+    def _naval_decline_scramble(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} does not scramble")
+
+    def _air_intercept(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "Intercept the bombers with the {unit}")
+
+    def _air_decline_intercept(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} does not intercept"
+                          if parameters.get("unit") else "Do not intercept")
+
+    def _naval_sub_protected(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} takes part, protected by the surface ships")
+
+    def _naval_sub_unprotected(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} takes part without protection")
+
+    def _naval_sub_decline(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} stays out of {place}")
+
+    def _naval_patrol_engage(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} on patrol takes part in {place}")
+
+    def _naval_patrol_decline(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} on patrol stays out of {place}")
+
+    def _naval_pair_destroyer(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "Pair the {unit} with the patrol aircraft")
+
+    def _naval_decline_pair(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Pair no destroyer")
+
+    def _naval_select_bombardment(self, result, parameters, state, nation) -> None:
+        self._unit_choice(result, parameters, state, nation, "The {unit} bombards the shore")
+
+    def _naval_finish_shore_selection(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "No more ships bombard: begin {place}")
+
+    def _naval_discover_raider(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Roll to find the raider")
+
+    def _naval_ignore_raider(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "Ignore the raider")
+
+    def _naval_raider_slip(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "The raider slips away")
+
+    def _naval_raider_stay(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "The raider stays")
+
+    def _naval_evacuate_port(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="sea", detail="", text="Put to sea from the damaged port"
+                      + (f" into {self.zone(result['to'])}" if result["to"] else ""))
+
+    def _naval_decline_evacuation(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="sea", detail="", text="Stay in the damaged port")
+
+    def _naval_finish_evacuation(self, result, parameters, state, nation) -> None:
+        result.update(group="sea", text="No more ships leave the port")
+
+    def _land_pair_artillery(self, result, parameters, state, nation) -> None:
+        artillery, companion = parameters.get("artillery"), parameters.get("companion")
+        zone, _place = self.battle_place(state, parameters.get("battle"))
+        result.update(group="battle", to=zone, units=[artillery, companion],
+                      text=f"The {self.unit_name(state, artillery, nation)} supports the "
+                           f"{self.unit_name(state, companion, nation)}")
+
+    def _land_pair_blitz(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="battle", text="Pair a companion with the armour for its blitz")
+
+    def _land_finish_blitz_pairing(self, result, parameters, state, nation) -> None:
+        self._in_battle(result, parameters, state, "No more companions for the blitz")
+
+    def _air_choose_rail_border(self, result, parameters, state, nation) -> None:
+        neighbor = parameters.get("neighbor")
+        zone, _place = self.battle_place(state, parameters.get("battle"))
+        result.update(group="battle", to=neighbor, zones=[zone] if zone else [],
+                      text=f"Damage the railroad from {self.zone(zone)} to {self.zone(neighbor)}")
+
+    def _air_choose_technology_loss(self, result, parameters, state, nation) -> None:
+        technology = parameters.get("technology")
+        result.update(group="battle", text=f"The defender loses its progress on "
+                                           f"{self.technology_names.get(technology, words(technology))}")
+
+    # Economy ---------------------------------------------------------------------
+
+    def _purchase_parts(self, parameters) -> tuple[Mapping[str, Any], str, str]:
+        row = self.rows.get(parameters.get("row"), {})
+        kind = row.get("type")
+        name = self.unit_type(kind) if kind else words(parameters.get("row"))
+        cost = self.cost_text(self.payments(row, parameters.get("price")))
+        if parameters.get("price") not in (None, "printed", "improved_construction_discount"):
+            cost += f", {words(parameters['price']).lower()}"
+        return row, name, cost
+
+    def _economy_purchase(self, result, parameters, state, nation) -> None:
+        row, name, cost = self._purchase_parts(parameters)
+        kind = row.get("type")
+        if row.get("kind") == "upgrade":
+            group = "buy_upgrade"
+            source = self.unit_type(row.get("upgrades_from")) if row.get("upgrades_from") else "a unit"
+            name = f"Upgrade a {source} to {name}"
+        elif kind in self.facility_names:
+            group = "buy_facility"
+        else:
+            group = {"land": "buy_land", "air": "buy_air", "sea": "buy_sea"}[self.domain(kind)]
+        zone, border, second = parameters.get("zone"), parameters.get("border"), parameters.get("border2")
+        label = f"{name} · {cost}" if cost else name
+        if zone is None:
+            result.update(group=group, text=f"Buy: {label}", note=self.unit_values.get(kind, ""))
+            return
+        borders = [self.zone(item) for item in (border, second) if item]
+        detail = ""
+        if borders:
+            detail = (f"to {borders[0]}" if kind == "railroad" else "facing " + listed(borders))
+        result.update(group=group, subject=f"buy|{parameters.get('row')}|{parameters.get('price')}",
+                      subject_label=f"Buy: {label}", to=zone, zones=[item for item in (border, second) if item],
+                      text=f"in {self.zone(zone)}", detail=detail)
+
+    def _economy_request_rail(self, result, parameters, state, nation) -> None:
+        _row, _name, cost = self._purchase_parts(parameters)
+        zone, border = parameters.get("zone"), parameters.get("border")
+        holder = ((state.get("territories") or {}).get(border) or {}).get("possessor")
+        ask = f"Ask {self.the_nation(holder)} for leave to build" if holder else "Ask leave to build"
+        result.update(group="rail", to=border, zones=[zone] if zone else [],
+                      text=f"{ask} a railroad from {self.zone(zone)} into {self.zone(border)}",
+                      detail=f"{cost} if allowed" if cost else "")
+
+    def _economy_approve_rail(self, result, parameters, state, nation) -> None:
+        result.update(group="rail", text="Allow the railroad")
+
+    def _economy_decline_rail(self, result, parameters, state, nation) -> None:
+        result.update(group="rail", text="Refuse the railroad")
+
+    def _economy_advance(self, result, parameters, state, nation) -> None:
+        name, record = self.project(state, parameters.get("project"))
+        remaining = [int(cost) for cost in record.get("remaining_payments") or ()]
+        detail = ""
+        if remaining:
+            detail = f"{remaining[0]} IPP" + (f", then {len(remaining) - 1} more "
+                                              f"payment{'s' if len(remaining) > 2 else ''}" if len(remaining) > 1
+                                              else ", the last payment")
+        result.update(group="construction", text=f"Pay the next stage of the {name}", detail=detail,
+                      item=parameters.get("project"))
+
+    def _economy_repair(self, result, parameters, state, nation) -> None:
+        target, damage, endpoint = parameters.get("target"), parameters.get("damage"), parameters.get("endpoint")
+        rail = (state.get("rails") or {}).get(target)
+        if rail is not None:
+            other = rail.get("endpoint_b") if rail.get("endpoint_a") == endpoint else rail.get("endpoint_a")
+            what, zone = f"the railroad from {self.zone(endpoint)} to {self.zone(other)}", endpoint
+        elif self.unit(state, target) is not None:
+            unit = self.unit(state, target)
+            what, zone = f"the {self.unit_name(state, target, nation)}", unit.get("zone")
+            if parameters.get("facility"):
+                what += f" at {self.facility(parameters['facility'], state)}"
+        elif target in self.nodes:
+            what, zone = f"the city of {self.zone(target)}", target
+        else:
+            what, zone = self.facility(target, state), self.facility_zone(target, state)
+        cost = f"{damage} IPP" if damage and self.unit(state, target) is None else ("free" if damage else "")
+        result.update(group="repair", to=zone, text=f"Repair {what}", detail=cost)
+
+    def _economy_research(self, result, parameters, state, nation) -> None:
+        technology, facility = parameters.get("technology"), parameters.get("facility")
+        stage = (((state.get("nations") or {}).get(nation) or {}).get("technology_stages") or {}).get(technology)
+        name = self.technology_names.get(technology, words(technology))
+        result.update(group="research", text=f"Research {name}" + (f" (stage {stage} of 4 reached)" if stage else ""),
+                      detail=f"at {self.facility(facility, state)}", units=[])
+        result["site"] = facility
+
+    def _economy_finish_research(self, result, parameters, state, nation) -> None:
+        result.update(group="research", text="Finish research and go on to purchases")
+
+    def _economy_place(self, result, parameters, state, nation) -> None:
+        name, record = self.project(state, parameters.get("project"))
+        zone, target, facility = parameters.get("zone"), parameters.get("target"), parameters.get("facility")
+        result.update(group="place", subject=f"place|{record.get('type')}|{record.get('owner')}",
+                      subject_label=f"Place: {name}", item=parameters.get("project"))
+        if target is not None:
+            unit = self.unit(state, target)
+            if unit is not None:
+                result.update(to=unit.get("zone"), units=[target],
+                              text=f"onto the {self.unit_name(state, target, nation)} in {self.zone(unit.get('zone'))}")
+            else:
+                result.update(to=self.facility_zone(target, state), text=f"onto {self.facility(target, state)}")
+        elif facility is not None:
+            yard = self.facility(facility, state)
+            if parameters.get("in_port"):
+                result.update(to=self.facility_zone(facility, state), text=f"in port at {yard}")
+            elif self.is_sea(zone):
+                result.update(to=zone, zones=[self.facility_zone(facility, state) or zone],
+                              text=f"at sea in {self.zone(zone)}", detail=f"built at {yard}")
+            else:
+                record = (state.get("facilities") or {}).get(facility) or {}
+                result.update(to=zone, text=f"in {self.zone(zone)}",
+                              detail=f"at its {self.facility_names.get(record.get('type'), 'factory')}")
+        else:
+            result.update(to=zone, text=f"in {self.zone(zone)}")
+            border = [self.zone(parameters[key]) for key in ("border", "border2") if parameters.get(key)]
+            if border:
+                result["detail"] = "facing " + listed(border)
+
+    def _economy_lease_declare(self, result, parameters, state, nation) -> None:
+        name, _record = self.project(state, parameters.get("project"))
+        result.update(group="lease", text=f"Give the {name} to {self.the_nation(parameters.get('recipient'))}")
+
+    def _economy_lease_upgrade(self, result, parameters, state, nation) -> None:
+        result.update(group="lease",
+                      text=f"Pay for a militia upgrade for {self.the_nation(parameters.get('recipient'))}")
+
+    def _economy_lease_repair(self, result, parameters, state, nation) -> None:
+        target = parameters.get("target") or parameters.get("facility")
+        result.update(group="lease", to=self.facility_zone(target, state),
+                      text=f"Pay for the repair of {self.facility(target, state)}")
+
+    def _economy_lease_deliver(self, result, parameters, state, nation) -> None:
+        name, _record = self.project(state, parameters.get("project"))
+        zone = parameters.get("zone")
+        result.update(group="lease", subject=f"deliver|{parameters.get('project')}",
+                      subject_label=f"Deliver the lend-lease {name}", to=zone, text=f"to {self.zone(zone)}")
+
+    def _economy_lease_place(self, result, parameters, state, nation) -> None:
+        self._generic(result, parameters, state, nation)
+        result.update(group="lease", text="Place the lend-lease gift"
+                      + (f" in {self.zone(result['to'])}" if result["to"] else ""))
+
+
+# A short name for each kind of decision.
+TITLES = {
+    **PHASES,
+    "declaration_offer": "Declare war?",
+    "politics_declaration_priority": "Declare war first?",
+    "politics_evolution": "Choose a capital",
+    "politics_chinese_liberation": "Keep or give away captured land",
+    "politics_neutral_relocation": "Move units out of captured land",
+    "truce_offer_decision": "Offer the Chinese Truce?",
+    "truce_response_decision": "Accept the Chinese Truce?",
+    "land_casualty": "Choose a casualty",
+    "naval_casualty": "Choose a casualty",
+    "naval_shore_casualty": "Choose a casualty",
+    "air_casualty": "Choose a casualty",
+    "land_casualty_consent": "Agree on casualties",
+    "naval_casualty_consent": "Agree on casualties",
+    "naval_shore_consent": "Agree on casualties",
+    "land_retreat_or_continue": "Fight on or retreat",
+    "naval_retreat_or_continue": "Fight on or retreat",
+    "land_retreat_destination": "Where to retreat",
+    "naval_retreat_destination": "Where to retreat",
+    "land_artillery_pairing": "Pair artillery",
+    "land_blitz_pairing": "Companions for the blitz",
+    "air_ground_or_defend": "Aircraft: take part or stay down",
+    "air_scramble": "Scramble aircraft?",
+    "naval_scramble": "Scramble aircraft?",
+    "air_interception": "Intercept the bombers?",
+    "air_interception_choices": "Intercept the bombers?",
+    "air_landing": "Land the aircraft",
+    "naval_carrier_landing": "Land the aircraft",
+    "air_rail_border": "Which railroad to bomb",
+    "naval_force_selection": "Fleet order",
+    "naval_movement_reaction": "Ships are passing",
+    "naval_screening_force": "Screening force",
+    "naval_screening_continuation": "Sail on or stop",
+    "naval_entry_intent": "Ships of a nation at peace",
+    "naval_entry_response": "Ships of a nation at peace",
+    "naval_submarine_participation": "Submarine: take part or stay out",
+    "naval_patrol_participation": "Patrol aircraft: take part or stay out",
+    "naval_destroyer_pairing": "Pair a destroyer",
+    "naval_shore_selection": "Shore bombardment",
+    "naval_strategic_pickup": "Pick up units on the way",
+    "naval_port_evacuation": "Leave the damaged port",
+    "naval_raider_discovery": "A raider",
+    "naval_raider_slip_choice": "A raider",
+    "economy_rail_permission": "Allow a railroad?",
+    "recruitment_choice": "Recruitment",
+}
+
+
+def decision_prompt(kind: str) -> str:
+    """What a person is asked at a decision of this kind."""
+    return PROMPTS.get(kind, f"{words(kind)}: choose one of the legal actions.")
+
+
+def decision_title(kind: str) -> str:
+    """A short name for a decision of this kind."""
+    return TITLES.get(kind, words(kind))

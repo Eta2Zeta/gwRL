@@ -1,0 +1,397 @@
+"""A person's game against a network through the play server's HTTP endpoints.
+
+A scripted stand-in for the person plays whole games against a tiny untrained
+network; the saved replay and move log are checked, and so are resuming a game,
+taking an action back and the server's refusals. No browser and no GPU.
+"""
+from http.client import HTTPConnection
+import importlib.util
+import json
+from pathlib import Path
+import random
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+
+import torch
+
+from studies.campaign import play, run, viewer
+from studies.campaign.action_text import GROUPS, ActionText
+from studies.campaign.curriculum import make_env
+from studies.campaign.model_export import save_model_export
+from studies.campaign.replay import frame_at, snapshot
+from studies.shared.multiplayer_mcts import PLAYERS
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def tiny_export(path: Path) -> None:
+    """A model export of an untrained 16x1 network, as a training run writes one."""
+    config = run.RunConfig(seed=7, calendar_rounds=11, hidden_dim=16, message_layers=1, simulations=2, max_depth=2,
+                           batch_size=4, epochs=1)
+    template = make_env(config.seed, calendar_rounds=11)
+    learner = run._learner(config, template)
+    save_model_export(path, learner, {"config": run.asdict(config), "task": run.task_manifest(template),
+                                      "training_environment_seeds": [config.seed],
+                                      "runtime_source_sha256": run.source_hashes()})
+
+
+def move_log_tool():
+    spec = importlib.util.spec_from_file_location("replay_game_moves", ROOT / "tools/replay_game_moves.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class PlayServerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.threads = torch.get_num_threads()
+        cls.scratch = tempfile.TemporaryDirectory()
+        cls.export = Path(cls.scratch.name) / "models" / "generation-000000.pt"
+        tiny_export(cls.export)
+        torch.set_num_threads(1)
+
+    @classmethod
+    def tearDownClass(cls):
+        torch.set_num_threads(cls.threads)
+        cls.scratch.cleanup()
+
+    def serve(self, name: str):
+        session = play.PlaySession(Path(self.scratch.name) / name, [self.export], simulations=2)
+        server = play.make_server(session, port=0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(session.close)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return session, server
+
+    def call(self, server, path, body=None, *, headers=None):
+        connection = HTTPConnection("127.0.0.1", server.server_port, timeout=60)
+        try:
+            sent = dict(headers or {})
+            if body is None:
+                connection.request("GET", path, headers=sent)
+            else:
+                sent.setdefault("Content-Type", "application/json")
+                connection.request("POST", path, body=json.dumps(body), headers=sent)
+            response = connection.getresponse()
+            data = response.read()
+            kind = response.getheader("Content-Type", "")
+            return response.status, json.loads(data) if kind.startswith("application/json") and data else data
+        finally:
+            connection.close()
+
+    def settled(self, server, state):
+        """Follow the game until the person must choose or it is over, collecting the events."""
+        events = list(state.get("steps", []))
+        while state["status"] in ("network", "starting"):
+            total = state["total"]
+            status, state = self.call(server, f"/api/play/state?game={state['game']['id']}&since={total}"
+                                              f"&version={state['version']}&wait=20")
+            self.assertEqual(status, 200)
+            self.assertEqual(state["since"], total)
+            events.extend(state["steps"])
+        return state, events
+
+    def test_a_scripted_person_plays_a_whole_game_and_it_is_saved(self):
+        session, server = self.serve("whole-game")
+        self.assertEqual(server.server_address[0], "127.0.0.1")
+        status, page = self.call(server, "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Play the campaign", page)
+        for asset in ("/play.js", "/play-model.js", "/play.css", "/app.js", "/model.js", "/style.css", "/observatory"):
+            self.assertEqual(self.call(server, asset)[0], 200, asset)
+        status, options = self.call(server, "/api/play/options")
+        self.assertEqual(status, 200)
+        self.assertEqual([alliance["id"] for alliance in options["alliances"]], list(PLAYERS))
+        self.assertEqual([(entry["path"], entry["playable"], entry["size"]) for entry in options["exports"]],
+                         [(str(self.export.resolve()), True, "16x1")])
+        self.assertIsNone(options["game"])
+        self.assertEqual(self.call(server, "/api/play/state")[1], {"game": None})
+
+        status, state = self.call(server, "/api/play/new", {"alliance": "axis", "seed": 1951,
+                                                            "export": options["exports"][0]["path"], "simulations": 2})
+        self.assertEqual(status, 200, state)
+        game = state["game"]
+        self.assertEqual((game["human"], game["seed"], game["simulations"]), ("axis", "1951", 2))
+        replay = state["replay"]
+        self.assertEqual(replay["schema"], "campaign-replay-v1")
+        self.assertEqual(replay["metadata"]["human"], "axis")
+        reference = make_env(1951, calendar_rounds=11)
+        self.assertEqual(replay["initial"], snapshot(reference))
+
+        rng = random.Random(1951)
+        steps, chosen, kinds, took_back, group_keys = [], 0, set(), False, {key for key, _ in GROUPS}
+        state, events = self.settled(server, state)
+        steps.extend(events)
+        while state["status"] == "human":
+            decision = state["decision"]
+            actions = decision["actions"]
+            self.assertEqual(decision["player"], "axis")
+            self.assertEqual(decision["number"], state["total"])
+            self.assertEqual(len({action["id"] for action in actions}), len(actions))
+            self.assertTrue(all(action["label"] and action["group"] in group_keys for action in actions))
+            kinds.add(decision["kind"])
+            if chosen == 0:
+                # A choice made for an earlier state, and one that is not on the list, change nothing.
+                refused = self.call(server, "/api/play/act", {"action": actions[0]["id"], "position": state["total"] + 1,
+                                                              "game": game["id"], "since": state["total"]})
+                self.assertEqual(refused[0], 400)
+                refused = self.call(server, "/api/play/act", {"action": "not-an-action", "position": state["total"],
+                                                              "game": game["id"], "since": state["total"]})
+                self.assertEqual(refused[0], 400)
+            # The stand-in ends a phase one time in six, and otherwise plays any legal action.
+            end = next((action for action in actions if action["role"] == "end_phase"), None)
+            action = end if end is not None and rng.random() < 1 / 6 else rng.choice(actions)
+            before = state["total"]
+            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": before,
+                                                                "game": game["id"], "since": before})
+            self.assertEqual(status, 200, state)
+            chosen += 1
+            state, events = self.settled(server, state)
+            self.assertEqual(events[0]["by"], "human")
+            self.assertEqual(events[0]["action"]["id"], action["id"])
+            if state["undo"] and not took_back and chosen > 20:
+                # Taking the action back restores the same decision, and playing it again goes on from there.
+                status, undone = self.call(server, "/api/play/undo", {"game": game["id"], "since": state["total"]})
+                self.assertEqual(status, 200, undone)
+                self.assertTrue(undone["truncated"])
+                undone, _ = self.settled(server, undone)
+                self.assertEqual(undone["total"], before)
+                self.assertEqual([item["id"] for item in undone["decision"]["actions"]],
+                                 [item["id"] for item in actions])
+                status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": before,
+                                                                    "game": game["id"], "since": before})
+                self.assertEqual(status, 200, state)
+                state, events = self.settled(server, state)
+                took_back = True
+            steps.extend(events)
+            self.assertEqual(len(steps), state["total"])
+        self.assertEqual(state["status"], "finished", state.get("error"))
+        self.assertTrue(took_back)
+        self.assertGreaterEqual(len(kinds), 6, kinds)
+
+        # The result, and the three files of the finished game.
+        result = state["result"]
+        self.assertEqual(result["human"], "axis")
+        self.assertTrue(result["move_log_rebuilds_the_game"])
+        folder = Path(game["folder"])
+        self.assertEqual({path.name for path in folder.iterdir()},
+                         {"game.json", "moves.jsonl", "steps.jsonl", "replay.json"})
+        record = json.loads((folder / "game.json").read_text())
+        self.assertEqual((record["status"], record["human"], record["result"]["returns"]),
+                         ("finished", "axis", result["returns"]))
+
+        saved = viewer.read_replay(folder / "replay.json")
+        self.assertEqual(saved["steps"], steps)
+        self.assertEqual(saved["initial"], replay["initial"])
+        self.assertTrue(saved["metadata"]["terminal"] and saved["metadata"]["exact_replay_verified"])
+        final = frame_at(saved, len(saved["steps"]))
+        self.assertTrue(final["terminal"])
+        self.assertEqual(final["wealth"], result["wealth"])
+        scores = {player: final["wealth"][player]["wealth"] - sum(final["wealth"][other]["wealth"]
+                                                                   for other in PLAYERS if other != player)
+                  for player in PLAYERS}
+        for player in PLAYERS:
+            self.assertAlmostEqual(scores[player], result["returns"][player], places=9)
+        searched = [step for step in saved["steps"] if step["by"] == "network" and step["search"]["values"]]
+        self.assertTrue(searched)
+        self.assertTrue(all(any(row["id"] == step["action"]["id"] for row in step["search"]["actions"])
+                            for step in searched))
+        self.assertTrue(all(step["search"] is None for step in saved["steps"] if step["by"] != "network"))
+
+        # The move log names the seat, every action and the result, and the tool that reads training's logs rebuilds it.
+        tool = move_log_tool()
+        header, moves = tool.read_log(folder / "moves.jsonl")
+        self.assertEqual((header["schema"], header["seed"], header["human"], header["calendar_rounds"]),
+                         ("campaign-game-moves-v1", 1951, "axis", 11))
+        played = [move for move in moves if move["kind"] in ("action", "chance")]
+        self.assertEqual(len(played), len(steps))
+        self.assertEqual([move.get("action") for move in played],
+                         [step["action"]["id"] if step["action"] else None for step in steps])
+        manual = [move for move in played if move.get("by") == "human" and not move.get("automatic")]
+        self.assertEqual(len(manual), chosen)  # The action taken back left the log; playing it again put it back.
+        self.assertEqual({move["player"] for move in played if move.get("by") == "human"}, {"axis"})
+        self.assertEqual({move["player"] for move in played if move.get("by") == "network"}, {"allies", "comintern"})
+        self.assertEqual(moves[-1]["kind"], "result")
+        self.assertEqual(moves[-1]["returns"], result["returns"])
+        rebuilt = tool.replay(header, moves)
+        self.assertEqual((rebuilt["outcome"], rebuilt["terminal"], rebuilt["played"]), ("replayed", True, len(steps)))
+        self.assertTrue(rebuilt["matches_recorded_result"])
+        self.assertEqual(rebuilt["final_planning_key"], result["final_planning_key"])
+
+        # The Observatory's catalog on this server lists the game, and its recording is the saved replay.
+        status, catalog = self.call(server, "/api/replays")
+        self.assertEqual([(entry["id"], entry["terminal"]) for entry in catalog["replays"]], [(game["id"], True)])
+        status, recording = self.call(server, f"/api/replays/{game['id']}")
+        self.assertEqual((status, recording["steps"] == steps), (200, True))
+
+        # The page-level checks read real decisions of this game too, when Node.js is here.
+        if shutil.which("node"):
+            sample = Path(self.scratch.name) / "decisions.json"
+            reference = make_env(1951, calendar_rounds=11)
+            text = ActionText(reference.context())
+            decisions = []
+            for step in steps[:400]:
+                if reference.decision_kind() != "chance" and reference.current_decision_player() == "axis":
+                    state_now = snapshot(reference)
+                    decisions.append({"groups": [list(group) for group in GROUPS],
+                                      "actions": sorted((text.describe(action.features(), state_now)
+                                                         for action in reference.legal_actions()), key=text.sort_key)})
+                if step["action"] is None:
+                    reference.resolve_chance()
+                else:
+                    reference.apply_action(next(action for action in reference.legal_actions()
+                                                if action.id == step["action"]["id"]))
+            sample.write_text(json.dumps(decisions))
+            checked = subprocess.run(["node", str(ROOT / "tools/verify_campaign_play.mjs"), str(sample)],
+                                     capture_output=True, text=True)
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+
+    def test_a_game_resumes_from_its_saved_moves(self):
+        session, server = self.serve("resumed")
+        export = str(self.export.resolve())
+        status, state = self.call(server, "/api/play/new", {"alliance": "comintern", "seed": 2024, "export": export})
+        self.assertEqual(status, 200, state)
+        game = state["game"]
+        status, state = self.call(server, "/api/play/settings", {"auto_pass": True, "game": game["id"],
+                                                                 "since": state["total"]})
+        self.assertEqual((status, state["settings"]["auto_pass"]), (200, True))
+        state, _ = self.settled(server, state)
+        rng = random.Random(3)
+        for _ in range(12):
+            self.assertEqual(state["status"], "human")
+            self.assertNotEqual(state["decision"]["kind"], "declaration_offer")  # Passed for the person.
+            action = rng.choice(state["decision"]["actions"])
+            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": state["total"],
+                                                                "game": game["id"], "since": state["total"]})
+            self.assertEqual(status, 200, state)
+            state, _ = self.settled(server, state)
+        total, decision = state["total"], state["decision"]
+        status, whole = self.call(server, "/api/play/state?since=0")
+        session.close()
+        folder = Path(game["folder"])
+        # A server that stopped in mid-write leaves a cut last line; the game resumes from the last whole action.
+        with (folder / "moves.jsonl").open("ab") as handle:
+            handle.write(b'{"move":' + str(total).encode() + b',"kind":"act')
+
+        again = play.PlaySession(folder.parent, [self.export], simulations=2)
+        self.addCleanup(again.close)
+        listed = again.options()["games"]
+        self.assertEqual([(entry["id"], entry["status"], entry["human"]) for entry in listed],
+                         [(game["id"], "in_play", "comintern")])
+        resumed = again.resume(game["id"])
+        with resumed.changed:
+            resumed.changed.wait_for(lambda: resumed.status == "human", timeout=30)
+        restored = json.loads(resumed.response(0))
+        self.assertEqual(restored["total"], total)
+        self.assertEqual(restored["steps"], whole["steps"])
+        self.assertEqual(restored["replay"]["initial"], whole["replay"]["initial"])
+        self.assertTrue(restored["settings"]["auto_pass"])
+        self.assertEqual([action["id"] for action in restored["decision"]["actions"]],
+                         [action["id"] for action in decision["actions"]])
+        resumed.act(decision["actions"][0]["id"], total)
+        with resumed.changed:
+            resumed.changed.wait_for(lambda: resumed.status in ("human", "finished"), timeout=30)
+        self.assertGreater(len(resumed.steps), total)
+        header, moves = move_log_tool().read_log(folder / "moves.jsonl")
+        self.assertEqual(len([move for move in moves if move["kind"] in ("action", "chance")]), len(resumed.steps))
+
+    def test_an_attack_that_starts_wars_asks_first_and_names_them(self):
+        session, _server = self.serve("wars")
+        game = session.start(alliance="axis", seed=7, export=str(self.export.resolve()))
+
+        def waiting():
+            with game.changed:
+                game.changed.wait_for(lambda: game.status in ("human", "finished", "failed"), timeout=60)
+                self.assertEqual(game.status, "human", game.error)
+                return game.decision(), len(game.steps)
+
+        # Japan's first Combat Movement: before it, end every phase and finish research.
+        decision, position = waiting()
+        while decision["kind"] != "combat_movement":
+            action = next((item for item in decision["actions"]
+                           if item["role"] == "end_phase" or item["kind"] == "economy_finish_research"),
+                          decision["actions"][0])
+            game.act(action["id"], position)
+            decision, position = waiting()
+        self.assertEqual(decision["nation"], "japan")
+        attacks = [item for item in decision["actions"] if item.get("war")]
+        self.assertTrue(attacks)
+        self.assertTrue(all("at war with" in item["confirm"] and item["to"].startswith("land_") for item in attacks))
+        attack = next(item for item in attacks if item["to"] == "land_china_beiping" and item["kind"] == "movement_route")
+        # Beiping is a warlord's, and land that was Chinese at the start: the attack is on all of China
+        # that Japan is not at war with yet, far more than the zone's holder.
+        self.assertIn("warlord_beiping_hopeh", attack["war"])
+        self.assertGreater(len(attack["war"]), 3)
+        self.assertIn("at war with", attack["confirm"])
+        self.assertIn("the Zhili Clique", attack["confirm"])
+        at_war = set(game.frame["nations"]["japan"]["at_war_with"])
+        self.assertFalse(at_war & set(attack["war"]))
+        game.act(attack["id"], position)
+        decision, _position = waiting()
+        self.assertEqual(set(game.frame["nations"]["japan"]["at_war_with"]) - at_war, set(attack["war"]))
+        # Once at war, a further attack starts no war and asks nothing.
+        again = [item for item in decision["actions"] if item["text"] == "Attack Beiping"]
+        self.assertTrue(again)
+        self.assertTrue(all(item["confirm"] is None and "war" not in item for item in again))
+
+    def test_only_this_machine_and_only_listed_things(self):
+        session, server = self.serve("refusals")
+        self.assertEqual(self.call(server, "/", headers={"Host": "elsewhere.example"})[0], 403)
+        self.assertEqual(self.call(server, "/api/play/new", {"alliance": "axis", "seed": 1, "export": "x"},
+                                   headers={"Origin": "https://elsewhere.example"})[0], 403)
+        for path in ("/AGENTS.md", "/studies/campaign/play.py", "/api/replays/../../AGENTS.md", "/api/replays/none"):
+            self.assertEqual(self.call(server, path)[0], 404, path)
+        export = str(self.export.resolve())
+        for body in ({"alliance": "neutral", "seed": 1, "export": export},
+                     {"alliance": "axis", "seed": 1, "export": str(ROOT / "AGENTS.md")},
+                     {"alliance": "axis", "seed": -4, "export": export},
+                     {"alliance": "axis", "seed": 1, "export": export, "simulations": 10 ** 9}):
+            status, answer = self.call(server, "/api/play/new", body)
+            self.assertEqual(status, 400, body)
+            self.assertTrue(answer["error"])
+        self.assertEqual(self.call(server, "/api/play/act", {"action": "x", "position": 0})[0], 400)
+        self.assertEqual(self.call(server, "/api/play/resume", {"id": "../whole-game"})[0], 400)
+        self.assertIsNone(session.game)
+        self.assertFalse((Path(self.scratch.name) / "refusals").exists())
+
+
+class ActionTextTests(unittest.TestCase):
+    def test_every_legal_action_of_random_play_is_described(self):
+        env = make_env(77, calendar_rounds=2)
+        text = ActionText(env.context())
+        nodes = env.context()["geography"]["nodes"]
+        rng = random.Random(77)
+        groups = {key for key, _ in GROUPS}
+        described, kinds = 0, set()
+        while not env.is_terminal():
+            if env.decision_kind() == "chance":
+                env.resolve_chance()
+                continue
+            state = snapshot(env)
+            actions = env.legal_actions()
+            for action in actions:
+                item = text.describe(action.features(), state)
+                self.assertEqual(item["id"], action.id)
+                self.assertIn(item["group"], groups)
+                self.assertTrue(item["label"].strip() and item["text"].strip())
+                self.assertNotIn("_", item["label"], item)  # No identifier reaches a person.
+                self.assertTrue(all(zone in nodes for zone in item["zones"]))
+                self.assertTrue(item["to"] is None or item["to"] in nodes)
+                self.assertEqual(item["role"] == "end_phase", action.id.endswith(":play:end_phase"))
+                self.assertEqual(item["role"] == "pass", action.kind == "pass_interrupt")
+                kinds.add(item["kind"])
+                described += 1
+            env.apply_action(rng.choice(actions))
+        self.assertGreater(described, 5000)
+        self.assertGreater(len(kinds), 30)
+
+
+if __name__ == "__main__":
+    unittest.main()

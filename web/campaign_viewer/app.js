@@ -87,6 +87,8 @@ function seek(position) {
   renderClock(); renderMap(changed, before); renderInspector(); renderLedger();
   renderPlayback(); renderCombat(); renderPolitics(before); renderSearch(); renderEvents();
   if (UI.position === UI.replay.steps.length && UI.playing) stop();
+  // The play page draws its own additions on the state just shown.
+  UI.afterSeek?.(changed, before);
 }
 function renderClock() {
   const state = UI.state;
@@ -452,7 +454,10 @@ function renderLedger() {
   for (const player of ['axis','allies','comintern']) {
     const card=element('div','wealth-card');card.style.setProperty('--faction',factionColor(player));
     const title=element('h3');title.append(element('i'),document.createTextNode(human(player)));card.append(title);
-    const figure=element('div','wealth-number',number(wealthValue(player),1));figure.append(element('small','',' pts'));card.append(figure,element('p','','Campaign wealth score'));
+    const figure=element('div','wealth-number',number(wealthValue(player),1));figure.append(element('small','',' pts'));
+    const others=['axis','allies','comintern'].filter((other)=>other!==player).reduce((sum,other)=>sum+(Number(wealthValue(other))||0),0);
+    const score=(Number(wealthValue(player))||0)-others;
+    card.append(figure,element('p','','Campaign wealth'),element('p','score-now',`Score as things stand: ${score<0?'−':'+'}${number(Math.abs(score),1)}`));
     const cash=element('div','cash-list');
     for (const [id,nation] of recordEntries(UI.state.nations)) if (allianceFor(id,nation)===player) {
       const value=nation.treasury ?? nation.cash ?? nation.ipp;
@@ -606,9 +611,8 @@ function valuesPanel(values) {
   }
   return panel;
 }
-function renderSearch() {
+function renderSearch(index=UI.position) {
   const box=$('search-details');box.replaceChildren();
-  const index=UI.position;
   // A future action after unresolved dice belongs to a different board. Never
   // display its search statistics as though they describe the selected position.
   const step=UI.replay.steps[index];const search=step?.search;
@@ -619,16 +623,22 @@ function renderSearch() {
   }
   $('search-caption').textContent=step ? `Before event ${index+1} · ${human(step.actor)}’s recorded decision` : 'No further recorded decisions';
   if(!step){box.append(element('p','empty-copy','You are at the end of this recording. No further recorded decision is available.'));return;}
+  if (!search && step.by==='human') {
+    box.append(element('p','empty-copy',step.automatic?'This move was played for the person: a pass they asked for, or their only legal action. No search was run.':'A person chose this move. No search was run.'));
+    return;
+  }
   if (!search) {
     box.append(element('p','empty-copy','No MCTS statistics were saved for this decision. The board and event journal still show the actual game.'));
     box.append(element('p','search-info','A scripted or initial-position recording has no search visits. Statistics are shown only when they are present in the saved recording.'));
     return;
   }
   const stats=element('div','search-stats');
-  for (const [label,value] of [['Simulations',search.simulations],['Depth cap',search.depth_cap],['Legal choices',search.actions?.length]]) {
+  const legal=search.legal_actions??search.actions?.length;
+  for (const [label,value] of [['Simulations',search.simulations],['Depth cap',search.depth_cap],['Legal choices',legal]]) {
     const item=element('span','',label);item.append(element('strong','',number(value)));stats.append(item);
   }
   if (search.simulations===0) box.append(element('p','search-info','Only one legal move here, so it was played without a search.'));
+  else if (legal>(search.actions?.length??0)) box.append(element('p','search-info',`This recording lists the ${number(search.actions.length)} actions the search visited, of ${number(legal)} legal ones. Visits can include those the reused tree brought from the decision before.`));
   box.append(stats,element('p','search-info','Simulations are imagined continuations for one choice. The depth cap is a maximum number of search steps, not a number of turns. Visits count exploration; prior is the network preference; policy is the resulting search distribution.'));
   if (search.values) box.append(valuesPanel(search.values));
   box.append(element('p','search-info','Value estimates predict the campaign’s score target. They are not win probabilities. Highlighted choice is the action that was actually played.'));
@@ -665,7 +675,7 @@ function renderEvents() {
     const button=element('button',`event-row${index===UI.position-1?' current':''}`);button.type='button';
     button.setAttribute('aria-label',`Go to event ${index+1}: ${eventSummary(step,UI.replay)}`);
     button.append(element('span','event-index',String(index+1)));
-    const detail=element('span');detail.append(element('span','event-label',eventSummary(step,UI.replay)),element('span','event-meta',`${human(step.actor ?? step.nation)} · ${phaseText(step.clock?.phase)}${step.kind==='chance'?' · DICE':''}`));
+    const detail=element('span');detail.append(element('span','event-label',eventSummary(step,UI.replay)),element('span','event-meta',`${human(step.actor ?? step.nation)} · ${phaseText(step.clock?.phase)}${step.kind==='chance'?' · DICE':''}${step.by==='human'?(step.automatic?' · PLAYED FOR THE PERSON':' · THE PERSON’S MOVE'):''}`));
     button.append(detail,element('span','event-icon',step.kind==='chance'?'⚄':'↗'));
     button.addEventListener('click',()=>{stop();seek(index+1);});box.append(button);
   }
@@ -701,6 +711,18 @@ function loadReplay(data,label='',options={}) {
   $('location-details').replaceChildren();const empty=element('div','empty-detail');empty.append(element('span','','⌖'),element('h3','','Select a location'),element('p','','Inspect its possessor, units, facilities and work in progress.'));$('location-details').append(empty);
   if(options.preservePosition&&data.map.nodes[previousSelection])UI.selected=previousSelection;
   notice();seek(options.tail ? data.steps.length : options.preservePosition ? Math.min(previousPosition,data.steps.length) : 0);
+}
+// A game still being played adds events to the loaded recording, or takes its last ones back.
+function extendReplay(steps,follow=true) {
+  UI.replay.steps.push(...steps);
+  $('timeline').max=String(UI.replay.steps.length);$('play').disabled=UI.replay.steps.length===0;
+  seek(follow?UI.replay.steps.length:UI.position);
+}
+function truncateReplay(length) {
+  UI.replay.steps.length=Math.min(length,UI.replay.steps.length);
+  UI.model=createReplayModel(UI.replay);
+  $('timeline').max=String(UI.replay.steps.length);
+  seek(UI.replay.steps.length);
 }
 async function fetchRecording(id) {
   if(!id)return;
@@ -862,7 +884,8 @@ mapSurface.addEventListener('keydown', (event) => {
 });
 document.addEventListener('keydown',(event)=>{
   if(!UI.replay||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,select,textarea,button,[role=button],a'))return;
-  if(event.key===' '){event.preventDefault();togglePlay();}
+  // In a game being played, Space stays the page's own key: playback starts from its button only.
+  if(event.key===' '){if(UI.liveGame)return;event.preventDefault();togglePlay();}
   else if(event.key==='ArrowLeft'){event.preventDefault();stop();seek(UI.position-1);}
   else if(event.key==='ArrowRight'){event.preventDefault();stop();seek(UI.position+1);}
   else if(event.key==='Home'){event.preventDefault();stop();seek(0);}
@@ -875,4 +898,7 @@ if (globalThis.CAMPAIGN_REPLAY) {
   $('recordings').replaceChildren(element('option','','Embedded campaign recording'));
   try { loadReplay(globalThis.CAMPAIGN_REPLAY); }
   catch (error) { notice(`Could not open embedded recording: ${error.message}`); }
-} else loadCatalog();
+} else if (!document.body?.dataset?.play) loadCatalog();
+// The play page (play.js) draws a live game with the same board and panels.
+export { UI, $, element, svgElement, human, number, phaseText, positionFor, mapViewport, notice, loadReplay,
+  seek, stop, extendReplay, truncateReplay, renderCombat, renderSearch };

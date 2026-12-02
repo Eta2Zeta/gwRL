@@ -463,6 +463,21 @@ enable **Follow latest**. Recording is optional and ordinary checkpoint resume
 is unchanged; recording during resume is currently unsupported. Exported JSON
 and standalone HTML can be reopened without running search or learning.
 
+## Play a network yourself
+
+`python -m studies.campaign.play` starts a local server on which a person plays
+a whole eleven-round game against a model export in the browser: the person
+takes one alliance, and the network plays the other two with the C++ search on
+the CPU, 150 simulations a decision set as a fast search of training is, the
+most visited action, no exploration noise. The person chooses from the same
+list of legal actions as the network. Each game is saved under
+`studies/campaign/runs/human-games/` as it is played, with a move log in the
+form of training's (`moves.jsonl`: the seed, every action, who chose it, and
+the final scores) and at its end a replay for the Observatory; nothing is
+trained. An export loads when its network reads this engine's network input,
+whatever code wrote it. The guide is
+[Play a network](../../web/campaign_viewer/play.md).
+
 ## Evaluation and profiling
 
 Held-out evaluation keeps the target weights fixed, turns root noise off, and

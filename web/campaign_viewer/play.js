@@ -1,0 +1,770 @@
+/** The play page: a person's game against a network, on the Observatory's board.
+ *
+ * The play server (studies/campaign/play.py) owns the game. This page shows it
+ * with the Observatory's code (app.js), asks the server for the person's legal
+ * actions, and sends back the one they choose. It knows no rule: every button
+ * and every highlighted zone stands for an action the server listed. */
+import { UI, $, element, svgElement, human, number, phaseText, positionFor, notice, loadReplay, seek, stop,
+  extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
+import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, recordEntries, territoryIdentity }
+  from './model.js';
+import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, looseTargets, zoneEntries, matches,
+  sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
+
+const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
+const PHASE_NAMES = { production: 'Production', combat_movement: 'Combat Movement', combat: 'Combat',
+  non_combat_movement: 'Noncombat Movement', place_units: 'Place Units' };
+const OPEN_ROWS = 14;  // A list this short is shown with every stack opened.
+const PLAY = { game: null, version: null, status: null, decision: null, menu: null, thinking: null, result: null,
+  error: null, settings: {}, undo: false, armed: null, zone: null, words: '', opened: new Set(), queue: [],
+  timer: null, polling: false, busy: false, repeat: null, options: null, hover: null, startOpen: false,
+  choices: null, drawn: '' };
+
+const seat = (player) => SEATS[player] || human(player);
+const known = () => (UI.replay ? UI.replay.steps.length : 0) + PLAY.queue.length;
+const live = () => Boolean(UI.replay) && UI.position === UI.replay.steps.length;
+const deciding = () => PLAY.status === 'human' && live() && !PLAY.queue.length && !PLAY.busy && Boolean(PLAY.menu);
+const zoneName = (id) => {
+  const name = UI.replay?.map?.nodes?.[id]?.name || human(id);
+  return String(id).startsWith('sea_') ? `sea zone ${name}` : name;
+};
+
+// The server --------------------------------------------------------------------------------
+
+async function request(path, body) {
+  const options = body === undefined ? { cache: 'no-store' }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error || `The play server answered ${response.status}.`);
+  return data;
+}
+
+async function poll() {
+  if (PLAY.polling) return;
+  PLAY.polling = true;
+  try {
+    while (PLAY.game && ['network', 'starting'].includes(PLAY.status)) {
+      const query = `game=${encodeURIComponent(PLAY.game.id)}&since=${known()}&version=${PLAY.version}&wait=20`;
+      adopt(await request(`/api/play/state?${query}`));
+    }
+  } catch (error) {
+    notice(`The play server does not answer (${error.message}). Your game is saved; start the server again and reload this page.`);
+  } finally {
+    PLAY.polling = false;
+  }
+}
+
+/** Take in the server's answer: the game's status, new events, and the open decision. */
+function adopt(data) {
+  if (!data.game) { PLAY.game = null; showStart(); return; }
+  const other = !PLAY.game || PLAY.game.id !== data.game.id;
+  Object.assign(PLAY, { game: data.game, version: data.version, status: data.status, thinking: data.thinking,
+    result: data.result, error: data.error, settings: data.settings || {}, undo: Boolean(data.undo) });
+  if (data.replay) {
+    window.clearTimeout(PLAY.timer);
+    Object.assign(PLAY, { timer: null, queue: [], armed: null, zone: null, words: '', repeat: null });
+    PLAY.opened.clear();
+    $('start').hidden = true; $('game').hidden = false; PLAY.startOpen = false;
+    loadReplay({ ...data.replay, steps: data.steps }, '', { tail: true });
+    $('observatory-link').href = `./observatory?replay=${encodeURIComponent(data.game.id)}`;
+  } else if (other) {
+    return reload();
+  } else if (data.truncated) {
+    window.clearTimeout(PLAY.timer);
+    PLAY.timer = null; PLAY.queue = [];
+    truncateReplay(data.total);
+  } else if (data.steps?.length) {
+    PLAY.queue.push(...data.steps);
+  }
+  setDecision(data.decision);
+  pump();
+  renderGame();
+  if (['network', 'starting'].includes(PLAY.status)) poll();
+  return undefined;
+}
+
+function setDecision(decision) {
+  const before = PLAY.decision;
+  PLAY.decision = decision || null;
+  PLAY.menu = decision ? buildMenu(decision) : null;
+  if (!PLAY.menu) return;
+  // Keep the person's place on the map while it still means something: within
+  // one phase of one nation, not into a question asked in between.
+  if (!before || before.kind !== decision.kind || before.nation !== decision.nation) {
+    PLAY.armed = null; PLAY.zone = null; PLAY.words = '';
+  }
+  if (PLAY.armed && !PLAY.menu.subjects.some((subject) => subject.key === PLAY.armed)) PLAY.armed = null;
+  if (PLAY.zone) {
+    const here = zoneEntries(PLAY.menu, PLAY.zone);
+    if (!here.subjects.length && !here.rows.length) PLAY.zone = null;
+  }
+  // One thing to send somewhere, such as a fleet under orders or a retreating
+  // unit: its destinations are marked on the board at once.
+  const aimed = PLAY.menu.subjects.filter((subject) => targetsOf(subject).size);
+  if (!PLAY.armed && !PLAY.zone && aimed.length === 1 && PLAY.menu.subjects.length === 1) PLAY.armed = aimed[0].key;
+}
+
+async function reload() {
+  try { adopt(await request('/api/play/state?since=0')); }
+  catch (error) { notice(error.message); }
+}
+
+// Showing events one after another -------------------------------------------------------------
+
+// A pass on a declaration offer, a move played for the person and the person's
+// own move need no pause: the first two change nothing a person watches for.
+const quiet = (step) => step.by === 'human' || step.action?.kind === 'pass_interrupt';
+
+function pump() {
+  if (PLAY.timer || !PLAY.queue.length || !UI.replay) return;
+  if (!live()) {  // The person is looking back: add the events without moving them.
+    extendReplay(PLAY.queue.splice(0), false);
+    return;
+  }
+  const pace = Number($('pace').value) || 0;
+  let count = 1;
+  if (pace === 0) count = PLAY.queue.length;
+  else while (count < PLAY.queue.length && quiet(PLAY.queue[count - 1])) count += 1;
+  const shown = PLAY.queue.splice(0, count);
+  extendReplay(shown, true);
+  if (PLAY.queue.length) {
+    PLAY.timer = window.setTimeout(() => { PLAY.timer = null; pump(); renderGame(); },
+      quiet(shown[shown.length - 1]) ? 0 : pace);
+  }
+}
+
+function skipToPresent() {
+  window.clearTimeout(PLAY.timer);
+  PLAY.timer = null;
+  stop();
+  if (PLAY.queue.length) extendReplay(PLAY.queue.splice(0), true);
+  else seek(UI.replay.steps.length);
+  renderGame();
+}
+
+// Playing an action ------------------------------------------------------------------------------
+
+function confirmed(text) {
+  const dialog = $('confirm');
+  if (!dialog?.showModal) return Promise.resolve(window.confirm(text));
+  $('confirm-text').textContent = text;
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+    dialog.returnValue = 'cancel';
+    dialog.showModal();
+  });
+}
+
+async function playAction(action, repeat = 0) {
+  if (!deciding() || !action) return;
+  if (action.confirm && !(await confirmed(action.confirm))) return;
+  if (!deciding()) return;
+  PLAY.busy = true;
+  PLAY.repeat = repeat > 0 ? { played: action, left: repeat } : null;
+  // The list stays in place, dimmed, for the moment the server needs.
+  $('decision-body').setAttribute('aria-busy', 'true');
+  try {
+    const data = await request('/api/play/act', { action: action.id, position: PLAY.decision.number,
+      since: known(), game: PLAY.game.id });
+    PLAY.busy = false;
+    notice();
+    adopt(data);
+  } catch (error) {
+    PLAY.busy = false; PLAY.repeat = null;
+    notice(error.message);
+    await reload();
+  }
+}
+
+/** The same again for the next unit of a stack, while the server offers it. */
+function continueRepeat() {
+  const repeat = PLAY.repeat;
+  if (!repeat || !deciding()) return;
+  const next = sameAgain(PLAY.decision, repeat.played);
+  PLAY.repeat = null;
+  if (!next || next.confirm) {
+    notice(next ? 'The next of these moves needs your word: choose it yourself.'
+      : 'No further unit can do the same: the rest were left as they are.');
+    return;
+  }
+  playAction(next, repeat.left - 1);
+}
+
+async function command(path, body = {}) {
+  if (PLAY.busy) return;
+  PLAY.busy = true;
+  try {
+    const data = await request(path, { ...body, since: known(), game: PLAY.game?.id });
+    PLAY.busy = false;
+    adopt(data);
+  } catch (error) {
+    PLAY.busy = false;
+    notice(error.message);
+    renderGame();
+  }
+}
+
+// The map ----------------------------------------------------------------------------------------
+
+function mapNodes() {
+  return Array.from($('map-overlays').childNodes || []).filter((node) => node.getAttribute?.('data-location'));
+}
+
+function armedSubject() {
+  return PLAY.menu?.subjects.find((subject) => subject.key === PLAY.armed) || null;
+}
+
+/** Mark on the board where the person can act, and where the chosen stack can go. */
+function decorate() {
+  const active = deciding();
+  const sources = active ? sourceZones(PLAY.menu) : new Set();
+  const subject = active ? armedSubject() : null;
+  const targets = active ? (subject ? targetsOf(subject) : looseTargets(PLAY.menu)) : new Map();
+  const hover = new Set(active && PLAY.hover ? PLAY.hover.zones : []);
+  for (const node of mapNodes()) {
+    const id = node.getAttribute('data-location');
+    const base = (node.getAttribute('class') || '').split(/\s+/).filter((name) => name && !name.startsWith('play-'));
+    if (sources.has(id)) base.push('play-source');
+    if (targets.has(id)) base.push('play-target');
+    if (subject?.from === id) base.push('play-from');
+    if (PLAY.zone === id) base.push('play-zone');
+    if (hover.has(id)) base.push('play-hover');
+    node.setAttribute('class', base.join(' '));
+  }
+  drawPlan(active && PLAY.hover ? PLAY.hover.route : []);
+  $('map-hint').textContent = !active ? 'Scroll or pinch to zoom · drag to pan'
+    : subject ? `${subject.label}: choose one of the marked zones · Esc to choose something else`
+      : 'Choose a marked zone to see what its units can do · scroll or pinch to zoom · drag to pan';
+}
+
+function drawPlan(zones) {
+  const layer = $('play-overlays');
+  layer.replaceChildren();
+  const nodes = UI.replay?.map?.nodes || {};
+  const stops = zones.filter((zone) => nodes[zone]);
+  if (stops.length < 2) return;
+  const order = Object.keys(nodes);
+  const points = stops.map((zone) => positionFor(zone, order.indexOf(zone)));
+  const d = `M ${points.map(([x, y]) => `${x} ${y}`).join(' L ')}`;
+  layer.append(svgElement('path', { d, class: 'plan-casing' }), svgElement('path', { d, class: 'plan-line' }));
+}
+
+/** A zone was chosen on the board. With a stack armed and the zone one of its
+ * targets, that is the move; otherwise the zone's own units and actions are listed. */
+function zoneChosen(id) {
+  if (!deciding()) return;
+  const subject = armedSubject();
+  const rows = subject ? targetsOf(subject).get(id) : null;
+  if (rows && id !== subject.from) {
+    if (rows.length === 1) {  // Its first way there, the shortest; the list holds the others.
+      playAction(firstAction(rows[0]));
+      return;
+    }
+    PLAY.zone = id;  // Several things to do there: the list shows them.
+    renderGame();
+    return;
+  }
+  const here = zoneEntries(PLAY.menu, id);
+  if (!here.subjects.length && !here.rows.length) {
+    PLAY.zone = null; PLAY.armed = null;
+    renderGame();
+    return;
+  }
+  PLAY.zone = id;
+  PLAY.armed = here.subjects.length === 1 ? here.subjects[0].key : null;
+  renderGame();
+}
+
+/** Who holds a zone and which units stand in it, in one line. */
+function zoneSummary(id) {
+  const sea = String(id).startsWith('sea_');
+  const stacks = new Map();
+  for (const [, unit] of recordEntries(UI.state?.units)) {
+    if (unit.zone !== id) continue;
+    const owner = ownerOf(unit);
+    if (!stacks.has(owner)) stacks.set(owner, new Map());
+    stacks.get(owner).set(unit.type, (stacks.get(owner).get(unit.type) || 0) + 1);
+  }
+  const units = [...stacks].map(([owner, types]) => `${human(owner)}: ${[...types].map(([type, count]) => `${count} × ${human(type)}`).join(', ')}`);
+  const holder = sea ? '' : `${territoryIdentity(id, UI.state, UI.replay).subtitle} · `;
+  return `${holder}${units.length ? units.join(' · ') : 'no units'}`;
+}
+
+function clearChoice() {
+  PLAY.zone = null; PLAY.armed = null; PLAY.words = '';
+  renderGame();
+}
+
+// The decision panel -------------------------------------------------------------------------------
+
+function button(className, text, onClick) {
+  const node = element('button', className, text);
+  node.type = 'button';
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+/** While the pointer or the focus is on `node`, mark `zones` on the board and draw `route`. */
+function hoverable(node, zones, route = []) {
+  const on = () => { PLAY.hover = { zones, route }; decorate(); };
+  const off = () => { PLAY.hover = null; decorate(); };
+  node.addEventListener('mouseenter', on);
+  node.addEventListener('mouseleave', off);
+  node.addEventListener('focus', on);
+  node.addEventListener('blur', off);
+}
+
+function rowView(row) {
+  const item = element('div', 'choice');
+  const first = firstAction(row);
+  const main = button('choice-main', rowLabel(row), () => playAction(first));
+  if (first.confirm) main.append(element('span', 'choice-warning', first.war ? 'STARTS A WAR' : 'ASKS FIRST'));
+  if (first.note && !row.subject) main.append(element('span', 'choice-note', first.note));
+  hoverable(main, first.zones || [], first.route || []);
+  item.append(main);
+  const units = unitCount(row);
+  if (units > 1 && first.repeat) {
+    const all = button('choice-all', `all ${units}`, () => playAction(first, units - 1));
+    all.title = `Do this with all ${units} of these units, one after another`;
+    item.append(all);
+  }
+  if (row.actions.length > 1) {
+    const more = element('details', 'choice-more');
+    more.append(element('summary', '', row.variants.length > 1 ? `${row.variants.length} ways`
+      : units === row.actions.length ? `choose which of the ${units}` : `${row.actions.length} ways`));
+    const list = element('div', 'choice-variants');
+    for (const variant of row.variants) {
+      variant.actions.forEach((action, index) => {
+        const label = [variant.detail || row.text, variant.actions.length > 1 ? `no. ${index + 1}` : '']
+          .filter(Boolean).join(' · ');
+        const choice = button('choice-variant', label, () => playAction(action));
+        choice.title = action.label;
+        hoverable(choice, action.zones || [], action.route || []);
+        list.append(choice);
+      });
+    }
+    more.append(list);
+    item.append(more);
+  }
+  return item;
+}
+
+function subjectView(subject, open) {
+  const box = element('div', `subject${PLAY.armed === subject.key ? ' armed' : ''}`);
+  const count = subject.units.size;
+  const head = button('subject-head', '', () => {
+    if (PLAY.armed === subject.key) { PLAY.armed = null; PLAY.opened.delete(subject.key); }
+    else { PLAY.armed = subject.key; PLAY.opened.add(subject.key); }
+    renderGame();
+  });
+  head.append(element('span', 'subject-name', subject.label));
+  if (count > 1) head.append(element('span', 'subject-count', `×${count}`));
+  if (subject.from) head.append(element('span', 'subject-place', zoneName(subject.from)));
+  head.append(element('span', 'subject-rows', `${subject.rows.length} ${subject.rows.length === 1 ? 'choice' : 'choices'}`));
+  head.setAttribute('aria-expanded', String(open));
+  const values = subject.rows[0]?.actions[0]?.note;
+  if (values && subject.from) head.title = `${subject.label}: ${values}`;
+  hoverable(head, [subject.from, ...targetsOf(subject).keys()].filter(Boolean));
+  box.append(head);
+  if (open) {
+    const list = element('div', 'subject-list');
+    for (const row of subject.rows) {
+      if (!PLAY.zone || PLAY.zone === subject.from || row.to === PLAY.zone) list.append(rowView(row));
+    }
+    box.append(list);
+  }
+  return box;
+}
+
+function menuView(box) {
+  const { decision, menu } = PLAY;
+  box.append(element('p', 'decision-prompt', decision.prompt));
+  if (decision.note) box.append(element('p', 'decision-note', decision.note));
+  const nation = UI.state?.nations?.[decision.nation];
+  if (['production', 'place_units', 'recruitment_choice'].includes(decision.kind) && Number.isFinite(Number(nation?.treasury))) {
+    const income = Object.values(nation.income_components || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const money = element('p', 'decision-money');
+    money.append(document.createTextNode(`${human(decision.nation)}’s treasury: `), element('strong', '', `${number(nation.treasury, 1)} IPP`),
+      document.createTextNode(` · income as things stand: ${number(income, 1)} IPP a turn`));
+    box.append(money);
+  }
+  if (decision.kind === 'declaration_offer') {
+    const quiet = button('link-button', 'Declare nothing, and stop asking me', () => command('/api/play/settings', { auto_pass: true }));
+    quiet.title = 'Declaration offers are then passed for you. Untick “Pass declaration offers for me” below when you want to declare war.';
+    box.append(quiet);
+  }
+  const subject = armedSubject();
+  if (PLAY.zone || subject) {
+    const chips = element('div', 'chips');
+    if (PLAY.zone) chips.append(element('span', 'chip', zoneName(PLAY.zone)));
+    if (subject) chips.append(element('span', 'chip', `${subject.label}${subject.units.size > 1 ? ` ×${subject.units.size}` : ''}`));
+    chips.append(button('chip-clear', 'Show everything', clearChoice));
+    box.append(chips);
+    if (PLAY.zone) box.append(element('p', 'zone-summary', zoneSummary(PLAY.zone)));
+  }
+  if (menu.rows.length > OPEN_ROWS && !PLAY.zone) {
+    const search = element('input', 'decision-filter');
+    search.type = 'search'; search.placeholder = 'Filter: a unit, a zone, a word…'; search.value = PLAY.words;
+    search.setAttribute('aria-label', 'Filter the legal actions');
+    search.addEventListener('input', () => { PLAY.words = search.value; renderChoices(); });
+    box.append(search);
+  }
+  PLAY.choices = element('div', 'choices');
+  box.append(PLAY.choices);
+  renderChoices();
+}
+
+function renderChoices() {
+  const list = PLAY.choices;
+  if (!list || !PLAY.menu) return;
+  list.replaceChildren();
+  const { menu } = PLAY;
+  const everything = menu.rows.length <= OPEN_ROWS;
+  let shown = 0;
+  const here = PLAY.zone ? zoneEntries(menu, PLAY.zone) : null;
+  // With a zone chosen: first what stands in it or is done in it, then what
+  // can come to it from elsewhere. Without one: every group, filtered by the words typed.
+  const sections = here
+    ? [{ title: null, keep: (entry) => (entry.type === 'subject'
+      ? entry.from === PLAY.zone || entry.key === PLAY.armed || (!entry.from && entry.rows.some((row) => here.rows.includes(row)))
+      : here.rows.includes(entry)) },
+    { title: `To ${zoneName(PLAY.zone)} from elsewhere`, keep: (entry) => entry.type === 'subject' && Boolean(entry.from)
+        && entry.from !== PLAY.zone && entry.key !== PLAY.armed && entry.rows.some((row) => here.rows.includes(row)) }]
+    : [{ title: null, keep: (entry) => matches(entry, PLAY.words) }];
+  for (const section of sections) {
+    let titled = false;
+    for (const group of menu.groups) {
+      const entries = group.entries.filter(section.keep);
+      if (!entries.length) continue;
+      if (section.title && !titled) { list.append(element('h3', 'choice-section', section.title)); titled = true; }
+      list.append(element('h3', 'choice-group', group.title));
+      for (const entry of entries) {
+        shown += 1;
+        if (entry.type === 'row') { list.append(rowView(entry)); continue; }
+        const open = everything || Boolean(here) || PLAY.opened.has(entry.key) || entry.key === PLAY.armed
+          || (Boolean(PLAY.words.trim()) && entries.length <= 6);
+        list.append(subjectView(entry, open));
+      }
+    }
+  }
+  if (!shown) list.append(element('p', 'empty-copy', menu.endPhase && !menu.rows.length
+    ? 'Nothing else can be done in this phase.' : 'Nothing matches. Clear the filter to see every legal action.'));
+}
+
+function waitingView(box) {
+  if (PLAY.status === 'failed') {
+    box.append(element('p', 'decision-error', `The game stopped on an error: ${PLAY.error}`),
+      element('p', 'decision-prompt', 'Everything up to the last whole action is saved. Start the server again to resume the game.'));
+    return;
+  }
+  if (PLAY.status === 'finished') { resultView(box); return; }
+  if (!live()) {
+    const waiting = PLAY.queue.length;
+    box.append(element('p', 'decision-prompt', `You are looking back at event ${number(UI.position)} of ${number(UI.replay.steps.length + waiting)}. You choose your moves at the present.`),
+      button('button primary', 'Back to the present', skipToPresent));
+    return;
+  }
+  if (PLAY.queue.length) {
+    box.append(element('p', 'decision-prompt', `Showing what happened: ${number(PLAY.queue.length)} more ${PLAY.queue.length === 1 ? 'event' : 'events'}.`),
+      button('button subtle-dark', 'Skip to the present', skipToPresent));
+    return;
+  }
+  if (PLAY.busy) { box.append(element('p', 'decision-prompt thinking', 'Playing your move…')); return; }
+  const thinking = PLAY.thinking;
+  const text = thinking
+    ? `The network is choosing for the ${seat(thinking.player)}: ${phaseText(thinking.kind)}, ${number(thinking.actions)} legal ${thinking.actions === 1 ? 'action' : 'actions'}.`
+    : 'The server is rolling the dice…';
+  box.append(element('p', 'decision-prompt thinking', text));
+}
+
+function resultView(box) {
+  const result = PLAY.result || {};
+  const you = PLAY.game.human;
+  box.append(element('h3', 'result-title', 'The game is over'));
+  const order = Object.entries(result.returns || {}).sort((a, b) => b[1] - a[1]);
+  const table = element('div', 'result-scores');
+  order.forEach(([player, score], index) => {
+    const row = element('div', `result-row${player === you ? ' you' : ''}`);
+    row.style.setProperty('--faction', factionColor(player));
+    row.append(element('span', 'result-rank', `${index + 1}`), element('span', 'result-name', `${seat(player)}${player === you ? ' · you' : ''}`),
+      element('strong', '', signed(score)), element('span', 'result-wealth', `wealth ${number(result.wealth?.[player]?.wealth, 1)}`));
+    table.append(row);
+  });
+  box.append(table, element('p', 'decision-prompt', 'A final score is an alliance’s own wealth minus the other two alliances’ wealth.'));
+  const saved = element('p', 'result-files');
+  saved.append(document.createTextNode('Saved in '), element('code', '', PLAY.game.folder),
+    document.createTextNode(': replay.json, which the Observatory opens, and moves.jsonl, the move log with the seed, every action and these scores.'));
+  box.append(saved, button('button primary', 'Play another game', () => openStart()));
+}
+
+function renderDecision() {
+  const box = $('decision-body');
+  // The same decision drawn again keeps the person's place in a long list.
+  const key = PLAY.decision ? `${PLAY.game?.id}|${PLAY.decision.kind}|${PLAY.decision.nation}|${PLAY.zone}` : '';
+  const scroll = key && key === PLAY.drawn ? box.scrollTop : 0;
+  PLAY.drawn = key;
+  PLAY.hover = null;
+  box.replaceChildren();
+  box.setAttribute('aria-busy', 'false');
+  const active = deciding();
+  const decision = PLAY.decision;
+  $('decision-title').textContent = active ? 'Your decision' : PLAY.status === 'finished' ? 'Final scores' : 'Your decision';
+  $('decision-caption').textContent = active
+    ? `${human(decision.nation)} · ${decision.title || phaseText(decision.kind)} · ${number(PLAY.menu.count)} legal ${PLAY.menu.count === 1 ? 'action' : 'actions'}`
+    : PLAY.status === 'finished' ? 'The campaign has ended' : '';
+  $('decision-tag').textContent = active ? 'YOUR MOVE' : PLAY.status === 'finished' ? 'FINISHED'
+    : PLAY.status === 'failed' ? 'STOPPED' : !live() ? 'LOOKING BACK' : 'THE NETWORK’S MOVE';
+  $('decision-tag').className = `small-tag${active ? ' your-move' : ''}`;
+  if (active) menuView(box); else waitingView(box);
+  const end = $('end-phase');
+  end.hidden = !(active && PLAY.menu.endPhase);
+  if (!end.hidden) end.textContent = `${PLAY.menu.endPhase.text} ▸`;
+  $('undo').disabled = !(PLAY.undo && PLAY.status === 'human' && live() && !PLAY.queue.length && !PLAY.busy);
+  $('auto-pass').checked = Boolean(PLAY.settings.auto_pass);
+  $('auto-forced').checked = Boolean(PLAY.settings.auto_forced);
+  if (scroll) box.scrollTop = scroll;
+}
+
+// The strip, the network's panel and the battle beside the decision ------------------------------------
+
+function renderStrip() {
+  const state = UI.state;
+  if (!state || !PLAY.game) return;
+  const phase = PHASE_NAMES[state.clock?.phase] || phaseText(state.clock?.phase);
+  $('turn-phase').textContent = state.terminal ? 'The campaign has ended' : `${human(state.current_nation)}’s turn · ${phase}`;
+  const owner = state.decision_player;
+  $('decision-owner').textContent = state.terminal ? 'Nobody: the game is over'
+    : owner === PLAY.game.human ? `You, the ${seat(owner)}` : owner ? `The network, for the ${seat(owner)}` : 'The dice';
+  $('decision-kind').textContent = state.terminal ? '' : phaseText(state.decision_kind);
+  $('scores-now').textContent = standings(state)
+    .map((entry) => `${seat(entry.player)}${entry.player === PLAY.game.human ? ' (you)' : ''} ${signed(entry.score)}`).join(' · ');
+  const cash = Object.entries(state.nations || {}).filter(([, nation]) => Number.isFinite(Number(nation.treasury)) && nation.treasury !== null)
+    .map(([id, nation]) => `${human(id)} ${number(nation.treasury, 1)}`);
+  $('treasuries-now').textContent = `Wealth minus the other two alliances’ wealth · treasuries: ${cash.join(' · ')} IPP`;
+}
+
+function renderNetwork() {
+  const box = $('network-body');
+  box.replaceChildren();
+  if (!UI.replay) return;
+  const steps = UI.replay.steps;
+  const searched = lastSearched(steps, UI.position);
+  $('network-tag').textContent = PLAY.game ? `GENERATION ${PLAY.game.model.generation}` : '—';
+  if (searched < 0) {
+    box.append(element('p', 'empty-copy', 'The network has not searched a decision yet.'));
+  } else {
+    const step = steps[searched];
+    const search = step.search;
+    box.append(element('h3', 'network-heading', `Its latest searched decision · event ${number(searched + 1)}`));
+    const values = element('div', 'value-estimates');
+    ['axis', 'allies', 'comintern'].forEach((player, index) => {
+      const item = element('span', '', `${seat(player)}${player === PLAY.game?.human ? ' (you)' : ''}`);
+      item.append(element('strong', '', signed(search.values[index])));
+      values.append(item);
+    });
+    box.append(element('p', 'network-note', `The final scores its search for the ${seat(step.actor)} expected:`), values);
+    const list = element('ol', 'network-alternatives');
+    for (const action of topAlternatives(search)) {
+      const chosen = action.id === step.action?.id;
+      const item = element('li', chosen ? 'chosen' : '');
+      item.append(element('span', 'alternative-label', action.label),
+        element('span', 'alternative-visits', `${number(action.visits)} ${Number(action.visits) === 1 ? 'visit' : 'visits'} · prior ${(Number(action.prior) * 100).toFixed(0)}%${chosen ? ' · played' : ''}`));
+      list.append(item);
+    }
+    box.append(element('p', 'network-note', 'What it looked at most:'), list,
+      button('link-button', 'See this decision in full', () => { stop(); seek(searched); $('search-panel').scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); renderGame(); }));
+  }
+  const from = sinceOwnMove(steps, UI.position);
+  const recent = steps.slice(from, UI.position).map((step, index) => ({ step, number: from + index + 1 }))
+    .filter(({ step }) => !(step.action?.kind === 'pass_interrupt'));
+  box.append(element('h3', 'network-heading', 'Since your last move'));
+  if (!recent.length) { box.append(element('p', 'empty-copy', 'Nothing yet.')); return; }
+  const log = element('div', 'network-log');
+  for (const { step, number: index } of recent.slice(-40)) {
+    const row = button(`network-event${step.by === 'human' ? ' own' : ''}`, '', () => { stop(); seek(index); renderGame(); });
+    row.append(element('span', 'event-index', String(index)),
+      element('span', 'event-label', `${eventSummary(step, UI.replay)}${step.automatic ? ' (played for you)' : ''}`));
+    row.title = 'Look at the board after this event';
+    log.append(row);
+  }
+  if (recent.length > 40) box.append(element('p', 'network-note', `${number(recent.length - 40)} earlier events are in the event journal below.`));
+  box.append(log);
+  log.scrollTop = log.scrollHeight;
+}
+
+/** Beside the decision, show the battle it belongs to with its latest dice. */
+function renderBattle() {
+  const panel = $('combat-panel');
+  if (!UI.replay) { panel.hidden = true; return; }
+  if (live() && !UI.dice) {
+    const battles = new Set(activeBattles(UI.state).map((battle) => battle.id));
+    if (PLAY.decision?.battle) battles.add(PLAY.decision.battle);
+    const steps = UI.replay.steps;
+    for (let index = UI.position - 1; index >= Math.max(0, UI.position - 16) && battles.size; index -= 1) {
+      const step = steps[index];
+      if (step.kind !== 'chance' || !battles.has(step.chance?.request?.continuation)) continue;
+      const before = UI.model.seek(index);
+      UI.model.seek(UI.position);
+      UI.dice = diceReport(step, before, UI.replay);
+      // The dice are that roll's; the two sides are the units left now.
+      const now = activeBattles(UI.state).find((battle) => battle.id === UI.dice.battleId);
+      if (now && UI.dice.battle) UI.dice.battle.sides = now.sides;
+      renderCombat();
+      $('combat-caption').textContent = now ? `The latest dice of this battle · event ${number(index + 1)}`
+        : `The last dice of a battle that is over, with the units that fought it · event ${number(index + 1)}`;
+      UI.dice = null;
+      break;
+    }
+  }
+  panel.hidden = $('combat-tag').textContent === 'NO COMBAT';
+}
+
+function renderGame() {
+  if (!PLAY.game || !UI.replay) return;
+  renderStrip();
+  renderDecision();
+  renderNetwork();
+  renderBattle();
+  decorate();
+  if (deciding()) continueRepeat();
+}
+
+// Starting, resuming, settings ---------------------------------------------------------------------
+
+function showStart() {
+  $('start').hidden = false;
+  $('game').hidden = Boolean(!PLAY.game);
+  PLAY.startOpen = true;
+  refreshStart();
+}
+
+async function refreshStart() {
+  let options;
+  try { options = await request('/api/play/options'); }
+  catch (error) { notice(`The play server does not answer: ${error.message}`); return; }
+  PLAY.options = options;
+  const seats = $('start-alliances');
+  seats.replaceChildren();
+  options.alliances.forEach((alliance, index) => {
+    const label = element('label', 'start-alliance');
+    label.style.setProperty('--faction', factionColor(alliance.id));
+    const input = element('input');
+    input.type = 'radio'; input.name = 'alliance'; input.value = alliance.id; input.checked = index === 1;
+    const text = element('span');
+    text.append(element('strong', '', alliance.name), element('em', '', alliance.nations), element('small', '', alliance.note));
+    label.append(input, text);
+    seats.append(label);
+  });
+  const exports = $('start-export');
+  exports.replaceChildren();
+  for (const entry of options.exports) {
+    const option = element('option', '', `${entry.label}${entry.size ? ` · ${entry.size}` : ''} · ${entry.modified.replace('T', ' ')}${entry.playable ? '' : ` · cannot be played: ${entry.reason}`}`);
+    option.value = entry.path; option.disabled = !entry.playable;
+    exports.append(option);
+  }
+  if (options.defaults.export) exports.value = options.defaults.export;
+  else exports.append(element('option', '', 'No model export found: give one with --models'));
+  $('start-seed').value = options.defaults.seed;
+  $('start-simulations').value = options.defaults.simulations;
+  $('start-button').disabled = !options.defaults.export;
+  const games = $('start-games');
+  games.replaceChildren();
+  for (const game of options.games) {
+    const row = element('div', 'saved-game');
+    const about = element('span', 'saved-about');
+    about.append(element('strong', '', `${seat(game.human)} · seed ${game.seed}`),
+      element('small', '', `${game.started.replace('T', ' ')} · ${number(game.transitions)} events · ${game.model} · ${game.status === 'finished' ? 'finished' : game.current ? 'open now' : 'not finished'}`));
+    row.append(about);
+    if (game.current) row.append(button('button subtle-dark', 'Back to it', () => { $('start').hidden = true; $('game').hidden = false; PLAY.startOpen = false; }));
+    else if (game.status !== 'finished') row.append(button('button subtle-dark', 'Resume', () => resumeGame(game.id)));
+    if (game.replay || game.current) {
+      const link = element('a', 'button subtle-dark', 'Watch');
+      link.href = `./observatory?replay=${encodeURIComponent(game.id)}`; link.target = '_blank'; link.rel = 'noopener';
+      row.append(link);
+    }
+    games.append(row);
+  }
+  if (!options.games.length) games.append(element('p', 'empty-copy', `No saved games yet. Games are saved under ${options.games_folder}.`));
+}
+
+function openStart() {
+  if (PLAY.startOpen && PLAY.game) { $('start').hidden = true; PLAY.startOpen = false; return; }
+  showStart();
+  $('start').scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+}
+
+async function startGame(event) {
+  event.preventDefault();
+  const alliance = [...$('start-alliances').querySelectorAll('input')].find((input) => input.checked)?.value;
+  const seed = $('start-seed').value.trim();
+  if (!/^\d{1,15}$/.test(seed)) { $('start-status').textContent = 'The seed is a whole number of at most 15 digits.'; return; }
+  if (PLAY.game && PLAY.status !== 'finished'
+    && !(await confirmed('Start a new game? The game now open stays saved and can be resumed from this page.'))) return;
+  $('start-button').disabled = true;
+  $('start-status').textContent = 'Loading the network and setting up the board…';
+  try {
+    const data = await request('/api/play/new', { alliance, seed: Number(seed), export: $('start-export').value,
+      simulations: Number($('start-simulations').value) });
+    $('start-status').textContent = '';
+    PLAY.game = null;
+    adopt(data);
+  } catch (error) {
+    $('start-status').textContent = error.message;
+  } finally {
+    $('start-button').disabled = false;
+  }
+}
+
+async function resumeGame(id) {
+  $('start-status').textContent = 'Rebuilding the game from its saved moves…';
+  try {
+    const data = await request('/api/play/resume', { id });
+    $('start-status').textContent = '';
+    PLAY.game = null;
+    adopt(data);
+  } catch (error) {
+    $('start-status').textContent = error.message;
+  }
+}
+
+// Wiring ------------------------------------------------------------------------------------------------
+
+UI.liveGame = true;
+UI.afterSeek = () => { if (PLAY.game) { renderStrip(); renderDecision(); renderNetwork(); renderBattle(); decorate(); } };
+$('map').addEventListener('click', (event) => {
+  if (Date.now() < UI.suppressClickUntil) return;
+  const node = event.target?.closest?.('[data-location]');
+  if (node) zoneChosen(node.getAttribute('data-location'));
+});
+// Over a zone the armed stack can go to, show the way it would take.
+$('map').addEventListener('mouseover', (event) => {
+  const id = event.target?.closest?.('[data-location]')?.getAttribute('data-location');
+  const rows = id && deciding() ? targetsOf(armedSubject()).get(id) : null;
+  if (!rows) return;
+  const first = firstAction(rows[0]);
+  PLAY.hover = { zones: first.zones || [], route: first.route || [] };
+  decorate();
+});
+$('map').addEventListener('mouseout', (event) => {
+  if (PLAY.hover && event.target?.closest?.('[data-location]')) { PLAY.hover = null; decorate(); }
+});
+$('map').addEventListener('keyup', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const node = event.target?.closest?.('[data-location]');
+  if (node) zoneChosen(node.getAttribute('data-location'));
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && (PLAY.zone || PLAY.armed)) clearChoice();
+});
+$('end-phase').addEventListener('click', () => playAction(PLAY.menu?.endPhase));
+$('undo').addEventListener('click', () => command('/api/play/undo'));
+$('auto-pass').addEventListener('change', (event) => command('/api/play/settings', { auto_pass: event.target.checked }));
+$('auto-forced').addEventListener('change', (event) => command('/api/play/settings', { auto_forced: event.target.checked }));
+$('pace').addEventListener('change', () => { if (PLAY.queue.length) skipToPresent(); });
+$('open-start').addEventListener('click', openStart);
+$('start-form').addEventListener('submit', startGame);
+$('last').addEventListener('click', () => { if (PLAY.queue.length) skipToPresent(); });
+
+globalThis.CAMPAIGN_PLAY = { PLAY, adopt, zoneChosen, playAction, renderGame, skipToPresent, decorate };
+if (!globalThis.CAMPAIGN_PLAY_TEST) reload();

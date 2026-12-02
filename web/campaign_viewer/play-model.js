@@ -1,0 +1,185 @@
+/** A person's decision as a list to choose from. No DOM, no engine, no rules.
+ *
+ * The play server sends every legal action with its description
+ * (studies/campaign/action_text.py). `buildMenu` arranges them for a person:
+ * groups, in each group the stacks or items that act (subjects), and under a
+ * subject one row for each thing it can do. A row holds every legal action
+ * that reads the same: the same action for each unit of a stack, and its
+ * variants, such as the routes to one destination. Nothing is left out: every
+ * legal action is in exactly one row. */
+
+const key = (...parts) => parts.map((part) => part ?? '').join('|');
+
+/** The decision's legal actions as groups of entries, in the server's order. */
+export function buildMenu(decision) {
+  const titles = new Map((decision?.groups || []).map(([id, title]) => [id, title]));
+  const groups = new Map();
+  const subjects = new Map();
+  const rows = new Map();
+  const menu = { groups: [], rows: [], subjects: [], endPhase: null, pass: null, byId: new Map(), count: 0 };
+  for (const action of decision?.actions || []) {
+    menu.byId.set(action.id, action);
+    menu.count += 1;
+    if (action.role === 'end_phase') { menu.endPhase = action; continue; }
+    if (action.role === 'pass') menu.pass = action;
+    if (!groups.has(action.group)) {
+      const group = { key: action.group, title: titles.get(action.group) || action.group, entries: [] };
+      groups.set(action.group, group);
+      menu.groups.push(group);
+    }
+    const group = groups.get(action.group);
+    let holder = group.entries;
+    let subject = null;
+    if (action.subject) {
+      const subjectKey = key(action.group, action.subject);
+      subject = subjects.get(subjectKey);
+      if (!subject) {
+        subject = { type: 'subject', key: subjectKey, group: action.group, label: action.subject_label,
+          from: action.from ?? null, units: new Set(), rows: [] };
+        subjects.set(subjectKey, subject);
+        menu.subjects.push(subject);
+        group.entries.push(subject);
+      }
+      if (action.unit || action.item) subject.units.add(action.unit || action.item);
+      holder = subject.rows;
+    }
+    const rowKey = key(action.group, action.subject, action.to, action.text);
+    let row = rows.get(rowKey);
+    if (!row) {
+      row = { type: 'row', key: rowKey, group: action.group, subject, text: action.text, to: action.to ?? null,
+        variants: [], actions: [] };
+      rows.set(rowKey, row);
+      menu.rows.push(row);
+      holder.push(row);
+    }
+    let variant = row.variants.find((item) => item.detail === (action.detail || ''));
+    if (!variant) {
+      variant = { detail: action.detail || '', actions: [] };
+      row.variants.push(variant);
+    }
+    variant.actions.push(action);
+    row.actions.push(action);
+  }
+  return menu;
+}
+
+/** The action a click on a row plays: its first variant, for the first unit. */
+export const firstAction = (row) => row.variants[0].actions[0];
+
+/** How many units of a stack, or items of a kind, can do what the row's first
+ * variant says. Actions that differ in something else, such as the shipyard
+ * one ship is placed at, are ways for one unit, not units. */
+export function unitCount(row) {
+  const who = new Set(row.variants[0].actions.map((action) => action.unit || action.item).filter(Boolean));
+  return Math.max(1, who.size);
+}
+
+/** What a row is called in a list, with the note of its first variant when it has only one. */
+export function rowLabel(row) {
+  const only = row.variants.length === 1 ? row.variants[0].detail : '';
+  return only ? `${row.text} (${only})` : row.text;
+}
+
+/** Every action id a person can reach through the menu's rows and its two buttons. */
+export function reachableIds(menu) {
+  const ids = menu.rows.flatMap((row) => row.actions.map((action) => action.id));
+  if (menu.endPhase) ids.push(menu.endPhase.id);
+  return ids;
+}
+
+/** Zones where a stack with something to do stands: where a person can start from. */
+export function sourceZones(menu) {
+  return new Set(menu.subjects.map((subject) => subject.from).filter(Boolean));
+}
+
+/** The zones the subject's rows aim at, each with its rows. */
+export function targetsOf(subject) {
+  const targets = new Map();
+  for (const row of subject?.rows || []) {
+    if (!row.to) continue;
+    if (!targets.has(row.to)) targets.set(row.to, []);
+    targets.get(row.to).push(row);
+  }
+  return targets;
+}
+
+/** Zones that rows outside any subject aim at, such as the battles waiting to be fought. */
+export function looseTargets(menu) {
+  const targets = new Map();
+  for (const row of menu.rows) {
+    if (row.subject || !row.to) continue;
+    if (!targets.has(row.to)) targets.set(row.to, []);
+    targets.get(row.to).push(row);
+  }
+  return targets;
+}
+
+/** The subjects standing in a zone, and the rows of other entries aimed at it. */
+export function zoneEntries(menu, zone) {
+  return { subjects: menu.subjects.filter((subject) => subject.from === zone),
+    rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone)) };
+}
+
+/** Whether a row or a subject matches what a person typed into the filter box. */
+export function matches(entry, words) {
+  const needle = words.trim().toLowerCase();
+  if (!needle) return true;
+  const text = entry.type === 'subject'
+    ? [entry.label, ...entry.rows.flatMap((row) => [row.text, ...row.variants.map((variant) => variant.detail)])]
+    : [entry.subject?.label, entry.text, ...entry.variants.map((variant) => variant.detail)];
+  return text.filter(Boolean).join(' ').toLowerCase().includes(needle);
+}
+
+/** In a new decision, the action that reads exactly as `played` did: what
+ * "the same again for the next unit of the stack" plays. Null when the new
+ * decision offers no such action. */
+export function sameAgain(decision, played) {
+  if (!played) return null;
+  return (decision?.actions || []).find((action) => action.group === played.group
+    && action.subject === played.subject && action.to === played.to && action.text === played.text
+    && (action.detail || '') === (played.detail || '') && action.kind === played.kind) || null;
+}
+
+const PLAYERS = ['axis', 'allies', 'comintern'];
+
+/** Each alliance's wealth and its score as things stand: its own wealth minus
+ * the other two alliances' wealth, the game's final score if it ended now. */
+export function standings(state) {
+  const wealth = PLAYERS.map((player) => {
+    const value = state?.wealth?.[player];
+    return Number(value && typeof value === 'object' ? value.wealth : value) || 0;
+  });
+  const total = wealth.reduce((sum, value) => sum + value, 0);
+  return PLAYERS.map((player, index) => ({ player, wealth: wealth[index], score: 2 * wealth[index] - total }));
+}
+
+/** A score with its sign, to one decimal. */
+export function signed(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const text = Math.abs(number).toFixed(1);
+  return `${number < 0 ? '−' : '+'}${text}`;
+}
+
+/** The most visited actions of a recorded search, most visited first. */
+export function topAlternatives(search, limit = 4) {
+  return [...(search?.actions || [])].sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0)).slice(0, limit);
+}
+
+/** The index of the last event before `position` that carries a searched decision, or -1. */
+export function lastSearched(steps, position) {
+  for (let index = Math.min(position, steps.length) - 1; index >= 0; index -= 1) {
+    if (steps[index]?.search?.values) return index;
+  }
+  return -1;
+}
+
+/** The events a person has not acted since: from just after their last own
+ * choice (not one played for them) to `position`. */
+export function sinceOwnMove(steps, position) {
+  let start = 0;
+  for (let index = Math.min(position, steps.length) - 1; index >= 0; index -= 1) {
+    if (steps[index]?.by === 'human' && !steps[index]?.automatic) { start = index + 1; break; }
+  }
+  return start;
+}

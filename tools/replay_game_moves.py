@@ -24,6 +24,15 @@ the same freeing of tree nodes. The network's priors come from --model, a model
 export run on the CPU, or are uniform without it; the trees then differ from
 the game's, whose networks answered on the GPU.
 
+The play server (studies/campaign/play.py) writes the same log for a game a
+person plays against a network, as `moves.jsonl` in the game's folder, and
+keeps it. Its first line also names the alliance the person played ("human");
+each "action" line says who chose it ("by": the person or the network, and
+"automatic" where the server played the person's standing choice or only legal
+action); a person's decisions have no "search" line; and a finished game ends
+with a "result" line: the final scores, each alliance's wealth and the final
+planning key, which the tool compares with the state it rebuilt.
+
 Run it with the code that played the game (a run's frozen copy):
 
     .venv/bin/python tools/replay_game_moves.py RUN/game-moves/game-N-seed-S.jsonl [--search K] [--model PATH]
@@ -63,10 +72,13 @@ def replay(header: dict[str, Any], moves: list[dict[str, Any]], *, search_last: 
     logged seeds and the training run's search settings, in one kept tree."""
     from studies.campaign.curriculum import make_env
     from studies.campaign.native_search import SearchTree, search_decision
-    from studies.shared.multiplayer_mcts import MctsConfig, UniformEvaluator, action_key
+    from studies.shared.multiplayer_mcts import PLAYERS, MctsConfig, UniformEvaluator, action_key
 
     env = make_env(int(header["seed"]), calendar_rounds=header["calendar_rounds"])
     evaluator = evaluator if evaluator is not None else UniformEvaluator()
+    # A finished game against a person ends with its result, which is no move.
+    recorded = next((move for move in moves if move["kind"] == "result"), None)
+    moves = [move for move in moves if move["kind"] != "result"]
     search_lines = [index for index, move in enumerate(moves) if move["kind"] == "search"]
     under_way = bool(search_lines) and all(move["kind"] != "action" for move in moves[search_lines[-1] + 1:])
     if search_last > 0 and search_lines:
@@ -101,9 +113,16 @@ def replay(header: dict[str, Any], moves: list[dict[str, Any]], *, search_last: 
             env.apply_action(offered[move["action"]])
             pending = None
         played += 1
-    return {"outcome": "replayed", "played": played, "searches": searches,
-            "final_planning_key": env.planning_key(), "terminal": env.is_terminal(),
-            "search_under_way": pending if under_way else None, "env": env}
+    result = {"outcome": "replayed", "played": played, "searches": searches,
+              "final_planning_key": env.planning_key(), "terminal": env.is_terminal(),
+              "search_under_way": pending if under_way else None, "env": env}
+    if recorded is not None:
+        result["recorded_result"] = recorded
+        scores = dict(zip(PLAYERS, (float(value) for value in env.returns()), strict=True)) if env.is_terminal() else None
+        result["matches_recorded_result"] = (
+            env.is_terminal() and env.planning_key() == recorded.get("final_planning_key")
+            and scores == {player: float(value) for player, value in recorded.get("returns", {}).items()})
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:

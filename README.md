@@ -23,6 +23,8 @@ The main pages:
   evaluation and the measured settings.
 - [Campaign Observatory](web/campaign_viewer/README.md): a local map viewer for
   recorded games and search decisions.
+- [Play a network](web/campaign_viewer/play.md): a person plays a whole game
+  against a trained network in the browser, on the same board.
 - [Game content](game_content/README.md): maps, the catalog, the rules profiles
   and the scenario.
 
@@ -45,10 +47,11 @@ earlier, removed work found.
 | `tests/` | C++ engine suites and Python checks |
 | `docs/` | The documentation: its guide, the learning design, the engine, rules and data, and the archive |
 | `tools/` | Training supervisor, recording, checks, benchmarks and map builders |
-| `web/` | Campaign Observatory |
+| `web/` | Campaign Observatory, and the page for playing a network |
 
 Runs write into `studies/campaign/runs/`, which git ignores, one folder per run;
-the [list of runs](docs/archive/runs.md) says what each was.
+the [list of runs](docs/archive/runs.md) says what each was. Games a person
+plays against a network are saved there too, under `human-games/`.
 
 ## Build and run
 

@@ -27,6 +27,12 @@ its own date.
   engine build it used) and its logs. The scripts and logs name the paths of
   their own date.
 
+- **Games against a person.** The play server
+  ([Play a network](../../web/campaign_viewer/play.md)) saves each game a person
+  plays against a network in its own folder under `human-games/`, named by when
+  the game started, the alliance the person played and the seed. These are
+  games, not runs, and have no line in the tables below.
+
 Runs from before 22 November 2026 were moved here from `tmp/` or renamed;
 [moved and renamed folders](#moved-and-renamed-folders) gives each earlier path,
 which the records of their date still name.
@@ -103,6 +109,7 @@ which the records of their date still name.
 | `concurrent-cpp-2026-11-19` | 19 Nov | 189, 252 and 378 concurrent games with the search in C++. | [Concurrent games with the C++ search](records/concurrent_games_cpp_search_2026_11_19.md) |
 | `speed-256x16-2026-11-24` | 24 Nov | Self-play speed at the sizes taken from AlphaZero and KataGo: a fresh 256×16 network on the GPU, 800 simulations with exploration noise on a quarter of the decisions and 150 on the rest, no depth limit, 25 minutes a part, each part from its own copy of the code: `1-current-code` (48 concurrent games, one simulation a request), `2-eight-per-request-overlapped` (8 simulations a request and overlapped inference batches; stopped after 22 minutes by the supervisor when the Mac's swap had grown by 4 GB), `3-engine-cuts-24-games` (the engine's lighter bookkeeping, 6 game processes of 4 games, and a network update of 300 training steps; stopped after 8 minutes on the Mac's swap), `4-thirty-games` (the same code with 6 game processes of 5 games and network updates of 50 training steps, 20 minutes) and `5-update-releases` (the layout and network update of the third part, with the GPU's caches released every 20 training steps, 15 minutes). `run_part.sh` starts a part and `start_part3.sh` to `start_part5.sh` the later ones; `rates.py`, `summary.py`, `updates.py`, `memory.py` and `evidence.py` read them, `footprints.py` sampled the fourth and fifth parts' physical footprints, and `make_record_json.py` writes the record's evidence file; `benchmarks/` holds the GPU, search and memory benchmarks, the game processes' stack samples and the scripts that classify them. | [Self-play speed at 256×16](records/self_play_speed_256x16_2026_11_24.md) |
 | `reused-visits-2026-11-25` | 25 Nov | Network evaluations a search asks for along two games with the training run's search settings and a stand-in network, with and without the fast searches counting the visits their root holds from the reused tree: `counted_visits.py` and its output. | [Fast searches that count a reused tree's visits](records/reused_visits_counted_2026_11_25.md) |
+| `play-page-check-2026-12-02` | 2 Dec | Three whole games through the play page, one as each alliance, against the 264th model export of `training-256x16-2026-11-25/5-opponent-pool`, 150 simulations a decision on one CPU thread: `games/` (each game's folder as the play server saved it, with its move log and its replay), `stand-in.js` (the script that chose at random from the page's list for the person), `summarize.py` (the record's numbers from the saved games) and `forward_pass_times.py` with its two outputs (the network's forward pass alone, for one state and for several at once, on one and on two CPU threads). | [Three whole games through the play page](records/play_server_2026_12_02.md) |
 
 `retired-branch-bundle-2026-10-31` is no run: it keeps, as a git bundle, the
 GPU self-play branch retired on 31 October 2026.

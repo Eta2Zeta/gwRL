@@ -157,14 +157,24 @@ export function territoryIdentity(id, state, replay) {
 }
 
 const possessionCache = new WeakMap();
+// Derived once for each recording. A game still being played adds events, and
+// may take its last ones back: the history then goes on from where it stood,
+// or starts again.
 function possessionHistory(replay) {
-  if (possessionCache.has(replay)) return possessionCache.get(replay);
-  const owners = new Map(recordEntries(replay.initial.territories)
-    .map(([id, territory]) => [id, territory.possessor]));
-  const nations = new Map(recordEntries(replay.initial.nations));
-  const indices = new Map();
-  let politics = replay.initial.politics || {};
-  const steps = replay.steps.map((step, index) => {
+  let history = possessionCache.get(replay);
+  const read = history ? history.steps.length : 0;
+  // Events were taken back if the recording is shorter than what was read, or
+  // if the last event read is no longer where it was.
+  if (!history || replay.steps.length < read || (read && history.indices.get(replay.steps[read - 1]) !== read - 1)) {
+    history = { steps: [], indices: new Map(), politics: replay.initial.politics || {},
+      owners: new Map(recordEntries(replay.initial.territories)
+        .map(([id, territory]) => [id, territory.possessor])),
+      nations: new Map(recordEntries(replay.initial.nations)) };
+    possessionCache.set(replay, history);
+  }
+  const { owners, nations, indices } = history;
+  for (let index = history.steps.length; index < replay.steps.length; index += 1) {
+    const step = replay.steps[index];
     indices.set(step, index);
     const changes = step.changes || {};
     for (const id of changes.nations?.remove || []) nations.delete(id);
@@ -176,7 +186,7 @@ function possessionHistory(replay) {
       if (from === to) return;
       const nation = nations.get(from);
       const alignment = Boolean(nation?.game_flags?.incorporated && nation.controller_nation === to);
-      const attackers = alignment ? [...(politics.attacked_warlords?.[from] || [])] : [];
+      const attackers = alignment ? [...(history.politics.attacked_warlords?.[from] || [])] : [];
       result.push({ zone, from, to, reason: alignment ? 'alignment' : 'possession',
         attackers, eventNumber: index + 1 });
     };
@@ -184,12 +194,10 @@ function possessionHistory(replay) {
     for (const [zone, territory] of recordEntries(changes.territories?.upsert)) {
       if (own(territory, 'possessor')) update(zone, territory.possessor);
     }
-    if (own(changes, 'politics')) politics = changes.politics || {};
-    return result;
-  });
-  const result = { steps, indices };
-  possessionCache.set(replay, result);
-  return result;
+    if (own(changes, 'politics')) history.politics = changes.politics || {};
+    history.steps.push(result);
+  }
+  return history;
 }
 
 /** Index zero contains ownership changes caused by event one; no search branches. */
@@ -427,6 +435,10 @@ export function eventSummary(step, replay) {
   const changes = history?.steps[history.indices.get(step)] || [];
   const details = changes.slice(0, 2).map((change) => possessionChangeText(change, replay));
   if (changes.length > 2) details.push(`${changes.length - 2} more possession changes`);
+  // A game played against a person records what a roll outside a battle
+  // decided and which units an event removed from the game.
+  if (step.outcome) details.unshift(String(step.outcome));
+  for (const effect of step.effects || []) details.push(String(effect));
   return [summary, ...details].join(' · ');
 }
 

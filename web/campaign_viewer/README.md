@@ -6,6 +6,9 @@ dice, cash and wealth. The decision panel separately shows the alternatives
 considered by stochastic MCTS. Network value estimates are score predictions,
 not measured win rates.
 
+To play a game yourself against a trained network on this board, see
+[Play a network](play.md).
+
 The viewer uses the China campaign board artwork at
 `game_content/maps/gw36map_china_campaign.png`. The 31 land pins sit on their
 printed territory roundels, and six sea pins sit inside their sea zones. Names
@@ -42,6 +45,13 @@ Later KMT possession does not change Tsinghai's original nationality.
 
 The map's arrow for a move follows every zone of its recorded route, up to where
 the unit actually stopped, so a flight or fleet route shows each zone it crossed.
+
+The **Alliance ledger** shows each alliance's wealth, its score as things stand,
+which is its own wealth minus the other two alliances' wealth, and every
+treasury. A recording of a game against a person
+([Play a network](play.md)) lists, for each of the network's searches, the
+actions the search visited, and its event journal says which moves were the
+person's.
 
 The **Political status** panel above it follows the selected position. It lists
 each alliance's nations with their standing, wars, capital and controller, the

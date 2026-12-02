@@ -1,0 +1,330 @@
+/** Checks of the play page without a browser or a server: the list a person
+ * chooses from (play-model.js) and the page's behaviour (play.js on app.js)
+ * against a minimal DOM and scripted server answers.
+ *
+ *   node tools/verify_campaign_play.mjs [decisions.json]
+ *
+ * With a file of real decisions, as the play server describes them
+ * (tests/test_campaign_play.py writes one), every one is checked too. */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import * as model from '../web/campaign_viewer/model.js';
+import * as layout from '../web/campaign_viewer/map-layout.js';
+import * as playModel from '../web/campaign_viewer/play-model.js';
+
+const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, looseTargets,
+  zoneEntries, matches, sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } = playModel;
+
+// A decision as the server sends it: two interchangeable Mountain Infantry and
+// a Cavalry in Shensi, a purchase with a place, a battle to begin, and the end of the phase.
+const GROUPS = [['battle', 'Battles'], ['buy_facility', 'Buy facilities'], ['land', 'Land units'], ['end', 'End the phase']];
+const stack = (type) => `unit|land_china_shensi|ccp|${type}`;
+function move(id, unit, type, to, extra = {}) {
+  const label = { mountain_infantry: 'Mountain Infantry', cavalry: 'Cavalry' }[type];
+  return { id, kind: 'movement_route', nation: 'ccp', group: 'land', subject: stack(type), subject_label: label,
+    unit, item: null, from: 'land_china_shensi', to, text: `Attack ${to.slice(11)}`, detail: '', repeat: true,
+    zones: ['land_china_shensi', to], route: ['land_china_shensi', to], units: [unit], role: null, confirm: null,
+    label: `${label}, Shensi: Attack ${to.slice(11)}`, ...extra };
+}
+const war = 'Mountain Infantry, Shensi: Attack hopeh. This attack puts the CCP at war with the Zhili Clique.';
+const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Movement', player: 'comintern', nation: 'ccp',
+  prompt: 'Move the units that will attack.', note: '', battle: null, groups: GROUPS,
+  actions: [
+    { id: 'battle', kind: 'land_begin_battle', nation: 'ccp', group: 'battle', subject: null, subject_label: null,
+      unit: null, item: null, from: null, to: 'land_china_szechwan', text: 'Fight the battle in Szechwan', detail: '',
+      repeat: false, zones: ['land_china_szechwan'], route: [], units: [], role: null, confirm: null,
+      label: 'Fight the battle in Szechwan' },
+    { id: 'buy-a', kind: 'economy_purchase', nation: 'ccp', group: 'buy_facility', subject: 'buy|airbase|printed',
+      subject_label: 'Buy: Airbase · 3 IPP', unit: null, item: null, from: null, to: 'land_china_shensi',
+      text: 'in Shensi', detail: 'facing Hopeh', repeat: false, zones: ['land_china_hopeh', 'land_china_shensi'],
+      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Hopeh)' },
+    { id: 'buy-b', kind: 'economy_purchase', nation: 'ccp', group: 'buy_facility', subject: 'buy|airbase|printed',
+      subject_label: 'Buy: Airbase · 3 IPP', unit: null, item: null, from: null, to: 'land_china_shensi',
+      text: 'in Shensi', detail: 'facing Szechwan', repeat: false, zones: ['land_china_szechwan', 'land_china_shensi'],
+      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Szechwan)' },
+    move('cav-s', 'cav', 'cavalry', 'land_china_szechwan'),
+    move('mi1-h', 'mi1', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
+    move('mi2-h', 'mi2', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
+    move('mi1-s', 'mi1', 'mountain_infantry', 'land_china_szechwan'),
+    move('mi2-s', 'mi2', 'mountain_infantry', 'land_china_szechwan'),
+    { id: 'end', kind: 'end_phase', nation: 'ccp', group: 'end', subject: null, subject_label: null, unit: null,
+      item: null, from: null, to: null, text: 'End Combat Movement', detail: '', repeat: false, zones: [], route: [],
+      units: [], role: 'end_phase', confirm: 'End Combat Movement? No more units can be moved into attacks.',
+      label: 'End Combat Movement' },
+  ] });
+
+// The list: every legal action in exactly one row, interchangeable units together, ways kept apart.
+{
+  const first = decision();
+  const menu = buildMenu(first);
+  assert.equal(menu.count, 9);
+  assert.equal(menu.endPhase.id, 'end');
+  assert.deepEqual(reachableIds(menu).sort(), first.actions.map((action) => action.id).sort(),
+    'every legal action is reachable, once');
+  assert.deepEqual(menu.groups.map((group) => group.title), ['Battles', 'Buy facilities', 'Land units']);
+  const [cavalry, infantry] = menu.groups[2].entries;
+  assert.deepEqual([cavalry.label, cavalry.units.size, infantry.label, infantry.units.size],
+    ['Cavalry', 1, 'Mountain Infantry', 2]);
+  assert.deepEqual(infantry.rows.map((row) => [rowLabel(row), unitCount(row), row.actions.length]),
+    [['Attack hopeh', 2, 2], ['Attack szechwan', 2, 2]]);
+  assert.equal(firstAction(infantry.rows[1]).id, 'mi1-s');
+  const airbase = menu.groups[1].entries[0];
+  assert.equal(airbase.rows.length, 1, 'two borders of one site are ways of one row');
+  assert.deepEqual(airbase.rows[0].variants.map((variant) => variant.detail), ['facing Hopeh', 'facing Szechwan']);
+  assert.equal(unitCount(airbase.rows[0]), 1, 'ways are not units');
+  assert.deepEqual([...sourceZones(menu)], ['land_china_shensi']);
+  assert.deepEqual([...targetsOf(infantry).keys()], ['land_china_hopeh', 'land_china_szechwan']);
+  assert.deepEqual([...looseTargets(menu).keys()], ['land_china_szechwan']);
+  const here = zoneEntries(menu, 'land_china_szechwan');
+  assert.deepEqual([here.subjects.length, here.rows.map((row) => row.text)],
+    [0, ['Fight the battle in Szechwan', 'Attack szechwan', 'Attack szechwan']]);
+  assert.equal(zoneEntries(menu, 'land_china_shensi').subjects.length, 2);
+  assert.ok(matches(infantry, 'hopeh') && !matches(cavalry, 'hopeh') && matches(cavalry, ''));
+  const next = decision();
+  next.actions = next.actions.filter((action) => action.unit !== 'mi1');
+  assert.equal(sameAgain(next, first.actions[6]).id, 'mi2-s', 'the same again finds the next unit of the stack');
+  assert.equal(sameAgain({ actions: [] }, first.actions[6]), null);
+  assert.deepEqual(standings({ wealth: { axis: { wealth: 50 }, allies: { wealth: 14 }, comintern: { wealth: 8 } } })
+    .map((entry) => entry.score), [28, -44, -56]);
+  assert.deepEqual([signed(28.04), signed(-44), signed('x')], ['+28.0', '−44.0', '—']);
+  const steps = [{ by: 'human' }, { by: 'network', search: { values: [1, 2, 3], actions: [{ id: 'a', visits: 3 }, { id: 'b', visits: 9 }] } },
+    { by: 'dice' }, { by: 'human', automatic: true }, { by: 'network', search: { values: null, actions: [] } }];
+  assert.equal(lastSearched(steps, 5), 1);
+  assert.equal(lastSearched(steps, 1), -1);
+  assert.equal(sinceOwnMove(steps, 5), 1, 'a move played for the person is not their own');
+  assert.deepEqual(topAlternatives(steps[1].search).map((action) => action.id), ['b', 'a']);
+}
+
+for (const path of process.argv.slice(2)) {
+  const decisions = JSON.parse(fs.readFileSync(path, 'utf8'));
+  let actions = 0;
+  for (const real of decisions) {
+    const menu = buildMenu(real);
+    assert.deepEqual(reachableIds(menu).sort(), real.actions.map((action) => action.id).sort());
+    for (const row of menu.rows) {
+      assert.ok(row.text && row.variants.length && firstAction(row));
+      assert.ok(unitCount(row) <= row.variants[0].actions.length);
+    }
+    for (const subject of menu.subjects) assert.ok(subject.label && subject.rows.length);
+    actions += real.actions.length;
+  }
+  console.log(`${path}: ${decisions.length} real decisions, ${actions} legal actions, each reachable once`);
+}
+
+// The page. A minimal DOM, the real scripts, and a server that answers from a script.
+class FakeElement {
+  constructor(tag = '') {
+    this.tag = tag; this.childNodes = []; this.listeners = {}; this.attributes = {};
+    this.value = ''; this.checked = false; this.disabled = false; this.hidden = false; this.className = '';
+    this.style = { setProperty() {} };
+  }
+  append(...nodes) { this.childNodes.push(...nodes); }
+  replaceChildren(...nodes) { this.childNodes = [...nodes]; }
+  addEventListener(name, listener) { this.listeners[name] = listener; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 1100, height: 888 }; }
+  setPointerCapture() {}
+  get firstChild() { return this.childNodes[0]; }
+}
+const elements = new Map();
+const $ = (id) => {
+  if (!elements.has(id)) elements.set(id, new FakeElement());
+  return elements.get(id);
+};
+$('map').append($('board-art'), $('map-overlays'), $('play-overlays'));
+const requests = [];
+const answers = [];
+const confirmations = [];
+let confirmAnswer = true;
+const timers = [];
+const context = vm.createContext({
+  ...model, ...layout, ...playModel, console, URL, Blob, CAMPAIGN_PLAY_TEST: true,
+  history: { replaceState() {} },
+  document: { getElementById: $, createElement: (tag) => new FakeElement(tag), createElementNS: (_, tag) => new FakeElement(tag),
+    createTextNode: (text) => ({ textContent: text }), addEventListener() {}, body: { dataset: { play: 'true' } } },
+  window: { location: { href: 'http://127.0.0.1:8770/' },
+    setTimeout(callback) { timers.push(callback); return timers.length; }, clearTimeout() {},
+    confirm(text) { confirmations.push(text); return confirmAnswer; } },
+  fetch: async (url, options) => {
+    requests.push({ url, body: options?.body ? JSON.parse(options.body) : null });
+    assert.ok(answers.length, `Unexpected request: ${url}`);
+    const data = answers.shift();
+    return { ok: !data.error, status: data.error ? 400 : 200, json: async () => data };
+  },
+});
+const strip = (source) => source.replace(/^import\s+\{[^}]+\}\s+from '\.\/[\w-]+\.js';\s*/gm, '');
+const app = strip(fs.readFileSync(new URL('../web/campaign_viewer/app.js', import.meta.url), 'utf8'))
+  .replace(/if \(globalThis\.CAMPAIGN_REPLAY\)[\s\S]*$/, '');
+const page = strip(fs.readFileSync(new URL('../web/campaign_viewer/play.js', import.meta.url), 'utf8'));
+vm.runInContext(`${app}\n${page}\nglobalThis.testApi = { UI, seek };`, context);
+const { UI, seek } = context.testApi;
+const { PLAY, adopt, zoneChosen, playAction, skipToPresent } = context.CAMPAIGN_PLAY;
+const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+const descendants = (node) => (node.childNodes || []).flatMap((child) => [child, ...descendants(child)]);
+const textOf = (node) => [node.textContent || '', ...(node.childNodes || []).map(textOf)].join(' ');
+const withClass = (node, name) => descendants(node).filter((item) => String(item.className || '').split(/\s+/).includes(name));
+const mapNode = (id) => descendants($('map-overlays')).find((node) => node.getAttribute?.('data-location') === id);
+const marks = (id) => mapNode(id).getAttribute('class').split(/\s+/).filter((name) => name.startsWith('play-')).sort();
+
+const scenario = JSON.parse(fs.readFileSync(
+  new URL('../game_content/scenarios/japan_china_1936/map.json', import.meta.url), 'utf8'));
+const unit = (id, type, zone) => [id, { id, type, owner: 'ccp', zone }];
+const initial = { clock: { round_index: 0, phase: 'combat_movement', nation_index: 0 }, current_nation: 'ccp',
+  decision_player: 'comintern', decision_kind: 'combat_movement', terminal: false,
+  units: Object.fromEntries([unit('mi1', 'mountain_infantry', 'land_china_shensi'),
+    unit('mi2', 'mountain_infantry', 'land_china_shensi'), unit('cav', 'cavalry', 'land_china_shensi')]),
+  territories: { land_china_shensi: { possessor: 'ccp' }, land_china_szechwan: { possessor: 'kmt' } },
+  nations: { ccp: { alliance: 'comintern', player: 'comintern', treasury: 2, at_war_with: ['kmt'] },
+    kmt: { alliance: 'allies', player: 'allies', treasury: 6, at_war_with: ['ccp'] } },
+  wealth: { axis: { wealth: 51.5 }, allies: { wealth: 14.2 }, comintern: { wealth: 8.2 } }, politics: {} };
+const game = { id: 'test-game', seed: '7', human: 'comintern', folder: '/games/test-game', simulations: 150,
+  model: { generation: 264, label: 'test export', path: '/models/generation-000264.pt' } };
+const answer = (extra) => ({ game, version: 1, total: 0, since: 0, truncated: false, status: 'human', thinking: null,
+  error: null, result: null, settings: { auto_pass: false, auto_forced: true }, undo: false, steps: [], ...extra });
+const header = { schema: 'campaign-replay-v1', metadata: { title: 'You as the Comintern', seed: '7' }, map: scenario,
+  factions: { ccp: { name: 'CCP', player: 'comintern' }, kmt: { name: 'KMT', player: 'allies' } }, initial };
+
+// A game opens at the person's decision: the list, the end of the phase, and the board's marks.
+adopt(answer({ replay: header, decision: decision() }));
+assert.equal(UI.replay.steps.length, 0);
+assert.equal($('game').hidden, false);
+assert.equal($('decision-tag').textContent, 'YOUR MOVE');
+assert.match($('decision-caption').textContent, /CCP · Combat Movement · 9 legal actions/);
+assert.match($('turn-phase').textContent, /CCP’s turn · Combat Movement/);
+assert.match($('decision-owner').textContent, /You, the Comintern/);
+assert.match($('scores-now').textContent, /Axis \+29\.1 · Allies −45\.5 · Comintern \(you\) −57\.5/);
+let panel = textOf($('decision-body'));
+for (const words of ['Move the units that will attack.', 'Fight the battle in Szechwan', 'Buy: Airbase · 3 IPP',
+  'Mountain Infantry', '×2', 'Attack hopeh', 'STARTS A WAR', 'all 2', 'Cavalry']) assert.ok(panel.includes(words), words);
+assert.equal($('end-phase').hidden, false);
+assert.equal($('end-phase').textContent, 'End Combat Movement ▸');
+assert.equal($('undo').disabled, true);
+assert.deepEqual(marks('land_china_shensi'), ['play-source']);
+assert.deepEqual(marks('land_china_szechwan'), ['play-target'], 'the battle to fight is marked');
+assert.deepEqual(marks('land_china_hopeh'), []);
+
+// Choosing the zone lists its stacks; choosing a stack marks where it can go; choosing a marked zone is the move.
+zoneChosen('land_china_shensi');
+assert.equal(PLAY.zone, 'land_china_shensi');
+assert.equal(PLAY.armed, null, 'two stacks stand there: the person chooses one');
+const head = withClass($('decision-body'), 'subject-head').find((node) => textOf(node).includes('Mountain Infantry'));
+head.listeners.click();
+assert.match(PLAY.armed, /mountain_infantry/);
+assert.deepEqual(marks('land_china_hopeh'), ['play-target']);
+assert.deepEqual(marks('land_china_szechwan'), ['play-target']);
+assert.deepEqual(marks('land_china_shensi'), ['play-from', 'play-source', 'play-zone']);
+const moved = { index: 0, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human', summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan',
+  action: { id: 'mi1-s', kind: 'play' }, clock: initial.clock, search: null,
+  changes: { units: { upsert: { mi1: { id: 'mi1', type: 'mountain_infantry', owner: 'ccp', zone: 'land_china_szechwan' } }, remove: [] } } };
+const second = decision();
+second.number = 1;
+second.actions = second.actions.filter((action) => action.unit !== 'mi1');
+answers.push(answer({ version: 2, total: 1, steps: [moved], decision: second, undo: true }));
+zoneChosen('land_china_szechwan');
+await settle();
+assert.deepEqual(requests.at(-1), { url: '/api/play/act', body: { action: 'mi1-s', position: 0, since: 0, game: 'test-game' } });
+assert.equal(UI.replay.steps.length, 1);
+assert.equal(UI.position, 1, 'the board shows the move');
+assert.equal(UI.state.units.mi1.zone, 'land_china_szechwan');
+assert.equal($('undo').disabled, false);
+assert.match(PLAY.armed, /mountain_infantry/, 'the stack stays chosen for its next unit');
+
+// An attack that starts a war asks first, and is not played when the person says no.
+confirmAnswer = false;
+zoneChosen('land_china_hopeh');
+await settle();
+assert.equal(confirmations.at(-1), war);
+assert.equal(requests.length, 1, 'nothing was sent');
+confirmAnswer = true;
+
+// "All of them" plays the same for each unit of the stack, one request after another.
+adopt(answer({ replay: header, decision: decision() }));
+const third = decision();
+third.number = 2;
+third.actions = third.actions.filter((action) => !action.unit || action.unit === 'cav');
+const movedAgain = { ...moved, index: 1, action: { id: 'mi2-s', kind: 'play' },
+  changes: { units: { upsert: { mi2: { id: 'mi2', type: 'mountain_infantry', owner: 'ccp', zone: 'land_china_szechwan' } }, remove: [] } } };
+answers.push(answer({ version: 2, total: 1, steps: [moved], decision: second }),
+  answer({ version: 3, total: 2, since: 1, steps: [movedAgain], decision: third }));
+const all = withClass($('decision-body'), 'choice-all').find((node) => node.textContent === 'all 2');
+const row = withClass($('decision-body'), 'choice').find((node) => textOf(node).includes('Attack szechwan') && textOf(node).includes('all 2'));
+withClass(row, 'choice-all')[0].listeners.click();
+assert.ok(all);
+for (let turn = 0; turn < 6; turn += 1) await settle();
+assert.deepEqual(requests.slice(-2).map((request) => [request.body.action, request.body.position]), [['mi1-s', 0], ['mi2-s', 1]]);
+assert.equal(UI.replay.steps.length, 2);
+
+// Ending the phase asks first.
+const fourth = { ...third, number: 3, kind: 'combat', title: 'Combat', actions: third.actions.slice(0, 1) };
+answers.push(answer({ version: 4, total: 3, since: 2, steps: [{ ...moved, index: 2, summary: 'The CCP · End Combat Movement', action: { id: 'end', kind: 'play' }, changes: {} }], decision: fourth }));
+$('end-phase').listeners.click();
+await settle();
+await settle();
+assert.match(confirmations.at(-1), /^End Combat Movement\?/);
+assert.equal(requests.at(-1).body.action, 'end');
+assert.equal($('end-phase').hidden, true, 'no end of the phase is offered while a battle waits');
+assert.equal(PLAY.armed, null, 'another kind of decision starts with nothing chosen');
+
+// While the network chooses, the person is told so; its events arrive by asking again.
+const searched = { index: 3, kind: 'action', actor: 'allies', nation: 'kmt', by: 'network', summary: 'The KMT · End Production',
+  action: { id: 'kmt-end', kind: 'play' }, clock: initial.clock, changes: {},
+  search: { values: [24, -46, -76], simulations: 150, depth_cap: 100000, legal_actions: 5,
+    actions: [{ id: 'kmt-end', label: 'End Production', visits: 90, prior: 0.6, policy: 0.6 },
+      { id: 'kmt-buy', label: 'Buy: Infantry · 3 IPP', visits: 60, prior: 0.4, policy: 0.4 }] } };
+answers.push(answer({ version: 6, total: 4, since: 3, steps: [searched], decision: { ...fourth, number: 4 } }));
+adopt(answer({ version: 5, total: 3, since: 3, status: 'network', decision: null,
+  thinking: { player: 'allies', kind: 'production', nation: 'kmt', actions: 5 } }));
+assert.match(textOf($('decision-body')), /The network is choosing for the Allies: production, 5 legal actions\./);
+assert.equal($('decision-tag').textContent, 'THE NETWORK’S MOVE');
+for (let turn = 0; turn < 4; turn += 1) await settle();
+assert.match(requests.at(-1).url, /^\/api\/play\/state\?game=test-game&since=3&version=5&wait=20$/);
+assert.equal(UI.replay.steps.length, 4);
+assert.equal(PLAY.status, 'human');
+const network = textOf($('network-body'));
+for (const words of ['Its latest searched decision · event 4', '+24.0', '−46.0', 'End Production', '90 visits', 'played',
+  'Buy: Infantry · 3 IPP', 'Since your last move', 'The KMT · End Production']) assert.ok(network.includes(words), words);
+
+// Looking back shows an earlier board, and nothing can be played from there.
+seek(1);
+assert.match(textOf($('decision-body')), /You are looking back at event 1 of 4/);
+assert.equal($('decision-tag').textContent, 'LOOKING BACK');
+assert.deepEqual(marks('land_china_shensi'), []);
+const sent = requests.length;
+await playAction(PLAY.decision.actions[0]);
+zoneChosen('land_china_szechwan');
+assert.equal(requests.length, sent, 'a person looking back cannot play');
+skipToPresent();
+assert.equal(UI.position, 4);
+assert.equal($('decision-tag').textContent, 'YOUR MOVE');
+
+// An action taken back shortens the game on the page.
+adopt(answer({ version: 7, total: 3, since: 3, truncated: true, decision: fourth }));
+assert.equal(UI.replay.steps.length, 3);
+assert.equal(UI.position, 3);
+
+// The record of who held which zone follows an event that was taken back and
+// replaced by another, also when nothing read it in between.
+{
+  const taking = (to) => ({ kind: 'action', changes: { territories: { upsert: { zone: { possessor: to } } } } });
+  const recording = { initial: { territories: { zone: { possessor: 'first' } },
+    nations: { first: {}, second: {}, third: {} }, politics: {} }, steps: [taking('second')] };
+  assert.deepEqual(model.possessionChanges(recording)[0].map((change) => change.to), ['second']);
+  recording.steps.length = 0;
+  recording.steps.push(taking('third'));
+  assert.deepEqual(model.possessionChanges(recording).map((changes) => changes.map((change) => change.to)), [['third']]);
+}
+
+// The end: the final scores, and where the game was saved.
+adopt(answer({ version: 8, total: 3, since: 3, status: 'finished', decision: null,
+  result: { human: 'comintern', returns: { axis: 30.5, allies: -50.25, comintern: -70 },
+    wealth: { axis: { wealth: 60 }, allies: { wealth: 19.6 }, comintern: { wealth: 9.9 } } } }));
+const end = textOf($('decision-body'));
+for (const words of ['The game is over', 'Axis', '+30.5', 'Comintern · you', '−70.0', '/games/test-game', 'replay.json', 'moves.jsonl']) {
+  assert.ok(end.includes(words), words);
+}
+assert.equal($('decision-tag').textContent, 'FINISHED');
+assert.equal($('end-phase').hidden, true);
+assert.equal(answers.length, 0, 'every scripted answer was used');
+console.log('Campaign play checks passed: the list, the map shortcuts, confirmations, the network’s turn, looking back and the end');

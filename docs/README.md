@@ -22,6 +22,7 @@ No run has yet shown robust playing strength.
 | Which printed rules are implemented, how unclear ones were settled and where the scenario's numbers come from | [Rules and data](rules/README.md) |
 | How to train, resume a run and evaluate networks | [Campaign learning guide](../studies/campaign/README.md) |
 | How to watch a recorded game | [Campaign Observatory](../web/campaign_viewer/README.md) |
+| How to play a whole game against a trained network yourself, and what is saved of it | [Play a network](../web/campaign_viewer/play.md) |
 | How to build the code and run its checks | [Build and run](../README.md#build-and-run) |
 | What the data files are: maps, catalog, rules profiles and the scenario | [Game content](../game_content/README.md) |
 | How the world map was built and what on it is uncertain | [Status](map_audits/full_world/implementation.md), [method](map_audits/full_world/source_method.md), [open items](map_audits/full_world/uncertain.md), [Japan and nearby seas](map_audits/japan_and_nearby_seas.md) |
