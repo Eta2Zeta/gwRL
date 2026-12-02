@@ -3869,7 +3869,11 @@ play:
   distribution shift rather than loss of neural skill
   ([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md),
   [pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md),
-  [head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)).
+  [head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md);
+  by 285 opponent-pool updates fresh KL hit 0.278 nats, explained variance
+  reached +0.411, and held-out Allies surged +16.2 ± 5.2 to −47.6 while Axis
+  held +23.3 with all 24 seeds positive,
+  [pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md)).
 
 In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
 **health checks** (showing that optimization is stable, not diverging and not
@@ -4194,7 +4198,13 @@ A subsequent 192-game matched neural head-to-head across all 8 seatings of
 Comintern +2.1 ± 1.3; `(pool-189, pool-189, pool-189)` is the unique strict
 pure-strategy Nash equilibrium), isolating the scripted Allies/Comintern gap as
 pure opponent-style distribution shift
-([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md),
+([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)).
+By 285 opponent-pool updates (5,700 games, 1.25 billion evaluations), Allies
+rebounded +16.2 ± 5.2 on the unseen scripted `balanced` policy (to −47.6,
+18 of 24 seeds, 11.4 KMT zones, single war declaration on 23 of 24 seeds)
+while Axis held +23.3 (+30.0 ± 5.5 above scripted, all 24 seeds positive) and
+Comintern stayed at −98.0
+([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md),
 [Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4796,7 +4806,11 @@ Allies land battles up 38× from 0.5 to 19.0, Comintern +2.1 ± 1.3; `AAA` is th
 unique strict pure-strategy Nash equilibrium), proving that the scripted
 benchmark drop was pure opponent-style distribution shift against scripted
 Japan's off-policy turn-1 land blitz rather than minority-seat regression
-([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md),
+([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md));
+by 285 opponent-pool updates, Allies also broke out +16.2 ± 5.2 on the unseen
+scripted policy (to −47.6, 18/24 seeds) while Axis held +23.3 (all 24 seeds
+positive) and Comintern stayed at −98.0
+([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md),
 [Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
