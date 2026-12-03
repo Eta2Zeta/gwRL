@@ -236,8 +236,14 @@ acts of Chinese nations, and rule 4.9 (page 30) makes the warlords pick sides
 only after an attack by a foreign nation (`invadesChina` in `src/politics.cpp`
 is false for a Chinese attacker). The warlords stay out of that war, at war
 with nobody, until a foreign nation, Japan or Mongolia, first attacks original
-Chinese land ([section 1](#invading-china)); at the end of that Combat Phase
-every warlord picks a side by the table above.
+Chinese land ([section 1](#invading-china)), and at the end of that Combat
+Phase every warlord picks a side by the table above. Who started the war does
+not matter: after the KMT had declared war on Japan, an attack by Japan's
+aircraft alone on Shantung, land of the KMT, made every warlord pick a side
+([record](../archive/records/truce_after_declarations_2026_12_03.md)). An
+attack on land that a Chinese faction has taken from Japan, such as Rehe, is
+no invasion, because Rehe was Japan's at the start (`original_owner` in the
+scenario's `map.json`).
 
 **The CCP or Dadao attacks it.** With no foreign invasion that phase, a warlord
 attacked by the CCP or Dadao joins the KMT at the end of Combat, unless the KMT
@@ -277,9 +283,12 @@ page 4).
 ## 3. The Chinese Truce
 
 The Truce is a ceasefire between the KMT and the CCP against an invader. In 240
-random games it was never offered
-([record](../archive/records/move_census_2026_11_14.md)), so the engine's tests
-are the only evidence for this part.
+random games of 14 November 2026 it was never offered
+([record](../archive/records/move_census_2026_11_14.md)), and in the training
+run's self-play it never is, because both factions declare war on Japan first
+(below). A game played on 3 December 2026 up to Japan's first invasion, with
+only the KMT's declaration of war, offered it
+([record](../archive/records/truce_after_declarations_2026_12_03.md)).
 
 - **When it can be signed.** A major power invades China
   ([section 1](#invading-china)), and the invasion starts a new war with the
@@ -288,6 +297,14 @@ are the only evidence for this part.
   `truce_decline_offer`), and the KMT accepts or refuses (`truce_accept`,
   `truce_reject`). Both must still be minor powers, and the KMT must not have
   surrendered.
+- **When both factions declared war first.** Japan's invasion then starts no
+  new war with either faction, so the Truce is not offered, then or later,
+  though the warlords still pick sides. The networks of the 256×16 training
+  run declare war on Japan with both factions in the first Player Turn of
+  every game whose move log the run kept on 3 December 2026
+  ([record](../archive/records/truce_after_declarations_2026_12_03.md)), so in
+  self-play the Truce never comes up. Whether rule 6.6 means this is
+  [Q-027](../questions.md#q-027-is-the-chinese-truce-offered-when-both-chinese-factions-declared-war-on-japan-first).
 - **What it does.** The two stop fighting, may not declare war on each other
   and may share zones.
 - **How it ends.** Either one may break it in its own Combat Phase

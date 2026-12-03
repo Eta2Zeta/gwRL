@@ -107,6 +107,75 @@ scripted Allies. Keep `5-opponent-pool` running and revisit Choice B only if
 off-policy Comintern robustness against scripted/human blitzes becomes a
 priority after longer training.
 
+### Q-027: Is the Chinese Truce offered when both Chinese factions declared war on Japan first?
+
+**What the program does now.** Rule 6.6 (page 42), repeated in rule 14.3
+(page 101), lets the CCP and the KMT agree to the Chinese Truce "when a foreign
+Major Power declares war on China", at the end of the attacker's Combat Phase.
+Rule 4.9 (page 30) counts an attack by a foreign nation on land printed with a
+warlord's, the CCP's or the KMT's roundel as a "declaration of war on all of
+China". The engine offers the Truce only when such an attack starts a new war
+with the KMT or the CCP (`recordLandAttack` in `src/politics.cpp`,
+`beginCombatPoliticalResolution` in `src/politics_warlords.cpp`;
+[politics page, section 3](engine/politics.md#3-the-chinese-truce)). Both
+factions may declare war on Japan from the start, because Japan holds Formosa
+and the Manchukuo zones, which are in the Chinese Home Country (KMT sheet and
+CCP sheet, pages 1 and 2). When both have done so, Japan's first attack on
+original Chinese land starts no new war with either: the warlords still pick
+sides at the end of that Combat Phase, but the Truce is not offered, then or
+later.
+
+The real case
+([record](archive/records/truce_after_declarations_2026_12_03.md)): in seed 0,
+the KMT and the CCP declared war on Japan in the CCP's first Player Turn, and
+in Japan's first Combat Movement Phase Japan's Tactical Bomber in Tokyo
+attacked Shantung, a zone of the KMT. With the Beiping–Hopeh warlord's die at
+3, that warlord and Tsinghai's joined the CCP and the other six the KMT. Both
+factions were still minor powers, the KMT at 11 IPP and the CCP at 5, and no
+Truce was offered. The same game with only the KMT's declaration offered the
+Truce to the CCP at that moment.
+
+**Why it matters.** The networks of the 256×16 training run declare war on
+Japan with both factions in the first Player Turn of the game: in all 20 games
+whose move logs the part `5-opponent-pool` kept on 3 December 2026, and in the
+owner's game against its model export `generation-000288.pt`
+([record](archive/records/truce_after_declarations_2026_12_03.md)). So in
+self-play the Truce, a printed rule, never comes up, and no network has met
+it. Were it offered, it would often be open. At Japan's first invasion from
+the start position, if the attack takes no land, the KMT becomes a major
+power, which rules the Truce out, only when the Beiping–Hopeh warlord joins
+it, on a roll of 7 to 12; half the time both factions stay minor powers, as
+the Truce requires.
+
+**Choices.**
+
+- **A, keep the engine's reading.** A foreign major power declares war on
+  China only by starting a war with the KMT or the CCP. When both declared war
+  first, Japan never does, and the Truce never comes. Nothing changes.
+- **B, offer it at the first invasion.** Japan's first attack on original
+  Chinese land, the one that makes the warlords pick sides, is the declaration
+  of war on all of China that rule 6.6 means, whoever declared war first. It
+  also puts Japan newly at war with every warlord, which rule 4.9 counts as
+  part of the KMT to outside nations. The Truce would be offered at the end of
+  that Combat Phase whenever both factions are still minor powers. The engine
+  would mark the invader at its first invasion and ask for the mark instead of
+  a new war. The rules fingerprint changes, so the running part would meet the
+  Truce only after a restart with the new engine.
+- **C, offer it at every invasion.** Every attack by a foreign major power on
+  original Chinese land counts, since rule 4.9 makes no exception, so the
+  factions could agree at the end of each such Combat Phase of Japan's until
+  they sign the Truce or it ends for good. Rule 6.6 says the Truce "must be
+  decided immediately", which reads as one decision for each declaration, and
+  the engine's test `truceConsentAndTiming`
+  (`tests/politics_warlords_tests.cpp`) refuses a second offer during a war.
+
+**Recommendation.** B. Rules 4.9 and 6.6 tie the warlords and the Truce to the
+same moment, the end of the attacker's Combat Phase, and rule 4.9 calls the
+attack a declaration of war on all of China without asking who declared war
+first. Under A, a second declaration of war on Japan, which each faction may
+make from the start, takes the Truce away for the rest of the game, an effect
+that no rule names.
+
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:

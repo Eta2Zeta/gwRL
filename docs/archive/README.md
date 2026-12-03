@@ -125,6 +125,7 @@ the first learning stage.
 | Date | Record | What it found |
 | --- | --- | --- |
 | 14 Nov | [Where each kind of move is offered](records/move_census_2026_11_14.md) | 240 random games met 93 of the engine's 141 kinds of move, each in the phase the engine pages name; the Chinese Truce never came up. |
+| 3 Dec | [The Chinese Truce after declarations of war on Japan](records/truce_after_declarations_2026_12_03.md) | After the KMT's declaration of war on Japan, Japan's air attack on Shantung made every warlord pick a side; the Truce was offered when only the KMT had declared war and both factions were still minor powers, and not when the CCP had declared too. In all 20 self-play games whose move logs the 256×16 run kept, and in the owner's game, both factions declared war on Japan before Japan's first Player Turn (Q-027). |
 
 ### Rule changes
 

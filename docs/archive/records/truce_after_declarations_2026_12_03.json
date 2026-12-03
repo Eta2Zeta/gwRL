@@ -1,0 +1,884 @@
+{
+ "record": "truce_after_declarations_2026_12_03.md",
+ "engine_commit": "7cc3b08",
+ "rules_fingerprint": "614f8808f11e492fdbbe880f6fad6b48f38b492c3f78d406f7a9bdeeb50f22df",
+ "run_folder": "studies/campaign/runs/truce-declarations-2026-12-03",
+ "attack_after_declarations": [
+  {
+   "variant": "kmt",
+   "beiping_hopeh_roll": 3,
+   "seed": 0,
+   "rolls": [
+    {
+     "warlord": "warlord_beiping_hopeh",
+     "die": "chosen"
+    },
+    {
+     "warlord": "warlord_suiyuan",
+     "die": "drawn"
+    },
+    {
+     "warlord": "warlord_tsinghai",
+     "die": "drawn"
+    }
+   ],
+   "before_the_attack": {
+    "japan_at_war_with": [
+     "kmt"
+    ],
+    "warlords_at_war_with_japan": []
+   },
+   "japan_at_war_with": [
+    "ccp",
+    "kmt"
+   ],
+   "kmt": {
+    "power_status": "minor",
+    "land_ipp": 11
+   },
+   "ccp": {
+    "power_status": "minor",
+    "land_ipp": 5
+   },
+   "warlord_land_held_by": {
+    "land_china_beiping": "ccp",
+    "land_china_hopeh": "ccp",
+    "land_china_suiyuan": "kmt",
+    "land_china_tsinghai": "ccp",
+    "land_china_sinkiang": "kmt",
+    "land_china_sikang": "kmt",
+    "land_china_yunnan": "kmt",
+    "land_kwangtung": "kmt",
+    "land_hainan": "kmt",
+    "land_tibet": "kmt"
+   },
+   "shantung_held_by": "kmt",
+   "truce_offered": true,
+   "truce_actions": [
+    "truce_offer",
+    "truce_decline_offer"
+   ]
+  },
+  {
+   "variant": "both",
+   "beiping_hopeh_roll": 3,
+   "seed": 0,
+   "rolls": [
+    {
+     "warlord": "warlord_beiping_hopeh",
+     "die": "chosen"
+    },
+    {
+     "warlord": "warlord_suiyuan",
+     "die": "drawn"
+    },
+    {
+     "warlord": "warlord_tsinghai",
+     "die": "drawn"
+    }
+   ],
+   "before_the_attack": {
+    "japan_at_war_with": [
+     "ccp",
+     "kmt"
+    ],
+    "warlords_at_war_with_japan": []
+   },
+   "japan_at_war_with": [
+    "ccp",
+    "kmt"
+   ],
+   "kmt": {
+    "power_status": "minor",
+    "land_ipp": 11
+   },
+   "ccp": {
+    "power_status": "minor",
+    "land_ipp": 5
+   },
+   "warlord_land_held_by": {
+    "land_china_beiping": "ccp",
+    "land_china_hopeh": "ccp",
+    "land_china_suiyuan": "kmt",
+    "land_china_tsinghai": "ccp",
+    "land_china_sinkiang": "kmt",
+    "land_china_sikang": "kmt",
+    "land_china_yunnan": "kmt",
+    "land_kwangtung": "kmt",
+    "land_hainan": "kmt",
+    "land_tibet": "kmt"
+   },
+   "shantung_held_by": "kmt",
+   "truce_offered": false,
+   "truce_actions": []
+  },
+  {
+   "variant": "kmt",
+   "beiping_hopeh_roll": 10,
+   "seed": 0,
+   "rolls": [
+    {
+     "warlord": "warlord_beiping_hopeh",
+     "die": "chosen"
+    },
+    {
+     "warlord": "warlord_suiyuan",
+     "die": "drawn"
+    },
+    {
+     "warlord": "warlord_tsinghai",
+     "die": "drawn"
+    }
+   ],
+   "before_the_attack": {
+    "japan_at_war_with": [
+     "kmt"
+    ],
+    "warlords_at_war_with_japan": []
+   },
+   "japan_at_war_with": [
+    "ccp",
+    "kmt"
+   ],
+   "kmt": {
+    "power_status": "major",
+    "land_ipp": 14
+   },
+   "ccp": {
+    "power_status": "minor",
+    "land_ipp": 2
+   },
+   "warlord_land_held_by": {
+    "land_china_beiping": "kmt",
+    "land_china_hopeh": "kmt",
+    "land_china_suiyuan": "kmt",
+    "land_china_tsinghai": "ccp",
+    "land_china_sinkiang": "kmt",
+    "land_china_sikang": "kmt",
+    "land_china_yunnan": "kmt",
+    "land_kwangtung": "kmt",
+    "land_hainan": "kmt",
+    "land_tibet": "kmt"
+   },
+   "shantung_held_by": "kmt",
+   "truce_offered": false,
+   "truce_actions": []
+  },
+  {
+   "variant": "both",
+   "beiping_hopeh_roll": 10,
+   "seed": 0,
+   "rolls": [
+    {
+     "warlord": "warlord_beiping_hopeh",
+     "die": "chosen"
+    },
+    {
+     "warlord": "warlord_suiyuan",
+     "die": "drawn"
+    },
+    {
+     "warlord": "warlord_tsinghai",
+     "die": "drawn"
+    }
+   ],
+   "before_the_attack": {
+    "japan_at_war_with": [
+     "ccp",
+     "kmt"
+    ],
+    "warlords_at_war_with_japan": []
+   },
+   "japan_at_war_with": [
+    "ccp",
+    "kmt"
+   ],
+   "kmt": {
+    "power_status": "major",
+    "land_ipp": 14
+   },
+   "ccp": {
+    "power_status": "minor",
+    "land_ipp": 2
+   },
+   "warlord_land_held_by": {
+    "land_china_beiping": "kmt",
+    "land_china_hopeh": "kmt",
+    "land_china_suiyuan": "kmt",
+    "land_china_tsinghai": "ccp",
+    "land_china_sinkiang": "kmt",
+    "land_china_sikang": "kmt",
+    "land_china_yunnan": "kmt",
+    "land_kwangtung": "kmt",
+    "land_hainan": "kmt",
+    "land_tibet": "kmt"
+   },
+   "shantung_held_by": "kmt",
+   "truce_offered": false,
+   "truce_actions": []
+  }
+ ],
+ "declarations": {
+  "summary": {
+   "self_play_games": 20,
+   "both_declared_before_japans_first_turn": 20,
+   "games_with_a_truce_action": 0,
+   "owner_game_both_declared_before_japans_first_turn": true
+  },
+  "self_play": [
+   {
+    "log": "game-7350-seed-4238199584421796428.jsonl",
+    "game": 7350,
+    "seed": "4238199584421796428",
+    "moves_in_log": 2063,
+    "declarations": [
+     {
+      "move": 0,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7351-seed-998345516862225135.jsonl",
+    "game": 7351,
+    "seed": "998345516862225135",
+    "moves_in_log": 1890,
+    "declarations": [
+     {
+      "move": 3,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_priority_declare",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7355-seed-1631554139144219788.jsonl",
+    "game": 7355,
+    "seed": "1631554139144219788",
+    "moves_in_log": 1446,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7356-seed-6443197862429468196.jsonl",
+    "game": 7356,
+    "seed": "6443197862429468196",
+    "moves_in_log": 1421,
+    "declarations": [
+     {
+      "move": 3,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_priority_declare",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7358-seed-8844241762182725567.jsonl",
+    "game": 7358,
+    "seed": "8844241762182725567",
+    "moves_in_log": 1695,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7362-seed-2077127940565283558.jsonl",
+    "game": 7362,
+    "seed": "2077127940565283558",
+    "moves_in_log": 1073,
+    "declarations": [
+     {
+      "move": 6,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 7,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_priority_declare",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7363-seed-2779487273003921219.jsonl",
+    "game": 7363,
+    "seed": "2779487273003921219",
+    "moves_in_log": 1097,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7364-seed-6265767408475629857.jsonl",
+    "game": 7364,
+    "seed": "6265767408475629857",
+    "moves_in_log": 893,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7365-seed-7407298788252397603.jsonl",
+    "game": 7365,
+    "seed": "7407298788252397603",
+    "moves_in_log": 1019,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7366-seed-3588905881867983598.jsonl",
+    "game": 7366,
+    "seed": "3588905881867983598",
+    "moves_in_log": 856,
+    "declarations": [
+     {
+      "move": 0,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7367-seed-2463423998998352205.jsonl",
+    "game": 7367,
+    "seed": "2463423998998352205",
+    "moves_in_log": 782,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7368-seed-6264394538287319761.jsonl",
+    "game": 7368,
+    "seed": "6264394538287319761",
+    "moves_in_log": 716,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 12,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "place_units",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7369-seed-3118741981065598692.jsonl",
+    "game": 7369,
+    "seed": "3118741981065598692",
+    "moves_in_log": 672,
+    "declarations": [
+     {
+      "move": 3,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_priority_declare",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7370-seed-1839254030143113975.jsonl",
+    "game": 7370,
+    "seed": "1839254030143113975",
+    "moves_in_log": 347,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7371-seed-6094800508183384266.jsonl",
+    "game": 7371,
+    "seed": "6094800508183384266",
+    "moves_in_log": 241,
+    "declarations": [
+     {
+      "move": 0,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 4,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7372-seed-3224954104656844095.jsonl",
+    "game": 7372,
+    "seed": "3224954104656844095",
+    "moves_in_log": 216,
+    "declarations": [
+     {
+      "move": 0,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7373-seed-4883994394662286852.jsonl",
+    "game": 7373,
+    "seed": "4883994394662286852",
+    "moves_in_log": 200,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7374-seed-90404603419234044.jsonl",
+    "game": 7374,
+    "seed": "90404603419234044",
+    "moves_in_log": 322,
+    "declarations": [
+     {
+      "move": 0,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_priority_declare",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7375-seed-7058771614495923592.jsonl",
+    "game": 7375,
+    "seed": "7058771614495923592",
+    "moves_in_log": 31,
+    "declarations": [
+     {
+      "move": 1,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 2,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "production",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   },
+   {
+    "log": "game-7376-seed-8776188856009253566.jsonl",
+    "game": 7376,
+    "seed": "8776188856009253566",
+    "moves_in_log": 35,
+    "declarations": [
+     {
+      "move": 9,
+      "nation": "kmt",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "non_combat_movement",
+      "japan_turns_completed": 0
+     },
+     {
+      "move": 11,
+      "nation": "ccp",
+      "target": "japan",
+      "kind": "politics_declare_war",
+      "game_round": 1,
+      "player_turn_of": "ccp",
+      "phase": "non_combat_movement",
+      "japan_turns_completed": 0
+     }
+    ],
+    "both_declared_on_japan_before_japans_first_turn": true,
+    "truce_actions_in_log": 0
+   }
+  ],
+  "owner_game": {
+   "log": "owner-game-2026-12-02-172900-moves.jsonl",
+   "game": 0,
+   "seed": "1162807568",
+   "moves_in_log": 30,
+   "declarations": [
+    {
+     "move": 0,
+     "nation": "kmt",
+     "target": "japan",
+     "kind": "politics_declare_war",
+     "game_round": 1,
+     "player_turn_of": "ccp",
+     "phase": "production",
+     "japan_turns_completed": 0
+    },
+    {
+     "move": 1,
+     "nation": "ccp",
+     "target": "japan",
+     "kind": "politics_priority_declare",
+     "game_round": 1,
+     "player_turn_of": "ccp",
+     "phase": "production",
+     "japan_turns_completed": 0
+    }
+   ],
+   "both_declared_on_japan_before_japans_first_turn": true,
+   "truce_actions_in_log": 0
+  }
+ },
+ "move_log_sha256": {
+  "game-7350-seed-4238199584421796428.jsonl": "deb682092e98dce4d6aa33aa5d1f26cbb58d3ef6dc1ee0455d49226c67acea1b",
+  "game-7351-seed-998345516862225135.jsonl": "79a697e6873fc805e691421f8ae3b6f782ed9500e60ae0c493f72a6590442128",
+  "game-7355-seed-1631554139144219788.jsonl": "ae51d8ceac30f63b72aa4fddee21b73bab55639d9c5118151baf7a099a71e29c",
+  "game-7356-seed-6443197862429468196.jsonl": "188b617d3a97aa873ae8ae6333af9e0b02a7cdd45c9cf5b9c78c43ed209fe239",
+  "game-7358-seed-8844241762182725567.jsonl": "05a76610865eaac1dfdd395736ac57f4e1e1e7b77a769c4a65ce89474cb12b0a",
+  "game-7362-seed-2077127940565283558.jsonl": "d30cec4599a3df8a7ce005b09cbf2b5e0eb4060727448db2b975b8061649ab52",
+  "game-7363-seed-2779487273003921219.jsonl": "ddee0800de1bf82c4a8eb33ba9e90f9ee08c3d2ad5010908a61a8c4126bb260d",
+  "game-7364-seed-6265767408475629857.jsonl": "b2e2ebcbdfc3435e25586b5458f0413cc5175bca01b381addcb0e62c3ced629c",
+  "game-7365-seed-7407298788252397603.jsonl": "1b05677ddc74debf921610fdc8c8e6a14a665bca1a81690dcdcd53dcf26d203c",
+  "game-7366-seed-3588905881867983598.jsonl": "8e7ce6866fea33b1eadde1bd30dc73a156e209a16dc643b9247fdb6a231afe20",
+  "game-7367-seed-2463423998998352205.jsonl": "3b5ce4a9953e26f87e65f9e300058a1ff39d60d7f06687de2c5de5c75c16a06b",
+  "game-7368-seed-6264394538287319761.jsonl": "840e43f06540fedaf7a38706d6cc4e88a9dd4193c15559fe8a95482ee68382a0",
+  "game-7369-seed-3118741981065598692.jsonl": "d089660e4c015935e37c41402e4c0aa74e7f68de491edcad449ee001cf96a33b",
+  "game-7370-seed-1839254030143113975.jsonl": "67a2390affc6c377e35bcec9b42094957c456c04ae89e3b9476c2b2b9507fb6e",
+  "game-7371-seed-6094800508183384266.jsonl": "62484b15db4e3b9c6d55fe84888ff1dcf60c050271cc65f06ac31ce4756cf124",
+  "game-7372-seed-3224954104656844095.jsonl": "63d0dd4a11612b99c5fce6cd2e97472af1c1342e04be108e8b5ccde3f5e30f14",
+  "game-7373-seed-4883994394662286852.jsonl": "bf9e67b5d43539892cfb243abc96be11b0cb5ab41ae364f05d546ed432431bc1",
+  "game-7374-seed-90404603419234044.jsonl": "685d05570df237305f016b0d0ae42a586758be74da1ea2637360ece431253f8f",
+  "game-7375-seed-7058771614495923592.jsonl": "95dfbc53cc6be6babfc92a0e27c123e501f565aba25bf895b6f4d60c2970dd04",
+  "game-7376-seed-8776188856009253566.jsonl": "970010c4e4bd4e897247f94bcb0a6c641448f07cc6fd20babb91d8ef8be71bff",
+  "owner-game-2026-12-02-172900-moves.jsonl": "5b50d1e3ad319e61cd074f48dcdaaefdb239d62f0bfbfe497e94201814ad26e8"
+ }
+}
