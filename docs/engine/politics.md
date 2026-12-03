@@ -230,6 +230,15 @@ land zone, roll a D12", section 4.9, page 30):
 | | 6–10 | the KMT |
 | | 11–12 | Dadao |
 
+A war that the CCP or the KMT starts with Japan moves no warlord. Their
+declarations of war on Japan, and their attacks on land that Japan holds, are
+acts of Chinese nations, and rule 4.9 (page 30) makes the warlords pick sides
+only after an attack by a foreign nation (`invadesChina` in `src/politics.cpp`
+is false for a Chinese attacker). The warlords stay out of that war, at war
+with nobody, until a foreign nation, Japan or Mongolia, first attacks original
+Chinese land ([section 1](#invading-china)); at the end of that Combat Phase
+every warlord picks a side by the table above.
+
 **The CCP or Dadao attacks it.** With no foreign invasion that phase, a warlord
 attacked by the CCP or Dadao joins the KMT at the end of Combat, unless the KMT
 has surrendered.
