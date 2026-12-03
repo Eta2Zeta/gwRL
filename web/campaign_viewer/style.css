@@ -27,7 +27,10 @@
 .map-node.sea-node .node-card { fill: #eef8fb; stroke: #355762; }
 .map-node text { pointer-events: none; }
 .map-node .node-label { fill: #162b30; font-size: 12px; font-weight: 650; }
-.map-node [data-size="detail"] .node-label { font-size: 13px; }
+.map-node [data-size="detail"] .node-label, .map-node [data-size="units"] .node-label { font-size: 13px; }
+.map-node .roster-line { fill: #20343a; font-size: 10.5px; }
+.map-node .roster-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.map-node .roster-nation { fill: #162b30; font-size: 10.5px; font-weight: 700; }
 .map-node .node-subtitle { fill: #43565a; font-size: 10.5px; }
 .map-node .unit-count, .map-node .counter-total { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .map-node .unit-count { fill: white; }

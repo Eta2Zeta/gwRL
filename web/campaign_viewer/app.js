@@ -7,6 +7,10 @@ import { BOARD_WIDTH, BOARD_HEIGHT, BOARD_POSITIONS } from './map-layout.js';
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 const MAX_MAP_ZOOM = 8;
+// A label lists its zone's units by type once the board is drawn this large,
+// in screen pixels to a board pixel, and the list fits beside the other labels.
+const ROSTER_SCALE = 0.48;
+const ROSTER_LINES = 16;
 const UI = { replay: null, model: null, position: 0, state: null, selected: null,
   playing: false, timer: null, showConnections: false, catalog: [], loadToken: 0,
   sourceId: null, replaySourceId: null, etag: null, followTimer: null, refreshInFlight: false,
@@ -212,7 +216,32 @@ function renderMap(changed = new Set(), before = null) {
       counts.set(nation, (counts.get(nation) || 0) + 1);
     }
     const stacks = [...counts].sort((a, b) => b[1] - a[1]);
-    const description = `${name} · ${subtitle} · ${units.length} units`;
+    // Each nation's units by type, the most numerous first. A unit carried by
+    // a ship or an aircraft is told apart from one that stands in the zone.
+    const rosters = stacks.map(([nation]) => {
+      const types = new Map();
+      for (const unit of units) {
+        if (ownerOf(unit) !== nation) continue;
+        const type = `${human(unit.type)}${unit.carried_by ? ' aboard' : ''}`;
+        types.set(type, (types.get(type) || 0) + 1);
+      }
+      return { nation, types: [...types].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) };
+    });
+    // The nation is named where the zone's holder does not already say whose the units are.
+    const named = rosters.length > 1 || (rosters.length === 1 && (sea || rosters[0].nation !== identity.owner));
+    const lines = [];
+    for (const { nation, types } of rosters) {
+      if (named) lines.push({ text: human(nation), nation, heading: true });
+      for (const [type, count] of types) lines.push({ text: type, count, nation });
+    }
+    if (lines.length > ROSTER_LINES) {
+      const rest = lines.splice(ROSTER_LINES - 1).filter((line) => !line.heading).length;
+      lines.push({ text: `and ${rest} more ${rest === 1 ? 'type' : 'types'}`, more: true });
+    }
+    const roster = rosters.map(({ nation, types }) => `${named ? `${human(nation)}: ` : ''}${
+      types.map(([type, count]) => `${type} ×${count}`).join(', ')}`).join('; ');
+    const description = `${name} · ${subtitle} · ${units.length} ${units.length === 1 ? 'unit' : 'units'}${
+      roster ? `: ${roster}` : ''}`;
     const inBattle = fighting.has(id);
     const isChanged = changed.has(id);
     const group = svgElement('g', { transform:`translate(${x},${y})`, class:
@@ -225,7 +254,7 @@ function renderMap(changed = new Set(), before = null) {
     const card = svgElement('g');
     symbol.append(leader, pin, card);
     group.append(svgElement('title', {}, description), symbol);
-    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, inBattle,
+    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, lines, named, inBattle,
       isCity:node.is_city, isChanged, group, symbol, card, leader };
     const select = () => {
       if (Date.now() < UI.suppressClickUntil) return;
@@ -250,11 +279,15 @@ function layoutMapNodes() {
   const occupied = mapLabels.map(({ x, y }) => ({
     x: x * scale - 4, y: y * scale - 4, width: 8, height: 8,
   }));
-  // Give every zone a counter before spending the remaining space on names and
-  // stack details. A large label can never displace another zone's counter.
-  const sizes = scale >= 0.4 ? ['counter', 'compact', 'detail'] : ['counter', 'compact'];
+  // Give every zone a counter before spending the remaining space on names,
+  // stack details and, zoomed in, the units by type. A large label can never
+  // displace another zone's counter.
+  const sizes = ['counter', 'compact'];
+  if (scale >= 0.4) sizes.push('detail');
+  if (scale >= ROSTER_SCALE) sizes.push('units');
   for (const size of sizes) {
     for (const [index, label] of mapLabels.entries()) {
+      if (size === 'units' && !label.lines.length) continue;  // No units to list: the smaller label says so.
       const slot = mapLabels.length + index;
       const previous = occupied[slot];
       occupied[slot] = null;
@@ -265,6 +298,15 @@ function layoutMapNodes() {
       if (size === 'detail') {
         width = Math.max(116, nameWidth + 23, Math.min(200, label.subtitle.length * 6.1 + 16));
         height = 53;
+      }
+      if (size === 'units') {
+        // One line for each nation's name and for each of its unit types, under the name and the holder.
+        const indent = label.named ? 21 : 9;
+        const longest = Math.max(...label.lines.map((line) => (line.heading ? 21 : indent) + 9
+          + (line.text.length + (line.count ? String(line.count).length + 2 : 0)) * 6.1));
+        width = Math.min(280, Math.max(116, nameWidth + 23, Math.min(200, label.subtitle.length * 6.1 + 18),
+          Math.ceil(longest)));
+        height = 39 + label.lines.length * 13;
       }
       const box = placeMapLabel(label.x * scale, label.y * scale, width, height, scale, occupied,
         size === 'counter' ? occupied[index] : null);
@@ -334,6 +376,25 @@ function drawMapLabel(label, size, width, height) {
     card.append(svgElement('text', { x:9, y:15.5, class:'node-label' }, name),
       svgElement('rect', { x:width-23, y:4, width:19, height:15, rx:4, class:'total-pill' }),
       svgElement('text', { x:width-13.5, y:15.5, 'text-anchor':'middle', class:'counter-total' }, total));
+  } else if (size === 'units') {
+    card.append(svgElement('text', { x:9, y:15, class:'node-label' }, name),
+      svgElement('text', { x:9, y:30, class:'node-subtitle' },
+        label.subtitle.length > 30 ? label.subtitle.slice(0, 29) + '…' : label.subtitle));
+    if (label.isCity) card.append(svgElement('circle', { cx:width-8, cy:7, r:2, class:'city-dot' }));
+    const indent = label.named ? 21 : 9;
+    label.lines.forEach((line, index) => {
+      const y = 46 + index * 13;
+      if (line.heading) {
+        card.append(svgElement('rect', { x:9, y:y-8, width:8, height:8, rx:2, fill:factionColor(line.nation) }),
+          svgElement('text', { x:21, y, class:'roster-nation' }, line.text));
+      } else if (line.more) {
+        card.append(svgElement('text', { x:indent, y, class:'node-subtitle' }, line.text));
+      } else {
+        const text = svgElement('text', { x:indent, y, class:'roster-line' }, line.text);
+        text.append(svgElement('tspan', { dx:3, class:'roster-count' }, `×${line.count}`));
+        card.append(text);
+      }
+    });
   } else {
     card.append(svgElement('text', { x:width/2, y:15, 'text-anchor':'middle', class:'node-label' }, name),
       svgElement('text', { x:width/2, y:30, 'text-anchor':'middle', class:'node-subtitle' },

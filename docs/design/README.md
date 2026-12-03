@@ -3658,8 +3658,9 @@ predecessor and redraws the panels. The SVG uses the pixel coordinates of the
 China campaign board image. Each of the 31 land pins marks its printed territory
 roundel, and each of the six sea pins sits inside its zone. Scenario connections
 and recorded movement routes use the same pins. Zooming enlarges the board under
-them. The labels keep a minimum screen size, adding location names and stacks by
-nation as space allows. Selecting a label opens its full location record at any
+them. The labels keep a minimum screen size, adding location names, stacks by
+nation and, zoomed in further, each nation's units by type as space allows.
+Selecting a label opens its full location record at any
 zoom. [Layout](../../web/campaign_viewer/index.html) · [Board
 coordinates](../../web/campaign_viewer/map-layout.js) ·
 [Styles](../../web/campaign_viewer/style.css) · [Replay

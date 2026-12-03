@@ -97,9 +97,10 @@ that list, and every action of the list can be reached from the panel.
   (`ActionText.production_sites`). Militia and upgrades need neither and stay
   in the full list. Under a zone's list a line says how many choices belong to
   no zone, with **Show everything**.
-- **What a zone holds.** With a zone chosen, a line under the decision says who
-  holds it and which units stand in it; the location inspector below has the
-  rest.
+- **What a zone holds.** Zoomed in, the map's labels list each zone's units by
+  type with their numbers ([the Observatory's guide](README.md) says when).
+  With a zone chosen, a line under the decision says who holds it and which
+  units stand in it; the location inspector below has the rest.
 - **Ending a phase.** The green button at the foot of the panel, when the rules
   allow the phase to end. It asks first, as does every action that cannot be
   put right later: a declaration of war, an attack that starts one, giving a

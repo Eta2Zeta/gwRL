@@ -350,4 +350,47 @@ assert.match(textOf(getElement('location-details')),/Unpossessed/);
 seek(0);
 assert.match(textOf(getElement('map')),/Ma Clique · 0 IPP/);
 assert.doesNotMatch(textOf(getElement('location-details')),/KMT/,'Initial inspector cannot show later possession');
-console.log('Campaign viewer interaction checks passed, including original nationality, alignment history and unpossessed land');
+
+// Zoomed in, a label lists its zone's units by type. It names the nation where
+// the zone's holder does not say whose the units are, as at sea, and tells a
+// unit aboard a transport from one that stands in the zone.
+const rosterFixture = {
+  schema:'campaign-replay-v1', metadata:{},
+  map:{nodes:{land_china_hopeh:{name:'Hopeh',type:'land',original_owner:'kmt',current_owner:'kmt',ipp_value:1},
+    sea_p14:{name:'P14',type:'sea'}}},
+  factions:{kmt:{name:'KMT'},japan:{name:'Japan'}},
+  initial:{clock:{round_index:0},territories:{land_china_hopeh:{possessor:'kmt'}},nations:{},politics:{},
+    units:{a:{id:'a',type:'infantry',owner:'kmt',zone:'land_china_hopeh'},
+      b:{id:'b',type:'infantry',owner:'kmt',zone:'land_china_hopeh'},
+      c:{id:'c',type:'militia',owner:'kmt',zone:'land_china_hopeh'},
+      t:{id:'t',type:'naval_transport',owner:'japan',zone:'sea_p14',cargo:['m']},
+      m:{id:'m',type:'marine',owner:'japan',zone:'sea_p14',carried_by:'t'}}},
+  steps:[],
+};
+loadReplay(rosterFixture);
+const labelOf = (id) => nodesWith('map-node').find((node) => node.getAttribute('data-location') === id);
+const cardOf = (id) => descendants(labelOf(id)).find((child) => child.getAttribute?.('data-size'));
+map.getBoundingClientRect = () => ({ left:0, top:0, width:800, height:800*boardHeight/boardWidth });
+mapKey('0');
+assert.equal(cardOf('land_china_hopeh').getAttribute('data-size'), 'compact', 'A small board keeps to names and numbers');
+assert.equal(labelOf('land_china_hopeh').getAttribute('aria-label'), 'Hopeh · KMT · 1 IPP · 3 units: Infantry ×2, Militia ×1');
+assert.equal(labelOf('sea_p14').getAttribute('aria-label'),
+  'P14 · Sea zone · 2 units: Japan: Marine aboard ×1, Naval Transport ×1');
+map.getBoundingClientRect = () => ({ left:0, top:0, width:1400, height:1400*boardHeight/boardWidth });
+mapKey('0');
+const hopehCard = cardOf('land_china_hopeh');
+assert.equal(hopehCard.getAttribute('data-size'), 'units');
+const linesOf = (card) => descendants(card).filter((item) => item.getAttribute?.('class') === 'roster-line')
+  .map((line) => textOf(line).replace(/\s+/g, ' ').trim());
+assert.deepEqual(linesOf(hopehCard), ['Infantry ×2', 'Militia ×1']);
+assert.equal(descendants(hopehCard).filter((item) => item.getAttribute?.('class') === 'roster-nation').length, 0,
+  'The holder already says whose units these are');
+const seaCard = cardOf('sea_p14');
+assert.equal(seaCard.getAttribute('data-size'), 'units');
+assert.deepEqual(descendants(seaCard).filter((item) => item.getAttribute?.('class') === 'roster-nation').map(textOf)
+  .map((text) => text.trim()), ['Japan']);
+assert.deepEqual(linesOf(seaCard), ['Marine aboard ×1', 'Naval Transport ×1']);
+const face = (card) => card.childNodes.find((child) => child.getAttribute('class') === 'node-card');
+assert.equal(Number(face(seaCard).getAttribute('height')), 39 + 3 * 13, 'one line for the nation and one for each type');
+map.getBoundingClientRect = previousBounds;
+console.log('Campaign viewer interaction checks passed, including original nationality, alignment history, unpossessed land and unit lists on zoomed labels');

@@ -237,10 +237,10 @@ function decorate() {
     node.setAttribute('class', base.join(' '));
   }
   drawPlan(active && PLAY.hover ? PLAY.hover.route : []);
-  $('map-hint').textContent = !active ? 'Scroll or pinch to zoom · drag to pan'
+  $('map-hint').textContent = !active ? 'Scroll or pinch to zoom in and list units by type · drag to pan'
     : subject ? `${subject.label}: choose one of the marked zones · Esc to choose something else`
-      : builds.size ? 'Choose a marked zone to see what can be built there · scroll or pinch to zoom · drag to pan'
-        : 'Choose a marked zone to see what can be done there · scroll or pinch to zoom · drag to pan';
+      : builds.size ? 'Choose a marked zone to see what can be built there · zoom in to list units by type · drag to pan'
+        : 'Choose a marked zone to see what can be done there · zoom in to list units by type · drag to pan';
 }
 
 function drawPlan(zones) {
