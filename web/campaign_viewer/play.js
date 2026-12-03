@@ -8,7 +8,8 @@ import { UI, $, element, svgElement, human, number, phaseText, positionFor, noti
   extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
 import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, recordEntries, territoryIdentity }
   from './model.js';
-import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, looseTargets, zoneEntries, matches,
+import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, looseTargets, zoneEntries, buildZones,
+  leftOut, matches,
   sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
@@ -97,7 +98,7 @@ function setDecision(decision) {
   if (PLAY.armed && !PLAY.menu.subjects.some((subject) => subject.key === PLAY.armed)) PLAY.armed = null;
   if (PLAY.zone) {
     const here = zoneEntries(PLAY.menu, PLAY.zone);
-    if (!here.subjects.length && !here.rows.length) PLAY.zone = null;
+    if (!here.subjects.length && !here.rows.length && !here.builds.length) PLAY.zone = null;
   }
   // One thing to send somewhere, such as a fleet under orders or a retreating
   // unit: its destinations are marked on the board at once.
@@ -218,7 +219,10 @@ function armedSubject() {
 /** Mark on the board where the person can act, and where the chosen stack can go. */
 function decorate() {
   const active = deciding();
-  const sources = active ? sourceZones(PLAY.menu) : new Set();
+  // Where the person can start from: zones with units that can act, and zones
+  // whose factory or shipyard can take a unit that is on offer.
+  const builds = active ? buildZones(PLAY.menu) : new Set();
+  const sources = active ? new Set([...sourceZones(PLAY.menu), ...builds]) : new Set();
   const subject = active ? armedSubject() : null;
   const targets = active ? (subject ? targetsOf(subject) : looseTargets(PLAY.menu)) : new Map();
   const hover = new Set(active && PLAY.hover ? PLAY.hover.zones : []);
@@ -235,7 +239,8 @@ function decorate() {
   drawPlan(active && PLAY.hover ? PLAY.hover.route : []);
   $('map-hint').textContent = !active ? 'Scroll or pinch to zoom · drag to pan'
     : subject ? `${subject.label}: choose one of the marked zones · Esc to choose something else`
-      : 'Choose a marked zone to see what its units can do · scroll or pinch to zoom · drag to pan';
+      : builds.size ? 'Choose a marked zone to see what can be built there · scroll or pinch to zoom · drag to pan'
+        : 'Choose a marked zone to see what can be done there · scroll or pinch to zoom · drag to pan';
 }
 
 function drawPlan(zones) {
@@ -266,7 +271,7 @@ function zoneChosen(id) {
     return;
   }
   const here = zoneEntries(PLAY.menu, id);
-  if (!here.subjects.length && !here.rows.length) {
+  if (!here.subjects.length && !here.rows.length && !here.builds.length) {
     PLAY.zone = null; PLAY.armed = null;
     renderGame();
     return;
@@ -361,7 +366,11 @@ function subjectView(subject, open) {
   head.append(element('span', 'subject-name', subject.label));
   if (count > 1) head.append(element('span', 'subject-count', `×${count}`));
   if (subject.from) head.append(element('span', 'subject-place', zoneName(subject.from)));
-  head.append(element('span', 'subject-rows', `${subject.rows.length} ${subject.rows.length === 1 ? 'choice' : 'choices'}`));
+  // With a zone chosen, a thing that stands nowhere shows only what it can do there.
+  const rows = subject.rows.filter((row) => !PLAY.zone || PLAY.zone === subject.from || row.to === PLAY.zone);
+  head.append(element('span', 'subject-rows', rows.length < subject.rows.length
+    ? `${rows.length} of ${subject.rows.length} choices`
+    : `${rows.length} ${rows.length === 1 ? 'choice' : 'choices'}`));
   head.setAttribute('aria-expanded', String(open));
   const values = subject.rows[0]?.actions[0]?.note;
   if (values && subject.from) head.title = `${subject.label}: ${values}`;
@@ -369,9 +378,7 @@ function subjectView(subject, open) {
   box.append(head);
   if (open) {
     const list = element('div', 'subject-list');
-    for (const row of subject.rows) {
-      if (!PLAY.zone || PLAY.zone === subject.from || row.to === PLAY.zone) list.append(rowView(row));
-    }
+    for (const row of rows) list.append(rowView(row));
     box.append(list);
   }
   return box;
@@ -423,10 +430,15 @@ function renderChoices() {
   const everything = menu.rows.length <= OPEN_ROWS;
   let shown = 0;
   const here = PLAY.zone ? zoneEntries(menu, PLAY.zone) : null;
-  // With a zone chosen: first what stands in it or is done in it, then what
-  // can come to it from elsewhere. Without one: every group, filtered by the words typed.
+  const made = here?.builds.length ? PLAY.decision.production?.[PLAY.zone] : '';
+  // With a zone chosen: first the units its factory or shipyard can take, then
+  // what stands in it or is done in it, then what can come to it from
+  // elsewhere. Without one: every group, filtered by the words typed.
   const sections = here
-    ? [{ title: null, keep: (entry) => (entry.type === 'subject'
+    ? [{ title: 'Units to build', note: 'A unit is bought for no place. In Place Units you put it at a factory, or a '
+      + `ship at a shipyard, that has capacity left${made ? `. Here: ${made}` : ''}.`,
+    keep: (entry) => entry.type === 'row' && here.builds.includes(entry) },
+    { title: here.builds.length ? `For ${zoneName(PLAY.zone)} itself` : null, keep: (entry) => (entry.type === 'subject'
       ? entry.from === PLAY.zone || entry.key === PLAY.armed || (!entry.from && entry.rows.some((row) => here.rows.includes(row)))
       : here.rows.includes(entry)) },
     { title: `To ${zoneName(PLAY.zone)} from elsewhere`, keep: (entry) => entry.type === 'subject' && Boolean(entry.from)
@@ -437,7 +449,11 @@ function renderChoices() {
     for (const group of menu.groups) {
       const entries = group.entries.filter(section.keep);
       if (!entries.length) continue;
-      if (section.title && !titled) { list.append(element('h3', 'choice-section', section.title)); titled = true; }
+      if (section.title && !titled) {
+        list.append(element('h3', 'choice-section', section.title));
+        if (section.note) list.append(element('p', 'choice-section-note', section.note));
+        titled = true;
+      }
       list.append(element('h3', 'choice-group', group.title));
       for (const entry of entries) {
         shown += 1;
@@ -450,6 +466,13 @@ function renderChoices() {
   }
   if (!shown) list.append(element('p', 'empty-copy', menu.endPhase && !menu.rows.length
     ? 'Nothing else can be done in this phase.' : 'Nothing matches. Clear the filter to see every legal action.'));
+  // A view of one zone leaves out what belongs to no zone: say so.
+  const rest = here ? leftOut(menu, PLAY.zone).length : 0;
+  if (rest) {
+    const more = element('p', 'choice-rest', `${number(rest)} more ${rest === 1 ? 'choice belongs' : 'choices belong'} to no zone. `);
+    more.append(button('link-button', 'Show everything', clearChoice));
+    list.append(more);
+  }
 }
 
 function waitingView(box) {

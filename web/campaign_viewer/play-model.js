@@ -47,7 +47,7 @@ export function buildMenu(decision) {
     let row = rows.get(rowKey);
     if (!row) {
       row = { type: 'row', key: rowKey, group: action.group, subject, text: action.text, to: action.to ?? null,
-        variants: [], actions: [] };
+        sites: action.sites || [], variants: [], actions: [] };
       rows.set(rowKey, row);
       menu.rows.push(row);
       holder.push(row);
@@ -103,21 +103,39 @@ export function targetsOf(subject) {
   return targets;
 }
 
-/** Zones that rows outside any subject aim at, such as the battles waiting to be fought. */
+/** Zones where something waits to be done before any stack is chosen: those
+ * that rows outside any subject aim at, such as the battles to fight, and those
+ * where a thing that stands nowhere yet can be put, such as a finished unit to place. */
 export function looseTargets(menu) {
   const targets = new Map();
   for (const row of menu.rows) {
-    if (row.subject || !row.to) continue;
+    if (!row.to || (row.subject && (row.subject.from || !row.subject.units.size))) continue;
     if (!targets.has(row.to)) targets.set(row.to, []);
     targets.get(row.to).push(row);
   }
   return targets;
 }
 
-/** The subjects standing in a zone, and the rows of other entries aimed at it. */
+/** Whether a row belongs to no zone: it starts from none and aims at none,
+ * as the purchase of a unit does, which is placed only later. */
+const untied = (row) => !row.to && !row.subject?.from;
+
+/** Zones with a factory or a shipyard that can take a unit now offered for no place. */
+export function buildZones(menu) {
+  return new Set(menu.rows.filter(untied).flatMap((row) => row.sites));
+}
+
+/** The subjects standing in a zone, the rows of other entries aimed at it, and
+ * the units offered for no place that the zone's factory or shipyard can take. */
 export function zoneEntries(menu, zone) {
   return { subjects: menu.subjects.filter((subject) => subject.from === zone),
-    rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone)) };
+    rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone)),
+    builds: menu.rows.filter((row) => untied(row) && row.sites.includes(zone)) };
+}
+
+/** The rows that belong to no zone and that a view of `zone` therefore leaves out. */
+export function leftOut(menu, zone) {
+  return menu.rows.filter((row) => untied(row) && !row.sites.includes(zone));
 }
 
 /** Whether a row or a subject matches what a person typed into the filter box. */

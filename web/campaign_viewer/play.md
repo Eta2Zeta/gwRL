@@ -73,13 +73,30 @@ that list, and every action of the list can be reached from the panel.
   the stack, one after another. Where one thing can be done in several ways,
   such as an aircraft's routes to one zone, the row plays the first, shortest
   way and a line under it opens the others.
-- **The map.** Zones where your units can act are outlined in green. Choose a
-  zone to list what stands in it, its units' actions first, then what can come
-  to it from elsewhere. Choose a stack, in the list or by being the only one in
-  the zone, and the zones it can go to are marked in yellow; choose one of them
-  and the move is played. A fleet under orders, a retreating unit, a landing
-  aircraft and a new unit to place are marked the same way at once. Moving the
-  pointer over a row or a marked zone draws the route. Esc drops the choice.
+- **The map.** Zones where you can act are outlined in green: where your units
+  can act, and in Production where a factory or a shipyard of yours stands.
+  Choose a zone to list what stands in it, its units' actions first, then what
+  can come to it from elsewhere. Choose a stack, in the list or by being the
+  only one in the zone, and the zones it can go to are marked in yellow; choose
+  one of them and the move is played. A fleet under orders, a retreating unit
+  and a landing aircraft are marked the same way at once, and so are the zones
+  that can take a finished unit in Place Units. Moving the pointer over a row
+  or a marked zone draws the route. Esc drops the choice.
+- **Buying and placing units.** A unit is bought for no place. The engine asks
+  where it goes only in Place Units: at a factory, or for a ship at a shipyard,
+  that has capacity left
+  ([economy, sections 3 and 4](../../docs/engine/economy.md#3-buying)). So in
+  Production, choosing a zone with a factory or a shipyard of yours lists first
+  the units to build, those you can buy and the ships whose next stage you can
+  pay, and then what is bought for the zone itself, such as a base or a
+  fortification. A line above them names what stands in the zone and how many
+  units it can turn out this turn, the capacity the engine noted when the turn
+  began (`ActionText.production` in `studies/campaign/action_text.py`). Which
+  zones list a unit comes from the unit's row of the build chart, which says
+  whether it is placed at a factory or a shipyard
+  (`ActionText.production_sites`). Militia and upgrades need neither and stay
+  in the full list. Under a zone's list a line says how many choices belong to
+  no zone, with **Show everything**.
 - **What a zone holds.** With a zone chosen, a line under the decision says who
   holds it and which units stand in it; the location inspector below has the
   rest.
@@ -201,7 +218,8 @@ answers the page:
 
 `studies/campaign/action_text.py` puts each legal action in words and in map
 terms: its sentence, its group, the stack that acts, the zone it starts from
-and the zone it aims at. The replay builder uses the same sentences for the
+and the zone it aims at, and for a unit bought for no place the zones whose
+factory or shipyard can take it. The replay builder uses the same sentences for the
 event journal. In the browser, `play-model.js` arranges a decision's actions
 into the list, with every action in exactly one row, and `play.js` draws the
 panels and the map's marks on the Observatory's `app.js`.

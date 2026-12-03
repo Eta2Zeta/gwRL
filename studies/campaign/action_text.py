@@ -142,6 +142,11 @@ def words(identifier: Any) -> str:
     return str(identifier).replace("_", " ").strip().title()
 
 
+def a(name: str) -> str:
+    """A name with its article: "a Fighter", "an Infantry"."""
+    return f"{'an' if name[:1].upper() in 'AEIOU' else 'a'} {name}"
+
+
 def listed(items: list[str]) -> str:
     """Items in a sentence: "a", "a and b", "a, b and c"."""
     if len(items) <= 1:
@@ -177,6 +182,12 @@ class ActionText:
             self.unit_classes[unit["id"]] = tuple(unit.get("classes", ()))
         self.facility_names = {facility["id"]: str(facility.get("name", words(facility["id"])))
                                for facility in catalog.get("facilities", {}).get("facilities", [])}
+        # The facility types that turn out units, and how many a turn when undamaged:
+        # factories, and shipyards for ships.
+        self.producers = {facility["id"]: ("factory" if "factory_production" in facility.get("abilities", ())
+                                           else "shipyard", int(facility["production_capacity"]))
+                          for facility in catalog.get("facilities", {}).get("facilities", [])
+                          if facility.get("production_capacity")}
         self.technology_names = {technology["id"]: str(technology.get("name", words(technology["id"])))
                                  for technology in catalog.get("technologies", {}).get("technologies", [])}
         self.rows = {row["id"]: row for row in catalog.get("build_charts", {}).get("rows", [])}
@@ -255,7 +266,7 @@ class ActionText:
         notes = []
         carrier = self.unit(state, unit.get("carried_by")) if unit.get("carried_by") else None
         if carrier is not None:
-            notes.append(f"aboard a {self.unit_type(carrier.get('type'))}")
+            notes.append(f"aboard {a(self.unit_type(carrier.get('type')))}")
         cargo = [self.unit_type(item.get("type")) for item in
                  (self.unit(state, identifier) for identifier in unit.get("cargo") or ()) if item is not None]
         if cargo:
@@ -302,6 +313,64 @@ class ActionText:
     def project(self, state: Mapping[str, Any], identifier: Any) -> tuple[str, Mapping[str, Any]]:
         record = (state.get("construction") or {}).get(identifier) or {}
         return self.unit_type(record.get("type")) if record.get("type") else words(identifier), record
+
+    def project_row(self, state: Mapping[str, Any], record: Mapping[str, Any]) -> Mapping[str, Any]:
+        """The build chart row a project under construction came from: the row it
+        was bought from, or for a project the scenario starts with, its owner's row
+        for that type (`rowOf` in src/economy.cpp)."""
+        for flag in record.get("flags") or {}:
+            if str(flag).startswith("row:") and str(flag)[4:] in self.rows:
+                return self.rows[str(flag)[4:]]
+        owner = record.get("owner")
+        status = ((state.get("nations") or {}).get(owner) or {}).get("power_status")
+        return next((row for row in self.rows.values() if row.get("kind") == "purchase" and row.get("nation") == owner
+                     and row.get("power_status") == status and row.get("type") == record.get("type")), {})
+
+    def production_sites(self, state: Mapping[str, Any], nation: Any, row: Mapping[str, Any]) -> list[str]:
+        """The zones `nation` holds with what a build chart row's unit is placed
+        at once it is paid for: a factory, or for a ship a shipyard, as the row's
+        own placement conditions name it. A row placed without either, such as
+        Militia, has none. Whether a factory has capacity left when the unit is
+        placed is the engine's to say then."""
+        placement = [str(item) for item in row.get("placement") or ()]
+        made = next((kind for kind in ("factory", "shipyard") if any(item.startswith(kind) for item in placement)),
+                    None)
+        if made is None:
+            return []
+        types = {kind for kind, (turns_out, _capacity) in self.producers.items() if turns_out == made}
+        types = (types & set(placement)) or types  # A capital ship's row names the Major Shipyard.
+        territories = state.get("territories") or {}
+        zones = [facility.get("zone") for facility in (state.get("facilities") or {}).values()
+                 if facility.get("type") in types
+                 and (territories.get(facility.get("zone")) or {}).get("possessor") == nation]
+        return list(dict.fromkeys(zones))
+
+    def production(self, state: Mapping[str, Any], nation: Any) -> dict[str, str]:
+        """For each zone `nation` holds with a factory or a shipyard, what stands
+        there and how many units it can turn out this turn: the capacity the
+        engine noted for the turn (`beginEconomyTurn` in src/economy.cpp), or
+        the printed one outside the nation's turn."""
+        territories = state.get("territories") or {}
+        noted = ((state.get("nations") or {}).get(nation) or {}).get("turn_flags") or {}
+        zones: dict[str, dict[tuple, int]] = {}
+        for identifier, facility in (state.get("facilities") or {}).items():
+            kind, zone = facility.get("type"), facility.get("zone")
+            if kind not in self.producers or (territories.get(zone) or {}).get("possessor") != nation:
+                continue
+            made, printed = self.producers[kind]
+            capacity = noted.get(f"economy_production_cap:{identifier}", printed)
+            entry = (made != "factory", self.facility_names.get(kind, words(kind)), capacity)
+            zones.setdefault(zone, {})
+            zones[zone][entry] = zones[zone].get(entry, 0) + 1
+        texts = {}
+        for zone, entries in zones.items():
+            parts = []
+            for (ships, name, capacity), count in sorted(entries.items()):  # Factories first.
+                what = ("ship" if ships else "unit") + ("" if capacity == 1 else "s")
+                parts.append(f"{name} (up to {capacity} {what} this turn)" if count == 1
+                             else f"{count} × {name} (up to {capacity} {what} each this turn)")
+            texts[zone] = ", ".join(parts)
+        return texts
 
     def payments(self, row: Mapping[str, Any], price: Any) -> list[int]:
         costs = [int(cost) for cost in row.get("purchase_costs") or ()]
@@ -368,9 +437,11 @@ class ActionText:
         "label", the whole as one sentence; "zones" and "units", everything it
         touches; "route", the zones a unit or fleet passes from start to end,
         when the action moves one; "repeat", whether the same may be asked for
-        every unit of a stack at once; "role", "end_phase" or "pass" for those two; "confirm", a
-        warning to show before it is played, or None; and, for an attack on a
-        land zone, "attacks", that zone.
+        every unit of a stack at once; "role", "end_phase" or "pass" for those
+        two; "confirm", a warning to show before it is played, or None; "sites",
+        for a unit that is bought or paid for without a place, the zones with a
+        factory or a shipyard it can be placed at later; and, for an attack on
+        a land zone, "attacks", that zone.
         """
         raw = features.get("action") or {}
         kind = raw.get("kind") or features.get("kind")
@@ -381,7 +452,7 @@ class ActionText:
                                   "subject": None, "subject_label": None, "unit": None, "item": None,
                                   "from": None, "to": None,
                                   "text": words(kind), "detail": "", "note": "", "zones": [], "units": [],
-                                  "role": None, "confirm": None}
+                                  "sites": [], "role": None, "confirm": None}
         handler = getattr(self, f"_{kind}", None)
         if handler is not None:
             handler(result, parameters, state, nation)
@@ -661,7 +732,7 @@ class ActionText:
         unit = parameters.get("unit")
         stack = self.stack(state, unit)
         result.update(group="fleet", to=self._plan_zone(state, parameters), units=[unit], item=unit,
-                      text=f"Add a {stack[1] if stack else self.unit_name(state, unit)} to the fleet")
+                      text=f"Add {a(stack[1] if stack else self.unit_name(state, unit))} to the fleet")
 
     def _naval_route(self, result, parameters, state, nation) -> None:
         request = parameters.get("request") or {}
@@ -1061,8 +1132,8 @@ class ActionText:
         kind = row.get("type")
         if row.get("kind") == "upgrade":
             group = "buy_upgrade"
-            source = self.unit_type(row.get("upgrades_from")) if row.get("upgrades_from") else "a unit"
-            name = f"Upgrade a {source} to {name}"
+            source = a(self.unit_type(row["upgrades_from"])) if row.get("upgrades_from") else "a unit"
+            name = f"Upgrade {source} to {name}"
         elif kind in self.facility_names:
             group = "buy_facility"
         else:
@@ -1070,7 +1141,10 @@ class ActionText:
         zone, border, second = parameters.get("zone"), parameters.get("border"), parameters.get("border2")
         label = f"{name} · {cost}" if cost else name
         if zone is None:
-            result.update(group=group, text=f"Buy: {label}", note=self.unit_values.get(kind, ""))
+            # Bought for no place: it goes to a factory or a shipyard in Place Units.
+            sites = self.production_sites(state, nation, row)
+            result.update(group=group, text=f"Buy: {label}", note=self.unit_values.get(kind, ""), sites=sites,
+                          zones=sites)
             return
         borders = [self.zone(item) for item in (border, second) if item]
         detail = ""
@@ -1103,8 +1177,9 @@ class ActionText:
             detail = f"{remaining[0]} IPP" + (f", then {len(remaining) - 1} more "
                                               f"payment{'s' if len(remaining) > 2 else ''}" if len(remaining) > 1
                                               else ", the last payment")
+        sites = self.production_sites(state, nation, self.project_row(state, record))
         result.update(group="construction", text=f"Pay the next stage of the {name}", detail=detail,
-                      item=parameters.get("project"))
+                      item=parameters.get("project"), sites=sites, zones=sites)
 
     def _economy_repair(self, result, parameters, state, nation) -> None:
         target, damage, endpoint = parameters.get("target"), parameters.get("damage"), parameters.get("endpoint")

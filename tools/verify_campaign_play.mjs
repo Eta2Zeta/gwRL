@@ -14,7 +14,8 @@ import * as layout from '../web/campaign_viewer/map-layout.js';
 import * as playModel from '../web/campaign_viewer/play-model.js';
 
 const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, looseTargets,
-  zoneEntries, matches, sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } = playModel;
+  zoneEntries, buildZones, leftOut, matches, sameAgain, standings, signed, topAlternatives, lastSearched,
+  sinceOwnMove } = playModel;
 
 // A decision as the server sends it: two interchangeable Mountain Infantry and
 // a Cavalry in Shensi, a purchase with a place, a battle to begin, and the end of the phase.
@@ -96,6 +97,42 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
   assert.deepEqual(topAlternatives(steps[1].search).map((action) => action.id), ['b', 'a']);
 }
 
+// Production: a unit is bought for no place, and the server names the zones
+// whose factory can take it; Militia needs none; a facility is bought for its zone.
+const purchase = (id, text, sites, note) => ({ id, kind: 'economy_purchase', nation: 'ccp', group: 'buy_land',
+  subject: null, subject_label: null, unit: null, item: null, from: null, to: null, text, detail: '', note,
+  repeat: false, zones: sites, sites, route: [], units: [], role: null, confirm: null, label: text });
+const production = () => {
+  const base = decision();
+  return { ...base, kind: 'production', title: 'Production', prompt: 'Buy units and facilities.',
+    production: { land_china_shensi: 'Minor Factory (up to 1 unit this turn)' },
+    groups: [['buy_land', 'Buy land units'], ...GROUPS],
+    actions: [purchase('buy-infantry', 'Buy: Infantry · 3 IPP', ['land_china_shensi'], 'attack 2, defence 4, movement 1'),
+      purchase('buy-militia', 'Buy: Militia · 2 IPP', [], 'defence 2'),
+      ...base.actions.filter((action) => action.group === 'buy_facility'),
+      { ...base.actions[1], id: 'buy-fort', subject: 'buy|fortification|printed', subject_label: 'Buy: Fortification · 5 IPP',
+        detail: '', zones: ['land_china_shensi'], label: 'Buy: Fortification · 5 IPP: in Shensi' },
+      { ...base.actions.at(-1), text: 'End Production', label: 'End Production', confirm: 'End Production?' }] };
+};
+{
+  const menu = buildMenu(production());
+  assert.deepEqual(reachableIds(menu).sort(), ['buy-a', 'buy-b', 'buy-fort', 'buy-infantry', 'buy-militia', 'end']);
+  assert.deepEqual([...buildZones(menu)], ['land_china_shensi']);
+  const here = zoneEntries(menu, 'land_china_shensi');
+  assert.deepEqual(here.builds.map((row) => row.text), ['Buy: Infantry · 3 IPP']);
+  assert.deepEqual(here.rows.map((row) => row.text), ['in Shensi', 'in Shensi'], 'the facilities bought for the zone');
+  assert.deepEqual(leftOut(menu, 'land_china_shensi').map((row) => row.text), ['Buy: Militia · 2 IPP']);
+  assert.deepEqual(zoneEntries(menu, 'land_china_szechwan').builds, []);
+  assert.equal(leftOut(menu, 'land_china_szechwan').length, 2);
+  assert.deepEqual([...looseTargets(menu).keys()], [], 'where a facility could be bought is not marked');
+  // Place Units: a finished unit stands nowhere yet, and the zones that can take it are marked.
+  const placing = { ...production(), kind: 'place_units', groups: [['place', 'Place units and facilities']],
+    actions: ['land_china_shensi', 'land_china_szechwan'].map((zone) => ({ ...purchase(`place-${zone}`, `in ${zone.slice(11)}`, [], ''),
+      kind: 'economy_place', group: 'place', subject: 'place|infantry|ccp', subject_label: 'Place: Infantry',
+      item: 'project-1', to: zone, zones: [zone] })) };
+  assert.deepEqual([...looseTargets(buildMenu(placing)).keys()], ['land_china_shensi', 'land_china_szechwan']);
+}
+
 for (const path of process.argv.slice(2)) {
   const decisions = JSON.parse(fs.readFileSync(path, 'utf8'));
   let actions = 0;
@@ -107,6 +144,11 @@ for (const path of process.argv.slice(2)) {
       assert.ok(unitCount(row) <= row.variants[0].actions.length);
     }
     for (const subject of menu.subjects) assert.ok(subject.label && subject.rows.length);
+    // A zone that can build a unit lists that unit, and names its factory or shipyard.
+    for (const zone of buildZones(menu)) {
+      assert.ok(zoneEntries(menu, zone).builds.length, zone);
+      assert.ok(real.production[zone], `${zone} has no factory or shipyard named`);
+    }
     actions += real.actions.length;
   }
   console.log(`${path}: ${decisions.length} real decisions, ${actions} legal actions, each reachable once`);
@@ -316,8 +358,28 @@ assert.equal(UI.position, 3);
   assert.deepEqual(model.possessionChanges(recording).map((changes) => changes.map((change) => change.to)), [['third']]);
 }
 
+// Production: the zone with a factory is marked, and choosing it lists the
+// units to build before what is bought for the zone itself; what belongs to no
+// zone is counted, not hidden.
+adopt(answer({ version: 8, total: 3, since: 3, decision: { ...production(), number: 3 } }));
+assert.equal(PLAY.zone, null);
+assert.ok(marks('land_china_shensi').includes('play-source'), 'a zone that can build is marked');
+assert.match($('map-hint').textContent, /what can be built there/);
+zoneChosen('land_china_shensi');
+assert.equal(PLAY.zone, 'land_china_shensi');
+panel = textOf($('decision-body'));
+for (const words of ['Units to build', 'In Place Units you put it at a factory', 'Here: Minor Factory (up to 1 unit this turn).',
+  'Buy: Infantry · 3 IPP', 'attack 2, defence 4, movement 1', 'For Shensi itself', 'Buy: Airbase · 3 IPP',
+  'Buy: Fortification · 5 IPP', '1 more choice belongs to no zone.', 'Show everything']) assert.ok(panel.includes(words), words);
+assert.ok(!panel.includes('Buy: Militia'), 'Militia needs no factory: it is in the full list');
+assert.ok(panel.indexOf('Buy: Infantry') < panel.indexOf('Buy: Airbase'), 'the units come first');
+zoneChosen('land_china_szechwan');
+assert.equal(PLAY.zone, null, 'a zone with nothing to do or build shows the whole list again');
+panel = textOf($('decision-body'));
+assert.ok(panel.includes('Buy: Militia · 2 IPP') && !panel.includes('Units to build'));
+
 // The end: the final scores, and where the game was saved.
-adopt(answer({ version: 8, total: 3, since: 3, status: 'finished', decision: null,
+adopt(answer({ version: 9, total: 3, since: 3, status: 'finished', decision: null,
   result: { human: 'comintern', returns: { axis: 30.5, allies: -50.25, comintern: -70 },
     wealth: { axis: { wealth: 60 }, allies: { wealth: 19.6 }, comintern: { wealth: 9.9 } } } }));
 const end = textOf($('decision-body'));

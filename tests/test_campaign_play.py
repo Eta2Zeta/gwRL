@@ -136,6 +136,8 @@ class PlayServerTests(unittest.TestCase):
             self.assertEqual(decision["number"], state["total"])
             self.assertEqual(len({action["id"] for action in actions}), len(actions))
             self.assertTrue(all(action["label"] and action["group"] in group_keys for action in actions))
+            # Every zone named for a unit bought without a place has its factory or shipyard named.
+            self.assertLessEqual({zone for action in actions for zone in action["sites"]}, set(decision["production"]))
             kinds.add(decision["kind"])
             if chosen == 0:
                 # A choice made for an earlier state, and one that is not on the list, change nothing.
@@ -240,9 +242,11 @@ class PlayServerTests(unittest.TestCase):
             for step in steps[:400]:
                 if reference.decision_kind() != "chance" and reference.current_decision_player() == "axis":
                     state_now = snapshot(reference)
-                    decisions.append({"groups": [list(group) for group in GROUPS],
-                                      "actions": sorted((text.describe(action.features(), state_now)
-                                                         for action in reference.legal_actions()), key=text.sort_key)})
+                    described = sorted((text.describe(action.features(), state_now)
+                                        for action in reference.legal_actions()), key=text.sort_key)
+                    builder = next((item["nation"] for item in described if item["sites"]), None)
+                    decisions.append({"groups": [list(group) for group in GROUPS], "actions": described,
+                                      "production": text.production(state_now, builder) if builder else {}})
                 if step["action"] is None:
                     reference.resolve_chance()
                 else:
@@ -383,6 +387,7 @@ class ActionTextTests(unittest.TestCase):
                 self.assertTrue(item["label"].strip() and item["text"].strip())
                 self.assertNotIn("_", item["label"], item)  # No identifier reaches a person.
                 self.assertTrue(all(zone in nodes for zone in item["zones"]))
+                self.assertTrue(all(zone in nodes for zone in item["sites"]))
                 self.assertTrue(item["to"] is None or item["to"] in nodes)
                 self.assertEqual(item["role"] == "end_phase", action.id.endswith(":play:end_phase"))
                 self.assertEqual(item["role"] == "pass", action.kind == "pass_interrupt")
@@ -391,6 +396,44 @@ class ActionTextTests(unittest.TestCase):
             env.apply_action(rng.choice(actions))
         self.assertGreater(described, 5000)
         self.assertGreater(len(kinds), 30)
+
+    def test_a_unit_bought_for_no_place_names_the_zones_that_can_build_it(self):
+        env = make_env(7, calendar_rounds=2)
+        text = ActionText(env.context())
+        # Japan's first purchases: before them, pass every offer, end every phase and finish research.
+        while True:
+            if env.decision_kind() == "chance":
+                env.resolve_chance()
+                continue
+            actions = env.legal_actions()
+            if any((action.raw or {}).get("kind") == "economy_purchase" and action.raw.get("nation") == "japan"
+                   for action in actions):
+                break
+            env.apply_action(next((action for action in actions if action.kind == "pass_interrupt"), None)
+                             or next((action for action in actions if action.id.endswith(":play:end_phase")
+                                      or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
+        state = snapshot(env)
+        described = [text.describe(action.features(), state) for action in actions]
+        placeless = {item["text"].split(" · ")[0]: item for item in described if item["to"] is None}
+        factories = {"land_jap_tokyo", "land_jap_kyushu", "land_manchuria_rehe"}
+        shipyards = {"land_jap_tokyo", "land_jap_kyushu", "land_jap_honshu"}
+        # The build chart places a land unit or an aircraft at a factory and a ship at a shipyard.
+        self.assertEqual(set(placeless["Buy: Infantry"]["sites"]), factories)
+        self.assertEqual(set(placeless["Buy: Fighter"]["sites"]), factories)
+        self.assertEqual(set(placeless["Buy: Destroyer"]["sites"]), shipyards)
+        self.assertEqual(set(placeless["Buy: Battleship"]["sites"]), shipyards)
+        self.assertEqual(set(placeless["Pay the next stage of the Fleet Carrier"]["sites"]), shipyards)
+        self.assertEqual(placeless["Buy: Militia"]["sites"], [])  # Militia needs no factory.
+        self.assertEqual(placeless["Buy: Upgrade an Infantry to Motorized Infantry"]["sites"], [])
+        self.assertTrue(all(item["zones"] == item["sites"] for item in placeless.values()))
+        # A facility is bought for its own zone, whatever stands there.
+        self.assertTrue(all(not item["sites"] for item in described if item["to"] is not None))
+        production = text.production(state, "japan")
+        self.assertEqual(set(production), factories | shipyards)
+        self.assertEqual(production["land_manchuria_rehe"], "Minor Factory (up to 1 unit this turn)")
+        self.assertEqual(production["land_jap_honshu"], "2 × Major Shipyard (up to 5 ships each this turn)")
+        self.assertEqual(production["land_jap_tokyo"],
+                         "Major Factory (up to 5 units this turn), Major Shipyard (up to 5 ships this turn)")
 
 
 if __name__ == "__main__":

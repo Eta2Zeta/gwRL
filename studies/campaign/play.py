@@ -643,10 +643,13 @@ class PlayGame:
                 held = ", ".join(f"{count} × {name}" if count > 1 else name for name, count in names.items())
                 note = f"{words}: {held or 'nothing yet'}."
                 break
+        nation = nations.most_common(1)[0][0] if nations else state.get("current_nation")
+        # Where units can be built: named only at a decision that offers a unit without a place.
+        production = self.text.production(state, nation) if any(item["sites"] for item in described) else {}
         self._decision = {"number": len(self.steps), "kind": kind, "player": env.current_decision_player(),
-                          "nation": nations.most_common(1)[0][0] if nations else state.get("current_nation"),
+                          "nation": nation,
                           "title": decision_title(kind), "prompt": decision_prompt(kind), "note": note,
-                          "battle": battle,
+                          "battle": battle, "production": production,
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 
