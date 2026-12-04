@@ -80,7 +80,8 @@ that list, and every action of the list can be reached from the panel.
   the stack as a row, each way and each unit apart.
 - **Colours.** One colour means one thing, in the list and on the map, as the
   key above the list says. Green marks your units that can act: their stacks
-  in the list, and their zones on the map. What a choice does gives its row or
+  in the list, and their zones on the map; grey, those that cannot act now.
+  What a choice does gives its row or
   button its colour (`TONES` in `studies/campaign/action_text.py`): yellow, a
   unit or a piece goes to a zone and stays there, a move, boarding, going
   ashore, a landing, a placement; red, an attack, which starts or joins a

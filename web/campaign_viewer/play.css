@@ -104,6 +104,7 @@ button.purchase-line:hover, button.purchase-line:focus-visible { background: var
 /* One colour for one meaning, on the board and in the list: what an action does to your side
    (its tone, from studies/campaign/action_text.py). Green marks your units that can act. */
 .tone-source { --tone: #1f6a43; --tone-bg: #eef6f0; --tone-ink: #173d28; }
+.tone-held { --tone: #a7aea9; --tone-bg: #f4f4f0; --tone-ink: #4d5a58; }
 .tone-go { --tone: #d9a300; --tone-bg: #fff7d6; --tone-ink: #4f3a00; }
 .tone-attack { --tone: #c0392b; --tone-bg: #fdecea; --tone-ink: #6d1f16; }
 .tone-air { --tone: #1f66b3; --tone-bg: #e8f1fc; --tone-ink: #17406e; }

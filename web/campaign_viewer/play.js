@@ -722,6 +722,7 @@ function toneKey(menu) {
   const tones = new Set(menu.rows.map((row) => row.tone));
   const items = [];
   if (menu.subjects.some((subject) => subject.from)) items.push(['source', 'your units that can act']);
+  if (menu.held.length) items.push(['held', 'your units that cannot act now']);
   for (const [tone, words] of Object.entries(TONE_WORDS)) if (tones.has(tone)) items.push([tone, words]);
   if (items.length < 2) return null;
   const key = element('p', 'tone-key');

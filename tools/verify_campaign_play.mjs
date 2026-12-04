@@ -376,6 +376,7 @@ confirmAnswer = true;
   assert.ok(zoneHasEntries(suiyuan) && suiyuan.held.length === 2 && !suiyuan.subjects.length);
   assert.ok(matches(menu.held[1], 'movement') && !matches(menu.held[1], 'szechwan'));
   adopt(answer({ replay: header, decision: holding }));
+  assert.ok(textOf(withClass($('decision-body'), 'tone-key')[0]).includes('your units that cannot act now'), 'the key names their grey');
   const folded = withClass($('decision-body'), 'held-all');
   assert.equal(folded.length, 1, 'the whole list ends with them, folded');
   assert.ok(!folded[0].open && textOf(folded[0]).includes('Your units that cannot act now · 4 units'));
