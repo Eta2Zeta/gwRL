@@ -191,6 +191,9 @@ class ActionText:
                           if facility.get("production_capacity")}
         self.technology_names = {technology["id"]: str(technology.get("name", words(technology["id"])))
                                  for technology in catalog.get("technologies", {}).get("technologies", [])}
+        # A technology's number for each of its four stages, from the rulebook's technology chart.
+        self.technology_thresholds = {technology["id"]: list(technology.get("thresholds") or ())
+                                      for technology in catalog.get("technologies", {}).get("technologies", [])}
         self.rows = {row["id"]: row for row in catalog.get("build_charts", {}).get("rows", [])}
 
     # Names -----------------------------------------------------------------
@@ -343,6 +346,66 @@ class ActionText:
         source = row.get("upgrades_from")
         return (self.unit_type(source) if source else "unit",
                 self.unit_type(record.get("type")) if record.get("type") else "a better type")
+
+    def queue(self, state: Mapping[str, Any], nation: Any) -> dict[str, Any]:
+        """What `nation` has bought and is having built, for a person: under
+        "now" what it bought or paid a stage of in this turn, under "earlier"
+        what waits from earlier turns, each as lines of a name, a number, a
+        cost and what happens next; "spent", the IPP paid into them this turn;
+        and "capacity", how many units and ships its factories and shipyards
+        can place this turn. Read from the construction queue as the engine
+        keeps it (`economy_purchase` and `economy_advance` in src/economy.cpp
+        date each payment with the turn's serial)."""
+        serial = int((state.get("clock") or {}).get("player_turn_serial") or 0) + 1
+        now: dict[tuple, int] = {}
+        earlier: dict[tuple, int] = {}
+        spent = 0
+        for record in (state.get("construction") or {}).values():
+            if record.get("owner") != nation:
+                continue
+            flags = record.get("flags") or {}
+            upgrade = self.upgrade(state, record)
+            name = f"Upgrade: {upgrade[0]} to {upgrade[1]}" if upgrade else self.project(state, record.get("id"))[0]
+            if not upgrade and record.get("site") in self.nodes:
+                name += f" in {self.zone(record['site'])}"
+            remaining = [int(cost) for cost in record.get("remaining_payments") or ()]
+            if remaining and not flags.get("completed"):
+                payments = "payment" if len(remaining) == 1 else "payments"
+                after = f"{sum(remaining)} IPP still to pay, in {len(remaining)} {payments}"
+            else:
+                after = "placed in this turn's Place Units"
+            if flags.get("economy_last_paid_turn") == serial:
+                stage = int(flags.get("stages_paid") or 1)
+                paid = flags.get(f"payment:{stage - 1}")
+                if paid is None:
+                    # A project the scenario starts with carries no list of its payments: its row has it.
+                    costs = self.payments(self.project_row(state, record), None)
+                    index = len(costs) - len(remaining) - 1
+                    paid = costs[index] if 0 <= index < len(costs) else None
+                spent += int(paid or 0)
+                cost = f"{paid} IPP" if paid is not None else ""
+                bought = stage == 1 and bool(flags.get("economy_purchased"))
+                key = (name if bought else f"{name}: a further stage paid", cost, after)
+                now[key] = now.get(key, 0) + 1
+            else:
+                key = (name, f"{record.get('paid_ipp', 0)} IPP paid so far", after)
+                earlier[key] = earlier.get(key, 0) + 1
+        lines = lambda entries: [{"text": text, "count": count, "cost": cost, "after": after}
+                                 for (text, cost, after), count in entries.items()]
+        territories = state.get("territories") or {}
+        noted = ((state.get("nations") or {}).get(nation) or {}).get("turn_flags") or {}
+        room = {"factory": 0, "shipyard": 0}
+        for identifier, facility in (state.get("facilities") or {}).items():
+            if facility.get("type") in self.producers \
+                    and (territories.get(facility.get("zone")) or {}).get("possessor") == nation:
+                made, printed = self.producers[facility["type"]]
+                room[made] += int(noted.get(f"economy_production_cap:{identifier}", printed))
+        parts = [f"your factories place up to {room['factory']} {'unit' if room['factory'] == 1 else 'units'}"
+                 if room["factory"] else "", f"your shipyards up to {room['shipyard']} "
+                 f"{'ship' if room['shipyard'] == 1 else 'ships'}" if room["shipyard"] else ""]
+        capacity = " and ".join(part for part in parts if part)
+        return {"spent": spent, "now": lines(now), "earlier": lines(earlier),
+                "capacity": f"This turn {capacity}." if capacity else ""}
 
     def production_sites(self, state: Mapping[str, Any], nation: Any, row: Mapping[str, Any]) -> list[str]:
         """The zones `nation` holds with what a build chart row's unit is placed
@@ -1264,6 +1327,12 @@ class ActionText:
         result.update(group="research", text=f"Research {name}" + (f" (stage {stage} of 4 reached)" if stage else ""),
                       detail=f"at {self.facility(facility, state)}", units=[])
         result["site"] = facility
+        # The engine passes the stage when the twelve-sided die shows at most the technology's number for the
+        # stage it is at (`applyEconomyChance` in src/economy.cpp).
+        thresholds = self.technology_thresholds.get(technology) or []
+        if int(stage or 0) < len(thresholds):
+            number = int(thresholds[int(stage or 0)])
+            result["note"] = f"passes the stage on a roll of 1 to {number}: {number} chances in 12"
 
     def _economy_finish_research(self, result, parameters, state, nation) -> None:
         result.update(group="research", text="Finish research and go on to purchases")

@@ -3696,9 +3696,13 @@ of section 2.3, through the adapter the search uses
 (`studies/shared/campaign_adapter.py`), so nothing is open to a person that is
 closed to a network, or the other way round. The page shows each legal action
 as a sentence, grouped by the units that act, and marks on the board the zones
-it touches; units a person cannot tell apart are shown as one stack. It decides
-nothing about what is legal: the server plays an action only if the engine
-lists it at that moment.
+it touches; units a person cannot tell apart are shown as one stack. Around the
+list it shows what the game's state says of the person's turn: what the nation
+has bought and is having built, the person's own moves of the phase with the
+results of their rolls, which rolls pass a research stage, and why a phase
+cannot end yet ([guide](../../web/campaign_viewer/play.md#your-decision)).
+It decides nothing about what is legal: the server plays an action only if the
+engine lists it at that moment.
 [Sentences](../../studies/campaign/action_text.py) ·
 [The list](../../web/campaign_viewer/play-model.js) ·
 [The page](../../web/campaign_viewer/play.js)

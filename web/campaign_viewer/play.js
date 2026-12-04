@@ -19,7 +19,7 @@ const OPEN_ROWS = 14;  // A list this short is shown with every stack opened.
 const PLAY = { game: null, version: null, status: null, decision: null, menu: null, thinking: null, result: null,
   error: null, settings: {}, undo: false, armed: null, zone: null, words: '', opened: new Set(), queue: [],
   timer: null, polling: false, busy: false, repeat: null, options: null, hover: null, startOpen: false,
-  choices: null, drawn: '' };
+  choices: null, drawn: '', folds: {} };
 
 const seat = (player) => SEATS[player] || human(player);
 const known = () => (UI.replay ? UI.replay.steps.length : 0) + PLAY.queue.length;
@@ -332,6 +332,8 @@ function rowView(row) {
   if (first.confirm) main.append(element('span', 'choice-warning', first.war ? 'STARTS A WAR' : 'ASKS FIRST'));
   if (first.note && !row.subject) main.append(element('span', 'choice-note', first.note));
   hoverable(main, first.zones || [], first.route || []);
+  // Pointing at a row that goes to a zone says who holds the zone and what stands in it.
+  if (row.to && UI.replay?.map?.nodes?.[row.to]) main.title = `${zoneName(row.to)}: ${zoneSummary(row.to)}`;
   item.append(main);
   const units = unitCount(row);
   if (units > 1 && first.repeat) {
@@ -403,6 +405,94 @@ function subjectView(subject, open) {
   return box;
 }
 
+/** What the nation has bought and is having built, as the server read it from
+ * the game's state: this turn's purchases and payments, what waits from
+ * earlier turns, and how much its factories and shipyards can place. */
+/** A block that opens and closes, and stays as the person left it: `key` names
+ * the block and the kind of decision it stands in. `more` is added to its head. */
+function folding(className, key, open, title, more = null) {
+  const box = element('details', className);
+  box.open = PLAY.folds[key] ?? open;
+  const head = element('summary', '', title);
+  if (more) head.append(more);
+  head.addEventListener('click', () => { PLAY.folds[key] = !box.open; });  // Before the block itself turns.
+  box.append(head);
+  return box;
+}
+
+function queueView(queue, kind, researching = false) {
+  const bought = queue.now.reduce((sum, line) => sum + line.count, 0);
+  const waiting = queue.earlier.reduce((sum, line) => sum + line.count, 0);
+  // Open where buying and placing are decided; one line in the other phases, and
+  // while research, which comes before any purchase, is still to be chosen.
+  const stage = researching ? 'research' : kind;
+  const box = folding('queue', `queue:${stage}`, ['production', 'place_units'].includes(stage), bought
+    ? `What you have bought · ${number(queue.spent)} IPP this turn`
+    : `What you have bought · nothing yet this turn${waiting ? `, ${number(waiting)} from earlier turns` : ''}`);
+  const list = (title, lines) => {
+    if (!lines.length) return;
+    box.append(element('h4', 'queue-title', title));
+    for (const line of lines) {
+      const row = element('p', 'queue-line');
+      row.append(element('strong', '', `${line.text}${line.count > 1 ? ` ×${line.count}` : ''}`),
+        document.createTextNode(` · ${[line.cost && `${line.cost}${line.count > 1 ? ' each' : ''}`, line.after]
+          .filter(Boolean).join(' · ')}`));
+      box.append(row);
+    }
+  };
+  list('This turn', queue.now);
+  list('From earlier turns', queue.earlier);
+  if (!bought && !waiting) box.append(element('p', 'queue-line', 'Nothing is bought or being built.'));
+  if (queue.capacity) box.append(element('p', 'queue-note', queue.capacity));
+  return box;
+}
+
+/** The person's own moves in the phase now being played, in order, each
+ * sentence once with the number of times it was made; a roll's result follows
+ * the move that asked for it. */
+function phaseMoves() {
+  const steps = UI.replay?.steps || [];
+  const clock = UI.state?.clock;
+  const same = (step) => Boolean(clock && step?.clock) && step.clock.round_index === clock.round_index
+    && step.clock.nation_index === clock.nation_index && step.clock.phase === clock.phase;
+  let start = UI.position;
+  while (start > 0 && same(steps[start - 1])) start -= 1;
+  const lines = [];
+  let own = false;
+  for (const step of steps.slice(start, UI.position)) {
+    if (step.kind === 'chance') {
+      if (own && step.outcome && lines.length) {
+        // A roll of one die is named by the face it showed.
+        const faces = (step.chance?.events || []).find((event) => event.kind === 'chance')?.payload?.outcome?.faces || [];
+        const rolled = faces.length === 1 && faces[0].length ? `rolled ${faces[0].at(-1)}, ` : '';
+        lines[lines.length - 1].text += ` · ${rolled}${step.outcome}`;
+      }
+      continue;
+    }
+    own = step.by === 'human' && !step.automatic;
+    if (!own) continue;
+    // The sentence without the nation it begins with: the panel's head names it.
+    const text = String(step.summary || '').replace(/^(The )?[^·:]{1,24} · /, '');
+    const last = lines[lines.length - 1];
+    if (last && last.text === text) last.count += 1;
+    else lines.push({ text, count: 1 });
+  }
+  return lines;
+}
+
+function movesView(lines) {
+  const total = lines.reduce((sum, line) => sum + line.count, 0);
+  // Closed, the block still shows the last move, with the result of its roll.
+  const last = lines[lines.length - 1];
+  const box = folding('phase-moves', 'moves', false,
+    `What you have done in this phase · ${number(total)} ${total === 1 ? 'move' : 'moves'}`,
+    element('span', 'phase-moves-last', `Last: ${last.text}${last.count > 1 ? ` ×${last.count}` : ''}`));
+  const list = element('ol', 'phase-moves-list');
+  for (const line of lines) list.append(element('li', '', `${line.text}${line.count > 1 ? ` ×${line.count}` : ''}`));
+  box.append(list);
+  return box;
+}
+
 function menuView(box) {
   const { decision, menu } = PLAY;
   box.append(element('p', 'decision-prompt', decision.prompt));
@@ -415,6 +505,12 @@ function menuView(box) {
       document.createTextNode(` · income as things stand: ${number(income, 1)} IPP a turn`));
     box.append(money);
   }
+  if (decision.queue) {
+    box.append(queueView(decision.queue, decision.kind,
+      menu.rows.some((row) => firstAction(row).kind === 'economy_research')));
+  }
+  const moves = phaseMoves();
+  if (moves.length) box.append(movesView(moves));
   if (decision.kind === 'declaration_offer') {
     const quiet = button('link-button', 'Declare nothing, and stop asking me', () => command('/api/play/settings', { auto_pass: true }));
     quiet.title = 'Declaration offers are then passed for you. Untick “Pass declaration offers for me” below when you want to declare war.';

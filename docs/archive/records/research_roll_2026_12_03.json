@@ -1,0 +1,898 @@
+{
+ "record": "docs/archive/records/research_roll_2026_12_03.md",
+ "every_face": {
+  "commit": "67038bf0969931f4725b058793a87873d93e7001",
+  "seed": 0,
+  "calendar_rounds": 11,
+  "clock": {
+   "completed_rounds": 0,
+   "income_collected": false,
+   "nation_index": 2,
+   "phase": "production",
+   "player_turn_serial": "2",
+   "round_index": 0
+  },
+  "nation": "japan",
+  "printed_numbers_by_stage": {
+   "advanced_mechanized_infantry": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "advanced_artillery": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "radar": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "anti_submarine_warfare": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "improved_factories": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "improved_construction": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "airborne_doctrine": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "amphibious_doctrine": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "heavy_armor": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "jet_fighters": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "long_range_aircraft": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "advanced_submarines": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "large_ship_construction": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "improved_logistics": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "heavy_strategic_bombers": [
+    9,
+    9,
+    9,
+    9
+   ],
+   "strategic_rockets": [
+    9,
+    9,
+    9,
+    9
+   ]
+  },
+  "rows": [
+   {
+    "technology": "advanced_artillery",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "advanced_mechanized_infantry",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "airborne_doctrine",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "amphibious_doctrine",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "anti_submarine_warfare",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "improved_construction",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "improved_factories",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "radar",
+    "printed_number": 7,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "advanced_submarines",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "heavy_armor",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "improved_logistics",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "jet_fighters",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "large_ship_construction",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "long_range_aircraft",
+    "printed_number": 8,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "heavy_strategic_bombers",
+    "printed_number": 9,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     9,
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "technology": "strategic_rockets",
+    "printed_number": 9,
+    "facility": "setup_japan_tokyo_major_factory",
+    "faces_that_pass_in_the_engine": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "faces_that_pass_by_the_printed_chart": [
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  ]
+ },
+ "research_in_saved_games": {
+  "games": [
+   {
+    "game": "2026-12-02-152511-comintern-seed-1293006003",
+    "title": "You as the Comintern against network generation 264 \u00b7 seed 1293006003",
+    "events": 2036,
+    "last_game_round": 11,
+    "steps_sha256": "a500ee6dd602beed9444ec581887e569e3a0dcb5c956b559fd3438a2fc480106",
+    "attempts": 5,
+    "passed_in_the_game": 4,
+    "same_faces_pass_by_the_printed_chart": 2,
+    "expected_passes_engine": 3.25,
+    "expected_passes_printed_chart": 2.17,
+    "attempts_by_printed_number": {
+     "7": 1,
+     "8": 4
+    },
+    "stages_reached": {
+     "japan:jet_fighters": 1,
+     "japan:long_range_aircraft": 3
+    },
+    "list": [
+     {
+      "event": 54,
+      "game_round": 1,
+      "nation": "japan",
+      "by": "network",
+      "technology": "improved_factories",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 11,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 140,
+      "game_round": 2,
+      "nation": "japan",
+      "by": "network",
+      "technology": "long_range_aircraft",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 2,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 230,
+      "game_round": 3,
+      "nation": "japan",
+      "by": "network",
+      "technology": "long_range_aircraft",
+      "stage_before": 1,
+      "printed_number": 8,
+      "face": 7,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 348,
+      "game_round": 4,
+      "nation": "japan",
+      "by": "network",
+      "technology": "jet_fighters",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 8,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1137,
+      "game_round": 8,
+      "nation": "japan",
+      "by": "network",
+      "technology": "long_range_aircraft",
+      "stage_before": 2,
+      "printed_number": 8,
+      "face": 2,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     }
+    ]
+   },
+   {
+    "game": "2026-12-02-153352-axis-seed-19361941",
+    "title": "You as the Axis against network generation 264 \u00b7 seed 19361941",
+    "events": 1266,
+    "last_game_round": 11,
+    "steps_sha256": "3318366b72a746940942f125475fd07dca24806477081173fba53eb88c174a2d",
+    "attempts": 11,
+    "passed_in_the_game": 6,
+    "same_faces_pass_by_the_printed_chart": 6,
+    "expected_passes_engine": 6.5,
+    "expected_passes_printed_chart": 5.42,
+    "attempts_by_printed_number": {
+     "7": 10,
+     "8": 1
+    },
+    "stages_reached": {
+     "japan:advanced_mechanized_infantry": 2,
+     "japan:amphibious_doctrine": 2,
+     "japan:long_range_aircraft": 1,
+     "japan:radar": 1
+    },
+    "list": [
+     {
+      "event": 34,
+      "game_round": 1,
+      "nation": "japan",
+      "by": "human",
+      "technology": "radar",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 11,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 141,
+      "game_round": 2,
+      "nation": "japan",
+      "by": "human",
+      "technology": "improved_factories",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 9,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 192,
+      "game_round": 3,
+      "nation": "japan",
+      "by": "human",
+      "technology": "advanced_mechanized_infantry",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 11,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 269,
+      "game_round": 4,
+      "nation": "japan",
+      "by": "human",
+      "technology": "radar",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 1,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 468,
+      "game_round": 5,
+      "nation": "japan",
+      "by": "human",
+      "technology": "advanced_mechanized_infantry",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 2,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 620,
+      "game_round": 6,
+      "nation": "japan",
+      "by": "human",
+      "technology": "long_range_aircraft",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 3,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 733,
+      "game_round": 7,
+      "nation": "japan",
+      "by": "human",
+      "technology": "advanced_mechanized_infantry",
+      "stage_before": 1,
+      "printed_number": 7,
+      "face": 7,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 818,
+      "game_round": 8,
+      "nation": "japan",
+      "by": "human",
+      "technology": "amphibious_doctrine",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 6,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 948,
+      "game_round": 9,
+      "nation": "japan",
+      "by": "human",
+      "technology": "amphibious_doctrine",
+      "stage_before": 1,
+      "printed_number": 7,
+      "face": 3,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 1044,
+      "game_round": 10,
+      "nation": "japan",
+      "by": "human",
+      "technology": "advanced_mechanized_infantry",
+      "stage_before": 2,
+      "printed_number": 7,
+      "face": 9,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1195,
+      "game_round": 11,
+      "nation": "japan",
+      "by": "human",
+      "technology": "amphibious_doctrine",
+      "stage_before": 2,
+      "printed_number": 7,
+      "face": 10,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     }
+    ]
+   },
+   {
+    "game": "2026-12-02-154918-allies-seed-424242",
+    "title": "You as the Allies against network generation 264 \u00b7 seed 424242",
+    "events": 1666,
+    "last_game_round": 11,
+    "steps_sha256": "7a14949265f692a3c6d4b29494c513b38e79b776b281b243097150811f722cc1",
+    "attempts": 10,
+    "passed_in_the_game": 6,
+    "same_faces_pass_by_the_printed_chart": 7,
+    "expected_passes_engine": 6.5,
+    "expected_passes_printed_chart": 4.33,
+    "attempts_by_printed_number": {
+     "7": 2,
+     "8": 8
+    },
+    "stages_reached": {
+     "japan:improved_factories": 2,
+     "japan:large_ship_construction": 3,
+     "japan:long_range_aircraft": 1
+    },
+    "list": [
+     {
+      "event": 33,
+      "game_round": 1,
+      "nation": "japan",
+      "by": "network",
+      "technology": "improved_factories",
+      "stage_before": 0,
+      "printed_number": 7,
+      "face": 7,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 111,
+      "game_round": 2,
+      "nation": "japan",
+      "by": "network",
+      "technology": "improved_factories",
+      "stage_before": 1,
+      "printed_number": 7,
+      "face": 3,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 197,
+      "game_round": 3,
+      "nation": "japan",
+      "by": "network",
+      "technology": "long_range_aircraft",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 7,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 300,
+      "game_round": 4,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 9,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 667,
+      "game_round": 5,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 8,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 768,
+      "game_round": 6,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 1,
+      "printed_number": 8,
+      "face": 10,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1087,
+      "game_round": 8,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 1,
+      "printed_number": 8,
+      "face": 10,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1262,
+      "game_round": 9,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 1,
+      "printed_number": 8,
+      "face": 8,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1403,
+      "game_round": 10,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 2,
+      "printed_number": 8,
+      "face": 12,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     },
+     {
+      "event": 1546,
+      "game_round": 11,
+      "nation": "japan",
+      "by": "network",
+      "technology": "large_ship_construction",
+      "stage_before": 2,
+      "printed_number": 8,
+      "face": 2,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     }
+    ]
+   },
+   {
+    "game": "2026-12-02-172900-axis-seed-1162807568",
+    "title": "You as the Axis against network generation 288 \u00b7 seed 1162807568",
+    "events": 148,
+    "last_game_round": 2,
+    "steps_sha256": "37b77b31af7655d3ebd7c0c5add68bf60157d3a5bab766196538ee1ca247b8cc",
+    "attempts": 2,
+    "passed_in_the_game": 1,
+    "same_faces_pass_by_the_printed_chart": 1,
+    "expected_passes_engine": 1.33,
+    "expected_passes_printed_chart": 0.83,
+    "attempts_by_printed_number": {
+     "8": 2
+    },
+    "stages_reached": {
+     "japan:long_range_aircraft": 1
+    },
+    "list": [
+     {
+      "event": 22,
+      "game_round": 1,
+      "nation": "japan",
+      "by": "human",
+      "technology": "long_range_aircraft",
+      "stage_before": 0,
+      "printed_number": 8,
+      "face": 6,
+      "passed_in_the_game": true,
+      "passes_by_the_printed_chart": false
+     },
+     {
+      "event": 144,
+      "game_round": 2,
+      "nation": "japan",
+      "by": "human",
+      "technology": "long_range_aircraft",
+      "stage_before": 1,
+      "printed_number": 8,
+      "face": 12,
+      "passed_in_the_game": false,
+      "passes_by_the_printed_chart": true
+     }
+    ]
+   }
+  ]
+ }
+}

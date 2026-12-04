@@ -30,6 +30,16 @@ a.button { text-decoration: none; }
 .decision-body { padding: 12px 15px 6px; max-height: calc(100vh - 300px); min-height: 150px; overflow: auto; scrollbar-width: thin; }
 .decision-money { margin: 0 0 10px; padding: 7px 10px; border-radius: 5px; background: #f3f5ee; font-size: 12px; color: #46585a; }
 .decision-money strong { color: var(--ink); }
+.queue, .phase-moves { margin: 0 0 10px; border: 1px solid #dfe3dc; border-radius: 6px; background: #fbfaf5; font-size: 12px; color: #46585a; }
+.queue > summary, .phase-moves > summary { padding: 7px 10px; cursor: pointer; font-weight: 650; color: var(--ink); }
+.queue[open] > summary, .phase-moves[open] > summary { border-bottom: 1px solid #e7e7e1; }
+.queue-title { margin: 8px 10px 3px; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #81908c; font-weight: 750; }
+.queue-line { margin: 0; padding: 3px 10px; line-height: 1.45; }
+.queue-line strong { color: var(--ink); }
+.queue-note { margin: 6px 10px 8px; font-size: 11px; color: #6d7a78; }
+.phase-moves-list { margin: 6px 10px 8px 28px; padding: 0; line-height: 1.5; }
+.phase-moves-last { display: block; margin: 3px 0 0 14px; font-weight: 400; color: #46585a; line-height: 1.4; }
+.phase-moves[open] .phase-moves-last { display: none; }
 .decision-body[aria-busy="true"] { opacity: .55; pointer-events: none; }
 .decision-prompt { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: #46585a; }
 .decision-prompt.thinking::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 2px solid #9db0a2; border-top-color: #1f6a43; animation: play-spin .9s linear infinite; vertical-align: -1px; }

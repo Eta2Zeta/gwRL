@@ -132,7 +132,12 @@ damage undo one paid stage, and the money is not refunded
 ## 6. Research
 
 A technology has four stages. An attempt succeeds when the die shows at most
-the technology's threshold for its current stage, and raises it one stage.
+the technology's threshold for its current stage, and raises it one stage
+(`applyEconomyChance`). The threshold is the number the technology chart of
+rule 8.2 (rulebook page 45) prints for that stage, 7, 8 or 9, and the chart
+prints it with a plus sign, as the roll needed or more; whether the engine
+should follow it is
+[Q-028](../questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints).
 After the fourth, the technology is complete and works at once. Some
 technologies change units on completion: Airborne Doctrine, for example, turns
 Airborne Infantry into Elite Airborne Infantry.

@@ -176,6 +176,76 @@ first. Under A, a second declaration of war on Japan, which each faction may
 make from the start, takes the Truce away for the rest of the game, an effect
 that no rule names.
 
+### Q-028: Should a research attempt pass on a high roll, as the technology chart prints?
+
+**What the program does now.** Rule 8.2 (page 45) says that the technology
+chart "lists the technologies that can be developed and the die roll needed to
+pass each stage of development", and the chart on that page prints, for every
+stage of a technology, a number with a plus sign: "7+" for eight technologies,
+"8+" for six and "9+" for two. The engine passes a stage when the twelve-sided
+die shows at most that number (`applyEconomyChance` in `src/economy.cpp`;
+[economy page, section 6](engine/economy.md#6-research)): a 7+ technology
+passes on a roll of 1 to 7, and fails on 8 to 12. The project's own reading of
+the chart is the other way round: its check of the chart records the numbers
+as the lowest roll that succeeds (`research_chart` in
+`game_content/scenarios/japan_china_1936/catalog_source_checks.json`), and row
+R045 of the [core rules ledger](rules/core_rules_ledger.md) calls them
+"successful high-roll thresholds, not generic combat hit-under tests".
+
+The real case
+([record](archive/records/research_roll_2026_12_03.md)): in the owner's game
+as the Axis against the model export `generation-000288.pt`, started on
+2 December 2026, Japan researched Long-range Aircraft, an 8+ technology, at
+Tokyo's Major Factory in its first two Production Phases. In game round 1 the
+die showed 6 and the engine passed Stage I; in game round 2 the die showed 12
+and the engine did not pass Stage II. By the chart's "8+" the 6 fails and the
+12 passes.
+
+**Why it matters.** Every attempt is likelier to pass than the chart makes it,
+and the order of difficulty is turned round
+([record](archive/records/research_roll_2026_12_03.md), which tried every face
+of the die on each technology):
+
+| The chart prints | Technologies | Faces that pass in the engine | Faces the chart asks for | Attempts to complete all four stages, on average: engine | By the chart |
+| --- | --- | --- | --- | --- | --- |
+| 7+ | 8, among them Radar and Improved Factories | 1 to 7: 7 of 12 | 7 to 12: 6 of 12 | 6.9 | 8 |
+| 8+ | 6, among them Long-range Aircraft and Jet Fighters | 1 to 8: 8 of 12 | 8 to 12: 5 of 12 | 6 | 9.6 |
+| 9+ | Heavy Strategic Bombers and Strategic Rockets | 1 to 9: 9 of 12 | 9 to 12: 4 of 12 | 5.3 | 12 |
+
+Japan, the only major power at the start, has one research attempt a game
+round, from Tokyo's Major Factory, until it holds a second Major Factory.
+Three whole games of eleven game rounds played through the play page held 5,
+11 and 10 attempts, all Japan's, and completed no technology; two of them
+reached Stage III of an 8+ technology. Every network of the training runs has
+learned research at the engine's chances. The
+[play page](../web/campaign_viewer/play.md) writes on each research choice
+which rolls pass, as the engine has it.
+
+**Choices.**
+
+- **A, follow the chart.** A stage passes when the die shows the chart's number
+  or more. The change is one comparison in `applyEconomyChance`, with the
+  engine's test `research` (`tests/economy_tests.cpp`), which passes a stage
+  with a die of 1, the sentence of the economy page and the sentence on the
+  play page. The rules fingerprint changes: the running part of the training
+  run would research at the chart's chances only after a restart with the new
+  engine, and a game in play on the play page, the owner's included, is rebuilt
+  from its seed and its move log (`PlayGame.resume` in
+  `studies/campaign/play.py`), so it can be finished only with the engine it
+  was started with.
+- **B, keep the engine's chances as a choice of this scenario.** Research
+  stays easier than printed. Row R045 of the ledger and the source check would
+  then say that the scenario departs from the chart, and why.
+
+**Recommendation.** A. The plus sign, the sentence of rule 8.2 and the
+project's own ledger all read the number as the roll needed or more, and
+nothing found in the rules pages or the clarifications says that the engine's
+comparison was chosen: it is the rule of combat rolls, where a die at or under
+a unit's value hits. If [Q-027](#q-027-is-the-chinese-truce-offered-when-both-chinese-factions-declared-war-on-japan-first)
+is answered with a change to the engine too, both can go in before one
+restart. The engine was left as it is because the work that found this, the
+play page, was told not to change the rules engine.
+
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:

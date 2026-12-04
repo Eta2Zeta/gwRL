@@ -99,10 +99,35 @@ that list, and every action of the list can be reached from the panel.
   no zone, with **Show everything**. In Place Units an upgrade is no new piece
   to place: it reads **Upgrade: Militia to Infantry**, and its rows name each
   unit or facility it can replace, such as "the Militia in Rehe".
+- **Research.** Production begins with research, for a major power: one
+  attempt for each Major Factory, then **Finish research and go on to
+  purchases**. Each choice names the technology, the stage it has reached and
+  the rolls of the twelve-sided die that pass the next stage, as the engine
+  has them: "passes the stage on a roll of 1 to 8: 8 chances in 12" for
+  Long-range Aircraft (`ActionText._economy_research`, from the technology's
+  number for that stage and `applyEconomyChance` in `src/economy.cpp`). The
+  rulebook's technology chart prints that number as "8+", the roll needed or
+  more; whether the engine should follow it is
+  [Q-028](../../docs/questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints).
+- **What you have bought and done.** In a phase of your own nation the head of
+  the panel keeps two blocks. **What you have bought** lists what the nation
+  bought or paid a stage of this turn, each with its price and when it is
+  placed; what waits from earlier turns, with what is still to pay; and how
+  many units and ships its factories and shipyards can place this turn
+  (`ActionText.queue` in `studies/campaign/action_text.py`, read from the
+  construction queue of the game's state). It stands open in Production, once
+  research is chosen, and in Place Units, and is one line in the other phases.
+  **What you have done in this phase** lists your own moves of the phase in
+  order, each sentence once with the number of times you made it, and after a
+  move that asked for a roll, the face the die showed and what the roll did:
+  "rolled 7, the research succeeded: stage 1 of 4 reached"
+  (`PlayGame._roll_outcome` in `studies/campaign/play.py`). Closed, the block
+  still shows the last move.
 - **What a zone holds.** Zoomed in, the map's labels list each zone's units by
   type with their numbers ([the Observatory's guide](README.md) says when).
   With a zone chosen, a line under the decision says who holds it and which
-  units stand in it; the location inspector below has the rest.
+  units stand in it; the location inspector below has the rest. Pointing at a
+  row that goes to a zone, such as an attack, says the same of that zone.
 - **Ending a phase.** The green button at the foot of the panel, when the rules
   allow the phase to end. It asks first, as does every action that cannot be
   put right later: a declaration of war, an attack that starts one, giving a

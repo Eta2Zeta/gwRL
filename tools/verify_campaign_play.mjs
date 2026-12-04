@@ -106,6 +106,9 @@ const production = () => {
   const base = decision();
   return { ...base, kind: 'production', title: 'Production', prompt: 'Buy units and facilities.',
     production: { land_china_shensi: 'Minor Factory (up to 1 unit this turn)' },
+    queue: { spent: 4, capacity: 'This turn your factories place up to 9 units and your shipyards up to 20 ships.',
+      now: [{ text: 'Upgrade: Militia to Infantry', count: 2, cost: '2 IPP', after: 'placed in this turn’s Place Units' }],
+      earlier: [{ text: 'Fleet Carrier', count: 1, cost: '5 IPP paid so far', after: '10 IPP still to pay, in 2 payments' }] },
     groups: [['buy_land', 'Buy land units'], ...GROUPS],
     actions: [purchase('buy-infantry', 'Buy: Infantry · 3 IPP', ['land_china_shensi'], 'attack 2, defence 4, movement 1'),
       purchase('buy-militia', 'Buy: Militia · 2 IPP', [], 'defence 2'),
@@ -325,6 +328,11 @@ assert.ok(all);
 for (let turn = 0; turn < 6; turn += 1) await settle();
 assert.deepEqual(requests.slice(-2).map((request) => [request.body.action, request.body.position]), [['mi1-s', 0], ['mi2-s', 1]]);
 assert.equal(UI.replay.steps.length, 2);
+// The panel keeps count of what the person has done in the phase: the same move twice is told once.
+panel = textOf($('decision-body'));
+assert.ok(panel.includes('What you have done in this phase · 2 moves'), 'the moves of the phase are counted');
+assert.ok(panel.includes('Mountain Infantry, Shensi: Attack Szechwan ×2'), 'without the nation, and once');
+assert.ok(panel.includes('Last: Mountain Infantry, Shensi: Attack Szechwan ×2'), 'the closed block names the last move');
 
 // Ending the phase asks first.
 const fourth = { ...third, number: 3, kind: 'combat', title: 'Combat', actions: third.actions.slice(0, 1) };
@@ -391,6 +399,14 @@ assert.equal(UI.position, 3);
 // zone is counted, not hidden.
 adopt(answer({ version: 8, total: 3, since: 3, decision: { ...production(), number: 3 } }));
 assert.equal(PLAY.zone, null);
+// What is bought this turn and what is still being built stand at the head of the list.
+panel = textOf($('decision-body'));
+for (const words of ['What you have bought · 4 IPP this turn', 'This turn', 'Upgrade: Militia to Infantry ×2',
+  '2 IPP each · placed in this turn’s Place Units', 'From earlier turns', 'Fleet Carrier',
+  '5 IPP paid so far · 10 IPP still to pay, in 2 payments',
+  'This turn your factories place up to 9 units and your shipyards up to 20 ships.']) assert.ok(panel.includes(words), words);
+assert.ok(panel.indexOf('What you have bought') < panel.indexOf('Buy: Infantry · 3 IPP'));
+assert.equal(withClass($('decision-body'), 'queue')[0].open, true, 'open where purchases are decided');
 assert.ok(marks('land_china_shensi').includes('play-source'), 'a zone that can build is marked');
 assert.match($('map-hint').textContent, /what can be built there/);
 zoneChosen('land_china_shensi');
@@ -436,16 +452,32 @@ await settle();
 assert.equal(requests.length, sentBefore, 'nothing is played');
 assert.equal(PLAY.zone, 'land_china_hopeh');
 assert.ok(textOf($('decision-body')).includes('Fly to hopeh without landing'), 'the list offers the flight there');
-answers.push(answer({ version: 10, total: 5, since: 4, decision: { ...production(), number: 5 },
-  steps: [{ ...moved, index: 4, summary: 'The CCP · Fighter, Shensi: Land in Szechwan', action: { id: 'ftr-land', kind: 'play' }, changes: {} }] }));
+// The next decision holds a research attempt: its row says which rolls pass the stage.
+const research = { ...purchase('research-radar', 'Research Radar', [], 'passes the stage on a roll of 1 to 7: 7 chances in 12'),
+  kind: 'economy_research', group: 'research' };
+// With the landing come a research attempt of the person's and its die: the closed block of the
+// phase's moves names the last move, the face the die showed and what the roll did.
+answers.push(answer({ version: 10, total: 7, since: 4,
+  decision: { ...production(), number: 7, actions: [research, ...production().actions] },
+  steps: [{ ...moved, index: 4, summary: 'The CCP · Fighter, Shensi: Land in Szechwan', action: { id: 'ftr-land', kind: 'play' }, changes: {} },
+    { ...moved, index: 5, summary: 'The CCP · Research Radar', action: { id: 'research-radar', kind: 'play' }, changes: {} },
+    { ...moved, index: 6, kind: 'chance', by: 'dice', actor: null, action: null, summary: 'Resolve dice', changes: {},
+      outcome: 'the research succeeded: stage 1 of 4 reached',
+      chance: { request: { purpose: 'economy_research:radar', dice: [{ sides: 12 }] },
+        events: [{ kind: 'chance', payload: { outcome: { faces: [[5]] } } }] } }] }));
 zoneChosen('land_china_szechwan');
 await settle();
 assert.deepEqual(requests.at(-1).body, { action: 'ftr-land', position: 4, since: 4, game: 'test-game' });
+assert.equal(PLAY.zone, null, 'a move played from the map leaves no zone chosen');
+panel = textOf($('decision-body'));
+for (const words of ['Research Radar', 'passes the stage on a roll of 1 to 7: 7 chances in 12',
+  'Last: Research Radar · rolled 5, the research succeeded: stage 1 of 4 reached']) assert.ok(panel.includes(words), words);
+assert.equal(withClass($('decision-body'), 'queue')[0].open, false, 'one line while research is still to be chosen');
 assert.equal($('end-blocked').hidden, true, 'a phase that can end shows its button, not a reason');
 assert.equal($('end-phase').hidden, false);
 
 // The end: the final scores, and where the game was saved.
-adopt(answer({ version: 11, total: 5, since: 5, status: 'finished', decision: null,
+adopt(answer({ version: 11, total: 7, since: 7, status: 'finished', decision: null,
   result: { human: 'comintern', returns: { axis: 30.5, allies: -50.25, comintern: -70 },
     wealth: { axis: { wealth: 60 }, allies: { wealth: 19.6 }, comintern: { wealth: 9.9 } } } }));
 const end = textOf($('decision-body'));

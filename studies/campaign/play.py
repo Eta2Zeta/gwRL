@@ -38,7 +38,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from studies.shared.file_replace import replace_file
 from studies.shared.multiplayer_mcts import PLAYERS, MctsConfig
-from .action_text import GROUPS, ActionText, decision_prompt, decision_title
+from .action_text import GROUPS, PHASES, ActionText, decision_prompt, decision_title
 from .curriculum import ROOT, compatibility, make_env, task_manifest
 from .replay import SCHEMA as REPLAY_SCHEMA, apply_changes, digest, new_replay, snapshot, state_changes
 from .viewer import ASSETS, BOARD_ART
@@ -526,7 +526,10 @@ class PlayGame:
         if purpose.startswith("economy_research:"):
             technology = purpose.partition(":")[2]
             stage = lambda state: ((state["nations"].get(nation) or {}).get("technology_stages") or {}).get(technology, 0)
-            return "the research succeeded" if stage(after) != stage(before) else "the research failed"
+            if stage(after) == stage(before):
+                return "the research failed"
+            reached = "the technology is complete" if stage(after) >= 4 else f"stage {stage(after)} of 4 reached"
+            return f"the research succeeded: {reached}"
         return None
 
     def act(self, action_id: str, position: int) -> None:
@@ -651,6 +654,8 @@ class PlayGame:
                           "title": decision_title(kind), "prompt": decision_prompt(kind), "note": note,
                           "battle": battle, "production": production,
                           "blocked": self.text.blocked(kind, described, state, self.human),
+                          # In a phase of the person's own nation: what it has bought and is having built.
+                          "queue": self.text.queue(state, nation) if kind in PHASES else None,
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 

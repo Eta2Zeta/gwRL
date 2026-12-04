@@ -9,6 +9,7 @@ import importlib.util
 import json
 from pathlib import Path
 import random
+import re
 import shutil
 import subprocess
 import tempfile
@@ -141,6 +142,11 @@ class PlayServerTests(unittest.TestCase):
             # A phase that cannot be ended says why; one that can, or a question inside a phase, says nothing.
             can_end = any(action["role"] == "end_phase" for action in actions)
             self.assertEqual(bool(decision["blocked"]), decision["kind"] in PHASES and not can_end, decision["kind"])
+            # In a phase of its own, the nation's purchases and what it is having built come with the decision.
+            if decision["kind"] in PHASES:
+                self.assertEqual(set(decision["queue"]), {"spent", "now", "earlier", "capacity"})
+            else:
+                self.assertIsNone(decision["queue"])
             kinds.add(decision["kind"])
             if chosen == 0:
                 # A choice made for an earlier state, and one that is not on the list, change nothing.
@@ -461,15 +467,59 @@ class ActionTextTests(unittest.TestCase):
         text = ActionText(env.context())
         # Japan buys the upgrade of a Militia to Infantry in its first Production.
         state, actions, described = japan_decision(env, text, "production")
+        # A research attempt says which rolls pass the stage, and the engine passes exactly those.
+        research = {item["id"]: item for item in described if item["kind"] == "economy_research"}
+        self.assertTrue(research)
+        numbers = set()
+        for action in actions:
+            if action.id not in research:
+                continue
+            technology = action.raw["parameters"]["technology"]
+            number = int(re.fullmatch(r"passes the stage on a roll of 1 to (\d+): \1 chances in 12",
+                                      research[action.id]["note"]).group(1))
+            if number in numbers:
+                continue  # One technology for each number is enough.
+            numbers.add(number)
+            for face in (1, number, number + 1, 12):
+                copy = env.clone()
+                copy.apply_action(next(item for item in copy.legal_actions() if item.id == action.id))
+                copy.apply_chance_outcome(copy.planning_key(), [[face]])
+                stage = (snapshot(copy)["nations"]["japan"].get("technology_stages") or {}).get(technology) or 0
+                self.assertEqual(stage, int(face <= number), (technology, face))
+        self.assertEqual(numbers, {7, 8, 9})
         while not any(item["kind"] == "economy_purchase" for item in described):  # Research comes first.
             env.apply_action(next(action for action in actions
                                   if (action.raw or {}).get("kind") == "economy_finish_research"))
             state, actions, described = japan_decision(env, text, "production")
+        self.assertEqual(text.queue(state, "japan")["now"], [])
         bought = next(item for item in described if item["text"].startswith("Buy: Upgrade a Militia to Infantry"))
         env.apply_action(next(action for action in actions if action.id == bought["id"]))
+        # What is bought shows at once, with what waits from before the game and what the factories can place.
+        state, actions, described = japan_decision(env, text, "production")
+        queue = text.queue(state, "japan")
+        self.assertEqual(queue["now"], [{"text": "Upgrade: Militia to Infantry", "count": 1, "cost": "2 IPP",
+                                         "after": "placed in this turn's Place Units"}])
+        self.assertEqual(queue["spent"], 2)
+        self.assertEqual(queue["earlier"], [
+            {"text": "Fleet Carrier", "count": 1, "cost": "5 IPP paid so far",
+             "after": "10 IPP still to pay, in 2 payments"},
+            {"text": "Heavy Cruiser", "count": 1, "cost": "5 IPP paid so far",
+             "after": "5 IPP still to pay, in 1 payment"}])
+        self.assertEqual(queue["capacity"],
+                         "This turn your factories place up to 9 units and your shipyards up to 20 ships.")
+        # Paying the Heavy Cruiser's last stage moves it under this turn, with its price from the build chart.
+        stage = next(item for item in described if item["text"] == "Pay the next stage of the Heavy Cruiser")
+        env.apply_action(next(action for action in actions if action.id == stage["id"]))
+        state, actions, described = japan_decision(env, text, "production")
+        queue = text.queue(state, "japan")
+        self.assertIn({"text": "Heavy Cruiser: a further stage paid", "count": 1, "cost": "5 IPP",
+                       "after": "placed in this turn's Place Units"}, queue["now"])
+        self.assertEqual(queue["spent"], 7)
+        self.assertEqual([line["text"] for line in queue["earlier"]], ["Fleet Carrier"])
         # In Place Units it is no Infantry to place: it replaces a Militia, and each row names one.
         state, actions, described = japan_decision(env, text, "place_units")
-        placements = [item for item in described if item["kind"] == "economy_place"]
+        placements = [item for item in described if item["kind"] == "economy_place"
+                      and item["subject_label"].startswith("Upgrade")]
         self.assertTrue(placements)
         self.assertEqual({item["subject_label"] for item in placements}, {"Upgrade: Militia to Infantry"})
         self.assertTrue(all(item["text"].startswith("the Militia in ") and item["to"].startswith("land_")
@@ -482,8 +532,17 @@ class ActionTextTests(unittest.TestCase):
                          "place what is listed here.")
         env.apply_action(next(action for action in actions if action.id == placements[0]["id"]))
         state, actions, described = japan_decision(env, text, "place_units")
+        self.assertFalse(any(item["subject_label"].startswith("Upgrade") for item in described
+                             if item["kind"] == "economy_place"))
+        # The Heavy Cruiser is still to place, so the phase still cannot end.
+        ship = next(item for item in described if item["kind"] == "economy_place")
+        self.assertEqual(ship["subject_label"], "Place: Heavy Cruiser")
+        self.assertFalse(any(item["role"] == "end_phase" for item in described))
+        env.apply_action(next(action for action in actions if action.id == ship["id"]))
+        state, actions, described = japan_decision(env, text, "place_units")
         self.assertFalse(any(item["kind"] == "economy_place" for item in described))
         self.assertTrue(any(item["role"] == "end_phase" for item in described))
+        self.assertEqual([line["text"] for line in text.queue(state, "japan")["earlier"]], ["Fleet Carrier"])
 
     def test_an_aircraft_left_in_the_air_is_why_noncombat_movement_cannot_end(self):
         env = make_env(7, calendar_rounds=2)
