@@ -380,12 +380,13 @@ assert.equal(labelOf('land_china_hopeh').getAttribute('aria-label'),
 assert.equal(labelOf('sea_p14').getAttribute('aria-label'),
   'P14 · Sea zone · 3 units: Japan: Marine aboard ×1, Naval Transport ×1, Seaplane on patrol ×1');
 // A zone with an aircraft that has flown and not landed is marked at every size of
-// its label; one whose aircraft is on patrol is not.
+// its label; one whose aircraft is on patrol carries the mark in outline, untinted.
 const classesOf = (node) => (node.getAttribute('class') || '').split(/\s+/);
 assert.ok(classesOf(labelOf('land_china_hopeh')).includes('airborne'));
 assert.ok(!classesOf(labelOf('sea_p14')).includes('airborne'));
 assert.equal(descendants(cardOf('land_china_hopeh')).filter((item) => item.getAttribute?.('class') === 'air-disc').length, 1);
-assert.equal(descendants(cardOf('sea_p14')).filter((item) => item.getAttribute?.('class') === 'air-disc').length, 0);
+assert.equal(descendants(cardOf('sea_p14')).filter((item) => item.getAttribute?.('class') === 'air-disc patrol').length, 1,
+  'a patrol marks its zone in outline');
 map.getBoundingClientRect = () => ({ left:0, top:0, width:1400, height:1400*boardHeight/boardWidth });
 mapKey('0');
 const hopehCard = cardOf('land_china_hopeh');

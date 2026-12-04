@@ -222,6 +222,7 @@ function renderMap(changed = new Set(), before = null) {
     // first, and its zone's label is marked for as long as one is.
     const inFlight = (unit) => Boolean(unit.turn_flags?.air_in_flight);
     const flying = units.filter(inFlight).length;
+    const patrolling = units.filter((unit) => !inFlight(unit) && unit.game_flags?.on_map).length;
     const rosters = stacks.map(([nation]) => {
       const types = new Map();
       for (const unit of units) {
@@ -240,7 +241,9 @@ function renderMap(changed = new Set(), before = null) {
     const lines = [];
     for (const { nation, types } of rosters) {
       if (named) lines.push({ text: human(nation), nation, heading: true });
-      for (const [type, count] of types) lines.push({ text: type, count, nation, flying: type.endsWith(' in the air') });
+      for (const [type, count] of types) {
+        lines.push({ text: type, count, nation, flying: type.endsWith(' in the air'), patrol: type.endsWith(' on patrol') });
+      }
     }
     if (lines.length > ROSTER_LINES) {
       const rest = lines.splice(ROSTER_LINES - 1).filter((line) => !line.heading).length;
@@ -262,7 +265,7 @@ function renderMap(changed = new Set(), before = null) {
     const card = svgElement('g');
     symbol.append(leader, pin, card);
     group.append(svgElement('title', {}, description), symbol);
-    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, lines, named, flying, inBattle,
+    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, lines, named, flying, patrolling, inBattle,
       isCity:node.is_city, isChanged, group, symbol, card, leader };
     const select = () => {
       if (Date.now() < UI.suppressClickUntil) return;
@@ -398,7 +401,8 @@ function drawMapLabel(label, size, width, height) {
       } else if (line.more) {
         card.append(svgElement('text', { x:indent, y, class:'node-subtitle' }, line.text));
       } else {
-        const text = svgElement('text', { x:indent, y, class:`roster-line${line.flying ? ' flying' : ''}` }, line.text);
+        const text = svgElement('text', { x:indent, y,
+          class:`roster-line${line.flying ? ' flying' : line.patrol ? ' patrol' : ''}` }, line.text);
         text.append(svgElement('tspan', { dx:3, class:'roster-count' }, `×${line.count}`));
         card.append(text);
       }
@@ -421,9 +425,11 @@ function drawMapLabel(label, size, width, height) {
     card.append(svgElement('circle', { cx:width-1, cy:0, r:8, class:'battle-disc' }),
       svgElement('text', { x:width-1, y:4, 'text-anchor':'middle', class:'battle-mark' }, '⚔'));
   }
-  if (label.flying) {
-    card.append(svgElement('circle', { cx:1, cy:0, r:8, class:'air-disc' }),
-      svgElement('text', { x:1, y:3.5, 'text-anchor':'middle', class:'air-mark' }, '✈'));
+  // An aircraft yet to land marks its zone in full; one on patrol, which stays where it is, in outline.
+  if (label.flying || label.patrolling) {
+    const patrol = label.flying ? '' : ' patrol';
+    card.append(svgElement('circle', { cx:1, cy:0, r:8, class:`air-disc${patrol}` }),
+      svgElement('text', { x:1, y:3.5, 'text-anchor':'middle', class:`air-mark${patrol}` }, '✈'));
   }
 }
 

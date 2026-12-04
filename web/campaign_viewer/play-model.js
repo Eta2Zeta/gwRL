@@ -104,13 +104,16 @@ export function targetsOf(subject) {
 }
 
 /** Of the rows that aim at one zone, the one a click on that zone plays: the
- * only row, or the only one that is not a lesser way there, such as a flight
- * that does not land beside the landing. Null when the person has to choose. */
+ * only one that is not a lesser way there, such as the landing beside a flight
+ * that does not land. Null when the person has to choose in the list: among
+ * several ways, or to take a lesser way on purpose. */
 export function rowFor(rows) {
-  if (!rows?.length) return null;
-  const main = rows.filter((row) => !row.secondary);
-  return main.length === 1 ? main[0] : rows.length === 1 ? rows[0] : null;
+  const main = (rows || []).filter((row) => !row.secondary);
+  return main.length === 1 ? main[0] : null;
 }
+
+/** Whether a zone can be reached only by lesser ways: an aircraft sent there would stay in the air. */
+export const lesserOnly = (rows) => Boolean(rows?.length) && rows.every((row) => row.secondary);
 
 /** Zones where something waits to be done before any stack is chosen: those
  * that rows outside any subject aim at, such as the battles to fight, and those

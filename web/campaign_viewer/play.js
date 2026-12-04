@@ -8,8 +8,8 @@ import { UI, $, element, svgElement, human, number, phaseText, positionFor, noti
   extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
 import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, recordEntries, territoryIdentity }
   from './model.js';
-import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, looseTargets, zoneEntries,
-  buildZones, leftOut, matches,
+import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
+  zoneEntries, buildZones, leftOut, matches,
   sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
@@ -231,6 +231,8 @@ function decorate() {
     const base = (node.getAttribute('class') || '').split(/\s+/).filter((name) => name && !name.startsWith('play-'));
     if (sources.has(id)) base.push('play-source');
     if (targets.has(id)) base.push('play-target');
+    // Where the chosen aircraft could only fly without landing is marked as air, not as a place to go.
+    if (subject && lesserOnly(targets.get(id))) base.push('play-air');
     if (subject?.from === id) base.push('play-from');
     if (PLAY.zone === id) base.push('play-zone');
     if (hover.has(id)) base.push('play-hover');
@@ -324,7 +326,9 @@ function hoverable(node, zones, route = []) {
 function rowView(row) {
   const item = element('div', 'choice');
   const first = firstAction(row);
-  const main = button(`choice-main${row.secondary ? ' secondary' : ''}`, rowLabel(row), () => playAction(first));
+  // The kind of action colours the row: a landing and a flight that stays in the air are told apart at a glance.
+  const main = button(`choice-main kind-${first.kind}${row.secondary ? ' secondary' : ''}`, rowLabel(row),
+    () => playAction(first));
   if (first.confirm) main.append(element('span', 'choice-warning', first.war ? 'STARTS A WAR' : 'ASKS FIRST'));
   if (first.note && !row.subject) main.append(element('span', 'choice-note', first.note));
   hoverable(main, first.zones || [], first.route || []);
@@ -356,14 +360,28 @@ function rowView(row) {
   return item;
 }
 
+/** Whether a stack's units are in the air, as the game's state marks them: in
+ * flight and yet to land, or on Maritime Air Patrol. The map marks the same. */
+function airState(subject) {
+  const units = [...subject.units].map((id) => UI.state?.units?.[id]).filter(Boolean);
+  if (units.some((unit) => unit.turn_flags?.air_in_flight)) return 'flying';
+  return units.some((unit) => unit.game_flags?.on_map) ? 'patrol' : '';
+}
+
 function subjectView(subject, open) {
-  const box = element('div', `subject${PLAY.armed === subject.key ? ' armed' : ''}`);
+  const air = airState(subject);
+  const box = element('div', `subject${PLAY.armed === subject.key ? ' armed' : ''}${air ? ` air-${air}` : ''}`);
   const count = subject.units.size;
   const head = button('subject-head', '', () => {
     if (PLAY.armed === subject.key) { PLAY.armed = null; PLAY.opened.delete(subject.key); }
     else { PLAY.armed = subject.key; PLAY.opened.add(subject.key); }
     renderGame();
   });
+  if (air) {
+    const mark = element('span', 'subject-air', '✈');
+    mark.title = air === 'flying' ? 'In the air: it has yet to land' : 'On patrol over its sea zone';
+    head.append(mark);
+  }
   head.append(element('span', 'subject-name', subject.label));
   if (count > 1) head.append(element('span', 'subject-count', `×${count}`));
   if (subject.from) head.append(element('span', 'subject-place', zoneName(subject.from)));

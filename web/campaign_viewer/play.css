@@ -73,6 +73,17 @@ a.button { text-decoration: none; }
 .decision-foot .button { min-height: 34px; }
 .end-blocked { flex: 1; margin: 0; align-self: center; text-align: right; font-size: 11px; line-height: 1.45; color: #7a4a1c; }
 .choice-main.secondary { color: #5d6b6c; background: #fbfaf5; }
+/* Aircraft: a landing is green, a flight that stays in the air is blue, as the map marks the air; giving one up is red. */
+.choice-main[class*="kind-air_land"], .choice-main.kind-air_end_patrol, .choice-main.kind-naval_carrier_land { border-left: 4px solid #2f7d4f; background: #edf6ef; color: #173d28; }
+.choice-main[class*="kind-air_land"]:hover:not(:disabled), .choice-main.kind-air_end_patrol:hover:not(:disabled), .choice-main.kind-naval_carrier_land:hover:not(:disabled) { border-left-color: #2f7d4f; background: #dcede0; }
+.choice-main.kind-air_fly, .choice-main.kind-air_start_patrol { border-left: 4px solid #1f66b3; background: #e8f1fc; color: #17406e; }
+.choice-main.kind-air_fly:hover:not(:disabled), .choice-main.kind-air_start_patrol:hover:not(:disabled) { border-color: #8db4e2; border-left-color: #1f66b3; background: #d9e9fb; }
+.choice-main.kind-air_failed_landing { border-left: 4px solid #a73b2c; background: #fbeeeb; color: #6d251b; }
+.subject.air-flying { border-color: #1f66b3; background: #e3effc; }
+.subject.air-flying > .subject-head .subject-name, .subject-air { color: #154a86; }
+.subject.air-patrol { border-color: #8db4e2; background: #f1f6fc; }
+.subject.air-flying.armed, .subject.air-patrol.armed { box-shadow: 0 0 0 1px #1f6a43; }
+.subject-air { font-size: 12px; }
 .decision-settings { padding: 8px 15px 11px; border-top: 1px solid #eceee6; font-size: 11px; color: #5f6c69; }
 .decision-settings summary { cursor: pointer; color: #7a858b; font-size: 10px; }
 .decision-settings label { display: block; margin: 8px 0 0; line-height: 1.5; }
@@ -152,6 +163,8 @@ a.button { text-decoration: none; }
 .map-node.play-zone .node-card, .map-node.play-from .node-card { stroke: #0c3f25; stroke-width: 3.2; fill: #e9f5ec; }
 .map-node.play-target .node-card { stroke: #e0a400; stroke-width: 3; fill: #fff7d6; }
 .map-node.play-target .board-pin { r: 5px; fill: #ffd15a; stroke: #513710; }
+.map-node.play-target.play-air .node-card { stroke: #1f66b3; fill: #e3effc; }
+.map-node.play-target.play-air .board-pin { fill: #8fbcf0; stroke: #154a86; }
 .map-node.play-hover .node-card { stroke: #c0392b; stroke-width: 3.2; }
 .plan-casing, .plan-line { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .plan-casing { stroke: #0e4025; stroke-width: 6; stroke-opacity: .85; }
@@ -159,6 +172,7 @@ a.button { text-decoration: none; }
 .legend-play i { border-radius: 2px !important; background: transparent !important; }
 .legend-play.source i { border: 2px solid #1f6a43; }
 .legend-play.target i { border: 2px solid #e0a400; background: #fff7d6 !important; }
+.legend-play.air-only i { border: 2px solid #1f66b3; background: #e3effc !important; }
 .score-now { font-weight: 650; color: #46585a !important; }
 
 @media (max-width: 1250px) {
