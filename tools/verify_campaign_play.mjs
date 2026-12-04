@@ -117,6 +117,7 @@ const production = () => {
   const base = decision();
   return { ...base, kind: 'production', title: 'Production', prompt: 'Buy units and facilities.',
     production: { land_china_shensi: 'Minor Factory (up to 1 unit this turn)' },
+    income: { total: 5, parts: '5 from the 3 zones the CCP holds' },
     queue: { spent: 4, capacity: 'This turn your factories place up to 9 units and your shipyards up to 20 ships.',
       now: [{ text: 'Upgrade: Militia to Infantry', count: 2, cost: '2 IPP', after: 'placed in this turn’s Place Units' }],
       earlier: [{ text: 'Fleet Carrier', count: 1, cost: '5 IPP paid so far', after: '10 IPP still to pay, in 2 payments' }] },
@@ -443,7 +444,8 @@ adopt(answer({ version: 8, total: 3, since: 3, decision: { ...production(), numb
 assert.equal(PLAY.zone, null);
 // What is bought this turn and what is still being built stand at the head of the list.
 panel = textOf($('decision-body'));
-for (const words of ['What you have bought · 4 IPP this turn', 'This turn', 'Upgrade: Militia to Infantry ×2',
+for (const words of ['income as your turn ends: 5 IPP', '5 from the 3 zones the CCP holds',
+  'What you have bought · 4 IPP this turn', 'This turn', 'Upgrade: Militia to Infantry ×2',
   '2 IPP each · placed in this turn’s Place Units', 'From earlier turns', 'Fleet Carrier',
   '5 IPP paid so far · 10 IPP still to pay, in 2 payments',
   'This turn your factories place up to 9 units and your shipyards up to 20 ships.']) assert.ok(panel.includes(words), words);

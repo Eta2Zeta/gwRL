@@ -654,8 +654,10 @@ class PlayGame:
                           "title": decision_title(kind), "prompt": decision_prompt(kind), "note": note,
                           "battle": battle, "production": production,
                           "blocked": self.text.blocked(kind, described, state, self.human),
-                          # In a phase of the person's own nation: what it has bought and is having built.
+                          # In a phase of the person's own nation: what it has bought and is having built,
+                          # and what it collects as its turn ends.
                           "queue": self.text.queue(state, nation) if kind in PHASES else None,
+                          "income": self.text.income(state, nation) if kind in PHASES else None,
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 

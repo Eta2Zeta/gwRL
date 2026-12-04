@@ -130,6 +130,12 @@ that list, and every action of the list can be reached from the panel.
   rulebook's technology chart prints that number as "8+", the roll needed or
   more; whether the engine should follow it is
   [Q-028](../../docs/questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints).
+- **Money.** In Production and Place Units the head of the panel gives the
+  nation's treasury and the income it collects as its turn ends, and where
+  that income comes from: "15 from the 11 zones Japan holds; 0 from Chinese
+  land: +1 for each of Beiping, Hopeh, Shantung, Nanking, Hunan and Kwangtung
+  it holds" (`ActionText.income` in `studies/campaign/action_text.py`;
+  [economy, section 1](../../docs/engine/economy.md#1-money)).
 - **What you have bought and done.** In a phase of your own nation the head of
   the panel keeps two blocks. **What you have bought** lists what the nation
   bought or paid a stage of this turn, each with its price and when it is

@@ -471,6 +471,11 @@ class ActionTextTests(unittest.TestCase):
         self.assertTrue(all(item["tone"] == "money" for item in placeless.values() if item["role"] != "end_phase"))
         # A facility is bought for its own zone, whatever stands there.
         self.assertTrue(all(not item["sites"] for item in described if item["to"] is not None))
+        # What Japan collects as its turn ends, and where that comes from.
+        self.assertEqual(text.income(state, "japan"), {
+            "total": 15, "parts": "15 from the 11 zones Japan holds; 0 from Chinese land: +1 for each of Beiping, "
+                                  "Hopeh, Shantung, Nanking, Hunan and Kwangtung it holds"})
+        self.assertIsNone(text.income(state, "mongolia"))  # Mongolia keeps no treasury.
         production = text.production(state, "japan")
         self.assertEqual(set(production), factories | shipyards)
         self.assertEqual(production["land_manchuria_rehe"], "Minor Factory (up to 1 unit this turn)")

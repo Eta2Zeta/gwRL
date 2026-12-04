@@ -17,19 +17,29 @@ the CCP (`keepsAccount`). Mongolia, Dadao and the warlords have none and earn
 nothing. No rule opens or closes a treasury during a game.
 
 A nation's income is collected at the end of each of its turns
-(`evaluateIncome`):
+(`evaluateIncome`; rule 12.9, "Collect Income", rulebook page 82). Japan, an
+Axis nation, collects its full income from the start and gets no income
+increases (the same rule):
 
-- **Land.** The IPP value of every zone it holds.
+- **Land.** The IPP value of every zone it holds. Japan starts with 15: 2 each
+  for Tokyo, Honshu, Kyushu, Korea and Formosa, 1 each for Hokkaido, Rehe and
+  Northern, Western and Eastern Manchuria, and none for Okinawa (`ipp_value`
+  in the scenario's `map.json`).
 - **Japan's bonus.** One more IPP for each of Beiping, Hopeh, Shantung,
-  Nanking, Hunan and Kwangtung that Japan holds.
+  Nanking, Hunan and Kwangtung that Japan holds, whether or not it is at war
+  with a major power (Japan's national rule sheet, page 2, "Wartime Bonus
+  Income").
 - **No capital, no income.** A major power that does not hold its capital
   collects nothing.
 
 Bombing a city lowers its zone's IPP value for good, by one for every 20 points
 of damage. Repairing the city does not bring the IPP value back.
 
-The other sources of income in the full game, such as trade and the Burma
-Road, need nations or routes this campaign leaves out.
+The other sources of income in the full game need nations or routes this
+campaign leaves out (`closed_income` in `game_content/rules/gw36_economy_v43.json`):
+Japan's U.S. Oil Trade, up to 3 IPP a turn in peacetime (Japan's national rule
+sheet, page 2, "Peacetime Bonus Income"), needs the USA; the Burma Road and
+the Soviet Home Country bonus need routes and nations outside the theatre.
 
 **The stored income.** The state also stores each nation's income as things
 stand, part by part (`income_components`), because the network reads it as

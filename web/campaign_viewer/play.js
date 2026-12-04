@@ -740,10 +740,13 @@ function menuView(box) {
   if (decision.note) box.append(element('p', 'decision-note', decision.note));
   const nation = UI.state?.nations?.[decision.nation];
   if (['production', 'place_units', 'recruitment_choice'].includes(decision.kind) && Number.isFinite(Number(nation?.treasury))) {
-    const income = Object.values(nation.income_components || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    // What the nation collects as its turn ends, and where that comes from, as the server reads it.
+    const income = decision.income?.total
+      ?? Object.values(nation.income_components || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
     const money = element('p', 'decision-money');
     money.append(document.createTextNode(`${human(decision.nation)}’s treasury: `), element('strong', '', `${number(nation.treasury, 1)} IPP`),
-      document.createTextNode(` · income as things stand: ${number(income, 1)} IPP a turn`));
+      document.createTextNode(` · income as your turn ends: ${number(income, 1)} IPP`));
+    if (decision.income?.parts) money.append(element('small', 'decision-income', decision.income.parts));
     box.append(money);
   }
   if (decision.queue) {

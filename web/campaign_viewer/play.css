@@ -30,6 +30,7 @@ a.button { text-decoration: none; }
 .decision-body { padding: 12px 15px 6px; max-height: calc(100vh - 300px); min-height: 150px; overflow: auto; scrollbar-width: thin; }
 .decision-money { margin: 0 0 10px; padding: 7px 10px; border-radius: 5px; background: #f3f5ee; font-size: 12px; color: #46585a; }
 .decision-money strong { color: var(--ink); }
+.decision-income { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: #5d6b6c; }
 .queue, .phase-moves { margin: 0 0 10px; border: 1px solid #dfe3dc; border-radius: 6px; background: #fbfaf5; font-size: 12px; color: #46585a; }
 .queue > summary, .phase-moves > summary { padding: 7px 10px; cursor: pointer; font-weight: 650; color: var(--ink); }
 .queue[open] > summary, .phase-moves[open] > summary { border-bottom: 1px solid #e7e7e1; }

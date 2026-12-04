@@ -215,6 +215,11 @@ class ActionText:
     def __init__(self, context: Mapping[str, Any]):
         geography = context.get("geography", {})
         self.nodes = geography.get("nodes", {})
+        # Japan's bonus for Chinese land, as the economy rules data records it (Japan's national rule
+        # sheet, page 2, Wartime Bonus Income): the zones, and the IPP each brings.
+        economy = ((context.get("rules") or {}).get("economy_profile") or {}).get("rules") or []
+        bonus = next((rule.get("parameters") or {} for rule in economy if rule.get("id") == "japanese_china_bonus"), {})
+        self.china_bonus = (list(bonus.get("zones") or ()), int(bonus.get("ipp_each") or 0))
         self.map_facilities = geography.get("facilities", {})
         self.factions = context.get("factions", {})
         catalog = context.get("catalog", {})
@@ -412,6 +417,30 @@ class ActionText:
         source = row.get("upgrades_from")
         return (self.unit_type(source) if source else "unit",
                 self.unit_type(record.get("type")) if record.get("type") else "a better type")
+
+    def income(self, state: Mapping[str, Any], nation: Any) -> dict[str, Any] | None:
+        """What `nation` collects as its turn ends, as things stand, and where it comes from; None for
+        a nation without a treasury. The engine adds the IPP of the land the nation holds and, for
+        Japan, its bonus for Chinese land, and a major power that does not hold its capital collects
+        nothing (`evaluateIncome` in src/economy.cpp; rulebook 12.9, page 82). The parts are the
+        state's own (`income_components`)."""
+        record = (state.get("nations") or {}).get(nation) or {}
+        parts = record.get("income_components") or {}
+        if record.get("treasury") is None or not parts:
+            return None
+        territories = state.get("territories") or {}
+        held = sum(1 for territory in territories.values() if territory.get("possessor") == nation)
+        said = [f"{int(parts.get('territorial', 0))} from the {held} zones {self.the_nation(nation)} holds"]
+        zones, each = self.china_bonus
+        if "china_control_bonus" in parts and zones:
+            said.append(f"{int(parts['china_control_bonus'])} from Chinese land: +{each} for each of "
+                        f"{listed([self.zone(zone) for zone in zones])} it holds")
+        total = sum(int(value) for value in parts.values())
+        capital = ((state.get("politics") or {}).get("capitals") or {}).get(nation)
+        if record.get("power_status") == "major" and capital and (territories.get(capital) or {}).get("possessor") != nation:
+            return {"total": 0, "parts": f"nothing while it does not hold its capital, {self.zone(capital)}; "
+                                         f"with it, {total}: " + "; ".join(said)}
+        return {"total": total, "parts": "; ".join(said)}
 
     def queue(self, state: Mapping[str, Any], nation: Any) -> dict[str, Any]:
         """What `nation` has bought and is having built, for a person: under
