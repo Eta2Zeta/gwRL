@@ -15,6 +15,7 @@ generic description from its kind and parameters.
 """
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any, Mapping
 
 # The headings a person's legal actions are listed under, in display order.
@@ -264,6 +265,8 @@ class ActionText:
         """What sets a unit apart from others of its type in its zone; with
         `movement`, also a movement allowance it has partly used."""
         notes = []
+        if (unit.get("turn_flags") or {}).get("air_in_flight"):
+            notes.append("in the air")  # It has flown and not landed yet (`moveFlight` in src/air.cpp).
         carrier = self.unit(state, unit.get("carried_by")) if unit.get("carried_by") else None
         if carrier is not None:
             notes.append(f"aboard {a(self.unit_type(carrier.get('type')))}")
@@ -438,7 +441,9 @@ class ActionText:
         touches; "route", the zones a unit or fleet passes from start to end,
         when the action moves one; "repeat", whether the same may be asked for
         every unit of a stack at once; "role", "end_phase" or "pass" for those
-        two; "confirm", a warning to show before it is played, or None; "sites",
+        two; "secondary", whether it is a lesser way to a zone that a click on
+        the map passes over, such as a flight that does not land; "confirm", a
+        warning to show before it is played, or None; "sites",
         for a unit that is bought or paid for without a place, the zones with a
         factory or a shipyard it can be placed at later; and, for an attack on
         a land zone, "attacks", that zone.
@@ -452,7 +457,7 @@ class ActionText:
                                   "subject": None, "subject_label": None, "unit": None, "item": None,
                                   "from": None, "to": None,
                                   "text": words(kind), "detail": "", "note": "", "zones": [], "units": [],
-                                  "sites": [], "role": None, "confirm": None}
+                                  "sites": [], "secondary": False, "role": None, "confirm": None}
         handler = getattr(self, f"_{kind}", None)
         if handler is not None:
             handler(result, parameters, state, nation)
@@ -483,10 +488,41 @@ class ActionText:
         return result
 
     def sort_key(self, described: Mapping[str, Any]) -> tuple:
-        """Display order: by group, then subject, then target zone, then the shorter description."""
+        """Display order: by group, then subject, the lesser ways after the
+        others, then by description, the shorter first."""
         return (GROUP_ORDER.get(described["group"], len(GROUPS)),
                 self.zone(described["from"]) if described["from"] else "", described["subject_label"] or "",
+                bool(described.get("secondary")),
                 described["text"], len(described["detail"]), described["detail"], described["unit"] or "")
+
+    def blocked(self, kind: str, described: list[Mapping[str, Any]], state: Mapping[str, Any],
+                player: Any) -> str | None:
+        """Why the phase cannot be ended at this decision of `player`, as far as
+        the state says it; None where it can be ended, or where the decision
+        is not a phase's own. The engine offers the end of a phase only when
+        every rules module agrees (`phaseComplete`): in Noncombat Movement not
+        while an aircraft of the mover is in the air (`AirRules::phaseComplete`
+        in src/air.cpp)."""
+        if kind not in PHASES or any(item["role"] == "end_phase" for item in described):
+            return None
+        phase = PHASES[kind]
+        nations = state.get("nations") or {}
+        flying: dict[Any, Counter] = {}
+        for unit in (state.get("units") or {}).values():
+            if (unit.get("turn_flags") or {}).get("air_in_flight") \
+                    and (nations.get(unit.get("owner")) or {}).get("player") == player:
+                flying.setdefault(unit.get("zone"), Counter())[self.unit_type(unit.get("type"))] += 1
+        if kind == "non_combat_movement" and flying:
+            total = sum(sum(types.values()) for types in flying.values())
+            where = "; ".join(listed([name if count == 1 else f"{name} ×{count}" for name, count in types.items()])
+                              + f" over {self.zone(zone)}" for zone, types in flying.items())
+            return (f"{phase} cannot end while an aircraft is in the air: {where}. "
+                    f"Land {'it' if total == 1 else 'each of them'} first.")
+        if any(item["kind"] == "economy_finish_research" for item in described):
+            return f"{phase} cannot end before research is finished."
+        if kind == "combat":
+            return "Combat cannot end before every battle is fought."
+        return f"{phase} cannot end yet: the rules ask for something in this list first."
 
     def _generic(self, result, parameters, state, nation) -> None:
         unit = parameters.get("unit")
@@ -821,7 +857,9 @@ class ActionText:
                       text=text.format(zone=self.zone(destination)), detail=self.route(path))
 
     def _air_fly(self, result, parameters, state, nation) -> None:
-        self._flight(result, parameters, state, "Fly to {zone}")
+        # The aircraft stays in the air where it arrives; landing is another action.
+        self._flight(result, parameters, state, "Fly to {zone} without landing")
+        result["secondary"] = True
 
     def _air_ground_attack(self, result, parameters, state, nation) -> None:
         self._flight(result, parameters, state, "Attack {zone} from the air")

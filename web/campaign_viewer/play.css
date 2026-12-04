@@ -71,6 +71,8 @@ a.button { text-decoration: none; }
 .subject-list { padding: 2px 6px 4px 12px; }
 .decision-foot { display: flex; justify-content: space-between; gap: 10px; padding: 10px 15px; border-top: 1px solid #e7e7e1; }
 .decision-foot .button { min-height: 34px; }
+.end-blocked { flex: 1; margin: 0; align-self: center; text-align: right; font-size: 11px; line-height: 1.45; color: #7a4a1c; }
+.choice-main.secondary { color: #5d6b6c; background: #fbfaf5; }
 .decision-settings { padding: 8px 15px 11px; border-top: 1px solid #eceee6; font-size: 11px; color: #5f6c69; }
 .decision-settings summary { cursor: pointer; color: #7a858b; font-size: 10px; }
 .decision-settings label { display: block; margin: 8px 0 0; line-height: 1.5; }

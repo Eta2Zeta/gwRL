@@ -13,7 +13,7 @@ import * as model from '../web/campaign_viewer/model.js';
 import * as layout from '../web/campaign_viewer/map-layout.js';
 import * as playModel from '../web/campaign_viewer/play-model.js';
 
-const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, looseTargets,
+const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, rowFor, looseTargets,
   zoneEntries, buildZones, leftOut, matches, sameAgain, standings, signed, topAlternatives, lastSearched,
   sinceOwnMove } = playModel;
 
@@ -131,6 +131,31 @@ const production = () => {
       kind: 'economy_place', group: 'place', subject: 'place|infantry|ccp', subject_label: 'Place: Infantry',
       item: 'project-1', to: zone, zones: [zone] })) };
   assert.deepEqual([...looseTargets(buildMenu(placing)).keys()], ['land_china_shensi', 'land_china_szechwan']);
+}
+
+// Noncombat Movement: an aircraft can land in a zone, or fly there without
+// landing, which leaves it in the air and keeps the phase from ending. A click
+// on the zone means the landing; the list keeps both.
+const flying = () => {
+  const base = decision();
+  const flight = (id, kind, text, secondary) => ({ ...move(id, 'ftr', 'cavalry', 'land_china_szechwan'), kind,
+    group: 'air', subject: 'unit|land_china_shensi|ccp|fighter', subject_label: 'Fighter', text, secondary,
+    label: `Fighter, Shensi: ${text}` });
+  return { ...base, kind: 'non_combat_movement', title: 'Noncombat Movement', groups: [['air', 'Aircraft']],
+    blocked: 'Noncombat Movement cannot end while an aircraft is in the air: Seaplane over sea zone P14. Land it first.',
+    actions: [flight('ftr-land', 'air_land_noncombat', 'Land in szechwan', false),
+      flight('ftr-fly', 'air_fly', 'Fly to szechwan without landing', true)] };
+};
+{
+  const menu = buildMenu(flying());
+  const [fighter] = menu.subjects;
+  const there = targetsOf(fighter).get('land_china_szechwan');
+  assert.deepEqual(there.map((row) => [row.text, row.secondary]),
+    [['Land in szechwan', false], ['Fly to szechwan without landing', true]]);
+  assert.equal(rowFor(there).text, 'Land in szechwan', 'a click on the zone is the landing');
+  assert.equal(rowFor([there[1]]).text, 'Fly to szechwan without landing', 'the only way there is played');
+  assert.equal(rowFor([there[0], { ...there[0], text: 'Land on the carrier' }]), null, 'two real ways: the person chooses');
+  assert.equal(rowFor([]), null);
 }
 
 for (const path of process.argv.slice(2)) {
@@ -378,8 +403,25 @@ assert.equal(PLAY.zone, null, 'a zone with nothing to do or build shows the whol
 panel = textOf($('decision-body'));
 assert.ok(panel.includes('Buy: Militia · 2 IPP') && !panel.includes('Units to build'));
 
+// A phase that cannot end says why where its button would stand, and a click
+// on the zone an aircraft can land in is the landing, not the flight that stays in the air.
+adopt(answer({ version: 9, total: 3, since: 3, decision: { ...flying(), number: 3 } }));
+assert.equal($('end-phase').hidden, true);
+assert.equal($('end-blocked').hidden, false);
+assert.match($('end-blocked').textContent, /cannot end while an aircraft is in the air: Seaplane over sea zone P14/);
+assert.match(PLAY.armed, /fighter/, 'the only stack is chosen at once');
+panel = textOf($('decision-body'));
+assert.ok(panel.indexOf('Land in szechwan') < panel.indexOf('Fly to szechwan without landing'));
+answers.push(answer({ version: 10, total: 4, since: 3, decision: { ...production(), number: 4 },
+  steps: [{ ...moved, index: 3, summary: 'The CCP · Fighter, Shensi: Land in Szechwan', action: { id: 'ftr-land', kind: 'play' }, changes: {} }] }));
+zoneChosen('land_china_szechwan');
+await settle();
+assert.deepEqual(requests.at(-1).body, { action: 'ftr-land', position: 3, since: 3, game: 'test-game' });
+assert.equal($('end-blocked').hidden, true, 'a phase that can end shows its button, not a reason');
+assert.equal($('end-phase').hidden, false);
+
 // The end: the final scores, and where the game was saved.
-adopt(answer({ version: 9, total: 3, since: 3, status: 'finished', decision: null,
+adopt(answer({ version: 11, total: 4, since: 4, status: 'finished', decision: null,
   result: { human: 'comintern', returns: { axis: 30.5, allies: -50.25, comintern: -70 },
     wealth: { axis: { wealth: 60 }, allies: { wealth: 19.6 }, comintern: { wealth: 9.9 } } } }));
 const end = textOf($('decision-body'));

@@ -18,7 +18,7 @@ import unittest
 import torch
 
 from studies.campaign import play, run, viewer
-from studies.campaign.action_text import GROUPS, ActionText
+from studies.campaign.action_text import GROUPS, PHASES, ActionText
 from studies.campaign.curriculum import make_env
 from studies.campaign.model_export import save_model_export
 from studies.campaign.replay import frame_at, snapshot
@@ -138,6 +138,9 @@ class PlayServerTests(unittest.TestCase):
             self.assertTrue(all(action["label"] and action["group"] in group_keys for action in actions))
             # Every zone named for a unit bought without a place has its factory or shipyard named.
             self.assertLessEqual({zone for action in actions for zone in action["sites"]}, set(decision["production"]))
+            # A phase that cannot be ended says why; one that can, or a question inside a phase, says nothing.
+            can_end = any(action["role"] == "end_phase" for action in actions)
+            self.assertEqual(bool(decision["blocked"]), decision["kind"] in PHASES and not can_end, decision["kind"])
             kinds.add(decision["kind"])
             if chosen == 0:
                 # A choice made for an earlier state, and one that is not on the list, change nothing.
@@ -434,6 +437,55 @@ class ActionTextTests(unittest.TestCase):
         self.assertEqual(production["land_jap_honshu"], "2 × Major Shipyard (up to 5 ships each this turn)")
         self.assertEqual(production["land_jap_tokyo"],
                          "Major Factory (up to 5 units this turn), Major Shipyard (up to 5 ships this turn)")
+
+    def test_an_aircraft_left_in_the_air_is_why_noncombat_movement_cannot_end(self):
+        env = make_env(7, calendar_rounds=2)
+        text = ActionText(env.context())
+
+        def japan(kind):
+            """Play on, passing offers and ending phases, to Japan's decision of this kind."""
+            while True:
+                if env.decision_kind() == "chance":
+                    env.resolve_chance()
+                    continue
+                actions = env.legal_actions()
+                state = snapshot(env)
+                if env.decision_kind() == kind and state["current_nation"] == "japan" \
+                        and env.current_decision_player() == "axis":
+                    return state, actions, sorted((text.describe(action.features(), state) for action in actions),
+                                                  key=text.sort_key)
+                env.apply_action(next((action for action in actions if action.kind == "pass_interrupt"), None)
+                                 or next((action for action in actions if action.id.endswith(":play:end_phase")
+                                          or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
+
+        state, actions, described = japan("non_combat_movement")
+        self.assertTrue(any(item["role"] == "end_phase" for item in described))
+        self.assertIsNone(text.blocked("non_combat_movement", described, state, "axis"))
+        # A flight that does not land is told from a landing, and listed after the landings of its stack.
+        flight = next(item for item in described if item["kind"] == "air_fly" and item["to"].startswith("land_"))
+        self.assertTrue(flight["text"].endswith("without landing") and flight["secondary"])
+        stack = [item for item in described if item["subject"] == flight["subject"]]
+        landings = [item for item in stack if item["kind"] == "air_land_noncombat"]
+        self.assertTrue(landings and not any(item["secondary"] for item in landings))
+        self.assertLess(max(stack.index(item) for item in landings),
+                        min(stack.index(item) for item in stack if item["secondary"]))
+        self.assertNotIn("in the air", flight["subject_label"])
+        # Once it has flown without landing, the phase cannot end, and the reason names the aircraft.
+        env.apply_action(next(action for action in actions if action.id == flight["id"]))
+        state, actions, described = japan("non_combat_movement")
+        self.assertFalse(any(item["role"] == "end_phase" for item in described))
+        reason = text.blocked("non_combat_movement", described, state, "axis")
+        kind = text.unit_type(state["units"][flight["unit"]]["type"])
+        self.assertEqual(reason, f"Noncombat Movement cannot end while an aircraft is in the air: {kind} over "
+                                 f"{text.zone(flight['to'])}. Land it first.")
+        airborne = [item for item in described if item["unit"] == flight["unit"]]
+        self.assertTrue(airborne and all(item["subject_label"] == f"{kind} (in the air)" for item in airborne))
+        # Landed, it lets the phase end again.
+        landing = next(item for item in airborne if item["kind"] == "air_land_noncombat")
+        env.apply_action(next(action for action in actions if action.id == landing["id"]))
+        state, actions, described = japan("non_combat_movement")
+        self.assertTrue(any(item["role"] == "end_phase" for item in described))
+        self.assertIsNone(text.blocked("non_combat_movement", described, state, "axis"))
 
 
 if __name__ == "__main__":

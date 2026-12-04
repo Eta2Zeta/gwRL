@@ -107,7 +107,19 @@ that list, and every action of the list can be reached from the panel.
   captured zone away, giving up an aircraft. For an attack on a nation you are
   not at war with, the question names every nation the attack would put you at
   war with; the server finds them by trying the attack on a copy of the game
-  (`PlayGame._new_wars`).
+  (`PlayGame._new_wars`). When the rules do not let the phase end, a line
+  stands where the button would, and says why as far as the game's state
+  shows it (`ActionText.blocked` in `studies/campaign/action_text.py`): which
+  aircraft are still in the air in Noncombat Movement, that research is not
+  finished, or that battles remain to be fought.
+- **Aircraft.** In Noncombat Movement an aircraft's flight must end on the
+  ground before the phase can end
+  ([air operations, section 1](../../docs/engine/air.md#1-one-flight-per-turn-and-it-must-end-on-the-ground);
+  `AirRules::phaseComplete` in `src/air.cpp`). **Land in** a zone, or on a
+  carrier, flies the aircraft there and lands it, and so does a click on a
+  marked zone. **Fly to** a zone **without landing** moves it and leaves it in
+  the air, to fly on or to land later; its stack then reads "in the air". These
+  flights are listed after a stack's landings.
 - **Take back.** Your last action can be taken back while nothing but your own
   forced moves and passes on declaration offers have followed it: once dice
   were rolled or the network has acted, it stands.
@@ -220,7 +232,8 @@ answers the page:
 `studies/campaign/action_text.py` puts each legal action in words and in map
 terms: its sentence, its group, the stack that acts, the zone it starts from
 and the zone it aims at, and for a unit bought for no place the zones whose
-factory or shipyard can take it. The replay builder uses the same sentences for the
+factory or shipyard can take it; it also says why a phase cannot be ended. The
+replay builder uses the same sentences for the
 event journal. In the browser, `play-model.js` arranges a decision's actions
 into the list, with every action in exactly one row, and `play.js` draws the
 panels and the map's marks on the Observatory's `app.js`.

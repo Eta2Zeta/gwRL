@@ -650,6 +650,7 @@ class PlayGame:
                           "nation": nation,
                           "title": decision_title(kind), "prompt": decision_prompt(kind), "note": note,
                           "battle": battle, "production": production,
+                          "blocked": self.text.blocked(kind, described, state, self.human),
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 

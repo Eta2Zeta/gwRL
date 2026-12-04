@@ -8,8 +8,8 @@ import { UI, $, element, svgElement, human, number, phaseText, positionFor, noti
   extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
 import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, recordEntries, territoryIdentity }
   from './model.js';
-import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, looseTargets, zoneEntries, buildZones,
-  leftOut, matches,
+import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, looseTargets, zoneEntries,
+  buildZones, leftOut, matches,
   sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
@@ -262,8 +262,9 @@ function zoneChosen(id) {
   const subject = armedSubject();
   const rows = subject ? targetsOf(subject).get(id) : null;
   if (rows && id !== subject.from) {
-    if (rows.length === 1) {  // Its first way there, the shortest; the list holds the others.
-      playAction(firstAction(rows[0]));
+    const row = rowFor(rows);
+    if (row) {  // Its first way there, the shortest; the list holds the others.
+      playAction(firstAction(row));
       return;
     }
     PLAY.zone = id;  // Several things to do there: the list shows them.
@@ -323,7 +324,7 @@ function hoverable(node, zones, route = []) {
 function rowView(row) {
   const item = element('div', 'choice');
   const first = firstAction(row);
-  const main = button('choice-main', rowLabel(row), () => playAction(first));
+  const main = button(`choice-main${row.secondary ? ' secondary' : ''}`, rowLabel(row), () => playAction(first));
   if (first.confirm) main.append(element('span', 'choice-warning', first.war ? 'STARTS A WAR' : 'ASKS FIRST'));
   if (first.note && !row.subject) main.append(element('span', 'choice-note', first.note));
   hoverable(main, first.zones || [], first.route || []);
@@ -543,6 +544,10 @@ function renderDecision() {
   const end = $('end-phase');
   end.hidden = !(active && PLAY.menu.endPhase);
   if (!end.hidden) end.textContent = `${PLAY.menu.endPhase.text} ▸`;
+  // Where the button to end the phase would stand, say why the phase cannot end yet.
+  const blocked = active && !PLAY.menu.endPhase ? decision.blocked || '' : '';
+  $('end-blocked').hidden = !blocked;
+  $('end-blocked').textContent = blocked;
   $('undo').disabled = !(PLAY.undo && PLAY.status === 'human' && live() && !PLAY.queue.length && !PLAY.busy);
   $('auto-pass').checked = Boolean(PLAY.settings.auto_pass);
   $('auto-forced').checked = Boolean(PLAY.settings.auto_forced);
@@ -765,7 +770,7 @@ $('map').addEventListener('mouseover', (event) => {
   const id = event.target?.closest?.('[data-location]')?.getAttribute('data-location');
   const rows = id && deciding() ? targetsOf(armedSubject()).get(id) : null;
   if (!rows) return;
-  const first = firstAction(rows[0]);
+  const first = firstAction(rowFor(rows) || rows[0]);
   PLAY.hover = { zones: first.zones || [], route: first.route || [] };
   decorate();
 });

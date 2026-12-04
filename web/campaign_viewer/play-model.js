@@ -47,7 +47,7 @@ export function buildMenu(decision) {
     let row = rows.get(rowKey);
     if (!row) {
       row = { type: 'row', key: rowKey, group: action.group, subject, text: action.text, to: action.to ?? null,
-        sites: action.sites || [], variants: [], actions: [] };
+        sites: action.sites || [], secondary: Boolean(action.secondary), variants: [], actions: [] };
       rows.set(rowKey, row);
       menu.rows.push(row);
       holder.push(row);
@@ -101,6 +101,15 @@ export function targetsOf(subject) {
     targets.get(row.to).push(row);
   }
   return targets;
+}
+
+/** Of the rows that aim at one zone, the one a click on that zone plays: the
+ * only row, or the only one that is not a lesser way there, such as a flight
+ * that does not land beside the landing. Null when the person has to choose. */
+export function rowFor(rows) {
+  if (!rows?.length) return null;
+  const main = rows.filter((row) => !row.secondary);
+  return main.length === 1 ? main[0] : rows.length === 1 ? rows[0] : null;
 }
 
 /** Zones where something waits to be done before any stack is chosen: those
