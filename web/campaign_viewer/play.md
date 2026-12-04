@@ -96,7 +96,9 @@ that list, and every action of the list can be reached from the panel.
   whether it is placed at a factory or a shipyard
   (`ActionText.production_sites`). Militia and upgrades need neither and stay
   in the full list. Under a zone's list a line says how many choices belong to
-  no zone, with **Show everything**.
+  no zone, with **Show everything**. In Place Units an upgrade is no new piece
+  to place: it reads **Upgrade: Militia to Infantry**, and its rows name each
+  unit or facility it can replace, such as "the Militia in Rehe".
 - **What a zone holds.** Zoomed in, the map's labels list each zone's units by
   type with their numbers ([the Observatory's guide](README.md) says when).
   With a zone chosen, a line under the decision says who holds it and which
@@ -111,7 +113,9 @@ that list, and every action of the list can be reached from the panel.
   stands where the button would, and says why as far as the game's state
   shows it (`ActionText.blocked` in `studies/campaign/action_text.py`): which
   aircraft are still in the air in Noncombat Movement, that research is not
-  finished, or that battles remain to be fought.
+  finished, that battles remain to be fought, or that something paid for can
+  still be placed, which Place Units asks for before it ends
+  (`EconomyRules::phaseComplete` in `src/economy.cpp`).
 - **Aircraft.** In Noncombat Movement an aircraft's flight must end on the
   ground before the phase can end
   ([air operations, section 1](../../docs/engine/air.md#1-one-flight-per-turn-and-it-must-end-on-the-ground);

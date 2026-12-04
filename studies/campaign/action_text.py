@@ -331,6 +331,19 @@ class ActionText:
         return next((row for row in self.rows.values() if row.get("kind") == "purchase" and row.get("nation") == owner
                      and row.get("power_status") == status and row.get("type") == record.get("type")), {})
 
+    def upgrade(self, state: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str, str] | None:
+        """For a project that is an upgrade, the type it replaces and the type it
+        gives, as names; None for any other project. The engine marks such a
+        project (`unit_upgrade`, `facility_upgrade`), and its build chart row
+        names the type it replaces."""
+        flags = record.get("flags") or {}
+        row = self.project_row(state, record)
+        if not (flags.get("unit_upgrade") or flags.get("facility_upgrade") or row.get("kind") == "upgrade"):
+            return None
+        source = row.get("upgrades_from")
+        return (self.unit_type(source) if source else "unit",
+                self.unit_type(record.get("type")) if record.get("type") else "a better type")
+
     def production_sites(self, state: Mapping[str, Any], nation: Any, row: Mapping[str, Any]) -> list[str]:
         """The zones `nation` holds with what a build chart row's unit is placed
         at once it is paid for: a factory, or for a ship a shipyard, as the row's
@@ -522,6 +535,9 @@ class ActionText:
                     f"Land {'it' if total == 1 else 'each of them'} first.")
         if any(item["kind"] == "economy_finish_research" for item in described):
             return f"{phase} cannot end before research is finished."
+        if kind == "place_units" and any(item["kind"] == "economy_place" for item in described):
+            # `EconomyRules::phaseComplete` in src/economy.cpp: not while a project can be placed.
+            return f"{phase} cannot end while something you paid for can still be placed: place what is listed here."
         if kind == "combat":
             return "Combat cannot end before every battle is fought."
         return f"{phase} cannot end yet: the rules ask for something in this list first."
@@ -1218,7 +1234,9 @@ class ActionText:
                                               f"payment{'s' if len(remaining) > 2 else ''}" if len(remaining) > 1
                                               else ", the last payment")
         sites = self.production_sites(state, nation, self.project_row(state, record))
-        result.update(group="construction", text=f"Pay the next stage of the {name}", detail=detail,
+        upgrade = self.upgrade(state, record)
+        what = f"upgrade of {a(upgrade[0])} to {upgrade[1]}" if upgrade else name
+        result.update(group="construction", text=f"Pay the next stage of the {what}", detail=detail,
                       item=parameters.get("project"), sites=sites, zones=sites)
 
     def _economy_repair(self, result, parameters, state, nation) -> None:
@@ -1256,12 +1274,16 @@ class ActionText:
         result.update(group="place", subject=f"place|{record.get('type')}|{record.get('owner')}",
                       subject_label=f"Place: {name}", item=parameters.get("project"))
         if target is not None:
+            # An upgrade is no new piece: it replaces the unit or facility it is placed on.
+            upgrade = self.upgrade(state, record)
+            title = f"{upgrade[0]} to {upgrade[1]}" if upgrade else f"to {name}"
+            result.update(subject=f"upgrade|{title}|{record.get('owner')}", subject_label=f"Upgrade: {title}")
             unit = self.unit(state, target)
             if unit is not None:
                 result.update(to=unit.get("zone"), units=[target],
-                              text=f"onto the {self.unit_name(state, target, nation)} in {self.zone(unit.get('zone'))}")
+                              text=f"the {self.unit_name(state, target, nation)} in {self.zone(unit.get('zone'))}")
             else:
-                result.update(to=self.facility_zone(target, state), text=f"onto {self.facility(target, state)}")
+                result.update(to=self.facility_zone(target, state), text=self.facility(target, state))
         elif facility is not None:
             yard = self.facility(facility, state)
             if parameters.get("in_port"):

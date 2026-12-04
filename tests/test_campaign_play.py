@@ -369,6 +369,24 @@ class PlayServerTests(unittest.TestCase):
         self.assertFalse((Path(self.scratch.name) / "refusals").exists())
 
 
+def japan_decision(env, text, kind):
+    """Play on, passing offers, ending phases and finishing research, to Japan's
+    next decision of this kind: the state, the legal actions and their descriptions."""
+    while True:
+        if env.decision_kind() == "chance":
+            env.resolve_chance()
+            continue
+        actions = env.legal_actions()
+        state = snapshot(env)
+        if env.decision_kind() == kind and state["current_nation"] == "japan" \
+                and env.current_decision_player() == "axis":
+            return state, actions, sorted((text.describe(action.features(), state) for action in actions),
+                                          key=text.sort_key)
+        env.apply_action(next((action for action in actions if action.kind == "pass_interrupt"), None)
+                         or next((action for action in actions if action.id.endswith(":play:end_phase")
+                                  or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
+
+
 class ActionTextTests(unittest.TestCase):
     def test_every_legal_action_of_random_play_is_described(self):
         env = make_env(77, calendar_rounds=2)
@@ -438,25 +456,41 @@ class ActionTextTests(unittest.TestCase):
         self.assertEqual(production["land_jap_tokyo"],
                          "Major Factory (up to 5 units this turn), Major Shipyard (up to 5 ships this turn)")
 
+    def test_an_upgrade_is_named_as_an_upgrade_where_it_is_placed(self):
+        env = make_env(7, calendar_rounds=2)
+        text = ActionText(env.context())
+        # Japan buys the upgrade of a Militia to Infantry in its first Production.
+        state, actions, described = japan_decision(env, text, "production")
+        while not any(item["kind"] == "economy_purchase" for item in described):  # Research comes first.
+            env.apply_action(next(action for action in actions
+                                  if (action.raw or {}).get("kind") == "economy_finish_research"))
+            state, actions, described = japan_decision(env, text, "production")
+        bought = next(item for item in described if item["text"].startswith("Buy: Upgrade a Militia to Infantry"))
+        env.apply_action(next(action for action in actions if action.id == bought["id"]))
+        # In Place Units it is no Infantry to place: it replaces a Militia, and each row names one.
+        state, actions, described = japan_decision(env, text, "place_units")
+        placements = [item for item in described if item["kind"] == "economy_place"]
+        self.assertTrue(placements)
+        self.assertEqual({item["subject_label"] for item in placements}, {"Upgrade: Militia to Infantry"})
+        self.assertTrue(all(item["text"].startswith("the Militia in ") and item["to"].startswith("land_")
+                            for item in placements))
+        self.assertTrue(all(item["label"] == f"Upgrade: Militia to Infantry: {item['text']}" for item in placements))
+        # What is paid for must be placed before the phase can end, and the reason says so.
+        self.assertFalse(any(item["role"] == "end_phase" for item in described))
+        self.assertEqual(text.blocked("place_units", described, state, "axis"),
+                         "Place Units cannot end while something you paid for can still be placed: "
+                         "place what is listed here.")
+        env.apply_action(next(action for action in actions if action.id == placements[0]["id"]))
+        state, actions, described = japan_decision(env, text, "place_units")
+        self.assertFalse(any(item["kind"] == "economy_place" for item in described))
+        self.assertTrue(any(item["role"] == "end_phase" for item in described))
+
     def test_an_aircraft_left_in_the_air_is_why_noncombat_movement_cannot_end(self):
         env = make_env(7, calendar_rounds=2)
         text = ActionText(env.context())
 
         def japan(kind):
-            """Play on, passing offers and ending phases, to Japan's decision of this kind."""
-            while True:
-                if env.decision_kind() == "chance":
-                    env.resolve_chance()
-                    continue
-                actions = env.legal_actions()
-                state = snapshot(env)
-                if env.decision_kind() == kind and state["current_nation"] == "japan" \
-                        and env.current_decision_player() == "axis":
-                    return state, actions, sorted((text.describe(action.features(), state) for action in actions),
-                                                  key=text.sort_key)
-                env.apply_action(next((action for action in actions if action.kind == "pass_interrupt"), None)
-                                 or next((action for action in actions if action.id.endswith(":play:end_phase")
-                                          or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
+            return japan_decision(env, text, kind)
 
         # An aircraft sent on patrol stays over its sea zone, named as on patrol, and holds no phase up.
         state, actions, described = japan("combat_movement")
