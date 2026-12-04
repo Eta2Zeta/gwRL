@@ -353,7 +353,8 @@ assert.doesNotMatch(textOf(getElement('location-details')),/KMT/,'Initial inspec
 
 // Zoomed in, a label lists its zone's units by type. It names the nation where
 // the zone's holder does not say whose the units are, as at sea, and tells a
-// unit aboard a transport from one that stands in the zone.
+// unit aboard a transport from one that stands in the zone, and from one aboard
+// that is declared into an amphibious assault, which is landing.
 const rosterFixture = {
   schema:'campaign-replay-v1', metadata:{},
   map:{nodes:{land_china_hopeh:{name:'Hopeh',type:'land',original_owner:'kmt',current_owner:'kmt',ipp_value:1},
@@ -365,8 +366,9 @@ const rosterFixture = {
       c:{id:'c',type:'militia',owner:'kmt',zone:'land_china_hopeh'},
       f:{id:'f',type:'fighter',owner:'kmt',zone:'land_china_hopeh',turn_flags:{air_in_flight:1}},
       p:{id:'p',type:'seaplane',owner:'japan',zone:'sea_p14',turn_flags:{on_map:1},game_flags:{on_map:1}},
-      t:{id:'t',type:'naval_transport',owner:'japan',zone:'sea_p14',cargo:['m']},
-      m:{id:'m',type:'marine',owner:'japan',zone:'sea_p14',carried_by:'t'}}},
+      t:{id:'t',type:'naval_transport',owner:'japan',zone:'sea_p14',cargo:['m','n']},
+      m:{id:'m',type:'marine',owner:'japan',zone:'sea_p14',carried_by:'t'},
+      n:{id:'n',type:'marine',owner:'japan',zone:'sea_p14',carried_by:'t',commitments:['assault_declared']}}},
   steps:[],
 };
 loadReplay(rosterFixture);
@@ -378,7 +380,7 @@ assert.equal(cardOf('land_china_hopeh').getAttribute('data-size'), 'compact', 'A
 assert.equal(labelOf('land_china_hopeh').getAttribute('aria-label'),
   'Hopeh · KMT · 1 IPP · 4 units: Fighter in the air ×1, Infantry ×2, Militia ×1');
 assert.equal(labelOf('sea_p14').getAttribute('aria-label'),
-  'P14 · Sea zone · 3 units: Japan: Marine aboard ×1, Naval Transport ×1, Seaplane on patrol ×1');
+  'P14 · Sea zone · 4 units: Japan: Marine aboard ×1, Marine landing ×1, Naval Transport ×1, Seaplane on patrol ×1');
 // A zone with an aircraft that has flown and not landed is marked at every size of
 // its label; one whose aircraft is on patrol carries the mark in outline, untinted.
 const classesOf = (node) => (node.getAttribute('class') || '').split(/\s+/);
@@ -402,8 +404,10 @@ const seaCard = cardOf('sea_p14');
 assert.equal(seaCard.getAttribute('data-size'), 'units');
 assert.deepEqual(descendants(seaCard).filter((item) => item.getAttribute?.('class') === 'roster-nation').map(textOf)
   .map((text) => text.trim()), ['Japan']);
-assert.deepEqual(linesOf(seaCard), ['Marine aboard ×1', 'Naval Transport ×1', 'Seaplane on patrol ×1']);
+assert.deepEqual(linesOf(seaCard), ['Marine aboard ×1', 'Marine landing ×1', 'Naval Transport ×1', 'Seaplane on patrol ×1']);
+assert.deepEqual(rosterLines(seaCard).map((line) => classesOf(line).includes('landing')), [false, true, false, false],
+  'the units declared into a landing are told apart, in the colour of an attack');
 const face = (card) => card.childNodes.find((child) => child.getAttribute('class') === 'node-card');
-assert.equal(Number(face(seaCard).getAttribute('height')), 39 + 4 * 13, 'one line for the nation and one for each type');
+assert.equal(Number(face(seaCard).getAttribute('height')), 39 + 5 * 13, 'one line for the nation and one for each type');
 map.getBoundingClientRect = previousBounds;
 console.log('Campaign viewer interaction checks passed, including original nationality, alignment history, unpossessed land and unit lists on zoomed labels');

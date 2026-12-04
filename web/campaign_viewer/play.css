@@ -134,6 +134,18 @@ button.purchase-line:hover, button.purchase-line:focus-visible { background: var
 .choice-every[open] > summary { margin-bottom: 4px; }
 /* Your units that can act: green, as the board outlines their zones; in the air: blue. */
 .subject.stack-in-zone { border-left: 4px solid #1f6a43; }
+/* Your units that cannot act now: grey, with why. */
+.subject.held { border-left: 4px solid #a7aea9; background: #f4f4f0; }
+.subject.held > .subject-head { cursor: default; }
+.subject.held > .subject-head:hover { background: transparent; }
+.subject.held .subject-name { color: #4d5a58; }
+.subject.held .subject-count { color: #5f6c69; }
+.held-why { margin: -3px 0 0; padding: 0 10px 8px 10px; font-size: 11px; line-height: 1.5; color: #5d6b6c; }
+.held-all { margin: 12px 0 0; padding-top: 8px; border-top: 1px dashed #d8dcd3; font-size: 12px; color: #5d6b6c; }
+.held-all > summary { cursor: pointer; margin-bottom: 6px; font-weight: 650; }
+/* What to know before choosing under a heading: in the brown of the page's other warnings, apart from the
+   yellow of a move. */
+.choice-group-note { margin: -1px 0 6px; padding: 5px 8px; border-left: 3px solid #8c6c36; background: #f3f1ec; font-size: 11px; line-height: 1.5; color: #4f4630; }
 .subject-nation { flex: none; align-self: center; width: 9px; height: 9px; border-radius: 2px; background: var(--faction, #7c8583); }
 .decision-battle { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #ecc7c1; border-left: 4px solid #c0392b; border-radius: 5px; background: #fdf3f1; font-size: 12px; line-height: 1.5; color: #46585a; }
 .decision-battle strong { display: block; color: #6d1f16; }

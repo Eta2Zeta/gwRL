@@ -658,6 +658,9 @@ class PlayGame:
                           # and what it collects as its turn ends.
                           "queue": self.text.queue(state, nation) if kind in PHASES else None,
                           "income": self.text.income(state, nation) if kind in PHASES else None,
+                          # In a movement phase: the units that cannot act, and why.
+                          "held": self.text.held(kind, described, state, nation),
+                          "group_notes": self.text.group_notes(kind, described),
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 

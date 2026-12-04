@@ -3702,7 +3702,8 @@ stays in the air blue, as the board colours the zone it aims at. Around the
 list it shows what the game's state says of the person's turn: what the nation
 has bought and is having built, the person's moves of the turn with the dice
 and losses that followed, the battle a decision belongs to, which rolls pass a
-research stage, and why a phase cannot end yet
+research stage, why a phase cannot end yet, and why each of the person's units
+that no legal action moves stays where it is
 ([guide](../../web/campaign_viewer/play.md#your-decision)).
 It decides nothing about what is legal: the server plays an action only if the
 engine lists it at that moment.

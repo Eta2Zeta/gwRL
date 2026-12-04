@@ -1,7 +1,7 @@
 import { createReplayModel, displayName, eventSummary, factionColor, locationOf,
   ownerOf, recordEntries, changedLocations, territoryIdentity, possessionChanges,
   possessionChangeText, diceReport, activeBattles, stageLabel, politicalStatus, movementPath,
-  movementStops } from './model.js';
+  movementStops, unitState } from './model.js';
 import { BOARD_WIDTH, BOARD_HEIGHT, BOARD_POSITIONS } from './map-layout.js';
 
 const $ = (id) => document.getElementById(id);
@@ -217,7 +217,8 @@ function renderMap(changed = new Set(), before = null) {
     }
     const stacks = [...counts].sort((a, b) => b[1] - a[1]);
     // Each nation's units by type, the most numerous first. A unit carried by
-    // a ship or an aircraft is told apart from one that stands in the zone.
+    // a ship or an aircraft is told apart from one that stands in the zone, and
+    // one declared into an amphibious assault from one that stays aboard.
     // An aircraft that has flown and not landed yet is in the air; it is listed
     // first, and its zone's label is marked for as long as one is.
     const inFlight = (unit) => Boolean(unit.turn_flags?.air_in_flight);
@@ -227,9 +228,8 @@ function renderMap(changed = new Set(), before = null) {
       const types = new Map();
       for (const unit of units) {
         if (ownerOf(unit) !== nation) continue;
-        const state = inFlight(unit) ? ' in the air' : unit.game_flags?.on_map ? ' on patrol'
-          : unit.carried_by ? ' aboard' : '';
-        const type = `${human(unit.type)}${state}`;
+        const state = unitState(unit);
+        const type = `${human(unit.type)}${state ? ` ${state}` : ''}`;
         types.set(type, (types.get(type) || 0) + 1);
       }
       const airborne = ([type]) => (type.endsWith(' in the air') ? 0 : 1);
@@ -242,7 +242,8 @@ function renderMap(changed = new Set(), before = null) {
     for (const { nation, types } of rosters) {
       if (named) lines.push({ text: human(nation), nation, heading: true });
       for (const [type, count] of types) {
-        lines.push({ text: type, count, nation, flying: type.endsWith(' in the air'), patrol: type.endsWith(' on patrol') });
+        lines.push({ text: type, count, nation, flying: type.endsWith(' in the air'), patrol: type.endsWith(' on patrol'),
+          landing: type.endsWith(' landing') });
       }
     }
     if (lines.length > ROSTER_LINES) {
@@ -402,7 +403,7 @@ function drawMapLabel(label, size, width, height) {
         card.append(svgElement('text', { x:indent, y, class:'node-subtitle' }, line.text));
       } else {
         const text = svgElement('text', { x:indent, y,
-          class:`roster-line${line.flying ? ' flying' : line.patrol ? ' patrol' : ''}` }, line.text);
+          class:`roster-line${line.flying ? ' flying' : line.patrol ? ' patrol' : line.landing ? ' landing' : ''}` }, line.text);
         text.append(svgElement('tspan', { dx:3, class:'roster-count' }, `×${line.count}`));
         card.append(text);
       }

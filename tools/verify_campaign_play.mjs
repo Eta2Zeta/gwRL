@@ -14,8 +14,8 @@ import * as layout from '../web/campaign_viewer/map-layout.js';
 import * as playModel from '../web/campaign_viewer/play-model.js';
 
 const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
-  targetTone, sentenceGroups, zoneEntries, buildZones, leftOut, matches, sameAgain, standings, signed, topAlternatives,
-  lastSearched, sinceOwnMove } = playModel;
+  targetTone, sentenceGroups, zoneEntries, zoneHasEntries, buildZones, leftOut, matches, sameAgain, standings, signed,
+  topAlternatives, lastSearched, sinceOwnMove } = playModel;
 
 // A decision as the server sends it: two interchangeable Mountain Infantry and
 // a Cavalry in Shensi, a purchase with a place, a battle to begin, and the end of the phase.
@@ -353,6 +353,48 @@ confirmAnswer = true;
   simple.childNodes[0].listeners.click();
   for (let turn = 0; turn < 6; turn += 1) await settle();
   assert.deepEqual(requests.slice(sent).map((request) => request.body.action), ['mi1-s', 'mi2-s']);
+}
+
+// In a movement phase the person's units that cannot act are named with why, under the heading of their
+// kind and after the stacks that can act. A zone where only such units stand opens to say why; the whole
+// list leaves them out unless words are typed. A heading's note says what to know before choosing under it.
+{
+  const holding = { ...decision(), group_notes: { land: 'Read this before moving a land unit.' },
+    held: [{ key: 'held|land_china_shensi|ccp|militia', label: 'Militia', from: 'land_china_shensi', units: ['mil'],
+      group: 'land', why: 'can neither attack from here nor board a transport',
+      text: 'It can neither attack from here nor board a transport.' },
+    { key: 'held|land_china_suiyuan|ccp|infantry', label: 'Infantry', from: 'land_china_suiyuan', units: ['inf1', 'inf2'],
+      group: 'land', why: 'has used all its movement this turn', text: 'Each has used all its movement this turn.' },
+    { key: 'held|land_china_suiyuan|ccp|militia', label: 'Militia', from: 'land_china_suiyuan', units: ['mil2'],
+      group: 'land', why: 'can neither attack from here nor board a transport',
+      text: 'It can neither attack from here nor board a transport.' }] };
+  const menu = buildMenu(holding);
+  assert.deepEqual(menu.held.map((entry) => [entry.label, entry.units.size]), [['Militia', 1], ['Infantry', 2], ['Militia', 1]]);
+  assert.deepEqual(menu.groups[2].entries.map((entry) => entry.type), ['subject', 'subject', 'held', 'held', 'held']);
+  assert.deepEqual(reachableIds(menu).sort(), holding.actions.map((action) => action.id).sort(), 'they are no actions');
+  const suiyuan = zoneEntries(menu, 'land_china_suiyuan');
+  assert.ok(zoneHasEntries(suiyuan) && suiyuan.held.length === 2 && !suiyuan.subjects.length);
+  assert.ok(matches(menu.held[1], 'movement') && !matches(menu.held[1], 'szechwan'));
+  adopt(answer({ replay: header, decision: holding }));
+  const folded = withClass($('decision-body'), 'held-all');
+  assert.equal(folded.length, 1, 'the whole list ends with them, folded');
+  assert.ok(!folded[0].open && textOf(folded[0]).includes('Your units that cannot act now · 4 units'));
+  assert.equal(withClass($('decision-body'), 'held').length, 2, 'and has them nowhere else');
+  // There, one type held for the same reason in several zones is one entry that names the zones.
+  const militia = textOf(withClass(folded[0], 'held')[0]).replace(/\s+/g, ' ');
+  for (const words of ['Militia', '×2', 'Shensi, Suiyuan', 'Each can neither attack from here nor board a transport.']) {
+    assert.ok(militia.includes(words), words);
+  }
+  zoneChosen('land_china_suiyuan');
+  assert.equal(PLAY.zone, 'land_china_suiyuan', 'a zone where units cannot act opens');
+  let list = textOf(PLAY.choices);
+  for (const words of ['Infantry', '×2', 'cannot act now', 'Each has used all its movement this turn.']) assert.ok(list.includes(words), words);
+  assert.ok(!list.includes('Read this before'), 'a heading with nothing to choose under it has no note');
+  zoneChosen('land_china_shensi');
+  list = textOf(PLAY.choices);
+  assert.ok(list.indexOf('Read this before moving a land unit.') < list.indexOf('Cavalry'));
+  assert.ok(list.indexOf('Mountain Infantry') < list.indexOf('It can neither attack'), 'after the stacks that can act');
+  assert.equal(withClass($('decision-body'), 'held').length, 1);
 }
 
 // "All of them" plays the same for each unit of the stack, one request after another.

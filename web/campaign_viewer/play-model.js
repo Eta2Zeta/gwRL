@@ -6,7 +6,9 @@
  * subject one row for each thing it can do. A row holds every legal action
  * that reads the same: the same action for each unit of a stack, and its
  * variants, such as the routes to one destination. Nothing is left out: every
- * legal action is in exactly one row. */
+ * legal action is in exactly one row. In a movement phase the server also
+ * names the units that cannot act, each stack with why (`held`): they join
+ * their group as entries of their own, after the stacks that can act. */
 
 const key = (...parts) => parts.map((part) => part ?? '').join('|');
 
@@ -16,18 +18,21 @@ export function buildMenu(decision) {
   const groups = new Map();
   const subjects = new Map();
   const rows = new Map();
-  const menu = { groups: [], rows: [], subjects: [], endPhase: null, pass: null, byId: new Map(), count: 0 };
+  const menu = { groups: [], rows: [], subjects: [], held: [], endPhase: null, pass: null, byId: new Map(), count: 0 };
+  const groupOf = (id) => {
+    if (!groups.has(id)) {
+      const group = { key: id, title: titles.get(id) || id, entries: [] };
+      groups.set(id, group);
+      menu.groups.push(group);
+    }
+    return groups.get(id);
+  };
   for (const action of decision?.actions || []) {
     menu.byId.set(action.id, action);
     menu.count += 1;
     if (action.role === 'end_phase') { menu.endPhase = action; continue; }
     if (action.role === 'pass') menu.pass = action;
-    if (!groups.has(action.group)) {
-      const group = { key: action.group, title: titles.get(action.group) || action.group, entries: [] };
-      groups.set(action.group, group);
-      menu.groups.push(group);
-    }
-    const group = groups.get(action.group);
+    const group = groupOf(action.group);
     let holder = group.entries;
     let subject = null;
     if (action.subject) {
@@ -61,6 +66,15 @@ export function buildMenu(decision) {
     variant.actions.push(action);
     row.actions.push(action);
   }
+  for (const stack of decision?.held || []) {
+    const entry = { type: 'held', key: `held|${stack.key}`, group: stack.group, label: stack.label,
+      from: stack.from ?? null, units: new Set(stack.units || []), why: stack.why, text: stack.text };
+    menu.held.push(entry);
+    groupOf(stack.group).entries.push(entry);
+  }
+  // A group of units that cannot act alone takes its place among the others, in the server's order of headings.
+  const order = new Map((decision?.groups || []).map(([id], index) => [id, index]));
+  menu.groups.sort((a, b) => (order.get(a.key) ?? order.size) - (order.get(b.key) ?? order.size));
   return menu;
 }
 
@@ -166,13 +180,19 @@ export function buildZones(menu) {
   return new Set(menu.rows.filter(untied).flatMap((row) => row.sites));
 }
 
-/** The subjects standing in a zone, the rows of other entries aimed at it, and
- * the units offered for no place that the zone's factory or shipyard can take. */
+/** The subjects standing in a zone, the rows of other entries aimed at it, the
+ * units offered for no place that the zone's factory or shipyard can take, and
+ * the person's units in the zone that cannot act. */
 export function zoneEntries(menu, zone) {
   return { subjects: menu.subjects.filter((subject) => subject.from === zone),
     rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone)),
-    builds: menu.rows.filter((row) => untied(row) && row.sites.includes(zone)) };
+    builds: menu.rows.filter((row) => untied(row) && row.sites.includes(zone)),
+    held: (menu.held || []).filter((entry) => entry.from === zone) };
 }
+
+/** Whether a zone view of `zone` has anything to show. */
+export const zoneHasEntries = (here) => Boolean(here.subjects.length || here.rows.length || here.builds.length
+  || here.held.length);
 
 /** The rows that belong to no zone and that a view of `zone` therefore leaves out. */
 export function leftOut(menu, zone) {
@@ -183,9 +203,11 @@ export function leftOut(menu, zone) {
 export function matches(entry, words) {
   const needle = words.trim().toLowerCase();
   if (!needle) return true;
-  const text = entry.type === 'subject'
-    ? [entry.label, ...entry.rows.flatMap((row) => [row.text, ...row.variants.map((variant) => variant.detail)])]
-    : [entry.subject?.label, entry.text, ...entry.variants.map((variant) => variant.detail)];
+  let text;
+  if (entry.type === 'held') text = [entry.label, entry.text];
+  else if (entry.type === 'subject') {
+    text = [entry.label, ...entry.rows.flatMap((row) => [row.text, ...row.variants.map((variant) => variant.detail)])];
+  } else text = [entry.subject?.label, entry.text, ...entry.variants.map((variant) => variant.detail)];
   return text.filter(Boolean).join(' ').toLowerCase().includes(needle);
 }
 

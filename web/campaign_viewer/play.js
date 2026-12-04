@@ -7,9 +7,9 @@
 import { UI, $, element, svgElement, human, number, phaseText, positionFor, notice, loadReplay, seek, stop,
   extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
 import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, possessionChanges, possessionChangeText,
-  recordEntries, territoryIdentity } from './model.js';
+  recordEntries, territoryIdentity, unitState } from './model.js';
 import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
-  targetTone, sentenceGroups, zoneEntries, buildZones, leftOut, matches,
+  targetTone, sentenceGroups, zoneEntries, zoneHasEntries, buildZones, leftOut, matches,
   sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
@@ -96,10 +96,7 @@ function setDecision(decision) {
     PLAY.armed = null; PLAY.zone = null; PLAY.words = '';
   }
   if (PLAY.armed && !PLAY.menu.subjects.some((subject) => subject.key === PLAY.armed)) PLAY.armed = null;
-  if (PLAY.zone) {
-    const here = zoneEntries(PLAY.menu, PLAY.zone);
-    if (!here.subjects.length && !here.rows.length && !here.builds.length) PLAY.zone = null;
-  }
+  if (PLAY.zone && !zoneHasEntries(zoneEntries(PLAY.menu, PLAY.zone))) PLAY.zone = null;
   // One thing to send somewhere, such as a fleet under orders or a retreating
   // unit: its destinations are marked on the board at once.
   const aimed = PLAY.menu.subjects.filter((subject) => targetsOf(subject).size);
@@ -279,7 +276,7 @@ function zoneChosen(id) {
     return;
   }
   const here = zoneEntries(PLAY.menu, id);
-  if (!here.subjects.length && !here.rows.length && !here.builds.length) {
+  if (!zoneHasEntries(here)) {
     PLAY.zone = null; PLAY.armed = null;
     renderGame();
     return;
@@ -289,17 +286,24 @@ function zoneChosen(id) {
   renderGame();
 }
 
-/** Who holds a zone and which units stand in it, in one line. */
+/** Who holds a zone and which units stand in it, in one line, each type with what its units are
+ * doing as the board's label says it: aboard, landing, in the air, on patrol. */
 function zoneSummary(id) {
   const sea = String(id).startsWith('sea_');
   const stacks = new Map();
   for (const [, unit] of recordEntries(UI.state?.units)) {
     if (unit.zone !== id) continue;
     const owner = ownerOf(unit);
+    const state = unitState(unit);
+    const type = `${unit.type}${state ? `|${state}` : ''}`;
     if (!stacks.has(owner)) stacks.set(owner, new Map());
-    stacks.get(owner).set(unit.type, (stacks.get(owner).get(unit.type) || 0) + 1);
+    stacks.get(owner).set(type, (stacks.get(owner).get(type) || 0) + 1);
   }
-  const units = [...stacks].map(([owner, types]) => `${human(owner)}: ${[...types].map(([type, count]) => `${count} × ${human(type)}`).join(', ')}`);
+  const named = (type) => {
+    const [kind, state] = type.split('|');
+    return `${human(kind)}${state ? ` ${state}` : ''}`;
+  };
+  const units = [...stacks].map(([owner, types]) => `${human(owner)}: ${[...types].map(([type, count]) => `${count} × ${named(type)}`).join(', ')}`);
   const holder = sea ? '' : `${territoryIdentity(id, UI.state, UI.replay).subtitle} · `;
   return `${holder}${units.length ? units.join(' · ') : 'no units'}`;
 }
@@ -536,6 +540,38 @@ function subjectView(subject, open) {
   box.append(head);
   if (open) box.append(subjectChoices(subject, rows));
   return box;
+}
+
+/** A stack of the person's units that cannot act now, under the heading where its kind of unit is
+ * listed, with why, as the server reads it from the game's state. `places` names the zones of
+ * stacks merged into one because they are held for the same reason. */
+function heldView(entry, places = [entry.from]) {
+  const box = element('div', 'subject held');
+  const head = element('div', 'subject-head');
+  head.append(element('span', 'subject-name', entry.label));
+  if (entry.units.size > 1) head.append(element('span', 'subject-count', `×${entry.units.size}`));
+  const where = places.filter(Boolean).map(zoneName).join(', ');
+  if (where) head.append(element('span', 'subject-place', where));
+  head.append(element('span', 'subject-rows', 'cannot act now'));
+  // The server's sentence is for its own stack; merged stacks need it for their number of units.
+  const text = places.length > 1 ? `${entry.units.size > 1 ? 'Each' : 'It'} ${entry.why}.` : entry.text;
+  box.append(head, element('p', 'held-why', text));
+  return box;
+}
+
+/** The units that cannot act, for the end of the whole list: stacks of one type held for the same
+ * reason in several zones make one entry, which names its zones. */
+function heldMerged(held) {
+  const merged = new Map();
+  for (const entry of held) {
+    const key = `${entry.group}|${entry.label}|${entry.why}`;
+    const same = merged.get(key);
+    if (same) {
+      entry.units.forEach((unit) => same.entry.units.add(unit));
+      same.places.push(entry.from);
+    } else merged.set(key, { entry: { ...entry, units: new Set(entry.units) }, places: [entry.from] });
+  }
+  return [...merged.values()];
 }
 
 /** What the nation has bought and is having built, as the server read it from
@@ -793,18 +829,24 @@ function renderChoices() {
   const here = PLAY.zone ? zoneEntries(menu, PLAY.zone) : null;
   const made = here?.builds.length ? PLAY.decision.production?.[PLAY.zone] : '';
   // With a zone chosen: first the units its factory or shipyard can take, then
-  // what stands in it or is done in it, then what can come to it from
-  // elsewhere. Without one: every group, filtered by the words typed.
+  // what stands in it or is done in it, the person's units there that cannot
+  // act last under each heading, then what can come to it from elsewhere.
+  // Without one: every group, filtered by the words typed; units that cannot
+  // act only where words are typed.
   const sections = here
     ? [{ title: 'Units to build', note: 'A unit is bought for no place. In Place Units you put it at a factory, or a '
       + `ship at a shipyard, that has capacity left${made ? `. Here: ${made}` : ''}.`,
     keep: (entry) => entry.type === 'row' && here.builds.includes(entry) },
-    { title: here.builds.length ? `For ${zoneName(PLAY.zone)} itself` : null, keep: (entry) => (entry.type === 'subject'
-      ? entry.from === PLAY.zone || entry.key === PLAY.armed || (!entry.from && entry.rows.some((row) => here.rows.includes(row)))
-      : here.rows.includes(entry)) },
+    { title: here.builds.length ? `For ${zoneName(PLAY.zone)} itself` : null, keep: (entry) => {
+      if (entry.type === 'held') return here.held.includes(entry);
+      return entry.type === 'subject'
+        ? entry.from === PLAY.zone || entry.key === PLAY.armed || (!entry.from && entry.rows.some((row) => here.rows.includes(row)))
+        : here.rows.includes(entry);
+    } },
     { title: `To ${zoneName(PLAY.zone)} from elsewhere`, keep: (entry) => entry.type === 'subject' && Boolean(entry.from)
         && entry.from !== PLAY.zone && entry.key !== PLAY.armed && entry.rows.some((row) => here.rows.includes(row)) }]
-    : [{ title: null, keep: (entry) => matches(entry, PLAY.words) }];
+    : [{ title: null, keep: (entry) => (entry.type !== 'held' || Boolean(PLAY.words.trim())) && matches(entry, PLAY.words) }];
+  const notes = PLAY.decision?.group_notes || {};
   for (const section of sections) {
     let titled = false;
     for (const group of menu.groups) {
@@ -816,15 +858,20 @@ function renderChoices() {
         titled = true;
       }
       list.append(element('h3', 'choice-group', group.title));
+      // What to know before choosing under this heading, where something under it can be chosen.
+      if (notes[group.key] && entries.some((entry) => entry.type !== 'held')) {
+        list.append(element('p', 'choice-group-note', notes[group.key]));
+      }
       // Units bought for no place compare best side by side.
       if (entries.length > 1 && entries.every((entry) => entry.type === 'row' && firstAction(entry).purchase)) {
         list.append(purchaseTable(entries));
         shown += entries.length;
         continue;
       }
-      for (const entry of entries) {
+      for (const entry of entries) {  // The stacks that cannot act come last in their group.
         shown += 1;
         if (entry.type === 'row') { list.append(rowView(entry)); continue; }
+        if (entry.type === 'held') { list.append(heldView(entry)); continue; }
         const open = everything || Boolean(here) || PLAY.opened.has(entry.key) || entry.key === PLAY.armed
           || (Boolean(PLAY.words.trim()) && entries.length <= 6);
         list.append(subjectView(entry, open));
@@ -833,6 +880,14 @@ function renderChoices() {
   }
   if (!shown) list.append(element('p', 'empty-copy', menu.endPhase && !menu.rows.length
     ? 'Nothing else can be done in this phase.' : 'Nothing matches. Clear the filter to see every legal action.'));
+  // The whole list ends with the units that cannot act, folded, each with why.
+  if (!here && !PLAY.words.trim() && menu.held.length) {
+    const count = menu.held.reduce((sum, entry) => sum + entry.units.size, 0);
+    const block = folding('held-all', `held:${PLAY.decision.kind}`, false,
+      `Your units that cannot act now · ${number(count)} ${count === 1 ? 'unit' : 'units'}`);
+    for (const { entry, places } of heldMerged(menu.held)) block.append(heldView(entry, places));
+    list.append(block);
+  }
   // A view of one zone leaves out what belongs to no zone: say so.
   const rest = here ? leftOut(menu, PLAY.zone).length : 0;
   if (rest) {

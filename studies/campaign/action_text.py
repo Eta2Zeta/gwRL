@@ -730,6 +730,136 @@ class ActionText:
             return "Combat cannot end before every battle is fought."
         return f"{phase} cannot end yet: the rules ask for something in this list first."
 
+    # Units that cannot act ----------------------------------------------------
+
+    def held(self, kind: str, described: list[Mapping[str, Any]], state: Mapping[str, Any],
+             nation: Any) -> list[dict[str, Any]]:
+        """In Combat Movement and Noncombat Movement, the units of the moving nations that no legal
+        action names as the unit that acts, with why each stays where it is, as the state records it.
+        Units of one type held in one zone for the same reason make one entry, named with the notes
+        that tell units apart (`unit_notes`) where they all share them: "Naval Transport" for three
+        transports with different cargo. An entry holds "key", "label", "from", its zone, "units",
+        "group", the heading it is listed under, "why", which completes a sentence about one unit,
+        and "text", that sentence for the entry ("It lands in Hunan ...", "Each lands in Hunan ...").
+        The moving nations are the decision's nation and every nation one of its actions belongs to."""
+        if kind not in ("combat_movement", "non_combat_movement"):
+            return []
+        acting = {item["unit"] for item in described if item.get("unit")}
+        nations = {item["nation"] for item in described if item.get("nation")} | {nation}
+        entries: dict[tuple[Any, ...], dict[str, Any]] = {}
+        for identifier, unit in sorted((state.get("units") or {}).items()):
+            if unit.get("owner") not in nations or identifier in acting or unit.get("zone") not in self.nodes:
+                continue
+            carrier = self.unit(state, unit.get("carried_by")) if unit.get("carried_by") else None
+            domain = self.domain(unit.get("type"))
+            why = self._why_held(state, identifier, unit, carrier, kind)
+            place = (unit.get("zone"), unit.get("owner"), unit.get("type"), why)
+            notes = self.unit_notes(state, unit)
+            entry = entries.setdefault(place, {
+                "key": "held|" + "|".join(str(part) for part in place), "from": unit.get("zone"), "units": [],
+                "notes": notes, "why": why, "group": "cargo" if carrier is not None and domain == "land" else domain})
+            entry["units"].append(identifier)
+            if entry["notes"] != notes:
+                entry["notes"] = []
+        for (_zone, _owner, unit_type, _why), entry in entries.items():
+            notes = entry.pop("notes")
+            entry["label"] = self.unit_type(unit_type) + (f" ({', '.join(notes)})" if notes else "")
+            entry["text"] = f"{'Each' if len(entry['units']) > 1 else 'It'} {entry['why']}."
+        # By zone, so that a list of all of them reads place by place, and in each zone by heading.
+        return sorted(entries.values(), key=lambda entry: (self.zone(entry["from"]),
+                                                           GROUP_ORDER.get(entry["group"], len(GROUPS)), entry["label"]))
+
+    def _why_held(self, state: Mapping[str, Any], identifier: str, unit: Mapping[str, Any],
+                  carrier: Mapping[str, Any] | None, kind: str) -> str:
+        """Why a unit of the moving side has no legal action, as the rest of a sentence. The facts are
+        the ones the engine's tests read (`available` in src/naval_movement.cpp, `validateSingleRoute`
+        in src/movement.cpp, `navalOperationActions` in src/naval_operations.cpp), the most telling
+        first; where none of them holds, what the phase offers such a unit."""
+        flags = unit.get("turn_flags") or {}
+        game_flags = unit.get("game_flags") or {}
+        commitments = set(unit.get("commitments") or ())
+        battles = state.get("battles") or {}
+        domain = self.domain(unit.get("type"))
+        noncombat = kind == "non_combat_movement"
+        if carrier is not None:
+            if "assault_declared" in commitments:
+                zone = next((record.get("zone") for record in battles.values()
+                             if identifier in (((record.get("data") or {}).get("cargo")) or ())), None)
+                return f"lands{f' in {self.zone(zone)}' if zone else ''} in an amphibious assault, in the Combat phase"
+            if noncombat and (carrier.get("turn_flags") or {}).get("naval_combat_unloaded"):  # `canUnload`
+                return ("stays aboard until your next turn: its ship landed other cargo in an amphibious assault this "
+                        "turn, and what is left aboard may not go ashore in Noncombat Movement (rulebook 10.8.3, "
+                        "page 71)")
+            return f"is aboard {a(self.unit_type(carrier.get('type')))} and moves only with it"
+        if domain == "sea" and flags.get("naval_unloaded"):
+            zones = [self.zone(str(key).split(":", 1)[1]) for key, value in flags.items()
+                     if value and str(key).startswith("assault_zone:")]
+            if zones:
+                done = (f"landed its cargo in {listed(zones)} this turn" if noncombat
+                        else f"is landing its cargo in {listed(zones)}")
+            else:
+                done = "has unloaded its cargo this turn"
+            source = ("Japan's national rule sheet, page 4, Destroyer Transports" if unit.get("type") == "destroyer"
+                      else "rulebook 9.4.3, page 58")
+            return f"{done}, and a ship that unloads moves no further this turn ({source})"
+        for battle, record in battles.items():
+            if (record.get("flags") or {}).get("finished"):
+                continue
+            if identifier in (record.get("attackers") or ()) or identifier in (record.get("defenders") or ()):
+                return f"takes part in {self.battle_place(state, battle)[1]}, fought in the Combat phase"
+        if any(value and str(key).startswith("skeleton_crew") for key, value in game_flags.items()):
+            return ("has a skeleton crew: its crew fell defending its port, and it may not move until the end of "
+                    "your next turn (rulebook 11.5, page 78)")
+        for key, value in game_flags.items():
+            facility = str(key).split(":", 1)[1] if value and str(key).startswith("in_port:") else None
+            if facility and ((state.get("facilities") or {}).get(facility) or {}).get("damage"):
+                return (f"is in port at {self.facility(facility, state)}, which is damaged, and ships that stay in a "
+                        "damaged port cannot move until it is repaired (rulebook 11.5, page 78)")
+        if noncombat and "combat_move" in commitments and not flags.get("must_withdraw_from_chinese_gift"):
+            # Cargo put ashore in an amphibious assault is marked as having moved in Combat Movement
+            # (`naval_operations.cpp`, where an assault begins).
+            done = ("landed in an amphibious assault this turn" if "amphibious_assault" in commitments
+                    else "moved in Combat Movement")
+            return f"{done}, and Noncombat Movement is for units that did not (rulebook 11.1, page 74)"
+        if flags.get("naval_unloaded") or "transport_unloaded" in commitments:
+            return "came ashore from a ship this turn, and units move no further after going ashore (rulebook 11.4.1, page 76)"
+        if flags.get("air_transport_unloaded"):
+            return "was unloaded from a transport aircraft this turn and moves no further"
+        if "attrition" in commitments:
+            return ("made an attrition attack this turn, and units that make one cannot move in the same turn "
+                    "(rulebook 10.5.3, page 65)")
+        if flags.get("placed_this_turn"):
+            return "was placed this turn and moves from your next turn"
+        if flags.get("repairing") or "repair" in commitments:
+            return "is being repaired this turn"
+        if flags.get("strategic_moved") or flags.get("naval_strategic_moved"):
+            return "made a strategic move this turn, which ends its movement"
+        remaining = unit.get("movement_remaining")
+        if isinstance(remaining, int) and remaining <= 0 and unit.get("movement_allowance"):
+            return "has used all its movement this turn"
+        militia = unit.get("type") == "militia"
+        if noncombat:
+            return "has no move it may make from here" + (
+                ": Militia start and end Noncombat Movement only in their Home Country (rulebook 11.1, page 74)"
+                if militia else "")
+        if domain == "land":
+            # Combat Movement offers a land unit only attacks (docs/engine/movement.md, section 3) and
+            # boarding a ship or a transport aircraft (`naval_load`, `air_load`).
+            return "can neither attack from here nor board a transport" + (
+                ": Militia start and end a combat move only in their Home Country (rulebook 9.2, page 54)" if militia
+                else "; moves into your own or friendly land come in Noncombat Movement")
+        return "has no mission it may fly from here" if domain == "air" else "has no move it may make now"
+
+    def group_notes(self, kind: str, described: list[Mapping[str, Any]]) -> dict[str, str]:
+        """What a person should know before choosing under a heading, by its key: in a movement phase
+        with units aboard ships that may land or go ashore, that their ship then moves no further this
+        turn (rulebook 9.4.3, page 58)."""
+        if kind in ("combat_movement", "non_combat_movement") and any(
+                item["kind"] in ("naval_declare_assault", "naval_unload") for item in described):
+            return {"cargo": "Once a unit lands or goes ashore from a ship, that ship moves no further this turn "
+                             "(rulebook 9.4.3, page 58): sail it where it should end the turn first."}
+        return {}
+
     def _generic(self, result, parameters, state, nation) -> None:
         unit = parameters.get("unit")
         if self.unit(state, unit) is not None:

@@ -128,6 +128,19 @@ export function ownerOf(record) {
   return record?.nation ?? record?.owner ?? record?.possessor ?? record?.current_owner ?? record?.faction ?? null;
 }
 
+/** What a unit is doing where it stands, as the state records it, in the words the board's labels
+ * use after its type: "in the air", an aircraft that has flown and not landed yet; "on patrol", on
+ * Maritime Air Patrol; "landing", aboard a ship and declared into an amphibious assault; "aboard",
+ * any other unit carried by a ship or an aircraft; "" for a unit that simply stands in its zone. */
+export function unitState(unit) {
+  if (unit?.turn_flags?.air_in_flight) return 'in the air';
+  if (unit?.game_flags?.on_map) return 'on patrol';
+  if (!unit?.carried_by) return '';
+  const commitments = unit.commitments || [];
+  const landing = Array.isArray(commitments) ? commitments.includes('assault_declared') : Boolean(commitments.assault_declared);
+  return landing ? 'landing' : 'aboard';
+}
+
 const identityKey = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function factionIdentity(value, replay) {
   if (value === null || value === undefined || value === '') return null;

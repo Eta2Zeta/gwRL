@@ -159,6 +159,20 @@ a land zone next to the ship's sea zone (`naval_load`) and ashore the same way
 (`naval_unload`, in Noncombat Movement). Cargo may stay aboard from turn to
 turn.
 
+**A ship that unloads moves no further that turn** (rulebook 9.4.3, page 58,
+and 11.4.1, page 76; for Japan's destroyers, Japan's national rule sheet,
+page 4, "Destroyer Transports"). Declaring an amphibious assault is unloading:
+`naval_declare_assault` sets the ship's remaining movement to 0 and marks it
+unloaded (`applyNavalOperationAction` in `src/naval_operations.cpp`), as going
+ashore does (`unloadCargo` in `src/naval_movement.cpp`), and `available` in
+`src/naval_movement.cpp` then offers the ship no fleet order for the rest of
+the turn, Noncombat Movement included. A ship that is to end its turn
+elsewhere must sail there before its cargo lands. Other cargo still aboard may
+land from it in the same Combat Movement, but may not go ashore in Noncombat
+Movement: it stays aboard until the next turn (rulebook 10.8.3, page 71;
+`canUnload`). In Noncombat Movement a ship may put its units ashore in one or
+more of the land zones next to it.
+
 **An amphibious assault** is a landing against enemy land.
 
 1. **Declared** in Combat Movement (`naval_declare_assault`): the transport,

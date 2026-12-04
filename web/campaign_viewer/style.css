@@ -45,6 +45,7 @@
 .map-node .air-mark.patrol { fill: #1f66b3; }
 .map-node .roster-line.flying { fill: #1a57a0; font-weight: 650; }
 .map-node .roster-line.patrol { fill: #2c6cb5; }
+.map-node .roster-line.landing { fill: #a73b2c; font-weight: 650; }
 .map-legend .legend-air i { border-radius: 2px; background: #d9e9fb; border: 2px solid #1f66b3; }
 .map-node.battle .node-card { stroke: #a73b2c; stroke-width: 2; }
 .battle-disc { fill: #9f3029; stroke: #fffdf6; stroke-width: 1; }

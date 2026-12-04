@@ -154,10 +154,33 @@ that list, and every action of the list can be reached from the panel.
   in Suiyuan", with each side's rolls, "Japan rolled 3 dice: 1 hit", and its
   losses. Closed, the block still shows the last line.
 - **What a zone holds.** Zoomed in, the map's labels list each zone's units by
-  type with their numbers ([the Observatory's guide](README.md) says when).
-  With a zone chosen, a line under the decision says who holds it and which
-  units stand in it; the location inspector below has the rest. Pointing at a
-  row that goes to a zone, such as an attack, says the same of that zone.
+  type with their numbers ([the Observatory's guide](README.md) says when);
+  units aboard a ship that are declared into an amphibious assault read
+  "landing", in red. With a zone chosen, a line under the decision says who
+  holds it and which units stand in it, in the same words; the location
+  inspector below has the rest. Pointing at a row that goes to a zone, such as
+  an attack, says the same of that zone.
+- **Units that cannot act.** In Combat Movement and Noncombat Movement, your
+  units that no legal action moves are listed too, in grey, each with why, as
+  the game's state records it (`ActionText.held` in
+  `studies/campaign/action_text.py`). They stand in a chosen zone's list under
+  their heading, after the stacks that can act, so that a zone where only such
+  units stand can be chosen as well; the whole list ends with all of them,
+  folded, one type held for one reason in several zones as one entry; and the
+  filter finds them by the words typed. "Naval Transport ×3 · sea zone P32:
+  Each is landing its cargo in Hunan, and a ship that unloads moves no further
+  this turn (rulebook 9.4.3, page 58)." The reasons follow the engine's own
+  tests, the most telling first: cargo declared into a landing; a ship that
+  has unloaded; a unit in a battle; a skeleton crew or a damaged port; in
+  Noncombat Movement a unit that moved in Combat Movement; a unit that came
+  ashore; an attrition attack; a unit placed or repaired this turn; a strategic
+  move; movement used up. A unit with none of these is told what the phase
+  offers: in Combat Movement a land unit can only attack or board a transport,
+  and a Militia only in its Home Country. Before a landing the heading of the
+  units aboard says what it costs: once a unit lands or goes ashore from a
+  ship, that ship moves no further this turn, so it should be sailed where it
+  is to end the turn first (`ActionText.group_notes`;
+  [naval operations, section 6](../../docs/engine/naval.md#6-transports-and-landings)).
 - **Ending a phase.** The green button at the foot of the panel, when the rules
   allow the phase to end. It asks first, as does every action that cannot be
   put right later: a declaration of war, an attack that starts one, giving a

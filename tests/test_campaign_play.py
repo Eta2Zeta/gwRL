@@ -400,7 +400,7 @@ class ActionTextTests(unittest.TestCase):
         nodes = env.context()["geography"]["nodes"]
         rng = random.Random(77)
         groups = {key for key, _ in GROUPS}
-        described, kinds, tones = 0, set(), set()
+        described, kinds, tones, whys = 0, set(), set(), set()
         while not env.is_terminal():
             if env.decision_kind() == "chance":
                 env.resolve_chance()
@@ -429,10 +429,29 @@ class ActionTextTests(unittest.TestCase):
                 kinds.add(item["kind"])
                 tones.add(item["tone"])
                 described += 1
+            # In a movement phase every unit of the moving nations either acts or is listed with why.
+            kind = env.decision_kind()
+            if kind in ("combat_movement", "non_combat_movement"):
+                items = [text.describe(action.features(), state) for action in actions]
+                nation = state["current_nation"]
+                acting = {item["unit"] for item in items if item["unit"]}
+                held = text.held(kind, items, state, nation)
+                listed = [unit for entry in held for unit in entry["units"]]
+                moving = {item["nation"] for item in items if item["nation"]} | {nation}
+                self.assertEqual(len(listed), len(set(listed)))
+                self.assertFalse(acting & set(listed))
+                self.assertEqual(set(listed) | (acting & set(state["units"])),
+                                 {unit for unit, record in state["units"].items() if record["owner"] in moving})
+                for entry in held:
+                    self.assertIn(entry["group"], groups)
+                    self.assertNotIn("_", entry["text"] + entry["label"], entry)
+                    self.assertTrue(entry["text"].startswith("Each " if len(entry["units"]) > 1 else "It "))
+                    whys.add(entry["why"].split(" (")[0].split(":")[0].split(";")[0])
             env.apply_action(rng.choice(actions))
         self.assertGreater(described, 5000)
         self.assertGreater(len(kinds), 30)
         self.assertLessEqual({"go", "attack", "air", "money", "chance", "plain"}, tones)
+        self.assertGreater(len(whys), 3, whys)
 
     def test_a_unit_bought_for_no_place_names_the_zones_that_can_build_it(self):
         env = make_env(7, calendar_rounds=2)
@@ -590,6 +609,75 @@ class ActionTextTests(unittest.TestCase):
                          f"afterwards, as your airfields and carriers stand now: {text.unit_type(unit['type'])} over "
                          f"{text.zone(far['to'])}, {left} {'move' if left == 1 else 'moves'} left. Take back its "
                          "mission, or bring a carrier within its reach first.")
+
+    def test_a_ship_that_lands_its_cargo_moves_no_further_and_the_page_says_why(self):
+        env = make_env(20261209, calendar_rounds=2)
+        text = ActionText(env.context())
+
+        def now():
+            state = snapshot(env)
+            return state, [text.describe(action.features(), state) for action in env.legal_actions()]
+
+        def play(item):
+            env.apply_action(next(action for action in env.legal_actions() if action.id == item["id"]))
+
+        def offered(items, unit):
+            return any(item["kind"] == "naval_start_move" and item["unit"] == unit for item in items)
+
+        note = ("Once a unit lands or goes ashore from a ship, that ship moves no further this turn "
+                "(rulebook 9.4.3, page 58): sail it where it should end the turn first.")
+        # Japan goes to war with China overland, puts an Infantry from Korea aboard its transport in
+        # sea zone P15 and sails it to sea zone P32, beside Hunan.
+        state, actions, described = japan_decision(env, text, "combat_movement")
+        play(next(item for item in described if item["kind"] == "movement_route" and item.get("attacks")))
+        state, described = now()
+        load = next(item for item in described if item["kind"] == "naval_load" and item["from"] == "land_korea"
+                    and item["to"] == "sea_p15")
+        cargo, transport = load["unit"], load["units"][1]
+        play(load)
+        self.assertEqual(text.group_notes("combat_movement", now()[1]), {})  # Nothing aboard can land yet.
+        play(next(item for item in now()[1] if item["kind"] == "naval_start_move" and item["unit"] == transport))
+        play(next(item for item in now()[1] if item["kind"] == "naval_route" and item["text"] == "Sail to sea zone P32"
+                  and not item["detail"]))
+        state, described = now()
+        landing = next(item for item in described if item["kind"] == "naval_declare_assault"
+                       and item["to"] == "land_china_hunan")
+        # Before the landing: the ship may still sail, and the heading of the units aboard warns what landing costs.
+        self.assertTrue(offered(described, transport))
+        self.assertEqual(text.group_notes("combat_movement", described), {"cargo": note})
+        play(landing)
+        state, described = now()
+        self.assertFalse(offered(described, transport))
+        held = {unit: entry for entry in text.held("combat_movement", described, state, "japan")
+                for unit in entry["units"]}
+        self.assertEqual((held[transport]["group"], held[transport]["from"], held[transport]["label"]),
+                         ("sea", "sea_p32", "Naval Transport (carrying Infantry)"))
+        self.assertEqual(held[transport]["text"], "It is landing its cargo in Hunan, and a ship that unloads moves "
+                                                  "no further this turn (rulebook 9.4.3, page 58).")
+        self.assertEqual((held[cargo]["group"], held[cargo]["text"]),
+                         ("cargo", "It lands in Hunan in an amphibious assault, in the Combat phase."))
+        # A unit with no attack in reach and nothing to board says so; a Militia, why it may not attack.
+        reasons = {state["units"][unit]["type"]: entry["text"] for unit, entry in held.items()
+                   if state["units"][unit]["zone"].startswith("land_")}
+        self.assertTrue(reasons["infantry"].endswith("can neither attack from here nor board a transport; moves "
+                                                     "into your own or friendly land come in Noncombat Movement."))
+        self.assertTrue(reasons["militia"].endswith("can neither attack from here nor board a transport: Militia "
+                                                    "start and end a combat move only in their Home Country "
+                                                    "(rulebook 9.2, page 54)."))
+        # A Destroyer sails on to sea zone P41, where no port of Japan's lies.
+        destroyer = next(item for item in described if item["kind"] == "naval_start_move"
+                         and item["subject_label"] == "Destroyer" and item["from"] == "sea_p15")["unit"]
+        play(next(item for item in described if item["kind"] == "naval_start_move" and item["unit"] == destroyer))
+        play(next(item for item in now()[1] if item["kind"] == "naval_route" and item["text"] == "Sail to sea zone P41"))
+        # In Noncombat Movement the transport still may not sail, nor the Destroyer, which moved in Combat Movement.
+        state, actions, described = japan_decision(env, text, "non_combat_movement")
+        self.assertFalse(offered(described, transport) or offered(described, destroyer))
+        held = {unit: entry for entry in text.held("non_combat_movement", described, state, "japan")
+                for unit in entry["units"]}
+        self.assertEqual(held[transport]["why"], "landed its cargo in Hunan this turn, and a ship that unloads "
+                                                 "moves no further this turn (rulebook 9.4.3, page 58)")
+        self.assertEqual(held[destroyer]["text"], "It moved in Combat Movement, and Noncombat Movement is for units "
+                                                  "that did not (rulebook 11.1, page 74).")
 
     def test_an_aircraft_left_in_the_air_is_why_noncombat_movement_cannot_end(self):
         env = make_env(7, calendar_rounds=2)
