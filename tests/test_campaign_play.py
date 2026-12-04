@@ -458,11 +458,19 @@ class ActionTextTests(unittest.TestCase):
                                  or next((action for action in actions if action.id.endswith(":play:end_phase")
                                           or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
 
+        # An aircraft sent on patrol stays over its sea zone, named as on patrol, and holds no phase up.
+        state, actions, described = japan("combat_movement")
+        patrol = next(item for item in described if item["kind"] == "air_start_patrol")
+        env.apply_action(next(action for action in actions if action.id == patrol["id"]))
         state, actions, described = japan("non_combat_movement")
+        patrolling = [item for item in described if item["unit"] == patrol["unit"]]
+        self.assertEqual({item["kind"] for item in patrolling}, {"air_end_patrol"})
+        self.assertTrue(all(item["subject_label"].endswith("(on patrol)") for item in patrolling))
         self.assertTrue(any(item["role"] == "end_phase" for item in described))
         self.assertIsNone(text.blocked("non_combat_movement", described, state, "axis"))
         # A flight that does not land is told from a landing, and listed after the landings of its stack.
-        flight = next(item for item in described if item["kind"] == "air_fly" and item["to"].startswith("land_"))
+        flight = next(item for item in described if item["kind"] == "air_fly" and item["to"].startswith("land_")
+                      and item["unit"] != patrol["unit"])
         self.assertTrue(flight["text"].endswith("without landing") and flight["secondary"])
         stack = [item for item in described if item["subject"] == flight["subject"]]
         landings = [item for item in stack if item["kind"] == "air_land_noncombat"]

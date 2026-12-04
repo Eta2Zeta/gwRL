@@ -363,6 +363,8 @@ const rosterFixture = {
     units:{a:{id:'a',type:'infantry',owner:'kmt',zone:'land_china_hopeh'},
       b:{id:'b',type:'infantry',owner:'kmt',zone:'land_china_hopeh'},
       c:{id:'c',type:'militia',owner:'kmt',zone:'land_china_hopeh'},
+      f:{id:'f',type:'fighter',owner:'kmt',zone:'land_china_hopeh',turn_flags:{air_in_flight:1}},
+      p:{id:'p',type:'seaplane',owner:'japan',zone:'sea_p14',turn_flags:{on_map:1},game_flags:{on_map:1}},
       t:{id:'t',type:'naval_transport',owner:'japan',zone:'sea_p14',cargo:['m']},
       m:{id:'m',type:'marine',owner:'japan',zone:'sea_p14',carried_by:'t'}}},
   steps:[],
@@ -373,24 +375,34 @@ const cardOf = (id) => descendants(labelOf(id)).find((child) => child.getAttribu
 map.getBoundingClientRect = () => ({ left:0, top:0, width:800, height:800*boardHeight/boardWidth });
 mapKey('0');
 assert.equal(cardOf('land_china_hopeh').getAttribute('data-size'), 'compact', 'A small board keeps to names and numbers');
-assert.equal(labelOf('land_china_hopeh').getAttribute('aria-label'), 'Hopeh · KMT · 1 IPP · 3 units: Infantry ×2, Militia ×1');
+assert.equal(labelOf('land_china_hopeh').getAttribute('aria-label'),
+  'Hopeh · KMT · 1 IPP · 4 units: Fighter in the air ×1, Infantry ×2, Militia ×1');
 assert.equal(labelOf('sea_p14').getAttribute('aria-label'),
-  'P14 · Sea zone · 2 units: Japan: Marine aboard ×1, Naval Transport ×1');
+  'P14 · Sea zone · 3 units: Japan: Marine aboard ×1, Naval Transport ×1, Seaplane on patrol ×1');
+// A zone with an aircraft that has flown and not landed is marked at every size of
+// its label; one whose aircraft is on patrol is not.
+const classesOf = (node) => (node.getAttribute('class') || '').split(/\s+/);
+assert.ok(classesOf(labelOf('land_china_hopeh')).includes('airborne'));
+assert.ok(!classesOf(labelOf('sea_p14')).includes('airborne'));
+assert.equal(descendants(cardOf('land_china_hopeh')).filter((item) => item.getAttribute?.('class') === 'air-disc').length, 1);
+assert.equal(descendants(cardOf('sea_p14')).filter((item) => item.getAttribute?.('class') === 'air-disc').length, 0);
 map.getBoundingClientRect = () => ({ left:0, top:0, width:1400, height:1400*boardHeight/boardWidth });
 mapKey('0');
 const hopehCard = cardOf('land_china_hopeh');
 assert.equal(hopehCard.getAttribute('data-size'), 'units');
-const linesOf = (card) => descendants(card).filter((item) => item.getAttribute?.('class') === 'roster-line')
-  .map((line) => textOf(line).replace(/\s+/g, ' ').trim());
-assert.deepEqual(linesOf(hopehCard), ['Infantry ×2', 'Militia ×1']);
+const rosterLines = (card) => descendants(card).filter((item) => classesOf(item).includes('roster-line'));
+const linesOf = (card) => rosterLines(card).map((line) => textOf(line).replace(/\s+/g, ' ').trim());
+assert.deepEqual(linesOf(hopehCard), ['Fighter in the air ×1', 'Infantry ×2', 'Militia ×1']);
+assert.deepEqual(rosterLines(hopehCard).map((line) => classesOf(line).includes('flying')), [true, false, false],
+  'the aircraft in the air comes first and is told apart');
 assert.equal(descendants(hopehCard).filter((item) => item.getAttribute?.('class') === 'roster-nation').length, 0,
   'The holder already says whose units these are');
 const seaCard = cardOf('sea_p14');
 assert.equal(seaCard.getAttribute('data-size'), 'units');
 assert.deepEqual(descendants(seaCard).filter((item) => item.getAttribute?.('class') === 'roster-nation').map(textOf)
   .map((text) => text.trim()), ['Japan']);
-assert.deepEqual(linesOf(seaCard), ['Marine aboard ×1', 'Naval Transport ×1']);
+assert.deepEqual(linesOf(seaCard), ['Marine aboard ×1', 'Naval Transport ×1', 'Seaplane on patrol ×1']);
 const face = (card) => card.childNodes.find((child) => child.getAttribute('class') === 'node-card');
-assert.equal(Number(face(seaCard).getAttribute('height')), 39 + 3 * 13, 'one line for the nation and one for each type');
+assert.equal(Number(face(seaCard).getAttribute('height')), 39 + 4 * 13, 'one line for the nation and one for each type');
 map.getBoundingClientRect = previousBounds;
 console.log('Campaign viewer interaction checks passed, including original nationality, alignment history, unpossessed land and unit lists on zoomed labels');

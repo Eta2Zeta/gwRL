@@ -267,6 +267,8 @@ class ActionText:
         notes = []
         if (unit.get("turn_flags") or {}).get("air_in_flight"):
             notes.append("in the air")  # It has flown and not landed yet (`moveFlight` in src/air.cpp).
+        elif (unit.get("game_flags") or {}).get("on_map"):
+            notes.append("on patrol")  # On Maritime Air Patrol over a sea zone (RB 9.3.1; docs/engine/air.md, section 5).
         carrier = self.unit(state, unit.get("carried_by")) if unit.get("carried_by") else None
         if carrier is not None:
             notes.append(f"aboard {a(self.unit_type(carrier.get('type')))}")

@@ -19,8 +19,14 @@ zone's units by type with their numbers, such as "Infantry ×2", wherever the
 list fits beside the other labels (`layoutMapNodes` in `app.js`). The list
 names the nation where the zone's holder does not say whose the units are, as
 at sea or in a battle, and lists a unit carried by a ship or an aircraft as
-aboard. Pointing at a label shows the same list at any zoom. The Connections
-checkbox shows passable links from the scenario.
+aboard. Pointing at a label shows the same list at any zoom.
+
+A label is tinted blue and carries a ✈ mark, at every size, while an aircraft
+in its zone has flown and not landed yet (`air_in_flight` among the unit's turn
+flags, which `moveFlight` in `src/air.cpp` sets). Its list names those aircraft
+first, in blue, as in the air. An aircraft on Maritime Air Patrol is listed as
+on patrol and does not mark the label: it stays over its sea zone. The
+Connections checkbox shows passable links from the scenario.
 
 Scroll, pinch or use the +/− buttons to zoom. Drag to pan. With the map focused,
 the arrow keys pan, +/− zoom and 0 fits the full board. The timeline, playback

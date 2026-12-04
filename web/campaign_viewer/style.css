@@ -38,6 +38,11 @@
 .total-pill { fill: #e4e8de; }
 .city-dot { fill: #536668; }
 .map-node .change-ring { fill: none; stroke: #ffca35; stroke-width: 3; stroke-dasharray: 5 3; }
+.map-node.airborne .node-card { fill: #d9e9fb; stroke: #1f66b3; stroke-width: 2; }
+.map-node .air-disc { fill: #1f66b3; stroke: #fffdf6; stroke-width: 1; }
+.map-node .air-mark { fill: white; font-size: 10px; }
+.map-node .roster-line.flying { fill: #1a57a0; font-weight: 650; }
+.map-legend .legend-air i { border-radius: 2px; background: #d9e9fb; border: 2px solid #1f66b3; }
 .map-node.battle .node-card { stroke: #a73b2c; stroke-width: 2; }
 .battle-disc { fill: #9f3029; stroke: #fffdf6; stroke-width: 1; }
 .map-node .battle-mark { fill: white; font-size: 12px; font-weight: 700; }

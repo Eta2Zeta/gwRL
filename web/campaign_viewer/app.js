@@ -218,21 +218,29 @@ function renderMap(changed = new Set(), before = null) {
     const stacks = [...counts].sort((a, b) => b[1] - a[1]);
     // Each nation's units by type, the most numerous first. A unit carried by
     // a ship or an aircraft is told apart from one that stands in the zone.
+    // An aircraft that has flown and not landed yet is in the air; it is listed
+    // first, and its zone's label is marked for as long as one is.
+    const inFlight = (unit) => Boolean(unit.turn_flags?.air_in_flight);
+    const flying = units.filter(inFlight).length;
     const rosters = stacks.map(([nation]) => {
       const types = new Map();
       for (const unit of units) {
         if (ownerOf(unit) !== nation) continue;
-        const type = `${human(unit.type)}${unit.carried_by ? ' aboard' : ''}`;
+        const state = inFlight(unit) ? ' in the air' : unit.game_flags?.on_map ? ' on patrol'
+          : unit.carried_by ? ' aboard' : '';
+        const type = `${human(unit.type)}${state}`;
         types.set(type, (types.get(type) || 0) + 1);
       }
-      return { nation, types: [...types].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) };
+      const airborne = ([type]) => (type.endsWith(' in the air') ? 0 : 1);
+      return { nation, types: [...types].sort((a, b) => airborne(a) - airborne(b) || b[1] - a[1]
+        || a[0].localeCompare(b[0])) };
     });
     // The nation is named where the zone's holder does not already say whose the units are.
     const named = rosters.length > 1 || (rosters.length === 1 && (sea || rosters[0].nation !== identity.owner));
     const lines = [];
     for (const { nation, types } of rosters) {
       if (named) lines.push({ text: human(nation), nation, heading: true });
-      for (const [type, count] of types) lines.push({ text: type, count, nation });
+      for (const [type, count] of types) lines.push({ text: type, count, nation, flying: type.endsWith(' in the air') });
     }
     if (lines.length > ROSTER_LINES) {
       const rest = lines.splice(ROSTER_LINES - 1).filter((line) => !line.heading).length;
@@ -245,7 +253,7 @@ function renderMap(changed = new Set(), before = null) {
     const inBattle = fighting.has(id);
     const isChanged = changed.has(id);
     const group = svgElement('g', { transform:`translate(${x},${y})`, class:
-      `map-node${sea ? ' sea-node' : ''}${inBattle ? ' battle' : ''}${isChanged ? ' changed' : ''}`,
+      `map-node${sea ? ' sea-node' : ''}${flying ? ' airborne' : ''}${inBattle ? ' battle' : ''}${isChanged ? ' changed' : ''}`,
       tabindex:0, role:'button', 'aria-label':description, 'data-location':id, 'aria-pressed':id === UI.selected });
     const color = sea ? '#426975' : factionColor(identity.owner);
     const symbol = svgElement('g');
@@ -254,7 +262,7 @@ function renderMap(changed = new Set(), before = null) {
     const card = svgElement('g');
     symbol.append(leader, pin, card);
     group.append(svgElement('title', {}, description), symbol);
-    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, lines, named, inBattle,
+    const label = { id, x, y, name, subtitle, color, total:units.length, stacks, lines, named, flying, inBattle,
       isCity:node.is_city, isChanged, group, symbol, card, leader };
     const select = () => {
       if (Date.now() < UI.suppressClickUntil) return;
@@ -390,7 +398,7 @@ function drawMapLabel(label, size, width, height) {
       } else if (line.more) {
         card.append(svgElement('text', { x:indent, y, class:'node-subtitle' }, line.text));
       } else {
-        const text = svgElement('text', { x:indent, y, class:'roster-line' }, line.text);
+        const text = svgElement('text', { x:indent, y, class:`roster-line${line.flying ? ' flying' : ''}` }, line.text);
         text.append(svgElement('tspan', { dx:3, class:'roster-count' }, `×${line.count}`));
         card.append(text);
       }
@@ -412,6 +420,10 @@ function drawMapLabel(label, size, width, height) {
   if (label.inBattle) {
     card.append(svgElement('circle', { cx:width-1, cy:0, r:8, class:'battle-disc' }),
       svgElement('text', { x:width-1, y:4, 'text-anchor':'middle', class:'battle-mark' }, '⚔'));
+  }
+  if (label.flying) {
+    card.append(svgElement('circle', { cx:1, cy:0, r:8, class:'air-disc' }),
+      svgElement('text', { x:1, y:3.5, 'text-anchor':'middle', class:'air-mark' }, '✈'));
   }
 }
 

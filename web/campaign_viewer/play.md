@@ -119,7 +119,9 @@ that list, and every action of the list can be reached from the panel.
   carrier, flies the aircraft there and lands it, and so does a click on a
   marked zone. **Fly to** a zone **without landing** moves it and leaves it in
   the air, to fly on or to land later; its stack then reads "in the air". These
-  flights are listed after a stack's landings.
+  flights are listed after a stack's landings. On the map the label of a zone
+  with an aircraft in the air is tinted blue and carries a ✈ mark, so the
+  aircraft that have yet to land can be found at a glance.
 - **Take back.** Your last action can be taken back while nothing but your own
   forced moves and passes on declaration offers have followed it: once dice
   were rolled or the network has acted, it stands.
