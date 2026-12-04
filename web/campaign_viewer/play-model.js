@@ -47,7 +47,8 @@ export function buildMenu(decision) {
     let row = rows.get(rowKey);
     if (!row) {
       row = { type: 'row', key: rowKey, group: action.group, subject, text: action.text, to: action.to ?? null,
-        sites: action.sites || [], secondary: Boolean(action.secondary), variants: [], actions: [] };
+        sites: action.sites || [], secondary: Boolean(action.secondary), tone: action.tone || 'plain',
+        variants: [], actions: [] };
       rows.set(rowKey, row);
       menu.rows.push(row);
       holder.push(row);
@@ -114,6 +115,34 @@ export function rowFor(rows) {
 
 /** Whether a zone can be reached only by lesser ways: an aircraft sent there would stay in the air. */
 export const lesserOnly = (rows) => Boolean(rows?.length) && rows.every((row) => row.secondary);
+
+/** How the board colours a zone that rows aim at: by what the row a click there plays does (its
+ * tone: an attack, a move, ...), and as air where the zone can be reached only without landing. */
+export function targetTone(rows) {
+  if (lesserOnly(rows)) return 'air';
+  return (rowFor(rows) || rows?.[0])?.tone || 'go';
+}
+
+/** A stack's rows as a person reads them. Rows that say the same but for the zone they aim at,
+ * such as "Land in Korea" and "Land in Rehe", become one sentence with a blank, "Land in …",
+ * followed by their zones; every other row stands alone. Only `least` or more zones are worth a
+ * blank. `nameOf` gives a zone's name as the sentences write it. */
+export function sentenceGroups(rows, nameOf, least = 3) {
+  const groups = [];
+  const byTemplate = new Map();
+  for (const row of rows) {
+    const name = row.to ? nameOf(row.to) : '';
+    const at = name ? row.text.indexOf(name) : -1;
+    const template = at >= 0 ? `${row.text.slice(0, at)}…${row.text.slice(at + name.length)}` : null;
+    const key = template && `${row.tone}|${template}`;
+    if (key && byTemplate.has(key)) { byTemplate.get(key).rows.push(row); continue; }
+    const group = { template, tone: row.tone, rows: [row] };
+    if (key) byTemplate.set(key, group);
+    groups.push(group);
+  }
+  return groups.flatMap((group) => (group.template && group.rows.length >= least ? [group]
+    : group.rows.map((row) => ({ template: null, tone: row.tone, rows: [row] }))));
+}
 
 /** Zones where something waits to be done before any stack is chosen: those
  * that rows outside any subject aim at, such as the battles to fight, and those

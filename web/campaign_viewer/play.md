@@ -68,20 +68,37 @@ that list, and every action of the list can be reached from the panel.
 - **Groups and stacks.** The actions are grouped by what acts: land units,
   aircraft, ships, units aboard transports, battles, purchases and so on. Units
   a person cannot tell apart, of one type and one state in one zone, are one
-  stack, such as "Infantry ×3 · Nanking", and the stack's rows say what it can
-  do. A row plays the action for one unit; **all 3** plays it for each unit of
-  the stack, one after another. Where one thing can be done in several ways,
-  such as an aircraft's routes to one zone, the row plays the first, shortest
-  way and a line under it opens the others.
+  stack, such as "Infantry ×3 · Nanking", and the stack's choices say what it
+  can do. Choices that read the same but for the zone they go to make one
+  sentence with a blank and a button for each zone: "Land in …" followed by
+  Korea, Rehe, Tokyo. Other choices stand as rows. A stack of several units
+  has a switch, **A click acts with one unit · all 3**: with all chosen, a
+  button or a row plays the action for each unit that can, one after another.
+  Where one thing can be done in several ways, such as an aircraft's routes to
+  one zone or the empty transport a unit boards, the button plays the first,
+  shortest way; **Every way, one by one** under the stack lists every action of
+  the stack as a row, each way and each unit apart.
+- **Colours.** One colour means one thing, in the list and on the map, as the
+  key above the list says. Green marks your units that can act: their stacks
+  in the list, and their zones on the map. What a choice does gives its row or
+  button its colour (`TONES` in `studies/campaign/action_text.py`): yellow, a
+  unit or a piece goes to a zone and stays there, a move, boarding, going
+  ashore, a landing, a placement; red, an attack, which starts or joins a
+  battle or a war; blue, an aircraft stays in the air; brown, a unit is lost;
+  violet, a die decides, as in research; teal, it costs IPP. A choice of none
+  of these, such as starting a fleet order, has no colour.
 - **The map.** Zones where you can act are outlined in green: where your units
   can act, and in Production where a factory or a shipyard of yours stands.
   Choose a zone to list what stands in it, its units' actions first, then what
   can come to it from elsewhere. Choose a stack, in the list or by being the
-  only one in the zone, and the zones it can go to are marked in yellow; choose
-  one of them and the move is played. A fleet under orders, a retreating unit
-  and a landing aircraft are marked the same way at once, and so are the zones
-  that can take a finished unit in Place Units. Moving the pointer over a row
-  or a marked zone draws the route. Esc drops the choice.
+  only one in the zone, and the zones it can go to are marked in the colour of
+  what a click there does: yellow where it goes, red where it attacks, blue
+  where it could only fly over without landing. Choose a yellow or red zone and
+  the move is played. A fleet under orders, a retreating unit and a landing
+  aircraft are marked the same way at once, and so are the battles to fight in
+  Combat and the zones that can take a finished unit in Place Units. Moving the
+  pointer over a row, a zone button or a marked zone draws the route and
+  outlines the zones in dark dashes. Esc drops the choice.
 - **Buying and placing units.** A unit is bought for no place. The engine asks
   where it goes only in Place Units: at a factory, or for a ship at a shipyard,
   that has capacity left
@@ -89,7 +106,10 @@ that list, and every action of the list can be reached from the panel.
   Production, choosing a zone with a factory or a shipyard of yours lists first
   the units to build, those you can buy and the ships whose next stage you can
   pay, and then what is bought for the zone itself, such as a base or a
-  fortification. A line above them names what stands in the zone and how many
+  fortification. The units on offer stand in a table, with each one's price,
+  attack, defence and movement as printed, and what it carries; a click on a
+  line buys one. A ship built in stages shows its first payment and what all of
+  them come to. A line above them names what stands in the zone and how many
   units it can turn out this turn, the capacity the engine noted when the turn
   began (`ActionText.production` in `studies/campaign/action_text.py`). Which
   zones list a unit comes from the unit's row of the build chart, which says
@@ -105,7 +125,8 @@ that list, and every action of the list can be reached from the panel.
   the rolls of the twelve-sided die that pass the next stage, as the engine
   has them: "passes the stage on a roll of 1 to 8: 8 chances in 12" for
   Long-range Aircraft (`ActionText._economy_research`, from the technology's
-  number for that stage and `applyEconomyChance` in `src/economy.cpp`). The
+  number for that stage and `applyEconomyChance` in `src/economy.cpp`), and
+  under it what the technology gives, as the catalog describes it. The
   rulebook's technology chart prints that number as "8+", the roll needed or
   more; whether the engine should follow it is
   [Q-028](../../docs/questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints).
@@ -117,12 +138,15 @@ that list, and every action of the list can be reached from the panel.
   (`ActionText.queue` in `studies/campaign/action_text.py`, read from the
   construction queue of the game's state). It stands open in Production, once
   research is chosen, and in Place Units, and is one line in the other phases.
-  **What you have done in this phase** lists your own moves of the phase in
-  order, each sentence once with the number of times you made it, and after a
-  move that asked for a roll, the face the die showed and what the roll did:
-  "rolled 7, the research succeeded: stage 1 of 4 reached"
-  (`PlayGame._roll_outcome` in `studies/campaign/play.py`). Closed, the block
-  still shows the last move.
+  **What you have done this turn** lists, phase by phase, your own moves in
+  order, each sentence once with the number of times you made it, and under
+  each what followed from it, as the saved events record it: after a roll, the
+  face the die showed and what the roll did, "rolled 7, the research
+  succeeded: stage 1 of 4 reached" (`PlayGame._roll_outcome` in
+  `studies/campaign/play.py`); the units each side lost (`PlayGame._losses`);
+  the land that changed hands. Each battle has a line of its own, "Land battle
+  in Suiyuan", with each side's rolls, "Japan rolled 3 dice: 1 hit", and its
+  losses. Closed, the block still shows the last line.
 - **What a zone holds.** Zoomed in, the map's labels list each zone's units by
   type with their numbers ([the Observatory's guide](README.md) says when).
   With a zone chosen, a line under the decision says who holds it and which
@@ -137,9 +161,13 @@ that list, and every action of the list can be reached from the panel.
   (`PlayGame._new_wars`). When the rules do not let the phase end, a line
   stands where the button would, and says why as far as the game's state
   shows it (`ActionText.blocked` in `studies/campaign/action_text.py`): which
-  aircraft are still in the air in Noncombat Movement, that research is not
-  finished, that battles remain to be fought, or that something paid for can
-  still be placed, which Place Units asks for before it ends
+  aircraft are still in the air in Noncombat Movement; in Combat Movement,
+  which aircraft sent on a mission may have nowhere to land afterwards, with
+  the moves each has left, since the engine ends that phase only once every
+  aircraft in the air can land as the airfields and carriers stand
+  (`AirRules::phaseComplete` in `src/air.cpp`); that research is not finished;
+  that battles remain to be fought; or that something paid for can still be
+  placed, which Place Units asks for before it ends
   (`EconomyRules::phaseComplete` in `src/economy.cpp`).
 - **Aircraft.** In Noncombat Movement an aircraft's flight must end on the
   ground before the phase can end
@@ -147,15 +175,16 @@ that list, and every action of the list can be reached from the panel.
   `AirRules::phaseComplete` in `src/air.cpp`). **Land in** a zone, or on a
   carrier, flies the aircraft there and lands it, and so does a click on a
   marked zone. **Fly to** a zone **without landing** moves it and leaves it in
-  the air, to fly on or to land later; its stack then reads "in the air". These
-  flights are listed after a stack's landings. Blue stands for the air
-  throughout. In the list a landing is green and a flight that stays in the air
-  is blue, and the stack of an aircraft in the air is blue with a ✈ mark. On
-  the map the label of a zone with an aircraft in the air is tinted blue and
-  carries the same mark; with an aircraft chosen, the zones it can land in are
-  marked in yellow like any other destination, and those it could only fly
-  over in blue. A click on such a blue zone lists the flight instead of playing
-  it, so that an aircraft is left in the air only on purpose.
+  the air, to fly on or to land later; its stack then reads "in the air". Where
+  a stack can land, its flights that do not land wait folded under their
+  sentence, "Fly to … without landing: 19 zones". Blue stands for the air
+  throughout. A landing is yellow, like any place a unit goes, and a flight
+  that stays in the air is blue; the stack of an aircraft in the air is blue
+  with a ✈ mark. On the map the label of a zone with an aircraft in the air is
+  tinted blue and carries the same mark; with an aircraft chosen, the zones it
+  can land in are marked in yellow, and those it could only fly over in blue.
+  A click on such a blue zone lists the flight instead of playing it, so that
+  an aircraft is left in the air only on purpose.
 - **Take back.** Your last action can be taken back while nothing but your own
   forced moves and passes on declaration offers have followed it: once dice
   were rolled or the network has acted, it stands.
@@ -164,9 +193,13 @@ that list, and every action of the list can be reached from the panel.
   start an order with one ship, add ships from the same sea zone, then choose
   where the fleet sails, on the map or in the list. The panel says which ships
   the order holds so far. An order cannot be cancelled; it can be taken back.
-- **Battles.** The panel **Combat & dice** beside the decision shows the battle
-  the decision belongs to: both sides' units as they stand and the latest dice,
-  each with the unit that fired it and whether it hit.
+- **Battles.** A decision that belongs to a battle, such as a casualty or
+  whether to fight on, names the battle at the head of the panel: "Land
+  battle in Beiping · combat round 2", each side's units as they stand, and
+  each side's latest roll, "last roll: 2 hits from 4 dice". A casualty's row
+  gives the unit's printed values, so that the cheapest loss can be chosen. The
+  panel **Combat & dice** below shows the latest dice in full, each with the
+  unit that fired it and whether it hit.
 
 Under **How the game asks you**:
 
@@ -288,3 +321,18 @@ The first plays whole games over the server's endpoints with a scripted
 stand-in for the person against a tiny untrained network, and checks the saved
 replay and move log, resuming, taking back and the server's refusals. The
 second checks the list and the page against a minimal DOM and scripted answers.
+
+Neither shows how the page looks. To look at it as Chrome renders it, start a
+second server for checks, on another port with a games folder of its own so
+that no person's game is touched, play it to the moment wanted, and take
+screenshots:
+
+```sh
+./.venv/bin/python -m studies.campaign.play --port 8771 --simulations 8 --games-dir /tmp/play-check
+node tools/screenshot_page.mjs plan.json
+```
+
+The plan names the page, the viewport and each shot: a script to run in the
+page first, such as `CAMPAIGN_PLAY.zoneChosen('sea_p14')` to choose a zone,
+and the element to take, such as `.decision-panel`
+(`tools/screenshot_page.mjs` says the whole form).

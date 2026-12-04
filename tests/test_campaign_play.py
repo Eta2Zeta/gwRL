@@ -19,7 +19,7 @@ import unittest
 import torch
 
 from studies.campaign import play, run, viewer
-from studies.campaign.action_text import GROUPS, PHASES, ActionText
+from studies.campaign.action_text import GROUPS, PHASES, TONES, ActionText
 from studies.campaign.curriculum import make_env
 from studies.campaign.model_export import save_model_export
 from studies.campaign.replay import frame_at, snapshot
@@ -400,7 +400,7 @@ class ActionTextTests(unittest.TestCase):
         nodes = env.context()["geography"]["nodes"]
         rng = random.Random(77)
         groups = {key for key, _ in GROUPS}
-        described, kinds = 0, set()
+        described, kinds, tones = 0, set(), set()
         while not env.is_terminal():
             if env.decision_kind() == "chance":
                 env.resolve_chance()
@@ -418,11 +418,21 @@ class ActionTextTests(unittest.TestCase):
                 self.assertTrue(item["to"] is None or item["to"] in nodes)
                 self.assertEqual(item["role"] == "end_phase", action.id.endswith(":play:end_phase"))
                 self.assertEqual(item["role"] == "pass", action.kind == "pass_interrupt")
+                # The colour of its row and of the zone it aims at: an attack is always one.
+                self.assertIn(item["tone"], TONES)
+                if item.get("attacks") or item.get("confirm") and "war" in str(item["confirm"]):
+                    self.assertEqual(item["tone"], "attack", item["label"])
+                if item["kind"] in ("air_land", "air_land_noncombat", "naval_load", "naval_unload", "economy_place"):
+                    self.assertEqual(item["tone"], "go", item["label"])
+                if item.get("purchase"):
+                    self.assertTrue(item["purchase"]["name"] and item["purchase"]["payments"], item["label"])
                 kinds.add(item["kind"])
+                tones.add(item["tone"])
                 described += 1
             env.apply_action(rng.choice(actions))
         self.assertGreater(described, 5000)
         self.assertGreater(len(kinds), 30)
+        self.assertLessEqual({"go", "attack", "air", "money", "chance", "plain"}, tones)
 
     def test_a_unit_bought_for_no_place_names_the_zones_that_can_build_it(self):
         env = make_env(7, calendar_rounds=2)
@@ -453,6 +463,12 @@ class ActionTextTests(unittest.TestCase):
         self.assertEqual(placeless["Buy: Militia"]["sites"], [])  # Militia needs no factory.
         self.assertEqual(placeless["Buy: Upgrade an Infantry to Motorized Infantry"]["sites"], [])
         self.assertTrue(all(item["zones"] == item["sites"] for item in placeless.values()))
+        # For the page's table of purchases: the name, each payment and the printed values one by one.
+        self.assertEqual(placeless["Buy: Infantry"]["purchase"],
+                         {"name": "Infantry", "payments": [3], "stats": {"attack": 2, "defence": 4, "movement": 1}})
+        self.assertEqual(placeless["Buy: Battleship"]["purchase"]["payments"], [6, 6, 6])
+        self.assertEqual(placeless["Buy: Naval Transport"]["purchase"]["stats"]["carries"], 2)
+        self.assertTrue(all(item["tone"] == "money" for item in placeless.values() if item["role"] != "end_phase"))
         # A facility is bought for its own zone, whatever stands there.
         self.assertTrue(all(not item["sites"] for item in described if item["to"] is not None))
         production = text.production(state, "japan")
@@ -470,6 +486,8 @@ class ActionTextTests(unittest.TestCase):
         # A research attempt says which rolls pass the stage, and the engine passes exactly those.
         research = {item["id"]: item for item in described if item["kind"] == "economy_research"}
         self.assertTrue(research)
+        # It says what the technology gives, from the catalog, and is coloured as a roll of the die.
+        self.assertTrue(all(item["about"] and item["tone"] == "chance" for item in research.values()))
         numbers = set()
         for action in actions:
             if action.id not in research:
@@ -543,6 +561,30 @@ class ActionTextTests(unittest.TestCase):
         self.assertFalse(any(item["kind"] == "economy_place" for item in described))
         self.assertTrue(any(item["role"] == "end_phase" for item in described))
         self.assertEqual([line["text"] for line in text.queue(state, "japan")["earlier"]], ["Fleet Carrier"])
+
+    def test_an_aircraft_sent_beyond_its_return_is_why_combat_movement_cannot_end(self):
+        env = make_env(20261209, calendar_rounds=2)
+        text = ActionText(env.context())
+        state, actions, described = japan_decision(env, text, "combat_movement")
+        # An attack overland starts the war that opens attacks from the air; both are coloured as attacks.
+        attack = next(item for item in described if item["kind"] == "movement_route" and item.get("attacks"))
+        self.assertEqual(attack["tone"], "attack")
+        env.apply_action(next(action for action in actions if action.id == attack["id"]))
+        state, actions, described = japan_decision(env, text, "combat_movement")
+        missions = [item for item in described if item["kind"] == "air_ground_attack"]
+        self.assertTrue(missions and all(item["tone"] == "attack" for item in missions))
+        # The longest flight leaves the aircraft with no airfield or carrier in reach after its battle.
+        far = max(missions, key=lambda item: len(item["route"]))
+        env.apply_action(next(action for action in actions if action.id == far["id"]))
+        state, actions, described = japan_decision(env, text, "combat_movement")
+        self.assertFalse(any(item["role"] == "end_phase" for item in described))
+        unit = state["units"][far["unit"]]
+        left = unit["movement_remaining"]
+        self.assertEqual(text.blocked("combat_movement", described, state, "axis"),
+                         "Combat Movement cannot end while an aircraft sent on a mission may have nowhere to land "
+                         f"afterwards, as your airfields and carriers stand now: {text.unit_type(unit['type'])} over "
+                         f"{text.zone(far['to'])}, {left} {'move' if left == 1 else 'moves'} left. Take back its "
+                         "mission, or bring a carrier within its reach first.")
 
     def test_an_aircraft_left_in_the_air_is_why_noncombat_movement_cannot_end(self):
         env = make_env(7, calendar_rounds=2)

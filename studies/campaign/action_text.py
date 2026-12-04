@@ -54,6 +54,60 @@ REPEATABLE = frozenset({
     "naval_force_add", "naval_screen_add", "naval_select_bombardment", "economy_place", "economy_advance",
 })
 
+# What an action does to the person's side, which the play page shows as a colour on its row and on
+# the zone it aims at (web/campaign_viewer/play.css): "go", a unit or a piece ends up in a zone and
+# stays there (a move, boarding, going ashore, a landing, a placement, a retreat); "attack", it starts
+# or joins a battle, or a war; "air", an aircraft stays in the air; "loss", a unit is lost; "chance",
+# a die decides; "money", it costs IPP; "plain", anything else, such as a fleet order or a choice of
+# who takes part.
+TONES = ("go", "attack", "air", "loss", "chance", "money", "plain")
+ATTACK_KINDS = frozenset({
+    "air_ground_attack", "air_support", "air_assault", "air_escort", "air_screen_continue", "air_blitz",
+    "air_rocket_attack", "air_artillery_city_bomb", "air_bomb", "air_begin_bombing", "air_resume_bombing",
+    "naval_port_attack", "naval_air_attack", "naval_patrol_attack", "naval_engage_force", "naval_reaction_engage",
+    "land_begin_battle", "naval_begin_battle", "naval_begin_assault", "land_progress_battle",
+    "naval_progress_battle", "land_continue_fighting", "naval_continue_fighting", "land_declare_attrition",
+    "land_select_surprise_zone", "naval_select_surprise_zone", "naval_declare_assault",
+    "naval_finish_shore_selection", "air_scramble", "naval_scramble", "air_intercept", "air_defend",
+    "naval_sub_protected", "naval_sub_unprotected", "naval_patrol_engage", "naval_select_bombardment",
+    "politics_declare_war", "politics_priority_declare", "naval_entry_declare", "naval_entry_defender_declare",
+    "truce_break",
+})
+GO_KINDS = frozenset({
+    "movement_route", "naval_route", "naval_load", "naval_unload", "air_load", "air_unload", "air_allied_load",
+    "air_allied_unload", "naval_enter_port", "air_land", "air_land_noncombat", "naval_carrier_land",
+    "air_end_patrol", "land_retreat_unit", "naval_retreat_unit", "land_retreat_begin", "naval_retreat_begin",
+    "politics_relocate_neutral", "economy_place", "economy_lease_place", "recruitment_place_infantry",
+    "recruitment_place_militia", "movement_factory_rail", "naval_evacuate_port", "naval_strategic_pickup",
+    "politics_choose_capital",
+})
+AIR_KINDS = frozenset({"air_fly", "air_start_patrol"})
+LOSS_KINDS = frozenset({
+    "air_failed_landing", "land_take_casualty", "naval_take_casualty", "naval_shore_casualty",
+    "air_choose_casualty", "air_choose_technology_loss", "land_casualty_accept", "naval_casualty_accept",
+    "naval_shore_accept",
+})
+CHANCE_KINDS = frozenset({
+    "economy_research", "influence_roll", "recruitment_roll", "naval_discover_raider", "land_casualty_dispute",
+    "naval_casualty_dispute", "naval_shore_dispute", "naval_roll_capture",
+})
+MONEY_KINDS = frozenset({
+    "economy_purchase", "economy_advance", "economy_repair", "economy_lease_declare", "economy_lease_deliver",
+    "economy_lease_repair", "economy_lease_upgrade",
+})
+
+
+def tone(described: Mapping[str, Any]) -> str:
+    """What the action does, one of TONES, from its kind and from whether it attacks."""
+    kind = described.get("kind")
+    if described.get("attacks") or described.get("war") or kind in ATTACK_KINDS:
+        return "attack"
+    for kinds, name in ((AIR_KINDS, "air"), (LOSS_KINDS, "loss"), (CHANCE_KINDS, "chance"), (MONEY_KINDS, "money")):
+        if kind in kinds:
+            return name
+    return "go" if kind in GO_KINDS and described.get("to") else "plain"
+
+
 PHASES = {"production": "Production", "combat_movement": "Combat Movement", "combat": "Combat",
           "non_combat_movement": "Noncombat Movement", "place_units": "Place Units"}
 
@@ -167,8 +221,13 @@ class ActionText:
         self.unit_names: dict[str, str] = {}
         self.unit_classes: dict[str, tuple[str, ...]] = {}
         self.unit_values: dict[str, str] = {}
+        # The same printed values one by one, for a table: attack, defence, movement, carries, aircraft.
+        self.unit_stats: dict[str, dict[str, int]] = {}
         for unit in [*catalog.get("land_air", {}).get("units", []), *catalog.get("naval", {}).get("units", [])]:
             printed = (unit.get("states") or [{}])[0]  # The undamaged unit's printed values.
+            self.unit_stats[unit["id"]] = {label: int(printed[key]) for key, label in (
+                ("attack", "attack"), ("defense", "defence"), ("movement", "movement"), ("cargo_capacity", "carries"),
+                ("carrier_capacity", "aircraft")) if isinstance(printed.get(key), int) and printed.get(key)}
             values = [f"{label} {printed[key]}" for key, label in (("attack", "attack"), ("defense", "defence"),
                                                                     ("movement", "movement")) if printed.get(key)]
             values += [f"{label} {printed[key]}" for key, label in (("cargo_capacity", "carries"),
@@ -194,6 +253,13 @@ class ActionText:
         # A technology's number for each of its four stages, from the rulebook's technology chart.
         self.technology_thresholds = {technology["id"]: list(technology.get("thresholds") or ())
                                       for technology in catalog.get("technologies", {}).get("technologies", [])}
+        # What a technology gives: the catalog's description of the technology's own rule.
+        self.technology_effects = {}
+        for technology in catalog.get("technologies", {}).get("technologies", []):
+            own = set(technology.get("abilities") or ()) | {technology["id"]}
+            self.technology_effects[technology["id"]] = next(
+                (str(rule.get("description", "")) for rule in technology.get("rules") or ()
+                 if rule.get("id") in own and rule.get("description")), "")
         self.rows = {row["id"]: row for row in catalog.get("build_charts", {}).get("rows", [])}
 
     # Names -----------------------------------------------------------------
@@ -514,7 +580,11 @@ class ActionText:
         "item", the project an action places or pays for; "from", the zone
         the subject is in; "to", the zone the action aims at; "text",
         what it does; "detail", what tells it from actions with the same text;
-        "note", the printed values of the unit that acts or is bought;
+        "note", the printed values of the unit that acts, is bought or is lost,
+        or a research attempt's chance; "about", what a technology gives;
+        "purchase", for a unit bought for no place, its name, its payments in
+        IPP (one, or one for each stage of construction) and its printed values
+        one by one;
         "label", the whole as one sentence; "zones" and "units", everything it
         touches; "route", the zones a unit or fleet passes from start to end,
         when the action moves one; "repeat", whether the same may be asked for
@@ -523,8 +593,9 @@ class ActionText:
         the map passes over, such as a flight that does not land; "confirm", a
         warning to show before it is played, or None; "sites",
         for a unit that is bought or paid for without a place, the zones with a
-        factory or a shipyard it can be placed at later; and, for an attack on
-        a land zone, "attacks", that zone.
+        factory or a shipyard it can be placed at later; "tone", what it does
+        to the person's side, one of TONES; and, for an attack on a land zone,
+        "attacks", that zone.
         """
         raw = features.get("action") or {}
         kind = raw.get("kind") or features.get("kind")
@@ -534,7 +605,7 @@ class ActionText:
                                   "repeat": kind in REPEATABLE,
                                   "subject": None, "subject_label": None, "unit": None, "item": None,
                                   "from": None, "to": None,
-                                  "text": words(kind), "detail": "", "note": "", "zones": [], "units": [],
+                                  "text": words(kind), "detail": "", "note": "", "about": "", "zones": [], "units": [],
                                   "sites": [], "secondary": False, "role": None, "confirm": None}
         handler = getattr(self, f"_{kind}", None)
         if handler is not None:
@@ -557,6 +628,9 @@ class ActionText:
         moves = (result["unit"] is not None or result["subject"] == "fleet|route") and result["from"] in self.nodes \
             and result["to"] in self.nodes and result["from"] != result["to"]
         result["route"] = result["zones"] if moves else []
+        if kind == "naval_route" and self._into_enemy(result, state):
+            result["attacks"] = result["to"]  # A fleet sailing at enemy ships in Combat Movement attacks them.
+        result["tone"] = tone(result)
         text = result["text"] + (f" ({result['detail']})" if result["detail"] else "")
         if result["subject_label"]:
             place = f", {self.zone(result['from'])}" if result["from"] in self.nodes and result["unit"] else ""
@@ -564,6 +638,15 @@ class ActionText:
         else:
             result["label"] = text
         return result
+
+    def _into_enemy(self, result: Mapping[str, Any], state: Mapping[str, Any]) -> bool:
+        """Whether, in Combat Movement, the zone an action aims at holds units of a nation the acting
+        nation is at war with."""
+        if (state.get("clock") or {}).get("phase") != "combat_movement" or result.get("to") is None:
+            return False
+        enemies = set((((state.get("nations") or {}).get(result.get("nation")) or {}).get("at_war_with")) or ())
+        return any(unit.get("zone") == result["to"] and unit.get("owner") in enemies
+                   for unit in (state.get("units") or {}).values())
 
     def sort_key(self, described: Mapping[str, Any]) -> tuple:
         """Display order: by group, then subject, the lesser ways after the
@@ -579,17 +662,30 @@ class ActionText:
         the state says it; None where it can be ended, or where the decision
         is not a phase's own. The engine offers the end of a phase only when
         every rules module agrees (`phaseComplete`): in Noncombat Movement not
-        while an aircraft of the mover is in the air (`AirRules::phaseComplete`
-        in src/air.cpp)."""
+        while an aircraft of the mover is in the air, and in Combat Movement not
+        until every aircraft in the air can land afterwards, on the airfields and
+        carriers as they stand (`AirRules::phaseComplete` and
+        `airLandingPlanAvailable` in src/air.cpp)."""
         if kind not in PHASES or any(item["role"] == "end_phase" for item in described):
             return None
         phase = PHASES[kind]
         nations = state.get("nations") or {}
         flying: dict[Any, Counter] = {}
+        missions = Counter()
         for unit in (state.get("units") or {}).values():
             if (unit.get("turn_flags") or {}).get("air_in_flight") \
                     and (nations.get(unit.get("owner")) or {}).get("player") == player:
                 flying.setdefault(unit.get("zone"), Counter())[self.unit_type(unit.get("type"))] += 1
+                left = unit.get("movement_remaining")
+                missions[(self.unit_type(unit.get("type")), self.zone(unit.get("zone")),
+                          f"{left} {'move' if left == 1 else 'moves'} left" if isinstance(left, int) else "")] += 1
+        if kind == "combat_movement" and missions:
+            # Which aircraft has no landing plan is the engine's to say; the aircraft on missions are the candidates.
+            where = "; ".join(", ".join(part for part in (f"{name}{f' ×{count}' if count > 1 else ''} over {zone}", left)
+                                        if part) for (name, zone, left), count in missions.items())
+            return (f"{phase} cannot end while an aircraft sent on a mission may have nowhere to land afterwards, "
+                    f"as your airfields and carriers stand now: {where}. Take back its mission, or bring a carrier "
+                    "within its reach first.")
         if kind == "non_combat_movement" and flying:
             total = sum(sum(types.values()) for types in flying.values())
             where = "; ".join(listed([name if count == 1 else f"{name} ×{count}" for name, count in types.items()])
@@ -1108,7 +1204,8 @@ class ActionText:
             name += f" of {self.the_nation(record.get('owner'))}"
         zone, _place = self.battle_place(state, parameters.get("battle"))
         result.update(group="casualty", to=record.get("zone") or zone, units=[unit], item=unit,
-                      text=f"The {name} takes the hit", detail="your targeted hit" if parameters.get("targeted") else "")
+                      text=f"The {name} takes the hit", detail="your targeted hit" if parameters.get("targeted") else "",
+                      note=self.unit_values.get(record.get("type"), ""))
 
     _land_take_casualty = _casualty
     _naval_take_casualty = _casualty
@@ -1264,6 +1361,9 @@ class ActionText:
             sites = self.production_sites(state, nation, row)
             result.update(group=group, text=f"Buy: {label}", note=self.unit_values.get(kind, ""), sites=sites,
                           zones=sites)
+            # For a table of purchases: what is bought, its payments, and its printed values one by one.
+            result["purchase"] = {"name": name, "payments": self.payments(row, parameters.get("price")),
+                                  "stats": self.unit_stats.get(kind, {})}
             return
         borders = [self.zone(item) for item in (border, second) if item]
         detail = ""
@@ -1333,6 +1433,7 @@ class ActionText:
         if int(stage or 0) < len(thresholds):
             number = int(thresholds[int(stage or 0)])
             result["note"] = f"passes the stage on a roll of 1 to {number}: {number} chances in 12"
+        result["about"] = self.technology_effects.get(technology, "")
 
     def _economy_finish_research(self, result, parameters, state, nation) -> None:
         result.update(group="research", text="Finish research and go on to purchases")

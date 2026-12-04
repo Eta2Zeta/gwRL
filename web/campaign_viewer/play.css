@@ -60,6 +60,24 @@ a.button { text-decoration: none; }
 .choice-main:hover:not(:disabled), .choice-main:focus-visible { background: #eaf3ec; border-color: #7fae8e; }
 .choice-warning { display: inline-block; margin-left: 7px; font-size: 8px; letter-spacing: .08em; font-weight: 750; padding: 2px 5px; border-radius: 3px; background: #f4ebd6; border: 1px solid #e3d3ad; color: #8c6c36; vertical-align: 1px; white-space: nowrap; }
 .choice-note { display: block; margin-top: 2px; font-size: 10px; color: #7a858b; }
+.choice-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font-size: 10.5px; line-height: 1.4; color: #5d6b6c; }
+.sentence-fold { margin: 0 0 6px; font-size: 11px; }
+.sentence-fold > summary { cursor: pointer; width: fit-content; padding: 3px 8px; border-left: 4px solid var(--tone); border-radius: 4px; background: var(--tone-bg); color: var(--tone-ink); font-weight: 650; }
+.sentence-fold[open] > summary { margin-bottom: 4px; }
+.purchases { margin: 0 0 6px; border: 1px solid #dfe3dc; border-radius: 6px; overflow: hidden; }
+.purchase-line { display: grid; grid-template-columns: minmax(96px, 1fr) 92px 44px 50px 40px; align-items: baseline; gap: 6px; width: 100%; padding: 6px 9px; border: 0; border-top: 1px solid #eceee6; background: #fffefa; color: var(--ink); font-size: 12px; text-align: left; font-variant-numeric: tabular-nums; }
+.purchase-line:first-child { border-top: 0; }
+button.purchase-line { border-left: 4px solid var(--tone); }
+button.purchase-line:hover, button.purchase-line:focus-visible { background: var(--tone-bg); }
+.purchase-head { padding: 5px 9px 4px 13px; background: #f3f5ee; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #81908c; font-weight: 750; }
+.purchase-name { font-weight: 650; overflow-wrap: anywhere; }
+.purchase-name small { display: block; font-size: 10px; font-weight: 400; color: #6d7a78; }
+.purchase-price { font-size: 11px; color: #184944; font-weight: 650; }
+.purchase-price small { display: block; font-size: 10px; font-weight: 400; color: #5d6b6c; }
+.purchase-stat { text-align: center; color: #46585a; }
+.phase-move-result { display: block; font-size: 11px; color: #7a3b2f; }
+.phase-move-roll { display: block; font-size: 11px; color: #6d7a78; }
+.battle-side small { margin-left: auto; font-size: 10.5px; color: #7a858b; white-space: nowrap; }
 .choices > .choice-section:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }
 .choice-section-note, .choice-rest { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #5d6b6c; }
 .choice-rest { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #cfd5cf; }
@@ -82,13 +100,44 @@ a.button { text-decoration: none; }
 .decision-foot { display: flex; justify-content: space-between; gap: 10px; padding: 10px 15px; border-top: 1px solid #e7e7e1; }
 .decision-foot .button { min-height: 34px; }
 .end-blocked { flex: 1; margin: 0; align-self: center; text-align: right; font-size: 11px; line-height: 1.45; color: #7a4a1c; }
-.choice-main.secondary { color: #5d6b6c; background: #fbfaf5; }
-/* Aircraft: a landing is green, a flight that stays in the air is blue, as the map marks the air; giving one up is red. */
-.choice-main[class*="kind-air_land"], .choice-main.kind-air_end_patrol, .choice-main.kind-naval_carrier_land { border-left: 4px solid #2f7d4f; background: #edf6ef; color: #173d28; }
-.choice-main[class*="kind-air_land"]:hover:not(:disabled), .choice-main.kind-air_end_patrol:hover:not(:disabled), .choice-main.kind-naval_carrier_land:hover:not(:disabled) { border-left-color: #2f7d4f; background: #dcede0; }
-.choice-main.kind-air_fly, .choice-main.kind-air_start_patrol { border-left: 4px solid #1f66b3; background: #e8f1fc; color: #17406e; }
-.choice-main.kind-air_fly:hover:not(:disabled), .choice-main.kind-air_start_patrol:hover:not(:disabled) { border-color: #8db4e2; border-left-color: #1f66b3; background: #d9e9fb; }
-.choice-main.kind-air_failed_landing { border-left: 4px solid #a73b2c; background: #fbeeeb; color: #6d251b; }
+/* One colour for one meaning, on the board and in the list: what an action does to your side
+   (its tone, from studies/campaign/action_text.py). Green marks your units that can act. */
+.tone-source { --tone: #1f6a43; --tone-bg: #eef6f0; --tone-ink: #173d28; }
+.tone-go { --tone: #d9a300; --tone-bg: #fff7d6; --tone-ink: #4f3a00; }
+.tone-attack { --tone: #c0392b; --tone-bg: #fdecea; --tone-ink: #6d1f16; }
+.tone-air { --tone: #1f66b3; --tone-bg: #e8f1fc; --tone-ink: #17406e; }
+.tone-loss { --tone: #7d3c2f; --tone-bg: #f5ebe8; --tone-ink: #4f2219; }
+.tone-chance { --tone: #6b4fa0; --tone-bg: #f2eef9; --tone-ink: #3e2a63; }
+.tone-money { --tone: #2c7a73; --tone-bg: #e8f4f2; --tone-ink: #184944; }
+.tone-plain { --tone: #c3cbc4; --tone-bg: #fffefa; --tone-ink: var(--ink); }
+.choice-main[class*="tone-"] { border-left: 4px solid var(--tone); background: var(--tone-bg); color: var(--tone-ink); }
+.choice-main[class*="tone-"]:hover:not(:disabled), .choice-main[class*="tone-"]:focus-visible { border-color: var(--tone); background: color-mix(in srgb, var(--tone-bg) 78%, var(--tone) 22%); }
+.choice-main.secondary { font-style: normal; }
+.tone-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; font-size: 10.5px; color: #5d6b6c; }
+.tone-swatch { display: inline-flex; align-items: center; gap: 5px; }
+.tone-swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--tone); border-left-width: 4px; background: var(--tone-bg); }
+/* A sentence with a blank, then a button for each zone it can name. */
+.sentence { margin: 0 0 6px; padding: 6px 8px 7px; border-left: 4px solid var(--tone); border-radius: 5px; background: color-mix(in srgb, var(--tone-bg) 55%, #fffefa 45%); }
+.sentence-text { display: block; margin: 0 0 5px; font-size: 11px; font-weight: 650; color: var(--tone-ink); }
+.sentence-zones { display: flex; flex-wrap: wrap; gap: 4px; }
+.zone-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border: 1px solid var(--tone); border-radius: 13px; background: var(--tone-bg); color: var(--tone-ink); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+.zone-chip:hover, .zone-chip:focus-visible { background: var(--tone); color: #fff; }
+.zone-chip small { font-size: 10px; font-weight: 400; opacity: .85; }
+.chip-warning { font-size: 8px; letter-spacing: .08em; font-weight: 750; text-transform: uppercase; padding: 1px 4px; border-radius: 3px; background: #fff; color: #8c2a1f; border: 1px solid #e2b2ab; }
+.count-switch { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; font-size: 11px; color: #5d6b6c; }
+.count-label { margin-right: 3px; }
+.count-option { padding: 2px 9px; border: 1px solid #c9d2ca; border-radius: 11px; background: #fffefa; color: #46585a; font-size: 11px; }
+.count-option.chosen { background: #1f6a43; border-color: #1f6a43; color: #fff; font-weight: 650; }
+.choice-every { margin: 2px 0 4px; font-size: 10.5px; color: #7a858b; }
+.choice-every > summary { cursor: pointer; padding: 2px 2px 4px; width: fit-content; }
+.choice-every[open] > summary { margin-bottom: 4px; }
+/* Your units that can act: green, as the board outlines their zones; in the air: blue. */
+.subject.stack-in-zone { border-left: 4px solid #1f6a43; }
+.subject-nation { flex: none; align-self: center; width: 9px; height: 9px; border-radius: 2px; background: var(--faction, #7c8583); }
+.decision-battle { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #ecc7c1; border-left: 4px solid #c0392b; border-radius: 5px; background: #fdf3f1; font-size: 12px; line-height: 1.5; color: #46585a; }
+.decision-battle strong { display: block; color: #6d1f16; }
+.battle-side { display: flex; align-items: center; gap: 6px; }
+.battle-side i { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--faction, #7c8583); }
 .subject.air-flying { border-color: #1f66b3; background: #e3effc; }
 .subject.air-flying > .subject-head .subject-name, .subject-air { color: #154a86; }
 .subject.air-patrol { border-color: #8db4e2; background: #f1f6fc; }
@@ -175,7 +224,10 @@ a.button { text-decoration: none; }
 .map-node.play-target .board-pin { r: 5px; fill: #ffd15a; stroke: #513710; }
 .map-node.play-target.play-air .node-card { stroke: #1f66b3; fill: #e3effc; }
 .map-node.play-target.play-air .board-pin { fill: #8fbcf0; stroke: #154a86; }
-.map-node.play-hover .node-card { stroke: #c0392b; stroke-width: 3.2; }
+.map-node.play-target.play-attack .node-card { stroke: #c0392b; fill: #fdecea; }
+.map-node.play-target.play-attack .board-pin { fill: #f19a8f; stroke: #6d1f16; }
+/* What the pointer is on: dark and dashed, a colour that means nothing else on the board. */
+.map-node.play-hover .node-card { stroke: #142b3b; stroke-width: 3.4; stroke-dasharray: 7 3; }
 .plan-casing, .plan-line { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .plan-casing { stroke: #0e4025; stroke-width: 6; stroke-opacity: .85; }
 .plan-line { stroke: #7fe0a2; stroke-width: 3; marker-end: url(#plan-arrow); }
@@ -183,6 +235,7 @@ a.button { text-decoration: none; }
 .legend-play.source i { border: 2px solid #1f6a43; }
 .legend-play.target i { border: 2px solid #e0a400; background: #fff7d6 !important; }
 .legend-play.air-only i { border: 2px solid #1f66b3; background: #e3effc !important; }
+.legend-play.attack i { border: 2px solid #c0392b; background: #fdecea !important; }
 .score-now { font-weight: 650; color: #46585a !important; }
 
 @media (max-width: 1250px) {

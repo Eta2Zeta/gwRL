@@ -14,8 +14,8 @@ import * as layout from '../web/campaign_viewer/map-layout.js';
 import * as playModel from '../web/campaign_viewer/play-model.js';
 
 const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
-  zoneEntries, buildZones, leftOut, matches, sameAgain, standings, signed, topAlternatives, lastSearched,
-  sinceOwnMove } = playModel;
+  targetTone, sentenceGroups, zoneEntries, buildZones, leftOut, matches, sameAgain, standings, signed, topAlternatives,
+  lastSearched, sinceOwnMove } = playModel;
 
 // A decision as the server sends it: two interchangeable Mountain Infantry and
 // a Cavalry in Shensi, a purchase with a place, a battle to begin, and the end of the phase.
@@ -26,7 +26,7 @@ function move(id, unit, type, to, extra = {}) {
   return { id, kind: 'movement_route', nation: 'ccp', group: 'land', subject: stack(type), subject_label: label,
     unit, item: null, from: 'land_china_shensi', to, text: `Attack ${to.slice(11)}`, detail: '', repeat: true,
     zones: ['land_china_shensi', to], route: ['land_china_shensi', to], units: [unit], role: null, confirm: null,
-    label: `${label}, Shensi: Attack ${to.slice(11)}`, ...extra };
+    label: `${label}, Shensi: Attack ${to.slice(11)}`, tone: 'attack', ...extra };
 }
 const war = 'Mountain Infantry, Shensi: Attack hopeh. This attack puts the CCP at war with the Zhili Clique.';
 const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Movement', player: 'comintern', nation: 'ccp',
@@ -35,15 +35,15 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
     { id: 'battle', kind: 'land_begin_battle', nation: 'ccp', group: 'battle', subject: null, subject_label: null,
       unit: null, item: null, from: null, to: 'land_china_szechwan', text: 'Fight the battle in Szechwan', detail: '',
       repeat: false, zones: ['land_china_szechwan'], route: [], units: [], role: null, confirm: null,
-      label: 'Fight the battle in Szechwan' },
+      label: 'Fight the battle in Szechwan', tone: 'attack' },
     { id: 'buy-a', kind: 'economy_purchase', nation: 'ccp', group: 'buy_facility', subject: 'buy|airbase|printed',
       subject_label: 'Buy: Airbase · 3 IPP', unit: null, item: null, from: null, to: 'land_china_shensi',
       text: 'in Shensi', detail: 'facing Hopeh', repeat: false, zones: ['land_china_hopeh', 'land_china_shensi'],
-      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Hopeh)' },
+      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Hopeh)', tone: 'money' },
     { id: 'buy-b', kind: 'economy_purchase', nation: 'ccp', group: 'buy_facility', subject: 'buy|airbase|printed',
       subject_label: 'Buy: Airbase · 3 IPP', unit: null, item: null, from: null, to: 'land_china_shensi',
       text: 'in Shensi', detail: 'facing Szechwan', repeat: false, zones: ['land_china_szechwan', 'land_china_shensi'],
-      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Szechwan)' },
+      route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Szechwan)', tone: 'money' },
     move('cav-s', 'cav', 'cavalry', 'land_china_szechwan'),
     move('mi1-h', 'mi1', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
     move('mi2-h', 'mi2', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
@@ -52,7 +52,7 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
     { id: 'end', kind: 'end_phase', nation: 'ccp', group: 'end', subject: null, subject_label: null, unit: null,
       item: null, from: null, to: null, text: 'End Combat Movement', detail: '', repeat: false, zones: [], route: [],
       units: [], role: 'end_phase', confirm: 'End Combat Movement? No more units can be moved into attacks.',
-      label: 'End Combat Movement' },
+      label: 'End Combat Movement', tone: 'plain' },
   ] });
 
 // The list: every legal action in exactly one row, interchangeable units together, ways kept apart.
@@ -95,13 +95,24 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
   assert.equal(lastSearched(steps, 1), -1);
   assert.equal(sinceOwnMove(steps, 5), 1, 'a move played for the person is not their own');
   assert.deepEqual(topAlternatives(steps[1].search).map((action) => action.id), ['b', 'a']);
+  // Rows that say the same but for their zone read as one sentence with a blank; two are not worth one.
+  const names = { land_korea: 'Korea', land_rehe: 'Rehe', sea_p14: 'sea zone P14', land_tokyo: 'Tokyo' };
+  const said = (text, to, tone = 'go', secondary = false) => ({ text, to, tone, secondary });
+  const rows = [said('Land in Korea', 'land_korea'), said('Land in Rehe', 'land_rehe'), said('Land in sea zone P14', 'sea_p14'),
+    said('Fly to Korea without landing', 'land_korea', 'air', true), said('Fly to Rehe without landing', 'land_rehe', 'air', true),
+    said('Start a fleet order', null, 'plain')];
+  assert.deepEqual(sentenceGroups(rows, (id) => names[id]).map((group) => [group.template, group.tone, group.rows.length]),
+    [['Land in …', 'go', 3], [null, 'air', 1], [null, 'air', 1], [null, 'plain', 1]]);
+  assert.deepEqual([targetTone([rows[0], rows[3]]), targetTone([rows[3]]), targetTone([said('Attack Rehe', 'land_rehe', 'attack')])],
+    ['go', 'air', 'attack'], 'a zone is coloured by what a click there does');
 }
 
 // Production: a unit is bought for no place, and the server names the zones
 // whose factory can take it; Militia needs none; a facility is bought for its zone.
-const purchase = (id, text, sites, note) => ({ id, kind: 'economy_purchase', nation: 'ccp', group: 'buy_land',
+const purchase = (id, text, sites, note, bought) => ({ id, kind: 'economy_purchase', nation: 'ccp', group: 'buy_land',
   subject: null, subject_label: null, unit: null, item: null, from: null, to: null, text, detail: '', note,
-  repeat: false, zones: sites, sites, route: [], units: [], role: null, confirm: null, label: text });
+  repeat: false, zones: sites, sites, route: [], units: [], role: null, confirm: null, label: text, tone: 'money',
+  purchase: bought });
 const production = () => {
   const base = decision();
   return { ...base, kind: 'production', title: 'Production', prompt: 'Buy units and facilities.',
@@ -110,8 +121,9 @@ const production = () => {
       now: [{ text: 'Upgrade: Militia to Infantry', count: 2, cost: '2 IPP', after: 'placed in this turn’s Place Units' }],
       earlier: [{ text: 'Fleet Carrier', count: 1, cost: '5 IPP paid so far', after: '10 IPP still to pay, in 2 payments' }] },
     groups: [['buy_land', 'Buy land units'], ...GROUPS],
-    actions: [purchase('buy-infantry', 'Buy: Infantry · 3 IPP', ['land_china_shensi'], 'attack 2, defence 4, movement 1'),
-      purchase('buy-militia', 'Buy: Militia · 2 IPP', [], 'defence 2'),
+    actions: [purchase('buy-infantry', 'Buy: Infantry · 3 IPP', ['land_china_shensi'], 'attack 2, defence 4, movement 1',
+      { name: 'Infantry', payments: [3], stats: { attack: 2, defence: 4, movement: 1 } }),
+      purchase('buy-militia', 'Buy: Militia · 2 IPP', [], 'defence 2', { name: 'Militia', payments: [2], stats: { defence: 2 } }),
       ...base.actions.filter((action) => action.group === 'buy_facility'),
       { ...base.actions[1], id: 'buy-fort', subject: 'buy|fortification|printed', subject_label: 'Buy: Fortification · 5 IPP',
         detail: '', zones: ['land_china_shensi'], label: 'Buy: Fortification · 5 IPP: in Shensi' },
@@ -275,8 +287,11 @@ assert.equal($('end-phase').hidden, false);
 assert.equal($('end-phase').textContent, 'End Combat Movement ▸');
 assert.equal($('undo').disabled, true);
 assert.deepEqual(marks('land_china_shensi'), ['play-source']);
-assert.deepEqual(marks('land_china_szechwan'), ['play-target'], 'the battle to fight is marked');
+assert.deepEqual(marks('land_china_szechwan'), ['play-attack', 'play-target'], 'the battle to fight is marked, as an attack');
 assert.deepEqual(marks('land_china_hopeh'), []);
+// Every row is coloured by what it does, and the key names the colours this decision uses.
+assert.ok(withClass($('decision-body'), 'tone-attack').some((node) => textOf(node).includes('Fight the battle in Szechwan')));
+for (const words of ['your units that can act', 'attack: a battle or a war', 'costs IPP']) assert.ok(panel.includes(words), words);
 
 // Choosing the zone lists its stacks; choosing a stack marks where it can go; choosing a marked zone is the move.
 zoneChosen('land_china_shensi');
@@ -285,8 +300,8 @@ assert.equal(PLAY.armed, null, 'two stacks stand there: the person chooses one')
 const head = withClass($('decision-body'), 'subject-head').find((node) => textOf(node).includes('Mountain Infantry'));
 head.listeners.click();
 assert.match(PLAY.armed, /mountain_infantry/);
-assert.deepEqual(marks('land_china_hopeh'), ['play-target']);
-assert.deepEqual(marks('land_china_szechwan'), ['play-target']);
+assert.deepEqual(marks('land_china_hopeh'), ['play-attack', 'play-target']);
+assert.deepEqual(marks('land_china_szechwan'), ['play-attack', 'play-target']);
 assert.deepEqual(marks('land_china_shensi'), ['play-from', 'play-source', 'play-zone']);
 const moved = { index: 0, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human', summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan',
   action: { id: 'mi1-s', kind: 'play' }, clock: initial.clock, search: null,
@@ -312,6 +327,33 @@ assert.equal(confirmations.at(-1), war);
 assert.equal(requests.length, 1, 'nothing was sent');
 confirmAnswer = true;
 
+// A stack of several units has one switch: with "all 2" chosen, a click on a choice plays it for each
+// unit that can, one request after another.
+{
+  adopt(answer({ replay: header, decision: decision() }));
+  zoneChosen('land_china_shensi');
+  withClass($('decision-body'), 'subject-head').find((node) => textOf(node).includes('Mountain Infantry')).listeners.click();
+  const box = withClass($('decision-body'), 'subject').find((node) => String(node.className).includes('armed'));
+  withClass(box, 'count-option').find((node) => node.textContent === 'all 2').listeners.click();
+  assert.ok(PLAY.many.has(PLAY.armed));
+  const list = withClass(box, 'subject-list')[0];
+  const simple = list.childNodes.find((node) => node.className === 'choice' && textOf(node).includes('Attack szechwan'));
+  assert.ok(simple && !withClass(simple, 'choice-all').length, 'the stack’s switch stands for the row’s own button');
+  const sent = requests.length;
+  const afterFirst = decision();
+  afterFirst.number = 1;
+  afterFirst.actions = afterFirst.actions.filter((action) => action.unit !== 'mi1');
+  answers.push(answer({ version: 2, total: 1, steps: [{ index: 0, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human',
+    summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan', action: { id: 'mi1-s', kind: 'play' }, clock: initial.clock,
+    search: null, changes: {} }], decision: afterFirst }),
+  answer({ version: 3, total: 2, since: 1, steps: [{ index: 1, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human',
+    summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan', action: { id: 'mi2-s', kind: 'play' }, clock: initial.clock,
+    search: null, changes: {} }], decision: { ...afterFirst, number: 2, actions: afterFirst.actions.filter((action) => action.unit !== 'mi2') } }));
+  simple.childNodes[0].listeners.click();
+  for (let turn = 0; turn < 6; turn += 1) await settle();
+  assert.deepEqual(requests.slice(sent).map((request) => request.body.action), ['mi1-s', 'mi2-s']);
+}
+
 // "All of them" plays the same for each unit of the stack, one request after another.
 adopt(answer({ replay: header, decision: decision() }));
 const third = decision();
@@ -330,7 +372,7 @@ assert.deepEqual(requests.slice(-2).map((request) => [request.body.action, reque
 assert.equal(UI.replay.steps.length, 2);
 // The panel keeps count of what the person has done in the phase: the same move twice is told once.
 panel = textOf($('decision-body'));
-assert.ok(panel.includes('What you have done in this phase · 2 moves'), 'the moves of the phase are counted');
+assert.ok(panel.includes('What you have done this turn · 2 moves'), 'the moves of the turn are counted');
 assert.ok(panel.includes('Mountain Infantry, Shensi: Attack Szechwan ×2'), 'without the nation, and once');
 assert.ok(panel.includes('Last: Mountain Infantry, Shensi: Attack Szechwan ×2'), 'the closed block names the last move');
 
@@ -405,7 +447,10 @@ for (const words of ['What you have bought · 4 IPP this turn', 'This turn', 'Up
   '2 IPP each · placed in this turn’s Place Units', 'From earlier turns', 'Fleet Carrier',
   '5 IPP paid so far · 10 IPP still to pay, in 2 payments',
   'This turn your factories place up to 9 units and your shipyards up to 20 ships.']) assert.ok(panel.includes(words), words);
-assert.ok(panel.indexOf('What you have bought') < panel.indexOf('Buy: Infantry · 3 IPP'));
+// Units bought for no place stand side by side in a table: name, price and printed values; a click buys one.
+const purchases = withClass($('decision-body'), 'purchase-line').filter((node) => node.tag === 'button');
+assert.deepEqual(purchases.map((node) => textOf(node).replace(/\s+/g, ' ').trim()), ['Infantry 3 IPP 2 4 1', 'Militia 2 IPP – 2 –']);
+assert.ok(panel.indexOf('What you have bought') < panel.indexOf('PRICE') || panel.indexOf('What you have bought') < panel.indexOf('Price'));
 assert.equal(withClass($('decision-body'), 'queue')[0].open, true, 'open where purchases are decided');
 assert.ok(marks('land_china_shensi').includes('play-source'), 'a zone that can build is marked');
 assert.match($('map-hint').textContent, /what can be built there/);
@@ -420,7 +465,7 @@ assert.ok(panel.indexOf('Buy: Infantry') < panel.indexOf('Buy: Airbase'), 'the u
 zoneChosen('land_china_szechwan');
 assert.equal(PLAY.zone, null, 'a zone with nothing to do or build shows the whole list again');
 panel = textOf($('decision-body'));
-assert.ok(panel.includes('Buy: Militia · 2 IPP') && !panel.includes('Units to build'));
+assert.ok(panel.includes('Militia') && panel.includes('2 IPP') && !panel.includes('Units to build'));
 
 // A phase that cannot end says why where its button would stand, and a click
 // on the zone an aircraft can land in is the landing, not the flight that stays in the air.

@@ -6,10 +6,10 @@
  * and every highlighted zone stands for an action the server listed. */
 import { UI, $, element, svgElement, human, number, phaseText, positionFor, notice, loadReplay, seek, stop,
   extendReplay, truncateReplay, renderCombat, renderSearch } from './app.js';
-import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, recordEntries, territoryIdentity }
-  from './model.js';
+import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, possessionChanges, possessionChangeText,
+  recordEntries, territoryIdentity } from './model.js';
 import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
-  zoneEntries, buildZones, leftOut, matches,
+  targetTone, sentenceGroups, zoneEntries, buildZones, leftOut, matches,
   sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
@@ -19,7 +19,7 @@ const OPEN_ROWS = 14;  // A list this short is shown with every stack opened.
 const PLAY = { game: null, version: null, status: null, decision: null, menu: null, thinking: null, result: null,
   error: null, settings: {}, undo: false, armed: null, zone: null, words: '', opened: new Set(), queue: [],
   timer: null, polling: false, busy: false, repeat: null, options: null, hover: null, startOpen: false,
-  choices: null, drawn: '', folds: {} };
+  choices: null, drawn: '', folds: {}, many: new Set() };
 
 const seat = (player) => SEATS[player] || human(player);
 const known = () => (UI.replay ? UI.replay.steps.length : 0) + PLAY.queue.length;
@@ -230,9 +230,14 @@ function decorate() {
     const id = node.getAttribute('data-location');
     const base = (node.getAttribute('class') || '').split(/\s+/).filter((name) => name && !name.startsWith('play-'));
     if (sources.has(id)) base.push('play-source');
-    if (targets.has(id)) base.push('play-target');
-    // Where the chosen aircraft could only fly without landing is marked as air, not as a place to go.
-    if (subject && lesserOnly(targets.get(id))) base.push('play-air');
+    if (targets.has(id)) {
+      // A target is coloured by what a click on it does, as its row in the list is: an attack red,
+      // a zone the chosen aircraft could only fly over without landing blue, any other target yellow.
+      const tone = targetTone(targets.get(id));
+      base.push('play-target');
+      if (tone === 'attack') base.push('play-attack');
+      if (tone === 'air') base.push('play-air');
+    }
     if (subject?.from === id) base.push('play-from');
     if (PLAY.zone === id) base.push('play-zone');
     if (hover.has(id)) base.push('play-hover');
@@ -266,7 +271,7 @@ function zoneChosen(id) {
   if (rows && id !== subject.from) {
     const row = rowFor(rows);
     if (row) {  // Its first way there, the shortest; the list holds the others.
-      playAction(firstAction(row));
+      playAction(firstAction(row), repeats(subject, row));
       return;
     }
     PLAY.zone = id;  // Several things to do there: the list shows them.
@@ -323,18 +328,49 @@ function hoverable(node, zones, route = []) {
   node.addEventListener('blur', off);
 }
 
-function rowView(row) {
+/** How many more units of the stack a click plays the same action for: none, or, with "all"
+ * chosen for the stack, every other unit that can do it. */
+function repeats(subject, row) {
+  const first = firstAction(row);
+  return subject && PLAY.many.has(subject.key) && first.repeat ? unitCount(row) - 1 : 0;
+}
+
+/** What the several actions of one row differ in, in a few words. */
+function waysText(row, units) {
+  if (row.variants.length > 1) {
+    const routes = row.variants.every((variant) => !variant.detail || /\bvia\b|\bby rail\b/.test(variant.detail));
+    return `${row.variants.length} ${routes ? 'routes' : 'ways'}`;
+  }
+  // The same unit with one of several others, such as the transport it boards.
+  const others = new Set(row.actions.map((action) => (action.units || []).find((id) => id !== action.unit)).filter(Boolean));
+  const types = new Set([...others].map((id) => UI.state?.units?.[id]?.type).filter(Boolean));
+  const kind = types.size === 1 ? human([...types][0]) : '';
+  if (kind && others.size > 1 && units * others.size === row.actions.length) {
+    return units > 1 ? `which unit, and which of the ${others.size} ${kind}s` : `which of the ${others.size} ${kind}s`;
+  }
+  if (units === row.actions.length) return `choose which of the ${units}`;
+  return `${row.actions.length} ways`;
+}
+
+/** One row: what it does, coloured by its tone, as the board colours the zone it aims at. A full
+ * row also offers the same for every unit of the stack and each of its ways one by one. */
+function rowView(row, { full = true, subject = null } = {}) {
   const item = element('div', 'choice');
   const first = firstAction(row);
-  // The kind of action colours the row: a landing and a flight that stays in the air are told apart at a glance.
-  const main = button(`choice-main kind-${first.kind}${row.secondary ? ' secondary' : ''}`, rowLabel(row),
-    () => playAction(first));
+  const main = button(`choice-main tone-${row.tone} kind-${first.kind}${row.secondary ? ' secondary' : ''}`, rowLabel(row),
+    () => playAction(first, full ? 0 : repeats(subject, row)));
   if (first.confirm) main.append(element('span', 'choice-warning', first.war ? 'STARTS A WAR' : 'ASKS FIRST'));
   if (first.note && !row.subject) main.append(element('span', 'choice-note', first.note));
+  if (first.about) {  // What a technology gives: two lines, the rest on pointing.
+    const about = element('span', 'choice-about', first.about);
+    about.title = first.about;
+    main.append(about);
+  }
   hoverable(main, first.zones || [], first.route || []);
   // Pointing at a row that goes to a zone says who holds the zone and what stands in it.
   if (row.to && UI.replay?.map?.nodes?.[row.to]) main.title = `${zoneName(row.to)}: ${zoneSummary(row.to)}`;
   item.append(main);
+  if (!full) return item;
   const units = unitCount(row);
   if (units > 1 && first.repeat) {
     const all = button('choice-all', `all ${units}`, () => playAction(first, units - 1));
@@ -343,8 +379,7 @@ function rowView(row) {
   }
   if (row.actions.length > 1) {
     const more = element('details', 'choice-more');
-    more.append(element('summary', '', row.variants.length > 1 ? `${row.variants.length} ways`
-      : units === row.actions.length ? `choose which of the ${units}` : `${row.actions.length} ways`));
+    more.append(element('summary', '', waysText(row, units)));
     const list = element('div', 'choice-variants');
     for (const variant of row.variants) {
       variant.actions.forEach((action, index) => {
@@ -362,6 +397,98 @@ function rowView(row) {
   return item;
 }
 
+/** A zone's name as its label on the board writes it: "P14", "Rehe". */
+const shortName = (id) => UI.replay?.map?.nodes?.[id]?.name || human(id);
+
+/** Rows that say the same but for their zone: the sentence with a blank, then a button for each
+ * zone, coloured as the row would be. A button plays the row's first way there. */
+function sentenceView(subject, group) {
+  const box = element('div', `sentence tone-${group.tone}`);
+  box.append(element('span', 'sentence-text', group.template));
+  const zones = element('div', 'sentence-zones');
+  for (const row of group.rows) {
+    const first = firstAction(row);
+    const chip = button(`zone-chip tone-${row.tone}`, shortName(row.to), () => playAction(first, repeats(subject, row)));
+    // A detail that is no route, such as the factory a unit is placed at, is part of the choice.
+    const detail = row.variants.length === 1 && row.variants[0].detail && !/\bvia\b/.test(row.variants[0].detail)
+      ? row.variants[0].detail : '';
+    if (detail) chip.append(element('small', '', detail));
+    if (first.confirm) chip.append(element('span', 'chip-warning', first.war ? 'war' : 'asks'));
+    chip.title = [rowLabel(row), row.actions.length > 1 ? `${waysText(row, unitCount(row))}: see “every way” below` : '',
+      UI.replay?.map?.nodes?.[row.to] ? `${zoneName(row.to)}: ${zoneSummary(row.to)}` : ''].filter(Boolean).join('\n');
+    hoverable(chip, first.zones || [], first.route || []);
+    zones.append(chip);
+  }
+  box.append(zones);
+  return box;
+}
+
+/** For a stack of several units: whether a click moves one of them or all that can. */
+function countSwitch(subject) {
+  const many = PLAY.many.has(subject.key);
+  const box = element('div', 'count-switch');
+  box.append(element('span', 'count-label', 'A click acts with'));
+  box.append(button(`count-option${many ? '' : ' chosen'}`, 'one unit', () => { PLAY.many.delete(subject.key); renderChoices(); }),
+    button(`count-option${many ? ' chosen' : ''}`, `all ${subject.units.size}`, () => { PLAY.many.add(subject.key); renderChoices(); }));
+  return box;
+}
+
+/** A stack's choices: sentences with a button for each zone, single rows, and at the end every
+ * way of every choice one by one, so that no legal action is out of reach. */
+function subjectChoices(subject, rows) {
+  const list = element('div', 'subject-list');
+  const groups = sentenceGroups(rows, zoneName);
+  const several = subject.units.size > 1 && rows.some((row) => firstAction(row).repeat && unitCount(row) > 1);
+  if (several) list.append(countSwitch(subject));
+  for (const group of groups) {
+    if (!group.template) { list.append(rowView(group.rows[0], { full: false, subject })); continue; }
+    // A flight that does not land is rarely wanted where a landing is offered: it waits folded.
+    if (group.rows.every((row) => row.secondary) && groups.some((other) => other !== group && !other.rows.every((row) => row.secondary))) {
+      const folded = element('details', `sentence-fold tone-${group.tone}`);
+      folded.append(element('summary', '', `${group.template}: ${number(group.rows.length)} zones`), sentenceView(subject, group));
+      list.append(folded);
+      continue;
+    }
+    list.append(sentenceView(subject, group));
+  }
+  // What the buttons above leave out: the other routes, the other units, the other transports.
+  const hidden = rows.reduce((sum, row) => sum + row.actions.length - 1, 0);
+  if (hidden) {
+    const every = element('details', 'choice-every');
+    every.append(element('summary', '', `Every way, one by one: ${number(rows.reduce((sum, row) => sum + row.actions.length, 0))} choices`));
+    for (const row of rows) every.append(rowView(row));
+    list.append(every);
+  }
+  return list;
+}
+
+/** Units on offer for no place, as a table to compare them by: name, price and printed values.
+ * A click on a line buys one. */
+function purchaseTable(rows) {
+  const box = element('div', 'purchases');
+  const head = element('div', 'purchase-line purchase-head');
+  for (const title of ['Unit', 'Price', 'Attack', 'Defence', 'Move']) head.append(element('span', '', title));
+  box.append(head);
+  for (const row of rows) {
+    const first = firstAction(row);
+    const { name, payments = [], stats = {} } = first.purchase;
+    const line = button(`purchase-line tone-${row.tone}`, '', () => playAction(first));
+    const extra = [stats.carries ? `carries ${stats.carries}` : '', stats.aircraft ? `takes ${stats.aircraft} aircraft` : '']
+      .filter(Boolean).join(', ');
+    const named = element('span', 'purchase-name', name);
+    if (extra) named.append(element('small', '', extra));
+    // One payment, or the first of the stages of construction and what all of them come to.
+    const price = element('span', 'purchase-price', `${payments[0] ?? '?'} IPP${payments.length > 1 ? ' now' : ''}`);
+    if (payments.length > 1) price.append(element('small', '', `${payments.reduce((sum, cost) => sum + cost, 0)} IPP in ${payments.length} payments`));
+    line.append(named, price,
+      ...['attack', 'defence', 'movement'].map((key) => element('span', 'purchase-stat', stats[key] ? String(stats[key]) : '–')));
+    line.title = `${rowLabel(row)}${first.note ? ` · ${first.note}` : ''}`;
+    hoverable(line, first.zones || []);
+    box.append(line);
+  }
+  return box;
+}
+
 /** Whether a stack's units are in the air, as the game's state marks them: in
  * flight and yet to land, or on Maritime Air Patrol. The map marks the same. */
 function airState(subject) {
@@ -372,13 +499,23 @@ function airState(subject) {
 
 function subjectView(subject, open) {
   const air = airState(subject);
-  const box = element('div', `subject${PLAY.armed === subject.key ? ' armed' : ''}${air ? ` air-${air}` : ''}`);
+  // Units that stand in a zone carry the green of units that can act; a thing to buy or place does not.
+  const box = element('div', `subject${subject.from ? ' stack-in-zone' : ''}${PLAY.armed === subject.key ? ' armed' : ''}${air ? ` air-${air}` : ''}`);
   const count = subject.units.size;
   const head = button('subject-head', '', () => {
     if (PLAY.armed === subject.key) { PLAY.armed = null; PLAY.opened.delete(subject.key); }
     else { PLAY.armed = subject.key; PLAY.opened.add(subject.key); }
     renderGame();
   });
+  // Whose units, in the nation's colour as on the board's labels, where the decision's stacks
+  // belong to more than one nation; one nation's colour on every stack would only look like a tone.
+  const nation = firstAction(subject.rows[0])?.nation;
+  if (nation && new Set(PLAY.menu.subjects.map((item) => firstAction(item.rows[0])?.nation)).size > 1) {
+    const square = element('span', 'subject-nation');
+    square.style.setProperty('--faction', factionColor(nation));
+    square.title = human(nation);
+    head.append(square);
+  }
   if (air) {
     const mark = element('span', 'subject-air', '✈');
     mark.title = air === 'flying' ? 'In the air: it has yet to land' : 'On patrol over its sea zone';
@@ -397,11 +534,7 @@ function subjectView(subject, open) {
   if (values && subject.from) head.title = `${subject.label}: ${values}`;
   hoverable(head, [subject.from, ...targetsOf(subject).keys()].filter(Boolean));
   box.append(head);
-  if (open) {
-    const list = element('div', 'subject-list');
-    for (const row of rows) list.append(rowView(row));
-    box.append(list);
-  }
+  if (open) box.append(subjectChoices(subject, rows));
   return box;
 }
 
@@ -447,55 +580,163 @@ function queueView(queue, kind, researching = false) {
   return box;
 }
 
-/** The person's own moves in the phase now being played, in order, each
- * sentence once with the number of times it was made; a roll's result follows
- * the move that asked for it. */
-function phaseMoves() {
+/** What has happened in the turn now being played, phase by phase: the person's own moves, each
+ * sentence once with the number of times it was made, and under a move what followed from it,
+ * as the saved events record it: a roll's face and result, the units each side lost, the land
+ * that changed hands. Dice that no move of the person's asked for, such as the battles of
+ * Combat, stand on their own line. */
+function turnMoves() {
   const steps = UI.replay?.steps || [];
   const clock = UI.state?.clock;
   const same = (step) => Boolean(clock && step?.clock) && step.clock.round_index === clock.round_index
-    && step.clock.nation_index === clock.nation_index && step.clock.phase === clock.phase;
+    && step.clock.nation_index === clock.nation_index;
   let start = UI.position;
   while (start > 0 && same(steps[start - 1])) start -= 1;
-  const lines = [];
+  const changes = possessionChanges(UI.replay);
+  const phases = [];
+  const battles = new Map();
   let own = false;
-  for (const step of steps.slice(start, UI.position)) {
+  let seeks = 0;
+  for (let index = start; index < UI.position; index += 1) {
+    const step = steps[index];
+    if (!phases.length || phases[phases.length - 1].phase !== step.clock?.phase) {
+      phases.push({ phase: step.clock?.phase, lines: [] });
+      own = false;
+    }
+    const lines = phases[phases.length - 1].lines;
+    const results = [...(step.effects || []), ...(changes[index] || []).map((change) => possessionChangeText(change, UI.replay))];
+    // A battle's dice: one line for the battle, with each side's hits, read as the Combat panel reads them.
+    const battle = step.kind === 'chance' ? step.chance?.request?.continuation : null;
+    const report = battle && seeks < 30 ? (seeks += 1, diceReport(step, UI.model.seek(index), UI.replay)) : null;
+    if (report?.battle && report.hits !== null && report.dice.length) {
+      const key = `${step.clock?.phase}|${battle}`;
+      let line = battles.get(key);
+      if (!line) {
+        line = { text: `${report.battle.kind} in ${zoneName(report.battle.zone)}`, count: 1, results: [], dice: true };
+        battles.set(key, line);
+        lines.push(line);
+      }
+      const firer = report.dice.find((die) => die.nation)?.nation;
+      line.results.push({ roll: true, text: `${firer ? `${human(firer)} rolled ` : ''}${report.dice.length} ${report.dice.length === 1 ? 'die' : 'dice'}: ${report.hits} ${report.hits === 1 ? 'hit' : 'hits'}` }, ...results);
+      continue;
+    }
     if (step.kind === 'chance') {
-      if (own && step.outcome && lines.length) {
+      let line = own ? lines[lines.length - 1] : null;
+      if (!line && !results.length) continue;
+      if (!line) {  // Dice no move of the person's asked for: named as the event journal names them.
+        const text = String(eventSummary(step, UI.replay)).split(' · ')[0];
+        line = lines[lines.length - 1]?.dice && lines[lines.length - 1].text === text ? lines[lines.length - 1] : null;
+        if (!line) { line = { text, count: 1, results: [], dice: true }; lines.push(line); }
+      }
+      if (step.outcome) {
         // A roll of one die is named by the face it showed.
         const faces = (step.chance?.events || []).find((event) => event.kind === 'chance')?.payload?.outcome?.faces || [];
         const rolled = faces.length === 1 && faces[0].length ? `rolled ${faces[0].at(-1)}, ` : '';
-        lines[lines.length - 1].text += ` · ${rolled}${step.outcome}`;
+        line.text += ` · ${rolled}${step.outcome}`;
       }
+      line.results.push(...results);
       continue;
     }
     own = step.by === 'human' && !step.automatic;
-    if (!own) continue;
+    // Ending a phase is said by the heading of the next. What another's move or a move played for
+    // the person did, such as removing the units a battle's hits took, goes under the line before.
+    if (!own || step.action?.action?.kind === 'end_phase') {
+      if (results.length && lines.length) lines[lines.length - 1].results.push(...results);
+      else if (results.length) lines.push({ text: String(eventSummary(step, UI.replay)).split(' · ')[0], count: 1, results, dice: true });
+      continue;
+    }
     // The sentence without the nation it begins with: the panel's head names it.
     const text = String(step.summary || '').replace(/^(The )?[^·:]{1,24} · /, '');
     const last = lines[lines.length - 1];
-    if (last && last.text === text) last.count += 1;
-    else lines.push({ text, count: 1 });
+    if (last && !last.dice && last.text === text && !last.results.length && !results.length) last.count += 1;
+    else lines.push({ text, count: 1, results });
   }
-  return lines;
+  if (seeks) UI.model.seek(UI.position);
+  return phases.filter((phase) => phase.lines.length);
 }
 
-function movesView(lines) {
-  const total = lines.reduce((sum, line) => sum + line.count, 0);
-  // Closed, the block still shows the last move, with the result of its roll.
-  const last = lines[lines.length - 1];
+function movesView(phases) {
+  const total = phases.reduce((sum, phase) => sum + phase.lines.reduce((count, line) => count + (line.dice ? 0 : line.count), 0), 0);
+  // Closed, the block still shows the last line, with what followed from it.
+  const last = phases[phases.length - 1].lines.at(-1);
   const box = folding('phase-moves', 'moves', false,
-    `What you have done in this phase · ${number(total)} ${total === 1 ? 'move' : 'moves'}`,
-    element('span', 'phase-moves-last', `Last: ${last.text}${last.count > 1 ? ` ×${last.count}` : ''}`));
-  const list = element('ol', 'phase-moves-list');
-  for (const line of lines) list.append(element('li', '', `${line.text}${line.count > 1 ? ` ×${line.count}` : ''}`));
-  box.append(list);
+    `What you have done this turn · ${number(total)} ${total === 1 ? 'move' : 'moves'}`,
+    element('span', 'phase-moves-last', `Last: ${last.text}${last.count > 1 ? ` ×${last.count}` : ''}${last.results.length ? ` · ${last.results.map((result) => result.text ?? result).join(' · ')}` : ''}`));
+  for (const phase of phases) {
+    if (phases.length > 1) box.append(element('h4', 'queue-title', PHASE_NAMES[phase.phase] || phaseText(phase.phase)));
+    const list = element('ol', 'phase-moves-list');
+    for (const line of phase.lines) {
+      const item = element('li', line.dice ? 'dice' : '', `${line.text}${line.count > 1 ? ` ×${line.count}` : ''}`);
+      for (const result of line.results) {
+        item.append(element('span', result.roll ? 'phase-move-roll' : 'phase-move-result', result.text ?? result));
+      }
+      list.append(item);
+    }
+    box.append(list);
+  }
   return box;
+}
+
+// What each colour of the list says, in the words its key uses (studies/campaign/action_text.py, TONES).
+const TONE_WORDS = { go: 'goes there', attack: 'attack: a battle or a war', air: 'stays in the air',
+  loss: 'a unit is lost', chance: 'a die decides', money: 'costs IPP' };
+
+/** The key to the list's colours, naming only those the decision uses. */
+function toneKey(menu) {
+  const tones = new Set(menu.rows.map((row) => row.tone));
+  const items = [];
+  if (menu.subjects.some((subject) => subject.from)) items.push(['source', 'your units that can act']);
+  for (const [tone, words] of Object.entries(TONE_WORDS)) if (tones.has(tone)) items.push([tone, words]);
+  if (items.length < 2) return null;
+  const key = element('p', 'tone-key');
+  for (const [tone, words] of items) {
+    const item = element('span', `tone-swatch tone-${tone}`);
+    item.append(element('i'), document.createTextNode(words));
+    key.append(item);
+  }
+  return key;
+}
+
+/** Each side's latest roll in a battle, from the recorded dice: how many dice, how many hits. */
+function lastRolls(id) {
+  const steps = UI.replay?.steps || [];
+  const found = {};
+  for (let index = UI.position - 1; index >= Math.max(0, UI.position - 24); index -= 1) {
+    const step = steps[index];
+    if (step?.kind !== 'chance' || step.chance?.request?.continuation !== id) continue;
+    const report = diceReport(step, UI.model.seek(index), UI.replay);
+    const side = report?.dice?.find((die) => die.side)?.side;
+    if (side && !found[side] && report.hits !== null) found[side] = { dice: report.dice.length, hits: report.hits };
+    if (found.attacker && found.defender) break;
+  }
+  UI.model.seek(UI.position);
+  return found;
+}
+
+/** The battle a decision belongs to: where, who fights with what, and each side's latest roll. */
+function battleView(id) {
+  const battle = activeBattles(UI.state).find((item) => item.id === id);
+  if (!battle) return null;
+  const rolls = lastRolls(id);
+  const line = element('div', 'decision-battle');
+  line.append(element('strong', '', `${battle.kind} in ${zoneName(battle.zone)}${battle.round ? ` · combat round ${battle.round}` : ''}`));
+  for (const side of battle.sides) {
+    const units = side.nations.flatMap((group) => group.units.map((unit) => `${unit.count} ${human(unit.type)}`));
+    const part = element('span', 'battle-side');
+    part.style.setProperty('--faction', factionColor(side.nation));
+    part.append(element('i'), document.createTextNode(`${human(side.nation)} ${side.role === 'attacker' ? 'attacks' : 'defends'} with ${units.join(', ') || 'no units'}`));
+    const roll = rolls[side.role];
+    if (roll) part.append(element('small', '', `last roll: ${roll.hits} ${roll.hits === 1 ? 'hit' : 'hits'} from ${roll.dice} ${roll.dice === 1 ? 'die' : 'dice'}`));
+    line.append(part);
+  }
+  return line;
 }
 
 function menuView(box) {
   const { decision, menu } = PLAY;
   box.append(element('p', 'decision-prompt', decision.prompt));
+  const battle = decision.battle ? battleView(decision.battle) : null;
+  if (battle) box.append(battle);
   if (decision.note) box.append(element('p', 'decision-note', decision.note));
   const nation = UI.state?.nations?.[decision.nation];
   if (['production', 'place_units', 'recruitment_choice'].includes(decision.kind) && Number.isFinite(Number(nation?.treasury))) {
@@ -509,7 +750,7 @@ function menuView(box) {
     box.append(queueView(decision.queue, decision.kind,
       menu.rows.some((row) => firstAction(row).kind === 'economy_research')));
   }
-  const moves = phaseMoves();
+  const moves = turnMoves();
   if (moves.length) box.append(movesView(moves));
   if (decision.kind === 'declaration_offer') {
     const quiet = button('link-button', 'Declare nothing, and stop asking me', () => command('/api/play/settings', { auto_pass: true }));
@@ -532,6 +773,8 @@ function menuView(box) {
     search.addEventListener('input', () => { PLAY.words = search.value; renderChoices(); });
     box.append(search);
   }
+  const key = toneKey(menu);
+  if (key) box.append(key);
   PLAY.choices = element('div', 'choices');
   box.append(PLAY.choices);
   renderChoices();
@@ -570,6 +813,12 @@ function renderChoices() {
         titled = true;
       }
       list.append(element('h3', 'choice-group', group.title));
+      // Units bought for no place compare best side by side.
+      if (entries.length > 1 && entries.every((entry) => entry.type === 'row' && firstAction(entry).purchase)) {
+        list.append(purchaseTable(entries));
+        shown += entries.length;
+        continue;
+      }
       for (const entry of entries) {
         shown += 1;
         if (entry.type === 'row') { list.append(rowView(entry)); continue; }
