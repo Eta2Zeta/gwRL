@@ -420,6 +420,34 @@ assert.ok(panel.includes('What you have done this turn · 2 moves'), 'the moves 
 assert.ok(panel.includes('Mountain Infantry, Shensi: Attack Szechwan ×2'), 'without the nation, and once');
 assert.ok(panel.includes('Last: Mountain Infantry, Shensi: Attack Szechwan ×2'), 'the closed block names the last move');
 
+// A line of the turn's moves made since the last roll of the dice or move of the network has a button
+// that takes it back. It asks the server what goes with it, says so, and on the person's word takes it
+// back; a game with another history from there on is then read again whole.
+{
+  adopt(answer({ version: 3, total: 2, since: 2, decision: third, window: 1, history: 0 }));
+  assert.equal(withClass($('decision-body'), 'take-back').length, 0, 'not for a line with a move before the window');
+  adopt(answer({ version: 3, total: 2, since: 2, decision: third, window: 0, history: 0 }));
+  const back = withClass($('decision-body'), 'take-back');
+  assert.equal(back.length, 1, 'one line, the same move twice');
+  const sent = requests.length;
+  answers.push({ plan: { taken: ['Mountain Infantry, Shensi: Attack Szechwan', 'Mountain Infantry, Shensi: Attack Szechwan'],
+    dependent: ['Fighter, Shensi: Support the attack on Szechwan'], unplayed: [], kept: 1 } },
+  answer({ version: 4, total: 0, since: 2, truncated: true, decision: decision(), window: 0, history: 1 }),
+  answer({ version: 4, replay: header, decision: decision(), window: 0, history: 1 }));
+  back[0].listeners.click();
+  for (let turn = 0; turn < 8; turn += 1) await settle();
+  assert.deepEqual(requests.slice(sent).map((request) => [request.url, request.body?.moves, request.body?.check]),
+    [['/api/play/take-back', [0, 1], true], ['/api/play/take-back', [0, 1], undefined], ['/api/play/state?since=0', undefined, undefined]]);
+  assert.equal(confirmations.at(-1), ['Take back:', '• Mountain Infantry, Shensi: Attack Szechwan ×2', '',
+    'These later moves no longer fit without them, and are taken back too:', '• Fighter, Shensi: Support the attack on Szechwan', '',
+    'Your other move after them stays as you made it.'].join('\n'));
+  assert.equal(UI.replay.steps.length, 0, 'the game read again whole');
+  assert.equal(PLAY.history, 1);
+  // Back to the game as the checks below have it.
+  adopt(answer({ version: 3, total: 2, replay: header, steps: [moved, movedAgain], decision: third, window: 0, history: 1 }));
+  assert.equal(UI.replay.steps.length, 2);
+}
+
 // Ending the phase asks first.
 const fourth = { ...third, number: 3, kind: 'combat', title: 'Combat', actions: third.actions.slice(0, 1) };
 answers.push(answer({ version: 4, total: 3, since: 2, steps: [{ ...moved, index: 2, summary: 'The CCP · End Combat Movement', action: { id: 'end', kind: 'play' }, changes: {} }], decision: fourth }));

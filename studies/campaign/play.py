@@ -25,6 +25,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import sys
 import threading
@@ -201,6 +202,12 @@ class PlayGame:
         self.last_search: dict[str, Any] | None = None
         self._decision: dict[str, Any] | None = None
         self._undo: list[dict[str, Any]] = []
+        # The game as it stood after the last roll of the dice or action of the network other than a
+        # pass, by number of events, from which any of the person's moves since can be taken back.
+        self._base: tuple[int, Any] = (0, self.env.clone())
+        # How many times moves were taken back from the middle of the game: a page that has seen
+        # another history reads the game again.
+        self.history = 0
         self._stop = False
         self._worker: threading.Thread | None = None
         self._moves = None
@@ -292,7 +299,12 @@ class PlayGame:
                 pending = []
         steps = steps[:len(moves)]
         env = game.env
-        for move in moves:
+        # Moves since the last roll of the dice or action of the network other than a pass can be taken back.
+        last = max((number + 1 for number, move in enumerate(moves) if move["kind"] == "chance"
+                    or (move.get("by") == "network" and ":pass:" not in move["action"])), default=0)
+        for number, move in enumerate(moves):
+            if number == last:
+                game._base = (last, env.clone())
             if move["kind"] == "chance":
                 env.resolve_chance()
             else:
@@ -300,6 +312,8 @@ class PlayGame:
                 if move["action"] not in offered:
                     raise ValueError(f"{folder.name}: move {move['move']} of its log is not legal under this engine")
                 env.apply_action(offered[move["action"]])
+        if last == len(moves):
+            game._base = (last, env.clone())
         game.steps = steps
         game.frame = snapshot(env)
         if steps:
@@ -363,6 +377,7 @@ class PlayGame:
                     if kind == "chance":
                         self._transition(None, by="dice")
                         self._undo.clear()
+                        self._base = (len(self.steps), env.clone())
                         continue
                     owner = env.current_decision_player()
                     actions = env.legal_actions()
@@ -401,6 +416,7 @@ class PlayGame:
                     self._transition(chosen, by="network", search=record)
                     if chosen.kind != "pass_interrupt":
                         self._undo.clear()
+                        self._base = (len(self.steps), self.env.clone())
         except Exception as error:  # The game stays saved up to its last whole action.
             with self.changed:
                 self.status, self.thinking = "failed", None
@@ -570,6 +586,148 @@ class PlayGame:
             self._bump()
         self.run()
 
+    # Taking back any move ---------------------------------------------------------------------
+
+    @staticmethod
+    def _orders(events: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+        """The person's own moves among `events`, as orders: a move that opens a decision of its own, such
+        as the start of a fleet order, with the moves that answer it, the fleet's ships and its route.
+        Moves played for the person and the network's passes are not orders: they are made again where
+        the game asks for them."""
+        orders: list[list[dict[str, Any]]] = []
+        for event in events:
+            if event.get("kind") != "action" or event.get("by") != "human" or event.get("automatic"):
+                continue
+            features = event.get("action") or {}
+            if (features.get("action") or {}).get("decision") and features.get("kind") == "play" and orders:
+                orders[-1].append(event)
+            else:
+                orders.append([event])
+        return orders
+
+    @staticmethod
+    def _identity(features: dict[str, Any]) -> str:
+        """What an action does, without the number the engine gives the fleet order it is part of
+        (`plan`): that number moves when an earlier fleet order is taken back."""
+        raw = features.get("action") or {}
+        parameters = {key: value for key, value in (raw.get("parameters") or {}).items() if key != "plan"}
+        return json.dumps([features.get("kind"), features.get("player"), raw.get("kind"), raw.get("nation"),
+                           parameters], sort_keys=True, separators=(",", ":"))
+
+    def _again(self, actions: list[Any], event: dict[str, Any]) -> Any:
+        """The legal action that makes the saved move `event` again, or None: the action of the same
+        id, or else one that does the same in another fleet order's number."""
+        recorded = event.get("action") or {}
+        found = next((action for action in actions if action.id == recorded.get("id")), None)
+        if found is None:
+            wanted = self._identity(recorded)
+            found = next((action for action in actions if self._identity(action.features()) == wanted), None)
+        return found
+
+    def _replay_order(self, env: Any, order: list[dict[str, Any]], played: list[tuple[str, bool]]) -> str:
+        """Make the moves of one order again on `env`, with the moves the game plays for the person on the
+        way, such as passes on declaration offers. "kept" when every move fits; "dropped" when one does
+        not; "stopped" when the game reaches a roll of the dice or a decision that is not the person's."""
+        for event in order:
+            while True:
+                if env.is_terminal() or env.decision_kind() == "chance" or env.current_decision_player() != self.human:
+                    return "stopped"
+                actions = env.legal_actions()
+                action = self._again(actions, event)
+                if action is not None:
+                    env.apply_action(action)
+                    played.append((action.id, False))
+                    break
+                automatic = self._automatic(env.decision_kind(), actions)
+                if automatic is None:
+                    return "dropped"
+                env.apply_action(automatic)
+                played.append((automatic.id, True))
+        return "kept"
+
+    @staticmethod
+    def _said(orders: list[list[dict[str, Any]]]) -> list[str]:
+        """The moves of `orders` as the turn's list says them: without the nation at the head."""
+        return [re.sub(r"^(The )?[^·:]{1,24} · ", "", str(event.get("summary") or "")) for order in orders
+                for event in order]
+
+    def take_back(self, numbers: list[int], *, check: bool) -> dict[str, Any]:
+        """Take back the person's moves numbered `numbers`, each with the rest of its order, and every
+        later move of theirs that no longer fits without them; their other later moves are made again,
+        as they made them. Only moves since the last roll of the dice or action of the network other than
+        a pass can be taken back: the game from there on is the person's own doing. With `check`, only
+        say what would be taken back. The game is played again from the last of those rolls or actions
+        (`_base`), and an order whose moves no longer all fit is left out whole, so that no fleet order is
+        left half given. The answer lists the moves taken back as chosen, those taken back because they
+        no longer fit, those not made again because the game reached a decision of the network's or a
+        roll of the dice before them, and how many moves are made again."""
+        with self.changed:
+            if self.status != "human":
+                raise ValueError("It is not your decision")
+            start, base = self._base
+            events = [json.loads(line) for line in self.steps[start:]]
+            orders = self._orders(events)
+            chosen = {int(number) for number in numbers}
+            taken = [order for order in orders if chosen & {event["index"] for event in order}]
+            if not chosen or chosen - {event["index"] for order in taken for event in order}:
+                raise ValueError("Only your own moves since the last roll of the dice or move of the network can be "
+                                 "taken back")
+            first = taken[0][0]["index"]
+            env = base.clone()
+            for event in events:
+                if event["index"] >= first:
+                    break
+                env.apply_action(next(action for action in env.legal_actions()
+                                      if action.id == event["action"]["id"]))
+            at_first = env.clone()
+            played: list[tuple[str, bool]] = []
+            kept, dropped, unplayed = [], [], []
+            for order in (order for order in orders if order[0]["index"] > first and order not in taken):
+                if unplayed:
+                    unplayed.append(order)
+                    continue
+                saved, mark = env.clone(), len(played)
+                outcome = self._replay_order(env, order, played)
+                if outcome == "kept":
+                    kept.append(order)
+                    continue
+                env = saved
+                del played[mark:]
+                (dropped if outcome == "dropped" else unplayed).append(order)
+            plan = {"taken": self._said(taken), "dependent": self._said(dropped), "unplayed": self._said(unplayed),
+                    "kept": sum(len(order) for order in kept)}
+            if check:
+                return plan
+            # The game itself: back to before the first move taken back, then the same moves again,
+            # saved as they are made.
+            self._cut(first)
+            self.env, self.frame = at_first, snapshot(at_first)
+            for action_id, automatic in played:
+                self._transition(next(action for action in self.env.legal_actions() if action.id == action_id),
+                                 by="human", automatic=automatic)
+            self._undo.clear()
+            self.history += 1
+            self._decision = None
+            self.status = "network"
+            self._bump()
+        self.run()
+        return plan
+
+    def _cut(self, number: int) -> None:
+        """Shorten the saved game to its first `number` events: the move log, the events and their list."""
+        lines = (self.folder / "moves.jsonl").read_bytes().split(b"\n")
+        offset = len(lines[0]) + 1
+        for line in lines[1:]:
+            if not line or json.loads(line).get("move", -1) >= number:
+                break
+            offset += len(line) + 1
+        written = len(self.header) + 1 + sum(len(line) + 1 for line in self.steps[:number])
+        del self.steps[number:]
+        for handle, at in ((self._moves, offset), (self._steps, written)):
+            handle.flush()
+            handle.truncate(at)
+            handle.seek(at)
+
     def configure(self, settings: dict[str, Any]) -> None:
         with self.changed:
             for key in ("auto_pass", "auto_forced"):
@@ -685,6 +843,9 @@ class PlayGame:
                     "truncated": truncated,
                     "status": self.status, "thinking": self.thinking, "error": self.error, "result": self.result,
                     "settings": self.record["settings"], "undo": bool(self._undo) and self.status == "human",
+                    # The first event a move of the person's can be taken back from, and which history of the
+                    # game this is: taking back moves from the middle of the game writes another.
+                    "window": self._base[0], "history": self.history,
                     "last_search": self.last_search,
                     "decision": self.decision() if self.status == "human" else None}
             parts = [_json_bytes(head)[:-1], b',"steps":[', b",".join(self.steps[since:]), b"]"]
@@ -1018,6 +1179,16 @@ def make_server(session: PlaySession, *, port: int = 8770) -> ThreadingHTTPServe
                             game.changed.wait_for(lambda: game.status != "network", timeout=0.3)
                     elif path == "/api/play/undo":
                         game.undo()
+                        with game.changed:
+                            game.changed.wait_for(lambda: game.status != "network", timeout=0.3)
+                    elif path == "/api/play/take-back":
+                        moves = body.get("moves")
+                        if not isinstance(moves, list) or not moves or any(type(move) is not int for move in moves):
+                            raise ValueError("Name the moves to take back by their numbers")
+                        plan = game.take_back(moves, check=bool(body.get("check")))
+                        if body.get("check"):
+                            self._reply(200, _json_bytes({"plan": plan}))
+                            return
                         with game.changed:
                             game.changed.wait_for(lambda: game.status != "network", timeout=0.3)
                     elif path == "/api/play/settings":

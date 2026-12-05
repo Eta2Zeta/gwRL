@@ -215,14 +215,29 @@ that list, and every action of the list can be reached from the panel.
   can land in are marked in yellow, and those it could only fly over in blue.
   A click on such a blue zone lists the flight instead of playing it, so that
   an aircraft is left in the air only on purpose.
-- **Take back.** Your last action can be taken back while nothing but your own
-  forced moves and passes on declaration offers have followed it: once dice
-  were rolled or the network has acted, it stands.
+- **Take back.** Every move you made since the dice were last rolled or the
+  network last acted (its passes on declaration offers do not count) can be
+  taken back: each line of **What you have done this turn** has a **take back**
+  button. The server first says what goes with it: the rest of its order (a fleet
+  order's start, ships and route are one order) and every later move of yours
+  that no longer fits without it, such as the landings of the units aboard a
+  transport whose fleet order is taken back; the units stay aboard. Your other
+  later moves are made again as you made them. On your word the server plays
+  the game again from that roll or move, without those moves
+  (`PlayGame.take_back` in `studies/campaign/play.py`); a later move fits when
+  the engine still lists it, the same fleet order counting as the same though
+  the engine numbers it anew. Should the game come to a roll of the dice or a
+  decision of the network's before a later move, that move is taken back too,
+  and the question says so. The button at the foot of the panel takes back
+  only your last action, such as the route just given to a fleet order, which
+  then waits for another. Once dice were rolled or the network has acted, what
+  came before stands.
 - **Fleet orders.** A fleet's move is built in parts, as in training
   ([naval operations, section 2](../../docs/engine/naval.md#2-moving-a-fleet-an-order-in-parts)):
   start an order with one ship, add ships from the same sea zone, then choose
   where the fleet sails, on the map or in the list. The panel says which ships
-  the order holds so far. An order cannot be cancelled; it can be taken back.
+  the order holds so far. An order cannot be cancelled; it can be taken back,
+  whole, from the turn's list, and its last part from the foot of the panel.
 - **Battles.** A decision that belongs to a battle, such as a casualty or
   whether to fight on, names the battle at the head of the panel: "Land
   battle in Beiping · combat round 2", each side's units as they stand, and
@@ -326,6 +341,7 @@ answers the page:
 | `GET /api/play/state` | The game's status, the events since a given number and, when it is the person's decision, every legal action; it can wait for news |
 | `POST /api/play/act` | Play one legal action of the open decision |
 | `POST /api/play/undo` | Take the last action back |
+| `POST /api/play/take-back` | Take back moves of the person's by their event numbers, with what no longer fits without them; with `check`, only say what that would take back |
 | `POST /api/play/settings` | Passes and forced moves played for the person |
 
 `studies/campaign/action_text.py` puts each legal action in words and in map

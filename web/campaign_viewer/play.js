@@ -19,7 +19,7 @@ const OPEN_ROWS = 14;  // A list this short is shown with every stack opened.
 const PLAY = { game: null, version: null, status: null, decision: null, menu: null, thinking: null, result: null,
   error: null, settings: {}, undo: false, armed: null, zone: null, words: '', opened: new Set(), queue: [],
   timer: null, polling: false, busy: false, repeat: null, options: null, hover: null, startOpen: false,
-  choices: null, drawn: '', folds: {}, many: new Set() };
+  choices: null, drawn: '', folds: {}, many: new Set(), window: null, history: null };
 
 const seat = (player) => SEATS[player] || human(player);
 const known = () => (UI.replay ? UI.replay.steps.length : 0) + PLAY.queue.length;
@@ -60,8 +60,13 @@ async function poll() {
 function adopt(data) {
   if (!data.game) { PLAY.game = null; showStart(); return; }
   const other = !PLAY.game || PLAY.game.id !== data.game.id;
+  // Moves taken back from the middle of the game make another history from there on: read it whole.
+  const rewritten = !other && !data.replay && typeof data.history === 'number' && PLAY.history !== null
+    && data.history !== PLAY.history;
   Object.assign(PLAY, { game: data.game, version: data.version, status: data.status, thinking: data.thinking,
-    result: data.result, error: data.error, settings: data.settings || {}, undo: Boolean(data.undo) });
+    result: data.result, error: data.error, settings: data.settings || {}, undo: Boolean(data.undo),
+    window: data.window ?? null, history: typeof data.history === 'number' ? data.history : PLAY.history });
+  if (rewritten) return reload();
   if (data.replay) {
     window.clearTimeout(PLAY.timer);
     Object.assign(PLAY, { timer: null, queue: [], armed: null, zone: null, words: '', repeat: null });
@@ -684,11 +689,51 @@ function turnMoves() {
     // The sentence without the nation it begins with: the panel's head names it.
     const text = String(step.summary || '').replace(/^(The )?[^·:]{1,24} · /, '');
     const last = lines[lines.length - 1];
-    if (last && !last.dice && last.text === text && !last.results.length && !results.length) last.count += 1;
-    else lines.push({ text, count: 1, results });
+    if (last && !last.dice && last.text === text && !last.results.length && !results.length) {
+      last.count += 1;
+      last.steps.push(index);
+    } else lines.push({ text, count: 1, results, steps: [index] });
   }
   if (seeks) UI.model.seek(UI.position);
   return phases.filter((phase) => phase.lines.length);
+}
+
+/** Moves as lines of a list, the same move made several times in a row once with its number. */
+function countedLines(labels) {
+  const lines = [];
+  for (const label of labels) {
+    const last = lines[lines.length - 1];
+    if (last && last.text === label) last.count += 1;
+    else lines.push({ text: label, count: 1 });
+  }
+  return lines.map(({ text, count }) => `• ${text}${count > 1 ? ` ×${count}` : ''}`);
+}
+
+/** Take back a line of the turn's moves: the server says first what goes with it, the moves of the
+ * same order and the later moves that no longer fit, and the person confirms. */
+async function takeBack(line) {
+  if (!deciding()) return;
+  let plan;
+  try {
+    plan = (await request('/api/play/take-back', { moves: line.steps, check: true, game: PLAY.game.id })).plan;
+  } catch (error) {
+    notice(error.message);
+    return;
+  }
+  const them = plan.taken.length > 1 ? 'them' : 'it';
+  const text = ['Take back:', ...countedLines(plan.taken)];
+  if (plan.dependent.length) {
+    text.push('', `These later moves no longer fit without ${them}, and are taken back too:`, ...countedLines(plan.dependent));
+  }
+  if (plan.unplayed.length) {
+    text.push('', 'The game would come to a roll of the dice or a decision of the network’s before these, so they are '
+      + 'taken back too:', ...countedLines(plan.unplayed));
+  }
+  if (plan.kept === 1) text.push('', `Your other move after ${them} stays as you made it.`);
+  else if (plan.kept) text.push('', `Your other ${number(plan.kept)} moves after ${them} stay as you made them.`);
+  else text.push('', `No other move of yours comes after ${them}.`);
+  if (!(await confirmed(text.join('\n')))) return;
+  await command('/api/play/take-back', { moves: line.steps });
 }
 
 function movesView(phases) {
@@ -703,6 +748,13 @@ function movesView(phases) {
     const list = element('ol', 'phase-moves-list');
     for (const line of phase.lines) {
       const item = element('li', line.dice ? 'dice' : '', `${line.text}${line.count > 1 ? ` ×${line.count}` : ''}`);
+      // A move of the person's since the last roll of the dice or move of the network can be taken back.
+      if (line.steps && deciding() && PLAY.window !== null && line.steps.every((index) => index >= PLAY.window)) {
+        const back = button('take-back', 'take back', () => takeBack(line));
+        back.title = line.count > 1 ? `Take back these ${line.count} moves, and what no longer fits without them`
+          : 'Take back this move, and what no longer fits without it';
+        item.append(back);
+      }
       for (const result of line.results) {
         item.append(element('span', result.roll ? 'phase-move-roll' : 'phase-move-result', result.text ?? result));
       }

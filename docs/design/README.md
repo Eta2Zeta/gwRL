@@ -3708,7 +3708,10 @@ research stage, why a phase cannot end yet, and why each of the person's units
 that no legal action moves stays where it is
 ([guide](../../web/campaign_viewer/play.md#your-decision)).
 It decides nothing about what is legal: the server plays an action only if the
-engine lists it at that moment.
+engine lists it at that moment. A move of the person's can be taken back after
+later ones: the server plays the game again from the last roll of the dice or
+move of the network without it, and keeps of the later moves those the engine
+still lists.
 [Sentences](../../studies/campaign/action_text.py) ·
 [The list](../../web/campaign_viewer/play-model.js) ·
 [The page](../../web/campaign_viewer/play.js)

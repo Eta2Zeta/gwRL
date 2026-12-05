@@ -41,6 +41,9 @@ a.button { text-decoration: none; }
 .phase-moves-list { margin: 6px 10px 8px 28px; padding: 0; line-height: 1.5; }
 .phase-moves-last { display: block; margin: 3px 0 0 14px; font-weight: 400; color: #46585a; line-height: 1.4; }
 .phase-moves[open] .phase-moves-last { display: none; }
+/* Taking back one of the turn's moves: a quiet button at the end of its line. */
+.take-back { margin-left: 6px; padding: 0 5px; border: 1px solid #d5d9d2; border-radius: 9px; background: #fffefa; color: #7a4a1c; font-size: 10px; line-height: 15px; vertical-align: 1px; cursor: pointer; }
+.take-back:hover, .take-back:focus-visible { border-color: #7a4a1c; background: #fbf1e4; }
 .decision-body[aria-busy="true"] { opacity: .55; pointer-events: none; }
 .decision-prompt { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: #46585a; }
 .decision-prompt.thinking::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 2px solid #9db0a2; border-top-color: #1f6a43; animation: play-spin .9s linear infinite; vertical-align: -1px; }
@@ -224,10 +227,10 @@ button.purchase-line:hover, button.purchase-line:focus-visible { background: var
 .saved-about small { display: block; font-size: 10.5px; color: #7a858b; overflow-wrap: anywhere; }
 .saved-game .button { min-height: 28px; padding: 4px 10px; font-size: 11px; }
 
-.confirm-dialog { border: 1px solid #c8cfc8; border-radius: 8px; padding: 0; max-width: 430px; box-shadow: 0 12px 40px #142b3b33; }
+.confirm-dialog { border: 1px solid #c8cfc8; border-radius: 8px; padding: 0; max-width: 520px; box-shadow: 0 12px 40px #142b3b33; }
 .confirm-dialog::backdrop { background: #142b3b55; }
 .confirm-dialog form { padding: 18px 20px 16px; }
-.confirm-dialog p { margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: var(--ink); }
+.confirm-dialog p { margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: var(--ink); white-space: pre-line; max-height: 60vh; overflow-y: auto; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* On the board: where the person's units can act, and where the chosen stack can go. */

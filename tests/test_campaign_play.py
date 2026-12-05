@@ -315,6 +315,86 @@ class PlayServerTests(unittest.TestCase):
         header, moves = move_log_tool().read_log(folder / "moves.jsonl")
         self.assertEqual(len([move for move in moves if move["kind"] in ("action", "chance")]), len(resumed.steps))
 
+    def test_a_move_is_taken_back_with_the_moves_that_need_it(self):
+        session, server = self.serve("taken-back")
+        status, state = self.call(server, "/api/play/new", {"alliance": "axis", "seed": 20261209,
+                                                            "export": str(self.export.resolve())})
+        self.assertEqual(status, 200, state)
+        game = state["game"]
+        status, state = self.call(server, "/api/play/settings", {"auto_pass": True, "game": game["id"],
+                                                                 "since": state["total"]})
+        state, _ = self.settled(server, state)
+
+        def make(choose):
+            """Play the first of the person's actions that `choose` accepts; its event's number."""
+            nonlocal state
+            action = next(action for action in state["decision"]["actions"] if choose(action))
+            number = state["total"]
+            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": number,
+                                                                "game": game["id"], "since": number})
+            self.assertEqual(status, 200, state)
+            state, _ = self.settled(server, state)
+            return number
+
+        while (state["decision"]["kind"], state["decision"]["nation"]) != ("combat_movement", "japan"):
+            actions = state["decision"]["actions"]
+            chosen = next((action for action in actions if action["role"] == "end_phase"
+                           or action["kind"] == "economy_finish_research"), actions[0])
+            make(lambda action: action is chosen)
+        # An attack overland starts the war; an Infantry from Korea boards the transport in sea zone P15,
+        # which sails to sea zone P32 and lands it in Hunan; a Destroyer sails to sea zone P41.
+        make(lambda action: action["kind"] == "movement_route" and action["tone"] == "attack")
+        board = make(lambda action: action["kind"] == "naval_load" and action["from"] == "land_korea"
+                     and action["to"] == "sea_p15")
+        boarded = json.loads(session.game.steps[board])["action"]["action"]["parameters"]
+        cargo, transport = boarded["unit"], boarded["transport"]
+        start = make(lambda action: action["kind"] == "naval_start_move" and action["unit"] == transport)
+        make(lambda action: action["kind"] == "naval_route" and action["text"] == "Sail to sea zone P32"
+             and not action["detail"])
+        make(lambda action: action["kind"] == "naval_declare_assault" and action["to"] == "land_china_hunan")
+        make(lambda action: action["kind"] == "naval_start_move" and action["subject_label"] == "Destroyer"
+             and action["from"] == "sea_p15")
+        make(lambda action: action["kind"] == "naval_route" and action["text"] == "Sail to sea zone P41")
+        total, window = state["total"], state["window"]
+        self.assertLess(window, board)
+
+        # Asked first: the fleet order is taken back whole, the landing goes with it, the Destroyer's
+        # order is made again.
+        status, answer = self.call(server, "/api/play/take-back", {"moves": [start], "check": True, "game": game["id"]})
+        self.assertEqual(status, 200, answer)
+        self.assertEqual(answer["plan"], {
+            "taken": ["Naval Transport (carrying Infantry), sea zone P15: Start a fleet order with this ship",
+                      "Send the fleet: Sail to sea zone P32"],
+            "dependent": ["Infantry (aboard a Naval Transport), sea zone P32: Land in Hunan: amphibious assault"],
+            "unplayed": [], "kept": 2})
+        self.assertEqual(session.game.history, 0)
+        self.assertEqual(len(session.game.steps), total, "a check changes nothing")
+        self.assertEqual(self.call(server, "/api/play/take-back", {"moves": [window - 1], "check": True})[0], 400)
+
+        status, state = self.call(server, "/api/play/take-back", {"moves": [start], "game": game["id"],
+                                                                  "since": total})
+        self.assertEqual(status, 200, state)
+        state, _ = self.settled(server, state)
+        self.assertEqual((state["history"], state["total"]), (1, total - 3))
+        units = session.game.frame["units"]
+        self.assertEqual((units[transport]["zone"], units[transport]["cargo"]), ("sea_p15", [cargo]))
+        self.assertEqual((units[cargo]["carried_by"], units[cargo]["commitments"]), (transport, []))
+        self.assertEqual([battle["zone"] for battle in session.game.frame["battles"].values()], ["land_china_beiping"],
+                         "the attack overland stands, and no landing is declared")
+        destroyer = [unit for unit in units.values() if unit["type"] == "destroyer" and unit["zone"] == "sea_p41"]
+        self.assertEqual(len(destroyer), 1, "the Destroyer's order was made again")
+        # The move log alone rebuilds the game as it now is.
+        key = session.game.env.planning_key()
+        session.close()
+        again = play.PlaySession(Path(self.scratch.name) / "taken-back", [self.export], simulations=2)
+        self.addCleanup(again.close)
+        resumed = again.resume(game["id"])
+        with resumed.changed:
+            resumed.changed.wait_for(lambda: resumed.status == "human", timeout=30)
+        self.assertEqual(resumed.env.planning_key(), key)
+        self.assertEqual(len(resumed.steps), total - 3)
+        self.assertEqual(json.loads(resumed.response(0))["window"], window)
+
     def test_an_attack_that_starts_wars_asks_first_and_names_them(self):
         session, _server = self.serve("wars")
         game = session.start(alliance="axis", seed=7, export=str(self.export.resolve()))
