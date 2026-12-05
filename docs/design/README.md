@@ -3983,7 +3983,15 @@ play:
   with a record 1.92 CCP land zones), Axis held +20.1 with 45.1 air flights a
   game, and Allies swung back down −14.5 ± 5.0 to −62.1 as single-checkpoint
   off-policy war-declaration and interrupt habits flipped,
-  [pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md)).
+  [pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md);
+  and by 634 opponent-pool updates fresh KL dropped further to 0.235 nats with
+  explained variance +0.451, and all three seats clicked together against
+  scripted `balanced` — Axis hitting a new project record of +27.2 (+33.9 ± 5.1
+  above scripted, 23/24 seeds; +5.8 ± 2.4 above update 55), Allies rebounding
+  +9.9 ± 5.1 to −52.3 (23/24 single war declarations, record 9.58 artillery
+  pairings/game), and Comintern holding −84.4 (+6.6 ± 3.5 above scripted, 19/24
+  seeds),
+  [pool-634 record](../archive/records/training_256x16_pool_634_2026_12_05.md)).
 
 In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
 **health checks** (showing that optimization is stable, not diverging and not
@@ -4322,7 +4330,16 @@ while Axis held +20.1 (+26.8 ± 5.5 above scripted, 45.1 air flights/game) and
 Allies swung back down −14.5 ± 5.0 to −62.1 on 2 war declarations and 18.2
 `pass_interrupt` calls/game, showing single-checkpoint off-policy oscillation
 even as fresh policy KL fell monotonically to 0.246 nats
-([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md),
+([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md));
+and by 634 opponent-pool updates (12,680 games, 2.70 billion evaluations, fresh
+KL down to 0.235 nats), all three seats fired together for the first time —
+Axis setting a project record of +27.2 (+33.9 ± 5.1 above scripted, 23 of 24
+seeds; +5.8 ± 2.4 above update 55), Allies rebounding +9.9 ± 5.1 to −52.3
+(23/24 single war declarations, record 9.58 artillery pairings/game), and
+Comintern holding −84.4 (+13.6 ± 1.9 above `pool-285`, +6.6 ± 3.5 above
+scripted on 19/24 seeds), lifting the 3-seat mean sum to a new opponent-pool
+high of −109.5
+([pool-634 record](../archive/records/training_256x16_pool_634_2026_12_05.md),
 [Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4933,7 +4950,14 @@ and by 573 opponent-pool updates (11,460 games, 2.42 billion evaluations),
 Comintern broke out +15.5 ± 3.0 to −82.5 (+8.5 ± 3.4 above scripted, record
 1.92 CCP zones) while Axis held +20.1 (record 45.1 air flights/game) and Allies
 oscillated back to −62.1, beating 256×8 update 595 in all three seats
-([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md),
+([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md));
+and by 634 opponent-pool updates (12,680 games, 2.70 billion evaluations), all
+three seats fired together — Axis hitting a project record of +27.2 (+33.9 ±
+5.1 above scripted, +5.8 ± 2.4 above update 55), Allies rebounding +9.9 ± 5.1
+to −52.3, and Comintern holding −84.4 (+6.6 ± 3.5 above scripted), sweeping
+`untrained`, `update 138`, `update 230`, `pool-93`, `pool-189` and 256×8 update
+595 in all three seats
+([pool-634 record](../archive/records/training_256x16_pool_634_2026_12_05.md),
 [Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
