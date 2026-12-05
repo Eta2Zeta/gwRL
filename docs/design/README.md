@@ -3779,6 +3779,36 @@ below test each finished training game on new seeds *before* it enters the
 replay buffer, but still against the training mix rather than an unseen
 opponent.
 
+**How the scripted `balanced` and `cautious` policies work.** Neither `balanced`
+nor `cautious` came from training—both are short, hand-coded deterministic
+heuristics (`baseline_distribution` and `scripted_policy` in
+`studies/campaign/baselines.py`, version `campaign-active-baseline-v2`) with no
+neural network and no lookahead search. At every decision, `baseline_distribution`
+assigns each legal action a fixed priority score and picks the single highest
+one (breaking ties by `action_key`):
+
+- **Mandatory and routine steps first:** keeping captured land (130), placing or
+  completing purchases (120), landing in-flight aircraft (110), beginning or
+  progressing battles (100), recruitment rolls (90), advancing/repairing
+  production (75), research (65), and influence rolls (60 plus up to 5 by spend).
+- **Casualties:** always picks the cheapest legal unit (`100 − asset_value`).
+- **Purchasing (`economy_purchase`):** fixed preference order—Infantry (60),
+  Fighter (56), Artillery (52), Militia (45), everything else (15).
+- **Land attacks and marching (`movement_route`):** moving into an enemy-held
+  zone scores `80 + income − 5 × defenders` under `balanced` (or `− 15 ×
+  defenders` under `cautious`); moving into friendly land runs a shortest-path
+  search (`_distances`) toward the nearest non-friendly zone and scores
+  `20 + 10 × steps_closer` (or `−10` if not closer). Because `end_phase` scores
+  `0`, `balanced` attacks almost every adjacent enemy zone unless heavily
+  garrisoned—which explains why scripted games average ~76–91 land battles.
+- **Combat endurance, air/naval strikes, and interrupts:** `balanced` keeps
+  fighting (`65`) through battle rounds 1–2 and retreats (`100`) only at round
+  3+, takes interrupts (`+5`), scores air and amphibious attacks at `65`, and
+  makes at most one sea sortie per ship per turn (`naval_start_move`, `30` with
+  cargo / `10` empty, probing that an executable route exists). `cautious`
+  retreats on round 1 (`100`), passes interrupts (`−5`), and scores air/naval
+  attacks lower (`35`).
+
 **How to read paired score comparisons (`+2.3 ± 2.0 (14/24)`).** Evaluation
 records report checkpoint comparisons as three numbers computed over the same
 24 held-out seeds (`uncertainty` in `studies/campaign/evaluation.py`, and
