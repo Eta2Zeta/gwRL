@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="850" viewBox="0 0 960 850" role="img" aria-labelledby="title desc">
+  <title id="title">How each network scored against the scripted policy, seat by seat</title>
+  <desc id="desc">A dot chart of each network's mean final score minus the scripted balanced policy's, in the same seat on the same 24 held-out seeds, with bars of one standard error either side, for the Axis, the Allies and the Comintern. The untrained 256×16 network scores +16.8, −66.9 and −3.6; the 256×16 network after 55 pure self-play updates +28.2, −32.9 and +8.9; after 138 pure self-play updates +27.4, −66.1 and +2.2; after 230 pure self-play updates +27.1, −58.6 and −1.0; after 93 opponent-pool updates +26.3, −55.1 and −3.3; after 189 opponent-pool updates +31.0, −61.6 and −4.8; after 285 opponent-pool updates +30.0, −45.4 and −7.0; after 573 opponent-pool updates +26.8, −60.0 and +8.5; and the 256×8 network of the land-weighted run after 595 updates +21.0, −72.0 and +1.3.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .title { font-size: 15px; font-weight: 600; }
+      .sub { font-size: 12px; fill: #57606a; font-style: italic; }
+      .group { font-size: 13px; font-weight: 600; }
+      .label { font-size: 12px; fill: #57606a; }
+      .label-hi { font-size: 12px; fill: #1f2328; font-weight: 600; }
+      .tick { font-size: 12px; fill: #57606a; font-variant-numeric: tabular-nums; }
+      .value { font-size: 12px; fill: #1f2328; font-variant-numeric: tabular-nums; }
+      .value-hi { font-size: 12px; fill: #116329; font-weight: 600; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="849" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text class="title" x="24" y="36">How each network scored against the scripted policy, seat by seat</text>
+  <text class="sub" x="24" y="58">Mean difference from the scripted balanced policy in the same seat on the same 24 held-out seeds, the other two seats scripted; the bars span one standard error either side</text>
+  <text class="sub" x="24" y="76">256×16 networks: pure self-play and 93, 189, 285 and 573 opponent-pool updates from update 55; 256×8 network: 22–24 November 2026</text>
+  <line x1="422.0" y1="100" x2="422.0" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="422.0" y="804" text-anchor="middle">−80</text>
+  <line x1="496.1" y1="100" x2="496.1" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="496.1" y="804" text-anchor="middle">−60</text>
+  <line x1="570.2" y1="100" x2="570.2" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="570.2" y="804" text-anchor="middle">−40</text>
+  <line x1="644.3" y1="100" x2="644.3" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="644.3" y="804" text-anchor="middle">−20</text>
+  <line x1="718.3" y1="100" x2="718.3" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="718.3" y="804" text-anchor="middle">0</text>
+  <line x1="792.4" y1="100" x2="792.4" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="792.4" y="804" text-anchor="middle">+20</text>
+  <line x1="866.5" y1="100" x2="866.5" y2="786" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="866.5" y="804" text-anchor="middle">+40</text>
+  <line x1="718.3" y1="100" x2="718.3" y2="786" stroke="#57606a" stroke-width="1.5"/>
+  <text class="label" x="635" y="828" text-anchor="middle">points of final score above the scripted balanced policy in the same seat, on the same 24 seeds</text>
+  <text class="group" x="24" y="110">Axis</text>
+  <circle cx="46" cy="132" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="136">untrained 256×16 network</text>
+  <line x1="762.4" y1="132" x2="799.1" y2="132" stroke="#57606a" stroke-width="2"/>
+  <line x1="762.4" y1="127" x2="762.4" y2="137" stroke="#57606a" stroke-width="2"/>
+  <line x1="799.1" y1="127" x2="799.1" y2="137" stroke="#57606a" stroke-width="2"/>
+  <circle cx="780.7" cy="132" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="807.1" y="136">+16.8</text>
+  <circle cx="46" cy="154" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="158">256×16 after 55 updates (pure self-play)</text>
+  <line x1="802.8" y1="154" x2="842.5" y2="154" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="802.8" y1="149" x2="802.8" y2="159" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="842.5" y1="149" x2="842.5" y2="159" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="822.6" cy="154" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="850.5" y="158">+28.2</text>
+  <circle cx="46" cy="176" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="180">256×16 after 138 updates (pure self-play)</text>
+  <line x1="797.9" y1="176" x2="841.5" y2="176" stroke="#8250df" stroke-width="2"/>
+  <line x1="797.9" y1="171" x2="797.9" y2="181" stroke="#8250df" stroke-width="2"/>
+  <line x1="841.5" y1="171" x2="841.5" y2="181" stroke="#8250df" stroke-width="2"/>
+  <circle cx="819.7" cy="176" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="849.5" y="180">+27.4</text>
+  <circle cx="46" cy="198" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="202">256×16 after 230 updates (pure self-play)</text>
+  <line x1="799.3" y1="198" x2="838.3" y2="198" stroke="#cf222e" stroke-width="2"/>
+  <line x1="799.3" y1="193" x2="799.3" y2="203" stroke="#cf222e" stroke-width="2"/>
+  <line x1="838.3" y1="193" x2="838.3" y2="203" stroke="#cf222e" stroke-width="2"/>
+  <circle cx="818.8" cy="198" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="846.3" y="202">+27.1</text>
+  <circle cx="46" cy="220" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="224">256×16 after 93 opponent-pool updates</text>
+  <line x1="793.4" y1="220" x2="837.7" y2="220" stroke="#bf3989" stroke-width="2"/>
+  <line x1="793.4" y1="215" x2="793.4" y2="225" stroke="#bf3989" stroke-width="2"/>
+  <line x1="837.7" y1="215" x2="837.7" y2="225" stroke="#bf3989" stroke-width="2"/>
+  <circle cx="815.6" cy="220" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="845.7" y="224">+26.3</text>
+  <circle cx="46" cy="242" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="246">256×16 after 189 opponent-pool updates</text>
+  <line x1="813.4" y1="242" x2="853.3" y2="242" stroke="#0e7490" stroke-width="2"/>
+  <line x1="813.4" y1="237" x2="813.4" y2="247" stroke="#0e7490" stroke-width="2"/>
+  <line x1="853.3" y1="237" x2="853.3" y2="247" stroke="#0e7490" stroke-width="2"/>
+  <circle cx="833.3" cy="242" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="861.3" y="246">+31.0</text>
+  <circle cx="46" cy="264" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="268">256×16 after 285 opponent-pool updates</text>
+  <line x1="808.9" y1="264" x2="849.9" y2="264" stroke="#9a6700" stroke-width="2"/>
+  <line x1="808.9" y1="259" x2="808.9" y2="269" stroke="#9a6700" stroke-width="2"/>
+  <line x1="849.9" y1="259" x2="849.9" y2="269" stroke="#9a6700" stroke-width="2"/>
+  <circle cx="829.4" cy="264" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="857.9" y="268">+30.0</text>
+  <circle cx="46" cy="286" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="290">256×16 after 573 opponent-pool updates</text>
+  <line x1="797.4" y1="286" x2="837.8" y2="286" stroke="#116329" stroke-width="2.5"/>
+  <line x1="797.4" y1="281" x2="797.4" y2="291" stroke="#116329" stroke-width="2.5"/>
+  <line x1="837.8" y1="281" x2="837.8" y2="291" stroke="#116329" stroke-width="2.5"/>
+  <circle cx="817.6" cy="286" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="845.8" y="290">+26.8</text>
+  <circle cx="46" cy="308" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="312">256×8 after 595 updates (land-weighted)</text>
+  <line x1="776.6" y1="308" x2="815.4" y2="308" stroke="#eb6834" stroke-width="2"/>
+  <line x1="776.6" y1="303" x2="776.6" y2="313" stroke="#eb6834" stroke-width="2"/>
+  <line x1="815.4" y1="303" x2="815.4" y2="313" stroke="#eb6834" stroke-width="2"/>
+  <circle cx="796.0" cy="308" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="823.4" y="312">+21.0</text>
+  <text class="group" x="24" y="342">Allies</text>
+  <circle cx="46" cy="364" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="368">untrained 256×16 network</text>
+  <line x1="446.5" y1="364" x2="494.7" y2="364" stroke="#57606a" stroke-width="2"/>
+  <line x1="446.5" y1="359" x2="446.5" y2="369" stroke="#57606a" stroke-width="2"/>
+  <line x1="494.7" y1="359" x2="494.7" y2="369" stroke="#57606a" stroke-width="2"/>
+  <circle cx="470.6" cy="364" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="502.7" y="368">−66.9</text>
+  <circle cx="46" cy="386" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="390">256×16 after 55 updates (pure self-play)</text>
+  <line x1="559.4" y1="386" x2="633.6" y2="386" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="559.4" y1="381" x2="559.4" y2="391" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="633.6" y1="381" x2="633.6" y2="391" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="596.5" cy="386" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="641.6" y="390">−32.9</text>
+  <circle cx="46" cy="408" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="412">256×16 after 138 updates (pure self-play)</text>
+  <line x1="448.1" y1="408" x2="499.3" y2="408" stroke="#8250df" stroke-width="2"/>
+  <line x1="448.1" y1="403" x2="448.1" y2="413" stroke="#8250df" stroke-width="2"/>
+  <line x1="499.3" y1="403" x2="499.3" y2="413" stroke="#8250df" stroke-width="2"/>
+  <circle cx="473.7" cy="408" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="507.3" y="412">−66.1</text>
+  <circle cx="46" cy="430" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="434">256×16 after 230 updates (pure self-play)</text>
+  <line x1="477.6" y1="430" x2="525.0" y2="430" stroke="#cf222e" stroke-width="2"/>
+  <line x1="477.6" y1="425" x2="477.6" y2="435" stroke="#cf222e" stroke-width="2"/>
+  <line x1="525.0" y1="425" x2="525.0" y2="435" stroke="#cf222e" stroke-width="2"/>
+  <circle cx="501.3" cy="430" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="533.0" y="434">−58.6</text>
+  <circle cx="46" cy="452" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="456">256×16 after 93 opponent-pool updates</text>
+  <line x1="485.9" y1="452" x2="542.4" y2="452" stroke="#bf3989" stroke-width="2"/>
+  <line x1="485.9" y1="447" x2="485.9" y2="457" stroke="#bf3989" stroke-width="2"/>
+  <line x1="542.4" y1="447" x2="542.4" y2="457" stroke="#bf3989" stroke-width="2"/>
+  <circle cx="514.1" cy="452" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="550.4" y="456">−55.1</text>
+  <circle cx="46" cy="474" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="478">256×16 after 189 opponent-pool updates</text>
+  <line x1="459.9" y1="474" x2="520.5" y2="474" stroke="#0e7490" stroke-width="2"/>
+  <line x1="459.9" y1="469" x2="459.9" y2="479" stroke="#0e7490" stroke-width="2"/>
+  <line x1="520.5" y1="469" x2="520.5" y2="479" stroke="#0e7490" stroke-width="2"/>
+  <circle cx="490.2" cy="474" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="528.5" y="478">−61.6</text>
+  <circle cx="46" cy="496" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="500">256×16 after 285 opponent-pool updates</text>
+  <line x1="523.9" y1="496" x2="576.2" y2="496" stroke="#9a6700" stroke-width="2"/>
+  <line x1="523.9" y1="491" x2="523.9" y2="501" stroke="#9a6700" stroke-width="2"/>
+  <line x1="576.2" y1="491" x2="576.2" y2="501" stroke="#9a6700" stroke-width="2"/>
+  <circle cx="550.1" cy="496" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="584.2" y="500">−45.4</text>
+  <circle cx="46" cy="518" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="522">256×16 after 573 opponent-pool updates</text>
+  <line x1="469.8" y1="518" x2="522.6" y2="518" stroke="#116329" stroke-width="2.5"/>
+  <line x1="469.8" y1="513" x2="469.8" y2="523" stroke="#116329" stroke-width="2.5"/>
+  <line x1="522.6" y1="513" x2="522.6" y2="523" stroke="#116329" stroke-width="2.5"/>
+  <circle cx="496.2" cy="518" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="530.6" y="522">−60.0</text>
+  <circle cx="46" cy="540" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="544">256×8 after 595 updates (land-weighted)</text>
+  <line x1="426.9" y1="540" x2="476.6" y2="540" stroke="#eb6834" stroke-width="2"/>
+  <line x1="426.9" y1="535" x2="426.9" y2="545" stroke="#eb6834" stroke-width="2"/>
+  <line x1="476.6" y1="535" x2="476.6" y2="545" stroke="#eb6834" stroke-width="2"/>
+  <circle cx="451.7" cy="540" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="484.6" y="544">−72.0</text>
+  <text class="group" x="24" y="574">Comintern</text>
+  <circle cx="46" cy="596" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="600">untrained 256×16 network</text>
+  <line x1="693.5" y1="596" x2="716.8" y2="596" stroke="#57606a" stroke-width="2"/>
+  <line x1="693.5" y1="591" x2="693.5" y2="601" stroke="#57606a" stroke-width="2"/>
+  <line x1="716.8" y1="591" x2="716.8" y2="601" stroke="#57606a" stroke-width="2"/>
+  <circle cx="705.2" cy="596" r="5" fill="#57606a" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="724.8" y="600">−3.6</text>
+  <circle cx="46" cy="618" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="622">256×16 after 55 updates (pure self-play)</text>
+  <line x1="737.9" y1="618" x2="764.9" y2="618" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="737.9" y1="613" x2="737.9" y2="623" stroke="#2a78d6" stroke-width="2"/>
+  <line x1="764.9" y1="613" x2="764.9" y2="623" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="751.4" cy="618" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="772.9" y="622">+8.9</text>
+  <circle cx="46" cy="640" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="644">256×16 after 138 updates (pure self-play)</text>
+  <line x1="711.1" y1="640" x2="741.7" y2="640" stroke="#8250df" stroke-width="2"/>
+  <line x1="711.1" y1="635" x2="711.1" y2="645" stroke="#8250df" stroke-width="2"/>
+  <line x1="741.7" y1="635" x2="741.7" y2="645" stroke="#8250df" stroke-width="2"/>
+  <circle cx="726.4" cy="640" r="5" fill="#8250df" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="749.7" y="644">+2.2</text>
+  <circle cx="46" cy="662" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="666">256×16 after 230 updates (pure self-play)</text>
+  <line x1="698.9" y1="662" x2="730.3" y2="662" stroke="#cf222e" stroke-width="2"/>
+  <line x1="698.9" y1="657" x2="698.9" y2="667" stroke="#cf222e" stroke-width="2"/>
+  <line x1="730.3" y1="657" x2="730.3" y2="667" stroke="#cf222e" stroke-width="2"/>
+  <circle cx="714.6" cy="662" r="5" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="738.3" y="666">−1.0</text>
+  <circle cx="46" cy="684" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="688">256×16 after 93 opponent-pool updates</text>
+  <line x1="694.6" y1="684" x2="717.5" y2="684" stroke="#bf3989" stroke-width="2"/>
+  <line x1="694.6" y1="679" x2="694.6" y2="689" stroke="#bf3989" stroke-width="2"/>
+  <line x1="717.5" y1="679" x2="717.5" y2="689" stroke="#bf3989" stroke-width="2"/>
+  <circle cx="706.0" cy="684" r="5" fill="#bf3989" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="725.5" y="688">−3.3</text>
+  <circle cx="46" cy="706" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="710">256×16 after 189 opponent-pool updates</text>
+  <line x1="688.6" y1="706" x2="712.4" y2="706" stroke="#0e7490" stroke-width="2"/>
+  <line x1="688.6" y1="701" x2="688.6" y2="711" stroke="#0e7490" stroke-width="2"/>
+  <line x1="712.4" y1="701" x2="712.4" y2="711" stroke="#0e7490" stroke-width="2"/>
+  <circle cx="700.5" cy="706" r="5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="720.4" y="710">−4.8</text>
+  <circle cx="46" cy="728" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="732">256×16 after 285 opponent-pool updates</text>
+  <line x1="681.9" y1="728" x2="702.8" y2="728" stroke="#9a6700" stroke-width="2"/>
+  <line x1="681.9" y1="723" x2="681.9" y2="733" stroke="#9a6700" stroke-width="2"/>
+  <line x1="702.8" y1="723" x2="702.8" y2="733" stroke="#9a6700" stroke-width="2"/>
+  <circle cx="692.4" cy="728" r="5" fill="#9a6700" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="673.9" y="732" text-anchor="end">−7.0</text>
+  <circle cx="46" cy="750" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="label-hi" x="60" y="754">256×16 after 573 opponent-pool updates</text>
+  <line x1="737.2" y1="750" x2="762.2" y2="750" stroke="#116329" stroke-width="2.5"/>
+  <line x1="737.2" y1="745" x2="737.2" y2="755" stroke="#116329" stroke-width="2.5"/>
+  <line x1="762.2" y1="745" x2="762.2" y2="755" stroke="#116329" stroke-width="2.5"/>
+  <circle cx="749.7" cy="750" r="5.5" fill="#116329" stroke="#ffffff" stroke-width="2"/>
+  <text class="value-hi" x="770.2" y="754">+8.5</text>
+  <circle cx="46" cy="772" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="label" x="60" y="776">256×8 after 595 updates (land-weighted)</text>
+  <line x1="707.9" y1="772" x2="738.2" y2="772" stroke="#eb6834" stroke-width="2"/>
+  <line x1="707.9" y1="767" x2="707.9" y2="777" stroke="#eb6834" stroke-width="2"/>
+  <line x1="738.2" y1="767" x2="738.2" y2="777" stroke="#eb6834" stroke-width="2"/>
+  <circle cx="723.1" cy="772" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="2"/>
+  <text class="value" x="746.2" y="776">+1.3</text>
+</svg>

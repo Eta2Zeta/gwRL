@@ -3976,7 +3976,14 @@ play:
   by 285 opponent-pool updates fresh KL hit 0.278 nats, explained variance
   reached +0.411, and held-out Allies surged +16.2 ± 5.2 to −47.6 while Axis
   held +23.3 with all 24 seeds positive,
-  [pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md)).
+  [pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md);
+  and by 573 opponent-pool updates fresh KL reached 0.246 nats with value miss
+  down to 6.75 points and explained variance +0.448, while held-out Comintern
+  surged +15.5 ± 3.0 to −82.5 (+8.5 ± 3.4 above scripted, matching update 55
+  with a record 1.92 CCP land zones), Axis held +20.1 with 45.1 air flights a
+  game, and Allies swung back down −14.5 ± 5.0 to −62.1 as single-checkpoint
+  off-policy war-declaration and interrupt habits flipped,
+  [pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md)).
 
 In practice, fresh-game losses, KL divergence and the buffer-to-fresh ratio are
 **health checks** (showing that optimization is stable, not diverging and not
@@ -4307,7 +4314,15 @@ rebounded +16.2 ± 5.2 on the unseen scripted `balanced` policy (to −47.6,
 18 of 24 seeds, 11.4 KMT zones, single war declaration on 23 of 24 seeds)
 while Axis held +23.3 (+30.0 ± 5.5 above scripted, all 24 seeds positive) and
 Comintern stayed at −98.0
-([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md),
+([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md));
+by 573 opponent-pool updates (11,460 games, 2.42 billion evaluations),
+Comintern in turn surged +15.5 ± 3.0 to −82.5 (19 of 24 seeds, +8.5 ± 3.4 above
+scripted, record 1.92 CCP land zones, value error down from +19.2 to +5.3)
+while Axis held +20.1 (+26.8 ± 5.5 above scripted, 45.1 air flights/game) and
+Allies swung back down −14.5 ± 5.0 to −62.1 on 2 war declarations and 18.2
+`pass_interrupt` calls/game, showing single-checkpoint off-policy oscillation
+even as fresh policy KL fell monotonically to 0.246 nats
+([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md),
 [Q-026](../questions.md#open-questions)).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4913,7 +4928,12 @@ Japan's off-policy turn-1 land blitz rather than minority-seat regression
 by 285 opponent-pool updates, Allies also broke out +16.2 ± 5.2 on the unseen
 scripted policy (to −47.6, 18/24 seeds) while Axis held +23.3 (all 24 seeds
 positive) and Comintern stayed at −98.0
-([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md),
+([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md));
+and by 573 opponent-pool updates (11,460 games, 2.42 billion evaluations),
+Comintern broke out +15.5 ± 3.0 to −82.5 (+8.5 ± 3.4 above scripted, record
+1.92 CCP zones) while Axis held +20.1 (record 45.1 air flights/game) and Allies
+oscillated back to −62.1, beating 256×8 update 595 in all three seats
+([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md),
 [Q-026](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
