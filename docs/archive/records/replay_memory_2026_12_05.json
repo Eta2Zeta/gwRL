@@ -1,0 +1,55 @@
+{
+ "method": "Read on 5 December 2026, while the run continued, from the checkpoint and manifest that the training run at 256x16 of 25 November wrote at 10:03 that day in its fifth part (studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/checkpoint.pt and manifest.json). The checkpoint is a ZIP64 archive whose replay buffer is 75 pickled chunks of 2,000 training samples; the middle chunk, replay/000037.pkl, was compressed whole with zlib at level 6 and LZMA at preset 6, and cut at fixed offsets into 400 pieces of 15,497 bytes, the mean size of a training sample, each compressed alone with zlib at level 6. The manifest was loaded as JSON and its parts measured as compact JSON. Python 3 standard library only; nothing was written to the run's files.",
+ "checkpoint": {
+  "replay_count": 150000,
+  "replay_chunks": 75,
+  "replay_bytes": 2324559416,
+  "bytes_per_training_sample": 15497,
+  "checkpoint_bytes": 2767117705
+ },
+ "chunk_compression": {
+  "chunk": "replay/000037.pkl",
+  "bytes": 29193653,
+  "zlib_level_6": {
+   "bytes": 2040604,
+   "ratio": 14.3,
+   "seconds": 0.35
+  },
+  "lzma_preset_6": {
+   "bytes": 831028,
+   "ratio": 35.1,
+   "seconds": 2.27
+  }
+ },
+ "sample_sized_pieces": {
+  "pieces": 400,
+  "piece_bytes": 15497,
+  "zlib_level_6_mean_ratio": 9.2,
+  "zlib_level_6_min_ratio": 4.3,
+  "note": "pieces cut at fixed offsets, not at the training samples' own boundaries"
+ },
+ "manifest": {
+  "file_bytes": 67824457,
+  "games": 11891,
+  "network_updates": 590,
+  "file_bytes_per_game": 5704,
+  "runner_compact_json_bytes": 37439882,
+  "updates_compact_json_bytes": 37172273,
+  "mean_update_entry_bytes": 63004,
+  "last_update_entry_bytes_by_key": {
+   "episodes": 52803,
+   "evaluator": 4908,
+   "update": 4047,
+   "fresh_games": 440,
+   "rollout": 324,
+   "opponent_pool": 240,
+   "serving": 177,
+   "counters": 125
+  },
+  "written": "whole, by persist in studies/campaign/run.py, after every network update, which first appends the update's entry with its games' summaries to runner['updates']; the checkpoint is saved only when a recovery checkpoint is due, every 1,800 s in this run (recovery_policy)"
+ },
+ "scripts": {
+  "mem_probe.py": "import json, sys, zipfile, zlib, lzma, time\nrun = sys.argv[1]\n# 1) What grows in the run manifest\nm = json.load(open(f\"{run}/manifest.json\"))\ndef size(x): return len(json.dumps(x))\ntops = sorted(((k, size(v)) for k, v in m.items()), key=lambda kv: -kv[1])[:8]\nprint(\"manifest top-level keys by size (bytes):\", tops)\nfor k, v in m.items():\n    if isinstance(v, dict):\n        sub = sorted(((kk, size(vv)) for kk, vv in v.items()), key=lambda kv: -kv[1])[:6]\n        print(\"  in\", k, \":\", sub)\n# 2) Replay chunks in the checkpoint: size and compressibility\nwith zipfile.ZipFile(f\"{run}/checkpoint.pt\") as z:\n    infos = z.infolist()\n    man = json.loads(z.read(\"manifest.json\")) if \"manifest.json\" in z.namelist() else {}\n    print(\"checkpoint entries:\", len(infos), \"replay_count:\", man.get(\"replay_count\"), \"replay_chunks:\", man.get(\"replay_chunks\"))\n    chunks = [i for i in infos if \"replay\" in i.filename.lower()]\n    total = sum(i.file_size for i in chunks)\n    print(\"replay entries:\", len(chunks), \"bytes:\", total, \"per sample:\", round(total / max(1, man.get(\"replay_count\") or 1)))\n    sample = chunks[len(chunks)//2]\n    data = z.read(sample.filename)\n    for name, f in ((\"zlib-6\", lambda d: zlib.compress(d, 6)), (\"lzma-6\", lambda d: lzma.compress(d, preset=6))):\n        t = time.time(); c = f(data); dt = time.time() - t\n        print(f\"chunk {sample.filename}: {len(data)} bytes -> {name} {len(c)} bytes, ratio {len(data)/len(c):.1f}x, {dt:.2f} s\")\n",
+  "mem_probe2.py": "import json, sys, zipfile, zlib\nrun = sys.argv[1]\nm = json.load(open(f\"{run}/manifest.json\"))\nups = m[\"runner\"][\"updates\"]\nprint(\"updates entries:\", len(ups), \"mean bytes per entry:\", round(len(json.dumps(ups)) / max(1, len(ups))))\nlast = ups[-1]\nprint(\"keys of the last entry by size:\", sorted(((k, len(json.dumps(v))) for k, v in last.items()), key=lambda kv: -kv[1])[:8])\nprint(\"episodes counter:\", m.get(\"counters\", {}).get(\"episodes\"), \"updates counter:\", m.get(\"counters\", {}).get(\"updates\"))\nwith zipfile.ZipFile(f\"{run}/checkpoint.pt\") as z:\n    data = z.read(\"replay/000037.pkl\")\npiece = 15497\nratios = []\nfor i in range(0, min(len(data), piece * 400), piece):\n    b = data[i:i + piece]\n    ratios.append(len(b) / len(zlib.compress(b, 6)))\nprint(\"per-sample-sized pieces:\", len(ratios), \"zlib-6 mean ratio:\", round(sum(ratios) / len(ratios), 1), \"min:\", round(min(ratios), 1))\n"
+ }
+}
