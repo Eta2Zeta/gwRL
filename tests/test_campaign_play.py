@@ -749,6 +749,19 @@ class ActionTextTests(unittest.TestCase):
                          and item["subject_label"] == "Destroyer" and item["from"] == "sea_p15")["unit"]
         play(next(item for item in described if item["kind"] == "naval_start_move" and item["unit"] == destroyer))
         play(next(item for item in now()[1] if item["kind"] == "naval_route" and item["text"] == "Sail to sea zone P41"))
+        # Under the ships: shore bombardment is chosen as the landing begins in the Combat phase, from the ships
+        # that can bombard in its sea zone then, so the note says which are there now; a Battleship sails in.
+        state, described = now()
+        bombardment = text.group_notes("combat_movement", described, state, "japan")["sea"]
+        self.assertTrue(bombardment.startswith("Shore bombardment comes in the Combat phase, as each landing "
+                                               "begins: you choose up to one ship for each unit landing"))
+        self.assertIn("Your landings: Hunan (1 unit) from sea zone P32, where none can bombard now.", bombardment)
+        play(next(item for item in described if item["kind"] == "naval_start_move"
+                  and item["unit"] == "setup_japan_sea_p15_battleship_1"))
+        play(next(item for item in now()[1] if item["kind"] == "naval_route" and item["text"] == "Sail to sea zone P32"))
+        state, described = now()
+        self.assertIn("Your landings: Hunan (1 unit) from sea zone P32, where 1 Battleship can bombard now.",
+                      text.group_notes("combat_movement", described, state, "japan")["sea"])
         # In Noncombat Movement the transport still may not sail, nor the Destroyer, which moved in Combat Movement.
         state, actions, described = japan_decision(env, text, "non_combat_movement")
         self.assertFalse(offered(described, transport) or offered(described, destroyer))

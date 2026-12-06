@@ -245,6 +245,11 @@ class ActionText:
                 name = name[:-1]
             self.unit_names[unit["id"]] = name
             self.unit_classes[unit["id"]] = tuple(unit.get("classes", ()))
+        # A ship's shore bombardment value in each damage state, None where it cannot bombard (the
+        # naval unit chart, rulebook 13.1.6, pages 89-90).
+        self.bombardment: dict[str, list[Any]] = {
+            unit["id"]: [printed.get("bombardment") for printed in unit.get("states") or ()]
+            for unit in catalog.get("naval", {}).get("units", [])}
         self.facility_names = {facility["id"]: str(facility.get("name", words(facility["id"])))
                                for facility in catalog.get("facilities", {}).get("facilities", [])}
         # The facility types that turn out units, and how many a turn when undamaged:
@@ -850,15 +855,67 @@ class ActionText:
                 else "; moves into your own or friendly land come in Noncombat Movement")
         return "has no mission it may fly from here" if domain == "air" else "has no move it may make now"
 
-    def group_notes(self, kind: str, described: list[Mapping[str, Any]]) -> dict[str, str]:
+    def group_notes(self, kind: str, described: list[Mapping[str, Any]], state: Mapping[str, Any] | None = None,
+                    nation: Any = None) -> dict[str, str]:
         """What a person should know before choosing under a heading, by its key: in a movement phase
         with units aboard ships that may land or go ashore, that their ship then moves no further this
-        turn (rulebook 9.4.3, page 58)."""
+        turn (rulebook 9.4.3, page 58); in Combat Movement once landings are declared, under the ships,
+        how shore bombardment is chosen and which ships can give it (`bombardment_note`)."""
+        notes = {}
         if kind in ("combat_movement", "non_combat_movement") and any(
                 item["kind"] in ("naval_declare_assault", "naval_unload") for item in described):
-            return {"cargo": "Once a unit lands or goes ashore from a ship, that ship moves no further this turn "
-                             "(rulebook 9.4.3, page 58): sail it where it should end the turn first."}
-        return {}
+            notes["cargo"] = ("Once a unit lands or goes ashore from a ship, that ship moves no further this turn "
+                              "(rulebook 9.4.3, page 58): sail it where it should end the turn first.")
+        if kind == "combat_movement" and state is not None and nation is not None:
+            bombardment = self.bombardment_note(state, nation)
+            if bombardment:
+                notes["sea"] = bombardment
+        return notes
+
+    def bombardment_note(self, state: Mapping[str, Any], nation: Any) -> str:
+        """Shore bombardment for the landings `nation` has declared: it is chosen in the Combat phase as
+        each landing begins, up to one ship for each unit landing, from the ships in the landing's sea zone
+        that can bombard (rulebook 10.8.2, page 70), as the engine offers them then (`shoreCandidates` in
+        src/naval_operations.cpp). Ships still sail only in Combat Movement, so the note says which can
+        bombard there now. Empty while no landing is declared."""
+        landings: dict[str, list[tuple[str, int]]] = {}
+        for battle in (state.get("battles") or {}).values():
+            data = battle.get("data") or {}
+            if battle.get("stage") == "amphibious_declared" and battle.get("attacker") == nation and data.get("sea"):
+                landings.setdefault(data["sea"], []).append((battle["zone"], len(data.get("cargo") or ())))
+        if not landings:
+            return ""
+
+        def bombards(unit: Mapping[str, Any]) -> bool:
+            values = self.bombardment.get(unit.get("type")) or []
+            damage = int(unit.get("damage") or 0)
+            if damage >= len(values) or values[damage] is None:
+                return False
+            # Not a ship that fought a sea battle or bombards already, nor one repairing, just placed or
+            # with a skeleton crew (`unavailable` in src/naval_operations.cpp).
+            committed = set(unit.get("commitments") or ()) & {"naval_combat", "shore_bombardment", "repair",
+                                                               "newly_placed"}
+            turn, game = unit.get("turn_flags") or {}, unit.get("game_flags") or {}
+            return not (committed or turn.get("placed_this_turn") or turn.get("repairing")
+                        or game.get("skeleton_crew_until_own_turn"))
+
+        kinds = [f"{self.unit_type(identifier)}s" for identifier, values in self.bombardment.items()
+                 if values and values[0] is not None]
+        seas = []
+        for sea, targets in sorted(landings.items(), key=lambda item: self.zone(item[0])):
+            places = listed([f"{self.zone(zone)} ({count} {'unit' if count == 1 else 'units'})"
+                             for zone, count in sorted(targets, key=lambda target: self.zone(target[0]))])
+            ships = Counter(self.unit_type(unit["type"]) for unit in (state.get("units") or {}).values()
+                            if unit.get("owner") == nation and unit.get("zone") == sea and not unit.get("carried_by")
+                            and bombards(unit))
+            there = listed([f"{count} {name}{'s' if count > 1 else ''}" for name, count in sorted(ships.items())])
+            seas.append(f"{places} from {self.zone(sea)}, where "
+                        + (f"{there} can bombard now" if there else "none can bombard now"))
+        return ("Shore bombardment comes in the Combat phase, as each landing begins: you choose up to one ship for "
+                "each unit landing, from your ships in its sea zone that can bombard and have fought no sea battle "
+                "this turn, each ship for one landing (rulebook 10.8.2, page 70). "
+                f"{listed(kinds)} can bombard (rulebook 13.1.6, pages 89-90). "
+                f"Your landings: {'; '.join(seas)}. To add ships, sail them there before you end Combat Movement.")
 
     def _generic(self, result, parameters, state, nation) -> None:
         unit = parameters.get("unit")

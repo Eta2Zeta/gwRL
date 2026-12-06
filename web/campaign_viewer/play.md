@@ -182,6 +182,13 @@ that list, and every action of the list can be reached from the panel.
   ship, that ship moves no further this turn, so it should be sailed where it
   is to end the turn first (`ActionText.group_notes`;
   [naval operations, section 6](../../docs/engine/naval.md#6-transports-and-landings)).
+  Once landings are declared in Combat Movement, the heading of the ships says
+  how shore bombardment comes: it is chosen in the Combat phase as each landing
+  begins, up to one ship for each unit landing, from the ships that can bombard
+  in the landing's sea zone then (rulebook 10.8.2, page 70), so the note names
+  each landing, its sea zone and the ships there that can bombard now, and that
+  more must sail there before Combat Movement ends
+  (`ActionText.bombardment_note`).
 - **Ending a phase.** The green button at the foot of the panel, when the rules
   allow the phase to end. It asks first, as does every action that cannot be
   put right later: a declaration of war, an attack that starts one, giving a

@@ -186,7 +186,12 @@ more of the land zones next to it.
    first.
 3. **Begun** in the Combat Phase (`naval_begin_assault`). The attacker picks
    the warships that bombard the shore (`naval_select_bombardment`,
-   `naval_finish_shore_selection`).
+   `naval_finish_shore_selection`): up to one for each unit landing, among its
+   ships in the landing's sea zone that have a bombardment value and fought no
+   sea battle that turn, each ship for one landing (`shoreCandidates` in
+   `src/naval_operations.cpp`; rulebook 10.8.2, page 70). Bombardment is no
+   order of Combat Movement: a ship takes part by being in that sea zone when
+   the landing begins.
 4. **Shore fire.** The bombarding ships and the defender's Coastal Artillery
    fire first. Casualties are chosen by the side that was hit
    (`naval_shore_casualty`).
