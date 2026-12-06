@@ -281,6 +281,75 @@ is answered with a change to the engine too, both can go in before one
 restart. The engine was left as it is because the work that found this, the
 play page, was told not to change the rules engine.
 
+### Q-029: May aircraft join an amphibious assault that was declared before them?
+
+**What the program does now.** In Combat Movement the engine offers an
+aircraft an enemy land zone in two ways (`AirRules::actions` in
+`src/air.cpp`). "Attack Kwangtung from the air" (`air_ground_attack`) starts
+its nation's land battle in the zone, and is offered only while the nation has
+no battle there. "Support the battle in Kwangtung" (`air_support`) joins that
+battle, and is offered only for a battle started over land or from the air
+(stage `awaiting_combat_rules`). A declared amphibious assault is a battle of
+its own until it begins in the Combat Phase: `naval_declare_assault`
+(`applyNavalOperationAction` in `src/naval_operations.cpp`) opens it at stage
+`amphibious_declared`. The first test counts it as a battle already there and
+the second does not take it, so once a landing is declared in a zone, no
+aircraft is offered that zone. In the other order the two attack together:
+aircraft sent first start a land battle, a landing declared afterwards joins
+it when its units come ashore (`beginAssaultLand` in
+`src/naval_operations.cpp` calls `registerLandBattle` in
+`src/land_combat.cpp`, which adds them to the nation's land battle in the
+zone), and that battle waits for the landing (`land_begin_battle` in
+`LandCombatRules::apply`).
+
+The real case: in the owner's game as the Axis against the model export
+`generation-000288.pt`, started on 2 December 2026, Japan declared landings in
+Kwangtung, Hunan and Hainan in the Combat Movement of game round 4. None of
+those three zones was offered to any of the aircraft that could attack them:
+three Fighters and a Tactical Bomber in Korea, the Fighter aboard the Light
+Carrier in sea zone P14 and two Tactical Bombers in the air over P14. On a copy of the game at event
+317, taking back the four landings in Kwangtung made "Attack Kwangtung from
+the air (via Nanking and Hunan)" appear for every one of them; with the two
+bombers sent, the four landings could be declared again, and End Combat
+Movement was offered.
+
+**Why it matters.** Rule 10.8.3 (page 70) has aircraft in amphibious
+assaults: in the first combat round "Only aircraft and infantry-class units
+may participate on the Attacker's side", and "Attacking aircraft may be chosen
+as casualties"; page 71 lets aircraft retreat from one, with the example of
+Japan attacking British Malaya from the sea and from Siam. Rule 9.1 (page 54)
+has the attacking player declare all combats, and lists them in no order. In
+the engine the order decides: a landing declared first shuts the aircraft out
+of its zone, and a player has to take the landing back to add them. The
+networks of the training runs can combine the two only by sending the aircraft
+first.
+
+**Choices.**
+
+- **A, offer the attack from the air when the nation's only battle in the
+  zone is a declared landing.** One condition in `AirRules::actions` (a battle
+  marked `amphibious_preparation` does not count as a battle already there), a
+  test among the engine's air tests, and a sentence each in the engine pages on
+  [air missions](engine/air.md#2-missions) and
+  [landings](engine/naval.md#6-transports-and-landings). The landing then
+  joins the aircraft's battle, as it does now when the aircraft go first. Every
+  move already played stays legal, so a game in play, the owner's included,
+  resumes with the new engine (`PlayGame.resume` in `studies/campaign/play.py`
+  replays the move log and refuses only a move the engine no longer offers).
+  The training run `5-opponent-pool` runs from its own copy of the code and
+  build, and would get the change only in a run started from new code.
+- **B, keep the engine as it is.** The play page would say, with each
+  aircraft, that a zone with a declared landing is not offered, and that
+  aircraft must be sent before the landing.
+
+**Recommendation.** A: the rule has aircraft in amphibious assaults and no
+order of declarations, and the engine already fights aircraft and a landing as
+one battle when the aircraft go first. The engine was left as it is because
+the work that found this, the play page, was told not to change the rules
+engine. Unlike the engine change of
+[Q-028](#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints),
+it leaves every game in play resumable.
+
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:
