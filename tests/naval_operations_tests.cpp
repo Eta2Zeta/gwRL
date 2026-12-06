@@ -1166,6 +1166,64 @@ void adjacentLandAndAmphibiousAttacksResolveTogether() {
   recordCombinedExitTrace("overland_amphibious", s, e, tape,
                           "adjacentLandAndAmphibiousAttacksResolveTogether");
 }
+// Rule 10.8.3 (pages 70-71) has aircraft in amphibious assaults, and rule 9.1
+// (page 54) sets no order of declarations: aircraft sent after the landing is
+// declared start the land battle, and the landing joins it as it comes ashore
+// (Q-029).
+void aircraftJoinALandingDeclaredBeforeThem() {
+  auto s = fixture();
+  add(s, "transport", "naval_transport", "japan", p14);
+  add(s, "amphibious", "infantry", "japan", p14);
+  add(s, "fighter", "fighter", "japan", beiping);
+  add(s, "bomber", "tactical_bomber", "japan", beiping);
+  add(s, "defender", "infantry", "kmt", shantung);
+  attachCargo(s, "transport", "amphibious");
+  s.captureTurnStart();
+  Engine e(s, rules());
+  e.setDiceTapeForTesting(std::vector<int>(80, 1));
+  const auto checkpoint = e.serialize();
+  const auto into = [](const Id &unit) {
+    return [unit](const Action &a) {
+      return a.parameters.require("unit").asString() == unit &&
+             a.parameters.require("path").asArray().back().asString() == shantung;
+    };
+  };
+  choose(e, "naval_declare_assault", [](const Action &a) {
+    return a.parameters.require("zone").asString() == shantung;
+  });
+  choose(e, "air_ground_attack", into("fighter"));
+  const auto actions = e.legalActions();
+  check(std::none_of(actions.begin(), actions.end(), [&](const Action &a) {
+          return a.kind == "air_ground_attack" && into("bomber")(a);
+        }),
+        "A second aircraft was offered a second land battle in the zone");
+  choose(e, "air_support", into("bomber"));
+  Id land;
+  for (const auto &[id, b] : e.state().battles)
+    if (!b.flags.contains(mark::amphibious_preparation))
+      land = id;
+  check(e.state().battles.size() == 2 && !land.empty() &&
+            e.state().battles.at(land).attackers == std::vector<Id>({"fighter", "bomber"}),
+        "Aircraft did not start one land battle beside the declared landing");
+  choose(e, "end_phase");
+  check(!offered(e, "land_begin_battle") && offered(e, "naval_begin_assault"),
+        "The aircraft's battle began before the landing that joins it");
+  choose(e, "naval_begin_assault");
+  choose(e, "naval_finish_shore_selection");
+  if (e.state().chance)
+    e.resolveChance();
+  check(e.state().battles.size() == 1 && e.state().battles.contains(land),
+        "The landing made a second land battle instead of joining the aircraft's");
+  const auto &combined = e.state().battles.at(land);
+  check(combined.attackers == std::vector<Id>({"fighter", "bomber", "amphibious"}) &&
+            combined.data.require("origins").require("amphibious").asString() == p14 &&
+            combined.flags.contains(mark::amphibious_assault),
+        "The combined battle lost the aircraft or the landing");
+  finishBattles(e);
+  check(Engine::replay(s.definition, rules(), checkpoint, e.state().history)
+                .exactReplayIdentity() == e.exactReplayIdentity(),
+        "Aircraft joining a declared landing replay differs");
+}
 void actualNavalAirDeclarationsKeepContextAndCombatPhase() {
   for (const auto &kind : {Id("naval_air_attack"), Id("naval_port_attack"),
                            Id("naval_patrol_attack")}) {
@@ -1754,6 +1812,8 @@ int main() {
               berthWaitsForMandatoryLandingAndWithdrawal},
              {"combined overland/amphibious preparation and retreat",
               adjacentLandAndAmphibiousAttacksResolveTogether},
+             {"aircraft join a landing declared before them",
+              aircraftJoinALandingDeclaredBeforeThem},
              {"actual naval air declaration",
               actualNavalAirDeclarationsKeepContextAndCombatPhase},
              {"patrol take-off range", patrolsStartOnlyFromWhereAircraftTakeOff},

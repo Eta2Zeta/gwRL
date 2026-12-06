@@ -49,7 +49,7 @@ All are declared in Combat Movement, as a flight to the target.
 | Kind of action | Who flies it | What it is |
 | --- | --- | --- |
 | `air_support` | fighters and bombers | Joins a land battle its nation has already registered in that zone |
-| `air_ground_attack` | fighters and bombers | Attacks an enemy zone where its nation has no battle yet. Aircraft alone cannot capture land. |
+| `air_ground_attack` | fighters and bombers | Attacks an enemy zone where its nation has no battle yet. A declared amphibious assault is not one yet: the aircraft start the land battle, and the landing joins it as it comes ashore (rulebook 10.8.3, pages 70-71). Aircraft alone cannot capture land. |
 | `air_bomb` | bombers | Strategic bombing of one target: a facility, a project under construction, a city or a railroad |
 | `air_escort` | fighters | Joins a bombing mission to fight interceptors |
 | `air_start_patrol` | any aircraft | A Maritime Air Patrol over a sea zone ([section 5](#5-maritime-air-patrol)) |

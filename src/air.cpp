@@ -1633,10 +1633,14 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 const bool partnerAttacked = landAttackedByPartner(s, u.owner, zone);
                 if (u.type != knownUnitTypes(s).seaplane && !transport(s, u) && !partnerAttacked &&
                     (!has(s, u, knownUnitClasses(s).strategic_bomber) || hasTechnology(s, u.owner, knownTechnologies(s).heavy_strategic_bombers))) {
+                    // A declared landing is not yet a land battle: aircraft may still start
+                    // one, which the landing joins as it comes ashore (beginAssaultLand), so
+                    // they attack with an amphibious assault whichever is declared first
+                    // (RB 10.8.3, pages 70-71; Q-029).
                     bool existing = false;
                     for (const auto &[bid, b] : s.battles)
                         if (b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
-                            !marked(b.flags, mark::finished))
+                            !marked(b.flags, mark::amphibious_preparation) && !marked(b.flags, mark::finished))
                             existing = true;
                     if (!existing)
                         out.push_back(action(s, s.currentNation(), "air_ground_attack",

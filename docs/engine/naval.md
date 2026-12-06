@@ -191,8 +191,10 @@ more of the land zones next to it.
    fire first. Casualties are chosen by the side that was hit
    (`naval_shore_casualty`).
 5. **The land battle** follows ([land combat](land_combat.md)), together with
-   any units attacking the same zone overland. Units that landed cannot
-   retreat.
+   any units attacking the same zone overland or from the air, declared before
+   or after the landing: the landed units join the nation's land battle in the
+   zone (`beginAssaultLand`), and that battle waits for them. Units that landed
+   cannot retreat.
 
 An assault is called off when Combat comes and enemy surface ships or aircraft
 still hold its sea zone, or no cargo is left aboard: the units stay on their
