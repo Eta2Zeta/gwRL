@@ -72,10 +72,11 @@ Press Ctrl-C in the training terminal to finish the current search wave, save
 `--stop-after-waves 2` provides the same safe boundary for a bounded resume check.
 An interrupted run exits with code 130; a completed run exits with code 0.
 Full recovery checkpoints default to every 1,800 wall-clock seconds and orderly
-shutdown. Network updates publish small model exports, without forcing full
-recovery writes; `--model-export-every N` publishes one after every N network
-updates only, besides the one at the start, since at 256×16 an export takes
-about 80 MB and a network update can come every ten minutes. An explicit `--checkpoint-every-waves N` overrides the timer for
+shutdown. A run publishes small model exports without forcing full recovery
+writes: one at its start, one after every 24th network update
+(`--model-export-every N` sets another number; at 256×16 an export takes about
+80 MB, and a network update can come every ten minutes) and one whenever it
+stops, so that its last export is always the network it ended with. An explicit `--checkpoint-every-waves N` overrides the timer for
 controlled comparisons and recovery tests. A crash can resume the latest
 completed recovery checkpoint. The manifest and checkpoint are
 replaced atomically; the checkpoint is the authority if a crash occurs between
@@ -396,8 +397,8 @@ the scripted balanced policy strictly unseen for held-out evaluation
 [design document](../../docs/design/README.md#search-guided-self-play-or-direct-policy-learning-and-which-opponents)).
 `--opponent-pool PATH` (repeatable, files or directories) seeds the archive on a
 fresh run with compatible past exports (`load_opponent_export` in
-`model_export.py`), and every new export saved by `--model-export-every` joins
-the archive automatically. `--opponent-two-seat-fraction` splits mixed games
+`model_export.py`), and every new export the run saves joins the archive
+automatically. `--opponent-two-seat-fraction` splits mixed games
 between 2-opponent / 1-live and 1-opponent / 2-live seatings;
 `--opponent-slots` caps how many frozen checkpoints stay loaded on the GPU at
 once (default 2, rotated once `--opponent-games-per-slot` games finish so no

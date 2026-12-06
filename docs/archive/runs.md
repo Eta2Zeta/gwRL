@@ -22,6 +22,17 @@ its own date.
   minute), and, in runs that keep them,
   `game-moves/` (each game's move log), `crash-reports/` and `failed-positions/`
   ([training runs and resume](../../studies/campaign/README.md#training-runs-and-resume)).
+  Since 6 December 2026 the program writes a model export at the start, after
+  every 24th network update unless `--model-export-every` says otherwise, and
+  whenever the run stops, so the last export is the network the run ended
+  with; before, the default was after every network update.
+- **What is deleted when a run has ended.** When a run, or a part of one, has
+  ended for good, its `checkpoint.pt`, `checkpoint.pt.previous` and `initial.pt`
+  are deleted and its line below says so; its model exports and every other
+  file stay ([AGENTS.md](../../AGENTS.md)). On 6 December 2026 the
+  checkpoints, backups, starting copies and most exports of the runs that had
+  ended were deleted at once
+  ([files deleted on 6 December 2026](#files-deleted-on-6-december-2026)).
 - **What a script keeps beside its run.** A run started by a script keeps, next to
   its run folder, the script, `code/` (the files of the commit it ran, with the
   engine build it used) and its logs. The scripts and logs name the paths of
@@ -115,6 +126,34 @@ which the records of their date still name.
 
 `retired-branch-bundle-2026-10-31` is no run: it keeps, as a git bundle, the
 GPU self-play branch retired on 31 October 2026.
+
+## Files deleted on 6 December 2026
+
+On 6 December 2026, when the Mac's disk had 14 GB left, 1,442 files of the
+runs above were deleted, 167.3 GB in all, at the owner's answer to
+[Q-030](../questions.md#answered) ([record](records/disk_use_2026_12_06.md);
+its evidence file lists every path). They were network exports
+(`models/generation-NNNNNN.pt`), recovery checkpoints (`checkpoint.pt`), their
+backups (`checkpoint.pt.previous`) and starting copies (`initial.pt` and
+`evaluation-checkpoint.pt`). Of those kinds these were kept:
+
+- `training-256x16-2026-11-25/6-air-landing-fix`, the part then running, whole;
+- every network export of `training-256x16-2026-11-25`, and its
+  `5-opponent-pool/run/checkpoint.pt`;
+- in every other folder of exports its last export, and the exports that the
+  held-out evaluations of four training runs played: generations 0 and 4 of
+  `training-2026-11-02`, 0, 5, 6 and 7 of `training-2026-11-19`, 0 and 141 of
+  `training-2026-11-22`, and 0, 197, 288, 363 and 595 of
+  `training-land-weighted-2026-11-22`;
+- the checkpoints and starting copies that records name, in
+  `one-round-speed-check-2026-10-23`, `action-interface-2026-10-24`,
+  `one-network-2026-11-17/one`, `concurrent-games-2026-11-18/games-126` and
+  `training-2026-11-19/4-choice-b`;
+- `sample-example-2026-11-05` whole.
+
+Every other file stayed: settings, logs, move logs, reports, scripts and copies
+of the code. The tables above describe each run as of its own date, so a
+checkpoint or an export they name may be one of the files deleted.
 
 ## Moved and renamed folders
 

@@ -1949,10 +1949,11 @@ things (`CampaignLearner.update` in `studies/campaign/learning.py`):
 4. **Adam step.** The network takes one Adam step (section 8.3) to lower the sum
    of its two losses.
 
-The next training step draws a new minibatch of 32. After the last, the network
-is saved as a *model export*, after every network update unless
-`--model-export-every` asks for fewer, and every game takes it up at once
-(section 9.1).
+The next training step draws a new minibatch of 32. After the last, every game
+takes up the new network at once (section 9.1). After every 24th network update
+the network is also saved to a file, a *model export* (`--model-export-every`
+sets another number), as it is at the start of a run and whenever the run
+stops, so a run's last export is the network it ended with.
 The network after one network update is *generation* 1, after two network
 updates generation 2, and so on; a fresh network is generation 0. Playing takes
 minutes and the training steps under a minute: on 5 November the 32 games took
@@ -5003,8 +5004,9 @@ compiled inference batches across multiple networks, four pieces work together:
    (`--opponent-two-seat-fraction`). The archive starts from any seed exports
    passed via `--opponent-pool` (validated for matching architecture and zone
    input layout by `load_opponent_export` in `studies/campaign/model_export.py`,
-   which accepts exports from older engine commits) plus every new periodic
-   export written by `export_model()`, deduplicated by path and weights digest.
+   which accepts exports from older engine commits) plus every new export
+   written by `export_model()`, after every `--model-export-every` network
+   updates and at each stop, deduplicated by path and weights digest.
    Each game records its `seats` in `manifest.json` so live performance against
    every historical opponent can be tracked separately from pure self-play.
 2. **Only live seats produce training samples (`play_episode` in
@@ -5291,7 +5293,8 @@ qualifier, and the names the code and the dated records use instead.
   games.
 - **Generation:** the network after a given number of network updates; a fresh
   network is generation 0.
-- **Model export:** the saved network after a network update.
+- **Model export:** the network saved to a file, at the start of a run, after
+  every 24th network update and whenever the run stops.
 - **Checkpoint:** a full save of a training run, for resuming it.
 
 **Running it (section 9)**

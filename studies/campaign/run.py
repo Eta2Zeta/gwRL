@@ -103,10 +103,11 @@ class RunConfig:
     # request (design document, section 4.7); LearningConfig.
     simulations_per_request: int = 1
     # A model export in models/ after every this many network updates, besides
-    # the one at the start: at 256x16 an export takes about 80 MB, and a network
-    # update every ten minutes, each exported, would fill the Mac's free disk
-    # within days.
-    model_export_every: int = 1
+    # the ones at the start and at every stop: at 256x16 an export takes about
+    # 80 MB, and the two training runs of 22 November 2026, which exported after
+    # each of their network updates, left 56 GB of exports
+    # (docs/archive/records/disk_use_2026_12_06.md).
+    model_export_every: int = 24
     # Historical opponent pool settings (design document, section 11).
     # opponent_fraction: share of games in which one or two seats play frozen
     # past checkpoints while only live-network seats produce training samples.
@@ -886,6 +887,10 @@ def train(args) -> int:
                 persist("running", recovery=False)
                 progress("update")
         status = "interrupted" if stopped else "episode_budget_exhausted" if exhausted else "completed"
+        # The network a run stops with is exported whatever model_export_every
+        # says, so that its last export is its final network and a run that has
+        # ended for good keeps it without its checkpoints (AGENTS.md).
+        export_model()
         persist(status)
         progress(status)
         if replay_writer is not None:

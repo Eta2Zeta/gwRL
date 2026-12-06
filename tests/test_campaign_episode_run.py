@@ -271,9 +271,12 @@ class CampaignEpisodeRunTests(unittest.TestCase):
                          ["initial.pt", "checkpoint.pt", "checkpoint.pt"])
         manifest = json.loads((directory / "manifest.json").read_text())
         self.assertEqual(manifest["checkpoint_saves_this_invocation"], 3)
-        self.assertEqual(manifest["model_exports_this_invocation"], 3)
+        # The start's export and the stop's: by default a network update is
+        # exported only every 24th, so the first is not.
+        self.assertEqual(run.RunConfig().model_export_every, 24)
+        self.assertEqual(manifest["model_exports_this_invocation"], 2)
         self.assertEqual(sorted(path.name for path in (directory / "models").glob("*.pt")),
-                         ["generation-000000.pt", "generation-000001.pt", "generation-000002.pt"])
+                         ["generation-000000.pt", "generation-000002.pt"])
         self.assertEqual(manifest["latest_model_export"]["path"], "models/generation-000002.pt")
 
     def test_wall_clock_recovery_timer_saves_at_boundaries_without_sleeping(self):
@@ -324,6 +327,10 @@ class CampaignEpisodeRunTests(unittest.TestCase):
                 self.assertEqual(stopped["learner"]["counters"]["episodes"], 8 if waves == 11 else 10)
                 self.assertEqual(len(stopped["learner"]["parallel_envs"]), 2)
                 self.assertIsNotNone(stopped["learner"]["frozen_models"])
+                # The network it stopped with is exported, off the default
+                # cadence of one export every 24 network updates.
+                self.assertEqual(sorted(path.name for path in (directory / "models").glob("*.pt")),
+                                 ["generation-000000.pt", "generation-000002.pt"])
                 calls = len(self.factory_calls)
                 status, resumed = self.train(directory, resume=True)
                 self.assertEqual(status, 0)

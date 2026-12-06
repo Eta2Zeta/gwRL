@@ -281,61 +281,6 @@ is answered with a change to the engine too, both can go in before one
 restart. The engine was left as it is because the work that found this, the
 play page, was told not to change the rules engine.
 
-### Q-030: Should the checkpoints and most network exports of finished runs be deleted to free the Mac's disk?
-
-**What the program does now.** A run of the campaign program keeps every file
-it writes in its folder under `studies/campaign/runs/`, which git ignores
-([runs](archive/runs.md)), and nothing removes them when the run ends. On
-6 December 2026 those folders took 203.5 GB, and the Mac's disk had 14.9 GB
-free of 994.7 GB ([record](archive/records/disk_use_2026_12_06.md)). 189 GB of
-it are four kinds of file: network exports (`models/generation-NNNNNN.pt`,
-83.2 GB), recovery checkpoints (`checkpoint.pt`, 49.9 GB), their backups
-(`checkpoint.pt.previous`, 38.4 GB) and starting copies (`initial.pt` and
-`evaluation-checkpoint.pt`, 17.6 GB). The real case: the training run under the
-land-weighted score, stopped on 24 November, holds 639 network exports,
-43.5 GB, because the training program writes one after every network update
-unless `--model-export-every` says otherwise (`TrainingConfig` in
-`studies/campaign/run.py`, default 1). Its networks read the network input of
-before RCL-024, which today's program refuses
-([the network's input, section 9](design/network_input.md#9-static-features-and-the-layout-version)).
-
-**Why it matters.** With 15 GB free, the running training run can fill the
-disk: it rewrites a recovery checkpoint of up to 2.7 GB every 30 minutes beside
-its backup, and the Mac's swap grows on the same disk; a checkpoint that cannot
-be written can stop the run. The files serve no current use: a finished run is
-not resumed (AGENTS.md: new methods need not resume earlier checkpoints), an
-old network loads only in its own run's copy of the code, and every result is
-in a dated record in git. Deleting them is final: git ignores the folder and
-the Mac has no Time Machine backup.
-
-**The choices.**
-
-- **A, delete what no current use needs: 167.3 GB.** Delete the four kinds of
-  file in every finished run, and keep: the running part,
-  `training-256x16-2026-11-25/6-air-landing-fix`, whole; every network export
-  of the training run at 256×16, among them `generation-000288.pt`, which the
-  owner's game of 2 December plays; that run's
-  `5-opponent-pool/run/checkpoint.pt`, its last full state before the engine
-  change of Q-029; in every other folder of exports its last export, and in
-  four training runs the exports their own held-out evaluations played; the
-  files a record names; the run of the design document's running example; and
-  every log, setting, move log, script and copy of the code. 36.2 GB would
-  remain.
-- **B, delete only the backups and starting copies: 54.3 GB.** Every run keeps
-  its last checkpoint and all its exports, so a finished run could still go on
-  with its own code; 149.2 GB would remain.
-- **C, move the run folders to another disk.** None that could hold them is
-  attached.
-
-With A or B, so that the folders do not fill the disk again: the default of
-`--model-export-every` becomes 24, what the training run at 256×16 uses; and
-the runs rule in AGENTS.md and the page [runs](archive/runs.md) say that when a
-run, or a part of one, has ended for good, its checkpoint, backup and starting
-copy are deleted and its last export kept.
-
-**Recommendation.** A, with both changes. What it deletes can be loaded only by
-code the project no longer runs, and the records keep what those runs showed.
-
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:
@@ -582,3 +527,14 @@ the page that now states it.
   `tests/naval_operations_tests.cpp`. Stated in
   [air missions](engine/air.md#2-missions) and
   [landings](engine/naval.md#6-transports-and-landings).
+- **Q-030**, the run folders filling the Mac's disk: 203.5 GB, with 14.9 GB
+  left. Answered on 6 December 2026: choice A. The checkpoints, backups,
+  starting copies and most network exports of finished runs were deleted,
+  1,442 files and 167.3 GB, keeping the running part, every export of the
+  training run at 256×16 and the files that records and the owner's game name
+  ([record](archive/records/disk_use_2026_12_06.md)). The training program now
+  exports after every 24th network update by default and whenever a run stops
+  (`RunConfig.model_export_every` and `train` in `studies/campaign/run.py`), and
+  a run that has ended for good loses its checkpoints. Stated in
+  [runs](archive/runs.md#files-deleted-on-6-december-2026), AGENTS.md and
+  [training runs and resume](../studies/campaign/README.md#training-runs-and-resume).

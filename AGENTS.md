@@ -19,6 +19,13 @@
   A run started by a script keeps the script, its code and its logs in its
   folder; nothing of a run goes in `tmp/`. When a run starts, add its line to
   [the list of runs](docs/archive/runs.md).
+- When a run, or a part of one, has ended for good and will not be resumed,
+  delete its `checkpoint.pt`, `checkpoint.pt.previous` and `initial.pt` (up to
+  2.7 GB each at 256×16) and say so in its line of the list of runs. Its
+  network exports stay: the program exports the network a run stops with, so
+  the last of them is its final network. Git ignores the run folders and the
+  Mac keeps no other copy, so ask the owner before deleting anything else of a
+  run (Q-030). Check the disk's free space before a run starts.
 - Fetch before pushing and inspect upstream divergence. Preserve remote work;
   do not force-push, rewrite shared history or discard changes without an explicit
   user request.
