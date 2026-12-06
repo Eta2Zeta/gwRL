@@ -1,0 +1,1824 @@
+{
+ "measured": "2026-12-06T14:13",
+ "disk": {
+  "volume": "/System/Volumes/Data",
+  "total_bytes": 994662584320,
+  "used_bytes": 979796410368,
+  "free_bytes": 14866173952
+ },
+ "checkout_bytes_by_top_level_entry": {
+  "studies": 203456692224,
+  "tmp": 5321736192,
+  ".git": 1072979968,
+  ".venv": 589545472,
+  "game_content": 369528832,
+  "docs": 362844160,
+  "output": 251658240,
+  "build": 137842688,
+  ".easyocr-models": 98299904,
+  "tests": 5472256,
+  "gwrl_cpp.cpython-313-darwin.so": 3665920,
+  "tools": 2355200,
+  "src": 1114112,
+  "web": 299008,
+  "include": 221184,
+  ".pytest_cache": 24576,
+  ".DS_Store": 16384,
+  "AGENTS.md": 12288,
+  "README.md": 8192,
+  "CMakeLists.txt": 4096,
+  "requirements-gpu-mps.txt": 4096,
+  "pyproject.toml": 4096,
+  ".claude": 4096,
+  "setup.py": 4096,
+  ".gitignore": 4096,
+  ".gitattributes": 4096,
+  "requirements-gpu-cuda.txt": 4096,
+  ".easyocr-usernet": 0
+ },
+ "runs_folder_bytes": 203454955520,
+ "runs_folder_files": 26427,
+ "runs_bytes_by_day_last_written": [
+  {
+   "date": "2026-10-23",
+   "bytes_last_written_that_day": 170184704,
+   "cumulative_bytes": 170184704
+  },
+  {
+   "date": "2026-10-24",
+   "bytes_last_written_that_day": 913330176,
+   "cumulative_bytes": 1083514880
+  },
+  {
+   "date": "2026-10-25",
+   "bytes_last_written_that_day": 10593423360,
+   "cumulative_bytes": 11676938240
+  },
+  {
+   "date": "2026-10-26",
+   "bytes_last_written_that_day": 135315456,
+   "cumulative_bytes": 11812253696
+  },
+  {
+   "date": "2026-10-27",
+   "bytes_last_written_that_day": 8589312,
+   "cumulative_bytes": 11820843008
+  },
+  {
+   "date": "2026-10-28",
+   "bytes_last_written_that_day": 654409728,
+   "cumulative_bytes": 12475252736
+  },
+  {
+   "date": "2026-10-29",
+   "bytes_last_written_that_day": 90640384,
+   "cumulative_bytes": 12565893120
+  },
+  {
+   "date": "2026-10-30",
+   "bytes_last_written_that_day": 1588961280,
+   "cumulative_bytes": 14154854400
+  },
+  {
+   "date": "2026-10-31",
+   "bytes_last_written_that_day": 5690761216,
+   "cumulative_bytes": 19845615616
+  },
+  {
+   "date": "2026-11-02",
+   "bytes_last_written_that_day": 7589257216,
+   "cumulative_bytes": 27434872832
+  },
+  {
+   "date": "2026-11-03",
+   "bytes_last_written_that_day": 4016619520,
+   "cumulative_bytes": 31451492352
+  },
+  {
+   "date": "2026-11-04",
+   "bytes_last_written_that_day": 775340032,
+   "cumulative_bytes": 32226832384
+  },
+  {
+   "date": "2026-11-05",
+   "bytes_last_written_that_day": 387465216,
+   "cumulative_bytes": 32614297600
+  },
+  {
+   "date": "2026-11-09",
+   "bytes_last_written_that_day": 614400,
+   "cumulative_bytes": 32614912000
+  },
+  {
+   "date": "2026-11-12",
+   "bytes_last_written_that_day": 1553678336,
+   "cumulative_bytes": 34168590336
+  },
+  {
+   "date": "2026-11-13",
+   "bytes_last_written_that_day": 419033088,
+   "cumulative_bytes": 34587623424
+  },
+  {
+   "date": "2026-11-14",
+   "bytes_last_written_that_day": 1989283840,
+   "cumulative_bytes": 36576907264
+  },
+  {
+   "date": "2026-11-15",
+   "bytes_last_written_that_day": 1179648,
+   "cumulative_bytes": 36578086912
+  },
+  {
+   "date": "2026-11-16",
+   "bytes_last_written_that_day": 6524928,
+   "cumulative_bytes": 36584611840
+  },
+  {
+   "date": "2026-11-17",
+   "bytes_last_written_that_day": 7756795904,
+   "cumulative_bytes": 44341407744
+  },
+  {
+   "date": "2026-11-18",
+   "bytes_last_written_that_day": 29619425280,
+   "cumulative_bytes": 73960833024
+  },
+  {
+   "date": "2026-11-19",
+   "bytes_last_written_that_day": 11489972224,
+   "cumulative_bytes": 85450805248
+  },
+  {
+   "date": "2026-11-20",
+   "bytes_last_written_that_day": 5906485248,
+   "cumulative_bytes": 91357290496
+  },
+  {
+   "date": "2026-11-21",
+   "bytes_last_written_that_day": 9830158336,
+   "cumulative_bytes": 101187448832
+  },
+  {
+   "date": "2026-11-22",
+   "bytes_last_written_that_day": 23888191488,
+   "cumulative_bytes": 125075640320
+  },
+  {
+   "date": "2026-11-23",
+   "bytes_last_written_that_day": 24848142336,
+   "cumulative_bytes": 149923782656
+  },
+  {
+   "date": "2026-11-24",
+   "bytes_last_written_that_day": 21684813824,
+   "cumulative_bytes": 171608596480
+  },
+  {
+   "date": "2026-11-25",
+   "bytes_last_written_that_day": 6438150144,
+   "cumulative_bytes": 178046746624
+  },
+  {
+   "date": "2026-11-26",
+   "bytes_last_written_that_day": 177020928,
+   "cumulative_bytes": 178223767552
+  },
+  {
+   "date": "2026-11-27",
+   "bytes_last_written_that_day": 417832960,
+   "cumulative_bytes": 178641600512
+  },
+  {
+   "date": "2026-11-28",
+   "bytes_last_written_that_day": 4419207168,
+   "cumulative_bytes": 183060807680
+  },
+  {
+   "date": "2026-11-29",
+   "bytes_last_written_that_day": 1229807616,
+   "cumulative_bytes": 184290615296
+  },
+  {
+   "date": "2026-11-30",
+   "bytes_last_written_that_day": 6847754240,
+   "cumulative_bytes": 191138369536
+  },
+  {
+   "date": "2026-12-01",
+   "bytes_last_written_that_day": 903065600,
+   "cumulative_bytes": 192041435136
+  },
+  {
+   "date": "2026-12-02",
+   "bytes_last_written_that_day": 690311168,
+   "cumulative_bytes": 192731746304
+  },
+  {
+   "date": "2026-12-03",
+   "bytes_last_written_that_day": 492167168,
+   "cumulative_bytes": 193223913472
+  },
+  {
+   "date": "2026-12-04",
+   "bytes_last_written_that_day": 580407296,
+   "cumulative_bytes": 193804320768
+  },
+  {
+   "date": "2026-12-05",
+   "bytes_last_written_that_day": 6102552576,
+   "cumulative_bytes": 199906873344
+  },
+  {
+   "date": "2026-12-06",
+   "bytes_last_written_that_day": 3548082176,
+   "cumulative_bytes": 203454955520
+  }
+ ],
+ "runs": [
+  {
+   "run": "training-land-weighted-2026-11-22",
+   "bytes": 46586421248,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 1093898240
+   },
+   "checkpoint.pt.previous": {
+    "files": 2,
+    "bytes": 990511104
+   },
+   "initial.pt": {
+    "files": 2,
+    "bytes": 408305664
+   },
+   "network export": {
+    "files": 639,
+    "bytes": 43502415872
+   },
+   "other": {
+    "files": 1324,
+    "bytes": 591290368
+   },
+   "plan_delete_bytes": 45518602240,
+   "plan_keep_bytes": 1067819008
+  },
+  {
+   "run": "training-256x16-2026-11-25",
+   "bytes": 31811862528,
+   "checkpoint.pt": {
+    "files": 6,
+    "bytes": 11560181760
+   },
+   "checkpoint.pt.previous": {
+    "files": 6,
+    "bytes": 11106545664
+   },
+   "initial.pt": {
+    "files": 6,
+    "bytes": 1456844800
+   },
+   "network export": {
+    "files": 70,
+    "bytes": 5667033088
+   },
+   "other": {
+    "files": 3778,
+    "bytes": 2021257216
+   },
+   "plan_delete_bytes": 18247499776,
+   "plan_keep_bytes": 13564362752
+  },
+  {
+   "run": "training-2026-11-22",
+   "bytes": 14841700352,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 731815936
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 717885440
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 204152832
+   },
+   "network export": {
+    "files": 188,
+    "bytes": 12792082432
+   },
+   "other": {
+    "files": 1042,
+    "bytes": 395763712
+   },
+   "plan_delete_bytes": 14241800192,
+   "plan_keep_bytes": 599900160
+  },
+  {
+   "run": "memory-check-2026-11-21",
+   "bytes": 10065125376,
+   "checkpoint.pt": {
+    "files": 7,
+    "bytes": 1850204160
+   },
+   "checkpoint.pt.previous": {
+    "files": 7,
+    "bytes": 1703862272
+   },
+   "initial.pt": {
+    "files": 7,
+    "bytes": 1428496384
+   },
+   "network export": {
+    "files": 69,
+    "bytes": 4692316160
+   },
+   "other": {
+    "files": 1021,
+    "bytes": 390246400
+   },
+   "plan_delete_bytes": 9198858240,
+   "plan_keep_bytes": 866267136
+  },
+  {
+   "run": "training-2026-11-19",
+   "bytes": 9672638464,
+   "checkpoint.pt": {
+    "files": 5,
+    "bytes": 2443595776
+   },
+   "checkpoint.pt.previous": {
+    "files": 5,
+    "bytes": 2420408320
+   },
+   "initial.pt": {
+    "files": 5,
+    "bytes": 1020354560
+   },
+   "network export": {
+    "files": 43,
+    "bytes": 2924691456
+   },
+   "other": {
+    "files": 3148,
+    "bytes": 863588352
+   },
+   "plan_delete_bytes": 6726291456,
+   "plan_keep_bytes": 2946347008
+  },
+  {
+   "run": "three-round-training-2026-10-24",
+   "bytes": 8803356672,
+   "checkpoint.pt": {
+    "files": 3,
+    "bytes": 1457119232
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 3368910848
+   },
+   "evaluation-checkpoint.pt": {
+    "files": 2,
+    "bytes": 1865388032
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 1385955328
+   },
+   "network export": {
+    "files": 15,
+    "bytes": 7680000
+   },
+   "other": {
+    "files": 2453,
+    "bytes": 718303232
+   },
+   "plan_delete_bytes": 8084541440,
+   "plan_keep_bytes": 718815232
+  },
+  {
+   "run": "training-2026-11-02",
+   "bytes": 8778862592,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 3019481088
+   },
+   "checkpoint.pt.previous": {
+    "files": 2,
+    "bytes": 2784440320
+   },
+   "initial.pt": {
+    "files": 2,
+    "bytes": 592461824
+   },
+   "network export": {
+    "files": 8,
+    "bytes": 2369150976
+   },
+   "other": {
+    "files": 51,
+    "bytes": 13328384
+   },
+   "plan_delete_bytes": 7580962816,
+   "plan_keep_bytes": 1197899776
+  },
+  {
+   "run": "one-network-2026-11-17",
+   "bytes": 7050301440,
+   "checkpoint.pt": {
+    "files": 3,
+    "bytes": 1966936064
+   },
+   "checkpoint.pt.previous": {
+    "files": 3,
+    "bytes": 1823141888
+   },
+   "initial.pt": {
+    "files": 3,
+    "bytes": 110354432
+   },
+   "network export": {
+    "files": 82,
+    "bytes": 2547568640
+   },
+   "other": {
+    "files": 490,
+    "bytes": 602300416
+   },
+   "plan_delete_bytes": 5523308544,
+   "plan_keep_bytes": 1526992896
+  },
+  {
+   "run": "gpu-training-2026-11-18",
+   "bytes": 6384984064,
+   "checkpoint.pt": {
+    "files": 6,
+    "bytes": 2555215872
+   },
+   "checkpoint.pt.previous": {
+    "files": 6,
+    "bytes": 1410957312
+   },
+   "initial.pt": {
+    "files": 6,
+    "bytes": 1410957312
+   },
+   "network export": {
+    "files": 12,
+    "bytes": 940376064
+   },
+   "other": {
+    "files": 44,
+    "bytes": 67477504
+   },
+   "plan_delete_bytes": 5847318528,
+   "plan_keep_bytes": 537665536
+  },
+  {
+   "run": "concurrent-games-2026-11-18",
+   "bytes": 6289960960,
+   "checkpoint.pt": {
+    "files": 5,
+    "bytes": 2392223744
+   },
+   "checkpoint.pt.previous": {
+    "files": 5,
+    "bytes": 1832169472
+   },
+   "initial.pt": {
+    "files": 5,
+    "bytes": 1175797760
+   },
+   "network export": {
+    "files": 9,
+    "bytes": 705282048
+   },
+   "other": {
+    "files": 466,
+    "bytes": 184487936
+   },
+   "plan_delete_bytes": 5150408704,
+   "plan_keep_bytes": 1139552256
+  },
+  {
+   "run": "speed-256x16-2026-11-24",
+   "bytes": 6021758976,
+   "checkpoint.pt": {
+    "files": 5,
+    "bytes": 2164420608
+   },
+   "checkpoint.pt.previous": {
+    "files": 5,
+    "bytes": 1214033920
+   },
+   "initial.pt": {
+    "files": 5,
+    "bytes": 1214033920
+   },
+   "network export": {
+    "files": 10,
+    "bytes": 809123840
+   },
+   "other": {
+    "files": 2643,
+    "bytes": 620146688
+   },
+   "plan_delete_bytes": 4997050368,
+   "plan_keep_bytes": 1024708608
+  },
+  {
+   "run": "training-2026-10-30",
+   "bytes": 5727313920,
+   "checkpoint.pt": {
+    "files": 14,
+    "bytes": 2641637376
+   },
+   "checkpoint.pt.previous": {
+    "files": 14,
+    "bytes": 1480171520
+   },
+   "initial.pt": {
+    "files": 14,
+    "bytes": 192651264
+   },
+   "network export": {
+    "files": 36,
+    "bytes": 493830144
+   },
+   "other": {
+    "files": 92,
+    "bytes": 919023616
+   },
+   "plan_delete_bytes": 4616245248,
+   "plan_keep_bytes": 1111068672
+  },
+  {
+   "run": "search-cpp-2026-11-19",
+   "bytes": 5596540928,
+   "checkpoint.pt": {
+    "files": 5,
+    "bytes": 2508922880
+   },
+   "checkpoint.pt.previous": {
+    "files": 5,
+    "bytes": 1021042688
+   },
+   "initial.pt": {
+    "files": 5,
+    "bytes": 1021042688
+   },
+   "network export": {
+    "files": 10,
+    "bytes": 680468480
+   },
+   "other": {
+    "files": 1008,
+    "bytes": 365064192
+   },
+   "plan_delete_bytes": 4891242496,
+   "plan_keep_bytes": 705298432
+  },
+  {
+   "run": "never-stops-gpu-2026-11-18",
+   "bytes": 5044969472,
+   "checkpoint.pt": {
+    "files": 3,
+    "bytes": 1794596864
+   },
+   "checkpoint.pt.previous": {
+    "files": 3,
+    "bytes": 1534775296
+   },
+   "initial.pt": {
+    "files": 3,
+    "bytes": 705478656
+   },
+   "network export": {
+    "files": 10,
+    "bytes": 783650816
+   },
+   "other": {
+    "files": 445,
+    "bytes": 226467840
+   },
+   "plan_delete_bytes": 4583403520,
+   "plan_keep_bytes": 461565952
+  },
+  {
+   "run": "readout-fix-2026-11-18",
+   "bytes": 4082540544,
+   "checkpoint.pt": {
+    "files": 4,
+    "bytes": 1582321664
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 940638208
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 940638208
+   },
+   "network export": {
+    "files": 6,
+    "bytes": 470188032
+   },
+   "other": {
+    "files": 481,
+    "bytes": 148754432
+   },
+   "plan_delete_bytes": 3620327424,
+   "plan_keep_bytes": 462213120
+  },
+  {
+   "run": "concurrent-cpp-2026-11-19",
+   "bytes": 4056449024,
+   "checkpoint.pt": {
+    "files": 4,
+    "bytes": 1536532480
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 1190952960
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 816840704
+   },
+   "network export": {
+    "files": 6,
+    "bytes": 408281088
+   },
+   "other": {
+    "files": 47,
+    "bytes": 103841792
+   },
+   "plan_delete_bytes": 3680419840,
+   "plan_keep_bytes": 376029184
+  },
+  {
+   "run": "coordinator-rounds-2026-11-17",
+   "bytes": 2805358592,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 172548096
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 47259648
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 47259648
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 94330880
+   },
+   "other": {
+    "files": 350,
+    "bytes": 2443960320
+   },
+   "plan_delete_bytes": 314232832,
+   "plan_keep_bytes": 2491125760
+  },
+  {
+   "run": "self-play-never-stops-2026-11-17",
+   "bytes": 2621440000,
+   "checkpoint.pt": {
+    "files": 4,
+    "bytes": 1176199168
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 189038592
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 189038592
+   },
+   "network export": {
+    "files": 20,
+    "bytes": 943308800
+   },
+   "other": {
+    "files": 49,
+    "bytes": 123854848
+   },
+   "plan_delete_bytes": 2308923392,
+   "plan_keep_bytes": 312516608
+  },
+  {
+   "run": "zone-speed-2026-11-02",
+   "bytes": 2223149056,
+   "checkpoint.pt": {
+    "files": 4,
+    "bytes": 922566656
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 423878656
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 250118144
+   },
+   "network export": {
+    "files": 10,
+    "bytes": 624394240
+   },
+   "other": {
+    "files": 38,
+    "bytes": 2191360
+   },
+   "plan_delete_bytes": 1971200000,
+   "plan_keep_bytes": 251949056
+  },
+  {
+   "run": "supply-cache-2026-11-14",
+   "bytes": 1945190400,
+   "checkpoint.pt": {
+    "files": 5,
+    "bytes": 954331136
+   },
+   "checkpoint.pt.previous": {
+    "files": 5,
+    "bytes": 247070720
+   },
+   "initial.pt": {
+    "files": 5,
+    "bytes": 247070720
+   },
+   "network export": {
+    "files": 10,
+    "bytes": 493240320
+   },
+   "other": {
+    "files": 47,
+    "bytes": 3477504
+   },
+   "plan_delete_bytes": 1695092736,
+   "plan_keep_bytes": 250097664
+  },
+  {
+   "run": "server-profile-2026-11-18",
+   "bytes": 1861124096,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 556666880
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 235159552
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 235159552
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 156729344
+   },
+   "other": {
+    "files": 463,
+    "bytes": 677408768
+   },
+   "plan_delete_bytes": 1105350656,
+   "plan_keep_bytes": 755773440
+  },
+  {
+   "run": "coordinator-lookups-2026-11-12",
+   "bytes": 1553678336,
+   "checkpoint.pt": {
+    "files": 4,
+    "bytes": 761212928
+   },
+   "checkpoint.pt.previous": {
+    "files": 4,
+    "bytes": 197656576
+   },
+   "initial.pt": {
+    "files": 4,
+    "bytes": 197656576
+   },
+   "network export": {
+    "files": 8,
+    "bytes": 394592256
+   },
+   "other": {
+    "files": 37,
+    "bytes": 2560000
+   },
+   "plan_delete_bytes": 1353822208,
+   "plan_keep_bytes": 199856128
+  },
+  {
+   "run": "gpu-training-2026-10-31",
+   "bytes": 1520693248,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 732168192
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 732168192
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 13807616
+   },
+   "network export": {
+    "files": 3,
+    "bytes": 41152512
+   },
+   "other": {
+    "files": 11,
+    "bytes": 1396736
+   },
+   "plan_delete_bytes": 1505579008,
+   "plan_keep_bytes": 15114240
+  },
+  {
+   "run": "engine-profile-2026-11-19",
+   "bytes": 1208401920,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 502362112
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 204206080
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 204206080
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 136093696
+   },
+   "other": {
+    "files": 466,
+    "bytes": 161533952
+   },
+   "plan_delete_bytes": 978821120,
+   "plan_keep_bytes": 229580800
+  },
+  {
+   "run": "numeric-input-reuse-2026-10-25",
+   "bytes": 1195499520,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 1058840576
+   },
+   "checkpoint.pt.previous": {
+    "files": 2,
+    "bytes": 1097728
+   },
+   "initial.pt": {
+    "files": 2,
+    "bytes": 1097728
+   },
+   "network export": {
+    "files": 4,
+    "bytes": 2048000
+   },
+   "other": {
+    "files": 488,
+    "bytes": 132415488
+   },
+   "plan_delete_bytes": 1062060032,
+   "plan_keep_bytes": 133439488
+  },
+  {
+   "run": "compiled-forward-2026-11-18",
+   "bytes": 1139384320,
+   "other": {
+    "files": 1207,
+    "bytes": 1139384320
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 1139384320
+  },
+  {
+   "run": "search-copies-2026-11-04",
+   "bytes": 774828032,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 379908096
+   },
+   "checkpoint.pt.previous": {
+    "files": 2,
+    "bytes": 98484224
+   },
+   "initial.pt": {
+    "files": 2,
+    "bytes": 98484224
+   },
+   "network export": {
+    "files": 4,
+    "bytes": 196608000
+   },
+   "other": {
+    "files": 18,
+    "bytes": 1343488
+   },
+   "plan_delete_bytes": 675180544,
+   "plan_keep_bytes": 99647488
+  },
+  {
+   "run": "checkpoint-pilot-10games-2026-10-25",
+   "bytes": 730501120,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 297160704
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 296624128
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "network export": {
+    "files": 4,
+    "bytes": 2048000
+   },
+   "other": {
+    "files": 454,
+    "bytes": 134119424
+   },
+   "plan_delete_bytes": 595869696,
+   "plan_keep_bytes": 134631424
+  },
+  {
+   "run": "profile-2026-11-02",
+   "bytes": 483082240,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 232845312
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 62525440
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 62525440
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 124866560
+   },
+   "other": {
+    "files": 9,
+    "bytes": 319488
+   },
+   "plan_delete_bytes": 420327424,
+   "plan_keep_bytes": 62754816
+  },
+  {
+   "run": "game-process-profile-2026-11-13",
+   "bytes": 419033088,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 189984768
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 49414144
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 49414144
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 98648064
+   },
+   "other": {
+    "files": 29,
+    "bytes": 31571968
+   },
+   "plan_delete_bytes": 338137088,
+   "plan_keep_bytes": 80896000
+  },
+  {
+   "run": "sample-example-2026-11-05",
+   "bytes": 387444736,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 189341696
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 49414144
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 49414144
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 98648064
+   },
+   "other": {
+    "files": 2,
+    "bytes": 626688
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 387444736
+  },
+  {
+   "run": "encoder-pass-2026-10-24",
+   "bytes": 239595520,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 78340096
+   },
+   "initial.pt": {
+    "files": 2,
+    "bytes": 1097728
+   },
+   "other": {
+    "files": 488,
+    "bytes": 160157696
+   },
+   "plan_delete_bytes": 79437824,
+   "plan_keep_bytes": 160157696
+  },
+  {
+   "run": "action-interface-2026-10-24",
+   "bytes": 234160128,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 49307648
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "other": {
+    "files": 495,
+    "bytes": 184303616
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 234160128
+  },
+  {
+   "run": "training-workers-2026-10-28",
+   "bytes": 170913792,
+   "checkpoint.pt": {
+    "files": 3,
+    "bytes": 158670848
+   },
+   "checkpoint.pt.previous": {
+    "files": 3,
+    "bytes": 1753088
+   },
+   "initial.pt": {
+    "files": 3,
+    "bytes": 1753088
+   },
+   "network export": {
+    "files": 9,
+    "bytes": 4608000
+   },
+   "other": {
+    "files": 13,
+    "bytes": 4128768
+   },
+   "plan_delete_bytes": 165249024,
+   "plan_keep_bytes": 5664768
+  },
+  {
+   "run": "gpu-backend-2026-10-26",
+   "bytes": 143904768,
+   "other": {
+    "files": 111,
+    "bytes": 143904768
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 143904768
+  },
+  {
+   "run": "numeric-input-2026-10-25",
+   "bytes": 137019392,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 5148672
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "network export": {
+    "files": 1,
+    "bytes": 512000
+   },
+   "other": {
+    "files": 477,
+    "bytes": 130260992
+   },
+   "plan_delete_bytes": 6246400,
+   "plan_keep_bytes": 130772992
+  },
+  {
+   "run": "native-concurrency-2026-10-25",
+   "bytes": 132636672,
+   "other": {
+    "files": 475,
+    "bytes": 132636672
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 132636672
+  },
+  {
+   "run": "profile-check-2026-11-02",
+   "bytes": 119738368,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 57946112
+   },
+   "checkpoint.pt.previous": {
+    "files": 1,
+    "bytes": 15441920
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 15441920
+   },
+   "network export": {
+    "files": 2,
+    "bytes": 30703616
+   },
+   "other": {
+    "files": 9,
+    "bytes": 204800
+   },
+   "plan_delete_bytes": 104181760,
+   "plan_keep_bytes": 15556608
+  },
+  {
+   "run": "play-page-check-2026-12-02",
+   "bytes": 113381376,
+   "other": {
+    "files": 17,
+    "bytes": 113381376
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 113381376
+  },
+  {
+   "run": "game-cpu-profile-2026-10-29",
+   "bytes": 85143552,
+   "other": {
+    "files": 6,
+    "bytes": 85143552
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 85143552
+  },
+  {
+   "run": "one-round-training-2026-10-23",
+   "bytes": 82767872,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 40550400
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "other": {
+    "files": 8,
+    "bytes": 41668608
+   },
+   "plan_delete_bytes": 41099264,
+   "plan_keep_bytes": 41668608
+  },
+  {
+   "run": "eleven-round-2026-10-28",
+   "bytes": 78610432,
+   "other": {
+    "files": 11,
+    "bytes": 78610432
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 78610432
+  },
+  {
+   "run": "one-round-speed-check-2026-10-23",
+   "bytes": 41459712,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 40550400
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 548864
+   },
+   "other": {
+    "files": 2,
+    "bytes": 360448
+   },
+   "plan_delete_bytes": 548864,
+   "plan_keep_bytes": 40910848
+  },
+  {
+   "run": "smoke-test-2026-10-23",
+   "bytes": 33722368,
+   "checkpoint.pt": {
+    "files": 2,
+    "bytes": 33579008
+   },
+   "other": {
+    "files": 8,
+    "bytes": 143360
+   },
+   "plan_delete_bytes": 33579008,
+   "plan_keep_bytes": 143360
+  },
+  {
+   "run": "cpu-profile-2026-10-28",
+   "bytes": 22712320,
+   "other": {
+    "files": 18,
+    "bytes": 22712320
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 22712320
+  },
+  {
+   "run": "backend-foundation-2026-10-25",
+   "bytes": 19185664,
+   "other": {
+    "files": 4,
+    "bytes": 19185664
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 19185664
+  },
+  {
+   "run": "games-per-hour-2026-10-30",
+   "bytes": 13361152,
+   "other": {
+    "files": 44,
+    "bytes": 13361152
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 13361152
+  },
+  {
+   "run": "viewer-smoke-test-2026-10-24",
+   "bytes": 12148736,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 9093120
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 118784
+   },
+   "other": {
+    "files": 3,
+    "bytes": 2936832
+   },
+   "plan_delete_bytes": 9211904,
+   "plan_keep_bytes": 2936832
+  },
+  {
+   "run": "one-move-skip-2026-10-30",
+   "bytes": 11235328,
+   "other": {
+    "files": 16,
+    "bytes": 11235328
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 11235328
+  },
+  {
+   "run": "dead-ends-2026-10-28",
+   "bytes": 9224192,
+   "other": {
+    "files": 25,
+    "bytes": 9224192
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 9224192
+  },
+  {
+   "run": "performance-2026-10-23",
+   "bytes": 8470528,
+   "other": {
+    "files": 21,
+    "bytes": 8470528
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 8470528
+  },
+  {
+   "run": "move-generation-2026-10-28",
+   "bytes": 7528448,
+   "other": {
+    "files": 124,
+    "bytes": 7528448
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 7528448
+  },
+  {
+   "run": "eleven-round-confirm-2026-10-28",
+   "bytes": 6742016,
+   "other": {
+    "files": 5,
+    "bytes": 6742016
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 6742016
+  },
+  {
+   "run": "worker-queue-2026-10-28",
+   "bytes": 6217728,
+   "other": {
+    "files": 4,
+    "bytes": 6217728
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 6217728
+  },
+  {
+   "run": "truce-declarations-2026-12-03",
+   "bytes": 6135808,
+   "other": {
+    "files": 25,
+    "bytes": 6135808
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 6135808
+  },
+  {
+   "run": "human-games",
+   "bytes": 5853184,
+   "other": {
+    "files": 3,
+    "bytes": 5853184
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 5853184
+  },
+  {
+   "run": "nine-fixes-2026-10-30",
+   "bytes": 5562368,
+   "other": {
+    "files": 3,
+    "bytes": 5562368
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 5562368
+  },
+  {
+   "run": "landing-plan-2026-10-29",
+   "bytes": 5414912,
+   "other": {
+    "files": 67,
+    "bytes": 5414912
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 5414912
+  },
+  {
+   "run": "cpu-processes-2026-10-28",
+   "bytes": 5181440,
+   "other": {
+    "files": 16,
+    "bytes": 5181440
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 5181440
+  },
+  {
+   "run": "cpu-scheduling-2026-10-28",
+   "bytes": 3809280,
+   "other": {
+    "files": 27,
+    "bytes": 3809280
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 3809280
+  },
+  {
+   "run": "replay-capture-smoke-test-2026-10-24",
+   "bytes": 2650112,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 1601536
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 118784
+   },
+   "other": {
+    "files": 3,
+    "bytes": 929792
+   },
+   "plan_delete_bytes": 1720320,
+   "plan_keep_bytes": 929792
+  },
+  {
+   "run": "episode-scaling-2026-10-23",
+   "bytes": 2220032,
+   "other": {
+    "files": 25,
+    "bytes": 2220032
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 2220032
+  },
+  {
+   "run": "production-benchmark-2026-10-28",
+   "bytes": 1658880,
+   "other": {
+    "files": 7,
+    "bytes": 1658880
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 1658880
+  },
+  {
+   "run": "episode-guard-check-2026-10-23",
+   "bytes": 1544192,
+   "checkpoint.pt": {
+    "files": 1,
+    "bytes": 1409024
+   },
+   "initial.pt": {
+    "files": 1,
+    "bytes": 118784
+   },
+   "other": {
+    "files": 2,
+    "bytes": 16384
+   },
+   "plan_delete_bytes": 1527808,
+   "plan_keep_bytes": 16384
+  },
+  {
+   "run": "retired-branch-bundle-2026-10-31",
+   "bytes": 1331200,
+   "other": {
+    "files": 1,
+    "bytes": 1331200
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 1331200
+  },
+  {
+   "run": "shared-gpu-2026-10-29",
+   "bytes": 81920,
+   "other": {
+    "files": 8,
+    "bytes": 81920
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 81920
+  },
+  {
+   "run": "research-roll-check-2026-12-03",
+   "bytes": 28672,
+   "other": {
+    "files": 4,
+    "bytes": 28672
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 28672
+  },
+  {
+   "run": "reused-visits-2026-11-25",
+   "bytes": 8192,
+   "other": {
+    "files": 2,
+    "bytes": 8192
+   },
+   "plan_delete_bytes": 0,
+   "plan_keep_bytes": 8192
+  }
+ ],
+ "plan": {
+  "rules": {
+   "deleted kinds": [
+    "checkpoint.pt",
+    "checkpoint.pt.previous",
+    "evaluation-checkpoint.pt",
+    "initial.pt",
+    "generation-NNNNNN.pt (network export)"
+   ],
+   "running part kept whole": "training-256x16-2026-11-25/6-air-landing-fix/",
+   "kept whole": [
+    "sample-example-2026-11-05/"
+   ],
+   "named files kept": {
+    "one-round-speed-check-2026-10-23/checkpoint.pt": "records/action_interface_2026_10_24.json",
+    "action-interface-2026-10-24/training-new-interface/checkpoint.pt": "records/action_interface_2026_10_24.json",
+    "action-interface-2026-10-24/training-new-interface/initial.pt": "records/action_interface_2026_10_24.json",
+    "one-network-2026-11-17/one/checkpoint.pt": "records/memory_in_training_2026_11_18.json",
+    "concurrent-games-2026-11-18/games-126/checkpoint.pt": "records/memory_in_training_2026_11_18.json",
+    "training-2026-11-19/4-choice-b/run/checkpoint.pt": "records/long_run_samples_2026_11_21.json",
+    "training-256x16-2026-11-25/5-opponent-pool/run/checkpoint.pt": "records/replay_memory_2026_12_05.json",
+    "training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt": "human-games/2026-12-02-172900-axis-seed-1162807568/game.json"
+   },
+   "exports kept in older runs": "the last of each models folder, and those each run's evaluations played",
+   "evaluated": {
+    "training-2026-11-02": [
+     0,
+     4
+    ],
+    "training-2026-11-19": [
+     0,
+     5,
+     6,
+     7
+    ],
+    "training-2026-11-22": [
+     0,
+     141
+    ],
+    "training-land-weighted-2026-11-22": [
+     0,
+     197,
+     288,
+     363,
+     595
+    ]
+   },
+   "256x16 run": "every network export kept"
+  },
+  "totals": [
+   {
+    "decision": "delete",
+    "why": "network export",
+    "files": 1105,
+    "bytes": 69788606464
+   },
+   {
+    "decision": "delete",
+    "why": "checkpoint.pt",
+    "files": 111,
+    "bytes": 43217883136
+   },
+   {
+    "decision": "delete",
+    "why": "checkpoint.pt.previous",
+    "files": 108,
+    "bytes": 36945563648
+   },
+   {
+    "decision": "delete",
+    "why": "initial.pt",
+    "files": 115,
+    "bytes": 15458238464
+   },
+   {
+    "decision": "keep",
+    "why": "another kind of file",
+    "files": 24778,
+    "bytes": 14308257792
+   },
+   {
+    "decision": "keep",
+    "why": "last export of its folder",
+    "files": 100,
+    "bytes": 5661462528
+   },
+   {
+    "decision": "keep",
+    "why": "export of the 256x16 run",
+    "files": 67,
+    "bytes": 5424230400
+   },
+   {
+    "decision": "keep",
+    "why": "the running part",
+    "files": 5,
+    "bytes": 3353374720
+   },
+   {
+    "decision": "keep",
+    "why": "named by records/replay_memory_2026_12_05.json",
+    "files": 1,
+    "bytes": 2684526592
+   },
+   {
+    "decision": "keep",
+    "why": "played by its run's evaluations",
+    "files": 23,
+    "bytes": 2020921344
+   },
+   {
+    "decision": "delete",
+    "why": "evaluation-checkpoint.pt",
+    "files": 2,
+    "bytes": 1865388032
+   },
+   {
+    "decision": "keep",
+    "why": "named by records/memory_in_training_2026_11_18.json",
+    "files": 2,
+    "bytes": 1377853440
+   },
+   {
+    "decision": "keep",
+    "why": "named by records/long_run_samples_2026_11_21.json",
+    "files": 1,
+    "bytes": 790450176
+   },
+   {
+    "decision": "keep",
+    "why": "the running example's run",
+    "files": 5,
+    "bytes": 386818048
+   },
+   {
+    "decision": "keep",
+    "why": "named by records/action_interface_2026_10_24.json",
+    "files": 3,
+    "bytes": 90406912
+   },
+   {
+    "decision": "keep",
+    "why": "named by human-games/2026-12-02-172900-axis-seed-1162807568/game.json",
+    "files": 1,
+    "bytes": 80973824
+   }
+  ],
+  "delete_bytes": 167275679744,
+  "keep_bytes": 36179275776,
+  "kept_because_named_or_evaluated": [
+   {
+    "path": "one-round-speed-check-2026-10-23/checkpoint.pt",
+    "bytes": 40550400,
+    "why": "named by records/action_interface_2026_10_24.json"
+   },
+   {
+    "path": "training-2026-11-02/training/models/generation-000000.pt",
+    "bytes": 296140800,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-02/training-batch2/models/generation-000000.pt",
+    "bytes": 296140800,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/3-afternoon/run/models/generation-000000.pt",
+    "bytes": 68001792,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/3-afternoon/run/models/generation-000005.pt",
+    "bytes": 68018176,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/2-morning/run/models/generation-000006.pt",
+    "bytes": 68018176,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/2-morning/run/models/generation-000007.pt",
+    "bytes": 68022272,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/2-morning/run/models/generation-000000.pt",
+    "bytes": 68001792,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/2-morning/run/models/generation-000005.pt",
+    "bytes": 68014080,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/4-choice-b/run/checkpoint.pt",
+    "bytes": 790450176,
+    "why": "named by records/long_run_samples_2026_11_21.json"
+   },
+   {
+    "path": "training-2026-11-19/4-choice-b/run/models/generation-000006.pt",
+    "bytes": 68018176,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/4-choice-b/run/models/generation-000007.pt",
+    "bytes": 68022272,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/4-choice-b/run/models/generation-000000.pt",
+    "bytes": 68001792,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/4-choice-b/run/models/generation-000005.pt",
+    "bytes": 68014080,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/1-first-night/run/models/generation-000006.pt",
+    "bytes": 68018176,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/1-first-night/run/models/generation-000007.pt",
+    "bytes": 68022272,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/1-first-night/run/models/generation-000000.pt",
+    "bytes": 68001792,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-19/1-first-night/run/models/generation-000005.pt",
+    "bytes": 68014080,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-256x16-2026-11-25/5-opponent-pool/run/checkpoint.pt",
+    "bytes": 2684526592,
+    "why": "named by records/replay_memory_2026_12_05.json"
+   },
+   {
+    "path": "training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt",
+    "bytes": 80973824,
+    "why": "named by human-games/2026-12-02-172900-axis-seed-1162807568/game.json"
+   },
+   {
+    "path": "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000288.pt",
+    "bytes": 68075520,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000000.pt",
+    "bytes": 68026368,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000197.pt",
+    "bytes": 68059136,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000363.pt",
+    "bytes": 68087808,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000595.pt",
+    "bytes": 68124672,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "action-interface-2026-10-24/training-new-interface/initial.pt",
+    "bytes": 548864,
+    "why": "named by records/action_interface_2026_10_24.json"
+   },
+   {
+    "path": "action-interface-2026-10-24/training-new-interface/checkpoint.pt",
+    "bytes": 49307648,
+    "why": "named by records/action_interface_2026_10_24.json"
+   },
+   {
+    "path": "one-network-2026-11-17/one/checkpoint.pt",
+    "bytes": 814612480,
+    "why": "named by records/memory_in_training_2026_11_18.json"
+   },
+   {
+    "path": "training-2026-11-22/1-memory-checked/models/generation-000000.pt",
+    "bytes": 68026368,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "training-2026-11-22/1-memory-checked/models/generation-000141.pt",
+    "bytes": 68050944,
+    "why": "played by its run's evaluations"
+   },
+   {
+    "path": "concurrent-games-2026-11-18/games-126/checkpoint.pt",
+    "bytes": 563240960,
+    "why": "named by records/memory_in_training_2026_11_18.json"
+   }
+  ]
+ },
+ "network_input_of_two_exports": {
+  "training-land-weighted-2026-11-22/1-memory-checked/models/generation-000637.pt": "campaign-zone-v1-cd3d5a7f9e936bb3",
+  "training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt": "campaign-zone-v1-0c67ec4e4810ee0f"
+ },
+ "script": "\"\"\"Measure what the gwRL checkout takes on the Mac's disk, and which run files a clean-up would delete.\n\nRead-only: it lists, stats and opens files, and deletes nothing. Sizes are the\nblocks a file takes on the disk (st_blocks * 512), each file counted once even\nwhere hard links give it two names. Writes the evidence file named on the\ncommand line.\n\"\"\"\nimport datetime\nimport json\nimport os\nimport re\nimport shutil\nimport sys\nfrom collections import defaultdict\nfrom pathlib import Path\n\nREPO = Path(\"/Users/home/Projects/gwRL\")\nRUNS = REPO / \"studies/campaign/runs\"\nLIVE = \"training-256x16-2026-11-25/6-air-landing-fix/\"\nCURRENT = \"training-256x16-2026-11-25/\"\nCHECKPOINTS = {\"checkpoint.pt\", \"checkpoint.pt.previous\", \"initial.pt\", \"evaluation-checkpoint.pt\"}\nEXPORT = re.compile(r\"^generation-\\d{6}\\.pt$\")\n# Files that a record, a document or a saved game names, by their paths now\n# (docs/archive/runs.md gives the earlier paths the records use).\nNAMED = {\n    \"one-round-speed-check-2026-10-23/checkpoint.pt\": \"records/action_interface_2026_10_24.json\",\n    \"action-interface-2026-10-24/training-new-interface/checkpoint.pt\": \"records/action_interface_2026_10_24.json\",\n    \"action-interface-2026-10-24/training-new-interface/initial.pt\": \"records/action_interface_2026_10_24.json\",\n    \"one-network-2026-11-17/one/checkpoint.pt\": \"records/memory_in_training_2026_11_18.json\",\n    \"concurrent-games-2026-11-18/games-126/checkpoint.pt\": \"records/memory_in_training_2026_11_18.json\",\n    \"training-2026-11-19/4-choice-b/run/checkpoint.pt\": \"records/long_run_samples_2026_11_21.json\",\n    \"training-256x16-2026-11-25/5-opponent-pool/run/checkpoint.pt\": \"records/replay_memory_2026_12_05.json\",\n    \"training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt\":\n        \"human-games/2026-12-02-172900-axis-seed-1162807568/game.json\",\n}\n# The run of the design document's running example (decision 612), kept whole.\nKEEP_WHOLE = (\"sample-example-2026-11-05/\",)\n# Exports that an older training run's own held-out evaluations played, by the\n# names of their reports in that run's folder.\nEVALUATED = {\n    \"training-2026-11-02\": {0, 4},\n    \"training-2026-11-19\": {0, 5, 6, 7},\n    \"training-2026-11-22\": {0, 141},\n    \"training-land-weighted-2026-11-22\": {0, 197, 288, 363, 595},\n}\n\n\ndef kind(name):\n    if name in CHECKPOINTS:\n        return name\n    if EXPORT.match(name):\n        return \"network export\"\n    return \"other\"\n\n\ndef walk(top, seen):\n    for root, _dirs, names in os.walk(top):\n        for name in names:\n            path = Path(root) / name\n            try:\n                st = path.lstat()\n            except OSError:\n                continue\n            if not os.path.isfile(path) or os.path.islink(path):\n                continue\n            if (st.st_dev, st.st_ino) in seen:\n                continue\n            seen.add((st.st_dev, st.st_ino))\n            yield path, st\n\n\ndef main(out):\n    usage = shutil.disk_usage(\"/Users/home\")\n    seen = set()\n    top = defaultdict(int)\n    for entry in REPO.iterdir():\n        if entry.is_dir() and not entry.is_symlink():\n            top[entry.name] = sum(st.st_blocks * 512 for _p, st in walk(entry, seen))\n        elif entry.is_file():\n            top[entry.name] = entry.lstat().st_blocks * 512\n\n    seen = set()\n    files = []\n    for path, st in walk(RUNS, seen):\n        rel = str(path.relative_to(RUNS))\n        day = datetime.date.fromtimestamp(st.st_mtime).isoformat()\n        files.append((rel, path.name, st.st_blocks * 512, day))\n\n    last_export = {}\n    for rel, name, _b, _d in files:\n        if EXPORT.match(name):\n            folder = rel.rsplit(\"/\", 1)[0]\n            if folder not in last_export or name > last_export[folder].rsplit(\"/\", 1)[1]:\n                last_export[folder] = rel\n\n    def decide(rel, name):\n        k = kind(name)\n        if k == \"other\":\n            return \"keep\", \"another kind of file\"\n        if rel.startswith(LIVE):\n            return \"keep\", \"the running part\"\n        if rel.startswith(KEEP_WHOLE):\n            return \"keep\", \"the running example's run\"\n        if rel in NAMED:\n            return \"keep\", \"named by \" + NAMED[rel]\n        if rel.startswith(CURRENT) and k == \"network export\":\n            return \"keep\", \"export of the 256x16 run\"\n        if k == \"network export\" and last_export.get(rel.rsplit(\"/\", 1)[0]) == rel:\n            return \"keep\", \"last export of its folder\"\n        if k == \"network export\" and int(name[11:17]) in EVALUATED.get(rel.split(\"/\", 1)[0], ()):\n            return \"keep\", \"played by its run's evaluations\"\n        return \"delete\", k\n\n    by_day = defaultdict(int)\n    by_run = defaultdict(lambda: defaultdict(lambda: [0, 0]))\n    plan = defaultdict(lambda: [0, 0])\n    plan_by_run = defaultdict(lambda: {\"delete\": 0, \"keep\": 0})\n    kept_named = []\n    for rel, name, b, day in files:\n        run = rel.split(\"/\", 1)[0]\n        by_day[day] += b\n        k = kind(name)\n        by_run[run][k][0] += 1\n        by_run[run][k][1] += b\n        what, why = decide(rel, name)\n        plan[(what, why if what == \"keep\" else k)][0] += 1\n        plan[(what, why if what == \"keep\" else k)][1] += b\n        plan_by_run[run][what] += b\n        if what == \"keep\" and why.startswith((\"named\", \"played\")):\n            kept_named.append({\"path\": rel, \"bytes\": b, \"why\": why})\n\n    growth, total = [], 0\n    for day in sorted(by_day):\n        total += by_day[day]\n        growth.append({\"date\": day, \"bytes_last_written_that_day\": by_day[day], \"cumulative_bytes\": total})\n\n    runs = []\n    for run in sorted(by_run, key=lambda r: -sum(v[1] for v in by_run[r].values())):\n        d = by_run[run]\n        runs.append({\"run\": run, \"bytes\": sum(v[1] for v in d.values()),\n                     **{k: {\"files\": v[0], \"bytes\": v[1]} for k, v in sorted(d.items())},\n                     \"plan_delete_bytes\": plan_by_run[run][\"delete\"], \"plan_keep_bytes\": plan_by_run[run][\"keep\"]})\n\n    layouts = {}\n    try:\n        import torch\n        for rel in (\"training-land-weighted-2026-11-22/1-memory-checked/models/generation-000637.pt\",\n                    \"training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt\"):\n            export = torch.load(RUNS / rel, map_location=\"cpu\", weights_only=False)\n            layouts[rel] = export[\"compatibility\"][\"network_input\"]\n    except Exception as error:  # noqa: BLE001 - recorded, not fatal\n        layouts[\"error\"] = repr(error)\n\n    evidence = {\n        \"measured\": datetime.datetime.now().isoformat(timespec=\"minutes\"),\n        \"disk\": {\"volume\": \"/System/Volumes/Data\", \"total_bytes\": usage.total, \"used_bytes\": usage.used,\n                 \"free_bytes\": usage.free},\n        \"checkout_bytes_by_top_level_entry\": dict(sorted(top.items(), key=lambda x: -x[1])),\n        \"runs_folder_bytes\": sum(b for _r, _n, b, _d in files),\n        \"runs_folder_files\": len(files),\n        \"runs_bytes_by_day_last_written\": growth,\n        \"runs\": runs,\n        \"plan\": {\n            \"rules\": {\n                \"deleted kinds\": sorted(CHECKPOINTS) + [\"generation-NNNNNN.pt (network export)\"],\n                \"running part kept whole\": LIVE,\n                \"kept whole\": list(KEEP_WHOLE),\n                \"named files kept\": NAMED,\n                \"exports kept in older runs\": \"the last of each models folder, and those each run's evaluations played\",\n                \"evaluated\": {k: sorted(v) for k, v in EVALUATED.items()},\n                \"256x16 run\": \"every network export kept\",\n            },\n            \"totals\": [{\"decision\": w, \"why\": y, \"files\": n, \"bytes\": b}\n                       for (w, y), (n, b) in sorted(plan.items(), key=lambda x: -x[1][1])],\n            \"delete_bytes\": sum(b for (w, _y), (_n, b) in plan.items() if w == \"delete\"),\n            \"keep_bytes\": sum(b for (w, _y), (_n, b) in plan.items() if w == \"keep\"),\n            \"kept_because_named_or_evaluated\": kept_named,\n        },\n        \"network_input_of_two_exports\": layouts,\n        \"script\": Path(__file__).read_text(),\n    }\n    Path(out).write_text(json.dumps(evidence, indent=1) + \"\\n\")\n    print(json.dumps({k: evidence[k] for k in (\"disk\", \"runs_folder_bytes\", \"runs_folder_files\")}, indent=1))\n    print(json.dumps(evidence[\"plan\"][\"totals\"], indent=1))\n    print(evidence[\"plan\"][\"delete_bytes\"] / 1e9, evidence[\"plan\"][\"keep_bytes\"] / 1e9, layouts)\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1])\n"
+}
