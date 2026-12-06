@@ -76,8 +76,47 @@ only when some unit can roll in it (inferred from the code).
 **Who chooses.** Each decision goes to the alliance entitled to it, also during
 another alliance's turn. Two nations defending one zone together agree on their
 casualties (`land_casualty_accept`) or settle it by the rulebook's dice-off
-(`land_casualty_dispute`). The engine has no rule of its own for which unit
-dies.
+(`land_casualty_dispute`). The engine never picks a casualty itself.
+
+**Which units may take a hit.** The chooser picks among the units of the side
+that was hit that the rules let the hit reach (`eligibleHits` and `chooseHit`
+in `src/land_combat.cpp`), limited in this order:
+
+1. A unit chosen for an earlier hit of the same volley is not chosen again,
+   and a rocket never is (rulebook 13.1.7, page 92).
+2. Some hits reach only the units they were fired at. Fire from a defender
+   other than a Fighter or an Anti-aircraft Artillery never reaches an
+   attacking Strategic Bomber (rulebook 10.2, Carpet Bombing, page 61). A
+   fortification's own first-strike fire, and a hit an infantry-class defender
+   scores only thanks to the fortification's +2, reach only the attackers that
+   crossed the fortified border (rulebook 13.2.6, page 97; section 3). In an
+   airborne assault on a city, unless the attacker has Airborne Doctrine, the
+   city's own anti-aircraft fire aims at each transport plane carrying
+   paratroopers, and its hit reaches only that plane (rulebook 10.6.1,
+   page 66).
+3. In the first combat round of an amphibious assault, a land unit landing
+   from the sea suffers double casualties unless it is a Marine, or an
+   infantry-class unit once its nation has Amphibious Doctrine: the second
+   casualty of its hit must be another such unit (rulebook 10.8.3, page 70).
+4. In an amphibious assault, while a land unit that came from the sea is still
+   fighting, the attacker's land units that came overland cannot be chosen, in
+   every combat round; its aircraft can (rulebook 10.8.3, page 70).
+5. In an airborne assault, paratroopers still aboard their transport plane
+   cannot be chosen apart from it during the first strike and the fire at
+   aircraft (rulebook 10.6.1, page 66).
+6. Anti-aircraft Artillery hits only aircraft, and in the first combat round a
+   Fighter's hits go to aircraft while any are in the battle (rulebook 10.2,
+   Air Superiority and Anti-aircraft Artillery, page 61). Carpet bombing and
+   attrition attacks hit only land units (rulebook 10.2, page 61, and 10.5.3,
+   page 65).
+7. Air transports are chosen last, except, in the first combat round, the
+   attacker's transports carrying paratroopers (rulebook 10.6.1, page 65).
+8. A hit with *Target Selection* reaches only the unit classes its unit names,
+   and its firer chooses (rulebook 10.2, Target Selection, page 62).
+
+A hit that no unit can take is skipped. The play page says, under its list of
+casualties, which units of the side are left out and by which of these limits
+(`ActionText.casualty_note` in `studies/campaign/action_text.py`).
 
 ## 3. What changes the dice
 

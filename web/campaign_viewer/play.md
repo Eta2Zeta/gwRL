@@ -189,6 +189,18 @@ that list, and every action of the list can be reached from the panel.
   each landing, its sea zone and the ships there that can bombard now, and that
   more must sail there before Combat Movement ends
   (`ActionText.bombardment_note`).
+- **Units that cannot take a hit.** When you choose a casualty in a land
+  battle, the heading of the casualties names your units in the battle that
+  the choice leaves out, and the rule that does: "Your 3 Infantry, which
+  attacked from Hunan, cannot take this hit while your 2 Marines from the sea
+  are still fighting: in an amphibious assault, the land units landing from the
+  sea are taken as casualties before the other land units, those attacking
+  overland or dropped from the air, in every combat round (rulebook 10.8.3,
+  page 70)." The limits, and their order, are the engine's
+  ([land combat, section 2](../../docs/engine/land_combat.md#2-a-battle-one-combat-round-at-a-time));
+  the page reads them from the hit being chosen and the units' marks
+  (`ActionText.casualty_limits` and `casualty_note`). The battle box above
+  lists who fights with what.
 - **Ending a phase.** The green button at the foot of the panel, when the rules
   allow the phase to end. It asks first, as does every action that cannot be
   put right later: a declaration of war, an attack that starts one, giving a

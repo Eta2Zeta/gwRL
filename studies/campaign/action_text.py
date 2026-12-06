@@ -209,6 +209,48 @@ def listed(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def counted(count: int, name: str) -> str:
+    """A number of units: "3 Infantry", "2 Marines", "a Tactical Bomber"."""
+    if count == 1:
+        return a(name)
+    same = name.split()[-1] in {"Infantry", "Artillery", "Cavalry", "Militia", "Aircraft"}
+    return f"{count} {name if same else name + 's'}"
+
+
+# Why a unit of the side that was hit cannot take the hit now, by the limit that leaves it out
+# (`eligibleHits` and `chooseHit` in src/land_combat.cpp; docs/engine/land_combat.md, section 2).
+CASUALTY_LIMITS = {
+    "chosen": "{units} {is} already chosen for an earlier hit of this roll.",
+    "rocket": "{units} cannot be chosen: rockets are never taken as casualties (rulebook 13.1.7, page 92).",
+    "bomber": "{units} cannot take this hit: of the defenders, only Fighters and Anti-aircraft Artillery fire at "
+              "attacking Strategic Bombers (rulebook 10.2, Carpet Bombing, page 61).",
+    "fortification": "{units} cannot take this hit: it comes from a fortification, or from the +2 a fortification "
+                     "gives an infantry defender, and reaches only the attackers that crossed the fortified border "
+                     "(rulebook 13.2.6, page 97).",
+    "aimed": "{units} cannot take this hit: the city's anti-aircraft fire was aimed at one transport plane carrying "
+             "paratroopers (rulebook 10.6.1, page 66).",
+    "double": "{units} cannot take this hit: it is the second casualty of a hit on a unit landing from the sea, "
+              "which counts twice in the first combat round unless the unit is a Marine (or infantry-class, once "
+              "Amphibious Doctrine is developed), and only another unit that counts twice can take it "
+              "(rulebook 10.8.3, page 70).",
+    "landing_first": "{units} cannot take this hit while {landed} {landed_is} still fighting: in an amphibious "
+                     "assault, the land units landing from the sea are taken as casualties before the other land "
+                     "units, those attacking overland or dropped from the air, in every combat round "
+                     "(rulebook 10.8.3, page 70).",
+    "aboard": "{units} cannot be chosen apart from the transport plane carrying {them} during this fire "
+              "(rulebook 10.6.1, page 66).",
+    "air_only": "{units} cannot take this hit: Anti-aircraft Artillery hits only aircraft (rulebook 10.2, page 61).",
+    "air_priority": "{units} cannot take this hit: in the first combat round a Fighter's hit goes to an aircraft "
+                    "while any is in the battle (rulebook 10.2, Air Superiority, page 61).",
+    "land_only": "{units} cannot take this hit: carpet bombing and attrition attacks hit only land units "
+                 "(rulebook 10.2, page 61, and 10.5.3, page 65).",
+    "transport_last": "{units} cannot take this hit yet: air transports are taken last (rulebook 10.6.1, page 65).",
+    "target_selection": "{units} cannot take this hit: your Target Selection hit reaches only {classes} "
+                        "(rulebook 10.2, page 62).",
+    "other": "{units} cannot take this hit under the casualty rules of this battle.",
+}
+
+
 class ActionText:
     """Descriptions of actions for one scenario; `context` is `CampaignAdapter.context()`."""
 
@@ -856,12 +898,19 @@ class ActionText:
         return "has no mission it may fly from here" if domain == "air" else "has no move it may make now"
 
     def group_notes(self, kind: str, described: list[Mapping[str, Any]], state: Mapping[str, Any] | None = None,
-                    nation: Any = None) -> dict[str, str]:
+                    nation: Any = None, battle: Any = None) -> dict[str, str]:
         """What a person should know before choosing under a heading, by its key: in a movement phase
         with units aboard ships that may land or go ashore, that their ship then moves no further this
         turn (rulebook 9.4.3, page 58); in Combat Movement once landings are declared, under the ships,
-        how shore bombardment is chosen and which ships can give it (`bombardment_note`)."""
+        how shore bombardment is chosen and which ships can give it (`bombardment_note`); at a land
+        casualty, under the casualties, which units of the side that was hit cannot take the hit and why
+        (`casualty_note`)."""
         notes = {}
+        if kind == "land_casualty" and state is not None and battle:
+            offered = [item.get("item") for item in described if item["kind"] == "land_take_casualty"]
+            casualty = self.casualty_note(state, battle, offered, nation)
+            if casualty:
+                notes["casualty"] = casualty
         if kind in ("combat_movement", "non_combat_movement") and any(
                 item["kind"] in ("naval_declare_assault", "naval_unload") for item in described):
             notes["cargo"] = ("Once a unit lands or goes ashore from a ship, that ship moves no further this turn "
@@ -916,6 +965,169 @@ class ActionText:
                 "this turn, each ship for one landing (rulebook 10.8.2, page 70). "
                 f"{listed(kinds)} can bombard (rulebook 13.1.6, pages 89-90). "
                 f"Your landings: {'; '.join(seas)}. To add ships, sail them there before you end Combat Movement.")
+
+    def casualty_limits(self, state: Mapping[str, Any], battle_id: Any) -> dict[str, Any] | None:
+        """The units of the side that was hit in land battle `battle_id` that may take the hit being chosen,
+        and for each unit of that side the limit that leaves it out: the limits of `eligibleHits` and
+        `chooseHit` in src/land_combat.cpp, applied in their order (docs/engine/land_combat.md, section 2).
+        None when no hit is being chosen there."""
+        battle = (state.get("battles") or {}).get(battle_id)
+        if not battle:
+            return None
+        data = battle.get("data") or {}
+        hits, index = data.get("hits"), data.get("hit_index")
+        if not isinstance(hits, list) or type(index) is not int or not 0 <= index < len(hits):
+            return None
+        hit, units, flags = hits[index], state.get("units") or {}, battle.get("flags") or {}
+        attacker_hit = bool(hit.get("victim_attacker"))
+        combat_round = int(data.get("round") or 1)
+        side = battle.get("attackers" if attacker_hit else "defenders") or []
+        grounded = set(data.get("grounded") or ())
+        retreated = set(data.get("retreated_units") or ())
+        serial = int((state.get("clock") or {}).get("player_turn_serial") or 0)
+
+        def classes(uid: Any) -> tuple[str, ...]:
+            return self.unit_classes.get(units[uid].get("type"), ())
+
+        def marked(uid: Any, mark: str) -> bool:
+            unit = units[uid]
+            return mark in (unit.get("commitments") or ()) or bool((unit.get("turn_flags") or {}).get(mark))
+
+        def ground(uid: Any) -> bool:
+            return "land" in classes(uid)
+
+        def aircraft(uid: Any) -> bool:
+            return "aircraft" in classes(uid)
+
+        def fighting(uid: Any) -> bool:
+            # `operational`: in the battle's zone (or attacking from next door in an attrition attack), not
+            # kept out of it on the ground or by a retreat, and not an aircraft that flew another air battle.
+            unit = units.get(uid)
+            if unit is None or uid in grounded or uid in retreated:
+                return False
+            if unit.get("zone") != battle.get("zone") and not (flags.get("attrition") and attacker_hit):
+                return False
+            used = (unit.get("turn_flags") or {}).get("air_battle_turn")
+            return not (aircraft(uid) and used == serial + 1
+                        and f"air_battle:{battle_id}" not in (unit.get("commitments") or ()))
+
+        def counts_twice(uid: Any) -> bool:
+            # `doubleAmphibiousCasualty`: a land unit landing from the sea in the first combat round, other
+            # than a Marine or, once its nation has Amphibious Doctrine, an infantry-class unit.
+            owner = units[uid].get("owner")
+            doctrine = ((state.get("nations") or {}).get(owner) or {}).get("technology_stages", {}).get(
+                "amphibious_doctrine") == 4
+            return (combat_round == 1 and ground(uid) and marked(uid, "amphibious_assault")
+                    and units[uid].get("type") != "marine" and not ("infantry_class" in classes(uid) and doctrine))
+
+        candidates = [uid for uid in side if fighting(uid)]
+        reasons: dict[Any, str] = {}
+
+        def keep(test, reason) -> None:
+            nonlocal candidates
+            for uid in candidates:
+                if not test(uid):
+                    reasons.setdefault(uid, reason(uid) if callable(reason) else reason)
+            candidates = [uid for uid in candidates if test(uid)]
+
+        if isinstance(hit.get("eligible"), list):
+            eligible = set(hit["eligible"])
+            others_reached = all(uid in eligible for uid in candidates if "strategic_bomber" not in classes(uid))
+
+            def left_out(uid: Any) -> str:
+                if hit.get("air_only"):
+                    return "aimed"
+                if attacker_hit and "strategic_bomber" in classes(uid) and not marked(uid, "airborne_assault") \
+                        and others_reached:
+                    return "bomber"
+                return "fortification"
+            keep(lambda uid: uid in eligible, left_out)
+        pending = set(data.get("pending_dead") or ()) | set(data.get("airborne_return_fire") or ())
+        keep(lambda uid: uid not in pending, "chosen")
+        keep(lambda uid: "rocket" not in classes(uid), "rocket")
+        if hit.get("amphibious_extra"):
+            keep(counts_twice, "double")
+        if attacker_hit and flags.get("amphibious_assault") and any(
+                ground(uid) and marked(uid, "amphibious_assault") for uid in candidates):
+            keep(lambda uid: not ground(uid) or marked(uid, "amphibious_assault"), "landing_first")
+        if data.get("rolling_phase") in ("first_strike", "air_fire", "city_airborne_aaa") \
+                and flags.get("airborne_assault"):
+            keep(lambda uid: not (units[uid].get("carried_by") and marked(uid, "airborne_assault")), "aboard")
+        if hit.get("air_only"):
+            keep(aircraft, "air_only")
+        if hit.get("air_priority") and any(aircraft(uid) for uid in candidates):
+            keep(aircraft, "air_priority")
+        if hit.get("land_only"):
+            keep(ground, "land_only")
+        exception = attacker_hit and combat_round == 1
+
+        def last(uid: Any) -> bool:
+            return "air_transport" in classes(uid) and not (exception and marked(uid, "airborne_assault"))
+        if any(not last(uid) for uid in candidates):
+            keep(lambda uid: not last(uid), "transport_last")
+        target_classes = [str(name) for name in hit.get("target_classes") or ()]
+        targets = [uid for uid in candidates if set(classes(uid)) & set(target_classes)]
+        if hit.get("targeted") and targets:
+            keep(lambda uid: uid in targets, "target_selection")
+        return {"fighting": [uid for uid in side if fighting(uid)], "candidates": candidates, "reasons": reasons,
+                "landed": [uid for uid in candidates if ground(uid) and marked(uid, "amphibious_assault")],
+                "target_classes": target_classes, "origins": data.get("origins") or {}}
+
+    def casualty_note(self, state: Mapping[str, Any], battle_id: Any, offered: list[Any], nation: Any) -> str:
+        """Which units of the side that was hit in land battle `battle_id` the casualty choice leaves out, and
+        why (`casualty_limits`). `offered` are the units the choice offers; a unit left out by none of the
+        limits gets the general sentence. Empty when every unit fighting on that side is offered."""
+        limits = self.casualty_limits(state, battle_id)
+        if limits is None:
+            return ""
+        units, reasons, origins = state.get("units") or {}, limits["reasons"], limits["origins"]
+        target_classes, landed = limits["target_classes"], limits["landed"]
+        offered_set = set(offered)
+        left = [uid for uid in limits["fighting"] if uid not in offered_set]
+        if not left:
+            return ""
+
+        def aircraft(uid: Any) -> bool:
+            return "aircraft" in self.unit_classes.get(units[uid].get("type"), ())
+
+        grouped: dict[str, list[Any]] = {}
+        for uid in left:
+            grouped.setdefault(reasons.get(uid, "other"), []).append(uid)
+
+        def named(ids: list[Any]) -> str:
+            owners = Counter(units[uid].get("owner") for uid in ids)
+            parts = []
+            for owner in sorted(owners, key=str):
+                mine = [uid for uid in ids if units[uid].get("owner") == owner]
+                kinds = Counter(self.unit_type(units[uid].get("type")) for uid in mine)
+                whose = "your" if owner == nation else f"{self.the_nation(owner)}'s"
+                parts.append(f"{whose} " + listed([name if count == 1 else counted(count, name)
+                                                   for name, count in sorted(kinds.items())]))
+            return listed(parts)
+
+        sentences = []
+        for reason in CASUALTY_LIMITS:
+            ids = grouped.get(reason)
+            if not ids:
+                continue
+            units_text = named(ids)
+            if reason == "landing_first":
+                came = sorted({self.zone(origins[uid]) for uid in ids if origins.get(uid)})
+                if came:
+                    units_text += f", which attacked from {listed(came)},"
+                text = CASUALTY_LIMITS[reason].format(
+                    units=units_text, landed=f"{named(landed)} from the sea",
+                    landed_is="is" if len(landed) == 1 else "are")
+                if any(aircraft(uid) for uid in offered_set if uid in units):
+                    text += " Aircraft can be chosen at any time."
+            else:
+                text = CASUALTY_LIMITS[reason].format(
+                    units=units_text, them="it" if len(ids) == 1 else "them",
+                    classes=listed([str(name).replace("_class", "-class units").replace("_", " ")
+                                    for name in target_classes]),
+                    **{"is": "is" if len(ids) == 1 else "are"})
+            sentences.append(text[:1].upper() + text[1:])
+        return " ".join(sentences)
 
     def _generic(self, result, parameters, state, nation) -> None:
         unit = parameters.get("unit")

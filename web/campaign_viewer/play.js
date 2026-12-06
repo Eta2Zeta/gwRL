@@ -802,6 +802,12 @@ function lastRolls(id) {
   return found;
 }
 
+/** A number of units by their name: "1 Marine", "2 Marines", "3 Infantry". */
+function unitsOf(count, name) {
+  const same = ['Infantry', 'Artillery', 'Cavalry', 'Militia', 'Aircraft'].includes(name.split(' ').pop());
+  return `${count} ${count === 1 || same ? name : `${name}s`}`;
+}
+
 /** The battle a decision belongs to: where, who fights with what, and each side's latest roll. */
 function battleView(id) {
   const battle = activeBattles(UI.state).find((item) => item.id === id);
@@ -810,7 +816,7 @@ function battleView(id) {
   const line = element('div', 'decision-battle');
   line.append(element('strong', '', `${battle.kind} in ${zoneName(battle.zone)}${battle.round ? ` · combat round ${battle.round}` : ''}`));
   for (const side of battle.sides) {
-    const units = side.nations.flatMap((group) => group.units.map((unit) => `${unit.count} ${human(unit.type)}`));
+    const units = side.nations.flatMap((group) => group.units.map((unit) => unitsOf(unit.count, human(unit.type))));
     const part = element('span', 'battle-side');
     part.style.setProperty('--faction', factionColor(side.nation));
     part.append(element('i'), document.createTextNode(`${human(side.nation)} ${side.role === 'attacker' ? 'attacks' : 'defends'} with ${units.join(', ') || 'no units'}`));

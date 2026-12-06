@@ -480,7 +480,7 @@ class ActionTextTests(unittest.TestCase):
         nodes = env.context()["geography"]["nodes"]
         rng = random.Random(77)
         groups = {key for key, _ in GROUPS}
-        described, kinds, tones, whys = 0, set(), set(), set()
+        described, kinds, tones, whys, casualties = 0, set(), set(), set(), 0
         while not env.is_terminal():
             if env.decision_kind() == "chance":
                 env.resolve_chance()
@@ -527,7 +527,15 @@ class ActionTextTests(unittest.TestCase):
                     self.assertNotIn("_", entry["text"] + entry["label"], entry)
                     self.assertTrue(entry["text"].startswith("Each " if len(entry["units"]) > 1 else "It "))
                     whys.add(entry["why"].split(" (")[0].split(":")[0].split(";")[0])
+            # At a land casualty, the page's limits leave exactly the units the engine offers.
+            if kind == "land_casualty":
+                battle = actions[0].raw["parameters"]["battle"]
+                offered = {action.raw["parameters"]["unit"] for action in actions}
+                self.assertEqual(set(text.casualty_limits(state, battle)["candidates"]), offered)
+                self.assertNotIn("_", text.casualty_note(state, battle, sorted(offered), actions[0].raw["nation"]))
+                casualties += 1
             env.apply_action(rng.choice(actions))
+        self.assertGreater(casualties, 0)
         self.assertGreater(described, 5000)
         self.assertGreater(len(kinds), 30)
         self.assertLessEqual({"go", "attack", "air", "money", "chance", "plain"}, tones)
@@ -815,6 +823,43 @@ class ActionTextTests(unittest.TestCase):
         state, actions, described = japan("non_combat_movement")
         self.assertTrue(any(item["role"] == "end_phase" for item in described))
         self.assertIsNone(text.blocked("non_combat_movement", described, state, "axis"))
+
+    def test_a_casualty_choice_says_which_units_cannot_take_the_hit(self):
+        # The owner's battle of 6 December 2026 in Shantung, combat round 3: Japan's Infantry came overland
+        # from Hunan, its Marine from the sea, its Tactical Bomber from the air, and the KMT hit back.
+        text = ActionText(make_env(1, calendar_rounds=1).context())
+        zone = "land_china_shantung"
+
+        def unit(kind, *commitments):
+            return {"type": kind, "owner": "japan", "zone": zone, "commitments": ["combat_move", *commitments],
+                    "turn_flags": {}}
+        units = {"infantry-1": unit("infantry"), "infantry-2": unit("infantry"),
+                 "marine": unit("marine", "amphibious_assault"), "bomber": unit("tactical_bomber")}
+        hit = {"victim_attacker": True, "firing_nation": "kmt", "targeted": False, "target_classes": [],
+               "eligible": list(units)}
+        battle = {"zone": zone, "attacker": "japan", "defender": "kmt", "attackers": list(units), "defenders": [],
+                  "flags": {"amphibious_assault": 1},
+                  "data": {"round": 3, "hits": [hit], "hit_index": 0, "pending_dead": [],
+                           "origins": {"infantry-1": "land_china_hunan", "infantry-2": "land_china_hunan",
+                                       "marine": "sea_p14"}}}
+        state = {"units": units, "battles": {"battle": battle}, "clock": {"player_turn_serial": "18"},
+                 "nations": {"japan": {"technology_stages": {}}}}
+        limits = text.casualty_limits(state, "battle")
+        self.assertEqual(sorted(limits["candidates"]), ["bomber", "marine"])
+        self.assertEqual(limits["reasons"], {"infantry-1": "landing_first", "infantry-2": "landing_first"})
+        note = text.casualty_note(state, "battle", ["marine", "bomber"], "japan")
+        self.assertEqual(note, "Your 2 Infantry, which attacked from Hunan, cannot take this hit while your Marine "
+                               "from the sea is still fighting: in an amphibious assault, the land units landing from "
+                               "the sea are taken as casualties before the other land units, those attacking overland "
+                               "or dropped from the air, in every combat round (rulebook 10.8.3, page 70). Aircraft "
+                               "can be chosen at any time.")
+        described = [{"kind": "land_take_casualty", "item": uid} for uid in ("marine", "bomber")]
+        self.assertEqual(text.group_notes("land_casualty", described, state, "japan", "battle"), {"casualty": note})
+        # Once the Marine is gone, the Infantry can take hits, and the note has nothing to say.
+        battle["attackers"].remove("marine")
+        self.assertEqual(sorted(text.casualty_limits(state, "battle")["candidates"]),
+                         ["bomber", "infantry-1", "infantry-2"])
+        self.assertEqual(text.casualty_note(state, "battle", ["infantry-1", "infantry-2", "bomber"], "japan"), "")
 
 
 if __name__ == "__main__":
