@@ -4667,6 +4667,46 @@ compressed and the manifest's game summaries kept out of memory, and more than
 a desktop computer holds with the replay buffer as it is now (inferred).
 Neither a compressed replay buffer nor one kept on disk is built.
 
+**What the whole game would cost.** Everything above is for the campaign, 37
+zones cut out of the world map. The whole game plays every nation on the whole
+map: 539 zones, 14.6 times as many, 17 borders across against 7; eleven nations
+take turns each game round against the campaign's four, starting with 89 IPP of
+income against 23; and a game lasts about 20 game rounds against 11, until a die
+roll ends it from July 1944
+([record](../archive/records/whole_game_size_2026_12_06.md)). The engine plays
+only the campaign, so what a whole game costs is inferred. It would have about 7
+to 17 times a campaign game's decisions, if a game round's decisions grow with
+income. The network's arithmetic for one network evaluation would be 14.6 times
+as large, since its layers work at every zone: 5.0 billion FLOPs at 256×16 and
+13.7 billion at 384×20. The CPU time of the engine and the search for one
+network evaluation, 1.17 ms of a CPU core in the training run at 256×16, grows
+with the state that every saved copy in the search tree holds (section 4.7) and
+with the forces of the nation acting; it is taken here as 5 to 15 times the
+campaign's. The CPU stays the limit: at 8 times, a computer with 16 CPU cores
+would feed about 1,700 network evaluations a second, and a GPU with 3.3 times
+the arithmetic the Mac's did at 256×16, or 9.1 times at 384×20, would keep up.
+Such a computer would reach the campaign's yardstick above in 90 to 154 days,
+if each of its cores did the work of one of the Mac's. The whole game, on the same
+computer:
+
+| CPU time a network evaluation, against the campaign's | As many decisions in all as the campaign | As many games as the campaign |
+| --- | ---: | ---: |
+| 5 times | 1.2 to 2.1 years | 9 to 36 years |
+| 8 times | 2.0 to 3.4 years | 14 to 57 years |
+| 15 times | 3.7 to 6.3 years | 26 to 107 years |
+
+The first column holds if a network learns in proportion to the decisions it
+is trained on, the second if it learns in proportion to the games: a game gives
+one final score to all its decisions, and a whole game spreads it over 7 to 17
+times as many. Which holds here is not known. Memory grows as well: each saved
+copy in the search tree, about 144 KB now, would hold a state some ten times
+larger, about 2 GB for a game's tree at 800 simulations, and each training
+sample would be about 15 times larger (inferred). Three changes would shrink
+every number in the table, and none is built or measured for the whole game:
+fewer simulations a decision, which Gumbel search made possible on 9×9 Go
+(above); an engine whose work for one network evaluation grows with the nation
+acting rather than with the whole state; and fewer decisions a game.
+
 **Unmeasured:** whether this game needs as many games as Go, whether a larger
 network or a longer search learns faster here for the same compute, and whether
 network depth or width matters more. In Hex, the strongest agents for each

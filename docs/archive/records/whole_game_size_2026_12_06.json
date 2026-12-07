@@ -1,0 +1,143 @@
+{
+ "record": "docs/archive/records/whole_game_size_2026_12_06.md",
+ "question": "Could a computer with a 16-core Ryzen 9 and a GPU matched to it train the whole game, every nation on the world map, to the superhuman yardstick of section 11 of the design document within two years?",
+ "measured": {
+  "campaign_map": {
+   "zones": 37,
+   "land_zones": 31,
+   "sea_zones": 6,
+   "borders": 80,
+   "printed_land_ipp": 33,
+   "diameter_borders": 7,
+   "mean_distance_borders": 3.16
+  },
+  "world_map": {
+   "zones": 539,
+   "land_zones": 381,
+   "sea_zones": 158,
+   "borders": 1400,
+   "printed_land_ipp": 310,
+   "diameter_borders": 17,
+   "mean_distance_borders": 8.22
+  },
+  "starting_ipp_whole_game": {
+   "germany": 20,
+   "japan": 16,
+   "great_britain": 11,
+   "italy": 10,
+   "france": 6,
+   "kmt": 6,
+   "usa": 6,
+   "fec": 5,
+   "ussr": 4,
+   "anzac": 3,
+   "ccp": 2
+  },
+  "starting_ipp_whole_game_total": 89,
+  "campaign_starting_treasury": {
+   "japan": 15,
+   "kmt": 6,
+   "ccp": 2
+  },
+  "expected_rounds_whole_game_no_enemy_held_capitals": 19.92,
+  "campaign_rounds": 11,
+  "nations_taking_turns": {
+   "whole_game": 11,
+   "campaign": 4
+  },
+  "run_measured": {
+   "evaluations": 2399313796,
+   "wall_hours": 121.44,
+   "games": 11853,
+   "median_decisions": 1500,
+   "mac_evaluations_per_second": 5488,
+   "median_cpu_cores": 6.4,
+   "cpu_ms_per_evaluation": 1.166,
+   "pc_evaluations_per_second": 13720,
+   "evaluations_per_game": 202422
+  }
+ },
+ "sources": {
+  "world_map": "game_content/maps/gw36_manual_map.json, nodes and their neighbors; every neighbor counted as a border",
+  "campaign_map": "game_content/scenarios/japan_china_1936/map.json",
+  "starting_ipp_whole_game": "national reference sheets v4.3 in game_content/rules, page 1 of each, 'Starting Income'",
+  "campaign_starting_treasury": "game_content/scenarios/japan_china_1936/scenario_contract.json, starting_accounts",
+  "nations_taking_turns": "rulebook v4.3 section 2.1, page 18 (whole game); docs/engine/scenario.md (campaign: CCP, Mongolia, Japan, KMT)",
+  "game_length": "rulebook v4.3 section 2.5, page 19 (round 1 is July 1936) and section 3.4, page 24 (game end die roll from July 1944)",
+  "run_measured": "docs/archive/records/training_256x16_pool_634_2026_12_05.json, training_compute and opponent_pool_games_by_network_updates; median CPU cores from that record's text; 11,853 games from its text",
+  "mac_gpu_effective": "7,600 network evaluations a second at 256x16, docs/archive/records/self_play_speed_256x16_2026_11_24.md, at 0.34 billion FLOPs each"
+ },
+ "inferred": {
+  "campaign_superhuman_evaluations": [
+   107200000000.0,
+   182200000000.0
+  ],
+  "campaign_days_mac": [
+   226,
+   384
+  ],
+  "campaign_days_pc": [
+   90,
+   154
+  ],
+  "ratios": {
+   "rounds": 1.81,
+   "decisions_per_round": [
+    3.87,
+    9.39
+   ],
+   "decisions_per_game": [
+    7.0,
+    17.0
+   ],
+   "zones_network_arithmetic": 14.6,
+   "cpu_per_evaluation_inferred": {
+    "low": 5,
+    "central": 8,
+    "high": 15
+   }
+  },
+  "whole_game_years_one_pc": {
+   "low": {
+    "same_decisions_years": [
+     1.2,
+     2.1
+    ],
+    "same_games_years": [
+     9,
+     36
+    ]
+   },
+   "central": {
+    "same_decisions_years": [
+     2.0,
+     3.4
+    ],
+    "same_games_years": [
+     14,
+     57
+    ]
+   },
+   "high": {
+    "same_decisions_years": [
+     3.7,
+     6.3
+    ],
+    "same_games_years": [
+     26,
+     107
+    ]
+   }
+  },
+  "network_gflop_per_evaluation_world": {
+   "256x16": 5.0,
+   "384x20": 13.7
+  },
+  "gpu_need_vs_mac_gpu": {
+   "256x16": 3.3,
+   "384x20": 9.1
+  }
+ },
+ "method": "whole_game_size.py below, run from the repository root on 6 December 2026 at commit 3d4cf4f. The 16-core computer is taken to do the work of the run's CPU time per network evaluation on 16 cores, as if a Zen 5 core did an M4 core's work; the GPU is taken to keep up. The campaign's yardstick is section 11's 900,000 games, or 900,000 x 883 / 1,500 = 529,740 of today's longer games when counted in decisions. Decisions in a whole game are the rounds ratio times the income ratio, starting or printed map income. CPU time per network evaluation in the whole game is taken as 5, 8 or 15 times the campaign's; nothing measures it, since the engine plays only the campaign.",
+ "script": "\"\"\"Measure the world map against the campaign's and work out what training the\nwhole game would cost, from the training run at 256x16's measured speed.\n\nRun from the repository root: python3 whole_game_size.py <out.json>\n\"\"\"\nimport collections, json, sys\n\ndef map_stats(path):\n    nodes = json.load(open(path))[\"nodes\"]\n    land = [v for v in nodes.values() if v.get(\"type\") == \"land\"]\n    adj = {k: set() for k in nodes}\n    for k, v in nodes.items():\n        for nb in v.get(\"neighbors\", []):\n            j = nb[\"neighbor_id\"]\n            if j in adj:\n                adj[k].add(j); adj[j].add(k)\n    dists, diameter = [], 0\n    for s in nodes:\n        d = {s: 0}; q = collections.deque([s])\n        while q:\n            u = q.popleft()\n            for w in adj[u]:\n                if w not in d:\n                    d[w] = d[u] + 1; q.append(w)\n        diameter = max(diameter, max(d.values()))\n        dists += [x for t, x in d.items() if t != s]\n    return {\n        \"zones\": len(nodes), \"land_zones\": len(land), \"sea_zones\": len(nodes) - len(land),\n        \"borders\": sum(len(a) for a in adj.values()) // 2,\n        \"printed_land_ipp\": sum((v.get(\"ipp_value\") or 0) for v in land),\n        \"diameter_borders\": diameter, \"mean_distance_borders\": round(sum(dists) / len(dists), 2),\n    }\n\ncampaign = map_stats(\"game_content/scenarios/japan_china_1936/map.json\")\nworld = map_stats(\"game_content/maps/gw36_manual_map.json\")\n\n# Starting income, national reference sheets v4.3, page 1 of each.\nstarting_ipp = {\"germany\": 20, \"japan\": 16, \"great_britain\": 11, \"italy\": 10, \"france\": 6,\n                \"kmt\": 6, \"usa\": 6, \"fec\": 5, \"ussr\": 4, \"anzac\": 3, \"ccp\": 2}\ncampaign_treasury = {\"japan\": 15, \"kmt\": 6, \"ccp\": 2}  # scenario_contract.json\n\n# Rulebook 3.4 (page 24): from July 1944 (round 17) the game ends on a D12 roll of at\n# most 1, 2, 3, 5, then 6, less one for each enemy-held original Major Power capital.\np_end = {17: 1 / 12, 18: 2 / 12, 19: 3 / 12, 20: 5 / 12}\nsurvive, expected_rounds = 1.0, 0.0\nfor r in range(17, 200):\n    p = p_end.get(r, 6 / 12)\n    expected_rounds += survive * p * r\n    survive *= 1 - p\ncampaign_rounds = 11\n\n# The training run at 256x16, part 5-opponent-pool through its update 589\n# (record training_256x16_pool_634_2026_12_05).\nrun = {\"evaluations\": 2399313796, \"wall_hours\": 121.44, \"games\": 11853, \"median_decisions\": 1500}\nmac_evals_per_s = run[\"evaluations\"] / (run[\"wall_hours\"] * 3600)\nevals_per_game = run[\"evaluations\"] / run[\"games\"]\nrun_median_cores = 6.4  # ten-minute medians, same record\ncpu_seconds_per_eval = run_median_cores / mac_evals_per_s\npc_cores = 16\npc_evals_per_s = pc_cores / cpu_seconds_per_eval  # if a Zen 5 core does an M4 core's work\n\n# Yardstick: KataGo's superhuman network after 2.5 million games, about 625 million\n# moves; here 900,000 games at the 693 searched decisions of 24 November, or fewer\n# games now that a game has about 1,500 decisions (883 then).\ngames_by_games = 900000\ngames_by_decisions = round(900000 * 883 / run[\"median_decisions\"])\ncampaign_evals = [games_by_decisions * evals_per_game, games_by_games * evals_per_game]\ndays = lambda evals, rate: evals / rate / 86400\n\nrounds_ratio = expected_rounds / campaign_rounds\nper_round = [sum(starting_ipp.values()) / sum(campaign_treasury.values()),\n             world[\"printed_land_ipp\"] / campaign[\"printed_land_ipp\"]]\ndecisions_ratio = [rounds_ratio * x for x in per_round]\nzones_ratio = world[\"zones\"] / campaign[\"zones\"]\ncpu_per_eval_ratio = {\"low\": 5, \"central\": 8, \"high\": 15}  # inferred, not measured\n\nout = {\n    \"campaign_map\": campaign, \"world_map\": world,\n    \"starting_ipp_whole_game\": starting_ipp, \"starting_ipp_whole_game_total\": sum(starting_ipp.values()),\n    \"campaign_starting_treasury\": campaign_treasury,\n    \"expected_rounds_whole_game_no_enemy_held_capitals\": round(expected_rounds, 2),\n    \"campaign_rounds\": campaign_rounds,\n    \"nations_taking_turns\": {\"whole_game\": 11, \"campaign\": 4},\n    \"run_measured\": dict(run, mac_evaluations_per_second=round(mac_evals_per_s), median_cpu_cores=run_median_cores,\n                         cpu_ms_per_evaluation=round(cpu_seconds_per_eval * 1000, 3), pc_evaluations_per_second=round(pc_evals_per_s),\n                         evaluations_per_game=round(evals_per_game)),\n    \"campaign_superhuman_evaluations\": [round(x, -8) for x in campaign_evals],\n    \"campaign_days_mac\": [round(days(x, mac_evals_per_s)) for x in campaign_evals],\n    \"campaign_days_pc\": [round(days(x, pc_evals_per_s)) for x in campaign_evals],\n    \"ratios\": {\"rounds\": round(rounds_ratio, 2), \"decisions_per_round\": [round(x, 2) for x in per_round],\n               \"decisions_per_game\": [round(x, 1) for x in decisions_ratio],\n               \"zones_network_arithmetic\": round(zones_ratio, 1),\n               \"cpu_per_evaluation_inferred\": cpu_per_eval_ratio},\n}\nyears = {}\nfor name, k in cpu_per_eval_ratio.items():\n    a = [days(x, pc_evals_per_s) * k / 365 for x in campaign_evals]\n    b = [days(x, pc_evals_per_s) * k * d / 365 for x in campaign_evals for d in decisions_ratio]\n    years[name] = {\"same_decisions_years\": [round(min(a), 1), round(max(a), 1)],\n                   \"same_games_years\": [round(min(b)), round(max(b))]}\nout[\"whole_game_years_one_pc\"] = years\ngflop = {\"256x16\": 0.34 * zones_ratio, \"384x20\": 0.94 * zones_ratio}\nout[\"network_gflop_per_evaluation_world\"] = {k: round(v, 1) for k, v in gflop.items()}\nmac_effective_tflops = 7600 * 0.34e9 / 1e12  # 256x16 on the Mac, record self_play_speed_256x16_2026_11_24\nout[\"gpu_need_vs_mac_gpu\"] = {k: round(pc_evals_per_s / cpu_per_eval_ratio[\"central\"] * v * 1e9 / 1e12 / mac_effective_tflops, 1)\n                              for k, v in gflop.items()}\njson.dump(out, open(sys.argv[1], \"w\"), indent=1)\nprint(json.dumps(out, indent=1))\n"
+}
