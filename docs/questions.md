@@ -281,67 +281,6 @@ is answered with a change to the engine too, both can go in before one
 restart. The engine was left as it is because the work that found this, the
 play page, was told not to change the rules engine.
 
-### Q-031: Should the training program keep less in memory?
-
-**What the program does now.** On 6 December 2026, its replay buffer full, the
-training run at 256×16 held 12.2 GB of its allowance of 20 GB by the
-supervisor's count in its part `6-air-landing-fix`: 4.75 GB of GPU memory in
-the training process, 3.60 GB of replay buffer, 0.92 GB in the rest of the
-training process and 2.95 GB in five game processes
-([record](archive/records/run_memory_2026_12_06.md);
-[design document, section 9.3](design/README.md#93-what-a-larger-network-and-a-longer-search-cost),
-under *When memory would limit*). Three of these hold more than they need:
-
-- **The GPU's memory between network updates.** At the end of a network update
-  the training process releases the GPU's caches (`finish_update` in
-  `studies/campaign/run.py`), but the gradients of the update's last training
-  step stay until the next network update, and they keep the blocks of GPU
-  memory around them. In a separate process with a network of the run's size
-  and real training samples, the GPU's memory between network updates stayed at
-  2.5 to 3.6 GB, and at 1.4 GB with the gradients set to none before the
-  release.
-- **The replay buffer.** A training sample takes about 24 KB in memory: its
-  network input as 13 arrays of 32-bit integers, 16.3 KB on average, and its
-  search target as a list of Python numbers. In the narrowest integer widths and
-  compressed alone with zlib, the network input takes 1.9 to 2.7 KB, and
-  unpacking a minibatch of 256 such training samples took about 6 ms of a
-  training step's 215.
-- **PyTorch in the game processes.** A game process imports PyTorch with the
-  learning code (`_play_game` in `studies/campaign/episode_workers.py`), 144 MB,
-  though the inference server makes its network evaluations.
-
-**Why it matters.** The Mac runs short, not the allowance: that evening, with
-the owner's other programs open, macOS held 21.1 GB of compressed memory and
-6.5 GB of swap, and the supervisor had stopped the part before,
-`5-opponent-pool`, five times from 30 November to 5 December because the Mac's
-swap had grown by 4 GB. The GPU's memory is the part macOS cannot compress. At
-larger scale the replay buffer decides what fits: a window of training samples
-as wide as KataGo's would take about 530 GB as the program keeps them now, and
-about 45 to 65 GB compressed one by one (design document, section 11, under
-*What memory a run at the yardstick's scale needs*).
-
-**Choices.**
-
-- **A, all three.** Set the gradients to none before the release at the end of
-  a network update; keep each training sample's network input in narrow
-  integers, compressed, and its search target as 32-bit numbers, unpacked when
-  a minibatch draws it; and let the game processes play without PyTorch. None
-  changes a game or what the network learns. The run would hold about 7 GB
-  instead of 12 by the supervisor's count (inferred), and its checkpoint, now
-  2.9 GB, would shrink with the replay buffer.
-- **B, the gradients only.** A line in `studies/campaign/learning.py`, which
-  gives back about 1 to 2 GB of the GPU's memory (inferred from the separate
-  process).
-- **C, nothing now.**
-
-Each reaches the training run only when its next part starts from the new code,
-since a part runs a frozen copy of the code.
-
-**Recommendation.** A, the gradients first and the replay buffer next: the
-gradients give back memory that macOS cannot compress, at no cost, and a
-compressed replay buffer is what a wider window of training samples needs in
-any case.
-
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:
@@ -599,3 +538,12 @@ the page that now states it.
   a run that has ended for good loses its checkpoints. Stated in
   [runs](archive/runs.md#files-deleted-on-6-december-2026), AGENTS.md and
   [training runs and resume](../studies/campaign/README.md#training-runs-and-resume).
+- **Q-031**, whether the training program should keep less in memory: the last
+  training step's gradients holding GPU memory between network updates, training
+  samples kept uncompressed, and PyTorch loaded by the game processes. Answered
+  on 7 December 2026: not now (choice C), since memory is not yet a constraint.
+  The run held 12.2 GB of its 20 GB on 6 December
+  ([record](archive/records/run_memory_2026_12_06.md)); the three cuts stay
+  measured and unbuilt. Stated in
+  [section 9.3 of the design document](design/README.md#93-what-a-larger-network-and-a-longer-search-cost),
+  under *When memory would limit*.

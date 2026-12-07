@@ -3546,9 +3546,10 @@ starts it again a few minutes later, and says why in its status file. It did so
 five times in the part before, `5-opponent-pool`, from 30 November to
 5 December.
 
-**What could be given back,** measured on 6 December but not built
-([record](../archive/records/run_memory_2026_12_06.md);
-[Q-031](../questions.md#q-031-should-the-training-program-keep-less-in-memory)):
+**What could be given back,** measured on 6 December and left unbuilt on
+7 December, since memory is not yet a constraint
+([record](../archive/records/run_memory_2026_12_06.md); Q-031 in
+[the answered questions](../questions.md#answered)):
 
 - **About 1 to 2 GB of the GPU's memory.** At the end of a network update the
   training process releases the GPU's caches (`finish_update` in
