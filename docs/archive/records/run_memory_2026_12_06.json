@@ -1,0 +1,2899 @@
+{
+ "date": "2026-12-06",
+ "question": "The owner, 6 December 2026: \"Can the memory usage be further optimized or we are very close to the limit\"",
+ "machine": "Apple M4 Max, 36 GB; the run's allowance 20 GB by physical footprints",
+ "run": "training-256x16-2026-11-25/6-air-landing-fix, frozen commit e09d6d9, paused at 21:17 on 6 December at the owner's request; 256x16 network, 5 game processes of 4 games, replay capacity 150,000, two opponent slots",
+ "run_processes": {
+  "time": "21:16:51",
+  "date": "2026-12-06",
+  "training_process": 9280460536,
+  "training_process_gpu": 4754178048,
+  "training_process_outside_gpu": 4526282488,
+  "training_process_outside_gpu_compressed_or_swapped": 2704146432,
+  "training_process_by_kind": {
+   "IOAccelerator (graphics)": {
+    "dirty": 4598988800,
+    "compressed_or_swapped": 42958848
+   },
+   "Malloc Small": {
+    "dirty": 2557378560,
+    "compressed_or_swapped": 1902215168
+   },
+   "Untagged": {
+    "dirty": 678068224,
+    "compressed_or_swapped": 68878336
+   },
+   "Malloc Tiny": {
+    "dirty": 428277760,
+    "compressed_or_swapped": 150503424
+   },
+   "Malloc Medium": {
+    "dirty": 350765056,
+    "compressed_or_swapped": 260243456
+   },
+   "Malloc Nano": {
+    "dirty": 279330816,
+    "compressed_or_swapped": 99319808
+   },
+   "Malloc Large (Reusable)": {
+    "dirty": 190054400,
+    "compressed_or_swapped": 190021632
+   },
+   "Owned physical footprint (unmapped) (graphics)": {
+    "dirty": 155189248,
+    "compressed_or_swapped": 0
+   },
+   "Malloc Large": {
+    "dirty": 27197440,
+    "compressed_or_swapped": 27181056
+   },
+   "__DATA_CONST": {
+    "dirty": 4926976,
+    "compressed_or_swapped": 3955560
+   },
+   "page table": {
+    "dirty": 4036344,
+    "compressed_or_swapped": 0
+   },
+   "__DATA": {
+    "dirty": 3946922,
+    "compressed_or_swapped": 1051147
+   },
+   "Malloc Metadata": {
+    "dirty": 557056,
+    "compressed_or_swapped": 294912
+   },
+   "__DATA_DIRTY": {
+    "dirty": 536494,
+    "compressed_or_swapped": 107784
+   },
+   "Stack": {
+    "dirty": 344064,
+    "compressed_or_swapped": 163840
+   },
+   "unused dyld shared cache area": {
+    "dirty": 246352,
+    "compressed_or_swapped": 109917
+   },
+   "IOAccelerator": {
+    "dirty": 212992,
+    "compressed_or_swapped": 0
+   },
+   "__TPRO_CONST": {
+    "dirty": 131000,
+    "compressed_or_swapped": 49152
+   },
+   "__AUTH": {
+    "dirty": 71768,
+    "compressed_or_swapped": 2088
+   },
+   "Activity Tracing": {
+    "dirty": 65536,
+    "compressed_or_swapped": 0
+   },
+   "IOKit": {
+    "dirty": 65536,
+    "compressed_or_swapped": 0
+   },
+   "__OBJC_RW": {
+    "dirty": 36424,
+    "compressed_or_swapped": 32768
+   },
+   "OS Alloc Once": {
+    "dirty": 32768,
+    "compressed_or_swapped": 16384
+   }
+  },
+  "replay_buffer_inferred": 3602100000,
+  "rest_of_training_process_inferred": 924182488,
+  "game_processes": {
+   "37829": 594288656,
+   "37830": 605675008,
+   "37831": 552591184,
+   "37832": 641211688,
+   "37833": 553672144
+  },
+  "game_processes_total": 2947438680,
+  "supervisor_and_watchdog_note": "the supervisor held about 22 MB (top, 21:12); not sampled here",
+  "machine": {
+   "free_bytes": 205373440,
+   "wired_bytes": 9314009088,
+   "stored_in_compressor_bytes": 21131132928,
+   "occupied_by_compressor_bytes": 11081809920,
+   "swap_used_mb": 6465.69,
+   "pressure_level": 1
+  },
+  "training_process_at_21_15_59": {
+   "footprint": 9274251000,
+   "by_kind": {
+    "IOAccelerator (graphics)": {
+     "dirty": 4597972992,
+     "compressed_or_swapped": 1097728
+    },
+    "Malloc Small": {
+     "dirty": 2552938496,
+     "compressed_or_swapped": 1804058624
+    },
+    "Untagged": {
+     "dirty": 678068224,
+     "compressed_or_swapped": 33751040
+    },
+    "Malloc Tiny": {
+     "dirty": 428425216,
+     "compressed_or_swapped": 127385600
+    },
+    "Malloc Medium": {
+     "dirty": 347865088,
+     "compressed_or_swapped": 228212736
+    },
+    "Malloc Nano": {
+     "dirty": 281329664,
+     "compressed_or_swapped": 82116608
+    },
+    "Malloc Large (Reusable)": {
+     "dirty": 190054400,
+     "compressed_or_swapped": 142540800
+    },
+    "Owned physical footprint (unmapped) (graphics)": {
+     "dirty": 155189248,
+     "compressed_or_swapped": 0
+    },
+    "Malloc Large": {
+     "dirty": 27197440,
+     "compressed_or_swapped": 27181056
+    },
+    "__DATA_CONST": {
+     "dirty": 4926976,
+     "compressed_or_swapped": 3955560
+    },
+    "page table": {
+     "dirty": 4036344,
+     "compressed_or_swapped": 0
+    },
+    "__DATA": {
+     "dirty": 3946922,
+     "compressed_or_swapped": 985611
+    }
+   }
+  }
+ },
+ "run_through_the_day": {
+  "08": {
+   "readings": 44,
+   "median_gb": 6.22,
+   "max_gb": 7.36,
+   "min_gb": 4.01
+  },
+  "09": {
+   "readings": 59,
+   "median_gb": 8.47,
+   "max_gb": 10.19,
+   "min_gb": 7.52
+  },
+  "10": {
+   "readings": 58,
+   "median_gb": 8.52,
+   "max_gb": 10.16,
+   "min_gb": 7.5
+  },
+  "11": {
+   "readings": 59,
+   "median_gb": 8.67,
+   "max_gb": 10.89,
+   "min_gb": 7.97
+  },
+  "12": {
+   "readings": 59,
+   "median_gb": 9.7,
+   "max_gb": 11.11,
+   "min_gb": 8.28
+  },
+  "13": {
+   "readings": 59,
+   "median_gb": 9.14,
+   "max_gb": 12.03,
+   "min_gb": 8.52
+  },
+  "14": {
+   "readings": 59,
+   "median_gb": 9.32,
+   "max_gb": 10.94,
+   "min_gb": 8.64
+  },
+  "15": {
+   "readings": 59,
+   "median_gb": 10.48,
+   "max_gb": 11.74,
+   "min_gb": 9.39
+  },
+  "16": {
+   "readings": 59,
+   "median_gb": 10.52,
+   "max_gb": 11.55,
+   "min_gb": 9.41
+  },
+  "17": {
+   "readings": 59,
+   "median_gb": 11.09,
+   "max_gb": 11.85,
+   "min_gb": 9.51
+  },
+  "18": {
+   "readings": 59,
+   "median_gb": 11.7,
+   "max_gb": 13.32,
+   "min_gb": 10.57
+  },
+  "19": {
+   "readings": 59,
+   "median_gb": 11.7,
+   "max_gb": 12.41,
+   "min_gb": 10.16
+  },
+  "20": {
+   "readings": 59,
+   "median_gb": 11.96,
+   "max_gb": 12.67,
+   "min_gb": 11.51
+  },
+  "21": {
+   "readings": 17,
+   "median_gb": 11.66,
+   "max_gb": 12.29,
+   "min_gb": 11.42
+  }
+ },
+ "supervisor_stops": {
+  "4-opponent-pool": {
+   "by_reason": {
+    "machine_memory_short": 2,
+    "memory_limit": 10,
+    "interrupted": 1
+   },
+   "memory_stops": [
+    {
+     "utc": "2026-11-29T19:33:23Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4041342976,
+     "swap_used_bytes": 9413001216
+    },
+    {
+     "utc": "2026-11-29T22:10:47Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4013555712,
+     "swap_used_bytes": 13409779712
+    },
+    {
+     "utc": "2026-11-30T03:19:47Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20045378968
+    },
+    {
+     "utc": "2026-11-30T04:00:53Z",
+     "kind": "graceful_stop_requested",
+     "reason": "memory_limit"
+    },
+    {
+     "utc": "2026-11-30T04:37:39Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20189619312
+    },
+    {
+     "utc": "2026-11-30T05:13:35Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20367190976
+    },
+    {
+     "utc": "2026-11-30T05:51:28Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20337025800
+    },
+    {
+     "utc": "2026-11-30T06:26:50Z",
+     "kind": "graceful_stop_requested",
+     "reason": "memory_limit"
+    },
+    {
+     "utc": "2026-11-30T07:01:57Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20799071320
+    },
+    {
+     "utc": "2026-11-30T07:35:34Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20669998432
+    },
+    {
+     "utc": "2026-11-30T08:09:27Z",
+     "kind": "graceful_stop_requested",
+     "reason": "memory_limit"
+    },
+    {
+     "utc": "2026-11-30T08:09:28Z",
+     "kind": "forced_stop",
+     "reason": "memory_limit",
+     "resident_bytes": 20745481752
+    }
+   ]
+  },
+  "5-opponent-pool": {
+   "by_reason": {
+    "machine_memory_short": 5,
+    "interrupted": 9
+   },
+   "memory_stops": [
+    {
+     "utc": "2026-11-30T13:47:19Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4198301696,
+     "swap_used_bytes": 17917214720
+    },
+    {
+     "utc": "2026-12-01T16:52:30Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4250796032,
+     "swap_used_bytes": 14384234496
+    },
+    {
+     "utc": "2026-12-02T01:45:02Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4200923136,
+     "swap_used_bytes": 18075942912
+    },
+    {
+     "utc": "2026-12-04T16:32:41Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4009951232,
+     "swap_used_bytes": 4009951232
+    },
+    {
+     "utc": "2026-12-05T16:03:17Z",
+     "kind": "graceful_stop_requested",
+     "reason": "machine_memory_short",
+     "cause": "swap_growth",
+     "swap_growth_bytes": 4191682560,
+     "swap_used_bytes": 7939424256
+    }
+   ]
+  },
+  "6-air-landing-fix": {
+   "by_reason": {
+    "interrupted": 1
+   },
+   "memory_stops": []
+  }
+ },
+ "training_sample": {
+  "layout_and_compression": {
+   "checkpoint": "studies/campaign/runs/training-256x16-2026-11-25/6-air-landing-fix/run/checkpoint.pt",
+   "chunk": "replay/000037.pkl",
+   "chunks": 75,
+   "samples": 2000,
+   "chunk_bytes_as_saved": 33635513,
+   "bytes_a_sample_as_saved": 16817.8,
+   "sample_keys": [
+    "input",
+    "owner",
+    "policy",
+    "rollout_version",
+    "target_schema",
+    "target_source",
+    "values"
+   ],
+   "other_keys_of_one_sample": {
+    "owner": [
+     "str",
+     4
+    ],
+    "policy": [
+     "list",
+     230
+    ],
+    "rollout_version": [
+     "str",
+     64
+    ],
+    "target_schema": [
+     "str",
+     29
+    ],
+    "target_source": [
+     "str",
+     8
+    ],
+    "values": [
+     "list",
+     3
+    ]
+   },
+   "policy_container": "list",
+   "policy_item": "float",
+   "field_names": [
+    "zone_index",
+    "zone_column",
+    "zone_value",
+    "global_column",
+    "global_value",
+    "action_offsets",
+    "action_column",
+    "action_value",
+    "action_source",
+    "action_target",
+    "path_offsets",
+    "path_zone",
+    "factor_groups"
+   ],
+   "field_low": {
+    "zone_index": 0,
+    "zone_column": 0,
+    "zone_value": 1,
+    "global_column": 0,
+    "global_value": 1,
+    "action_offsets": 0,
+    "action_column": 0,
+    "action_value": 1,
+    "action_source": -1,
+    "action_target": -1,
+    "path_offsets": 0,
+    "path_zone": 0,
+    "factor_groups": 0
+   },
+   "field_high": {
+    "zone_index": 36,
+    "zone_column": 35341,
+    "zone_value": 2205,
+    "global_column": 2777,
+    "global_value": 673,
+    "action_offsets": 11124,
+    "action_column": 11044,
+    "action_value": 50,
+    "action_source": 36,
+    "action_target": 36,
+    "path_offsets": 1385,
+    "path_zone": 36,
+    "factor_groups": 546
+   },
+   "field_width_bytes": {
+    "zone_index": 1,
+    "zone_column": 2,
+    "zone_value": 2,
+    "global_column": 2,
+    "global_value": 2,
+    "action_offsets": 2,
+    "action_column": 2,
+    "action_value": 1,
+    "action_source": 1,
+    "action_target": 1,
+    "path_offsets": 2,
+    "path_zone": 1,
+    "factor_groups": 2
+   },
+   "mean_bytes_a_field_as_int32": {
+    "zone_index": 2213.3,
+    "zone_column": 2213.3,
+    "zone_value": 2213.3,
+    "global_column": 517.9,
+    "global_value": 517.9,
+    "action_offsets": 178.8,
+    "action_column": 3422.2,
+    "action_value": 3422.2,
+    "action_source": 174.8,
+    "action_target": 174.8,
+    "path_offsets": 178.8,
+    "path_zone": 236.9,
+    "factor_groups": 699.2
+   },
+   "mean": {
+    "input_bytes": 16163.3,
+    "raw": 16163.3,
+    "compact": 5944.4,
+    "raw_zlib6": 2304.8,
+    "compact_zlib6": 1946.8,
+    "compact_zlib1": 2108.3,
+    "compact_lzma": 1743.4,
+    "legal_actions": 43.7,
+    "policy_entries": 43.7,
+    "policy_nonzero": 43.7
+   },
+   "largest": {
+    "input_bytes": 121044,
+    "compact": 44698,
+    "compact_zlib6": 8662,
+    "legal_actions": 577
+   },
+   "smallest": {
+    "input_bytes": 4448,
+    "compact": 1623,
+    "compact_zlib6": 728
+   },
+   "ratio": {
+    "int32_over_compact": 2.72,
+    "int32_over_int32_zlib6": 7.01,
+    "int32_over_compact_zlib6": 8.3,
+    "int32_over_compact_zlib1": 7.67,
+    "int32_over_compact_lzma": 9.27
+   },
+   "whole_chunk_compact_bytes": 11888861,
+   "whole_chunk_compact_zlib6": 1159612
+  },
+  "in_memory": {
+   "checkpoint": "studies/campaign/runs/training-256x16-2026-11-25/6-air-landing-fix/run/checkpoint.pt",
+   "chunks": 12,
+   "samples": 24000,
+   "footprint_before": 9847216,
+   "footprint_after": 641582112,
+   "footprint_after_each_chunk": [
+    [
+     2000,
+     113263168
+    ],
+    [
+     4000,
+     166642360
+    ],
+    [
+     6000,
+     221037288
+    ],
+    [
+     8000,
+     265798448
+    ],
+    [
+     10000,
+     313754464
+    ],
+    [
+     12000,
+     353338208
+    ],
+    [
+     14000,
+     394298232
+    ],
+    [
+     16000,
+     448627600
+    ],
+    [
+     18000,
+     507593664
+    ],
+    [
+     20000,
+     546161624
+    ],
+    [
+     22000,
+     583058416
+    ],
+    [
+     24000,
+     641582112
+    ]
+   ],
+   "bytes_a_sample_in_memory": 24014,
+   "bytes_a_sample_as_saved": 16932,
+   "bytes_a_sample_input_entries": 16274
+  },
+  "inflate": {
+   "samples": 2000,
+   "mean_compressed_bytes": 2704.9,
+   "inflate_microseconds_a_sample": 23.97,
+   "inflate_milliseconds_a_minibatch_of_256": 6.14
+  }
+ },
+ "gpu_probe": {
+  "real_samples": {
+   "as_the_program_does_now": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.46,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 6000 positions",
+      "footprint_gb": 1.77,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 2.09,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 2.06,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 5.75,
+      "gpu_gb": 4.83,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.69
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 3.38,
+      "gpu_gb": 2.53,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 5.68,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 4.44,
+      "gpu_gb": 3.61,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 5.55,
+      "gpu_gb": 4.73,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 4.37,
+      "gpu_gb": 3.55,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.39
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 4.36,
+      "gpu_gb": 3.54,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.38
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 3.3,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.35
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 5.55,
+      "gpu_gb": 4.73,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.35
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 3.3,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 3.3,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 5.68,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.73
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 5.68,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 5.69,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.37
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 5.56,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.34
+     },
+     {
+      "at": "cycle 4: 248 inference passes, before a release",
+      "footprint_gb": 3.29,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.34
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 3.29,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.34
+     },
+     {
+      "at": "cycle 4: 600 inference passes, before a release",
+      "footprint_gb": 3.3,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 3.3,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 4: training step 5, before a release",
+      "footprint_gb": 5.68,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 4: training step 5, after the release",
+      "footprint_gb": 5.68,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 4: training step 30, before a release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 4: training step 30, after the release",
+      "footprint_gb": 5.67,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 4: network update done, after its last release",
+      "footprint_gb": 5.56,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     }
+    ],
+    "seconds_for_32_training_steps": [
+     7.47,
+     6.89,
+     6.96,
+     6.85
+    ]
+   },
+   "gradients_dropped_before_the_last_release": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.46,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 6000 positions",
+      "footprint_gb": 1.77,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 2.08,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 2.05,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 5.65,
+      "gpu_gb": 4.83,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.69
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 4.39,
+      "gpu_gb": 3.62,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 5.6,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.7
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 5.6,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 5.48,
+      "gpu_gb": 4.73,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.22
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 2.14,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 2.14,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 5.62,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 4.45,
+      "gpu_gb": 3.67,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 2.23,
+      "gpu_gb": 1.46,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 2.14,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 2.14,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.83,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 3.71,
+      "gpu_gb": 2.95,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 5.6,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 4.3,
+      "gpu_gb": 3.54,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 5.48,
+      "gpu_gb": 4.73,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 4: 248 inference passes, before a release",
+      "footprint_gb": 2.13,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.24
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 2.13,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 4: 600 inference passes, before a release",
+      "footprint_gb": 2.13,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 2.13,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 4: training step 5, before a release",
+      "footprint_gb": 5.62,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.7
+     },
+     {
+      "at": "cycle 4: training step 5, after the release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 4: training step 30, before a release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.73
+     },
+     {
+      "at": "cycle 4: training step 30, after the release",
+      "footprint_gb": 5.61,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 4: network update done, after its last release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.74,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     }
+    ],
+    "seconds_for_32_training_steps": [
+     6.99,
+     6.82,
+     6.67,
+     6.63
+    ]
+   },
+   "gradients_dropped_minibatch_in_four_parts": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.44,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 6000 positions",
+      "footprint_gb": 1.76,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 2.08,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 2.03,
+      "gpu_gb": 1.27,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 3.68,
+      "gpu_gb": 2.66,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.51
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 3.32,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 3.5,
+      "gpu_gb": 2.67,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 3.28,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.45,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 3.5,
+      "gpu_gb": 2.68,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 3.31,
+      "gpu_gb": 2.5,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 3.54,
+      "gpu_gb": 2.69,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.54
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 3.32,
+      "gpu_gb": 2.5,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.45,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 3.5,
+      "gpu_gb": 2.69,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 3.34,
+      "gpu_gb": 2.53,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 3.53,
+      "gpu_gb": 2.68,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.54
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 3.33,
+      "gpu_gb": 2.51,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.34
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 3.29,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 4: 248 inference passes, before a release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 3.26,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 4: 600 inference passes, before a release",
+      "footprint_gb": 3.27,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 3.27,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 4: training step 5, before a release",
+      "footprint_gb": 3.52,
+      "gpu_gb": 2.68,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 4: training step 5, after the release",
+      "footprint_gb": 3.31,
+      "gpu_gb": 2.49,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 4: training step 30, before a release",
+      "footprint_gb": 3.52,
+      "gpu_gb": 2.7,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.55
+     },
+     {
+      "at": "cycle 4: training step 30, after the release",
+      "footprint_gb": 3.33,
+      "gpu_gb": 2.5,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 4: network update done, after its last release",
+      "footprint_gb": 3.29,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.29
+     }
+    ],
+    "seconds_for_32_training_steps": [
+     11.53,
+     11.42,
+     11.45,
+     11.87
+    ]
+   },
+   "command": "tmp/gpu-mps-env/bin/python -B gpu_memory_probe.py 4 PARTS CLEAR 600 CHECKPOINT, with CHECKPOINT the paused part's run/checkpoint.pt"
+  },
+  "scripted_positions": {
+   "as_the_program_does_now_six_updates": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.28,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 1044 positions",
+      "footprint_gb": 1.59,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 1.89,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.86,
+      "gpu_gb": 1.27,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 5.6,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.53,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.48
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 5.39,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 4.21,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.54,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.38
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 5.54,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 5.51,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 3.94,
+      "gpu_gb": 3.31,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.36
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 5.39,
+      "gpu_gb": 4.76,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.36
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 3.11,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 3.11,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.39,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.73
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 5.52,
+      "gpu_gb": 4.89,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.76
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 5.51,
+      "gpu_gb": 4.89,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.44
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 5.38,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.44
+     },
+     {
+      "at": "cycle 4: 248 inference passes, before a release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.44
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.44
+     },
+     {
+      "at": "cycle 4: 600 inference passes, before a release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 4: training step 5, before a release",
+      "footprint_gb": 5.49,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.73
+     },
+     {
+      "at": "cycle 4: training step 5, after the release",
+      "footprint_gb": 3.23,
+      "gpu_gb": 2.62,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.35
+     },
+     {
+      "at": "cycle 4: training step 30, before a release",
+      "footprint_gb": 5.48,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 4: training step 30, after the release",
+      "footprint_gb": 3.11,
+      "gpu_gb": 2.49,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.37
+     },
+     {
+      "at": "cycle 4: network update done, after its last release",
+      "footprint_gb": 5.37,
+      "gpu_gb": 4.76,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.45
+     },
+     {
+      "at": "cycle 5: 600 inference passes, before a release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.57,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 5: after the release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.57,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 5: training step 5, before a release",
+      "footprint_gb": 5.51,
+      "gpu_gb": 4.89,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 5: training step 5, after the release",
+      "footprint_gb": 4.3,
+      "gpu_gb": 3.68,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 5: training step 30, before a release",
+      "footprint_gb": 5.48,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 5: training step 30, after the release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 5: network update done, after its last release",
+      "footprint_gb": 5.38,
+      "gpu_gb": 4.76,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 6: 600 inference passes, before a release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 6: after the release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 6: training step 5, before a release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.77
+     },
+     {
+      "at": "cycle 6: training step 5, after the release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.45
+     },
+     {
+      "at": "cycle 6: training step 30, before a release",
+      "footprint_gb": 5.5,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.77
+     },
+     {
+      "at": "cycle 6: training step 30, after the release",
+      "footprint_gb": 4.17,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.45
+     },
+     {
+      "at": "cycle 6: network update done, after its last release",
+      "footprint_gb": 5.36,
+      "gpu_gb": 4.74,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.45
+     }
+    ],
+    "seconds_for_32_training_steps": []
+   },
+   "gradients_dropped_six_updates": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.27,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 1044 positions",
+      "footprint_gb": 1.59,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 1.88,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.84,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 5.49,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 3.79,
+      "gpu_gb": 3.21,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 5.42,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 4.25,
+      "gpu_gb": 3.69,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 5.3,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.22
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 5.44,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 3.2,
+      "gpu_gb": 2.63,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 5.42,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 3.27,
+      "gpu_gb": 2.71,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.35
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 5.3,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 1.92,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 1.92,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 5.41,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 3.02,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 5.43,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 5.17,
+      "gpu_gb": 4.62,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.5
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 5.3,
+      "gpu_gb": 4.74,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 4: 248 inference passes, before a release",
+      "footprint_gb": 1.92,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.24
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 1.92,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 4: 600 inference passes, before a release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 4: after the release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 4: training step 5, before a release",
+      "footprint_gb": 5.42,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.71
+     },
+     {
+      "at": "cycle 4: training step 5, after the release",
+      "footprint_gb": 3.22,
+      "gpu_gb": 2.66,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 4: training step 30, before a release",
+      "footprint_gb": 5.41,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 4: training step 30, after the release",
+      "footprint_gb": 4.1,
+      "gpu_gb": 3.54,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 4: network update done, after its last release",
+      "footprint_gb": 5.28,
+      "gpu_gb": 4.72,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 5: 600 inference passes, before a release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 5: after the release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 5: training step 5, before a release",
+      "footprint_gb": 5.42,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.72
+     },
+     {
+      "at": "cycle 5: training step 5, after the release",
+      "footprint_gb": 4.33,
+      "gpu_gb": 3.76,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 5: training step 30, before a release",
+      "footprint_gb": 5.4,
+      "gpu_gb": 4.84,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.7
+     },
+     {
+      "at": "cycle 5: training step 30, after the release",
+      "footprint_gb": 4.1,
+      "gpu_gb": 3.54,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 5: network update done, after its last release",
+      "footprint_gb": 5.31,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.22
+     },
+     {
+      "at": "cycle 6: 600 inference passes, before a release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.21
+     },
+     {
+      "at": "cycle 6: after the release",
+      "footprint_gb": 1.93,
+      "gpu_gb": 1.36,
+      "tensors_gb": 0.3,
+      "allocator_gb": 1.2
+     },
+     {
+      "at": "cycle 6: training step 5, before a release",
+      "footprint_gb": 5.41,
+      "gpu_gb": 4.85,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 6: training step 5, after the release",
+      "footprint_gb": 3.17,
+      "gpu_gb": 2.61,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.35
+     },
+     {
+      "at": "cycle 6: training step 30, before a release",
+      "footprint_gb": 5.42,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 6: training step 30, after the release",
+      "footprint_gb": 3.1,
+      "gpu_gb": 2.54,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.36
+     },
+     {
+      "at": "cycle 6: network update done, after its last release",
+      "footprint_gb": 5.29,
+      "gpu_gb": 4.73,
+      "tensors_gb": 0.25,
+      "allocator_gb": 1.25
+     }
+    ],
+    "seconds_for_32_training_steps": []
+   },
+   "gradients_dropped_minibatch_in_two_parts": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.28,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 1044 positions",
+      "footprint_gb": 1.6,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 1.9,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.88,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 3.44,
+      "gpu_gb": 2.71,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.56
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 3.16,
+      "gpu_gb": 2.53,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 4.38,
+      "gpu_gb": 3.77,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.62
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 4.19,
+      "gpu_gb": 3.59,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 4.27,
+      "gpu_gb": 3.67,
+      "tensors_gb": 0.25,
+      "allocator_gb": 2.3
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 3.04,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 3.04,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 4.39,
+      "gpu_gb": 3.79,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.64
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 4.21,
+      "gpu_gb": 3.62,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 4.38,
+      "gpu_gb": 3.79,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.65
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 4.2,
+      "gpu_gb": 3.62,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 3.08,
+      "gpu_gb": 2.5,
+      "tensors_gb": 0.25,
+      "allocator_gb": 2.3
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 4.37,
+      "gpu_gb": 3.78,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.63
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 4.16,
+      "gpu_gb": 3.57,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 4.38,
+      "gpu_gb": 3.79,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.65
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 4.17,
+      "gpu_gb": 3.58,
+      "tensors_gb": 0.33,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.45,
+      "tensors_gb": 0.25,
+      "allocator_gb": 2.3
+     }
+    ],
+    "seconds_for_32_training_steps": []
+   },
+   "gradients_dropped_minibatch_in_four_parts": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.28,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 1044 positions",
+      "footprint_gb": 1.59,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 600 inference passes, before a release",
+      "footprint_gb": 1.9,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.88,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 3.55,
+      "gpu_gb": 2.7,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.55
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 3.14,
+      "gpu_gb": 2.49,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 3.28,
+      "gpu_gb": 2.69,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 3.12,
+      "gpu_gb": 2.53,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 3.04,
+      "gpu_gb": 2.46,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.28
+     },
+     {
+      "at": "cycle 2: 600 inference passes, before a release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 3.02,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.28
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 3.28,
+      "gpu_gb": 2.7,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.54
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 3.1,
+      "gpu_gb": 2.52,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 3.28,
+      "gpu_gb": 2.69,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.54
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 3.09,
+      "gpu_gb": 2.5,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 3.02,
+      "gpu_gb": 2.43,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.28
+     },
+     {
+      "at": "cycle 3: 600 inference passes, before a release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.29
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 3.03,
+      "gpu_gb": 2.44,
+      "tensors_gb": 0.3,
+      "allocator_gb": 2.28
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 3.27,
+      "gpu_gb": 2.69,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.53
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 3.05,
+      "gpu_gb": 2.47,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.31
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 3.29,
+      "gpu_gb": 2.7,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.55
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 3.06,
+      "gpu_gb": 2.48,
+      "tensors_gb": 0.33,
+      "allocator_gb": 2.32
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 3.01,
+      "gpu_gb": 2.43,
+      "tensors_gb": 0.24,
+      "allocator_gb": 2.28
+     }
+    ],
+    "seconds_for_32_training_steps": []
+   },
+   "first_version_4096_inference_passes": {
+    "readings": [
+     {
+      "at": "before the network",
+      "footprint_gb": 0.28,
+      "gpu_gb": 0.0,
+      "tensors_gb": 0.0,
+      "allocator_gb": 0.0
+     },
+     {
+      "at": "network on the GPU, 1044 positions",
+      "footprint_gb": 1.59,
+      "gpu_gb": 1.25,
+      "tensors_gb": 0.08,
+      "allocator_gb": 1.11
+     },
+     {
+      "at": "cycle 1: 2048 inference passes, before a release",
+      "footprint_gb": 1.89,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.87,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: 4096 inference passes, before a release",
+      "footprint_gb": 1.9,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.14
+     },
+     {
+      "at": "cycle 1: after the release",
+      "footprint_gb": 1.89,
+      "gpu_gb": 1.29,
+      "tensors_gb": 0.14,
+      "allocator_gb": 1.12
+     },
+     {
+      "at": "cycle 1: training step 5, before a release",
+      "footprint_gb": 5.49,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 1: training step 5, after the release",
+      "footprint_gb": 4.18,
+      "gpu_gb": 3.58,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 1: training step 30, before a release",
+      "footprint_gb": 5.43,
+      "gpu_gb": 4.86,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 1: training step 30, after the release",
+      "footprint_gb": 4.1,
+      "gpu_gb": 3.53,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.41
+     },
+     {
+      "at": "cycle 1: network update done, after its last release",
+      "footprint_gb": 5.3,
+      "gpu_gb": 4.74,
+      "tensors_gb": 0.34,
+      "allocator_gb": 1.26
+     },
+     {
+      "at": "cycle 2: 2048 inference passes, before a release",
+      "footprint_gb": 1.98,
+      "gpu_gb": 1.4,
+      "tensors_gb": 0.39,
+      "allocator_gb": 1.25
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 1.98,
+      "gpu_gb": 1.4,
+      "tensors_gb": 0.39,
+      "allocator_gb": 1.23
+     },
+     {
+      "at": "cycle 2: 4096 inference passes, before a release",
+      "footprint_gb": 1.98,
+      "gpu_gb": 1.4,
+      "tensors_gb": 0.39,
+      "allocator_gb": 1.25
+     },
+     {
+      "at": "cycle 2: after the release",
+      "footprint_gb": 1.98,
+      "gpu_gb": 1.4,
+      "tensors_gb": 0.39,
+      "allocator_gb": 1.24
+     },
+     {
+      "at": "cycle 2: training step 5, before a release",
+      "footprint_gb": 5.45,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.73
+     },
+     {
+      "at": "cycle 2: training step 5, after the release",
+      "footprint_gb": 4.26,
+      "gpu_gb": 3.68,
+      "tensors_gb": 0.34,
+      "allocator_gb": 2.33
+     },
+     {
+      "at": "cycle 2: training step 30, before a release",
+      "footprint_gb": 5.43,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 2: training step 30, after the release",
+      "footprint_gb": 5.43,
+      "gpu_gb": 4.87,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 2: network update done, after its last release",
+      "footprint_gb": 4.23,
+      "gpu_gb": 3.67,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.43
+     },
+     {
+      "at": "cycle 3: 2048 inference passes, before a release",
+      "footprint_gb": 4.12,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 4.12,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 3: 4096 inference passes, before a release",
+      "footprint_gb": 4.12,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 3: after the release",
+      "footprint_gb": 4.12,
+      "gpu_gb": 3.56,
+      "tensors_gb": 0.39,
+      "allocator_gb": 3.4
+     },
+     {
+      "at": "cycle 3: training step 5, before a release",
+      "footprint_gb": 5.44,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.74
+     },
+     {
+      "at": "cycle 3: training step 5, after the release",
+      "footprint_gb": 5.44,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.42
+     },
+     {
+      "at": "cycle 3: training step 30, before a release",
+      "footprint_gb": 5.44,
+      "gpu_gb": 4.88,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.75
+     },
+     {
+      "at": "cycle 3: training step 30, after the release",
+      "footprint_gb": 5.32,
+      "gpu_gb": 4.75,
+      "tensors_gb": 0.34,
+      "allocator_gb": 4.51
+     },
+     {
+      "at": "cycle 3: network update done, after its last release",
+      "footprint_gb": 4.23,
+      "gpu_gb": 3.67,
+      "tensors_gb": 0.34,
+      "allocator_gb": 3.44
+     }
+    ],
+    "seconds_for_32_training_steps": []
+   },
+   "note": "earlier versions of gpu_memory_probe.py, without the timing lines; the first version is the same as CYCLES 3, PARTS 1, CLEAR 0, PASSES 4096"
+  }
+ },
+ "gpu_summary": {
+  "between_updates_now_gb": [
+   3.55,
+   2.47,
+   2.48,
+   2.48
+  ],
+  "between_updates_gradients_dropped_gb": [
+   1.36,
+   1.36,
+   1.36,
+   1.36
+  ],
+  "between_updates_four_parts_gb": [
+   2.44,
+   2.44,
+   2.44,
+   2.44
+  ],
+  "training_step_peak_gb": [
+   4.83,
+   4.85,
+   4.86,
+   4.86
+  ],
+  "training_step_peak_four_parts_gb": [
+   2.66,
+   2.68,
+   2.69,
+   2.68
+  ],
+  "seconds_now": [
+   7.47,
+   6.89,
+   6.96,
+   6.85
+  ],
+  "seconds_four_parts": [
+   11.53,
+   11.42,
+   11.45,
+   11.87
+  ]
+ },
+ "import_cost": [
+  {
+   "module": "studies.campaign.native_search",
+   "footprint_before": 8552928,
+   "footprint_after": 12747328,
+   "added": 4194400,
+   "torch_loaded": false
+  },
+  {
+   "module": "studies.campaign.curriculum",
+   "footprint_before": 8749632,
+   "footprint_after": 13042336,
+   "added": 4292704,
+   "torch_loaded": false
+  },
+  {
+   "module": "studies.campaign.learning",
+   "footprint_before": 8815120,
+   "footprint_after": 152323032,
+   "added": 143507912,
+   "torch_loaded": true
+  }
+ ],
+ "search_tree": {
+  "copies": [
+   {
+    "decision": 50,
+    "game_round": 1,
+    "legal_actions": 36,
+    "copy_bytes": 106060,
+    "copy_blocks": 772,
+    "menu_bytes": 17598,
+    "state_json_bytes": 87976,
+    "state_json_zlib6_bytes": 11528,
+    "state_json_top_level_bytes": {
+     "random": 150,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 87653
+    }
+   },
+   {
+    "decision": 200,
+    "game_round": 1,
+    "legal_actions": 1,
+    "copy_bytes": 93123,
+    "copy_blocks": 643,
+    "menu_bytes": 192,
+    "state_json_bytes": 143515,
+    "state_json_zlib6_bytes": 25253,
+    "state_json_top_level_bytes": {
+     "random": 148,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 143194
+    }
+   },
+   {
+    "decision": 500,
+    "game_round": 3,
+    "legal_actions": 1,
+    "copy_bytes": 100659,
+    "copy_blocks": 663,
+    "menu_bytes": 336,
+    "state_json_bytes": 261447,
+    "state_json_zlib6_bytes": 52265,
+    "state_json_top_level_bytes": {
+     "random": 149,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 261125
+    }
+   },
+   {
+    "decision": 900,
+    "game_round": 6,
+    "legal_actions": 1,
+    "copy_bytes": 108744,
+    "copy_blocks": 656,
+    "menu_bytes": 192,
+    "state_json_bytes": 416831,
+    "state_json_zlib6_bytes": 86356,
+    "state_json_top_level_bytes": {
+     "random": 150,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 416508
+    }
+   },
+   {
+    "decision": 1300,
+    "game_round": 8,
+    "legal_actions": 194,
+    "copy_bytes": 115264,
+    "copy_blocks": 518,
+    "menu_bytes": 136821,
+    "state_json_bytes": 567345,
+    "state_json_zlib6_bytes": 121919,
+    "state_json_top_level_bytes": {
+     "random": 150,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 567022
+    }
+   },
+   {
+    "decision": 1600,
+    "game_round": 9,
+    "legal_actions": 84,
+    "copy_bytes": 124133,
+    "copy_blocks": 590,
+    "menu_bytes": 41139,
+    "state_json_bytes": 685268,
+    "state_json_zlib6_bytes": 147563,
+    "state_json_top_level_bytes": {
+     "random": 150,
+     "rules_id": 122,
+     "schema_version": 1,
+     "state": 684945
+    }
+   }
+  ],
+  "shape": [
+   {
+    "values": "random",
+    "searches": [
+     {
+      "decision": 97,
+      "legal_actions": 19,
+      "nodes": 849,
+      "nodes_with_a_copy": 849,
+      "nodes_without_successor": 581,
+      "nodes_visited_at_most_once": 616,
+      "evaluations": 801,
+      "cpu_seconds": 0.64
+     },
+     {
+      "decision": 291,
+      "legal_actions": 30,
+      "nodes": 815,
+      "nodes_with_a_copy": 815,
+      "nodes_without_successor": 635,
+      "nodes_visited_at_most_once": 647,
+      "evaluations": 801,
+      "cpu_seconds": 0.47
+     },
+     {
+      "decision": 485,
+      "legal_actions": 4,
+      "nodes": 2001,
+      "nodes_with_a_copy": 2001,
+      "nodes_without_successor": 431,
+      "nodes_visited_at_most_once": 1057,
+      "evaluations": 801,
+      "cpu_seconds": 1.04
+     },
+     {
+      "decision": 582,
+      "legal_actions": 2,
+      "nodes": 1148,
+      "nodes_with_a_copy": 1148,
+      "nodes_without_successor": 695,
+      "nodes_visited_at_most_once": 873,
+      "evaluations": 801,
+      "cpu_seconds": 1.09
+     },
+     {
+      "decision": 776,
+      "legal_actions": 14,
+      "nodes": 859,
+      "nodes_with_a_copy": 859,
+      "nodes_without_successor": 594,
+      "nodes_visited_at_most_once": 628,
+      "evaluations": 801,
+      "cpu_seconds": 0.47
+     },
+     {
+      "decision": 873,
+      "legal_actions": 66,
+      "nodes": 801,
+      "nodes_with_a_copy": 801,
+      "nodes_without_successor": 647,
+      "nodes_visited_at_most_once": 647,
+      "evaluations": 801,
+      "cpu_seconds": 0.41
+     },
+     {
+      "decision": 970,
+      "legal_actions": 27,
+      "nodes": 970,
+      "nodes_with_a_copy": 970,
+      "nodes_without_successor": 574,
+      "nodes_visited_at_most_once": 679,
+      "evaluations": 801,
+      "cpu_seconds": 0.5
+     },
+     {
+      "decision": 1067,
+      "legal_actions": 4,
+      "nodes": 996,
+      "nodes_with_a_copy": 996,
+      "nodes_without_successor": 619,
+      "nodes_visited_at_most_once": 687,
+      "evaluations": 801,
+      "cpu_seconds": 0.69
+     },
+     {
+      "decision": 1164,
+      "legal_actions": 22,
+      "nodes": 813,
+      "nodes_with_a_copy": 813,
+      "nodes_without_successor": 598,
+      "nodes_visited_at_most_once": 606,
+      "evaluations": 801,
+      "cpu_seconds": 0.48
+     }
+    ],
+    "share_of_copies_never_copied_again": 0.581
+   },
+   {
+    "values": "score",
+    "searches": [
+     {
+      "decision": 97,
+      "legal_actions": 19,
+      "nodes": 847,
+      "nodes_with_a_copy": 847,
+      "nodes_without_successor": 600,
+      "nodes_visited_at_most_once": 636,
+      "evaluations": 801,
+      "cpu_seconds": 0.64
+     },
+     {
+      "decision": 291,
+      "legal_actions": 30,
+      "nodes": 905,
+      "nodes_with_a_copy": 905,
+      "nodes_without_successor": 631,
+      "nodes_visited_at_most_once": 700,
+      "evaluations": 801,
+      "cpu_seconds": 0.51
+     },
+     {
+      "decision": 485,
+      "legal_actions": 4,
+      "nodes": 2031,
+      "nodes_with_a_copy": 2031,
+      "nodes_without_successor": 504,
+      "nodes_visited_at_most_once": 1182,
+      "evaluations": 801,
+      "cpu_seconds": 1.34
+     },
+     {
+      "decision": 582,
+      "legal_actions": 2,
+      "nodes": 1090,
+      "nodes_with_a_copy": 1090,
+      "nodes_without_successor": 705,
+      "nodes_visited_at_most_once": 844,
+      "evaluations": 801,
+      "cpu_seconds": 1.12
+     },
+     {
+      "decision": 776,
+      "legal_actions": 14,
+      "nodes": 892,
+      "nodes_with_a_copy": 892,
+      "nodes_without_successor": 615,
+      "nodes_visited_at_most_once": 659,
+      "evaluations": 801,
+      "cpu_seconds": 0.51
+     },
+     {
+      "decision": 873,
+      "legal_actions": 66,
+      "nodes": 801,
+      "nodes_with_a_copy": 801,
+      "nodes_without_successor": 687,
+      "nodes_visited_at_most_once": 687,
+      "evaluations": 801,
+      "cpu_seconds": 0.43
+     },
+     {
+      "decision": 970,
+      "legal_actions": 27,
+      "nodes": 1270,
+      "nodes_with_a_copy": 1270,
+      "nodes_without_successor": 587,
+      "nodes_visited_at_most_once": 902,
+      "evaluations": 801,
+      "cpu_seconds": 0.61
+     },
+     {
+      "decision": 1067,
+      "legal_actions": 4,
+      "nodes": 1023,
+      "nodes_with_a_copy": 1023,
+      "nodes_without_successor": 593,
+      "nodes_visited_at_most_once": 656,
+      "evaluations": 801,
+      "cpu_seconds": 0.81
+     },
+     {
+      "decision": 1164,
+      "legal_actions": 22,
+      "nodes": 811,
+      "nodes_with_a_copy": 811,
+      "nodes_without_successor": 650,
+      "nodes_visited_at_most_once": 656,
+      "evaluations": 801,
+      "cpu_seconds": 0.5
+     }
+    ],
+    "share_of_copies_never_copied_again": 0.576
+   }
+  ]
+ },
+ "scripts": {
+  "sample_footprints.py": "\"\"\"Sample the memory of a running training run without touching it.\n\nEvery FAST seconds: the training process's physical footprint by kind of memory,\nfrom macOS's `footprint` tool (bytes; the \"swapped\" column is compressed or\nswapped memory). Every SLOW seconds also: each game process's footprint, the\nwhole Mac's compressor and swap (vm_stat, sysctl) and the run's latest progress\nevent. Writes one JSON line a sample. Reads only; the run is not paused.\n\nUsage: python sample_footprints.py TRAINER_PID GAME_PIDS(comma) PROGRESS_JSONL SECONDS OUT.jsonl\n\"\"\"\nimport json, re, subprocess, sys, time\n\nFAST, SLOW = 1.5, 30.0\nROW = re.compile(r\"^\\s*(\\d+) B\\s+(\\d+) B\\s+(\\d+) B\\s+(\\d+) B\\s+(\\d+)\\s+(.+?)\\s*$\")\n\n\ndef footprint(pid):\n    text = subprocess.run([\"footprint\", \"-f\", \"bytes\", \"--swapped\", str(pid)], capture_output=True, text=True).stdout\n    kinds, total = {}, None\n    for line in text.splitlines():\n        found = re.search(r\"Footprint: (\\d+) B\", line)\n        if found:\n            total = int(found.group(1))\n        row = ROW.match(line)\n        if row and row.group(6) != \"TOTAL\":\n            dirty, swapped, _clean, reclaimable, regions, name = row.groups()\n            if int(dirty) or int(reclaimable):\n                kinds[name] = [int(dirty), int(swapped), int(reclaimable)]\n    return total, kinds\n\n\ndef machine():\n    stat = subprocess.run([\"vm_stat\"], capture_output=True, text=True).stdout\n    pages = {m.group(1): int(m.group(2)) for m in re.finditer(r\"^(.+?):\\s+(\\d+)\\.$\", stat, re.M)}\n    swap = subprocess.run([\"sysctl\", \"-n\", \"vm.swapusage\", \"kern.memorystatus_vm_pressure_level\"],\n                          capture_output=True, text=True).stdout\n    used = re.search(r\"used = ([\\d.]+)M\", swap)\n    return {\"free_pages\": pages.get(\"Pages free\"), \"wired_pages\": pages.get(\"Pages wired down\"),\n            \"stored_in_compressor_pages\": pages.get(\"Pages stored in compressor\"),\n            \"occupied_by_compressor_pages\": pages.get(\"Pages occupied by compressor\"),\n            \"swap_used_mb\": float(used.group(1)) if used else None,\n            \"pressure_level\": int(swap.strip().splitlines()[-1])}\n\n\ndef last_progress(path):\n    with open(path, \"rb\") as handle:\n        handle.seek(0, 2)\n        size = handle.tell()\n        handle.seek(max(0, size - 400000))\n        lines = handle.read().splitlines()\n    for raw in reversed(lines):\n        try:\n            entry = json.loads(raw)\n        except ValueError:\n            continue\n        return {\"event\": entry.get(\"event\"), \"batch\": entry.get(\"batch\"),\n                \"elapsed_seconds\": entry.get(\"elapsed_seconds\")}\n    return None\n\n\ndef main():\n    trainer, games, progress, seconds, out = sys.argv[1:6]\n    games = [int(pid) for pid in games.split(\",\") if pid]\n    end, next_slow = time.time() + float(seconds), 0.0\n    with open(out, \"a\") as handle:\n        while time.time() < end:\n            started = time.time()\n            total, kinds = footprint(trainer)\n            sample = {\"t\": round(started, 2), \"clock\": time.strftime(\"%H:%M:%S\", time.localtime(started)),\n                      \"trainer\": total, \"kinds\": kinds}\n            if started >= next_slow:\n                next_slow = started + SLOW\n                sample[\"games\"] = {str(pid): footprint(pid)[0] for pid in games}\n                sample[\"machine\"] = machine()\n                sample[\"progress\"] = last_progress(progress)\n            handle.write(json.dumps(sample, separators=(\",\", \":\")) + \"\\n\")\n            handle.flush()\n            time.sleep(max(0.0, FAST - (time.time() - started)))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+  "analyze_samples.py": "\"\"\"What one training sample holds and how small it could be kept.\n\nReads one chunk of 2,000 training samples from a checkpoint's replay buffer\n(a ZIP member), without changing the file, and reports for the chunk:\nthe bytes of each field of the network input as the program keeps them\n(int32 entries), the same entries in the narrowest whole-byte widths that hold\nevery value seen, and both after zlib and LZMA, each training sample alone.\n\nUsage: PYTHONPATH=. python analyze_samples.py CHECKPOINT [CHUNK_INDEX] > out.json\n\"\"\"\nimport io, json, lzma, pickle, statistics, sys, zipfile, zlib\nimport numpy as np\n\nFIELDS = (\"zone_index\", \"zone_column\", \"zone_value\", \"global_column\", \"global_value\", \"action_offsets\",\n          \"action_column\", \"action_value\", \"action_source\", \"action_target\", \"path_offsets\", \"path_zone\",\n          \"factor_groups\")\n\n\ndef width(low, high):\n    if low >= 0:\n        return 1 if high < 2**8 else 2 if high < 2**16 else 4\n    return 1 if -2**7 <= low and high < 2**7 else 2 if -2**15 <= low and high < 2**15 else 4\n\n\ndef counts_from_offsets(offsets):\n    return np.diff(np.asarray(offsets, dtype=np.int64))\n\n\ndef main():\n    path = sys.argv[1]\n    with zipfile.ZipFile(path) as archive:\n        names = sorted(name for name in archive.namelist() if name.startswith(\"replay/\"))\n        index = int(sys.argv[2]) if len(sys.argv) > 2 else len(names) // 2\n        raw_chunk = archive.read(names[index])\n    samples = pickle.load(io.BytesIO(raw_chunk))\n    keys = sorted({key for sample in samples for key in sample})\n    arrays = [sample[\"input\"].arrays() for sample in samples]\n    names_seen = list(arrays[0].keys())\n    low = {name: min(int(a[name].min()) if len(a[name]) else 0 for a in arrays) for name in names_seen}\n    high = {name: max(int(a[name].max()) if len(a[name]) else 0 for a in arrays) for name in names_seen}\n    widths = {name: width(low[name], high[name]) for name in names_seen}\n\n    def compact(a):\n        \"\"\"The same entries, each field in its narrowest whole-byte width; the two\n        offset lists as counts for each legal action; the sorted zone index as a\n        count for each of the zones.\"\"\"\n        parts = []\n        for name in names_seen:\n            values = np.asarray(a[name])\n            if name == \"zone_index\":\n                zones = high[\"zone_index\"] + 1\n                per_zone = np.bincount(values, minlength=zones)\n                parts.append(per_zone.astype(np.uint8 if per_zone.max(initial=0) < 256 else np.uint16).tobytes())\n                continue\n            if name in (\"action_offsets\", \"path_offsets\"):\n                per = counts_from_offsets(values)\n                parts.append(per.astype(np.uint8 if per.max(initial=0) < 256 else np.uint16).tobytes())\n                continue\n            kind = {1: np.int8 if low[name] < 0 else np.uint8, 2: np.int16 if low[name] < 0 else np.uint16,\n                    4: np.int32}[widths[name]]\n            parts.append(values.astype(kind).tobytes())\n        header = np.asarray([len(a[name]) for name in names_seen], dtype=np.uint16).tobytes()\n        return header + b\"\".join(parts)\n\n    rows = []\n    for sample, a in zip(samples, arrays):\n        raw = b\"\".join(np.asarray(a[name], dtype=np.int32).tobytes() for name in names_seen)\n        small = compact(a)\n        policy = np.asarray(sample[\"policy\"], dtype=np.float64)\n        rows.append({\n            \"input_bytes\": sample[\"input\"].nbytes, \"raw\": len(raw), \"compact\": len(small),\n            \"raw_zlib6\": len(zlib.compress(raw, 6)), \"compact_zlib6\": len(zlib.compress(small, 6)),\n            \"compact_zlib1\": len(zlib.compress(small, 1)),\n            \"compact_lzma\": len(lzma.compress(small, preset=6)),\n            \"legal_actions\": int(sample[\"input\"].action_count), \"policy_entries\": int(policy.size),\n            \"policy_nonzero\": int(np.count_nonzero(policy)),\n            \"entries\": {name: int(len(a[name])) for name in names_seen},\n        })\n\n    def mean(key):\n        return round(statistics.fmean(row[key] for row in rows), 1)\n\n    field_bytes = {name: round(statistics.fmean(row[\"entries\"][name] for row in rows) * 4, 1) for name in names_seen}\n    one = samples[len(samples) // 2]\n    other = {key: (type(one[key]).__name__, (len(one[key]) if hasattr(one[key], \"__len__\") else None))\n             for key in keys if key != \"input\"}\n    policy_kind = type(one[\"policy\"]).__name__\n    policy_item = type(one[\"policy\"][0]).__name__ if len(one[\"policy\"]) else None\n    whole = b\"\".join(compact(a) for a in arrays)\n    print(json.dumps({\n        \"checkpoint\": path, \"chunk\": names[index], \"chunks\": len(names), \"samples\": len(samples),\n        \"chunk_bytes_as_saved\": len(raw_chunk), \"bytes_a_sample_as_saved\": round(len(raw_chunk) / len(samples), 1),\n        \"sample_keys\": keys, \"other_keys_of_one_sample\": other,\n        \"policy_container\": policy_kind, \"policy_item\": policy_item,\n        \"field_names\": names_seen, \"field_low\": low, \"field_high\": high, \"field_width_bytes\": widths,\n        \"mean_bytes_a_field_as_int32\": field_bytes,\n        \"mean\": {key: mean(key) for key in (\"input_bytes\", \"raw\", \"compact\", \"raw_zlib6\", \"compact_zlib6\",\n                                             \"compact_zlib1\", \"compact_lzma\", \"legal_actions\", \"policy_entries\",\n                                             \"policy_nonzero\")},\n        \"largest\": {key: max(row[key] for row in rows) for key in (\"input_bytes\", \"compact\", \"compact_zlib6\",\n                                                                    \"legal_actions\")},\n        \"smallest\": {key: min(row[key] for row in rows) for key in (\"input_bytes\", \"compact\", \"compact_zlib6\")},\n        \"ratio\": {\"int32_over_compact\": round(mean(\"raw\") / mean(\"compact\"), 2),\n                  \"int32_over_int32_zlib6\": round(mean(\"raw\") / mean(\"raw_zlib6\"), 2),\n                  \"int32_over_compact_zlib6\": round(mean(\"raw\") / mean(\"compact_zlib6\"), 2),\n                  \"int32_over_compact_zlib1\": round(mean(\"raw\") / mean(\"compact_zlib1\"), 2),\n                  \"int32_over_compact_lzma\": round(mean(\"raw\") / mean(\"compact_lzma\"), 2)},\n        \"whole_chunk_compact_bytes\": len(whole),\n        \"whole_chunk_compact_zlib6\": len(zlib.compress(whole, 6)),\n    }, indent=1))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+  "sample_in_memory.py": "\"\"\"Physical footprint of training samples as the training process holds them.\n\nUnpickles chunks of 2,000 training samples from a checkpoint's replay buffer, as\n`load_checkpoint` does, and reads this process's physical footprint (macOS's\n`footprint` tool) after each chunk, with the chunk's own bytes freed. A training\nsample's memory is the footprint's growth from the first chunk to the last,\ndivided by the training samples loaded after the first chunk.\n\nUsage: PYTHONPATH=. python sample_in_memory.py CHECKPOINT CHUNKS > out.json\n\"\"\"\nimport gc, io, json, os, pickle, re, subprocess, sys, zipfile\n\n\ndef footprint():\n    text = subprocess.run([\"footprint\", \"-f\", \"bytes\", str(os.getpid())], capture_output=True, text=True).stdout\n    return int(re.search(r\"Footprint: (\\d+) B\", text).group(1))\n\n\ndef main():\n    path, chunks = sys.argv[1], int(sys.argv[2])\n    import gwrl_cpp  # noqa: F401  (the class the pickles name)\n    with zipfile.ZipFile(path) as archive:\n        names = sorted(name for name in archive.namelist() if name.startswith(\"replay/\"))\n        middle = len(names) // 2\n        gc.collect()\n        before = footprint()\n        held, saved, steps = [], 0, []\n        for name in names[middle:middle + chunks]:\n            raw = archive.read(name)\n            saved += len(raw)\n            held.extend(pickle.load(io.BytesIO(raw)))\n            del raw\n            gc.collect()\n            steps.append([len(held), footprint()])\n        after = steps[-1][1]\n    inputs = sum(sample[\"input\"].nbytes for sample in held)\n    print(json.dumps({\"checkpoint\": path, \"chunks\": chunks, \"samples\": len(held),\n                      \"footprint_before\": before, \"footprint_after\": after,\n                      \"footprint_after_each_chunk\": steps,\n                      \"bytes_a_sample_in_memory\": round((steps[-1][1] - steps[0][1]) / (steps[-1][0] - steps[0][0])),\n                      \"bytes_a_sample_as_saved\": round(saved / len(held)),\n                      \"bytes_a_sample_input_entries\": round(inputs / len(held))}, indent=1))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+  "inflate_time.py": "\"\"\"Time to unpack a training sample's network input kept compressed.\n\nReads one chunk of 2,000 training samples from a checkpoint's replay buffer,\ncompresses each sample's network input alone (its 13 fields as 32-bit integers)\nwith zlib at level 1, and times inflating them all five times over.\n\nUsage: PYTHONPATH=. python inflate_time.py CHECKPOINT > out.json\n\"\"\"\nimport io, json, pickle, sys, time, zipfile, zlib\nimport numpy as np\n\nwith zipfile.ZipFile(sys.argv[1]) as archive:\n    names = sorted(name for name in archive.namelist() if name.startswith(\"replay/\"))\n    samples = pickle.load(io.BytesIO(archive.read(names[len(names) // 2])))\npacked = []\nfor sample in samples:\n    arrays = sample[\"input\"].arrays()\n    raw = b\"\".join(np.asarray(arrays[name], dtype=np.int32).tobytes() for name in arrays)\n    packed.append(zlib.compress(raw, 1))\nstarted = time.perf_counter()\nfor _ in range(5):\n    for item in packed:\n        zlib.decompress(item)\nseconds = (time.perf_counter() - started) / 5 / len(packed)\nprint(json.dumps({\"samples\": len(packed), \"mean_compressed_bytes\": round(sum(map(len, packed)) / len(packed), 1),\n                  \"inflate_microseconds_a_sample\": round(seconds * 1e6, 2),\n                  \"inflate_milliseconds_a_minibatch_of_256\": round(seconds * 256 * 1e3, 2)}))\n",
+  "gpu_memory_probe.py": "\"\"\"GPU memory of the inference server's forward passes and of a network update's\ntraining steps at 256x16 on the Mac, in one process, with the run's cache releases.\n\nCycles of: inference batches of 4 to 72 states through the compiled network\nstack, as the inference server runs them (forward_prepared, joined_outputs),\nwith the device's caches released every 2,048 passes; then one network update\nof 32 training steps on minibatches of 256, released every 5 steps and once\nmore at its end. After each phase and each release it prints this process's\nphysical footprint, the part of it that is GPU memory (the \"IOAccelerator\n(graphics)\" rows of macOS's `footprint` tool) and PyTorch's own two counts of\nits GPU memory: what its tensors hold and what its allocator has taken from\nthe driver. Positions come from scripted games; targets are stand-ins.\n\nWith PARTS above 1, a training step forms its gradient from the minibatch in\nthat many parts, one forward and backward pass each, before its one Adam step:\nthe same gradient up to rounding, since the two losses are means over the\nminibatch. With CLEAR 1, the gradients are dropped before the release that ends\na network update. PASSES is the inference passes of a cycle.\n\nWith CHECKPOINT, the positions are instead the network inputs of 6,000 training\nsamples of that checkpoint's replay buffer (three chunks from its middle), as a\ntraining run's network updates draw them.\n\nUsage, from the repository root:\n    tmp/gpu-mps-env/bin/python -B .../gpu_memory_probe.py CYCLES [PARTS [CLEAR [PASSES [CHECKPOINT]]]]\n\"\"\"\nimport os, random, re, subprocess, sys, time\nsys.path.insert(0, \".\")\nimport numpy as np, torch\nfrom studies.campaign import neural\nfrom studies.campaign.baselines import baseline_distribution\nfrom studies.campaign.curriculum import make_env\nfrom studies.campaign.features import make_zone_input\nfrom studies.campaign.shared_evaluator import forward_prepared, joined_outputs\n\nGRAPHICS = (\"IOAccelerator (graphics)\", \"Owned physical footprint (unmapped) (graphics)\")\nrows = []\n\n\ndef report(label):\n    torch.mps.synchronize()\n    text = subprocess.run([\"footprint\", \"-f\", \"bytes\", str(os.getpid())], capture_output=True, text=True).stdout\n    total = int(re.search(r\"Footprint: (\\d+) B\", text).group(1))\n    graphics = 0\n    for line in text.splitlines():\n        found = re.match(r\"^\\s*(\\d+) B\\s+\\d+ B\\s+\\d+ B\\s+\\d+\\s+(.+?)\\s*$\", line)\n        if found and found.group(2) in GRAPHICS:\n            graphics += int(found.group(1))\n    row = {\"at\": label, \"footprint_gb\": round(total / 1e9, 2), \"gpu_gb\": round(graphics / 1e9, 2),\n           \"tensors_gb\": round(torch.mps.current_allocated_memory() / 1e9, 2),\n           \"allocator_gb\": round(torch.mps.driver_allocated_memory() / 1e9, 2)}\n    rows.append(row)\n    print(row, flush=True)\n\n\ndef release():\n    torch.mps.synchronize()\n    torch.mps.empty_cache()\n\n\ncycles = int(sys.argv[1])\nparts = int(sys.argv[2]) if len(sys.argv) > 2 else 1\nclear = len(sys.argv) > 3 and sys.argv[3] == \"1\"\ninference_passes = int(sys.argv[4]) if len(sys.argv) > 4 else 4096\ncheckpoint = sys.argv[5] if len(sys.argv) > 5 else None\nfound = []\nif checkpoint:\n    import io, pickle, zipfile\n    with zipfile.ZipFile(checkpoint) as archive:\n        names = sorted(name for name in archive.namelist() if name.startswith(\"replay/\"))\n        for name in names[len(names) // 2:len(names) // 2 + 3]:\n            found.extend(sample[\"input\"] for sample in pickle.load(io.BytesIO(archive.read(name))))\nelse:\n    for seed in (3101, 3102):\n        env = make_env(seed, calendar_rounds=11)\n        step = 0\n        while not env.is_terminal():\n            if env.decision_kind() == \"chance\":\n                env.resolve_chance()\n                continue\n            actions = list(env.legal_actions())\n            step += 1\n            if step % 3 == 0 and len(actions) > 1:\n                found.append(make_zone_input(env, actions))\n            weights = baseline_distribution(env, actions)\n            env.apply_action(actions[max(range(len(actions)), key=weights.__getitem__)])\narrays = [zone.arrays() for zone in found]\nrng = random.Random(1)\ndevice = neural.resolve_neural_device(\"mps\")\ntorch.manual_seed(0)\nreport(\"before the network\")\nmodel = neural.CampaignPolicyValueNet(neural.CampaignModelConfig(hidden_dim=256, message_layers=16), device=device)\noptimizer = torch.optim.Adam(model.parameters(), lr=1e-3)\nmodel.eval()\nreport(f\"network on the GPU, {len(found)} positions\")\npasses = 0\nfor cycle in range(1, cycles + 1):\n    stack = neural.NetworkStack([model], compiled=True)\n    started, states = time.perf_counter(), 0\n    for index in range(1, inference_passes + 1):\n        count = rng.randint(4, 72)\n        items = [arrays[i] for i in rng.sample(range(len(arrays)), count)]\n        with torch.inference_mode():\n            scores, lengths, raw, batch = forward_prepared(stack, items, device, [count])\n            joined_outputs(stack, scores, raw).cpu().numpy()\n        states += count\n        passes += 1\n        if passes % 2048 == 0 or index == inference_passes:\n            report(f\"cycle {cycle}: {index} inference passes, before a release\")\n            release()\n            report(f\"cycle {cycle}: after the release\")\n    print(f\"cycle {cycle}: {states / (time.perf_counter() - started):.0f} states a second\", flush=True)\n    del stack\n    peak = 0.0\n    torch.mps.synchronize()\n    training_started = time.perf_counter()\n    for step in range(1, 33):\n        samples = rng.sample(found, 256)\n        model.train()\n        optimizer.zero_grad(set_to_none=True)\n        size = -(-len(samples) // parts)\n        options = sum(sample.action_count for sample in samples)\n        for start in range(0, len(samples), size):\n            part = samples[start:start + size]\n            logits, predicted = model.forward_batch(part)\n            value_loss = torch.sum(predicted ** 2) / (3 * len(samples))\n            counts = [len(row) for row in logits]\n            scores = torch.cat(logits)\n            which = torch.as_tensor(np.repeat(np.arange(len(counts)), counts), device=scores.device)\n            loss = value_loss - neural._conditional_log_softmax(scores, which, len(counts)).sum() / options\n            loss.backward()\n        optimizer.step()\n        model.eval()\n        float(loss.detach())\n        if step % 5 == 0:\n            if step in (5, 30):\n                report(f\"cycle {cycle}: training step {step}, before a release\")\n            release()\n            if step in (5, 30):\n                report(f\"cycle {cycle}: training step {step}, after the release\")\n    torch.mps.synchronize()\n    print(f\"cycle {cycle}: 32 training steps in {time.perf_counter() - training_started:.2f} s\", flush=True)\n    del logits, predicted, value_loss, scores, which, loss\n    if clear:\n        optimizer.zero_grad(set_to_none=True)\n    release()\n    report(f\"cycle {cycle}: network update done, after its last release\")\nimport json\nprint(json.dumps(rows))\n",
+  "import_cost.py": "\"\"\"Physical footprint of a fresh Python process before and after importing one module.\n\nUsage, from the repository root: python import_cost.py MODULE\nPrints the footprint before and after (macOS's `footprint` tool) and whether\nPyTorch was loaded. The game processes of a training run import\nstudies.campaign.learning (episode_workers._play_game), which imports PyTorch.\n\"\"\"\nimport importlib, json, os, re, subprocess, sys\nsys.path.insert(0, \".\")\n\n\ndef footprint():\n    text = subprocess.run([\"footprint\", \"-f\", \"bytes\", str(os.getpid())], capture_output=True, text=True).stdout\n    return int(re.search(r\"Footprint: (\\d+) B\", text).group(1))\n\n\nbefore = footprint()\nimportlib.import_module(sys.argv[1])\nafter = footprint()\nprint(json.dumps({\"module\": sys.argv[1], \"footprint_before\": before, \"footprint_after\": after,\n                  \"added\": after - before, \"torch_loaded\": \"torch\" in sys.modules}))\n",
+  "probe_tree_parts.py": "\"\"\"What a search tree's memory is made of, without a network and without PyTorch.\n\nPart \"copies\": at positions of a scripted game, the heap bytes and malloc blocks\nof one search copy of the game (the copy every node of a search tree keeps), the\nheap bytes of its list of legal actions, and the length of the same state\nwritten out as JSON (CampaignAdapter.serialize), plain and after zlib.\n\nPart \"shape\": at positions of the same game, a search of 800 simulations with\nexploration noise by the Python search (VectorMCTS, the same choices as the C++\nsearch), and how many of the tree's nodes never got a successor, so their copy\nof the game was never copied again. Two stand-in evaluators: prior probabilities\nas concentrated as the trained network's (lognormal weights, sigma 1.0, matched\nto the check games of 2 December), with values drawn at random for every state\n(\"random values\") or equal to the score as things stand plus a little noise\n(\"score values\").\n\nUsage: python probe_tree_parts.py > tree_parts.json\n\"\"\"\nimport ctypes, json, math, random, sys, time, zlib\nsys.path.insert(0, \"/Users/home/Projects/gwRL\")\nfrom studies.campaign.curriculum import make_env\nfrom studies.campaign.baselines import baseline_distribution\nfrom studies.shared.multiplayer_mcts import Evaluation, MctsConfig, VectorMCTS, PLAYERS\n\n\nclass MStats(ctypes.Structure):\n    _fields_ = [(\"bytes_total\", ctypes.c_size_t), (\"chunks_used\", ctypes.c_size_t), (\"bytes_used\", ctypes.c_size_t),\n                (\"chunks_free\", ctypes.c_size_t), (\"bytes_free\", ctypes.c_size_t)]\n\n\nlibc = ctypes.CDLL(\"/usr/lib/libSystem.B.dylib\")\nlibc.mstats.restype = MStats\n\n\ndef used():\n    stats = libc.mstats()\n    return stats.bytes_used, stats.chunks_used\n\n\ndef scripted_positions(seed, wanted):\n    \"\"\"Play the scripted balanced policy and yield the game at the wanted decisions.\"\"\"\n    env = make_env(seed, calendar_rounds=11)\n    step = 0\n    wanted = set(wanted)\n    while not env.is_terminal() and wanted:\n        if env.decision_kind() == \"chance\":\n            env.resolve_chance()\n            continue\n        actions = list(env.legal_actions())\n        step += 1\n        if step in wanted:\n            wanted.discard(step)\n            yield step, env, actions\n        weights = baseline_distribution(env, actions)\n        env.apply_action(actions[max(range(len(actions)), key=weights.__getitem__)])\n\n\ndef copies():\n    rows = []\n    for step, env, actions in scripted_positions(3101, (50, 200, 500, 900, 1300, 1600)):\n        raw, count = env.raw, 200\n        b0, c0 = used()\n        held = [raw.clone_for_search(i) for i in range(count)]\n        b1, c1 = used()\n        menus = [copy.legal_actions() for copy in held[:20]]\n        b2, _ = used()\n        text = env.serialize()\n        inner = json.loads(text)[\"raw\"]\n        state = json.loads(inner)\n        rows.append({\"decision\": step, \"game_round\": env.game_round(), \"legal_actions\": len(actions),\n                     \"copy_bytes\": round((b1 - b0) / count), \"copy_blocks\": round((c1 - c0) / count),\n                     \"menu_bytes\": round((b2 - b1) / 20),\n                     \"state_json_bytes\": len(inner.encode()), \"state_json_zlib6_bytes\": len(zlib.compress(inner.encode(), 6)),\n                     \"state_json_top_level_bytes\": {key: len(json.dumps(value, separators=(\",\", \":\")))\n                                                    for key, value in state.items()}})\n        del held, menus\n    return rows\n\n\nclass StandIn:\n    def __init__(self, values, seed):\n        self.version, self.values, self.rng, self.calls = \"stand-in-\" + values, values, random.Random(seed), 0\n\n    def evaluate(self, env, actions):\n        self.calls += 1\n        priors = [math.exp(self.rng.gauss(0.0, 1.0)) for _ in actions]\n        if self.values == \"random\":\n            values = tuple(self.rng.uniform(-30, 30) for _ in PLAYERS)\n        else:\n            report = env.wealth()\n            wealth = [float(report[player][\"wealth\"]) for player in PLAYERS]\n            total = sum(wealth)\n            values = tuple(2 * w - total + self.rng.gauss(0.0, 2.0) for w in wealth)\n        return Evaluation(priors, values)\n\n\ndef shape(values):\n    rows = []\n    for step, env, actions in scripted_positions(3101, range(97, 97 * 14, 97)):\n        if len(actions) < 2:\n            continue\n        evaluator = StandIn(values, 5)\n        config = MctsConfig(simulations=800, max_depth=100000, c_puct=1.5, seed=11, rules_version=\"x\",\n                            mode=\"multiplayer\")\n        search = VectorMCTS(evaluator, config)\n        started = time.process_time()\n        search.search(env, add_root_noise=True, reuse_root=False)\n        nodes = list(search.nodes.values())\n        with_copy = [node for node in nodes if node.game is not None]\n        childless = [node for node in with_copy\n                     if not node.chance_successors and not any(edge.successors for edge in node.edges)]\n        once = sum(1 for node in with_copy if node.visits <= 1)\n        rows.append({\"decision\": step, \"legal_actions\": len(actions), \"nodes\": len(nodes),\n                     \"nodes_with_a_copy\": len(with_copy), \"nodes_without_successor\": len(childless),\n                     \"nodes_visited_at_most_once\": once, \"evaluations\": evaluator.calls,\n                     \"cpu_seconds\": round(time.process_time() - started, 2)})\n        search.nodes.clear()\n        del search, nodes, with_copy, childless\n    total = sum(row[\"nodes_with_a_copy\"] for row in rows)\n    return {\"values\": values, \"searches\": rows,\n            \"share_of_copies_never_copied_again\": round(sum(row[\"nodes_without_successor\"] for row in rows) / total, 3)}\n\n\nif __name__ == \"__main__\":\n    out = {\"copies\": copies(), \"shape\": [shape(\"random\"), shape(\"score\")]}\n    json.dump(out, sys.stdout, indent=1)\n",
+  "make_record.py": "\"\"\"Assemble the evidence file of the record run_memory_2026_12_06 from this folder's outputs.\n\nUsage, from the repository root: python studies/campaign/runs/run-memory-2026-12-06/make_record.py\nWrites docs/archive/records/run_memory_2026_12_06.json and prints the numbers the record's page uses.\n\"\"\"\nimport json, re, statistics\nfrom collections import Counter, defaultdict\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent\nROOT = HERE.parents[3]\nRUN = ROOT / \"studies/campaign/runs/training-256x16-2026-11-25\"\nOUT = ROOT / \"docs/archive/records/run_memory_2026_12_06.json\"\nGB = 1e9\nREPLAY_CAPACITY = 150_000\nGRAPHICS = (\"IOAccelerator (graphics)\", \"Owned physical footprint (unmapped) (graphics)\")\n\n\ndef lines(path):\n    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]\n\n\n# The run's processes, sampled at 21:16:51 by sample_footprints.py, the last sample before the\n# run was paused at 21:17 (later samples found no training process).\nsamples = [row for row in lines(HERE / \"footprints.jsonl\") if row[\"trainer\"] and \"games\" in row]\nfirst = samples[0]\ntrainer = first[\"trainer\"]\nkinds = {name: {\"dirty\": values[0], \"compressed_or_swapped\": values[1]} for name, values in first[\"kinds\"].items()}\ngpu = sum(kinds[name][\"dirty\"] for name in GRAPHICS if name in kinds)\ngames = {pid: size for pid, size in first[\"games\"].items()}\nin_memory = json.loads((HERE / \"sample_in_memory.json\").read_text())\nreplay = REPLAY_CAPACITY * in_memory[\"bytes_a_sample_in_memory\"]\ncpu_side = trainer - gpu\ncpu_compressed = sum(value[\"compressed_or_swapped\"] for name, value in kinds.items() if name not in GRAPHICS)\nmachine = first[\"machine\"]\npage = 16384\nrun_processes = {\n    \"time\": first[\"clock\"], \"date\": \"2026-12-06\",\n    \"training_process\": trainer, \"training_process_gpu\": gpu, \"training_process_outside_gpu\": cpu_side,\n    \"training_process_outside_gpu_compressed_or_swapped\": cpu_compressed,\n    \"training_process_by_kind\": kinds,\n    \"replay_buffer_inferred\": replay, \"rest_of_training_process_inferred\": cpu_side - replay,\n    \"game_processes\": games, \"game_processes_total\": sum(games.values()),\n    \"supervisor_and_watchdog_note\": \"the supervisor held about 22 MB (top, 21:12); not sampled here\",\n    \"machine\": {\"free_bytes\": machine[\"free_pages\"] * page, \"wired_bytes\": machine[\"wired_pages\"] * page,\n                \"stored_in_compressor_bytes\": machine[\"stored_in_compressor_pages\"] * page,\n                \"occupied_by_compressor_bytes\": machine[\"occupied_by_compressor_pages\"] * page,\n                \"swap_used_mb\": machine[\"swap_used_mb\"], \"pressure_level\": machine[\"pressure_level\"]},\n}\n\n# The training process's footprint by kind at 21:15:59, from macOS's footprint tool.\ntext = (HERE / \"trainer_footprint.txt\").read_text()\nrow = re.compile(r\"^\\s*(\\d+) B\\s+(\\d+) B\\s+(\\d+) B\\s+(\\d+) B\\s+(\\d+)\\s+(.+?)\\s*$\")\nby_kind = {}\nfor line in text.splitlines():\n    found = row.match(line)\n    if found and found.group(6) != \"TOTAL\":\n        by_kind[found.group(6)] = {\"dirty\": int(found.group(1)), \"compressed_or_swapped\": int(found.group(2))}\nrun_processes[\"training_process_at_21_15_59\"] = {\n    \"footprint\": int(re.search(r\"Footprint: (\\d+) B\", text).group(1)),\n    \"by_kind\": {name: value for name, value in by_kind.items() if value[\"dirty\"] >= 1_000_000}}\n\n# The whole run's physical footprints through the day, from the part's own load log.\nhourly = defaultdict(list)\npattern = re.compile(r\"2026-12-06 (\\d\\d):\\d\\d:\\d\\d [0-9.]+ cores, .*?([0-9.]+) GB of physical footprints\")\nfor line in (RUN / \"6-air-landing-fix/cpu_memory.log\").read_text().splitlines():\n    found = pattern.match(line)\n    if found:\n        hourly[int(found.group(1))].append(float(found.group(2)))\nthrough_the_day = {f\"{hour:02d}\": {\"readings\": len(values), \"median_gb\": round(statistics.median(values), 2),\n                                   \"max_gb\": max(values), \"min_gb\": min(values)} for hour, values in sorted(hourly.items())}\n\n# The supervisor's stops, by part and reason.\nstops = {}\nfor part in (\"4-opponent-pool\", \"5-opponent-pool\", \"6-air-landing-fix\"):\n    state = json.loads((RUN / part / \"run-control/state.json\").read_text())\n    events = [event for event in state[\"events\"] if event.get(\"kind\") in (\"graceful_stop_requested\", \"forced_stop\")]\n    by_reason = Counter(event[\"reason\"] for event in events)\n    stops[part] = {\"by_reason\": dict(by_reason),\n                   \"memory_stops\": [{key: event.get(key) for key in (\"utc\", \"kind\", \"reason\", \"cause\", \"swap_growth_bytes\",\n                                                                   \"swap_used_bytes\", \"resident_bytes\") if event.get(key) is not None}\n                                    for event in events if event[\"reason\"] in (\"memory_limit\", \"machine_memory_short\")]}\n\n\n# The GPU probe: each output's last line holds every reading.\ndef probe(name):\n    text = (HERE / name).read_text().splitlines()\n    readings = json.loads(text[-1])\n    seconds = [float(m.group(1)) for line in text for m in [re.search(r\"32 training steps in ([0-9.]+) s\", line)] if m]\n    return {\"readings\": readings, \"seconds_for_32_training_steps\": seconds}\n\n\ngpu_probe = {\n    \"real_samples\": {\n        \"as_the_program_does_now\": probe(\"gpu_memory_real_clear0_parts1.txt\"),\n        \"gradients_dropped_before_the_last_release\": probe(\"gpu_memory_real_clear1_parts1.txt\"),\n        \"gradients_dropped_minibatch_in_four_parts\": probe(\"gpu_memory_real_clear1_parts4.txt\"),\n        \"command\": \"tmp/gpu-mps-env/bin/python -B gpu_memory_probe.py 4 PARTS CLEAR 600 CHECKPOINT, with CHECKPOINT \"\n                   \"the paused part's run/checkpoint.pt\",\n    },\n    \"scripted_positions\": {\n        \"as_the_program_does_now_six_updates\": probe(\"gpu_memory_parts1_clear0.txt\"),\n        \"gradients_dropped_six_updates\": probe(\"gpu_memory_parts1_clear1.txt\"),\n        \"gradients_dropped_minibatch_in_two_parts\": probe(\"gpu_memory_parts2.txt\"),\n        \"gradients_dropped_minibatch_in_four_parts\": probe(\"gpu_memory_parts4.txt\"),\n        \"first_version_4096_inference_passes\": probe(\"gpu_memory_first_version.txt\"),\n        \"note\": \"earlier versions of gpu_memory_probe.py, without the timing lines; the first version is the same as \"\n                \"CYCLES 3, PARTS 1, CLEAR 0, PASSES 4096\",\n    },\n}\n\n\ndef steady(readings, start_cycle=2):\n    \"\"\"GPU memory at the inference passes after the first network update.\"\"\"\n    return [r[\"gpu_gb\"] for r in readings if \"inference passes, before a release\" in r[\"at\"]\n            and int(r[\"at\"].split()[1].rstrip(\":\")) >= start_cycle]\n\n\nreal = gpu_probe[\"real_samples\"]\nsummary_gpu = {\n    \"between_updates_now_gb\": steady(real[\"as_the_program_does_now\"][\"readings\"]),\n    \"between_updates_gradients_dropped_gb\": steady(real[\"gradients_dropped_before_the_last_release\"][\"readings\"]),\n    \"between_updates_four_parts_gb\": steady(real[\"gradients_dropped_minibatch_in_four_parts\"][\"readings\"]),\n    \"training_step_peak_gb\": [r[\"gpu_gb\"] for r in real[\"as_the_program_does_now\"][\"readings\"] if \"step 5, before\" in r[\"at\"]],\n    \"training_step_peak_four_parts_gb\": [r[\"gpu_gb\"] for r in real[\"gradients_dropped_minibatch_in_four_parts\"][\"readings\"]\n                                         if \"step 5, before\" in r[\"at\"]],\n    \"seconds_now\": real[\"as_the_program_does_now\"][\"seconds_for_32_training_steps\"],\n    \"seconds_four_parts\": real[\"gradients_dropped_minibatch_in_four_parts\"][\"seconds_for_32_training_steps\"],\n}\n\nrecord = {\n    \"date\": \"2026-12-06\",\n    \"question\": \"The owner, 6 December 2026: \\\"Can the memory usage be further optimized or we are very close to the limit\\\"\",\n    \"machine\": \"Apple M4 Max, 36 GB; the run's allowance 20 GB by physical footprints\",\n    \"run\": \"training-256x16-2026-11-25/6-air-landing-fix, frozen commit e09d6d9, paused at 21:17 on 6 December at the \"\n           \"owner's request; 256x16 network, 5 game processes of 4 games, replay capacity 150,000, two opponent slots\",\n    \"run_processes\": run_processes,\n    \"run_through_the_day\": through_the_day,\n    \"supervisor_stops\": stops,\n    \"training_sample\": {\"layout_and_compression\": json.loads((HERE / \"samples.json\").read_text()),\n                        \"in_memory\": in_memory,\n                        \"inflate\": json.loads((HERE / \"inflate_time.json\").read_text())},\n    \"gpu_probe\": gpu_probe,\n    \"gpu_summary\": summary_gpu,\n    \"import_cost\": lines(HERE / \"import_cost.jsonl\"),\n    \"search_tree\": json.loads((HERE / \"tree_parts.json\").read_text()),\n    \"scripts\": {name: (HERE / name).read_text() for name in (\n        \"sample_footprints.py\", \"analyze_samples.py\", \"sample_in_memory.py\", \"inflate_time.py\", \"gpu_memory_probe.py\",\n        \"import_cost.py\", \"probe_tree_parts.py\", \"make_record.py\")},\n}\nOUT.write_text(json.dumps(record, indent=1) + \"\\n\")\n\nprint(\"run processes at\", first[\"clock\"])\nprint(f\"  training process {trainer / GB:.2f} GB: GPU {gpu / GB:.2f}, outside the GPU {cpu_side / GB:.2f} \"\n      f\"({cpu_compressed / cpu_side:.0%} compressed or swapped)\")\nprint(f\"  replay buffer {replay / GB:.2f} GB (inferred), rest {(cpu_side - replay) / GB:.2f} GB\")\nprint(f\"  game processes {[round(v / GB, 2) for v in games.values()]} total {sum(games.values()) / GB:.2f} GB\")\nprint(f\"  run total {(trainer + sum(games.values())) / GB:.2f} GB\")\nprint(f\"  machine: compressor {machine['occupied_by_compressor_pages'] * page / GB:.1f} GB holding \"\n      f\"{machine['stored_in_compressor_pages'] * page / GB:.1f} GB; wired {machine['wired_pages'] * page / GB:.1f} GB; \"\n      f\"swap {machine['swap_used_mb'] / 1000:.1f} GB\")\nprint(\"through the day:\", {h: v[\"median_gb\"] for h, v in through_the_day.items()})\nprint(\"stops:\", {part: value[\"by_reason\"] for part, value in stops.items()})\nprint(\"gpu:\", summary_gpu)\nprint(\"import:\", [(row[\"module\"], round(row[\"added\"] / 1e6, 1)) for row in record[\"import_cost\"]])\n"
+ }
+}

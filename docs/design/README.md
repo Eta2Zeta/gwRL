@@ -672,8 +672,9 @@ nodes. At a decision with 104 legal actions, 55 of the 64 simulations stopped at
 depth 1.
 
 **What the copies cost and save.** Every state the search reaches still comes
-from the real rules, played by the engine. A saved copy takes about 144 KB, so
-that tree held about 11 MB. Until 4 November the tree held no saved states, and
+from the real rules, played by the engine. A saved copy takes 93 to 124 KB
+([record](../archive/records/run_memory_2026_12_06.md)), so that tree holds
+about 8 MB. Until 4 November the tree held no saved states, and
 every simulation copied the root and played its whole path again: 123 actions
 instead of 57 in the example, and about half of the time the game threads
 (section 9.2) spent not waiting for the network
@@ -2136,8 +2137,9 @@ distinct games are mixed into every minibatch):
   sample takes about 16 KB as saved, 133 MB for 8,000 on 18 November
   ([record](../archive/records/memory_in_training_2026_11_18.md)) and 2.3 GB
   for 150,000 on 5 December
-  ([record](../archive/records/replay_memory_2026_12_05.md)), and more in
-  memory, which has not been measured.
+  ([record](../archive/records/replay_memory_2026_12_05.md)), and about 24 KB
+  in memory, 3.6 GB for 150,000 on 6 December
+  ([record](../archive/records/run_memory_2026_12_06.md)).
   Checkpoints (`studies/campaign/run.py`, `_save` and `load_checkpoint`) store
   the replay buffer as streamed 2,000-sample chunks in an uncompressed ZIP64
   container with flat-bytes `CampaignZoneInput` payloads
@@ -3514,95 +3516,122 @@ with more concurrent games; at 512×16, where the GPU's forward pass limits
 (above), they pay nothing; on a faster GPU the engine's cost sets how many CPU
 cores keep it busy.
 
-**When memory would limit.** The allowance's 20 GB hold the processes, about
-3 GB, and for each concurrent game its search tree and about 70 MB besides. The
-numbers of this paragraph until 25 November 2026 are the supervisor's count of
-then, which counted the memory the processes share in every one of them; since
-then it counts their physical footprints, as Activity Monitor does, which in
-the training run of 25 November were about 0.7 times that count (8.6 GB against
-12.1). In
-training at 256×8 on the GPU with 64 simulations, 63 concurrent games held
-8.0 GB at the sampled peak and 126 held 12.5 to 13.4 GB, about 70 to 85 MB a
-game, of which its search tree is about 11 MB
-([record](../archive/records/memory_in_training_2026_11_18.md)), all with the
-Python search. In the matched runs of the C++ search, 126 concurrent games held
-9.5 and 11.0 GB, against 11.0 and 12.0 GB with the Python search
-([record](../archive/records/search_in_cpp_2026_11_19.md#the-matched-runs)), so
-the table below, worked out with the Python search, may count about 10 MB a
-game too many. With 189, 252 and 378 concurrent games the runs of the C++ search
-held 12.2, 13.5 and about 15 GB
-([record](../archive/records/concurrent_games_cpp_search_2026_11_19.md#results)).
-The 20 GB are the run's alone: the rest of the Mac, with a browser, a web
-development server and Claude's apps open, held 11 to 17 GB of its 36 GB during
-those runs, and the operating system keeps 5 to 6 GB. With 378 concurrent games
-macOS reported warning-level memory pressure nearly throughout, swap grew by
-4 GB in 38 minutes and the games played about 10% fewer decisions an hour than
-252 (inferred); together with another program's workers, the same layout
-filled the Mac's memory
-([record](../archive/records/concurrent_games_cpp_search_2026_11_19.md#the-378-game-runs)).
-So on macOS the supervisor watches the memory of the whole Mac as well as the
-run's own: it asks the run to stop safely when macOS's memory pressure stays
-critical for 10 seconds or when the swap in use grows by 4 GB above its level
-when the training process started (`machine_memory` and `supervise` in
-`tools/supervise_campaign_training.py`;
-[long unattended runs](../../studies/campaign/README.md#long-unattended-runs)).
-A run within its 20 GB can then be stopped because of other programs, and the
-supervisor's status file says so. Besides the replay buffer, the learner keeps the events of
-the current training iteration's games, which its progress report reads
-(`action_history` in `studies/campaign/learning.py`, cleared by `train` in
-`studies/campaign/run.py`); kept for every game, at about 2 MB a game, they
-would fill the allowance within days
-([record](../archive/records/memory_in_training_2026_11_18.md)). In self-play
-that never stops, a game process sends each finished game's result, its
-training samples, events and counts, to the training process, and the
-training process takes each result off the list of arrived results as it reads
-it (`keep_playing` in `studies/campaign/run.py`; `play_shared_games` in
-`studies/campaign/shared_evaluator.py` counts the games that reported apart from
-that list). Kept, the results of every game played grew the training process by
-about 1.25 GB an hour in the training run of 19 to 21 November, on 19 and 20 November
-([record](../archive/records/training_process_memory_2026_11_20.md)). It still
-holds the results of the games the latest network update trained on and of the
-games finished since that update began. With the search trees measured above,
-the 20 GB hold (inferred):
+**When memory would limit.** The allowance counts the run's processes by their
+physical footprints, as Activity Monitor does, which count memory that macOS
+has compressed at its full size. On 6 December 2026, its replay buffer full,
+the training run at 256×16 held 12.2 GB in its part `6-air-landing-fix`, and at
+the most 13.7 GB
+([record](../archive/records/run_memory_2026_12_06.md)):
 
-| Simulations per decision | Search tree | Memory per concurrent game | Concurrent games in 20 GB | States per inference batch |
-| ---: | ---: | ---: | ---: | ---: |
-| 64 | 11 MB | about 80 MB | about 210 | about 105 |
-| 256 | 56 MB | about 125 MB | about 135 | about 70 |
-| 800 | about 190 MB | about 260 MB | about 65 | about 30 |
-| 1,600 | about 390 MB | about 460 MB | about 35 | about 20 |
+| Part | Memory | What it holds |
+| --- | ---: | --- |
+| The training process's GPU memory | 4.75 GB | the live network, its gradients and Adam's two running averages, the networks of the two opponent slots, and the blocks of memory the GPU's caches keep |
+| The replay buffer | 3.60 GB | 150,000 training samples of about 24 KB each |
+| The rest of the training process | 0.92 GB | Python, the run's manifest and the results of games not yet trained on |
+| Five game processes | 2.95 GB | each the engine, its four games with their search trees, and PyTorch |
 
-At 64 simulations the C++ search's runs held more games than the table counts:
-252 concurrent games, which played the most decisions an hour, held 13.5 GB by
-the supervisor's count of then, and 378 pushed the Mac into swap (above). With
-longer searches memory limits how full the inference batches can be. At 1,600
-simulations, the search of AlphaGo Zero, inference batches of about 20 states
-would give the GPU less than its rate in
-inference batches of 64 (above, where an inference batch's states come from).
-Several simulations in one inference request, built on 24 November (section
-4.7), fill the inference batches from fewer concurrent games: at 256×16 with
-KataGo's search, 48 concurrent games with 8 simulations a request filled
-inference batches of about 125 states, and their run peaked at 20.0 GB and was
-stopped when the Mac's swap had grown by 4 GB; with 24 concurrent games, as
-fast, the run's processes held 4 to 6 GB by their physical footprints while
-they played, and at most 9 GB during a network update of 300 training steps,
-once the GPU's caches were released every 20 of them (section 9.2)
-([record](../archive/records/self_play_speed_256x16_2026_11_24.md)). In twelve
-searches of 800 simulations at positions of scripted games, a search tree took
-about 133 KB a node, 1,000 nodes a search, once search copies left the game's
-history behind and menus stopped keeping each action's canonical JSON, against
-163 KB before (same record). A search
-tree that kept fewer copies of the game (section 4.7) would need less memory a
-game. Two other parts grow with the settings. The
-replay buffer's 8,000 training samples take about 17 KB each as saved, about
-0.13 GB; a million would take about 17 GB. The network is small beside them:
-512×16 has about 55 million parameters with its embedding tables, about 0.9 GB with
-their gradients and Adam's two running averages (section 8.3). On the Windows
-PC, which allows 12 GB, memory limits about two and a half times sooner. One part
-grows with every game played: the run's manifest keeps a summary of every game
-(`runner` in `studies/campaign/run.py`), about 5 KB a game in `manifest.json`,
-12.7 MB after 2,533 games
-([record](../archive/records/training_process_memory_2026_11_20.md)).
+So the allowance had room. The Mac as a whole did not: its other programs, a
+browser, web development servers and Claude's apps among them, held most of the
+rest of its 36 GB, macOS held 21.1 GB of compressed memory in 11.1 GB, and
+6.5 GB of its 8 GB of swap were in use. macOS compresses memory that is not
+touched, and a network update touches a few percent of the replay buffer: more
+than half of the training process's memory outside the GPU was compressed or in
+swap, and almost none of the GPU's. So on macOS the supervisor watches the
+memory of the whole Mac as well as the run's own: it asks the run to stop
+safely when macOS's memory pressure stays critical for 10 seconds or when the
+swap in use grows by 4 GB above its level when the training process started
+(`machine_memory` and `supervise` in `tools/supervise_campaign_training.py`;
+[long unattended runs](../../studies/campaign/README.md#long-unattended-runs)),
+starts it again a few minutes later, and says why in its status file. It did so
+five times in the part before, `5-opponent-pool`, from 30 November to
+5 December.
+
+**What could be given back,** measured on 6 December but not built
+([record](../archive/records/run_memory_2026_12_06.md);
+[Q-031](../questions.md#q-031-should-the-training-program-keep-less-in-memory)):
+
+- **About 1 to 2 GB of the GPU's memory.** At the end of a network update the
+  training process releases the GPU's caches (`finish_update` in
+  `studies/campaign/run.py`), but the gradients of the update's last training
+  step stay until the next network update's first training step sets them to
+  none (`CampaignLearner.update` in `studies/campaign/learning.py`), and the
+  80 MB they hold keep the blocks of GPU memory around them from being given
+  back. In a separate process with a network of the run's size and real
+  training samples, the GPU's memory between network updates stayed at 2.5 to
+  3.6 GB as the program does now, and at 1.4 GB with the gradients set to none
+  before the release, which cost the training steps no time.
+- **About 3 GB of the replay buffer.** A training sample's network input is 13
+  arrays of 32-bit integers, 16.3 KB on average, and its search target a list
+  of Python numbers; in memory a training sample takes about 24 KB. In the
+  narrowest integer widths the network input takes 5.9 KB, and compressed alone
+  with zlib 1.9 to 2.7 KB. Unpacking a minibatch of 256 compressed training
+  samples took about 6 ms, against about 215 ms for its training step. As macOS
+  compresses most of the replay buffer already, this would give back less of
+  the Mac's memory than of the run's count.
+- **About 0.7 GB in the game processes.** A game process imports the learning
+  code to play its games (`_play_game` in `studies/campaign/episode_workers.py`),
+  and with it PyTorch, which adds 144 MB to the process, though the inference
+  server makes its network evaluations.
+- **Not the peaks of network updates.** A training step on a minibatch of 256
+  took the GPU's memory to about 4.9 GB. Forming its gradient from four
+  quarters of the minibatch kept it at 2.7 GB, but left 2.4 GB between network
+  updates instead of 1.4 GB and made the training steps about two thirds slower.
+
+Together the first three would take the run from about 12 GB to about 7 GB by
+the supervisor's count (inferred).
+
+**How memory grows with the settings.** A concurrent game holds its search
+tree and about 70 MB besides
+([record](../archive/records/memory_in_training_2026_11_18.md)). Since search
+copies left the game's history behind on 24 November, a search tree takes about
+133 KB a node and about 1.25 nodes a simulation, about 1,000 nodes for 800
+simulations ([record](../archive/records/self_play_speed_256x16_2026_11_24.md)).
+The run's five game processes held about 150 MB for each of their 20 concurrent
+games, more than one search of 150 simulations makes, since a game keeps its
+tree from one decision to the next and searches 800 simulations at the
+decisions kept as training samples. For searches of one length, beside a
+training process of 9.3 GB as above, the 20 GB hold (inferred):
+
+| Simulations per decision | Search tree | Memory per concurrent game | Concurrent games in the rest of 20 GB |
+| ---: | ---: | ---: | ---: |
+| 64 | about 11 MB | about 80 MB | about 130 |
+| 150 | about 25 MB | about 95 MB | about 110 |
+| 256 | about 43 MB | about 115 MB | about 95 |
+| 800 | about 133 MB | about 200 MB | about 50 |
+| 1,600 | about 270 MB | about 340 MB | about 30 |
+
+With longer searches memory limits how many games play at once, and so how
+full the inference batches are. Several simulations in one inference request,
+built on 24 November (section 4.7), fill them from fewer games: at 256×16 with
+KataGo's search, 24 concurrent games with 8 simulations a request played as
+fast as 48 and held 4 to 6 GB while they played, where 48 peaked at 20.0 GB and
+the Mac swapped
+([record](../archive/records/self_play_speed_256x16_2026_11_24.md)). A tree
+could also keep fewer copies of the game: in nine searches of 800 simulations
+on 6 December, 58% of a tree's nodes were reached by one simulation, whose
+saved copy no later simulation of that search copied again, so a tree that
+saved a copy only at a state a second simulation reaches would take about half
+the memory, and play an action again where a later simulation does reach such a
+state (inferred). The replay buffer grows with its capacity: a million training
+samples would take about 24 GB as the program keeps them now. The network is
+small beside them: 512×16 has about 55 million parameters with its embedding
+tables, about 0.9 GB with their gradients and Adam's two running averages
+(section 8.3), though on the GPU the blocks of memory around them can take more
+(above). Two parts that grew with every game played were cut: the learner keeps
+only the events of the current training iteration's games, which its progress
+report reads (`action_history` in `studies/campaign/learning.py`, cleared by
+`train` in `studies/campaign/run.py`), where at about 2 MB a game they would
+fill the allowance within days
+([record](../archive/records/memory_in_training_2026_11_18.md)); and the
+training process takes each finished game's result off its list as it reads it
+(`keep_playing` in `studies/campaign/run.py`), where keeping them grew it by
+about 1.25 GB an hour
+([record](../archive/records/training_process_memory_2026_11_20.md)). One part
+still grows with every game played: the run's manifest keeps a summary of every
+game (`runner` in `studies/campaign/run.py`), about 5.7 KB a game in
+`manifest.json` ([record](../archive/records/replay_memory_2026_12_05.md)). On
+the Windows PC, which allows 12 GB, memory limits about two and a half times
+sooner.
 
 Three things follow, inferred:
 
@@ -3612,8 +3641,8 @@ Three things follow, inferred:
   games at 64×2, 10 at 128×4, 6 at 256×8, 3 at 384×12 and 2 at 512×16: the 6 of
   the allowance keep it busy from 256×8 on, and all 10 performance cores would
   nearly keep it busy at 128×4.
-- **Memory grows with the search.** A search tree holds about 0.24 MB per
-  simulation, so at 800 simulations each concurrent game holds about 260 MB with
+- **Memory grows with the search.** A search tree holds about 0.17 MB per
+  simulation, so at 800 simulations each concurrent game holds about 200 MB with
   its other working memory, and memory, not the GPU, sets how many games can fill
   an inference batch (above, when memory would limit).
 - **What each part of a computer buys.** More cores, like a cheaper engine, raise
@@ -4648,23 +4677,30 @@ as wide a window of recent training samples as KataGo's, it outgrows everything
 else. KataGo drew its training samples uniformly from a moving window of its
 most recent ones, which grew from 250,000 to about 22 million over its main run
 ([Wu 2019](https://arxiv.org/abs/1902.10565), section 2), and AlphaGo Zero drew
-from its latest 500,000 games (section 8.6). Uncompressed, as the program keeps
-them now, 22 million training samples would take about 340 GB as saved, and
-more in memory (inferred). They compress well: pieces of the saved replay
-buffer one training sample long shrank about 9 times with zlib, and whole
-chunks of 2,000 training samples about 14 times
-([record](../archive/records/replay_memory_2026_12_05.md)), so the 22 million
-would take about 25 to 37 GB compressed (inferred). The search trees grow with
-the concurrent games, not with the games played: about 20 GB for 100
-concurrent games, about three for each core of the computer with 32 CPU cores
-above (inferred). One part grows with every game played: the run's manifest
-keeps a summary of each game, about 5.7 KB a game in `manifest.json` (same
-record), and is written out whole after every network update (`persist` in
+from its latest 500,000 games (section 8.6). As the program keeps them now,
+about 24 KB each in memory, 22 million training samples would take about
+530 GB (inferred; [record](../archive/records/run_memory_2026_12_06.md)). They
+compress well. Whole chunks of 2,000 training samples shrank about 14 times with
+zlib ([record](../archive/records/replay_memory_2026_12_05.md)), but a
+minibatch draws its training samples at random, so a replay buffer kept
+compressed would keep them one by one: a training sample's network input
+compressed alone took 1.9 to 2.7 KB
+([record](../archive/records/run_memory_2026_12_06.md)), and the 22 million
+would take about 45 to 65 GB (inferred). The search trees grow with the
+concurrent games, not with the games played: about 20 GB for 100 concurrent
+games, about three for each core of the computer with 32 CPU cores above, and
+about half that with trees that saved a copy only at a state a second
+simulation reaches (section 9.3; inferred). One part grows with every game
+played: the run's manifest keeps a summary of each game, about 5.7 KB a game in
+`manifest.json` ([record](../archive/records/replay_memory_2026_12_05.md)), and
+is written out whole after every network update (`persist` in
 `studies/campaign/run.py`), so at 900,000 games it would be about 5 GB
 (inferred). The network itself is small beside these (section 9.3). So such a
-run would need about 55 to 70 GB for its own processes, with the replay buffer
-compressed and the manifest's game summaries kept out of memory, and more than
-a desktop computer holds with the replay buffer as it is now (inferred).
+run would need about 70 to 90 GB for its own processes with the replay buffer
+compressed in memory and the manifest's game summaries kept out of it, or about
+25 GB with the replay buffer on disk, from which a training step would read its
+minibatch of 256 training samples, about 4 MB; and more than a desktop computer
+holds with the replay buffer as it is now (inferred).
 Neither a compressed replay buffer nor one kept on disk is built.
 
 **What the whole game would cost.** Everything above is for the campaign, 37
@@ -4699,9 +4735,11 @@ The first column holds if a network learns in proportion to the decisions it
 is trained on, the second if it learns in proportion to the games: a game gives
 one final score to all its decisions, and a whole game spreads it over 7 to 17
 times as many. Which holds here is not known. Memory grows as well: each saved
-copy in the search tree, about 144 KB now, would hold a state some ten times
-larger, about 2 GB for a game's tree at 800 simulations, and each training
-sample would be about 15 times larger (inferred). Three changes would shrink
+copy in the search tree, about 110 KB now, would hold a state some ten times
+larger, about 1 to 1.5 GB for a game's tree at 800 simulations, about half that
+with trees that saved fewer copies (section 9.3), and each training sample would
+be about 15 times larger, about 360 KB in memory as the program keeps them now
+(inferred). Three changes would shrink
 every number in the table, and none is built or measured for the whole game:
 fewer simulations a decision, which Gumbel search made possible on 9×9 Go
 (above); an engine whose work for one network evaluation grows with the nation
