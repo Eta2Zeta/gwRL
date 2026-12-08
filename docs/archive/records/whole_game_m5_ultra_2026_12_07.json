@@ -1,0 +1,365 @@
+{
+ "record": "docs/archive/records/whole_game_m5_ultra_2026_12_07.md",
+ "question": "When the whole game is built, how long would one Mac Studio with the best M5 Ultra and enough memory, all its cores training continuously, take to bring all three alliances to superhuman strength? (the owner, 7 December 2026)",
+ "measured_here": {
+  "this_mac": "Apple M4 Max, 10 performance and 4 efficiency CPU cores, 32-core GPU, 36 GB (sysctl hw.perflevel0/1.physicalcpu, hw.memsize; system_profiler SPDisplaysDataType), 410 GB/s",
+  "campaign_cpu_ms_per_evaluation": 1.166,
+  "campaign_superhuman_evaluations": [
+   107200000000.0,
+   182200000000.0
+  ],
+  "whole_game_decisions_per_game_ratio": [
+   7.0,
+   17.0
+  ],
+  "whole_game_network_arithmetic_ratio": 14.6,
+  "whole_game_cpu_per_evaluation_ratio_inferred": [
+   5,
+   8,
+   15
+  ],
+  "mac_gpu_campaign_256x16_evaluations_per_second": {
+   "self_play_gpu_and_cores_limiting_together": 7600,
+   "gpu_alone_marginal_0_11_ms_a_state": 9091
+  }
+ },
+ "published": {
+  "apple_tech_specs": {
+   "m5_ultra_30_core": "10 super cores and 20 performance cores, 64-core GPU",
+   "m5_ultra_36_core": "36-core CPU, 80-core GPU, 32-core Neural Engine",
+   "memory_bandwidth_tb_s": 1.2,
+   "memory_gb": [
+    96,
+    256,
+    512
+   ],
+   "memory_note": "256 GB and 512 GB only with the 36-core CPU and 80-core GPU",
+   "max_continuous_power_w": 480,
+   "neural_accelerators": "listed among the chip's features"
+  },
+  "notebookcheck_m5_ultra": {
+   "split_36_core": "12 super cores at 4.6 GHz, 24 performance cores at 4.4 GHz",
+   "announced": "2026-08-25",
+   "cinebench_2026_multi": 16900,
+   "cinebench_2024_multi": 4630,
+   "geekbench_6_multi": [
+    38414,
+    38697
+   ],
+   "page_modified": "2026-11-17"
+  },
+  "pokde_review": {
+   "machines": "Mac Studio M5 Ultra 36-core CPU, 80-core GPU, 256 GB against Mac Studio M4 Max 16-core CPU, 40-core GPU, 128 GB",
+   "updated": "2026-11-23",
+   "cinebench_2026_cpu_multi": {
+    "m5_ultra": 17850,
+    "m4_max_16": 7934
+   },
+   "cinebench_2024_cpu_multi": {
+    "m5_ultra": 3073,
+    "m4_max_16": 2085
+   },
+   "cinebench_2026_gpu": {
+    "m5_ultra": 139888,
+    "m4_max_40": 68131
+   },
+   "cinebench_2024_gpu": {
+    "m5_ultra": 32139,
+    "m4_max_40": 16094
+   },
+   "3dmark_steel_nomad": {
+    "m5_ultra": 8043,
+    "m4_max_40": 3757
+   },
+   "3dmark_solar_bay_extreme": {
+    "m5_ultra": 27213,
+    "m4_max_40": 11955
+   },
+   "gpu_clock": "M5 Ultra about 1.3 to 1.6 GHz on 4-bit model runs, M4 Max 1,578 MHz"
+  },
+  "bpetrynski_table": {
+   "updated": "2026-11-10",
+   "cinebench_source": "cpu-monkey.com",
+   "cinebench_2026_multi": {
+    "m4_pro_14": 6602,
+    "m4_max_16": 7830,
+    "m5_max_18": 9278,
+    "m5_ultra_36": 16971
+   },
+   "cinebench_2024_multi": {
+    "m4_pro_14": 1742,
+    "m4_max_16": 2072,
+    "m5_max_18": 2377,
+    "m5_ultra_36": 4630
+   },
+   "geekbench_7_metal": {
+    "m4_max_40": 207103,
+    "m5_max_40": 240329,
+    "m5_ultra_80": 343652
+   }
+  },
+  "m4_max_memory_bandwidth_gb_s": {
+   "14-core CPU, 32-core GPU": 410,
+   "16-core CPU, 40-core GPU": 546
+  },
+  "pytorch_mps_2_15": "Hugging Face's post on PyTorch 2.15's MPS backend (20 October 2026) names no use of the M5 GPU's Neural Accelerators for any operation or data type, and gives no float32 matrix-multiplication result",
+  "katago_auxiliary_targets": "Wu 2019, arXiv 1902.10565v5, section 5.2 and table 2: removing the ownership and score targets made training about 1.65 times slower to the same Elo, in 2-day ablation runs"
+ },
+ "sources": {
+  "apple_tech_specs": "https://support.apple.com/en-us/128107, read 7 December 2026",
+  "notebookcheck_m5_ultra": "https://www.notebookcheck.net/Apple-M5-Ultra-Processor-Benchmarks-and-Specs.1445843.0.html",
+  "pokde_review": "https://pokde.net/review/mac-studio-m5-ultra-review",
+  "bpetrynski_table": "https://bpetrynski.github.io/apple-m-chips-benchmarks/",
+  "pytorch_mps_2_15": "https://huggingface.co/blog/mps-pytorch-2-15",
+  "katago": "https://arxiv.org/abs/1902.10565",
+  "campaign_and_whole_game": "docs/archive/records/whole_game_size_2026_12_06.json (inferred and measured.run_measured)",
+  "mac_gpu": "docs/archive/records/self_play_speed_256x16_2026_11_24.md",
+  "tree_and_sample_sizes": "docs/design/README.md section 11, What the whole game would cost"
+ },
+ "inferred": {
+  "cpu_ratio_vs_mac": [
+   2.56,
+   2.7
+  ],
+  "efficiency_core_worth": [
+   0.19,
+   0.35
+  ],
+  "mac_performance_core_equivalents": [
+   10.8,
+   11.4
+  ],
+  "m5_ultra_performance_core_equivalents": [
+   27.5,
+   30.8
+  ],
+  "cpu_feed_campaign_evaluations_per_second": [
+   23600.0,
+   26400.0
+  ],
+  "gpu_ratio_vs_mac": [
+   2.07,
+   2.93
+  ],
+  "pokde_gpu_ratios_vs_m4_max_40_core": {
+   "Cinebench 2026 GPU": 2.05,
+   "Cinebench 2024 GPU": 2.0,
+   "3DMark Steel Nomad": 2.14,
+   "3DMark Solar Bay Extreme": 2.28
+  },
+  "gpu_capacity_whole_game_evaluations_per_second": {
+   "256x16": [
+    1080.0,
+    1820.0
+   ],
+   "384x20": [
+    390.0,
+    660.0
+   ]
+  },
+  "cases": {
+   "256x16, cpu 5x, as the GPU runs now": {
+    "rate": [
+     1080,
+     1822
+    ],
+    "same_decisions_years": [
+     1.9,
+     5.3
+    ],
+    "same_games_years": [
+     13,
+     91
+    ],
+    "cpu_feed": [
+     4721,
+     5287
+    ],
+    "gpu_capacity": [
+     1080,
+     1822
+    ],
+    "limit": "GPU"
+   },
+   "256x16, cpu 8x, as the GPU runs now": {
+    "rate": [
+     1080,
+     1822
+    ],
+    "same_decisions_years": [
+     1.9,
+     5.3
+    ],
+    "same_games_years": [
+     13,
+     91
+    ],
+    "cpu_feed": [
+     2951,
+     3304
+    ],
+    "gpu_capacity": [
+     1080,
+     1822
+    ],
+    "limit": "GPU"
+   },
+   "256x16, cpu 15x, as the GPU runs now": {
+    "rate": [
+     1080,
+     1762
+    ],
+    "same_decisions_years": [
+     1.9,
+     5.3
+    ],
+    "same_games_years": [
+     13,
+     91
+    ],
+    "cpu_feed": [
+     1574,
+     1762
+    ],
+    "gpu_capacity": [
+     1080,
+     1822
+    ],
+    "limit": "both"
+   },
+   "384x20, cpu 5x, as the GPU runs now": {
+    "rate": [
+     391,
+     659
+    ],
+    "same_decisions_years": [
+     5.2,
+     14.8
+    ],
+    "same_games_years": [
+     36,
+     251
+    ],
+    "cpu_feed": [
+     4721,
+     5287
+    ],
+    "gpu_capacity": [
+     391,
+     659
+    ],
+    "limit": "GPU"
+   },
+   "384x20, cpu 8x, as the GPU runs now": {
+    "rate": [
+     391,
+     659
+    ],
+    "same_decisions_years": [
+     5.2,
+     14.8
+    ],
+    "same_games_years": [
+     36,
+     251
+    ],
+    "cpu_feed": [
+     2951,
+     3304
+    ],
+    "gpu_capacity": [
+     391,
+     659
+    ],
+    "limit": "GPU"
+   },
+   "384x20, cpu 15x, as the GPU runs now": {
+    "rate": [
+     391,
+     659
+    ],
+    "same_decisions_years": [
+     5.2,
+     14.8
+    ],
+    "same_games_years": [
+     36,
+     251
+    ],
+    "cpu_feed": [
+     1574,
+     1762
+    ],
+    "gpu_capacity": [
+     391,
+     659
+    ],
+    "limit": "GPU"
+   },
+   "cpu 5x, if the GPU kept up": {
+    "rate": [
+     4721,
+     5287
+    ],
+    "same_decisions_years": [
+     0.6,
+     1.2
+    ],
+    "same_games_years": [
+     4,
+     21
+    ]
+   },
+   "cpu 8x, if the GPU kept up": {
+    "rate": [
+     2951,
+     3304
+    ],
+    "same_decisions_years": [
+     1.0,
+     2.0
+    ],
+    "same_games_years": [
+     7,
+     33
+    ]
+   },
+   "cpu 15x, if the GPU kept up": {
+    "rate": [
+     1574,
+     1762
+    ],
+    "same_decisions_years": [
+     1.9,
+     3.7
+    ],
+    "same_games_years": [
+     13,
+     62
+    ]
+   }
+  },
+  "games_in_play_to_fill_gpu_256x16": {
+   "cpu 5x": [
+    20,
+    33
+   ],
+   "cpu 8x": [
+    31,
+    53
+   ],
+   "cpu 15x": [
+    59,
+    100
+   ]
+  },
+  "tree_gb_per_game_at_800_simulations": [
+   1.0,
+   1.5
+  ],
+  "sample_kb_in_memory_whole_game": 360,
+  "replay_150000_samples_gb": 54
+ },
+ "method": "whole_game_m5_ultra.py below, run from the repository root on 7 December 2026 at commit 4dfd1e2. The M5 Ultra's CPU is taken as Cinebench 2026's all-core ratio to the M4 Pro's 14 cores, which are this Mac's, and this Mac's 14 cores as 10 performance cores plus 4 efficiency cores worth 0.19 to 0.35 of one; each performance core's worth then feeds 857.5 of the campaign's network evaluations a second, as in the training run at 256x16. The M5 Ultra's GPU is taken as 2.07 (Geekbench 7 Metal against the 40-core M4 Max, scaled by 32/40) to 2.93 (memory bandwidth) times this Mac's, and a whole game's state as 14.6 times a campaign state's arithmetic on the GPU. Its speed on this program was not measured. Cinebench 2024's all-core scores disagree between sources (3,073 by Pokde, 4,630 by Notebookcheck) and were not used.",
+ "script": "\"\"\"Work out what training the whole game would cost on one Mac Studio with the\nM5 Ultra (36-core CPU, 80-core GPU), from the campaign's measured speed on this\nMac (M4 Max, 14-core CPU, 32-core GPU) and published benchmarks of both chips.\n\nRun from the repository root: python3 whole_game_m5_ultra.py <out.json>\n\"\"\"\nimport json, sys\n\nearlier = json.load(open(\"docs/archive/records/whole_game_size_2026_12_06.json\"))\ninf = earlier[\"inferred\"]\nrun = earlier[\"measured\"][\"run_measured\"]\ncampaign_evals = inf[\"campaign_superhuman_evaluations\"]          # 107.2e9 and 182.2e9\ndecisions_ratio = inf[\"ratios\"][\"decisions_per_game\"]            # 7.0 and 17.0\nzones_ratio = inf[\"ratios\"][\"zones_network_arithmetic\"]          # 14.6\ncpu_ratio = inf[\"ratios\"][\"cpu_per_evaluation_inferred\"]         # 5, 8, 15\ncpu_s_per_eval = run[\"cpu_ms_per_evaluation\"] / 1000             # 1.166 ms of a core\nevals_per_busy_core = 1 / cpu_s_per_eval                         # 857.5 a second\n\n# CPU: Cinebench 2026, all cores. This Mac's 14 cores (10 performance, 4\n# efficiency) are the M4 Pro's 14 (bpetrynski table, from cpu-monkey).\ncb26_m4_14 = 6602\ncb26_m4max_16 = {\"cpu-monkey\": 7830, \"Pokde\": 7934}\ncb26_m5_ultra_36 = {\"Notebookcheck\": 16900, \"cpu-monkey\": 16971, \"Pokde\": 17850}\ncpu_ratio_vs_mac = [min(cb26_m5_ultra_36.values()) / cb26_m4_14,\n                    max(cb26_m5_ultra_36.values()) / cb26_m4_14]\n# This Mac's 14 cores in performance cores' worth: 10 plus 4 efficiency cores at\n# 0.19 (from the M4 Max 16-core minus the M4 Pro 14-core, which differ by two\n# performance cores) to 0.35 of one.\nw = [(cb26_m4_14 - 10 * (cb26_m4max_16[\"cpu-monkey\"] - cb26_m4_14) / 2) / 4\n     / ((cb26_m4max_16[\"cpu-monkey\"] - cb26_m4_14) / 2), 0.35]\nmac_p_equiv = [10 + 4 * min(w), 10 + 4 * max(w)]\nm5_p_equiv = [cpu_ratio_vs_mac[0] * mac_p_equiv[0], cpu_ratio_vs_mac[1] * mac_p_equiv[1]]\ncpu_feed_campaign = [x * evals_per_busy_core for x in m5_p_equiv]  # network evaluations a second\n\n# GPU: this Mac's GPU at 256x16 on the campaign, record self_play_speed_256x16_2026_11_24:\n# 7,600 a second in self-play with the inference server busy 94%, 0.11 ms a state\n# alone (about 9,100 a second) for inference batches of 64 states and more.\nmac_gpu_campaign_256x16 = [7600, 1 / 0.00011]\n# The M5 Ultra's 80-core GPU against this Mac's 32-core one: Geekbench 7 Metal\n# against the 40-core M4 Max scaled by 32/40 (low), memory bandwidth 1,200 against\n# 410 GB/s (high); Pokde's Cinebench and 3DMark GPU tests against the 40-core\n# M4 Max, scaled the same way, and the GPU cores times clock fall between.\ngb7_metal = {\"M4 Max 40-core\": 207103, \"M5 Ultra 80-core\": 343652}\npokde_gpu_vs_m4max40 = {\"Cinebench 2026 GPU\": 139888 / 68131, \"Cinebench 2024 GPU\": 32139 / 16094,\n                        \"3DMark Steel Nomad\": 8043 / 3757, \"3DMark Solar Bay Extreme\": 27213 / 11955}\ngpu_ratio_vs_mac = [gb7_metal[\"M5 Ultra 80-core\"] / (gb7_metal[\"M4 Max 40-core\"] * 32 / 40), 1200 / 410]\ngpu_capacity_world = {\n    \"256x16\": [mac_gpu_campaign_256x16[0] / zones_ratio * gpu_ratio_vs_mac[0],\n               mac_gpu_campaign_256x16[1] / zones_ratio * gpu_ratio_vs_mac[1]],\n}\ngpu_capacity_world[\"384x20\"] = [x * 0.34 / 0.94 for x in gpu_capacity_world[\"256x16\"]]\n\nyear = 365.25 * 86400\ndef years(rates):\n    lo, hi = min(rates), max(rates)\n    dec = [campaign_evals[0] / hi / year, campaign_evals[1] / lo / year]\n    games = [dec[0] * decisions_ratio[0], dec[1] * decisions_ratio[1]]\n    return {\"rate\": [round(lo), round(hi)],\n            \"same_decisions_years\": [round(dec[0], 1), round(dec[1], 1)],\n            \"same_games_years\": [round(games[0]), round(games[1])]}\n\nout = {\"cpu_ratio_vs_mac\": [round(x, 2) for x in cpu_ratio_vs_mac],\n       \"efficiency_core_worth\": [round(x, 2) for x in w],\n       \"mac_performance_core_equivalents\": [round(x, 1) for x in mac_p_equiv],\n       \"m5_ultra_performance_core_equivalents\": [round(x, 1) for x in m5_p_equiv],\n       \"cpu_feed_campaign_evaluations_per_second\": [round(x, -2) for x in cpu_feed_campaign],\n       \"gpu_ratio_vs_mac\": [round(x, 2) for x in gpu_ratio_vs_mac],\n       \"pokde_gpu_ratios_vs_m4_max_40_core\": {k: round(v, 2) for k, v in pokde_gpu_vs_m4max40.items()},\n       \"gpu_capacity_whole_game_evaluations_per_second\": {k: [round(x, -1) for x in v] for k, v in gpu_capacity_world.items()},\n       \"cases\": {}}\nfor net in (\"256x16\", \"384x20\"):\n    for name, k in cpu_ratio.items():\n        cpu = [x / k for x in cpu_feed_campaign]\n        gpu = gpu_capacity_world[net]\n        rates = [min(cpu[0], gpu[0]), min(cpu[1], gpu[1])]\n        out[\"cases\"][f\"{net}, cpu {k}x, as the GPU runs now\"] = dict(\n            years(rates), cpu_feed=[round(x) for x in cpu], gpu_capacity=[round(x) for x in gpu],\n            limit=\"GPU\" if max(gpu) < min(cpu) else (\"CPU\" if min(gpu) > max(cpu) else \"both\"))\nfor name, k in cpu_ratio.items():\n    out[\"cases\"][f\"cpu {k}x, if the GPU kept up\"] = years([x / k for x in cpu_feed_campaign])\n\n# How many games in play would keep the GPU busy, and their search trees: the\n# campaign run played 20 games on a median of 6.4 cores, 274 network evaluations\n# a second each; a whole game's each makes 1/k of that on the same share of a core.\nper_game = run[\"mac_evaluations_per_second\"] / 20\ngames_in_play = {f\"cpu {k}x\": [round(min(gpu_capacity_world['256x16']) * k / per_game),\n                               round(max(gpu_capacity_world['256x16']) * k / per_game)]\n                 for k in cpu_ratio.values()}\nout[\"games_in_play_to_fill_gpu_256x16\"] = games_in_play\nout[\"tree_gb_per_game_at_800_simulations\"] = [1.0, 1.5]          # design document section 11\nout[\"sample_kb_in_memory_whole_game\"] = 360                      # design document section 11\nout[\"replay_150000_samples_gb\"] = round(150000 * 360e3 / 1e9)\njson.dump(out, open(sys.argv[1], \"w\"), indent=1)\nprint(json.dumps(out, indent=1))\n"
+}

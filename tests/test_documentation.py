@@ -30,8 +30,9 @@ CITED_DOCUMENT = re.compile(r"\bdocs/[A-Za-z0-9_./-]*[A-Za-z0-9_/]")
 DATED_NAME = re.compile(r"(19|20)\d\d[_-]\d\d[_-]\d\d")
 STAGE_NAME = re.compile(r"^(m\d+|milestones?|stage_\w+)$")
 STAGE_FILE = re.compile(r"(^|_)m\d+_")
-# The labels of the engine's build stages. "M4 Max" is the machine, not a stage.
-STAGE_LABEL = re.compile(r"\bM(?:1[0-2]|\d)\b(?! Max)|\bStage [A-D]\b")
+# The labels of the engine's build stages. Apple's chips, such as the Mac's
+# "M4 Max" and the "M5 Ultra", are machines, not stages.
+STAGE_LABEL = re.compile(r"\bM(?:1[0-2]|\d)\b(?!\s+(?:Max|Pro|Ultra)\b)|\bStage [A-D]\b")
 # Pages about the board, whose Mediterranean sea zones are printed M1 to M12.
 BOARD_PAGES = ("docs/map_audits/", "game_content/maps/")
 # The page that states this rule has to name the labels it rules out.

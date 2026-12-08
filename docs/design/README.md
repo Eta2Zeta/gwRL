@@ -4719,7 +4719,8 @@ as large, since its layers work at every zone: 5.0 billion FLOPs at 256×16 and
 network evaluation, 1.17 ms of a CPU core in the training run at 256×16, grows
 with the state that every saved copy in the search tree holds (section 4.7) and
 with the forces of the nation acting; it is taken here as 5 to 15 times the
-campaign's. The CPU stays the limit: at 8 times, a computer with 16 CPU cores
+campaign's. Where the GPU can be chosen to match the CPU, the CPU stays the
+limit: at 8 times, a computer with 16 CPU cores
 would feed about 1,700 network evaluations a second, and a GPU with 3.3 times
 the arithmetic the Mac's did at 256×16, or 9.1 times at 384×20, would keep up.
 Such a computer would reach the campaign's yardstick above in 90 to 154 days,
@@ -4735,16 +4736,49 @@ computer:
 The first column holds if a network learns in proportion to the decisions it
 is trained on, the second if it learns in proportion to the games: a game gives
 one final score to all its decisions, and a whole game spreads it over 7 to 17
-times as many. Which holds here is not known. Memory grows as well: each saved
-copy in the search tree, about 110 KB now, would hold a state some ten times
-larger, about 1 to 1.5 GB for a game's tree at 800 simulations, about half that
-with trees that saved fewer copies (section 9.3), and each training sample would
-be about 15 times larger, about 360 KB in memory as the program keeps them now
-(inferred). Three changes would shrink
-every number in the table, and none is built or measured for the whole game:
-fewer simulations a decision, which Gumbel search made possible on 9×9 Go
-(above); an engine whose work for one network evaluation grows with the nation
-acting rather than with the whole state; and fewer decisions a game.
+times as many. Which holds here is not known. The campaign's values hint at the
+second: trained on 1,324 saved games, they predicted 330 held-out games best
+after drawing each training sample once or twice, and then fitted their
+training games instead ([Q-015](../questions.md#answered),
+[record](../archive/records/value_loss_weights_2026_11_21.md)). Memory grows as
+well: each saved copy in the search tree, about 110 KB now, would hold a state
+some ten times larger, about 1 to 1.5 GB for a game's tree at 800 simulations,
+about half that with trees that saved fewer copies (section 9.3), and each
+training sample would be about 15 times larger, about 360 KB in memory as the
+program keeps them now (inferred).
+
+On a Mac, whose GPU is part of the same chip as its CPU, the GPU would set the
+pace instead. A Mac Studio with the M5 Ultra, the largest Mac, has 36 CPU cores
+that do about 2.6 times the work of the 14 of the Mac's M4 Max in Cinebench, the
+work of 28 to 31 of the M4 Max's performance cores: enough to feed 3,000 to 3,300
+network evaluations of the whole game a second at 8 times the campaign's CPU
+time. Its 80-core GPU does about 2.1 to 2.9 times the work of the M4 Max's
+32-core one, by benchmarks and by memory bandwidth, and so would evaluate only
+1,080 to 1,820 states of the whole
+game a second at 256×16, in the 32-bit arithmetic the network runs in, and 390
+to 660 at 384×20 (inferred from published benchmarks; nothing was run on an M5
+Ultra; [record](../archive/records/whole_game_m5_ultra_2026_12_07.md)). At
+256×16 the whole game would then take 1.9 to 5.3 years if it needs as many
+decisions in all as the campaign, and 13 to 91 years if as many games, about as
+long as on the computer with 16 CPU cores above, whatever the engine's cost,
+with about half of its cores waiting at 8 times; at 384×20, 5.2 to 14.8 and 36
+to 251 years. Each core of its GPU has a matrix unit for the arithmetic of
+neural networks, which Apple calls a Neural Accelerator, but PyTorch's GPU
+backend for the Mac is not known to use it; only if the GPU kept up would the
+cores set the pace, at 0.6 to 3.7 and 4 to 62 years. It would need 256 GB of
+memory, not 96: 20 to 100 games in play would keep its GPU busy at 256×16, and
+their trees would take 20 to 150 GB and 150,000 training samples about 54 GB.
+
+Three changes would shrink every number above, and none is built or measured
+for the whole game: fewer simulations a decision, which Gumbel search made
+possible on 9×9 Go (above); an engine whose work for one network evaluation
+grows with the nation acting rather than with the whole state; and fewer
+decisions a game. A fourth would make each game teach more than its final
+scores: KataGo's network is trained also to predict who will own each point of
+the board at the end and the final score, and without those two targets KataGo
+needed about 1.65 times the training to reach the same strength
+([Wu 2019](https://arxiv.org/abs/1902.10565), section 5.2 and table 2); here the
+like would be who holds each zone at the game's end.
 
 **Unmeasured:** whether this game needs as many games as Go, whether a larger
 network or a longer search learns faster here for the same compute, and whether
