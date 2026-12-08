@@ -4615,7 +4615,21 @@ measured):
   instead, 23, 55 and 140 million at those points (table 6), the same yardstick
   at about 173 training samples a game here gives about 133,000, 318,000 and
   809,000 games. Whether this game needs as many is not known: it is the only
-  yardstick there is.
+  yardstick there is. It also carries over KataGo's learning from each game,
+  which came with techniques this program lacks. KataGo measured each by
+  training without it, in shorter runs of about two days
+  ([Wu 2019](https://arxiv.org/abs/1902.10565), section 5.2 and table 2):
+  without forced playouts and policy target pruning, which make its search try
+  more actions without letting those tries into its policy target, it needed
+  about 1.25 times the training to reach the same strength; without a second
+  policy target, the opponent's next move, about 1.30 times; and without
+  targets for who will own each point of the board at the end and for the
+  final score, about 1.65 times. This program trains on the final scores
+  (section 7.2) and has none of the rest, so it may need up to about 2.7 times
+  as many games as the yardstick until it has them (inferred). Of the other
+  three techniques KataGo measured, it has the like of two: full and fast
+  searches, KataGo's playout cap randomization (section 7.1), and a global
+  vector that every zone reads, KataGo's global pooling (section 6.6).
 
 **What it would cost here.** With 800 simulations on a quarter of the decisions
 and 150 on the rest, a game asks for about 217,000 network evaluations, 17 times
@@ -4764,21 +4778,34 @@ long as on the computer with 16 CPU cores above, whatever the engine's cost,
 with about half of its cores waiting at 8 times; at 384×20, 5.2 to 14.8 and 36
 to 251 years. Each core of its GPU has a matrix unit for the arithmetic of
 neural networks, which Apple calls a Neural Accelerator, but PyTorch's GPU
-backend for the Mac is not known to use it; only if the GPU kept up would the
-cores set the pace, at 0.6 to 3.7 and 4 to 62 years. It would need 256 GB of
+backend for the Mac is not known to use it. Apple's MLX library does: on a
+MacBook Pro with an M5 chip it produced a language model's first token about
+3.6 times as fast as on one with an M4 chip, in 16-bit arithmetic
+([Apple, 19 November 2025](https://machinelearning.apple.com/research/exploring-llms-mlx-m5)).
+Only if the GPU kept up, for instance with the network served through MLX by an
+inference server written for it, would the cores set the pace, at 0.6 to 3.7
+and 4 to 62 years. It would need 256 GB of
 memory, not 96: 20 to 100 games in play would keep its GPU busy at 256×16, and
 their trees would take 20 to 150 GB and 150,000 training samples about 54 GB.
 
-Three changes would shrink every number above, and none is built or measured
-for the whole game: fewer simulations a decision, which Gumbel search made
-possible on 9×9 Go (above); an engine whose work for one network evaluation
-grows with the nation acting rather than with the whole state; and fewer
-decisions a game. A fourth would make each game teach more than its final
-scores: KataGo's network is trained also to predict who will own each point of
-the board at the end and the final score, and without those two targets KataGo
-needed about 1.65 times the training to reach the same strength
-([Wu 2019](https://arxiv.org/abs/1902.10565), section 5.2 and table 2); here the
-like would be who holds each zone at the game's end.
+Three changes would shrink every number above, and none is built or measured.
+The first is fewer simulations a decision, which Gumbel search made possible
+on 9×9 Go: it learned with 2 simulations a move where MuZero did not learn with
+16 or fewer, and 16 simulations instead of 200 let its self-play feed training
+about 11 times as fast ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO),
+section 7 and table 1). A decision of a campaign game now asks for about 135
+network evaluations, 202,422 a game over a median of about 1,500 decisions
+([record](../archive/records/whole_game_size_2026_12_06.md)). The second is an
+engine whose work for one network evaluation grows with the nation acting
+rather than with the whole state, and the third fewer decisions a game. KataGo's
+targets besides the final score (*The games*, above) would only bring this
+program's learning from each game up to what every number above assumes. But a
+target for who holds each zone at the game's end would also give a game an end
+result for every zone, not only the three final scores that all its decisions
+share; those shared scores are why the second column may be the one that holds
+(inferred).
+What to do first is
+[Q-032](../questions.md#open-questions).
 
 **Unmeasured:** whether this game needs as many games as Go, whether a larger
 network or a longer search learns faster here for the same compute, and whether
@@ -4815,7 +4842,9 @@ Its first held-out evaluation, on 26 November after 55 network updates and
 network of the training run under the land-weighted score after 595 network
 updates in all three seats, though not at equal compute
 ([record](../archive/records/training_256x16_update_55_2026_11_26.md)).
-Held-out evaluations at regular intervals are not set up yet.
+Held-out evaluations at regular intervals are not set up yet. Whether a network
+is superhuman, though, only games against strong human players can tell, such
+as the owner's games against a network on the play page (section 9.5).
 
 #### How should a count count?
 
