@@ -896,7 +896,7 @@ function renderChoices() {
     ? [{ title: 'Units to build', note: 'A unit is bought for no place. In Place Units you put it at a factory, or a '
       + `ship at a shipyard, that has capacity left${made ? `. Here: ${made}` : ''}.`,
     keep: (entry) => entry.type === 'row' && here.builds.includes(entry) },
-    { title: here.builds.length ? `For ${zoneName(PLAY.zone)} itself` : null, keep: (entry) => {
+    { title: here.builds.length ? `For ${zoneName(PLAY.zone)} itself` : null, own: true, keep: (entry) => {
       if (entry.type === 'held') return here.held.includes(entry);
       return entry.type === 'subject'
         ? entry.from === PLAY.zone || entry.key === PLAY.armed || (!entry.from && entry.rows.some((row) => here.rows.includes(row)))
@@ -920,6 +920,11 @@ function renderChoices() {
       // What to know before choosing under this heading, where something under it can be chosen.
       if (notes[group.key] && entries.some((entry) => entry.type !== 'held')) {
         list.append(element('p', 'choice-group-note', notes[group.key]));
+      }
+      // And what to know about the chosen zone's own units under this heading.
+      const zoneNote = section.own && PLAY.decision?.zone_notes?.[PLAY.zone]?.[group.key];
+      if (zoneNote && entries.some((entry) => entry.type !== 'held')) {
+        list.append(element('p', 'choice-group-note', zoneNote));
       }
       // Units bought for no place compare best side by side.
       if (entries.length > 1 && entries.every((entry) => entry.type === 'row' && firstAction(entry).purchase)) {

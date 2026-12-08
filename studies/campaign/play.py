@@ -819,6 +819,8 @@ class PlayGame:
                           # In a movement phase: the units that cannot act, and why.
                           "held": self.text.held(kind, described, state, nation),
                           "group_notes": self.text.group_notes(kind, described, state, nation, battle),
+                          # The same for the units of one zone, shown where that zone is chosen.
+                          "zone_notes": self.text.zone_notes(kind, described, state, nation),
                           "groups": [list(group) for group in GROUPS], "actions": described}
         return self._decision
 

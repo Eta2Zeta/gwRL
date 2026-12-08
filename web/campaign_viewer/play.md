@@ -189,6 +189,17 @@ that list, and every action of the list can be reached from the panel.
   each landing, its sea zone and the ships there that can bombard now, and that
   more must sail there before Combat Movement ends
   (`ActionText.bombardment_note`).
+- **Moves into your own land.** Combat Movement offers a land unit only
+  attacks and boarding a transport, so a zone of yours next to the unit is not
+  among its choices. With a zone chosen, the heading of its land units names
+  those zones: "Beiping, Shantung and Shensi, next to Hopeh, are your own land.
+  A move into your own land is no attack, so Combat Movement does not offer it:
+  it is made in Noncombat Movement, by units that did not move in Combat
+  Movement (rulebook 7.3, page 44, and 11.1, page 74)." Land across a narrow
+  crossing, such as Hainan from Kwangtung, is named as such, since outside
+  combat only infantry-class units cross (rulebook 1.9, page 16)
+  (`ActionText.zone_notes`;
+  [movement, section 3](../../docs/engine/movement.md#3-combat-movement-and-noncombat-movement)).
 - **Units that cannot take a hit.** When you choose a casualty in a land
   battle, the heading of the casualties names your units in the battle that
   the choice leaves out, and the rule that does: "Your 3 Infantry, which

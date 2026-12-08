@@ -480,7 +480,7 @@ class ActionTextTests(unittest.TestCase):
         nodes = env.context()["geography"]["nodes"]
         rng = random.Random(77)
         groups = {key for key, _ in GROUPS}
-        described, kinds, tones, whys, casualties = 0, set(), set(), set(), 0
+        described, kinds, tones, whys, casualties, own_land = 0, set(), set(), set(), 0, 0
         while not env.is_terminal():
             if env.decision_kind() == "chance":
                 env.resolve_chance()
@@ -527,6 +527,16 @@ class ActionTextTests(unittest.TestCase):
                     self.assertNotIn("_", entry["text"] + entry["label"], entry)
                     self.assertTrue(entry["text"].startswith("Each " if len(entry["units"]) > 1 else "It "))
                     whys.add(entry["why"].split(" (")[0].split(":")[0].split(";")[0])
+            # In Combat Movement no land move the engine offers ends in land the page names as the
+            # mover's own, next to where the unit stands.
+            if kind == "combat_movement":
+                for zone, notes in text.zone_notes(kind, items, state, nation).items():
+                    self.assertNotIn("_", notes["land"])
+                    own_land += 1
+                for item in items:
+                    if item["kind"] == "movement_route" and item["unit"] in state["units"]:
+                        owner = state["units"][item["unit"]]["owner"]
+                        self.assertNotIn(item["to"], text.own_land_next_to(state, owner, item["from"]), item["label"])
             # At a land casualty, the page's limits leave exactly the units the engine offers.
             if kind == "land_casualty":
                 battle = actions[0].raw["parameters"]["battle"]
@@ -536,6 +546,7 @@ class ActionTextTests(unittest.TestCase):
                 casualties += 1
             env.apply_action(rng.choice(actions))
         self.assertGreater(casualties, 0)
+        self.assertGreater(own_land, 0)
         self.assertGreater(described, 5000)
         self.assertGreater(len(kinds), 30)
         self.assertLessEqual({"go", "attack", "air", "money", "chance", "plain"}, tones)
@@ -860,6 +871,43 @@ class ActionTextTests(unittest.TestCase):
         self.assertEqual(sorted(text.casualty_limits(state, "battle")["candidates"]),
                          ["bomber", "infantry-1", "infantry-2"])
         self.assertEqual(text.casualty_note(state, "battle", ["infantry-1", "infantry-2", "bomber"], "japan"), "")
+
+    def test_combat_movement_names_the_own_land_next_to_a_zone(self):
+        # The owner's question of 8 December 2026: Japan's Infantry in Hopeh was offered attacks on Suiyuan and
+        # Szechwan, but no move into Shensi, which Japan had taken from the CCP in its turn before.
+        text = ActionText(make_env(1, calendar_rounds=1).context())
+        territories = {zone: {"possessor": holder} for zone, holder in (
+            ("land_china_hopeh", "japan"), ("land_china_beiping", "japan"), ("land_china_shantung", "japan"),
+            ("land_china_shensi", "japan"), ("land_china_suiyuan", "ccp"), ("land_china_szechwan", "kmt"))}
+        state = {"territories": territories,
+                 "units": {"infantry": {"type": "infantry", "owner": "japan", "zone": "land_china_hopeh"}}}
+        described = [{"kind": "movement_route", "group": "land", "unit": "infantry", "from": "land_china_hopeh",
+                      "to": to} for to in ("land_china_suiyuan", "land_china_szechwan")]
+        self.assertEqual(text.own_land_next_to(state, "japan", "land_china_hopeh"),
+                         ["land_china_beiping", "land_china_shantung", "land_china_shensi"])
+        self.assertEqual(text.zone_notes("combat_movement", described, state, "japan"), {"land_china_hopeh": {
+            "land": "Beiping, Shantung and Shensi, next to Hopeh, are your own land. A move into your own land is no "
+                    "attack, so Combat Movement does not offer it: it is made in Noncombat Movement, by units that "
+                    "did not move in Combat Movement (rulebook 7.3, page 44, and 11.1, page 74)."}})
+        # Noncombat Movement offers such moves, so it has no such note; nor has a zone whose neighbours are all
+        # someone else's.
+        self.assertEqual(text.zone_notes("non_combat_movement", described, state, "japan"), {})
+        for zone in ("land_china_beiping", "land_china_shantung", "land_china_shensi"):
+            territories[zone]["possessor"] = "kmt"
+        self.assertEqual(text.zone_notes("combat_movement", described, state, "japan"), {})
+        # Land across a narrow crossing is named as such: outside combat only infantry-class units cross.
+        territories.update({zone: {"possessor": holder} for zone, holder in (
+            ("land_kwangtung", "japan"), ("land_hainan", "japan"), ("land_china_hunan", "japan"),
+            ("land_china_kweichow", "kmt"), ("land_china_yunnan", "kmt"))})
+        state["units"]["infantry"]["zone"] = "land_kwangtung"
+        described = [{"kind": "movement_route", "group": "land", "unit": "infantry", "from": "land_kwangtung",
+                      "to": "land_china_kweichow"}]
+        self.assertEqual(text.zone_notes("combat_movement", described, state, "japan"), {"land_kwangtung": {
+            "land": "Hunan, next to Kwangtung, and Hainan, next to it across a narrow crossing, are your own land. A "
+                    "move into your own land is no attack, so Combat Movement does not offer it: it is made in "
+                    "Noncombat Movement, by units that did not move in Combat Movement (rulebook 7.3, page 44, and "
+                    "11.1, page 74), and across a narrow crossing by infantry-class units only (rulebook 1.9, "
+                    "page 16)."}})
 
 
 if __name__ == "__main__":

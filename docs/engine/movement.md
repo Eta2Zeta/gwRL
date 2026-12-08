@@ -49,9 +49,14 @@ offers it: no river on this map is confirmed as navigable.
 
 ## 3. Combat Movement and Noncombat Movement
 
-**Combat Movement lists only attacks.** A land unit's move is offered there
-only if it ends in land held by an enemy, or by a nation the mover may attack.
-Moves into one's own or friendly land wait for Noncombat Movement. Attacking
+**Combat Movement lists only attacks.** In Combat Movement a player declares
+the combats and moves the units that take part in them; Noncombat Movement
+moves the units that did not move in Combat Movement (rulebook 7.3, page 44,
+and 9.1, page 54). So a land unit's move is offered in Combat Movement only if
+it ends in land held by an enemy, or by a nation the mover may attack
+(`landRouteAttacks`). Moves into one's own or friendly land wait for
+Noncombat Movement, although a move to an attack may pass through such land on
+its way. Attacking
 land of a nation one is not yet at war with declares that war
 ([politics](politics.md)). Attacking land that was a warlord's, the CCP's or
 the KMT's at the start declares war on all of China outside the mover's
@@ -69,9 +74,12 @@ decides which border terrain and river crossing count against that unit, and
 where it may retreat to ([land combat](land_combat.md)). An attack on an empty
 zone also registers a battle.
 
-**Noncombat Movement lists everything else.** A unit may enter land its nation
-has held since the turn began, friendly land, and land a warlord handed over
-this turn by joining. It may not enter land captured this turn.
+**Noncombat Movement lists everything else**, for the units that did not move
+in Combat Movement (rulebook 11.1, page 74; the one exception is
+[land given away](#6-leaving-land-that-was-given-away)).
+A unit may enter land its nation has held since the turn began, friendly land,
+and land a warlord handed over this turn by joining. It may not enter land
+captured this turn (rulebook 11.1).
 
 **A rail move is offered only where walking does not reach.** Where an ordinary
 move ends in the same zone, the rail move would only use up rail capacity, so it

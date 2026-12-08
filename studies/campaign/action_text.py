@@ -921,6 +921,47 @@ class ActionText:
                 notes["sea"] = bombardment
         return notes
 
+    def own_land_next_to(self, state: Mapping[str, Any], nation: Any, zone: Any) -> list[str]:
+        """The land zones that share a passable border with `zone` and that `nation` holds, by name."""
+        territories = state.get("territories") or {}
+        return sorted({border["neighbor_id"] for border in (self.nodes.get(zone) or {}).get("neighbors") or ()
+                       if border.get("passable", True) and border.get("neighbor_id") in territories
+                       and territories[border["neighbor_id"]].get("possessor") == nation}, key=self.zone)
+
+    def zone_notes(self, kind: str, described: list[Mapping[str, Any]], state: Mapping[str, Any],
+                   nation: Any) -> dict[str, dict[str, str]]:
+        """What a person should know before choosing for the units of one zone, by zone and then by the
+        key of the heading they are listed under. In Combat Movement, under the land units of each zone
+        where a land unit of `nation` has a choice: the zones next to it that are `nation`'s own land,
+        which Combat Movement never offers, since a move into them is no attack (`landRouteAttacks` in
+        src/movement.cpp; docs/engine/movement.md, section 3). Land across a narrow crossing is named as
+        such: outside combat only infantry-class units cross to it."""
+        if kind != "combat_movement":
+            return {}
+        territories, units = state.get("territories") or {}, state.get("units") or {}
+        zones = {item["from"] for item in described if item.get("group") == "land" and item.get("from") in territories
+                 and (units.get(item.get("unit")) or {}).get("owner") == nation}
+        notes = {}
+        for zone in sorted(zones):
+            own = self.own_land_next_to(state, nation, zone)
+            if not own:
+                continue
+            # Land across a narrow crossing is next to the zone too, but only infantry-class units cross
+            # to it outside combat (rulebook 1.9, page 16).
+            narrow = {border["neighbor_id"] for border in self.nodes[zone].get("neighbors") or ()
+                      if border.get("narrow_crossing")}
+            plain = [self.zone(other) for other in own if other not in narrow]
+            strait = [self.zone(other) for other in own if other in narrow]
+            places = ", and ".join(([f"{listed(plain)}, next to {self.zone(zone)}"] if plain else []) + (
+                [f"{listed(strait)}, next to {'it' if plain else self.zone(zone)} across a narrow crossing"]
+                if strait else []))
+            notes[zone] = {"land": f"{places}, {'is' if len(own) == 1 else 'are'} your own land. A move into your own "
+                                   "land is no attack, so Combat Movement does not offer it: it is made in Noncombat "
+                                   "Movement, by units that did not move in Combat Movement (rulebook 7.3, page 44, "
+                                   "and 11.1, page 74)" + (", and across a narrow crossing by infantry-class units "
+                                                           "only (rulebook 1.9, page 16)" if strait else "") + "."}
+        return notes
+
     def bombardment_note(self, state: Mapping[str, Any], nation: Any) -> str:
         """Shore bombardment for the landings `nation` has declared: it is chosen in the Combat phase as
         each landing begins, up to one ship for each unit landing, from the ships in the landing's sea zone
