@@ -326,18 +326,25 @@ takes is not known.
   proportion to its games.
 - **B, make the training cheaper first, measure it on the campaign, then choose
   the computer.** In this order, on the Mac:
-  1. **Gumbel search,** built into the search (`src/search.cpp`) and compared
-     with the present search in two training runs of equal wall-clock time from
-     the same network, on the 24 held-out seeds
+  1. **Gumbel search**
+     ([how it works](design/README.md#should-the-search-be-gumbel-search),
+     with decision 612 searched both ways): at a decision's root it tries a
+     draw of at most 16 legal actions from the network's probabilities, gives
+     the better of them more simulations in halving rounds, each of which drops
+     the worse half, and trains the network toward its own probabilities
+     shifted by what the simulations found, instead of toward the visit shares.
+     It would be built into the search (`src/search.cpp`) and compared with the
+     present search in two training runs of equal wall-clock time from the same
+     network, on the 24 held-out seeds
      ([section 10](design/README.md#10-measuring-strength)). On 9×9 Go it
      learned with 2 simulations a move where MuZero did not learn with 16 or
      fewer, and 16 simulations instead of 200 let its self-play feed training
      about 11 times as fast
      ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO),
-     section 7 and table 1). At 16 to 32 simulations a decision, a campaign
-     game would ask for about 4 to 10 times fewer network evaluations
-     (inferred); whether such a game teaches as much is what the two runs
-     measure.
+     section 7 and table 1). At 16 to 32 simulations a decision, against about
+     135 network evaluations a decision now, a campaign game would ask for 4
+     to 8 times fewer (inferred); whether such a game teaches as much is what
+     the two runs measure.
   2. **The targets KataGo trained on besides the final score:** who holds each
      zone at the game's end, and a second policy target, the action played
      next, as KataGo predicted the opponent's next move. Each is a new output
@@ -367,10 +374,12 @@ takes is not known.
 
 **Recommendation.** B. No computer bought now decides whether the whole game
 takes months, years or decades; the measurements of choice B do, and they need
-only the Mac and the owner's time. Step 1 is the largest change and the
-quickest to measure. The part `6-air-landing-fix` of the training run at
-256×16, resumed on 8 December, can go on until step 1 is built; the two runs of
-step 1 then need the Mac's allowance for a few days each. A Mac Studio with the
+only the Mac and the owner's time. Gumbel search, the first item, is the
+largest change and the quickest to measure. The part `6-air-landing-fix` of the
+training run at 256×16 has been paused since 13:13 on 8 December, at the
+owner's word; whether it goes on while Gumbel search is built is the owner's
+choice, and the two runs of the first item then need the Mac's allowance for a
+few days each. A Mac Studio with the
 M5 Ultra bought now would run these measurements about 3 to 5 times as fast as
 the 8 CPU cores the Mac gives training (inferred from the
 [record of 7 December](archive/records/whole_game_m5_ultra_2026_12_07.md)), but
