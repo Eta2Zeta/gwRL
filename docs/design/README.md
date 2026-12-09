@@ -188,7 +188,11 @@ end, with Japan's six bonuses, all of it would raise Japan's final score by 62
 to 80 points, four to five times what Japan's units at the start are worth.
 Nanking, taken from the KMT, is worth 7 points, as much as 140 IPP of units,
 about 47 infantry; Kweichow, which yields nothing, 2 points, about 13 infantry.
-Whether a trained Japan now attacks is an
+In the owner's first game against a network, on 2 to 8 December 2026, the
+owner's Japan took all of it, and the Axis's score rose from +29.1 at the start
+to +110.95 at the end
+([record](../archive/records/owner_game_axis_2026_12_08.md)). Whether a trained
+network's Japan attacks is an
 [open design question](#is-the-final-wealth-gap-the-right-goal).
 
 The three final scores form one list,
@@ -3712,9 +3716,10 @@ forward. [Replay example and checks](../../tools/verify_campaign_replay_viewer.m
 ### 9.5 Playing a network yourself
 
 A person can take one alliance and play a whole game against a network, in the
-browser, on the Observatory's board. It measures nothing and trains nothing: it
-lets a person see how a network plays, and it saves each game in a form later
-work can read. [Guide](../../web/campaign_viewer/play.md)
+browser, on the Observatory's board. It trains nothing and measures nothing by
+itself: it lets a person see how a network plays, and it saves each game in a
+form later work can read, as the analysis of the owner's first game read it
+([section 10](#games-against-a-person)). [Guide](../../web/campaign_viewer/play.md)
 
 **One game, three alliances.** A local server holds one game, started from a
 seed as a self-play game is (section 7.1). The person plays one alliance, and
@@ -3898,12 +3903,40 @@ game, against 338 for the scripted Axis. In self-play, with noise and the action
 drawn from the visit shares, the same networks made 208 Axis decisions a game
 ([record](../archive/records/three_round_training_2026_11_14.md)). So comparing a
 trained network with generation 0 compares it with a player that does almost
-nothing. Over three game rounds, and over eleven on 18 November, that is the
+nothing. Over three game rounds, and over eleven on 18 November, it was the
 best Axis player measured (see
-[the objective](#is-the-final-wealth-gap-the-right-goal)).
+[the objective](#is-the-final-wealth-gap-the-right-goal)); after 285
+opponent-pool network updates the network of the training run at 256×16 scored
+13.1 ± 3.0 points above its untrained network as the Axis
+([record](../archive/records/training_256x16_pool_285_2026_12_02.md)).
 
 A few games do not establish strength. The scripted opponents are simple
 controls, not expert play.
+
+### Games against a person
+
+A person who plays a network on the play page (section 9.5) is a stronger
+opponent than the scripted policies, and the game is saved whole, so it can be
+read afterwards as a measurement: what the person did, what the network did in
+reply, and what the network's action probabilities and values made of the
+person's moves.
+
+In the owner's first game, played from 2 to 8 December 2026 as the Axis against
+the network after 333 opponent-pool network updates of the training run at
+256×16, the owner's Japan prepared for three game rounds, invaded China from
+game round 4, won all 23 land battles it began and took every land zone on the
+map. The Axis ended at +110.95, where the network's own Axis ends self-play
+games near +26, and ended at +29.25 when the same network played Japan from the
+same seed. At the start of the game's
+last Player Turn the network's values gave the Axis +45.1, where the wealth
+then gave +111.0, and to 14 of the owner's 15 attacks from Rehe in game round
+4 the network's action probabilities, asked as the Axis, gave less than a
+choice at random would
+([record](../archive/records/owner_game_axis_2026_12_08.md)). One
+game says little about strength in general. It showed what the held-out
+evaluations cannot, since no scripted policy prepares an invasion: how far one
+outscores the network's Japan, and how little the network's Allies and values
+make of it ([Q-033](../questions.md#open-questions)).
 
 ### Losses on fresh games
 
@@ -4302,13 +4335,17 @@ that they are why it stopped is inferred, from the measurements each names:
    one.
 6. **Little data.** 94,036 training samples from 10,192 games in 38.4 hours.
 
-**Is it the final score?** Not by itself (inferred): the score pays for land
-held at the game's end, and nothing in it forbids an invasion. But with the
-warlords' rule it makes an invasion start at a loss and pay only at the end, the
-kind of plan that the six things above make hardest to find. Whether a
-well-coordinated invasion beats keeping still under this score is not measured:
-the only player that invades, the scripted policy, scores 15.5 ± 4.9 below the
-untrained Japan, which never moves
+**Is it the final score?** No, as far as one game can show. The score pays for
+land held at the game's end, and nothing in it forbids an invasion; with the
+warlords' rule an invasion that takes little at first costs the invader, and
+any invasion pays only if its land is held to the end, the kind of plan that
+the six things above make hardest to find. In the owner's first game against a
+network, Japan prepared for three game rounds, invaded from game round 4 and
+took every land zone, and the Axis ended at +110.95, where the network's Japan
+ends self-play games near +26
+([record](../archive/records/owner_game_axis_2026_12_08.md)). The scripted
+policy, the only program that invades, attacks from game round 1 without
+preparing, and scores 15.5 ± 4.9 below the untrained Japan, which never moves
 ([below](#is-the-final-wealth-gap-the-right-goal)).
 
 **Would settle it:** changes compared with training as it was, at equal compute
@@ -4881,10 +4918,25 @@ did about as well
 ([record](../archive/records/value_loss_weights_2026_11_21.md#by-game-round)).
 That layer normalization is part of the reason is inferred, not tested.
 
+In the owner's first game against a network, on 2 to 8 December 2026, the
+network after 333 opponent-pool network updates of the training run at 256×16
+gave the Axis +45.1 at the start of the last Player Turn, when Japan held all 31
+land zones and the wealth gave the Axis +111.0; the game ended at +110.95.
+Through the game its prediction for the Axis stayed between +20 and +45, while
+the score the wealth gave rose from +29 to +111
+([record](../archive/records/owner_game_axis_2026_12_08.md#what-its-values-made-of-the-game)).
+Self-play had not reached such positions, so the miss shows values that fall
+back on self-play's usual result where they have not learned, as well as, or
+instead of, values that cannot count (inferred).
+
 **Alternatives:** a summary vector that also holds the sum of the zones' vectors
-before layer normalization, or global features that count each nation's units.
+before layer normalization, global features that count each nation's units, or
+values that predict only the change from the score the wealth gives at the
+moment, which the engine computes exactly (`CampaignAdapter.wealth`), so that
+at a position unlike self-play's the values start from its present score.
 **Would settle it:** held-out value error on the saved training samples
-(`tools/train_on_saved_samples.py`) for each variant, then games.
+(`tools/train_on_saved_samples.py`) for each variant, then games, and the
+values along the owner's games.
 
 #### Is the final wealth gap the right goal?
 
@@ -4986,15 +5038,36 @@ other, and lost 16, 16 and then 9 of its starting zones of Manchuria. The script
 from the first game round, still scores below the untrained Japan, which never
 moves, by 15.5 ± 4.9 points on 20 of 24 seeds.
 
+**A person's invasion pays under these weights.** In the owner's first game
+against a network, played from 2 to 8 December 2026 as the Axis against the
+network after 333 opponent-pool network updates of the training run at
+256×16, Japan attacked nothing in game rounds 1 to 3. It spent its income on
+Marines and Infantry, gathered 19 land units in Rehe and brought its fleet,
+carriers and transports off China's coast, then began five land battles in
+game round 4, two from Rehe and three landings from the sea, and attacked in
+every game round after. It won all 23 land battles it began and held every land
+zone at the end: the Axis scored +110.95, where the network's Axis scored +25.7
+on average in the self-play games of the 48 network updates up to that network
+([record](../archive/records/owner_game_axis_2026_12_08.md)). The warlords who
+joined the KMT at the first attack added 4.8 points to the Allies' wealth,
+while Japan's wealth gained 17.5 in the same Player Turn, and Japan took
+their land by game round 9. So under these weights a prepared invasion beats
+keeping still, at least against the network's Allies; that the network's Japan does not find one is a
+matter of what it has learned ([above](#why-did-training-stop-improving),
+[Q-033](../questions.md#open-questions)), not of the objective.
+
 **Would settle it:** the same measurements, on all 24 held-out seeds, of a
 training run under another objective, if the owner chooses one: under these
 weights the network's Japan did not go on to take and keep more land in 595
 network updates. The owner judged on 23 November that waiting and then taking
 land late in the game is "something that I would do if I was a player", and
-chose to keep training under these weights. A score that counted the land
-held at the end of every game round would pay more for an earlier conquest than
-for a late one; it, or any other change of the objective, is the owner's
-decision.
+chose to keep training under these weights; in the owner's own game, Japan
+waited three game rounds and took land from the fourth on. A score that
+counted the land held at the end of every game round would pay more for an
+earlier conquest than for a late one; it, or any other change of the
+objective, is the owner's decision. Whether a prepared invasion also beats
+stronger Allies than the network's, such as the scripted Allies or a person,
+is not measured.
 
 #### Are the simulations enough when there are many legal actions?
 
@@ -5373,7 +5446,14 @@ to −52.3, and Comintern holding −84.4 (+6.6 ± 3.5 above scripted), sweeping
 `untrained`, `update 138`, `update 230`, `pool-93`, `pool-189` and 256×8 update
 595 in all three seats
 ([pool-634 record](../archive/records/training_256x16_pool_634_2026_12_05.md),
-[Q-026](../questions.md#open-questions)).
+[Q-026](../questions.md#open-questions)). Against a person they did not hold:
+in the owner's first game, played as the Axis from 2 to 8 December against the
+network after 333 opponent-pool network updates, the owner's Japan prepared for
+three game rounds, then invaded and took every land zone of the KMT, the CCP
+and Mongolia, while the network's KMT bought Cavalry and began no battle
+before game round 5
+([record](../archive/records/owner_game_axis_2026_12_08.md),
+[Q-033](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
 games on the Mac's GPU under the 8-core / 20 GB allowance without splitting

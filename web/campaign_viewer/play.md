@@ -338,7 +338,10 @@ line: the three final scores, each alliance's wealth and the final state's
 planning key. `tools/replay_game_moves.py` rebuilds the game from the log and
 compares the state it reaches with that line; the server does the same before
 it writes the replay, and marks the replay as verified only if they agree
-(`PlayGame._finish`).
+(`PlayGame._finish`). The owner's first game was read from its replay and its
+move log so, after it ended on 8 December 2026: what Japan did each game round,
+and what the network's action probabilities and values made of it
+([record](../../docs/archive/records/owner_game_axis_2026_12_08.md)).
 
 **The replay** opens in the Observatory. On the play server itself, **Watch in
 the Observatory** shows the open game, also while it is being played, and the

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">Japan's land zones after each of its turns</title>
+  <desc id="desc">A line chart of the land zones Japan held after each of its Player Turns, game rounds 0 to 11. The owner's Japan holds 11 until game round 3, then 16, 20, 21, 23, 25, 27, 30 and 31 in game rounds 4 to 11. With network generation 288 in all three seats on the same seed, Japan held 11, 12, 14, 16 and 18 after game rounds 1 to 5, 18 after game round 6, 16 after game rounds 7 to 10 and 18 after game round 11. In the games of 2 December in which network generation 264 played Japan, it held 11 in every game round against the network's KMT (seed 1293006003), and against a KMT that chose at random (seed 424242) 12 after game round 4 and 13 from game round 5 on.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .title { font-size: 15px; font-weight: 600; }
+      .sub { font-size: 12px; fill: #57606a; font-style: italic; }
+      .label { font-size: 12px; fill: #57606a; }
+      .tick { font-size: 12px; fill: #57606a; font-variant-numeric: tabular-nums; }
+      .end { font-size: 12px; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="439" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text class="title" x="24" y="36">Japan's land zones after each of its turns</text>
+  <text class="sub" x="24" y="58">The owner's game against generation 288, and games in which a network played Japan with the same search: 150 simulations, no noise</text>
+  <line x1="24" y1="82" x2="46" y2="82" stroke="#2a78d6" stroke-width="3"/>
+  <text class="label" x="54" y="86">The owner</text>
+  <line x1="141" y1="82" x2="163" y2="82" stroke="#eb6834" stroke-width="2"/>
+  <text class="label" x="171" y="86">Generation 288 as Japan, same seed</text>
+  <line x1="433" y1="82" x2="455" y2="82" stroke="#8c959f" stroke-width="2"/>
+  <text class="label" x="463" y="86">Generation 264, network KMT</text>
+  <line x1="676" y1="82" x2="698" y2="82" stroke="#8c959f" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="label" x="706" y="86">Generation 264, random KMT</text>
+  <line x1="76" y1="386.0" x2="770" y2="386.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="390.0" text-anchor="end">8</text>
+  <line x1="76" y1="339.0" x2="770" y2="339.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="343.0" text-anchor="end">12</text>
+  <line x1="76" y1="292.0" x2="770" y2="292.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="296.0" text-anchor="end">16</text>
+  <line x1="76" y1="245.0" x2="770" y2="245.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="249.0" text-anchor="end">20</text>
+  <line x1="76" y1="198.0" x2="770" y2="198.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="202.0" text-anchor="end">24</text>
+  <line x1="76" y1="151.0" x2="770" y2="151.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="155.0" text-anchor="end">28</text>
+  <line x1="76" y1="104.0" x2="770" y2="104.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="108.0" text-anchor="end">32</text>
+  <text class="tick" x="76.0" y="406" text-anchor="middle">0</text>
+  <text class="tick" x="139.1" y="406" text-anchor="middle">1</text>
+  <text class="tick" x="202.2" y="406" text-anchor="middle">2</text>
+  <text class="tick" x="265.3" y="406" text-anchor="middle">3</text>
+  <text class="tick" x="328.4" y="406" text-anchor="middle">4</text>
+  <text class="tick" x="391.5" y="406" text-anchor="middle">5</text>
+  <text class="tick" x="454.5" y="406" text-anchor="middle">6</text>
+  <text class="tick" x="517.6" y="406" text-anchor="middle">7</text>
+  <text class="tick" x="580.7" y="406" text-anchor="middle">8</text>
+  <text class="tick" x="643.8" y="406" text-anchor="middle">9</text>
+  <text class="tick" x="706.9" y="406" text-anchor="middle">10</text>
+  <text class="tick" x="770.0" y="406" text-anchor="middle">11</text>
+  <text class="label" x="423.0" y="428" text-anchor="middle">Game round (0: the start)</text>
+  <text class="label" x="18" y="245.0" text-anchor="middle" transform="rotate(-90 18 245.0)">Land zones Japan holds</text>
+  <polyline points="76.0,350.8 139.1,350.8 202.2,350.8 265.3,350.8 328.4,292.0 391.5,245.0 454.5,233.2 517.6,209.8 580.7,186.2 643.8,162.8 706.9,127.5 770.0,115.8" fill="none" stroke="#2a78d6" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="76.0" cy="350.8" r="3" fill="#2a78d6"/>
+  <circle cx="139.1" cy="350.8" r="3" fill="#2a78d6"/>
+  <circle cx="202.2" cy="350.8" r="3" fill="#2a78d6"/>
+  <circle cx="265.3" cy="350.8" r="3" fill="#2a78d6"/>
+  <circle cx="328.4" cy="292.0" r="3" fill="#2a78d6"/>
+  <circle cx="391.5" cy="245.0" r="3" fill="#2a78d6"/>
+  <circle cx="454.5" cy="233.2" r="3" fill="#2a78d6"/>
+  <circle cx="517.6" cy="209.8" r="3" fill="#2a78d6"/>
+  <circle cx="580.7" cy="186.2" r="3" fill="#2a78d6"/>
+  <circle cx="643.8" cy="162.8" r="3" fill="#2a78d6"/>
+  <circle cx="706.9" cy="127.5" r="3" fill="#2a78d6"/>
+  <circle cx="770.0" cy="115.8" r="3" fill="#2a78d6"/>
+  <polyline points="76.0,350.8 139.1,350.8 202.2,339.0 265.3,315.5 328.4,292.0 391.5,268.5 454.5,268.5 517.6,292.0 580.7,292.0 643.8,292.0 706.9,292.0 770.0,268.5" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="76.0" cy="350.8" r="3" fill="#eb6834"/>
+  <circle cx="139.1" cy="350.8" r="3" fill="#eb6834"/>
+  <circle cx="202.2" cy="339.0" r="3" fill="#eb6834"/>
+  <circle cx="265.3" cy="315.5" r="3" fill="#eb6834"/>
+  <circle cx="328.4" cy="292.0" r="3" fill="#eb6834"/>
+  <circle cx="391.5" cy="268.5" r="3" fill="#eb6834"/>
+  <circle cx="454.5" cy="268.5" r="3" fill="#eb6834"/>
+  <circle cx="517.6" cy="292.0" r="3" fill="#eb6834"/>
+  <circle cx="580.7" cy="292.0" r="3" fill="#eb6834"/>
+  <circle cx="643.8" cy="292.0" r="3" fill="#eb6834"/>
+  <circle cx="706.9" cy="292.0" r="3" fill="#eb6834"/>
+  <circle cx="770.0" cy="268.5" r="3" fill="#eb6834"/>
+  <polyline points="76.0,350.8 139.1,350.8 202.2,350.8 265.3,350.8 328.4,350.8 391.5,350.8 454.5,350.8 517.6,350.8 580.7,350.8 643.8,350.8 706.9,350.8 770.0,350.8" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="76.0,350.8 139.1,350.8 202.2,350.8 265.3,350.8 328.4,339.0 391.5,327.2 454.5,327.2 517.6,327.2 580.7,327.2 643.8,327.2 706.9,327.2 770.0,327.2" fill="none" stroke="#8c959f" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <text class="end" x="780" y="119.8" fill="#2a78d6">The owner, 31</text>
+  <text class="end" x="780" y="272.5" fill="#eb6834">Same seed, 18</text>
+  <text class="end" x="780" y="331.2" fill="#8c959f">Seed 424242, 13</text>
+  <text class="end" x="780" y="354.8" fill="#8c959f">Seed 1293006003, 11</text>
+</svg>

@@ -358,7 +358,12 @@ takes is not known.
      state.** The estimates take 7 to 17 times the campaign's decisions a game
      and 5 to 15 times its CPU time for each network evaluation; each factor
      divides the years directly, and both are cheapest to settle before that
-     engine is written.
+     engine is written. In the campaign, most of the Axis's decisions are
+     fleet orders, one action to start an order, one for each ship that
+     joins it, one to sail: 572 of 926 a game in the network's self-play, and
+     1,038 of 1,398 when the network played the owner's seed as Japan, against
+     129 of 766 in the owner's own game
+     ([record](archive/records/owner_game_axis_2026_12_08.md#in-its-own-games)).
   4. **Strength against people.** The owner, and experienced players of the
      game if they can be found, play networks at intervals on the
      [play page](../web/campaign_viewer/play.md), beside held-out evaluations
@@ -384,6 +389,100 @@ M5 Ultra bought now would run these measurements about 3 to 5 times as fast as
 the 8 CPU cores the Mac gives training (inferred from the
 [record of 7 December](archive/records/whole_game_m5_ultra_2026_12_07.md)), but
 would not change what they find.
+
+### Q-033: Should self-play start some of its games from the positions of the owner's games, so that the network meets the invasion it does not find?
+
+**What the program does now.** Every self-play game starts from the scenario's
+opening position ([section 7.1 of the design
+document](design/README.md#71-a-training-iterations-games)), and the network
+plays all three alliances, or some of them against frozen networks of the same
+run (`OpponentPool` in `studies/campaign/opponent_pool.py`). In the owner's
+first game against a network, played on the [play
+page](../web/campaign_viewer/play.md) from 2 to 8 December 2026 as the Axis
+against the network after 333 opponent-pool network updates of the training run
+at 256×16, the owner's Japan attacked nothing in game rounds 1 to 3. It spent
+its income on Marines and Infantry, gathered 19 land units in Rehe and brought
+its fleet, carriers and transports off China's coast. In game round 4 it began
+five land battles, two from Rehe and three landings from the sea, and after that
+it attacked in every game round. It won all 23 land battles it began and took
+every land zone on the map, and the Axis ended at +110.95, against +29.1 at the
+start ([record](archive/records/owner_game_axis_2026_12_08.md)). The network's
+own Japan does not play so. In the 960 self-play games of the 48 network updates
+up to the one that wrote the owner's opponent, the Axis scored +25.7 on average
+and ended with 13.5 land zones
+([record](archive/records/training_256x16_pool_573_2026_12_04.md)). Played from
+the owner's seed by the same network in all three seats, Japan bought one Naval
+Transport and nothing more, gave 1,038 of its 1,398 actions to fleet orders, and
+the Axis ended at +29.25. To 14 of the owner's 15 attacks from Rehe in game
+round 4 the network, asked as the Axis, gave less probability than a choice at
+random would; at the start of the last Player Turn its values gave the Axis
++45.1, where the wealth gave +111.0; and its KMT bought Cavalry and began no
+battle before game round 5.
+
+**Why it matters.** The training loop improves the network only in the states
+its self-play reaches ([why training stopped
+improving](design/README.md#why-did-training-stop-improving)). Its self-play has
+not reached an invasion like the owner's: the Axis ends its games with 13 to 14
+land zones on average in every block of network updates of the run's records.
+The invasion pays game rounds after its first steps, beyond what a search of 150
+to 800 simulations can follow, and the values, trained on games without it, rate
+its first steps below keeping still: during the owner's attacks of game round 4
+the network's searches rated the Axis at +14 to +24, against +23 to +27 before
+them. So the network's Japan does not learn to invade, its Allies do not learn
+to defend, and its values do not learn what an invasion's positions are worth;
+more games of the same self-play, or a cheaper search (Q-032, above), would meet
+the same wall (inferred). The owner's game is the only play the project has by a
+player who invades well.
+
+**Choices.**
+
+- **A, keep self-play as it is,** and measure each network also against the
+  owner's game, as below.
+- **B, start a share of self-play games from the owner's positions.** A
+  quarter of the games, say, would start from the owner's game at the start of
+  one of Japan's Player Turns of game rounds 2 to 6, with dice of their own,
+  and the network would play all three alliances from there, its kept
+  decisions training it as now. Only the positions would be used, not the
+  owner's moves: the network's Japan would start with the owner's army in
+  place, its Allies would have to meet it, and its values would learn how such
+  games end. The start would move earlier as the network's Japan, started from
+  it, comes to hold as much land as the owner's did. Starting its games from
+  states of one recorded human game, a reinforcement learner reached a score
+  of 74,500 in Montezuma's Revenge, an Atari game on which reinforcement
+  learning without demonstrations had made little progress; its authors found
+  that the method failed on other games, varied between runs and needed
+  careful tuning
+  ([Salimans and Chen 2018](https://arxiv.org/abs/1812.03381)).
+- **C, also train the action probabilities toward the owner's actions,** at
+  the owner's 690 decisions with a choice, with a small weight beside the
+  search's visit shares, as DQfD learned from a few demonstrations
+  ([Hester et al. 2018](https://arxiv.org/abs/1704.03732)) and AlphaGo's first
+  network from people's games
+  ([Silver et al. 2016](https://doi.org/10.1038/nature16961)). One game is few
+  decisions: the network could learn that game's moves rather than its plan
+  (inferred).
+- **D, a scripted Japan that plays the owner's plan, as a training opponent of
+  the network's Allies only,** choice B of Q-026 above: the Allies would learn
+  to defend, and the network's Japan would learn nothing from it.
+
+**How each would be measured.** Beside the 24 held-out seeds
+([section 10](design/README.md#10-measuring-strength)): the land the network's
+Japan holds at the end when it plays on from the owner's position at the start
+of Japan's Player Turn of game round 4, against the network's Allies and
+Comintern, on 24 seeds of dice; the network's values along the owner's game;
+and the owner's next games.
+
+**Recommendation.** B, measured as above, as the next change to training,
+before or together with the Gumbel search of Q-032's choice B. It needs no new
+output of the network, no new target and no new score, it uses the only expert
+play the project has, and it is cheap to build: a game process would play the
+owner's move log again up to the chosen Player Turn, as the
+[record](archive/records/owner_game_axis_2026_12_08.md)'s script does, and roll
+dice of its own from there (inferred). C can follow if B's Japan learns to
+attack from the owner's positions but not to prepare from the opening. Until
+the owner answers, nothing feeds the owner's games into training: the play
+server trains nothing
+([section 9.5](design/README.md#95-playing-a-network-yourself)).
 
 ## Open elsewhere
 

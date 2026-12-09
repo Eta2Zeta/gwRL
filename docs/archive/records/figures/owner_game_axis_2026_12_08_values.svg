@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">The Axis's score in the owner's game, and what generation 288 predicted</title>
+  <desc id="desc">A line chart over game rounds 1 to 11, each in four Player Turns. The score the Axis's wealth gave at the start of each Player Turn stays near +29 until game round 4, then rises in steps to +40, +70, +75, +81, +90, +97, +107 and +111.0. The network's predicted final score for the Axis stays between +20 and +45 the whole game and ends at +45.1. The final score, +110.95, is drawn as a dashed line.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .title { font-size: 15px; font-weight: 600; }
+      .sub { font-size: 12px; fill: #57606a; font-style: italic; }
+      .label { font-size: 12px; fill: #57606a; }
+      .tick { font-size: 12px; fill: #57606a; font-variant-numeric: tabular-nums; }
+      .end { font-size: 12px; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="439" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text class="title" x="24" y="36">The Axis's score in the owner's game, and what generation 288 predicted</text>
+  <text class="sub" x="24" y="58">At the first decision of each Player Turn: the Axis's wealth minus the others' then, and the network's value for the Axis from one forward pass</text>
+  <line x1="24" y1="82" x2="46" y2="82" stroke="#2a78d6" stroke-width="3"/>
+  <text class="label" x="54" y="86">Score of the wealth at that moment</text>
+  <line x1="316" y1="82" x2="338" y2="82" stroke="#eb6834" stroke-width="2"/>
+  <text class="label" x="346" y="86">Generation 288's predicted final score</text>
+  <line x1="636" y1="82" x2="658" y2="82" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="label" x="666" y="86">Final score</text>
+  <line x1="76" y1="386.0" x2="770" y2="386.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="390.0" text-anchor="end">0</text>
+  <line x1="76" y1="339.0" x2="770" y2="339.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="343.0" text-anchor="end">20</text>
+  <line x1="76" y1="292.0" x2="770" y2="292.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="296.0" text-anchor="end">40</text>
+  <line x1="76" y1="245.0" x2="770" y2="245.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="249.0" text-anchor="end">60</text>
+  <line x1="76" y1="198.0" x2="770" y2="198.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="202.0" text-anchor="end">80</text>
+  <line x1="76" y1="151.0" x2="770" y2="151.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="155.0" text-anchor="end">100</text>
+  <line x1="76" y1="104.0" x2="770" y2="104.0" stroke="#eaeef2" stroke-width="1"/>
+  <text class="tick" x="68" y="108.0" text-anchor="end">120</text>
+  <text class="tick" x="107.5" y="406" text-anchor="middle">1</text>
+  <text class="tick" x="170.6" y="406" text-anchor="middle">2</text>
+  <text class="tick" x="233.7" y="406" text-anchor="middle">3</text>
+  <text class="tick" x="296.8" y="406" text-anchor="middle">4</text>
+  <text class="tick" x="359.9" y="406" text-anchor="middle">5</text>
+  <text class="tick" x="423.0" y="406" text-anchor="middle">6</text>
+  <text class="tick" x="486.1" y="406" text-anchor="middle">7</text>
+  <text class="tick" x="549.2" y="406" text-anchor="middle">8</text>
+  <text class="tick" x="612.3" y="406" text-anchor="middle">9</text>
+  <text class="tick" x="675.4" y="406" text-anchor="middle">10</text>
+  <text class="tick" x="738.5" y="406" text-anchor="middle">11</text>
+  <text class="label" x="423.0" y="428" text-anchor="middle">Game round, each in four Player Turns: CCP, Mongolia, Japan, KMT</text>
+  <text class="label" x="18" y="245.0" text-anchor="middle" transform="rotate(-90 18 245.0)">Axis score, points</text>
+  <polyline points="83.9,317.6 99.7,317.9 115.4,317.9 131.2,316.3 147.0,317.0 162.8,317.1 178.5,317.1 194.3,315.6 210.1,316.3 225.8,323.0 241.6,323.0 257.4,321.4 273.2,322.1 288.9,337.2 304.7,337.2 320.5,290.9 336.2,291.5 352.0,291.2 367.8,291.6 383.6,221.0 399.3,238.7 415.1,247.5 430.9,247.5 446.7,210.6 462.4,209.6 478.2,209.6 494.0,209.6 509.8,195.1 525.5,212.2 541.3,212.2 557.1,212.2 572.8,173.9 588.6,173.9 604.4,173.9 620.2,173.9 635.9,159.0 651.7,159.0 667.5,159.0 683.2,159.5 699.0,134.6 714.8,134.6 730.6,134.6 746.3,134.6 762.1,125.3" fill="none" stroke="#2a78d6" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="83.9,325.1 99.7,324.5 115.4,325.6 131.2,315.8 147.0,316.7 162.8,315.8 178.5,318.8 194.3,318.7 210.1,318.0 225.8,328.1 241.6,321.7 257.4,321.0 273.2,326.4 288.9,325.5 304.7,331.0 320.5,322.8 336.2,338.0 352.0,320.4 367.8,329.6 383.6,290.6 399.3,304.3 415.1,308.8 430.9,305.5 446.7,297.2 462.4,299.2 478.2,294.3 494.0,309.8 509.8,293.7 525.5,293.6 541.3,286.9 557.1,311.9 572.8,286.5 588.6,292.6 604.4,287.8 620.2,296.4 635.9,287.3 651.7,280.7 667.5,279.7 683.2,287.5 699.0,295.4 714.8,290.9 730.6,290.1 746.3,284.2 762.1,279.9" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="76.0,125.3 770.0,125.3" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <text class="end" x="780" y="129.3" fill="#2a78d6">Score now, +111.0</text>
+  <text class="end" x="780" y="144.3" fill="#57606a">Final, +110.95</text>
+  <text class="end" x="780" y="283.9" fill="#eb6834">Predicted, +45.1</text>
+</svg>

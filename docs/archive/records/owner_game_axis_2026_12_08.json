@@ -1,0 +1,3646 @@
+{
+ "record": "docs/archive/records/owner_game_axis_2026_12_08.md",
+ "analysis_folder": "studies/campaign/runs/owner-game-analysis-2026-12-08",
+ "owner_game_folder": "studies/campaign/runs/human-games/2026-12-02-172900-axis-seed-1162807568",
+ "network": "studies/campaign/runs/training-256x16-2026-11-25/5-opponent-pool/run/models/generation-000288.pt",
+ "search": {
+  "simulations": 150,
+  "max_depth": 100000,
+  "c_puct": 1.5,
+  "root_noise": false,
+  "move": "most visited action",
+  "device": "cpu",
+  "threads": 1
+ },
+ "games": [
+  {
+   "label": "the owner as Japan against generation 288",
+   "folder": "studies/campaign/runs/human-games/2026-12-02-172900-axis-seed-1162807568",
+   "seed": "1162807568",
+   "generation": 288,
+   "person_played": "axis",
+   "returns": {
+    "allies": -111.14999999999999,
+    "axis": 110.95,
+    "comintern": -110.94999999999999
+   },
+   "final_wealth": {
+    "allies": {
+     "income_rate": 0,
+     "infrastructure": 0,
+     "land_zones": 0,
+     "paid_construction": 0,
+     "treasury": 0,
+     "units": 0,
+     "wealth": 0
+    },
+    "axis": {
+     "income_rate": 39,
+     "infrastructure": 208,
+     "land_zones": 31,
+     "paid_construction": 12,
+     "treasury": 118,
+     "units": 483,
+     "wealth": 111.05
+    },
+    "comintern": {
+     "income_rate": 0,
+     "infrastructure": 0,
+     "land_zones": 0,
+     "paid_construction": 0,
+     "treasury": 2,
+     "units": 0,
+     "wealth": 0.1
+    }
+   },
+   "japan_by_round": [
+    {
+     "round": 0,
+     "japan_land": 11,
+     "axis_wealth": 51.5
+    },
+    {
+     "round": 1,
+     "japan_land": 11,
+     "axis_wealth": 52.15,
+     "allies_wealth": 14.2,
+     "comintern_wealth": 8.3,
+     "japan_land_units": 19,
+     "japan_air_units": 8,
+     "kmt_units": 12,
+     "ccp_units": 6,
+     "treasury_japan": 15
+    },
+    {
+     "round": 2,
+     "japan_land": 11,
+     "axis_wealth": 52.8,
+     "allies_wealth": 14.5,
+     "comintern_wealth": 8.35,
+     "japan_land_units": 22,
+     "japan_air_units": 8,
+     "kmt_units": 14,
+     "ccp_units": 6,
+     "treasury_japan": 15
+    },
+    {
+     "round": 3,
+     "japan_land": 11,
+     "axis_wealth": 53.5,
+     "allies_wealth": 14.8,
+     "comintern_wealth": 11.2,
+     "japan_land_units": 25,
+     "japan_air_units": 8,
+     "kmt_units": 16,
+     "ccp_units": 11,
+     "treasury_japan": 15
+    },
+    {
+     "round": 4,
+     "japan_land": 16,
+     "axis_wealth": 70.95,
+     "allies_wealth": 19.6,
+     "comintern_wealth": 10.9,
+     "japan_land_units": 20,
+     "japan_air_units": 9,
+     "kmt_units": 31,
+     "ccp_units": 7,
+     "treasury_japan": 27
+    },
+    {
+     "round": 5,
+     "japan_land": 20,
+     "axis_wealth": 86.95,
+     "allies_wealth": 10.45,
+     "comintern_wealth": 6.3,
+     "japan_land_units": 17,
+     "japan_air_units": 10,
+     "kmt_units": 23,
+     "ccp_units": 3,
+     "treasury_japan": 36
+    },
+    {
+     "round": 6,
+     "japan_land": 21,
+     "axis_wealth": 89.15,
+     "allies_wealth": 8.7,
+     "comintern_wealth": 5.8,
+     "japan_land_units": 18,
+     "japan_air_units": 12,
+     "kmt_units": 18,
+     "ccp_units": 0,
+     "treasury_japan": 37
+    },
+    {
+     "round": 7,
+     "japan_land": 23,
+     "axis_wealth": 92.6,
+     "allies_wealth": 6.8,
+     "comintern_wealth": 4.55,
+     "japan_land_units": 18,
+     "japan_air_units": 15,
+     "kmt_units": 12,
+     "ccp_units": 0,
+     "treasury_japan": 37
+    },
+    {
+     "round": 8,
+     "japan_land": 25,
+     "axis_wealth": 97.3,
+     "allies_wealth": 2.5,
+     "comintern_wealth": 4.55,
+     "japan_land_units": 19,
+     "japan_air_units": 18,
+     "kmt_units": 2,
+     "ccp_units": 0,
+     "treasury_japan": 37
+    },
+    {
+     "round": 9,
+     "japan_land": 27,
+     "axis_wealth": 101.15,
+     "allies_wealth": 0,
+     "comintern_wealth": 4.55,
+     "japan_land_units": 26,
+     "japan_air_units": 19,
+     "kmt_units": 0,
+     "ccp_units": 0,
+     "treasury_japan": 40
+    },
+    {
+     "round": 10,
+     "japan_land": 30,
+     "axis_wealth": 108.1,
+     "allies_wealth": 0,
+     "comintern_wealth": 1.1,
+     "japan_land_units": 26,
+     "japan_air_units": 19,
+     "kmt_units": 0,
+     "ccp_units": 0,
+     "treasury_japan": 79
+    },
+    {
+     "round": 11,
+     "japan_land": 31,
+     "axis_wealth": 111.05,
+     "allies_wealth": 0,
+     "comintern_wealth": 0.1,
+     "japan_land_units": 26,
+     "japan_air_units": 19,
+     "kmt_units": 0,
+     "ccp_units": 0,
+     "treasury_japan": 118
+    }
+   ],
+   "japan_attacks": [
+    {
+     "round": 4,
+     "zone": "land_kwangtung",
+     "defender": "warlord_kwangtung_hainan",
+     "took_zone": true,
+     "brought": {
+      "tactical_bomber": 2,
+      "fighter": 1,
+      "marine": 3,
+      "mountain_infantry": 1
+     },
+     "lost": {},
+     "defenders": {
+      "infantry": 2,
+      "militia": 4
+     },
+     "defenders_lost": {
+      "infantry": 2,
+      "militia": 4
+     }
+    },
+    {
+     "round": 4,
+     "zone": "land_china_hunan",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "fighter": 1,
+      "tactical_bomber": 1,
+      "infantry": 3,
+      "marine": 2
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1,
+      "militia": 1,
+      "infantry": 2
+     },
+     "defenders_lost": {
+      "cavalry": 1,
+      "militia": 1,
+      "infantry": 2
+     }
+    },
+    {
+     "round": 4,
+     "zone": "land_china_beiping",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "infantry": 5,
+      "fighter": 1
+     },
+     "lost": {
+      "infantry": 2
+     },
+     "defenders": {
+      "infantry": 3
+     },
+     "defenders_lost": {
+      "infantry": 3
+     }
+    },
+    {
+     "round": 4,
+     "zone": "land_hainan",
+     "defender": "warlord_kwangtung_hainan",
+     "took_zone": true,
+     "brought": {
+      "marine": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 4,
+     "zone": "land_china_suiyuan",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "infantry": 8,
+      "cavalry": 1,
+      "fighter": 1,
+      "motorized_infantry": 1
+     },
+     "lost": {
+      "infantry": 4
+     },
+     "defenders": {
+      "militia": 4,
+      "cavalry": 1,
+      "infantry": 2
+     },
+     "defenders_lost": {
+      "militia": 4,
+      "cavalry": 1,
+      "infantry": 2
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_china_shantung",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 3,
+      "tactical_bomber": 1,
+      "marine": 3
+     },
+     "lost": {
+      "marine": 3
+     },
+     "defenders": {
+      "cavalry": 3,
+      "infantry": 2,
+      "militia": 1
+     },
+     "defenders_lost": {
+      "cavalry": 3,
+      "infantry": 2,
+      "militia": 1
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_china_shensi",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "cavalry": 1,
+      "infantry": 4,
+      "fighter": 1
+     },
+     "lost": {
+      "infantry": 3
+     },
+     "defenders": {
+      "infantry": 1,
+      "militia": 1
+     },
+     "defenders_lost": {
+      "infantry": 1,
+      "militia": 1
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_china_hopeh",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "motorized_infantry": 1,
+      "infantry": 3,
+      "fighter": 2
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1,
+      "militia": 3
+     },
+     "defenders_lost": {
+      "cavalry": 1,
+      "militia": 3
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_china_nanking",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "tactical_bomber": 2,
+      "fighter": 2,
+      "marine": 2
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 6,
+     "zone": "land_china_hunan",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "marine": 2,
+      "fighter": 3,
+      "artillery": 1
+     },
+     "lost": {},
+     "defenders": {
+      "infantry": 1
+     },
+     "defenders_lost": {
+      "infantry": 1
+     }
+    },
+    {
+     "round": 6,
+     "zone": "land_china_suiyuan",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "artillery": 2,
+      "fighter": 2,
+      "infantry": 1,
+      "tactical_bomber": 1
+     },
+     "lost": {},
+     "defenders": {
+      "mountain_infantry": 1
+     },
+     "defenders_lost": {
+      "mountain_infantry": 1
+     }
+    },
+    {
+     "round": 6,
+     "zone": "land_china_szechwan",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "cavalry": 1,
+      "infantry": 5,
+      "motorized_infantry": 1,
+      "tactical_bomber": 2,
+      "fighter": 1
+     },
+     "lost": {
+      "infantry": 4
+     },
+     "defenders": {
+      "infantry": 3,
+      "militia": 1
+     },
+     "defenders_lost": {
+      "infantry": 3,
+      "militia": 1
+     }
+    },
+    {
+     "round": 7,
+     "zone": "land_china_kweichow",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "mountain_infantry": 1,
+      "fighter": 2,
+      "artillery": 1,
+      "infantry": 3,
+      "marine": 2,
+      "motorized_infantry": 1,
+      "tactical_bomber": 2
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 7,
+     "zone": "land_china_tsinghai",
+     "defender": "ccp",
+     "took_zone": true,
+     "brought": {
+      "artillery": 2,
+      "infantry": 1,
+      "fighter": 4,
+      "tactical_bomber": 1
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1,
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "militia": 1,
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 8,
+     "zone": "land_china_yunnan",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 8,
+     "zone": "land_china_sikang",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "fighter": 5,
+      "artillery": 1,
+      "infantry": 2,
+      "marine": 2,
+      "motorized_infantry": 1,
+      "mountain_infantry": 1,
+      "tactical_bomber": 4
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1,
+      "infantry": 1,
+      "militia": 2
+     },
+     "defenders_lost": {
+      "cavalry": 1,
+      "infantry": 1,
+      "militia": 2
+     }
+    },
+    {
+     "round": 8,
+     "zone": "land_kwangtung",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 3,
+      "fighter": 2
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 9,
+     "zone": "land_china_sinkiang",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "artillery": 2,
+      "infantry": 1,
+      "fighter": 9
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1,
+      "infantry": 1
+     },
+     "defenders_lost": {
+      "militia": 1,
+      "infantry": 1
+     }
+    },
+    {
+     "round": 9,
+     "zone": "land_tibet",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "artillery": 1,
+      "mountain_infantry": 1,
+      "tactical_bomber": 5
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 2
+     },
+     "defenders_lost": {
+      "militia": 2
+     }
+    },
+    {
+     "round": 10,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "marine": 2,
+      "motorized_infantry": 1,
+      "fighter": 4,
+      "tactical_bomber": 2
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 4
+     },
+     "defenders_lost": {
+      "militia": 4
+     }
+    },
+    {
+     "round": 10,
+     "zone": "land_mongolia_kerulen",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "artillery": 1,
+      "fighter": 5,
+      "tactical_bomber": 2
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1
+     },
+     "defenders_lost": {
+      "militia": 1
+     }
+    },
+    {
+     "round": 10,
+     "zone": "land_mongolia_ulyassutai",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "artillery": 2,
+      "infantry": 1,
+      "fighter": 3,
+      "tactical_bomber": 1
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 11,
+     "zone": "land_mongolia_kobdo",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "artillery": 2,
+      "infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    }
+   ],
+   "japan_attacks_won": 23,
+   "first_attack_round": {
+    "japan": 4,
+    "ccp": 5,
+    "kmt": 5
+   },
+   "japan_purchases_by_round": {
+    "1": {
+     "japan_major_infantry": 1,
+     "japan_major_marine": 2,
+     "japan_major_militia_to_infantry": 2
+    },
+    "2": {
+     "japan_major_militia_to_infantry": 2,
+     "japan_major_marine": 2,
+     "japan_major_infantry": 1
+    },
+    "3": {
+     "japan_major_marine": 2,
+     "japan_major_militia_to_infantry": 2,
+     "japan_major_infantry": 1
+    },
+    "4": {
+     "japan_major_fighter": 1,
+     "japan_major_artillery": 1
+    },
+    "5": {
+     "japan_major_artillery": 2,
+     "japan_major_infantry": 1,
+     "japan_major_fighter": 1,
+     "japan_major_medium_factory_to_major_factory": 1
+    },
+    "6": {
+     "japan_major_infantry": 5,
+     "japan_major_tactical_bomber": 1,
+     "japan_major_fighter": 1
+    },
+    "7": {
+     "japan_major_infantry": 2,
+     "japan_major_tactical_bomber": 1,
+     "japan_major_fighter": 2
+    },
+    "8": {
+     "japan_major_artillery": 1,
+     "japan_major_infantry": 1,
+     "japan_major_fighter": 3
+    },
+    "9": {
+     "japan_major_advanced_artillery": 3,
+     "japan_major_infantry": 4,
+     "japan_major_fighter": 1
+    }
+   },
+   "japan_ipp_spent_by_round": {
+    "1": 15,
+    "2": 15,
+    "3": 15,
+    "4": 14,
+    "5": 27,
+    "6": 35,
+    "7": 36,
+    "8": 37,
+    "9": 34
+   },
+   "kmt_purchases_by_round": {
+    "1": {
+     "kmt_minor_cavalry": 2
+    },
+    "2": {
+     "kmt_minor_cavalry": 2
+    },
+    "3": {
+     "kmt_minor_cavalry": 2
+    },
+    "4": {
+     "kmt_minor_cavalry": 2
+    },
+    "5": {
+     "kmt_minor_cavalry": 1,
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "6": {
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "8": {
+     "kmt_minor_militia": 2
+    }
+   },
+   "ccp_purchases_by_round": {
+    "1": {
+     "ccp_minor_militia": 1
+    },
+    "4": {
+     "ccp_minor_militia_to_infantry": 2
+    },
+    "5": {
+     "ccp_minor_cavalry": 1
+    },
+    "7": {
+     "ccp_minor_militia": 1,
+     "ccp_minor_cavalry": 1
+    }
+   },
+   "japan_units_lost_in_battle": {
+    "infantry": 14,
+    "marine": 4,
+    "cavalry": 1
+   },
+   "enemy_units_lost_in_battles_with_japan": {
+    "infantry": 26,
+    "militia": 26,
+    "cavalry": 13,
+    "mountain_infantry": 2
+   },
+   "japan_action_kinds": {
+    "economy_research": 17,
+    "economy_finish_research": 11,
+    "economy_purchase": 47,
+    "end_phase": 56,
+    "naval_load": 34,
+    "movement_route": 97,
+    "air_fly": 11,
+    "naval_start_move": 63,
+    "naval_route": 63,
+    "air_land_noncombat": 17,
+    "naval_unload": 17,
+    "economy_place": 46,
+    "influence_roll": 3,
+    "naval_declare_assault": 17,
+    "air_ground_attack": 4,
+    "air_support": 71,
+    "naval_begin_assault": 6,
+    "naval_finish_shore_selection": 6,
+    "naval_select_bombardment": 11,
+    "land_begin_battle": 23,
+    "land_continue_fighting": 17,
+    "land_take_casualty": 23,
+    "air_land": 75,
+    "naval_force_add": 3,
+    "land_pair_artillery": 27,
+    "air_defend": 1
+   },
+   "captures": [
+    {
+     "index": 201,
+     "round": 3,
+     "turn": "ccp",
+     "zone": "land_china_suiyuan",
+     "from": "warlord_suiyuan",
+     "to": "ccp"
+    },
+    {
+     "index": 267,
+     "round": 4,
+     "turn": "ccp",
+     "zone": "land_china_beiping",
+     "from": "warlord_beiping_hopeh",
+     "to": "ccp"
+    },
+    {
+     "index": 267,
+     "round": 4,
+     "turn": "ccp",
+     "zone": "land_china_hopeh",
+     "from": "warlord_beiping_hopeh",
+     "to": "ccp"
+    },
+    {
+     "index": 380,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_kwangtung",
+     "from": "warlord_kwangtung_hainan",
+     "to": "japan"
+    },
+    {
+     "index": 394,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_hunan",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 408,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_beiping",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 411,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_hainan",
+     "from": "warlord_kwangtung_hainan",
+     "to": "japan"
+    },
+    {
+     "index": 438,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_suiyuan",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 440,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_sikang",
+     "from": "warlord_sikang",
+     "to": "kmt"
+    },
+    {
+     "index": 440,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_sinkiang",
+     "from": "warlord_sinkiang",
+     "to": "kmt"
+    },
+    {
+     "index": 440,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_tibet",
+     "from": "warlord_tibet",
+     "to": "kmt"
+    },
+    {
+     "index": 441,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_tsinghai",
+     "from": "warlord_tsinghai",
+     "to": "kmt"
+    },
+    {
+     "index": 441,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_yunnan",
+     "from": "warlord_yunnan",
+     "to": "kmt"
+    },
+    {
+     "index": 505,
+     "round": 5,
+     "turn": "ccp",
+     "zone": "land_china_tsinghai",
+     "from": "kmt",
+     "to": "ccp"
+    },
+    {
+     "index": 612,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_china_shantung",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 631,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_china_shensi",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 640,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_china_hopeh",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 650,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_china_nanking",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 673,
+     "round": 5,
+     "turn": "kmt",
+     "zone": "land_china_hunan",
+     "from": "japan",
+     "to": "kmt"
+    },
+    {
+     "index": 698,
+     "round": 6,
+     "turn": "ccp",
+     "zone": "land_china_suiyuan",
+     "from": "japan",
+     "to": "ccp"
+    },
+    {
+     "index": 777,
+     "round": 6,
+     "turn": "japan",
+     "zone": "land_china_hunan",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 787,
+     "round": 6,
+     "turn": "japan",
+     "zone": "land_china_suiyuan",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 805,
+     "round": 6,
+     "turn": "japan",
+     "zone": "land_china_szechwan",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 928,
+     "round": 7,
+     "turn": "japan",
+     "zone": "land_china_kweichow",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 945,
+     "round": 7,
+     "turn": "japan",
+     "zone": "land_china_tsinghai",
+     "from": "ccp",
+     "to": "japan"
+    },
+    {
+     "index": 1013,
+     "round": 7,
+     "turn": "kmt",
+     "zone": "land_kwangtung",
+     "from": "japan",
+     "to": "kmt"
+    },
+    {
+     "index": 1069,
+     "round": 8,
+     "turn": "japan",
+     "zone": "land_china_yunnan",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1080,
+     "round": 8,
+     "turn": "japan",
+     "zone": "land_china_sikang",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1094,
+     "round": 8,
+     "turn": "japan",
+     "zone": "land_kwangtung",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1182,
+     "round": 9,
+     "turn": "japan",
+     "zone": "land_china_sinkiang",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1199,
+     "round": 9,
+     "turn": "japan",
+     "zone": "land_tibet",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1303,
+     "round": 10,
+     "turn": "japan",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 1316,
+     "round": 10,
+     "turn": "japan",
+     "zone": "land_mongolia_kerulen",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 1330,
+     "round": 10,
+     "turn": "japan",
+     "zone": "land_mongolia_ulyassutai",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 1369,
+     "round": 11,
+     "turn": "japan",
+     "zone": "land_mongolia_kobdo",
+     "from": "mongolia",
+     "to": "japan"
+    }
+   ]
+  },
+  {
+   "label": "generation 288 in all three seats, the owner's seed",
+   "folder": "studies/campaign/runs/owner-game-analysis-2026-12-08/network-game/2026-12-08-175658-network-seed-1162807568",
+   "seed": "1162807568",
+   "generation": 288,
+   "person_played": null,
+   "returns": {
+    "allies": -38.25,
+    "axis": 29.25,
+    "comintern": -102.85
+   },
+   "final_wealth": {
+    "allies": {
+     "income_rate": 12,
+     "infrastructure": 65,
+     "land_zones": 13,
+     "paid_construction": 0,
+     "treasury": 16,
+     "units": 155,
+     "wealth": 36.8
+    },
+    "axis": {
+     "income_rate": 19,
+     "infrastructure": 158,
+     "land_zones": 17,
+     "paid_construction": 10,
+     "treasury": 207,
+     "units": 316,
+     "wealth": 70.55
+    },
+    "comintern": {
+     "income_rate": 2,
+     "infrastructure": 2,
+     "land_zones": 1,
+     "paid_construction": 0,
+     "treasury": 2,
+     "units": 26,
+     "wealth": 4.5
+    }
+   },
+   "japan_by_round": [
+    {
+     "round": 0,
+     "japan_land": 11,
+     "axis_wealth": 51.5
+    },
+    {
+     "round": 1,
+     "japan_land": 11,
+     "axis_wealth": 52.2,
+     "allies_wealth": 14.2,
+     "comintern_wealth": 8.3,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 12,
+     "ccp_units": 6,
+     "treasury_japan": 22
+    },
+    {
+     "round": 2,
+     "japan_land": 12,
+     "axis_wealth": 56.65,
+     "allies_wealth": 14.5,
+     "comintern_wealth": 7.25,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 13,
+     "ccp_units": 6,
+     "treasury_japan": 36
+    },
+    {
+     "round": 3,
+     "japan_land": 14,
+     "axis_wealth": 60.25,
+     "allies_wealth": 35.65,
+     "comintern_wealth": 5.5,
+     "japan_land_units": 19,
+     "japan_air_units": 8,
+     "kmt_units": 38,
+     "ccp_units": 2,
+     "treasury_japan": 54
+    },
+    {
+     "round": 4,
+     "japan_land": 16,
+     "axis_wealth": 63.05,
+     "allies_wealth": 36.15,
+     "comintern_wealth": 3.6,
+     "japan_land_units": 18,
+     "japan_air_units": 8,
+     "kmt_units": 40,
+     "ccp_units": 3,
+     "treasury_japan": 72
+    },
+    {
+     "round": 5,
+     "japan_land": 18,
+     "axis_wealth": 69.3,
+     "allies_wealth": 32.5,
+     "comintern_wealth": 3.7,
+     "japan_land_units": 18,
+     "japan_air_units": 8,
+     "kmt_units": 40,
+     "ccp_units": 4,
+     "treasury_japan": 93
+    },
+    {
+     "round": 6,
+     "japan_land": 18,
+     "axis_wealth": 70.35,
+     "allies_wealth": 33,
+     "comintern_wealth": 3.8,
+     "japan_land_units": 18,
+     "japan_air_units": 8,
+     "kmt_units": 43,
+     "ccp_units": 5,
+     "treasury_japan": 114
+    },
+    {
+     "round": 7,
+     "japan_land": 16,
+     "axis_wealth": 65.05,
+     "allies_wealth": 36.8,
+     "comintern_wealth": 3.9,
+     "japan_land_units": 17,
+     "japan_air_units": 6,
+     "kmt_units": 39,
+     "ccp_units": 5,
+     "treasury_japan": 132
+    },
+    {
+     "round": 8,
+     "japan_land": 16,
+     "axis_wealth": 65.95,
+     "allies_wealth": 37,
+     "comintern_wealth": 4,
+     "japan_land_units": 17,
+     "japan_air_units": 6,
+     "kmt_units": 39,
+     "ccp_units": 7,
+     "treasury_japan": 150
+    },
+    {
+     "round": 9,
+     "japan_land": 16,
+     "axis_wealth": 66.85,
+     "allies_wealth": 37.65,
+     "comintern_wealth": 4.1,
+     "japan_land_units": 17,
+     "japan_air_units": 6,
+     "kmt_units": 42,
+     "ccp_units": 8,
+     "treasury_japan": 168
+    },
+    {
+     "round": 10,
+     "japan_land": 16,
+     "axis_wealth": 67.75,
+     "allies_wealth": 38.25,
+     "comintern_wealth": 4.2,
+     "japan_land_units": 17,
+     "japan_air_units": 6,
+     "kmt_units": 44,
+     "ccp_units": 9,
+     "treasury_japan": 186
+    },
+    {
+     "round": 11,
+     "japan_land": 18,
+     "axis_wealth": 73.9,
+     "allies_wealth": 34,
+     "comintern_wealth": 4.5,
+     "japan_land_units": 16,
+     "japan_air_units": 6,
+     "kmt_units": 43,
+     "ccp_units": 12,
+     "treasury_japan": 207
+    }
+   ],
+   "japan_attacks": [
+    {
+     "round": 2,
+     "zone": "land_mongolia_kerulen",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "fighter": 2,
+      "mountain_infantry": 1
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1
+     },
+     "defenders_lost": {
+      "militia": 1
+     }
+    },
+    {
+     "round": 2,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "mongolia",
+     "took_zone": false,
+     "brought": {
+      "fighter": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 3,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "fighter": 2,
+      "mountain_infantry": 1,
+      "cavalry": 1
+     },
+     "lost": {
+      "cavalry": 1
+     },
+     "defenders": {
+      "militia": 2,
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "militia": 2,
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 3,
+     "zone": "land_china_nanking",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "infantry": 1
+     },
+     "lost": {
+      "infantry": 1
+     },
+     "defenders": {
+      "infantry": 1
+     },
+     "defenders_lost": {}
+    },
+    {
+     "round": 3,
+     "zone": "land_china_shantung",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "tactical_bomber": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 4,
+     "zone": "land_mongolia_kobdo",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "fighter": 1,
+      "mountain_infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 4,
+     "zone": "land_mongolia_ulyassutai",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "fighter": 1,
+      "infantry": 2
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 5,
+     "zone": "land_china_hopeh",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "tactical_bomber": 1,
+      "fighter": 1,
+      "infantry": 1
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1
+     },
+     "defenders_lost": {
+      "militia": 1
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_hainan",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 2,
+      "motorized_infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 7,
+     "zone": "land_china_hopeh",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "fighter": 1
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 8,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "fighter": 2
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 9,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "fighter": 2
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 10,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "kmt",
+     "took_zone": false,
+     "brought": {
+      "fighter": 2
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 11,
+     "zone": "land_china_hopeh",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    },
+    {
+     "round": 11,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "kmt",
+     "took_zone": true,
+     "brought": {
+      "fighter": 2,
+      "infantry": 2,
+      "mountain_infantry": 1
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    }
+   ],
+   "japan_attacks_won": 8,
+   "first_attack_round": {
+    "japan": 2,
+    "kmt": 2
+   },
+   "japan_purchases_by_round": {
+    "1": {
+     "japan_major_naval_transport": 1
+    }
+   },
+   "japan_ipp_spent_by_round": {
+    "1": 7
+   },
+   "kmt_purchases_by_round": {
+    "1": {
+     "kmt_minor_cavalry": 1
+    },
+    "3": {
+     "kmt_major_artillery": 2,
+     "kmt_major_anti_aircraft_artillery": 1
+    },
+    "4": {
+     "kmt_major_self_propelled_artillery": 1
+    },
+    "5": {
+     "kmt_major_self_propelled_artillery": 2,
+     "kmt_major_cavalry": 1,
+     "kmt_major_minor_dockyard_to_major_dockyard": 1
+    },
+    "6": {
+     "kmt_major_self_propelled_artillery": 1,
+     "kmt_major_artillery": 2
+    },
+    "7": {
+     "kmt_major_anti_aircraft_artillery": 1,
+     "kmt_major_artillery": 1,
+     "kmt_major_infantry_to_motorized_infantry": 1,
+     "kmt_major_self_propelled_artillery": 1
+    },
+    "8": {
+     "kmt_major_medium_armor": 1,
+     "kmt_major_self_propelled_artillery": 1,
+     "kmt_major_anti_aircraft_artillery": 1
+    },
+    "9": {
+     "kmt_major_anti_aircraft_artillery": 1,
+     "kmt_major_medium_armor": 1,
+     "kmt_major_minor_port_to_major_port": 1
+    },
+    "10": {
+     "kmt_major_self_propelled_artillery": 1,
+     "kmt_major_medium_armor": 1
+    },
+    "11": {
+     "kmt_major_self_propelled_artillery": 1,
+     "kmt_major_medium_armor": 1
+    }
+   },
+   "ccp_purchases_by_round": {
+    "1": {
+     "ccp_minor_militia": 1
+    },
+    "3": {
+     "ccp_minor_militia": 1
+    },
+    "4": {
+     "ccp_minor_militia": 1
+    },
+    "5": {
+     "ccp_minor_militia": 1
+    },
+    "6": {
+     "ccp_minor_militia": 1
+    },
+    "8": {
+     "ccp_minor_militia": 2
+    },
+    "9": {
+     "ccp_minor_militia": 1
+    },
+    "10": {
+     "ccp_minor_militia": 1
+    },
+    "11": {
+     "ccp_minor_militia": 1
+    }
+   },
+   "japan_units_lost_in_battle": {
+    "cavalry": 2,
+    "infantry": 2,
+    "militia": 2,
+    "seaplane": 1,
+    "fighter": 1
+   },
+   "enemy_units_lost_in_battles_with_japan": {
+    "militia": 4,
+    "cavalry": 4,
+    "infantry": 6,
+    "self_propelled_artillery": 2,
+    "artillery": 1
+   },
+   "japan_action_kinds": {
+    "economy_research": 4,
+    "economy_finish_research": 11,
+    "economy_purchase": 1,
+    "end_phase": 56,
+    "movement_route": 35,
+    "air_fly": 20,
+    "air_land_noncombat": 32,
+    "naval_start_move": 335,
+    "naval_route": 335,
+    "naval_force_add": 368,
+    "naval_strategic_continue": 1,
+    "naval_strategic_pickup": 2,
+    "naval_unload": 5,
+    "naval_load": 10,
+    "influence_roll": 2,
+    "economy_place": 1,
+    "air_ground_attack": 10,
+    "air_support": 9,
+    "naval_designate_raider": 40,
+    "naval_remove_raider": 39,
+    "air_start_patrol": 11,
+    "land_begin_battle": 15,
+    "air_land": 19,
+    "naval_declare_assault": 5,
+    "land_continue_fighting": 2,
+    "land_take_casualty": 7,
+    "naval_begin_assault": 3,
+    "naval_select_bombardment": 1,
+    "naval_finish_shore_selection": 3,
+    "air_end_patrol": 9,
+    "air_defend": 6,
+    "air_ground": 1
+   },
+   "captures": [
+    {
+     "index": 377,
+     "round": 2,
+     "turn": "japan",
+     "zone": "land_mongolia_kerulen",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 386,
+     "round": 2,
+     "turn": "japan",
+     "zone": "land_china_suiyuan",
+     "from": "warlord_suiyuan",
+     "to": "dadao"
+    },
+    {
+     "index": 591,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_beiping",
+     "from": "warlord_beiping_hopeh",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_hopeh",
+     "from": "warlord_beiping_hopeh",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_sikang",
+     "from": "warlord_sikang",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_sinkiang",
+     "from": "warlord_sinkiang",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_hainan",
+     "from": "warlord_kwangtung_hainan",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_kwangtung",
+     "from": "warlord_kwangtung_hainan",
+     "to": "kmt"
+    },
+    {
+     "index": 610,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_tibet",
+     "from": "warlord_tibet",
+     "to": "kmt"
+    },
+    {
+     "index": 611,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_tsinghai",
+     "from": "warlord_tsinghai",
+     "to": "kmt"
+    },
+    {
+     "index": 611,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_yunnan",
+     "from": "warlord_yunnan",
+     "to": "kmt"
+    },
+    {
+     "index": 612,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_china_suiyuan",
+     "from": "dadao",
+     "to": "japan"
+    },
+    {
+     "index": 800,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_mongolia_kobdo",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 804,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_mongolia_ulyassutai",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 911,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_china_hopeh",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 917,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_hainan",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1115,
+     "round": 6,
+     "turn": "kmt",
+     "zone": "land_china_hopeh",
+     "from": "japan",
+     "to": "kmt"
+    },
+    {
+     "index": 1117,
+     "round": 6,
+     "turn": "kmt",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "japan",
+     "to": "kmt"
+    },
+    {
+     "index": 1851,
+     "round": 11,
+     "turn": "japan",
+     "zone": "land_china_hopeh",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1854,
+     "round": 11,
+     "turn": "japan",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "kmt",
+     "to": "japan"
+    },
+    {
+     "index": 1875,
+     "round": 11,
+     "turn": "kmt",
+     "zone": "land_china_hopeh",
+     "from": "japan",
+     "to": "kmt"
+    }
+   ]
+  },
+  {
+   "label": "network Japan and KMT, random Comintern",
+   "folder": "studies/campaign/runs/play-page-check-2026-12-02/games/2026-12-02-152511-comintern-seed-1293006003",
+   "seed": "1293006003",
+   "generation": 264,
+   "person_played": "comintern",
+   "returns": {
+    "allies": -29.75,
+    "axis": 19.25,
+    "comintern": -89.15
+   },
+   "final_wealth": {
+    "allies": {
+     "income_rate": 13,
+     "infrastructure": 54,
+     "land_zones": 12,
+     "paid_construction": 0,
+     "treasury": 85,
+     "units": 60,
+     "wealth": 34.95
+    },
+    "axis": {
+     "income_rate": 15,
+     "infrastructure": 162,
+     "land_zones": 11,
+     "paid_construction": 30,
+     "treasury": 79,
+     "units": 398,
+     "wealth": 59.45
+    },
+    "comintern": {
+     "income_rate": 0,
+     "infrastructure": 0,
+     "land_zones": 4,
+     "paid_construction": 0,
+     "treasury": 0,
+     "units": 25,
+     "wealth": 5.25
+    }
+   },
+   "japan_by_round": [
+    {
+     "round": 0,
+     "japan_land": 11,
+     "axis_wealth": 51.5
+    },
+    {
+     "round": 1,
+     "japan_land": 11,
+     "axis_wealth": 52.2,
+     "allies_wealth": 14.2,
+     "comintern_wealth": 8.05,
+     "japan_land_units": 17,
+     "japan_air_units": 8,
+     "kmt_units": 12,
+     "ccp_units": 4,
+     "treasury_japan": 18
+    },
+    {
+     "round": 2,
+     "japan_land": 11,
+     "axis_wealth": 52.85,
+     "allies_wealth": 17.25,
+     "comintern_wealth": 8.15,
+     "japan_land_units": 19,
+     "japan_air_units": 8,
+     "kmt_units": 17,
+     "ccp_units": 3,
+     "treasury_japan": 18
+    },
+    {
+     "round": 3,
+     "japan_land": 11,
+     "axis_wealth": 53.55,
+     "allies_wealth": 17.45,
+     "comintern_wealth": 8.25,
+     "japan_land_units": 20,
+     "japan_air_units": 8,
+     "kmt_units": 16,
+     "ccp_units": 4,
+     "treasury_japan": 16
+    },
+    {
+     "round": 4,
+     "japan_land": 11,
+     "axis_wealth": 54.3,
+     "allies_wealth": 23.45,
+     "comintern_wealth": 8.15,
+     "japan_land_units": 23,
+     "japan_air_units": 8,
+     "kmt_units": 17,
+     "ccp_units": 4,
+     "treasury_japan": 18
+    },
+    {
+     "round": 5,
+     "japan_land": 11,
+     "axis_wealth": 54.95,
+     "allies_wealth": 25.15,
+     "comintern_wealth": 8.25,
+     "japan_land_units": 26,
+     "japan_air_units": 8,
+     "kmt_units": 19,
+     "ccp_units": 5,
+     "treasury_japan": 19
+    },
+    {
+     "round": 6,
+     "japan_land": 11,
+     "axis_wealth": 55.7,
+     "allies_wealth": 25.3,
+     "comintern_wealth": 8.2,
+     "japan_land_units": 31,
+     "japan_air_units": 8,
+     "kmt_units": 17,
+     "ccp_units": 4,
+     "treasury_japan": 17
+    },
+    {
+     "round": 7,
+     "japan_land": 11,
+     "axis_wealth": 56.45,
+     "allies_wealth": 25.65,
+     "comintern_wealth": 8.35,
+     "japan_land_units": 35,
+     "japan_air_units": 8,
+     "kmt_units": 18,
+     "ccp_units": 3,
+     "treasury_japan": 19
+    },
+    {
+     "round": 8,
+     "japan_land": 11,
+     "axis_wealth": 57.2,
+     "allies_wealth": 25.85,
+     "comintern_wealth": 8.65,
+     "japan_land_units": 35,
+     "japan_air_units": 8,
+     "kmt_units": 16,
+     "ccp_units": 5,
+     "treasury_japan": 34
+    },
+    {
+     "round": 9,
+     "japan_land": 11,
+     "axis_wealth": 57.95,
+     "allies_wealth": 26.35,
+     "comintern_wealth": 8.9,
+     "japan_land_units": 35,
+     "japan_air_units": 8,
+     "kmt_units": 19,
+     "ccp_units": 5,
+     "treasury_japan": 49
+    },
+    {
+     "round": 10,
+     "japan_land": 11,
+     "axis_wealth": 58.7,
+     "allies_wealth": 30.05,
+     "comintern_wealth": 5.25,
+     "japan_land_units": 35,
+     "japan_air_units": 8,
+     "kmt_units": 22,
+     "ccp_units": 0,
+     "treasury_japan": 64
+    },
+    {
+     "round": 11,
+     "japan_land": 11,
+     "axis_wealth": 59.45,
+     "allies_wealth": 31.75,
+     "comintern_wealth": 6.45,
+     "japan_land_units": 35,
+     "japan_air_units": 8,
+     "kmt_units": 23,
+     "ccp_units": 5,
+     "treasury_japan": 79
+    }
+   ],
+   "japan_attacks": [],
+   "japan_attacks_won": 0,
+   "first_attack_round": {
+    "ccp": 1,
+    "kmt": 2
+   },
+   "japan_purchases_by_round": {
+    "1": {
+     "japan_major_marine": 1,
+     "japan_major_battlecruiser": 1
+    },
+    "2": {
+     "japan_major_marine": 1,
+     "japan_major_minor_port_to_major_port": 1,
+     "japan_major_airbase": 1,
+     "japan_major_cavalry": 1
+    },
+    "3": {
+     "japan_major_minor_port_to_major_port": 2,
+     "japan_major_cavalry": 1,
+     "japan_major_light_carrier": 1,
+     "japan_major_infantry_to_motorized_infantry": 2
+    },
+    "4": {
+     "japan_major_cavalry": 3,
+     "japan_major_infantry_to_motorized_infantry": 2,
+     "japan_major_minor_dockyard": 1
+    },
+    "5": {
+     "japan_major_cavalry": 4,
+     "japan_major_infantry_to_motorized_infantry": 2
+    },
+    "6": {
+     "japan_major_cavalry": 5,
+     "japan_major_infantry_to_motorized_infantry": 2
+    },
+    "7": {
+     "japan_major_cavalry": 3,
+     "japan_major_marine": 1
+    }
+   },
+   "japan_ipp_spent_by_round": {
+    "1": 11,
+    "2": 14,
+    "3": 17,
+    "4": 13,
+    "5": 14,
+    "6": 17,
+    "7": 13
+   },
+   "kmt_purchases_by_round": {
+    "5": {
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "6": {
+     "kmt_minor_cavalry": 1,
+     "kmt_minor_militia": 1
+    },
+    "8": {
+     "kmt_minor_cavalry": 3
+    },
+    "9": {
+     "kmt_minor_cavalry": 3
+    },
+    "11": {
+     "kmt_minor_cavalry": 1
+    }
+   },
+   "ccp_purchases_by_round": {
+    "3": {
+     "ccp_minor_infantry": 1
+    },
+    "4": {
+     "ccp_minor_infantry": 1
+    },
+    "5": {
+     "ccp_minor_militia": 1
+    },
+    "9": {
+     "ccp_minor_militia_to_infantry": 1
+    },
+    "10": {
+     "ccp_minor_cavalry": 1,
+     "ccp_minor_infantry": 1
+    },
+    "11": {
+     "ccp_minor_militia": 1
+    }
+   },
+   "japan_units_lost_in_battle": {
+    "militia": 1
+   },
+   "enemy_units_lost_in_battles_with_japan": {
+    "infantry": 5
+   },
+   "japan_action_kinds": {
+    "pass_interrupt": 493,
+    "economy_research": 5,
+    "economy_finish_research": 11,
+    "economy_purchase": 35,
+    "end_phase": 55,
+    "politics_priority_decline": 1,
+    "influence_roll": 3,
+    "economy_place": 30,
+    "land_take_casualty": 1,
+    "movement_route": 38,
+    "air_land_noncombat": 28,
+    "air_fly": 11,
+    "naval_start_move": 203,
+    "naval_route": 203,
+    "naval_force_add": 65,
+    "naval_load": 19,
+    "naval_unload": 10,
+    "naval_enter_port": 19,
+    "air_start_patrol": 13,
+    "naval_designate_raider": 1,
+    "air_end_patrol": 6,
+    "air_scramble": 2
+   },
+   "captures": [
+    {
+     "index": 114,
+     "round": 2,
+     "turn": "ccp",
+     "zone": "land_china_suiyuan",
+     "from": "warlord_suiyuan",
+     "to": "kmt"
+    },
+    {
+     "index": 318,
+     "round": 4,
+     "turn": "ccp",
+     "zone": "land_china_beiping",
+     "from": "warlord_beiping_hopeh",
+     "to": "kmt"
+    },
+    {
+     "index": 318,
+     "round": 4,
+     "turn": "ccp",
+     "zone": "land_china_hopeh",
+     "from": "warlord_beiping_hopeh",
+     "to": "kmt"
+    },
+    {
+     "index": 432,
+     "round": 5,
+     "turn": "ccp",
+     "zone": "land_china_tsinghai",
+     "from": "warlord_tsinghai",
+     "to": "kmt"
+    },
+    {
+     "index": 1596,
+     "round": 9,
+     "turn": "kmt",
+     "zone": "land_china_shensi",
+     "from": "ccp",
+     "to": "kmt"
+    },
+    {
+     "index": 1755,
+     "round": 10,
+     "turn": "kmt",
+     "zone": "land_tibet",
+     "from": "warlord_tibet",
+     "to": "ccp"
+    },
+    {
+     "index": 1816,
+     "round": 11,
+     "turn": "ccp",
+     "zone": "land_china_sikang",
+     "from": "warlord_sikang",
+     "to": "kmt"
+    },
+    {
+     "index": 2024,
+     "round": 11,
+     "turn": "kmt",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "mongolia",
+     "to": "kmt"
+    }
+   ]
+  },
+  {
+   "label": "network Japan and Comintern, random KMT",
+   "folder": "studies/campaign/runs/play-page-check-2026-12-02/games/2026-12-02-154918-allies-seed-424242",
+   "seed": "424242",
+   "generation": 264,
+   "person_played": "allies",
+   "returns": {
+    "allies": -55.65000000000002,
+    "axis": 43.849999999999994,
+    "comintern": -80.65000000000002
+   },
+   "final_wealth": {
+    "allies": {
+     "income_rate": 7,
+     "infrastructure": 29,
+     "land_zones": 6,
+     "paid_construction": 0,
+     "treasury": 7,
+     "units": 72,
+     "wealth": 18.4
+    },
+    "axis": {
+     "income_rate": 17,
+     "infrastructure": 167,
+     "land_zones": 16,
+     "paid_construction": 17,
+     "treasury": 170,
+     "units": 349,
+     "wealth": 68.15
+    },
+    "comintern": {
+     "income_rate": 2,
+     "infrastructure": 2,
+     "land_zones": 3,
+     "paid_construction": 0,
+     "treasury": 3,
+     "units": 13,
+     "wealth": 5.9
+    }
+   },
+   "japan_by_round": [
+    {
+     "round": 0,
+     "japan_land": 11,
+     "axis_wealth": 51.5
+    },
+    {
+     "round": 1,
+     "japan_land": 11,
+     "axis_wealth": 52.2,
+     "allies_wealth": 14.2,
+     "comintern_wealth": 8.25,
+     "japan_land_units": 17,
+     "japan_air_units": 8,
+     "kmt_units": 12,
+     "ccp_units": 5,
+     "treasury_japan": 18
+    },
+    {
+     "round": 2,
+     "japan_land": 11,
+     "axis_wealth": 52.75,
+     "allies_wealth": 14.5,
+     "comintern_wealth": 8.3,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 14,
+     "ccp_units": 5,
+     "treasury_japan": 32
+    },
+    {
+     "round": 3,
+     "japan_land": 11,
+     "axis_wealth": 53.45,
+     "allies_wealth": 14.6,
+     "comintern_wealth": 8.2,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 14,
+     "ccp_units": 5,
+     "treasury_japan": 46
+    },
+    {
+     "round": 4,
+     "japan_land": 12,
+     "axis_wealth": 59.3,
+     "allies_wealth": 14.75,
+     "comintern_wealth": 7,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 13,
+     "ccp_units": 4,
+     "treasury_japan": 61
+    },
+    {
+     "round": 5,
+     "japan_land": 13,
+     "axis_wealth": 60.85,
+     "allies_wealth": 18.6,
+     "comintern_wealth": 6.75,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 18,
+     "ccp_units": 3,
+     "treasury_japan": 78
+    },
+    {
+     "round": 6,
+     "japan_land": 13,
+     "axis_wealth": 61.65,
+     "allies_wealth": 18.65,
+     "comintern_wealth": 6.9,
+     "japan_land_units": 16,
+     "japan_air_units": 8,
+     "kmt_units": 19,
+     "ccp_units": 3,
+     "treasury_japan": 92
+    },
+    {
+     "round": 7,
+     "japan_land": 13,
+     "axis_wealth": 63.35,
+     "allies_wealth": 17.5,
+     "comintern_wealth": 5.65,
+     "japan_land_units": 15,
+     "japan_air_units": 8,
+     "kmt_units": 16,
+     "ccp_units": 1,
+     "treasury_japan": 107
+    },
+    {
+     "round": 8,
+     "japan_land": 13,
+     "axis_wealth": 65.6,
+     "allies_wealth": 15.35,
+     "comintern_wealth": 8,
+     "japan_land_units": 15,
+     "japan_air_units": 8,
+     "kmt_units": 18,
+     "ccp_units": 3,
+     "treasury_japan": 122
+    },
+    {
+     "round": 9,
+     "japan_land": 13,
+     "axis_wealth": 66.55,
+     "allies_wealth": 17.9,
+     "comintern_wealth": 5.7,
+     "japan_land_units": 15,
+     "japan_air_units": 8,
+     "kmt_units": 21,
+     "ccp_units": 2,
+     "treasury_japan": 138
+    },
+    {
+     "round": 10,
+     "japan_land": 13,
+     "axis_wealth": 67.2,
+     "allies_wealth": 17.95,
+     "comintern_wealth": 5.8,
+     "japan_land_units": 15,
+     "japan_air_units": 8,
+     "kmt_units": 20,
+     "ccp_units": 2,
+     "treasury_japan": 154
+    },
+    {
+     "round": 11,
+     "japan_land": 13,
+     "axis_wealth": 68.15,
+     "allies_wealth": 18.25,
+     "comintern_wealth": 5.9,
+     "japan_land_units": 15,
+     "japan_air_units": 8,
+     "kmt_units": 23,
+     "ccp_units": 4,
+     "treasury_japan": 170
+    }
+   ],
+   "japan_attacks": [
+    {
+     "round": 2,
+     "zone": "land_mongolia_kerulen",
+     "defender": "mongolia",
+     "took_zone": false,
+     "brought": {
+      "cavalry": 1
+     },
+     "lost": {
+      "cavalry": 1
+     },
+     "defenders": {
+      "militia": 1
+     },
+     "defenders_lost": {}
+    },
+    {
+     "round": 3,
+     "zone": "land_manchuria_western",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "fighter": 2,
+      "infantry": 2,
+      "mountain_infantry": 1,
+      "tactical_bomber": 1
+     },
+     "lost": {},
+     "defenders": {
+      "cavalry": 1
+     },
+     "defenders_lost": {
+      "cavalry": 1
+     }
+    },
+    {
+     "round": 4,
+     "zone": "land_mongolia_kerulen",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "fighter": 2,
+      "infantry": 2
+     },
+     "lost": {},
+     "defenders": {
+      "militia": 1
+     },
+     "defenders_lost": {
+      "militia": 1
+     }
+    },
+    {
+     "round": 5,
+     "zone": "land_mongolia_central_mongolia",
+     "defender": "mongolia",
+     "took_zone": true,
+     "brought": {
+      "fighter": 1,
+      "infantry": 2
+     },
+     "lost": {},
+     "defenders": {},
+     "defenders_lost": {}
+    }
+   ],
+   "japan_attacks_won": 3,
+   "first_attack_round": {
+    "kmt": 1,
+    "japan": 2,
+    "mongolia": 3,
+    "ccp": 5
+   },
+   "japan_purchases_by_round": {
+    "1": {
+     "japan_major_marine": 1,
+     "japan_major_battlecruiser": 1
+    },
+    "6": {
+     "japan_major_railroad": 1
+    }
+   },
+   "japan_ipp_spent_by_round": {
+    "1": 11,
+    "6": 2
+   },
+   "kmt_purchases_by_round": {
+    "1": {
+     "kmt_minor_infantry": 2
+    },
+    "2": {
+     "kmt_minor_cavalry": 1,
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "4": {
+     "kmt_minor_cavalry": 1,
+     "kmt_minor_infantry": 2,
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "5": {
+     "kmt_minor_infantry": 1,
+     "kmt_minor_militia": 2,
+     "kmt_minor_militia_to_infantry": 1
+    },
+    "7": {
+     "kmt_minor_militia_to_infantry": 2,
+     "kmt_minor_infantry": 3,
+     "kmt_minor_cavalry": 1
+    },
+    "8": {
+     "kmt_minor_cavalry": 3
+    },
+    "9": {
+     "kmt_minor_infantry": 1
+    },
+    "10": {
+     "kmt_minor_militia": 1,
+     "kmt_minor_cavalry": 1,
+     "kmt_minor_militia_to_infantry": 1,
+     "kmt_minor_infantry": 1
+    },
+    "11": {
+     "kmt_minor_infantry": 1,
+     "kmt_minor_militia_to_infantry": 1,
+     "kmt_minor_cavalry": 1
+    }
+   },
+   "ccp_purchases_by_round": {
+    "4": {
+     "ccp_minor_militia_to_infantry": 2
+    },
+    "6": {
+     "ccp_minor_militia_to_infantry": 1
+    },
+    "8": {
+     "ccp_minor_militia": 2
+    },
+    "9": {
+     "ccp_minor_militia_to_infantry": 1
+    },
+    "11": {
+     "ccp_minor_militia": 2
+    }
+   },
+   "japan_units_lost_in_battle": {
+    "cavalry": 1,
+    "infantry": 1
+   },
+   "enemy_units_lost_in_battles_with_japan": {
+    "cavalry": 1,
+    "militia": 1,
+    "infantry": 1
+   },
+   "japan_action_kinds": {
+    "pass_interrupt": 136,
+    "economy_research": 10,
+    "economy_finish_research": 11,
+    "economy_purchase": 3,
+    "end_phase": 55,
+    "economy_place": 2,
+    "influence_roll": 10,
+    "movement_route": 8,
+    "land_begin_battle": 6,
+    "land_take_casualty": 2,
+    "air_ground_attack": 3,
+    "air_support": 3,
+    "air_land": 6,
+    "naval_designate_raider": 21,
+    "naval_start_move": 231,
+    "naval_force_add": 209,
+    "naval_route": 231,
+    "naval_remove_raider": 20,
+    "air_start_patrol": 5,
+    "naval_load": 6,
+    "recruitment_roll": 7,
+    "air_defend": 2
+   },
+   "captures": [
+    {
+     "index": 185,
+     "round": 3,
+     "turn": "mongolia",
+     "zone": "land_manchuria_western",
+     "from": "japan",
+     "to": "mongolia"
+    },
+    {
+     "index": 220,
+     "round": 3,
+     "turn": "japan",
+     "zone": "land_manchuria_western",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 533,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_mongolia_kerulen",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 542,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_beiping",
+     "from": "warlord_beiping_hopeh",
+     "to": "dadao"
+    },
+    {
+     "index": 542,
+     "round": 4,
+     "turn": "japan",
+     "zone": "land_china_hopeh",
+     "from": "warlord_beiping_hopeh",
+     "to": "dadao"
+    },
+    {
+     "index": 576,
+     "round": 4,
+     "turn": "kmt",
+     "zone": "land_china_hopeh",
+     "from": "dadao",
+     "to": "kmt"
+    },
+    {
+     "index": 641,
+     "round": 5,
+     "turn": "ccp",
+     "zone": "land_china_szechwan",
+     "from": "kmt",
+     "to": "ccp"
+    },
+    {
+     "index": 643,
+     "round": 5,
+     "turn": "ccp",
+     "zone": "land_china_suiyuan",
+     "from": "warlord_suiyuan",
+     "to": "kmt"
+    },
+    {
+     "index": 683,
+     "round": 5,
+     "turn": "japan",
+     "zone": "land_mongolia_central_mongolia",
+     "from": "mongolia",
+     "to": "japan"
+    },
+    {
+     "index": 881,
+     "round": 6,
+     "turn": "kmt",
+     "zone": "land_china_szechwan",
+     "from": "ccp",
+     "to": "kmt"
+    },
+    {
+     "index": 1027,
+     "round": 7,
+     "turn": "japan",
+     "zone": "land_china_suiyuan",
+     "from": "kmt",
+     "to": "dadao"
+    },
+    {
+     "index": 1050,
+     "round": 7,
+     "turn": "kmt",
+     "zone": "land_china_beiping",
+     "from": "dadao",
+     "to": "kmt"
+    },
+    {
+     "index": 1071,
+     "round": 8,
+     "turn": "ccp",
+     "zone": "land_china_hopeh",
+     "from": "kmt",
+     "to": "ccp"
+    },
+    {
+     "index": 1207,
+     "round": 8,
+     "turn": "japan",
+     "zone": "land_china_beiping",
+     "from": "kmt",
+     "to": "dadao"
+    },
+    {
+     "index": 1211,
+     "round": 8,
+     "turn": "japan",
+     "zone": "land_china_tsinghai",
+     "from": "warlord_tsinghai",
+     "to": "dadao"
+    },
+    {
+     "index": 1233,
+     "round": 8,
+     "turn": "kmt",
+     "zone": "land_china_hopeh",
+     "from": "ccp",
+     "to": "kmt"
+    }
+   ]
+  }
+ ],
+ "network_reads_the_owner_game": {
+  "decisions_with_a_choice": 690,
+  "owner_most_probable": 109,
+  "mean_probability_of_owner": 0.1083,
+  "median_probability_of_owner": 0.0245,
+  "mean_uniform_probability": 0.0798,
+  "by_phase": {
+   "combat": {
+    "decisions": 154,
+    "owner_most_probable": 44,
+    "mean_probability_of_owner": 0.2852,
+    "mean_uniform_probability": 0.2393
+   },
+   "combat_movement": {
+    "decisions": 257,
+    "owner_most_probable": 22,
+    "mean_probability_of_owner": 0.0369,
+    "mean_uniform_probability": 0.0182
+   },
+   "non_combat_movement": {
+    "decisions": 162,
+    "owner_most_probable": 18,
+    "mean_probability_of_owner": 0.0424,
+    "mean_uniform_probability": 0.0143
+   },
+   "place_units": {
+    "decisions": 47,
+    "owner_most_probable": 14,
+    "mean_probability_of_owner": 0.2013,
+    "mean_uniform_probability": 0.1828
+   },
+   "production": {
+    "decisions": 70,
+    "owner_most_probable": 11,
+    "mean_probability_of_owner": 0.071,
+    "mean_uniform_probability": 0.0374
+   }
+  },
+  "round_4_attacks_from_rehe": [
+   {
+    "move": 332,
+    "owner": "Infantry, Rehe: Attack Beiping",
+    "legal": 75,
+    "probability_of_owner": 0.0068,
+    "uniform": 0.0133,
+    "network_most_probable": "Coastal Submarine, sea zone P14: Start a fleet order with this ship",
+    "its_probability": 0.0656
+   },
+   {
+    "move": 333,
+    "owner": "Infantry, Rehe: Attack Beiping",
+    "legal": 73,
+    "probability_of_owner": 0.0093,
+    "uniform": 0.0137,
+    "network_most_probable": "Fighter, Korea: Support the battle in Beiping (via Rehe)",
+    "its_probability": 0.0928
+   },
+   {
+    "move": 334,
+    "owner": "Infantry, Rehe: Attack Beiping",
+    "legal": 71,
+    "probability_of_owner": 0.0083,
+    "uniform": 0.0141,
+    "network_most_probable": "Coastal Submarine, sea zone P14: Start a fleet order with this ship",
+    "its_probability": 0.0717
+   },
+   {
+    "move": 335,
+    "owner": "Infantry, Rehe: Attack Beiping",
+    "legal": 69,
+    "probability_of_owner": 0.0089,
+    "uniform": 0.0145,
+    "network_most_probable": "Coastal Submarine, sea zone P14: Start a fleet order with this ship",
+    "its_probability": 0.0767
+   },
+   {
+    "move": 336,
+    "owner": "Infantry, Rehe: Attack Beiping",
+    "legal": 67,
+    "probability_of_owner": 0.0084,
+    "uniform": 0.0149,
+    "network_most_probable": "Coastal Submarine, sea zone P14: Start a fleet order with this ship",
+    "its_probability": 0.0804
+   },
+   {
+    "move": 337,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 65,
+    "probability_of_owner": 0.0055,
+    "uniform": 0.0154,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0827
+   },
+   {
+    "move": 338,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 63,
+    "probability_of_owner": 0.0111,
+    "uniform": 0.0159,
+    "network_most_probable": "Fighter, Korea: Support the battle in Suiyuan (via Rehe)",
+    "its_probability": 0.1023
+   },
+   {
+    "move": 339,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 61,
+    "probability_of_owner": 0.0101,
+    "uniform": 0.0164,
+    "network_most_probable": "Fighter, Korea: Support the battle in Suiyuan (via Rehe)",
+    "its_probability": 0.0935
+   },
+   {
+    "move": 340,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 59,
+    "probability_of_owner": 0.0117,
+    "uniform": 0.0169,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0899
+   },
+   {
+    "move": 341,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 57,
+    "probability_of_owner": 0.0138,
+    "uniform": 0.0175,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0944
+   },
+   {
+    "move": 342,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 55,
+    "probability_of_owner": 0.0144,
+    "uniform": 0.0182,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0965
+   },
+   {
+    "move": 343,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 53,
+    "probability_of_owner": 0.0151,
+    "uniform": 0.0189,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.098
+   },
+   {
+    "move": 344,
+    "owner": "Infantry, Rehe: Attack Suiyuan",
+    "legal": 51,
+    "probability_of_owner": 0.0124,
+    "uniform": 0.0196,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0997
+   },
+   {
+    "move": 345,
+    "owner": "Cavalry, Rehe: Attack Suiyuan",
+    "legal": 49,
+    "probability_of_owner": 0.0117,
+    "uniform": 0.0204,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.0982
+   },
+   {
+    "move": 347,
+    "owner": "Motorized Infantry, Rehe: Attack Suiyuan",
+    "legal": 36,
+    "probability_of_owner": 0.0381,
+    "uniform": 0.0278,
+    "network_most_probable": "Seaplane, Formosa: Patrol over sea zone P33 (via sea zone P32)",
+    "its_probability": 0.1093
+   }
+  ],
+  "turn_starts": [
+   {
+    "round": 1,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 25.91,
+     "allies": -47.21,
+     "comintern": -80.92
+    },
+    "score_of_the_wealth_now": {
+     "allies": -45.5,
+     "axis": 29.1,
+     "comintern": -57.5
+    }
+   },
+   {
+    "round": 1,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 26.17,
+     "allies": -47.18,
+     "comintern": -80.12
+    },
+    "score_of_the_wealth_now": {
+     "allies": -45.6,
+     "axis": 29.0,
+     "comintern": -57.4
+    }
+   },
+   {
+    "round": 1,
+    "nation": "japan",
+    "predicted": {
+     "axis": 25.72,
+     "allies": -47.73,
+     "comintern": -79.24
+    },
+    "score_of_the_wealth_now": {
+     "allies": -45.6,
+     "axis": 29.0,
+     "comintern": -57.4
+    }
+   },
+   {
+    "round": 1,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 29.89,
+     "allies": -50.86,
+     "comintern": -74.01
+    },
+    "score_of_the_wealth_now": {
+     "allies": -46.25,
+     "axis": 29.65,
+     "comintern": -58.05
+    }
+   },
+   {
+    "round": 2,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 29.48,
+     "allies": -47.6,
+     "comintern": -77.53
+    },
+    "score_of_the_wealth_now": {
+     "allies": -45.95,
+     "axis": 29.35,
+     "comintern": -58.35
+    }
+   },
+   {
+    "round": 2,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 29.89,
+     "allies": -47.86,
+     "comintern": -76.74
+    },
+    "score_of_the_wealth_now": {
+     "allies": -46.0,
+     "axis": 29.3,
+     "comintern": -58.3
+    }
+   },
+   {
+    "round": 2,
+    "nation": "japan",
+    "predicted": {
+     "axis": 28.59,
+     "allies": -47.44,
+     "comintern": -80.99
+    },
+    "score_of_the_wealth_now": {
+     "allies": -46.0,
+     "axis": 29.3,
+     "comintern": -58.3
+    }
+   },
+   {
+    "round": 2,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 28.62,
+     "allies": -51.89,
+     "comintern": -73.3
+    },
+    "score_of_the_wealth_now": {
+     "allies": -46.65,
+     "axis": 29.95,
+     "comintern": -58.95
+    }
+   },
+   {
+    "round": 3,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 28.96,
+     "allies": -48.4,
+     "comintern": -76.53
+    },
+    "score_of_the_wealth_now": {
+     "allies": -46.35,
+     "axis": 29.65,
+     "comintern": -59.25
+    }
+   },
+   {
+    "round": 3,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 24.66,
+     "allies": -48.48,
+     "comintern": -72.66
+    },
+    "score_of_the_wealth_now": {
+     "allies": -49.2,
+     "axis": 26.8,
+     "comintern": -56.4
+    }
+   },
+   {
+    "round": 3,
+    "nation": "japan",
+    "predicted": {
+     "axis": 27.38,
+     "allies": -50.99,
+     "comintern": -73.61
+    },
+    "score_of_the_wealth_now": {
+     "allies": -49.2,
+     "axis": 26.8,
+     "comintern": -56.4
+    }
+   },
+   {
+    "round": 3,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 27.68,
+     "allies": -52.19,
+     "comintern": -69.63
+    },
+    "score_of_the_wealth_now": {
+     "allies": -49.9,
+     "axis": 27.5,
+     "comintern": -57.1
+    }
+   },
+   {
+    "round": 4,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 25.34,
+     "allies": -48.22,
+     "comintern": -72.55
+    },
+    "score_of_the_wealth_now": {
+     "allies": -49.6,
+     "axis": 27.2,
+     "comintern": -57.4
+    }
+   },
+   {
+    "round": 4,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 25.76,
+     "allies": -53.23,
+     "comintern": -66.78
+    },
+    "score_of_the_wealth_now": {
+     "allies": -56.05,
+     "axis": 20.75,
+     "comintern": -50.95
+    }
+   },
+   {
+    "round": 4,
+    "nation": "japan",
+    "predicted": {
+     "axis": 23.42,
+     "allies": -53.36,
+     "comintern": -62.49
+    },
+    "score_of_the_wealth_now": {
+     "allies": -56.05,
+     "axis": 20.75,
+     "comintern": -50.95
+    }
+   },
+   {
+    "round": 4,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 26.88,
+     "allies": -45.35,
+     "comintern": -84.59
+    },
+    "score_of_the_wealth_now": {
+     "allies": -62.25,
+     "axis": 40.45,
+     "comintern": -79.65
+    }
+   },
+   {
+    "round": 5,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 20.42,
+     "allies": -42.59,
+     "comintern": -84.47
+    },
+    "score_of_the_wealth_now": {
+     "allies": -62.0,
+     "axis": 40.2,
+     "comintern": -79.9
+    }
+   },
+   {
+    "round": 5,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 27.9,
+     "allies": -50.31,
+     "comintern": -79.68
+    },
+    "score_of_the_wealth_now": {
+     "allies": -64.55,
+     "axis": 40.35,
+     "comintern": -77.35
+    }
+   },
+   {
+    "round": 5,
+    "nation": "japan",
+    "predicted": {
+     "axis": 24.02,
+     "allies": -47.48,
+     "comintern": -84.79
+    },
+    "score_of_the_wealth_now": {
+     "allies": -64.75,
+     "axis": 40.15,
+     "comintern": -77.15
+    }
+   },
+   {
+    "round": 5,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 40.58,
+     "allies": -60.9,
+     "comintern": -78.67
+    },
+    "score_of_the_wealth_now": {
+     "allies": -82.8,
+     "axis": 70.2,
+     "comintern": -91.1
+    }
+   },
+   {
+    "round": 6,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 34.78,
+     "allies": -54.74,
+     "comintern": -79.88
+    },
+    "score_of_the_wealth_now": {
+     "allies": -75.3,
+     "axis": 62.7,
+     "comintern": -90.2
+    }
+   },
+   {
+    "round": 6,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 32.85,
+     "allies": -54.13,
+     "comintern": -78.29
+    },
+    "score_of_the_wealth_now": {
+     "allies": -75.15,
+     "axis": 58.95,
+     "comintern": -86.15
+    }
+   },
+   {
+    "round": 6,
+    "nation": "japan",
+    "predicted": {
+     "axis": 34.25,
+     "allies": -53.04,
+     "comintern": -86.17
+    },
+    "score_of_the_wealth_now": {
+     "allies": -75.15,
+     "axis": 58.95,
+     "comintern": -86.15
+    }
+   },
+   {
+    "round": 6,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 37.77,
+     "allies": -57.83,
+     "comintern": -79.5
+    },
+    "score_of_the_wealth_now": {
+     "allies": -86.25,
+     "axis": 74.65,
+     "comintern": -92.05
+    }
+   },
+   {
+    "round": 7,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 36.92,
+     "allies": -57.28,
+     "comintern": -77.15
+    },
+    "score_of_the_wealth_now": {
+     "allies": -86.65,
+     "axis": 75.05,
+     "comintern": -90.95
+    }
+   },
+   {
+    "round": 7,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 39.0,
+     "allies": -59.67,
+     "comintern": -76.9
+    },
+    "score_of_the_wealth_now": {
+     "allies": -86.65,
+     "axis": 75.05,
+     "comintern": -90.95
+    }
+   },
+   {
+    "round": 7,
+    "nation": "japan",
+    "predicted": {
+     "axis": 32.43,
+     "allies": -54.03,
+     "comintern": -86.24
+    },
+    "score_of_the_wealth_now": {
+     "allies": -86.65,
+     "axis": 75.05,
+     "comintern": -90.95
+    }
+   },
+   {
+    "round": 7,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 39.27,
+     "allies": -62.74,
+     "comintern": -76.73
+    },
+    "score_of_the_wealth_now": {
+     "allies": -90.35,
+     "axis": 81.25,
+     "comintern": -94.85
+    }
+   },
+   {
+    "round": 8,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 39.33,
+     "allies": -59.54,
+     "comintern": -78.77
+    },
+    "score_of_the_wealth_now": {
+     "allies": -83.05,
+     "axis": 73.95,
+     "comintern": -93.05
+    }
+   },
+   {
+    "round": 8,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 42.16,
+     "allies": -62.18,
+     "comintern": -79.55
+    },
+    "score_of_the_wealth_now": {
+     "allies": -83.05,
+     "axis": 73.95,
+     "comintern": -93.05
+    }
+   },
+   {
+    "round": 8,
+    "nation": "japan",
+    "predicted": {
+     "axis": 31.55,
+     "allies": -54.06,
+     "comintern": -84.9
+    },
+    "score_of_the_wealth_now": {
+     "allies": -83.05,
+     "axis": 73.95,
+     "comintern": -93.05
+    }
+   },
+   {
+    "round": 8,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 42.35,
+     "allies": -65.05,
+     "comintern": -77.4
+    },
+    "score_of_the_wealth_now": {
+     "allies": -99.35,
+     "axis": 90.25,
+     "comintern": -95.25
+    }
+   },
+   {
+    "round": 9,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 39.76,
+     "allies": -59.65,
+     "comintern": -80.45
+    },
+    "score_of_the_wealth_now": {
+     "allies": -99.35,
+     "axis": 90.25,
+     "comintern": -95.25
+    }
+   },
+   {
+    "round": 9,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 41.8,
+     "allies": -61.43,
+     "comintern": -80.28
+    },
+    "score_of_the_wealth_now": {
+     "allies": -99.35,
+     "axis": 90.25,
+     "comintern": -95.25
+    }
+   },
+   {
+    "round": 9,
+    "nation": "japan",
+    "predicted": {
+     "axis": 38.14,
+     "allies": -59.25,
+     "comintern": -86.6
+    },
+    "score_of_the_wealth_now": {
+     "allies": -99.35,
+     "axis": 90.25,
+     "comintern": -95.25
+    }
+   },
+   {
+    "round": 9,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 42.0,
+     "allies": -67.4,
+     "comintern": -78.51
+    },
+    "score_of_the_wealth_now": {
+     "allies": -105.7,
+     "axis": 96.6,
+     "comintern": -96.6
+    }
+   },
+   {
+    "round": 10,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 44.82,
+     "allies": -69.56,
+     "comintern": -79.29
+    },
+    "score_of_the_wealth_now": {
+     "allies": -105.7,
+     "axis": 96.6,
+     "comintern": -96.6
+    }
+   },
+   {
+    "round": 10,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 45.24,
+     "allies": -70.13,
+     "comintern": -78.86
+    },
+    "score_of_the_wealth_now": {
+     "allies": -105.7,
+     "axis": 96.6,
+     "comintern": -96.6
+    }
+   },
+   {
+    "round": 10,
+    "nation": "japan",
+    "predicted": {
+     "axis": 41.91,
+     "allies": -69.55,
+     "comintern": -79.02
+    },
+    "score_of_the_wealth_now": {
+     "allies": -105.9,
+     "axis": 96.4,
+     "comintern": -96.4
+    }
+   },
+   {
+    "round": 10,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 38.55,
+     "allies": -66.11,
+     "comintern": -83.31
+    },
+    "score_of_the_wealth_now": {
+     "allies": -109.2,
+     "axis": 107.0,
+     "comintern": -107.0
+    }
+   },
+   {
+    "round": 11,
+    "nation": "ccp",
+    "predicted": {
+     "axis": 40.46,
+     "allies": -66.99,
+     "comintern": -82.66
+    },
+    "score_of_the_wealth_now": {
+     "allies": -109.2,
+     "axis": 107.0,
+     "comintern": -107.0
+    }
+   },
+   {
+    "round": 11,
+    "nation": "mongolia",
+    "predicted": {
+     "axis": 40.8,
+     "allies": -66.86,
+     "comintern": -83.08
+    },
+    "score_of_the_wealth_now": {
+     "allies": -109.2,
+     "axis": 107.0,
+     "comintern": -107.0
+    }
+   },
+   {
+    "round": 11,
+    "nation": "japan",
+    "predicted": {
+     "axis": 43.32,
+     "allies": -67.24,
+     "comintern": -85.18
+    },
+    "score_of_the_wealth_now": {
+     "allies": -109.2,
+     "axis": 107.0,
+     "comintern": -107.0
+    }
+   },
+   {
+    "round": 11,
+    "nation": "kmt",
+    "predicted": {
+     "axis": 45.13,
+     "allies": -71.62,
+     "comintern": -82.06
+    },
+    "score_of_the_wealth_now": {
+     "allies": -111.15,
+     "axis": 110.95,
+     "comintern": -110.95
+    }
+   }
+  ],
+  "final_scores": {
+   "axis": 110.95,
+   "allies": -111.14999999999999,
+   "comintern": -110.94999999999999
+  }
+ },
+ "fleet_orders": {
+  "the owner as Japan against generation 288": {
+   "japan_actions": 766,
+   "fleet_order_actions": 129,
+   "share": 0.168,
+   "raider_marks_set_and_removed": 0,
+   "by_player_turn": [
+    {
+     "round": 1,
+     "orders": 17,
+     "order_actions": 34,
+     "ships_that_sailed": 17,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 2,
+     "orders": 5,
+     "order_actions": 10,
+     "ships_that_sailed": 5,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 3,
+     "orders": 1,
+     "order_actions": 2,
+     "ships_that_sailed": 1,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 4,
+     "orders": 14,
+     "order_actions": 28,
+     "ships_that_sailed": 12,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 5,
+     "orders": 13,
+     "order_actions": 26,
+     "ships_that_sailed": 13,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 6,
+     "orders": 4,
+     "order_actions": 9,
+     "ships_that_sailed": 5,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 7,
+     "orders": 3,
+     "order_actions": 6,
+     "ships_that_sailed": 3,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 8,
+     "orders": 2,
+     "order_actions": 4,
+     "ships_that_sailed": 2,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 9,
+     "orders": 4,
+     "order_actions": 10,
+     "ships_that_sailed": 4,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 10,
+     "orders": 0,
+     "order_actions": 0,
+     "ships_that_sailed": 0,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    },
+    {
+     "round": 11,
+     "orders": 0,
+     "order_actions": 0,
+     "ships_that_sailed": 0,
+     "ships_back_where_they_began": 0,
+     "ships": 24
+    }
+   ],
+   "ships_back_where_they_began": 0,
+   "orders": 63
+  },
+  "generation 288 in all three seats, the owner's seed": {
+   "japan_actions": 1398,
+   "fleet_order_actions": 1038,
+   "share": 0.742,
+   "raider_marks_set_and_removed": 79,
+   "by_player_turn": [
+    {
+     "round": 1,
+     "orders": 66,
+     "order_actions": 135,
+     "ships_that_sailed": 24,
+     "ships_back_where_they_began": 8,
+     "ships": 25
+    },
+    {
+     "round": 2,
+     "orders": 35,
+     "order_actions": 92,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 4,
+     "ships": 25
+    },
+    {
+     "round": 3,
+     "orders": 45,
+     "order_actions": 114,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 4,
+     "ships": 25
+    },
+    {
+     "round": 4,
+     "orders": 27,
+     "order_actions": 99,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 0,
+     "ships": 25
+    },
+    {
+     "round": 5,
+     "orders": 20,
+     "order_actions": 66,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 0,
+     "ships": 25
+    },
+    {
+     "round": 6,
+     "orders": 27,
+     "order_actions": 76,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 0,
+     "ships": 25
+    },
+    {
+     "round": 7,
+     "orders": 15,
+     "order_actions": 77,
+     "ships_that_sailed": 23,
+     "ships_back_where_they_began": 9,
+     "ships": 25
+    },
+    {
+     "round": 8,
+     "orders": 22,
+     "order_actions": 90,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 6,
+     "ships": 25
+    },
+    {
+     "round": 9,
+     "orders": 16,
+     "order_actions": 79,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 8,
+     "ships": 25
+    },
+    {
+     "round": 10,
+     "orders": 34,
+     "order_actions": 100,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 1,
+     "ships": 25
+    },
+    {
+     "round": 11,
+     "orders": 28,
+     "order_actions": 110,
+     "ships_that_sailed": 25,
+     "ships_back_where_they_began": 11,
+     "ships": 25
+    }
+   ],
+   "ships_back_where_they_began": 51,
+   "orders": 335
+  },
+  "pool-189 in all three seats, 24 held-out seeds, 64 simulations (head-to-head of 1 December)": {
+   "games": 24,
+   "axis_actions_per_game": 926.0,
+   "fleet_order_actions_per_game": 572.1,
+   "share": 0.594,
+   "raider_marks_set_and_removed_per_game": 21.3,
+   "land_battles_begun_per_game": 7.4
+  }
+ },
+ "method": "analyse_game.py rebuilds each game's states from its replay.json; network_reads_owner_game.py plays the owner's move log again from its seed to its end and asks generation 288 for one forward pass at each of the owner's decisions with two or more legal actions and at the first decision of each Player Turn; network_game.py plays the owner's seed with generation 288 in all three seats through PlayGame of studies/campaign/play.py."
+}
