@@ -329,8 +329,9 @@ OpenGo, an AlphaZero-style Go program, with about a 50th of its computation
 months, years or decades; a computer bought now would only run them 3 to 5
 times as fast as the Mac's 8 cores (inferred). Gumbel search is the largest
 change and the quickest to measure; its two runs need the Mac's allowance for a
-few days each. `6-air-landing-fix`, the current part of the training run at
-256×16, has been paused since 13:13 on 8 December at the owner's word.
+few days each, in place of the nightly training of `6-air-landing-fix`, the
+current part of the training run at 256×16
+([`tools/nightly_campaign_training.sh`](../tools/nightly_campaign_training.sh)).
 
 ### Q-033: Should self-play start some of its games from the positions of the owner's games, so that the network meets the invasion it does not find?
 
