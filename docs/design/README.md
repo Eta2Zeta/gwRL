@@ -4624,9 +4624,8 @@ measured):
   DeepMind's successor to AlphaZero, did not learn at all with 16 simulations or
   fewer, where Gumbel MuZero, which samples the actions it tries, learned with 2
   ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO), section
-  7; how its search works is the question
-  [Should the search be Gumbel search?](#should-the-search-be-gumbel-search),
-  below). KataGo spent full searches of 600 to 1,000
+  7; [how it works](#should-the-search-be-gumbel-search), below). KataGo spent
+  full searches of 600 to 1,000
   simulations on a quarter of its moves, which alone became training samples, and
   searched the others with 100 to 200, so as to play them well for less: here
   800 on a quarter of the decisions and 150 on the rest would average about 310
@@ -4654,21 +4653,13 @@ measured):
   instead, 23, 55 and 140 million at those points (table 6), the same yardstick
   at about 173 training samples a game here gives about 133,000, 318,000 and
   809,000 games. Whether this game needs as many is not known: it is the only
-  yardstick there is. It also carries over KataGo's learning from each game,
-  which came with techniques this program lacks. KataGo measured each by
-  training without it, in shorter runs of about two days
-  ([Wu 2019](https://arxiv.org/abs/1902.10565), section 5.2 and table 2):
-  without forced playouts and policy target pruning, which make its search try
-  more actions without letting those tries into its policy target, it needed
-  about 1.25 times the training to reach the same strength; without a second
-  policy target, the opponent's next move, about 1.30 times; and without
-  targets for who will own each point of the board at the end and for the
-  final score, about 1.65 times. This program trains on the final scores
-  (section 7.2) and has none of the rest, so it may need up to about 2.7 times
-  as many games as the yardstick until it has them (inferred). Of the other
-  three techniques KataGo measured, it has the like of two: full and fast
-  searches, KataGo's playout cap randomization (section 7.1), and a global
-  vector that every zone reads, KataGo's global pooling (section 6.6).
+  yardstick there is. It also assumes KataGo's learning from each game, which
+  came with three things this program lacks: forced playouts with policy target
+  pruning, a second policy target (the opponent's next move), and targets for
+  who owns each point of the board at the end. Trained without each, KataGo
+  needed about 1.25, 1.30 and 1.65 times the training
+  ([Wu 2019](https://arxiv.org/abs/1902.10565), table 2), so this program may
+  need up to about 2.7 times the games (inferred).
 
 **What it would cost here.** With 800 simulations on a quarter of the decisions
 and 150 on the rest, a game asks for about 217,000 network evaluations, 17 times
@@ -4726,128 +4717,39 @@ run's processes held about 7 GB by their physical footprints, 11.5 GB at the
 peak of a network update of 50 training steps, and played their 20 minutes out
 ([record](../archive/records/self_play_speed_256x16_2026_11_24.md)).
 
-**What memory a run at the yardstick's scale needs.** If the replay buffer keeps
-as wide a window of recent training samples as KataGo's, it outgrows everything
-else. KataGo drew its training samples uniformly from a moving window of its
-most recent ones, which grew from 250,000 to about 22 million over its main run
-([Wu 2019](https://arxiv.org/abs/1902.10565), section 2), and AlphaGo Zero drew
-from its latest 500,000 games (section 8.6). As the program keeps them now,
-about 24 KB each in memory, 22 million training samples would take about
-530 GB (inferred; [record](../archive/records/run_memory_2026_12_06.md)). They
-compress well. Whole chunks of 2,000 training samples shrank about 14 times with
-zlib ([record](../archive/records/replay_memory_2026_12_05.md)), but a
-minibatch draws its training samples at random, so a replay buffer kept
-compressed would keep them one by one: a training sample's network input
-compressed alone took 1.9 to 2.7 KB
-([record](../archive/records/run_memory_2026_12_06.md)), and the 22 million
-would take about 45 to 65 GB (inferred). The search trees grow with the
-concurrent games, not with the games played: about 20 GB for 100 concurrent
-games, about three for each core of the computer with 32 CPU cores above, and
-about half that with trees that saved a copy only at a state a second
-simulation reaches (section 9.3; inferred). One part grows with every game
-played: the run's manifest keeps a summary of each game, about 5.7 KB a game in
-`manifest.json` ([record](../archive/records/replay_memory_2026_12_05.md)), and
-is written out whole after every network update (`persist` in
-`studies/campaign/run.py`), so at 900,000 games it would be about 5 GB
-(inferred). The network itself is small beside these (section 9.3). So such a
-run would need about 70 to 90 GB for its own processes with the replay buffer
-compressed in memory and the manifest's game summaries kept out of it, or about
-25 GB with the replay buffer on disk, from which a training step would read its
-minibatch of 256 training samples, about 4 MB; and more than a desktop computer
-holds with the replay buffer as it is now (inferred).
-Neither a compressed replay buffer nor one kept on disk is built.
+**What memory a run at the yardstick's scale needs.** A replay buffer as wide
+as KataGo's, which grew to about 22 million training samples
+([Wu 2019](https://arxiv.org/abs/1902.10565), section 2), would take about
+530 GB as the program keeps training samples now, about 45 to 65 GB compressed
+one by one, or little memory if read from disk; the search trees grow with the
+games in play, about 20 GB for 100 of them; and the run's manifest grows with
+the games played, about 5 GB at 900,000 (all inferred; records of
+[5 December](../archive/records/replay_memory_2026_12_05.md) and
+[6 December](../archive/records/run_memory_2026_12_06.md)). Neither a
+compressed replay buffer nor one kept on disk is built.
 
 **What the whole game would cost.** Everything above is for the campaign, 37
-zones cut out of the world map. The whole game plays every nation on the whole
-map: 539 zones, 14.6 times as many, 17 borders across against 7; eleven nations
-take turns each game round against the campaign's four, starting with 89 IPP of
-income against 23; and a game lasts about 20 game rounds against 11, until a die
-roll ends it from July 1944
-([record](../archive/records/whole_game_size_2026_12_06.md)). The engine plays
-only the campaign, so what a whole game costs is inferred. It would have about 7
-to 17 times a campaign game's decisions, if a game round's decisions grow with
-income. The network's arithmetic for one network evaluation would be 14.6 times
-as large, since its layers work at every zone: 5.0 billion FLOPs at 256×16 and
-13.7 billion at 384×20. The CPU time of the engine and the search for one
-network evaluation, 1.17 ms of a CPU core in the training run at 256×16, grows
-with the state that every saved copy in the search tree holds (section 4.7) and
-with the forces of the nation acting; it is taken here as 5 to 15 times the
-campaign's. Where the GPU can be chosen to match the CPU, the CPU stays the
-limit: at 8 times, a computer with 16 CPU cores
-would feed about 1,700 network evaluations a second, and a GPU with 3.3 times
-the arithmetic the Mac's did at 256×16, or 9.1 times at 384×20, would keep up.
-Such a computer would reach the campaign's yardstick above in 90 to 154 days,
-if each of its cores did the work of one of the Mac's. The whole game, on the same
-computer:
-
-| CPU time a network evaluation, against the campaign's | As many decisions in all as the campaign | As many games as the campaign |
-| --- | ---: | ---: |
-| 5 times | 1.2 to 2.1 years | 9 to 36 years |
-| 8 times | 2.0 to 3.4 years | 14 to 57 years |
-| 15 times | 3.7 to 6.3 years | 26 to 107 years |
-
-The first column holds if a network learns in proportion to the decisions it
-is trained on, the second if it learns in proportion to the games: a game gives
-one final score to all its decisions, and a whole game spreads it over 7 to 17
-times as many. Which holds here is not known. The campaign's values hint at the
-second: trained on 1,324 saved games, they predicted 330 held-out games best
-after drawing each training sample once or twice, and then fitted their
-training games instead ([Q-015](../questions.md#answered),
-[record](../archive/records/value_loss_weights_2026_11_21.md)). Memory grows as
-well: each saved copy in the search tree, about 110 KB now, would hold a state
-some ten times larger, about 1 to 1.5 GB for a game's tree at 800 simulations,
-about half that with trees that saved fewer copies (section 9.3), and each
-training sample would be about 15 times larger, about 360 KB in memory as the
-program keeps them now (inferred).
-
-On a Mac, whose GPU is part of the same chip as its CPU, the GPU would set the
-pace instead. A Mac Studio with the M5 Ultra, the largest Mac, has 36 CPU cores
-that do about 2.6 times the work of the 14 of the Mac's M4 Max in Cinebench, the
-work of 28 to 31 of the M4 Max's performance cores: enough to feed 3,000 to 3,300
-network evaluations of the whole game a second at 8 times the campaign's CPU
-time. Its 80-core GPU does about 2.1 to 2.9 times the work of the M4 Max's
-32-core one, by benchmarks and by memory bandwidth, and so would evaluate only
-1,080 to 1,820 states of the whole
-game a second at 256×16, in the 32-bit arithmetic the network runs in, and 390
-to 660 at 384×20 (inferred from published benchmarks; nothing was run on an M5
-Ultra; [record](../archive/records/whole_game_m5_ultra_2026_12_07.md)). At
-256×16 the whole game would then take 1.9 to 5.3 years if it needs as many
-decisions in all as the campaign, and 13 to 91 years if as many games, about as
-long as on the computer with 16 CPU cores above, whatever the engine's cost,
-with about half of its cores waiting at 8 times; at 384×20, 5.2 to 14.8 and 36
-to 251 years. Each core of its GPU has a matrix unit for the arithmetic of
-neural networks, which Apple calls a Neural Accelerator, but PyTorch's GPU
-backend for the Mac is not known to use it. Apple's MLX library does: on a
-MacBook Pro with an M5 chip it produced a language model's first token about
-3.6 times as fast as on one with an M4 chip, in 16-bit arithmetic
+zones of the world map. The whole game has 539 zones, eleven nations and about
+20 game rounds, and no engine plays it yet, so its cost is inferred
+([record](../archive/records/whole_game_size_2026_12_06.md)): about 7 to 17
+times a campaign game's decisions, 14.6 times the network's arithmetic for a
+network evaluation, and 5 to 15 times the engine's CPU time for one. On a
+computer with 16 CPU cores and a GPU matched to them it would take 1.2 to 6.3
+years if a network learns in proportion to the decisions it trains on, and 9 to
+107 years if in proportion to the games, since a game gives one final score to
+all its decisions; the campaign's values hint at the second
+([Q-015](../questions.md#answered)). On a Mac Studio with the M5 Ultra, the
+largest Mac, the GPU would set the pace and the times would be about the same,
+1.9 to 5.3 and 13 to 91 years at 256×16
+([record](../archive/records/whole_game_m5_ultra_2026_12_07.md)), unless the
+network were served through Apple's MLX library, which uses the matrix units
+of the M5 chip's GPU where PyTorch is not known to
 ([Apple, 19 November 2025](https://machinelearning.apple.com/research/exploring-llms-mlx-m5)).
-Only if the GPU kept up, for instance with the network served through MLX by an
-inference server written for it, would the cores set the pace, at 0.6 to 3.7
-and 4 to 62 years. It would need 256 GB of
-memory, not 96: 20 to 100 games in play would keep its GPU busy at 256×16, and
-their trees would take 20 to 150 GB and 150,000 training samples about 54 GB.
-
-Three changes would shrink every number above, and none is built or measured.
-The first is fewer simulations a decision, which Gumbel search, explained in
-the question
-[Should the search be Gumbel search?](#should-the-search-be-gumbel-search)
-below, made possible
-on 9×9 Go: it learned with 2 simulations a move where MuZero did not learn with
-16 or fewer, and 16 simulations instead of 200 let its self-play feed training
-about 11 times as fast ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO),
-section 7 and table 1). A decision of a campaign game now asks for about 135
-network evaluations, 202,422 a game over a median of about 1,500 decisions
-([record](../archive/records/whole_game_size_2026_12_06.md)). The second is an
-engine whose work for one network evaluation grows with the nation acting
-rather than with the whole state, and the third fewer decisions a game. KataGo's
-targets besides the final score (*The games*, above) would only bring this
-program's learning from each game up to what every number above assumes. But a
-target for who holds each zone at the game's end would also give a game an end
-result for every zone, not only the three final scores that all its decisions
-share; those shared scores are why the second column may be the one that holds
-(inferred).
-What to do first is
-[Q-032](../questions.md#open-questions).
+Three changes would shrink all of these, none built or measured: fewer
+simulations a decision ([Gumbel search](#should-the-search-be-gumbel-search),
+below), engine work for a network evaluation that grows with the nation acting
+rather than with the whole state, and fewer decisions a game. What to do first
+is [Q-032](../questions.md#open-questions).
 
 **Unmeasured:** whether this game needs as many games as Go, whether a larger
 network or a longer search learns faster here for the same compute, and whether
@@ -5136,236 +5038,59 @@ learning at equal compute.
 
 #### Should the search be Gumbel search?
 
-**Now.** The search of section 4 chooses every simulation's path by the PUCT
-score, at the root as below it, stores the visit shares as the policy target
-(section 4.5), and plays the most visited action from game round 2 on. Visit
-shares carry what the search found only where actions have had many
-simulations: in the question above, 17 of 28 legal actions had one simulation
-each, and their visit shares said only that. So the training run at 256×16
-searches a kept decision with 800 new simulations and exploration noise, and
-every other decision with 150, counting the visits a reused tree brings, only to
-choose the action played: about 135 network evaluations a decision
-([record](../archive/records/whole_game_size_2026_12_06.md)).
+**Now.** The search of section 4 trains the network toward its visit shares,
+which say little unless every action has had many simulations (the question
+above). So the training run at 256×16 searches a kept decision with 800
+simulations and every other decision with 150, about 135 network evaluations a
+decision ([record](../archive/records/whole_game_size_2026_12_06.md)).
 
 **Gumbel search** ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO))
-was designed for searches with fewer simulations than legal actions, or with
-few simulations at all. Its simulations are those of section 4.2: each plays
-forward from the root on a copy of the game, asks the network about the state
-where it stops, and backs up the result. It changes three things at the root.
+keeps the simulations of section 4.2 and changes three things at the root:
 
-**1. Which legal actions are tried: a draw from the network's probabilities.**
-Each legal action $m$ gets a random number $G_m$, its *Gumbel noise*, made
-from a random number $U_m$ drawn uniformly between 0 and 1:
-
-$$
-G_m = -\ln\left(-\ln U_m\right)
-$$
-
-Noise of this kind has one useful property: the legal action with the
-highest log probability plus noise, $\ln p_m + G_m$, is action $m$ with
-probability $p_m$ exactly, the network's probability for it, so that action
-is a draw from the network's probabilities. The search tries the 16 legal
-actions with the highest $\ln p_m + G_m$: a draw of 16 different actions,
-the likelier ones more often. At a decision with 16 legal actions or fewer
-it tries them all.
-
-**2. How the simulations are shared: Sequential Halving.** The search spends
-its simulations in *halving rounds*. In each, every action still in gets the
-same number of simulations, and at its end the half of them with the lower
-*halving score* drop out, down to two:
+- **Which actions are tried.** Each legal action's log probability gets a
+  random number, its *Gumbel noise* $G_m$, made so that the action with the
+  highest $\ln p_m + G_m$ is a draw from the network's probabilities. The 16
+  highest are tried, a draw of 16 different actions; with 16 legal actions or
+  fewer, all are.
+- **How the simulations are shared: Sequential Halving.** The actions tried
+  share the simulations equally, then the half with the lower
+  $\ln p_m + G_m + \sigma_m$ drop out, again and again down to two.
+  $\sigma_m$ grows with action $m$'s average result and with the simulations
+  spent. The best action left is played.
+- **What the network learns: the improved policy,** in place of the visit
+  shares:
 
 $$
-\text{halving score of action } m = \ln p_m + G_m + \sigma_m
+\pi'_m = \frac{p_m e^{\sigma_m}}{\sum_j p_j e^{\sigma_j}}
 $$
 
-$\sigma_m$ adds what action $m$'s simulations found:
+If the averages are right, the action played is on average at least as good
+as a draw from the network's probabilities, however few the simulations, since
+$\sigma_m$ adds more to a better action; visit shares have no such guarantee.
+On 9×9 Go, MuZero, DeepMind's successor to AlphaZero, did not learn with 16
+simulations a move or fewer, and Gumbel MuZero, the same program with Gumbel
+search, learned with 2 (section 7 of the paper).
 
-$$
-\sigma_m = \left(c_{\text{visit}} + n_{\max}\right) \times c_{\text{scale}} \times \hat v_m
-$$
+**Decision 612 with 16 simulations,** worked out
+([`tools/gumbel_search_on_trace.py`](../../tools/gumbel_search_on_trace.py))
+from the
+[trace of its real search](../archive/records/training_sample_2026_11_05.md#how-the-64-simulations-were-spent),
+taking each action's simulations to find what they found there:
 
-$\hat v_m$ is action $m$'s average result $\bar v_m$ (section 4.3) rescaled
-from 0, the worst average among the root's actions, to 1, the best;
-$n_{\max}$ is the most simulations any action at the root has had; and
-$c_{\text{visit}} = 50$ and $c_{\text{scale}} = 0.1$ are the defaults of
-DeepMind's code for the method, [`mctx`](https://github.com/google-deepmind/mctx).
-So after one simulation each, the best action's halving score gains 5.1
-over the worst's, and the gain grows with the simulations, until what they
-found outweighs the noise and the network's first guess. With 64
-simulations among 16 actions, the halving rounds give each of the 16 one
-simulation, the best 8 two more each, the best 4 four more and the best 2
-eight more. The action played is the one with the highest halving score
-among those still in at the end.
+![Two rows of 16 simulations at decision 612, each marked with the action it began with. A, the first 16 simulations of the search in section 4.6: 7 went to the attack on Tsinghai and 3 to the attack on Hopeh, whose third, simulation 15, is the first through its battle. B, Gumbel search worked out from the same results, without the noise: simulations 1 to 5 try each action once; then Tsinghai and the attack on Hopeh share the other 11; the attack's third, simulation 9, is the first through its battle, at −101.42; it plays the attack, 7 of the 16, against 6 for Tsinghai.](figures/gumbel_search_at_decision_612.svg)
 
-**3. What the training sample stores: the improved policy.** The policy target
-becomes the *improved policy*: each legal action's probability multiplied by
-$\exp(\sigma_m)$, and the products scaled to add up to 1:
-
-$$
-\pi'_m = \frac{p_m \exp\left(\sigma_m\right)}{\sum_j p_j \exp\left(\sigma_j\right)}
-$$
-
-Training moves the network's probabilities toward $\pi'_m$ by the
-cross-entropy of section 8.1, with $\pi'_m$ in place of the visit share
-$\pi_m$. An action tried once gains or loses probability by how its
-simulation came out. An action the search did not try is given, in place of
-an average, a *stand-in average*, an estimate of the root's value
-(*More detail*, below), so it gains or loses probability only against the
-tried actions that did better or worse than that.
-
-Below the root the simulations go on choosing by the PUCT score, as in the
-paper's *Gumbel MuZero*, or by a rule that keeps their visits in step with the
-improved policy (*More detail*). No exploration noise is added: the Gumbel noise
-already makes different searches try different actions.
-
-**Why fewer simulations can do.** For every draw of the noise, the action with
-the highest halving score among those tried is at least as good, by the actions'
-true values, as the action with the highest $\ln p_m + G_m$, a draw from the
-network's probabilities: $\sigma_m$ adds more to a better action, never less.
-So if the averages were the actions' true values, the action played would on
-average be at least as good as one drawn from the network's probabilities,
-whatever the number of simulations, and so would the improved policy (the
-paper's sections 3 and 4, appendices B and C). The visit shares have no such
-guarantee: an action tried once holds one simulation's share however its
-simulation came out, and with exploration noise a search of AlphaZero's kind
-can leave a policy worse than the network's own (appendix A). On 9×9 Go,
-MuZero, DeepMind's successor to AlphaZero, did not learn with 16 simulations a
-move or fewer, while Gumbel MuZero, the same program with Gumbel search, learned
-with 2, and 16 simulations instead of 200 let its self-play feed training 11.3
-times as fast (section 7, figure 2 and table 1). At 400 simulations a move it
-did at least as well as MuZero on 19×19 Go (figure 4).
-
-**Decision 612, searched with 16 simulations.** A search's simulations do not
-depend on how many will follow, so the first 16 of the 64 simulations in section
-4.6 are what a search of 16 would have done, with the same exploration noise and
-dice. The Gumbel search of 16 below is worked out from the same results
-([`tools/gumbel_search_on_trace.py`](../../tools/gumbel_search_on_trace.py),
-on the trace in the
-[record of 5 November](../archive/records/training_sample_2026_11_05.md#how-the-64-simulations-were-spent)).
-Each action's first, second and later simulations are assumed to find what that
-action's first, second and later simulations found in the real search, though
-below the root they might take other paths. The search uses the network's own
-probabilities, without exploration noise, and first leaves out the Gumbel noise
-too: every $G_m = 0$.
-
-![Two rows of 16 simulations at decision 612, numbered in the order they ran, each marked with the action it began with. A, by the PUCT score, the first 16 simulations of the search in section 4.6: ending Combat Movement, Tsinghai, Szechwan, Tsinghai, Tsinghai, Hopeh, Suiyuan, ending Combat Movement, Tsinghai, Tsinghai, Hopeh, Tsinghai, ending Combat Movement, Tsinghai, Hopeh, ending Combat Movement; most visited Tsinghai, 7 of the 16, the attack on Hopeh 3, whose third, simulation 15, is the first through its battle. B, Gumbel search worked out from the same results, without the noise: halving round 1, simulations 1 to 5, tries each action once; then the two highest halving scores, Tsinghai and the attack on Hopeh, share the other 11; the attack's third, simulation 9, is the first through its battle, at −101.42; it plays the attack, 7 of the 16, against 6 for Tsinghai.](figures/gumbel_search_at_decision_612.svg)
-
-With 5 legal actions, all five are tried. The first halving round, simulations
-1 to 5, gives each one simulation:
-
-| Action | Network's probability $p_m$ | $\ln p_m$ | Result of its one simulation | $\hat v_m$ | $\sigma_m$ | Halving score without the noise |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shensi → Hopeh | 0.102 | −2.28 | −102.22 | 0.86 | 4.40 | 2.13 |
-| Shensi → Suiyuan | 0.096 | −2.35 | −102.40 | 0.50 | 2.54 | 0.19 |
-| Shensi → Szechwan | 0.086 | −2.45 | −102.63 | 0 | 0 | −2.45 |
-| Shensi → Tsinghai | 0.185 | −1.69 | −102.16 | 1 | 5.10 | 3.41 |
-| End Combat Movement | 0.531 | −0.63 | −102.45 | 0.38 | 1.91 | 1.28 |
-
-The attack's simulation stopped at the state the attack led to, before its
-battle, as the real search's simulation 6 did, and still came out second best. The
-two highest halving scores, Tsinghai's 3.41 and the attack's 2.13, share the
-other 11 simulations, two at a time; ending Combat Movement, the network's
-favourite at 0.53, drops out at 1.28. The attack's third simulation, simulation
-9, is the first to play through the battle, at −101.42, as the attack's third
-did in the real search, simulation 15. From then on the attack leads:
-
-| Action | Simulations | Average result for the Comintern | $\sigma_m$ | Improved policy $\pi'_m$ |
-| --- | ---: | ---: | ---: | ---: |
-| Shensi → Hopeh | 7 | −101.60 | 5.70 | 0.900 |
-| Shensi → Suiyuan | 1 | −102.40 | 1.32 | 0.010 |
-| Shensi → Szechwan | 1 | −102.63 | 0 | 0.003 |
-| Shensi → Tsinghai | 6 | −102.25 | 2.12 | 0.045 |
-| End Combat Movement | 1 | −102.45 | 0.99 | 0.042 |
-
-The search plays the attack. Its improved policy, beside the network's
-probabilities and the visit shares of the search by the PUCT score after 16 and
-after all 64 simulations:
-
-| Action | Network's probability | Visit share after the first 16 simulations by the PUCT score | Improved policy after 16 simulations of Gumbel search | Visit share after all 64 by the PUCT score |
-| --- | ---: | ---: | ---: | ---: |
-| Shensi → Hopeh | 0.10 | 0.19 | 0.90 | 0.56 |
-| Shensi → Suiyuan | 0.10 | 0.06 | 0.01 | 0.03 |
-| Shensi → Szechwan | 0.09 | 0.06 | 0.003 | 0.08 |
-| Shensi → Tsinghai | 0.18 | 0.44 | 0.05 | 0.14 |
-| End Combat Movement | 0.53 | 0.25 | 0.04 | 0.19 |
-
-The 16 simulations by the PUCT score went 7 times to Tsinghai, whose prior that
-draw of the exploration noise had raised to 0.27, and 3 times to the attack:
-their visit shares would teach the network Tsinghai, and Tsinghai would be
-played. The 16 of Gumbel search reach the battle sooner, at simulation 9, and
-their improved policy gives the attack 0.90, more than the 0.56 of all 64
-simulations by the PUCT score. With the noise, over 200,000 draws of it, the
-Gumbel search plays the attack in 64% of them, and its improved policy gives the
-attack 0.72 on average.
-In a third of the draws the attack is not among the two that go on after the
-first halving round, so no simulation reaches its battle, and the search plays
-Tsinghai or ends Combat Movement.
-
-**Open here:**
-
-- **Cost.** A search of 16 to 32 simulations asks for about 16 to 32 network
-  evaluations, one a simulation, against about 135 a decision now: 4 to 8 times
-  fewer (inferred). Whether its training samples teach as much is the question.
-- **Dice.** One simulation of an attack plays one roll of its battle's dice, so
-  an average after one or two simulations is one outcome. Go and chess, the
-  paper's board games, have no dice.
-- **Results a few actions deep.** The attack at decision 612 needed three
-  simulations to reach its battle, in both searches. The first halving round
-  gives each action one, and drops half of the actions on what one simulation
-  found, as a third of the noise's draws did to the attack.
-- **How the averages are rescaled.** Rescaled across the root's actions, the
-  attack's lead of 1.03 points over the worst action counted as the whole scale,
-  as any lead would. The paper used $c_{\text{scale}} = 1$ for Go and chess and
-  0.1 for Atari's video games, and does not say how it brought Go's and chess's
-  values to the range from 0 to 1. The PUCT score here uses the whole tree's
-  range (section 4.3), which would make $\sigma_m$ differ less between the
-  root's actions and the improved policy flatter (inferred).
-- **Tree reuse.** A reused tree brings visits to the root's actions before the
-  search begins (section 4.7), while Sequential Halving counts every action's
-  simulations from zero. The paper and `mctx` begin every search with a fresh
-  tree.
-- **The action played in game round 1.** Self-play draws it from the visit
-  shares (section 4.5). On 9×9 Go, Gumbel MuZero kept MuZero's draws in
-  proportion to the visit counts in the first 30 moves of each game, and gained
-  from them (figure 8b).
-- **Full and fast searches.** Every Gumbel search leaves a policy target worth
-  keeping, whatever its number of simulations; whether KataGo's split into full
-  and fast searches (section 7.1) still pays is open.
-- **Held-out evaluation** would search without the Gumbel noise, as the
-  paper's evaluation did.
+With 16 simulations the present search (row A) would play Tsinghai and train
+toward it. Gumbel search (row B), without the noise, reaches the battle at
+simulation 9 and plays the attack on Hopeh, with an improved policy of 0.90 for it; all 64 simulations of section
+4.6 gave it a visit share of 0.56. With the noise it plays the attack in 64% of
+draws; in a third, the attack drops out after one simulation, before any
+reaches its battle. Results several actions deep, and one simulation's dice,
+are the main risk here.
 
 **Would settle it:** the first item of choice B of
-[Q-032](../questions.md#open-questions): Gumbel search built into
-`searchDecision` (`src/search.cpp`) and its policy target into the training
-sample (`_decide` in `studies/campaign/learning.py`), then two training runs of
-equal wall-clock time from the same network, one with each search, measured on
-the 24 held-out seeds (section 10).
-
-**More detail.** The stand-in average of an action no simulation has tried mixes
-the network's value of the root for the alliance choosing, $v_k$ (section 8.1),
-counted once, with the tried actions' averages, weighted by their probabilities
-and counted once for each of the $N$ simulations at the root (the paper's
-appendix D; `qtransform_completed_by_mix_value` in `mctx`):
-
-$$
-\bar v_{\text{stand-in}} = \frac{v_k + N \times \bar v_{\text{tried}}}{1 + N}
-\quad \text{where} \quad
-\bar v_{\text{tried}} = \frac{\sum_{\text{tried } j} p_j \bar v_j}{\sum_{\text{tried } j} p_j}
-$$
-
-Below the root, the paper's Full Gumbel MuZero chooses the action whose share
-of the visits lags its improved policy the most, the action $m$ with the
-highest
-
-$$
-\pi'_m - \frac{n_m}{1 + N}
-$$
-
-where $n_m$ and $N$ are counted at that node; on 9×9 Go it did a little better
-than keeping the PUCT score below the root (appendix E, figure 7). With several
-simulations a request (section 4.7), which actions a halving round's simulations
-begin with is known before any of their results come back, so the root needs no
-virtual loss to spread them (inferred).
+[Q-032](../questions.md#open-questions), two training runs of equal wall-clock
+time from the same network, one with each search, measured on the 24 held-out
+seeds (section 10).
 
 #### Search-guided self-play or direct policy learning, and which opponents?
 
@@ -5874,26 +5599,17 @@ qualifier, and the names the code and the dated records use instead.
 **Gumbel search (section 11), not built**
 
 - **Gumbel search:** a search that tries a draw of at most 16 legal actions at
-  the root, shares its simulations among them by Sequential Halving, plays the
-  one with the highest halving score at the end, and stores the improved policy
-  as the policy target (Danihelka et al. 2022). **Gumbel MuZero** is MuZero,
-  DeepMind's successor to AlphaZero, with this search at the root and the PUCT
-  score below it.
-- **Gumbel noise:** a random number added to each legal action's log
-  probability, made so that the action with the highest sum is a draw from the
+  the root, shares its simulations among them by Sequential Halving and trains
+  the network toward the improved policy (Danihelka et al. 2022). *Gumbel
+  MuZero* is MuZero, DeepMind's successor to AlphaZero, with this search.
+- **Gumbel noise:** random numbers added to the legal actions' log
+  probabilities, so that the action with the highest sum is a draw from the
   network's probabilities.
-- **Sequential Halving:** spending a search's simulations in halving rounds.
-- **Halving round:** one part of Sequential Halving: every action still in gets
-  the same number of simulations, and at its end the half with the lower
-  halving scores drop out, down to two.
-- **Halving score:** a legal action's log probability, plus its Gumbel noise,
-  plus a bonus for what its simulations found.
+- **Sequential Halving:** giving the actions still in equal shares of the
+  simulations, then dropping the worse half, down to two.
 - **Improved policy:** the network's probabilities, each multiplied by the
-  exponential of that bonus and scaled to add up to 1: Gumbel search's policy
-  target.
-- **Stand-in average:** the average result an action that no simulation tried
-  is given: the network's value of the root mixed with the tried actions'
-  averages.
+  exponential of a bonus for what its simulations found, and scaled to add up
+  to 1.
 
 **Symbols in the formulas**
 
@@ -5935,14 +5651,9 @@ Each symbol means one thing in the whole document.
 | $\epsilon$ | $10^{-8}$, which keeps Adam's division safe | 8.3 |
 | $\Delta$ | the change an Adam step makes to a parameter | 8.3 |
 | $b$ | a number of independent training samples whose gradients are averaged | 8.6 |
-| $G_m$, $U_m$ | legal action $m$'s Gumbel noise, and the random number between 0 and 1 it is made from | 11 |
-| $\bar v_m$, $n_m$ | $\bar v$ and $n$ for legal action $m$ | 11 |
-| $\hat v_m$ | $\bar v_m$ rescaled from 0, the worst of the root's actions, to 1, the best | 11 |
-| $n_{\max}$ | the most simulations any legal action at the root has had | 11 |
-| $c_{\text{visit}}$, $c_{\text{scale}}$ | Gumbel search's constants, 50 and 0.1 | 11 |
-| $\sigma_m$ | what legal action $m$'s simulations add to its halving score | 11 |
+| $G_m$ | legal action $m$'s Gumbel noise | 11 |
+| $\sigma_m$ | the bonus for what legal action $m$'s simulations found | 11 |
 | $\pi'_m$ | the improved policy's probability for legal action $m$ | 11 |
-| $\bar v_{\text{stand-in}}$, $\bar v_{\text{tried}}$ | the stand-in average, and the tried actions' averages weighted by their probabilities | 11 |
 
 **Words that always carry a qualifier**
 
@@ -5950,11 +5661,11 @@ Each symbol means one thing in the whole document.
 | --- | --- |
 | step | a *training step* (section 8.4); an *Adam step* (section 8.3). A simulation's actions and dice rolls are counted as its *simulation depth*. |
 | batch | a *minibatch* of training samples (section 8.4); an *inference batch* of states (section 9.2) |
-| round | a *game round*, one of the game's eleven; a *halving round* of Gumbel search (section 11) |
+| round | a *game round*, one of the game's eleven |
 | evaluation | a *network evaluation* (section 9.2); *held-out evaluation*, which measures strength (section 10) |
 | update | a *network update* (section 8.4); a message-passing layer changes a zone vector or the global vector by a *correction* (section 6.6) |
 | depth | *simulation depth* (section 4.7); *network depth* (section 6.6) |
-| score | the *final score* (section 2.4); the *PUCT score* (section 4.3); the *halving score* of Gumbel search (section 11) |
+| score | the *final score* (section 2.4); the *PUCT score* (section 4.3) |
 | value | a network's *value* (section 3); a *feature value* (section 5.1) |
 | unit | a game unit, such as mountain infantry; the network's units are called *neurons* (section 6.2) |
 | move | a unit's movement in the game, as in Combat Movement or an ordinary move; a choice at a decision is an *action* |

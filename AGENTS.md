@@ -80,6 +80,14 @@
 
 ## Documentation
 
+- Keep every page lean. The owner, 9 December 2026: "Whenever writing
+  something pay attention to writing bloating". Write the least that lets the
+  reader understand or decide. Words follow weight: something not built or a
+  side issue gets a paragraph, not a section. Say each thing once, in its place,
+  and link to it elsewhere; a page cites a record for numbers instead of
+  copying them. Prefer cutting and replacing to adding, and before committing
+  compare the words a change adds with what it needs. Lean is not missing
+  steps: every step a reader needs stays.
 - The documentation describes the program as it is now. `docs/README.md` is its
   starting point and says what to read for each purpose: `docs/design/` for how
   learning works, `docs/engine/` for how the rules engine works, by subject,

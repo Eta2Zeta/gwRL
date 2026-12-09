@@ -283,112 +283,54 @@ play page, was told not to change the rules engine.
 
 ### Q-032: Should the training be made cheaper, and measured on the campaign, before a computer is bought for the whole game?
 
-**What the program does now.** A self-play game of the campaign asks for
-202,422 network evaluations on average, about 135 for each of its median of
-about 1,500 decisions: in the training run at 256×16, the 12% of decisions kept
-as training samples are searched with 800 new simulations and exploration
-noise, and the rest with 150, counting the visits a reused tree brings
-([record of 6 December](archive/records/whole_game_size_2026_12_06.md),
-[record of `pool-634`](archive/records/training_256x16_pool_634_2026_12_05.md)).
-A kept decision trains the network on two targets: the search's visit shares,
-and the three alliances' final scores, which every decision of the game shares
-([section 7.2 of the design document](design/README.md#72-what-a-training-sample-stores)).
-At that cost the whole game, every nation on the world map, would take 1.9 to
-5.3 years to reach the superhuman yardstick of the design document's
-[section 11](design/README.md#how-big-should-the-network-and-the-search-be),
-carried over from KataGo's Go, on one Mac Studio with the M5 Ultra if it needs
-as many decisions in all as the campaign, and 13 to 91 years if it needs as
-many games, at 256×16
-([record of 7 December](archive/records/whole_game_m5_ultra_2026_12_07.md)).
-On a computer with 16 CPU cores and a GPU matched to them it would take 1.2 to
-6.3 and 9 to 107 years
-([record of 6 December](archive/records/whole_game_size_2026_12_06.md)). The
-owner asked on 8 December what to do then.
+**What the program does now.** A self-play game of the campaign asks for about
+202,000 network evaluations, about 135 a decision
+([record of 6 December](archive/records/whole_game_size_2026_12_06.md)). At
+that cost the whole game, every nation on the world map, would take 1.9 to 5.3
+years on a Mac Studio with the M5 Ultra if it needs as many decisions in all as
+the campaign, and 13 to 91 years if as many games
+([record of 7 December](archive/records/whole_game_m5_ultra_2026_12_07.md));
+on a computer with 16 CPU cores and a matched GPU, 1.2 to 6.3 and 9 to 107
+years. Both assume KataGo's learning from each game, which needed training
+targets this program lacks, worth up to about 2.7 times the training, and Go's
+number of games to superhuman play
+([section 11 of the design document](design/README.md#how-big-should-the-network-and-the-search-be)).
 
-**Why it matters.** As the program trains now, no one computer brings these
-numbers under a year: the largest Mac is no faster here than the 16-core
-computer, since its GPU sets the pace. Changes to the method have done more than computers: KataGo reached the
-strength of ELF OpenGo, an AlphaZero-style Go program, with about a 50th of its
-computation, 1.4 GPU-years against 74
-([Wu 2019](https://arxiv.org/abs/1902.10565), sections 1 and 5.1). The numbers
-may also be too low: they assume KataGo's learning from each game, which came
-with techniques this program lacks, worth up to about 2.7 times the training by
-KataGo's own measurements (section 11 of the design document, under *The
-games*). And the yardstick is Go's: how many games superhuman play of this game
-takes is not known.
+**Why it matters.** As the program trains now, no computer brings this under a
+year. Changes of method have done more: KataGo reached the strength of ELF
+OpenGo, an AlphaZero-style Go program, with about a 50th of its computation
+([Wu 2019](https://arxiv.org/abs/1902.10565), sections 1 and 5.1).
 
 **Choices.**
 
-- **A, buy now.** Buy the largest computer affordable now, a Mac Studio with
-  the M5 Ultra and 256 GB of memory or a 16-core computer with a matched GPU,
-  and train the whole game as the program trains now, once an engine plays it:
-  years if the whole game learns in proportion to its decisions, decades if in
-  proportion to its games.
-- **B, make the training cheaper first, measure it on the campaign, then choose
-  the computer.** In this order, on the Mac:
+- **A, buy now** the largest computer affordable, and train the whole game as
+  the program trains now once an engine plays it.
+- **B, make the training cheaper first, measured on the campaign with the Mac,
+  then choose the computer.** In this order:
   1. **Gumbel search**
-     ([how it works](design/README.md#should-the-search-be-gumbel-search),
-     with decision 612 searched both ways): at a decision's root it tries a
-     draw of at most 16 legal actions from the network's probabilities, gives
-     the better of them more simulations in halving rounds, each of which drops
-     the worse half, and trains the network toward its own probabilities
-     shifted by what the simulations found, instead of toward the visit shares.
-     It would be built into the search (`src/search.cpp`) and compared with the
-     present search in two training runs of equal wall-clock time from the same
-     network, on the 24 held-out seeds
-     ([section 10](design/README.md#10-measuring-strength)). On 9×9 Go it
-     learned with 2 simulations a move where MuZero did not learn with 16 or
-     fewer, and 16 simulations instead of 200 let its self-play feed training
-     about 11 times as fast
-     ([Danihelka et al. 2022](https://openreview.net/forum?id=bERaNdoegnO),
-     section 7 and table 1). At 16 to 32 simulations a decision, against about
-     135 network evaluations a decision now, a campaign game would ask for 4
-     to 8 times fewer (inferred); whether such a game teaches as much is what
-     the two runs measure.
-  2. **The targets KataGo trained on besides the final score:** who holds each
-     zone at the game's end, and a second policy target, the action played
-     next, as KataGo predicted the opponent's next move. Each is a new output
-     of the network and a new part of a training sample, compared the same
-     way. They would bring the learning from each game up to what the
-     yardstick assumes; the zones' holders would also give a game an end
-     result for every zone, not only the three scores all its decisions share
-     (inferred).
-  3. **The whole game's engine built for few decisions a game, and for engine
-     work that grows with the nation acting rather than with the whole
-     state.** The estimates take 7 to 17 times the campaign's decisions a game
-     and 5 to 15 times its CPU time for each network evaluation; each factor
-     divides the years directly, and both are cheapest to settle before that
-     engine is written. In the campaign, most of the Axis's decisions are
-     fleet orders, one action to start an order, one for each ship that
-     joins it, one to sail: 572 of 926 a game in the network's self-play, and
-     1,038 of 1,398 when the network played the owner's seed as Japan, against
-     129 of 766 in the owner's own game
-     ([record](archive/records/owner_game_axis_2026_12_08.md#in-its-own-games)).
-  4. **Strength against people.** The owner, and experienced players of the
-     game if they can be found, play networks at intervals on the
-     [play page](../web/campaign_viewer/play.md), beside held-out evaluations
-     at regular intervals. If the campaign reached strong human play in a tenth
-     of the yardstick's games, every number above would fall tenfold.
+     ([how it works](design/README.md#should-the-search-be-gumbel-search)):
+     16 to 32 simulations a decision, 4 to 8 times fewer network evaluations
+     (inferred), compared with the present search in two training runs of
+     equal wall-clock time from the same network, on the 24 held-out seeds.
+  2. **KataGo's other training targets:** who holds each zone at the game's
+     end, and the action played next.
+  3. **The whole game's engine designed, before it is written, for few
+     decisions a game and for engine work that grows with the nation acting:**
+     the estimates take 7 to 17 times the campaign's decisions and 5 to 15
+     times its CPU time for a network evaluation.
+  4. **Strength against people:** the owner and experienced players play the
+     networks on the [play page](../web/campaign_viewer/play.md).
   5. **Then a computer or a rental,** chosen from the measured cost.
-- **C, rent.** Once an engine plays the whole game, rent computers by the hour
-  for one run as the program trains now: the computation of choice A, about
-  0.3 to 0.5 million CPU-core hours, counted in the Mac's performance cores, if
-  the whole game needs as many decisions as the campaign, and 2 to 8 million if
-  as many games, with GPUs to match (inferred, at 8 times the campaign's CPU
-  time for each network evaluation).
+- **C, rent** computers by the hour once an engine plays the whole game: about
+  0.3 to 0.5 million CPU-core hours if it needs as many decisions as the
+  campaign, 2 to 8 million if as many games, with GPUs to match (inferred).
 
-**Recommendation.** B. No computer bought now decides whether the whole game
-takes months, years or decades; the measurements of choice B do, and they need
-only the Mac and the owner's time. Gumbel search, the first item, is the
-largest change and the quickest to measure. The part `6-air-landing-fix` of the
-training run at 256×16 has been paused since 13:13 on 8 December, at the
-owner's word; whether it goes on while Gumbel search is built is the owner's
-choice, and the two runs of the first item then need the Mac's allowance for a
-few days each. A Mac Studio with the
-M5 Ultra bought now would run these measurements about 3 to 5 times as fast as
-the 8 CPU cores the Mac gives training (inferred from the
-[record of 7 December](archive/records/whole_game_m5_ultra_2026_12_07.md)), but
-would not change what they find.
+**Recommendation.** B. Its measurements decide whether the whole game takes
+months, years or decades; a computer bought now would only run them 3 to 5
+times as fast as the Mac's 8 cores (inferred). Gumbel search is the largest
+change and the quickest to measure; its two runs need the Mac's allowance for a
+few days each. `6-air-landing-fix`, the current part of the training run at
+256×16, has been paused since 13:13 on 8 December at the owner's word.
 
 ### Q-033: Should self-play start some of its games from the positions of the owner's games, so that the network meets the invasion it does not find?
 

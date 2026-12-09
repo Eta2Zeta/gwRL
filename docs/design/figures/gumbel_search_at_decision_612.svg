@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
   <title id="title">Two searches of 16 simulations at decision 612, and the action each simulation began with</title>
-  <desc id="desc">Two rows of 16 simulations, numbered in the order they ran, each marked with the action it began with. Row A, the search of section 4.6 by the PUCT score, its first 16 simulations: ending Combat Movement, Tsinghai, Szechwan, Tsinghai, Tsinghai, Hopeh, Suiyuan, ending Combat Movement, Tsinghai, Tsinghai, Hopeh, Tsinghai, ending Combat Movement, Tsinghai, Hopeh, ending Combat Movement. Its most visited action is the attack on Tsinghai, 7 of the 16; the attack on Hopeh has 3, and its third, simulation 15, is the first to play through the battle. Row B, Gumbel search worked out from the same results: simulations 1 to 5, the first halving round, try each action once: ending Combat Movement, Tsinghai, Hopeh, Suiyuan, Szechwan. Then the two with the highest halving scores, Tsinghai and the attack on Hopeh, share the other 11: Tsinghai, Hopeh, Tsinghai, Hopeh, Hopeh, Tsinghai, Hopeh, Tsinghai, Hopeh, Tsinghai, Hopeh. The attack’s third, simulation 9, is the first to play through the battle, at −101.42. The search plays the attack on Hopeh, 7 of the 16, against 6 for Tsinghai.</desc>
+  <desc id="desc">Two rows of 16 simulations, numbered in the order they ran, each marked with the action it began with. Row A, the search of section 4.6 by the PUCT score, its first 16 simulations: ending Combat Movement, Tsinghai, Szechwan, Tsinghai, Tsinghai, Hopeh, Suiyuan, ending Combat Movement, Tsinghai, Tsinghai, Hopeh, Tsinghai, ending Combat Movement, Tsinghai, Hopeh, ending Combat Movement. Its most visited action is the attack on Tsinghai, 7 of the 16; the attack on Hopeh has 3, and its third, simulation 15, is the first to play through the battle. Row B, Gumbel search worked out from the same results: simulations 1 to 5 try each action once: ending Combat Movement, Tsinghai, Hopeh, Suiyuan, Szechwan. Then the best two, Tsinghai and the attack on Hopeh, share the other 11: Tsinghai, Hopeh, Tsinghai, Hopeh, Hopeh, Tsinghai, Hopeh, Tsinghai, Hopeh, Tsinghai, Hopeh. The attack’s third, simulation 9, is the first to play through the battle, at −101.42. The search plays the attack on Hopeh, 7 of the 16, against 6 for Tsinghai.</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
@@ -73,9 +73,9 @@
   <text class="head" x="40" y="214">B. Gumbel search, worked out from the same results, without the noise</text>
   <text class="label" x="40" y="232">Played: the attack on Hopeh, 7 of the 16. Tsinghai: 6.</text>
   <path d="M 40 262 L 40 256 L 268 256 L 268 262" fill="none" stroke="#57606a" stroke-width="1.5"/>
-  <text class="label" x="40" y="249">halving round 1: each action once</text>
+  <text class="label" x="40" y="249">first, each action once</text>
   <path d="M 270 262 L 270 256 L 774 256 L 774 262" fill="none" stroke="#57606a" stroke-width="1.5"/>
-  <text class="label" x="270" y="249">then the two highest halving scores, Tsinghai and the attack, share the other 11</text>
+  <text class="label" x="270" y="249">then the best two, Tsinghai and the attack, share the other 11</text>
   <rect x="40" y="264" width="44" height="30" rx="4" fill="#e8ebef"/>
   <text class="cell" x="62" y="283.5" text-anchor="middle">E</text>
   <text class="num" x="62" y="308" text-anchor="middle">1</text>
