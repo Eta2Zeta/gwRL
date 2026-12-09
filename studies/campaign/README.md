@@ -408,6 +408,37 @@ never generate training samples).
 `tools/record_campaign_games.py` plays recorded games from a model export, each in
 its own process, for the Campaign Observatory.
 
+### Nightly schedule on the Mac
+
+`tools/nightly_campaign_training.sh` runs an existing run part automatically
+between 23:00 and 05:00 local time via two macOS user `launchd` agents
+(`~/Library/LaunchAgents/com.gwrl.nightly-training-start.plist` at 23:00 with
+`AbandonProcessGroup` enabled so detached `keeper.sh` and `log_cpu_memory.py`
+children survive after `launch.sh` returns, and
+`com.gwrl.nightly-training-stop.plist` at 05:00). Its git-ignored state files
+live under `studies/campaign/runs/`: `NIGHTLY_TARGET` names the active part
+directory (so moving to a newer part is one command), `NIGHTLY_DISABLED`
+pauses scheduled starts without uninstalling the agents, and
+`nightly-training.log` records every start, skip, stop and morning summary.
+
+```sh
+tools/nightly_campaign_training.sh set-target studies/campaign/runs/training-256x16-2026-11-25/6-air-landing-fix
+tools/nightly_campaign_training.sh install
+tools/nightly_campaign_training.sh status
+tools/nightly_campaign_training.sh disable   # or enable / uninstall
+```
+
+Before starting at 23:00, `start` checks five guards so a missed job never
+launches during the workday or on a broken run: local time must fall within
+23:00–04:30 (unless `--force` is passed), `NIGHTLY_DISABLED` must be absent,
+the target part's `FAILED` sentinel must be absent, at least 10 GiB of disk
+must be free (`GWRL_MIN_FREE_GIB`), and no `studies.campaign.run` or
+`keeper.sh` process may already be running. At 05:00, `stop` touches `STOP`,
+verifies `supervisor.pid` still belongs to `supervise_campaign_training`
+before sending `SIGTERM`, waits up to 150 seconds for `checkpoint.pt` to flush
+and all processes of the part to exit, and logs the update count, episodes,
+recent fresh KL / value miss and free disk space.
+
 ### Training on Windows
 
 `--profile windows` gives the supervisor the setup in
