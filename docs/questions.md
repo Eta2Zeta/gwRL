@@ -427,6 +427,47 @@ the owner answers, nothing feeds the owner's games into training: the play
 server trains nothing
 ([section 9.5](design/README.md#95-playing-a-network-yourself)).
 
+### Q-034: May a Japanese destroyer take a Marine aboard after moving farther than it may move with one?
+
+**What the program does now.** A Japanese Destroyer may carry one Marine,
+which may make an amphibious assault from it, and has 1 less movement while
+it carries one (Japan sheet, page 4, "Destroyer Transports"). Ships may pick
+up units "before or during their combat movement" (rulebook 9.4.3, page 58).
+The engine takes the 1 off only when the Destroyer sails with the Marine
+already aboard (`allowance` in `src/naval_movement.cpp`); taking the Marine
+aboard (`canLoad`, same file) and declaring the assault
+(`naval_declare_assault` in `src/naval_operations.cpp`) ask nothing about the
+movement used. The real case, checked on 15 December 2026 in seed 0 at
+Japan's first Combat Movement Phase, with a Destroyer added in sea zone P16
+and a Marine in Korea: the Destroyer sailed P16, P15, P33, P32, P14, the 4
+zones it has empty (3, and 1 for starting next to a friendly port), took the
+Marine aboard from Korea and was offered an assault on Shantung or Nanking.
+With the Marine aboard, its movement is 3.
+
+**Why it matters.** Moving first and loading last avoids the penalty
+whenever the Marine waits next to the sea zone where the Destroyer ends. In
+the game's v4.3 Discord channel on 15 December 2026 a player asked exactly
+this: the tournament moderator and two players held it illegal, the player
+who asked answered that no rule forbids it, and no developer had answered.
+
+**Choices.**
+
+- **A, keep it.** No rule ties taking a Marine aboard, or the assault, to the
+  movement left, so the Destroyer may do both after any move.
+- **B, count the movement already used.** The Destroyer may take a Marine
+  aboard only if the sea zones it has moved this turn are no more than its
+  movement minus 1, with the same bonuses for a port, for supply and for
+  Japan's Surprise Attack. In the case above, after at most 3. One test in
+  `canLoad`, with an engine test.
+
+**Recommendation.** B. The sheet takes the 1 off "while transporting
+Marines", and a Destroyer that lands a Marine in its Combat Movement has
+transported it in that Combat Movement; under A the penalty binds only a
+Destroyer that loads before it sails, so a player can always avoid it. If the
+developers answer otherwise, their answer goes in the
+[rule clarifications](../game_content/rules/clarifications.md) and the
+engine follows it.
+
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:

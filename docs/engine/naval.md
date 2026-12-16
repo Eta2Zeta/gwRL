@@ -154,10 +154,13 @@ it and enemy ships.
 ## 6. Transports and landings
 
 **Cargo.** A Naval Transport carries two land units, at most one of them not
-infantry-class. A Japanese destroyer carries one Marine. Units go aboard from
-a land zone next to the ship's sea zone (`naval_load`) and ashore the same way
-(`naval_unload`, in Noncombat Movement). Cargo may stay aboard from turn to
-turn.
+infantry-class. A Japanese destroyer carries one Marine and has 1 less
+movement while it does (Japan sheet, page 4); it may take the Marine aboard
+after a move of any length
+([Q-034](../questions.md#q-034-may-a-japanese-destroyer-take-a-marine-aboard-after-moving-farther-than-it-may-move-with-one)).
+Units go aboard from a land zone next to the ship's sea zone (`naval_load`)
+and ashore the same way (`naval_unload`, in Noncombat Movement). Cargo may
+stay aboard from turn to turn.
 
 **A ship that unloads moves no further that turn** (rulebook 9.4.3, page 58,
 and 11.4.1, page 76; for Japan's destroyers, Japan's national rule sheet,
