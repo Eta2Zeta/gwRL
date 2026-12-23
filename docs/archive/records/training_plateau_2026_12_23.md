@@ -51,9 +51,13 @@ changes to the code (`code.diff` against commit `e09d6d9`) are in
   the 15 possible attacks on Beiping 0.017 of its probability in all; its
   800-simulation search visited each once, stopped right after the move,
   before any battle, rated it +4.2 against +7.4 for its best action, and never
-  came back. With one infantry already sent, the same search gave the other
-  Beiping attacks 450 of its 800 visits and rated the position higher, +7.1
-  against +6.3 (`looks.txt`). Random rollouts of the Combat Phase, no side
+  came back. A second search, from the state with one infantry already sent,
+  gave the other Beiping attacks 450 of its 800 visits and rated the position
+  higher, +7.1 against +6.3 (`looks.txt`): their priors were higher there,
+  0.235 in all, and so were the network's values, +4.2 with one infantry in
+  Beiping and +5.9 to +6.5 with a second unit. No visit of either search
+  reached a battle; all stopped in the same Combat Movement Phase, after at
+  most 8 actions (`two_searches.txt`). Random rollouts of the Combat Phase, no side
   retreating, took Beiping with that one infantry in 18 of 60 and with the
   owner's five in 54 of 60.
 - **The noise that should push the search past that first look does not.** With
@@ -61,7 +65,9 @@ changes to the code (`code.diff` against commit `e09d6d9`) are in
   more than one visit in 1 of 6 searches; with KataGo's rule, alpha 10.83
   divided by the number of legal actions
   ([Wu 2019](https://arxiv.org/abs/1902.10565), section 2), 0.144 there, in 5
-  of 6, 8 to 12 visits on one attack.
+  of 6, 8 to 12 visits on one attack. That does not make the attack the best
+  action either: its average result was then +5.50 to +5.65, against +7.35 to
+  +7.37 for the best, and again no visit reached a battle.
 - **In the network's usual games its values follow land, but late in a game
   they are worse than the board.** On 24 held-out seeds, all seats the newest
   network, 64 simulations a decision, the board's score explained 96% of the
@@ -78,6 +84,6 @@ changes to the code (`code.diff` against commit `e09d6d9`) are in
 **What this shows and does not.** The self-play holds no invasion, the
 network's policy is against attacking, and its search and values confirm it:
 more of the same training adds nothing about invasions. Not shown: which fix
-works. The three that act on the three links are exploration that carries an
-attack to its battle, the owner's game as a teacher of the policy, and values
-that count the board ([Q-033 and Q-038](../../questions.md#open-questions)).
+works. The three that act on the three links are exploration that gives an
+attack more visits, which alone left it below the best action here, the owner's
+game as a teacher of the policy, and values that count the board ([Q-033 and Q-038](../../questions.md#open-questions)).

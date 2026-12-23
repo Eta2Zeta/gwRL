@@ -773,13 +773,19 @@
    "their_prior_sum": 0.017,
    "their_visits": 15,
    "best_of_them": 4.18,
-   "best_action": 7.35
+   "best_action": 7.35,
+   "most_actions_in_a_visit": 8
   },
   "after_one_infantry": {
    "search_value": 7.1,
    "further_beiping_attacks": 14,
    "their_visits": 450,
-   "their_prior_sum": 0.235
+   "their_prior_sum": 0.235,
+   "network_value_with_a_second_unit": [
+    5.87,
+    6.51
+   ],
+   "most_actions_in_a_visit": 5
   },
   "half_of_value_from_board": {
    "search_value": 13.5,
@@ -803,6 +809,23 @@
     8
    ]
   },
+  "average_result_of_that_attack_alpha_0.144": [
+   5.65,
+   5.54,
+   5.5,
+   4.18,
+   5.65,
+   5.65
+  ],
+  "best_action_average_alpha_0.144": [
+   7.35,
+   7.36,
+   7.35,
+   7.37,
+   7.35,
+   7.37
+  ],
+  "visits_that_reach_a_battle": 0,
   "random_rollouts_of_the_combat_phase": {
    "rollouts": 60,
    "one_infantry_takes_beiping": 18,

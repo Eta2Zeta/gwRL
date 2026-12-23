@@ -601,9 +601,10 @@ stands ready to attack Beiping:
 - **The network's policy is against attacking:** its priors for the 15 attacks
   on Beiping add up to 1.7%.
 - **The search does not correct the policy:** of its 800 simulations one began
-  with each attack and stopped at the state right after the move, before any
-  battle. With the first infantry sent, the same search put most of its
-  simulations on the rest of the attack and rated the position higher.
+  with each attack and stopped at the state right after the move. A second
+  search, from the state with the first infantry sent, began 450 of its 800
+  with the rest of the attack and rated the position higher. No simulation of
+  either reached a battle, so both rest on the network's values.
 - **The values cannot read a conquest:** at the owner's last Player Turn, with
   the board at +111 for the Axis, the newest network said +38; in its own
   games, too, the board's score predicts the final score better than its
@@ -616,14 +617,17 @@ meets the same wall: games without an invasion teach none.
 
 - **A, go on as before.**
 - **B, change all three, and go on from the newest network:**
-  1. **Exploration that reaches the battle:** KataGo's noise, alpha 10.83
-     divided by the number of legal actions, and its forced playouts with
-     policy target pruning
+  1. **More simulations for actions the policy is against:** KataGo's noise,
+     alpha 10.83 divided by the number of legal actions, and its forced
+     playouts with policy target pruning
      ([Wu 2019](https://arxiv.org/abs/1902.10565), sections 2 and 3.2), which
-     give an action the noise favours a minimum of simulations and keep the
-     forced ones out of the training target. At the Beiping decision that
-     noise alone carried an attack to 8 to 12 simulations in 5 of 6 searches;
-     the present noise carried one to 6 simulations in one search of 6.
+     give an action the noise favours a minimum of simulations and take the
+     forced ones out of the training target unless the action proves good. At
+     the Beiping decision that noise alone gave an attack 8 to 12 simulations
+     in 5 of 6 searches; the present noise gave one 6 in one search of 6. None
+     reached the battle, and the attack's average result rose from +4.2 to
+     about +5.6, below the best action's +7.4. So this change helps only once
+     the values rate an attack under way higher, which 2 and 3 are for.
   2. **The owner's game as a teacher:** Q-033's choices B and C.
   3. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
