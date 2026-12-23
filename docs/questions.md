@@ -598,11 +598,11 @@ Japan at 13 to 14 land zones, where the owner's Japan took all 31. The
 three reasons, at the owner's position in game round 4, where Japan's army
 stands ready to attack Beiping:
 
-- **The network's instinct is against attacking:** it gave the 15 attacks on
-  Beiping 1.7% of its probability together.
-- **The search confirms the instinct:** its 800 simulations looked at each
-  attack once, right after the move and before any battle, and did not come
-  back. With the first infantry sent, the same search put most of its
+- **The network's policy is against attacking:** its priors for the 15 attacks
+  on Beiping add up to 1.7%.
+- **The search does not correct the policy:** of its 800 simulations one began
+  with each attack and stopped at the state right after the move, before any
+  battle. With the first infantry sent, the same search put most of its
   simulations on the rest of the attack and rated the position higher.
 - **The values cannot read a conquest:** at the owner's last Player Turn, with
   the board at +111 for the Axis, the newest network said +38; in its own

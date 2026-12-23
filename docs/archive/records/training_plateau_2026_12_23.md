@@ -76,8 +76,8 @@ changes to the code (`code.diff` against commit `e09d6d9`) are in
   still got one visit.
 
 **What this shows and does not.** The self-play holds no invasion, the
-network's instinct is against attacking, and its search and values confirm it:
+network's policy is against attacking, and its search and values confirm it:
 more of the same training adds nothing about invasions. Not shown: which fix
 works. The three that act on the three links are exploration that carries an
-attack to its battle, the owner's game as a teacher of the instinct, and values
+attack to its battle, the owner's game as a teacher of the policy, and values
 that count the board ([Q-033 and Q-038](../../questions.md#open-questions)).
