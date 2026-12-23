@@ -87,3 +87,34 @@ more of the same training adds nothing about invasions. Not shown: which fix
 works. The three that act on the three links are exploration that gives an
 attack more visits, which alone left it below the best action here, the owner's
 game as a teacher of the policy, and values that count the board ([Q-033 and Q-038](../../questions.md#open-questions)).
+
+## Is the network's setup the cause?
+
+The owner asked how we know that the network is not set up wrongly. So copies
+of the newest network trained on the GPU (Adam, learning rate 0.0003, 128
+samples a training step) and were rated on states they had not trained on
+(`setup_games.py`, `setup_train.py`, logs `setup_*.log`). They trained on 74
+new games of that network at 16 simulations a decision, 29,423 samples: 24 from
+the opening and 10 from the owner's position at each of game rounds 4 to 8.
+
+| Rated on | Before | After | Real |
+| --- | ---: | ---: | ---: |
+| 12 games from the owner's game rounds 9 to 11: mean predicted score of the Axis | +43.7 | +96.5 | +105.4 |
+| the same: root mean square miss | 62.1 | 12.2 | |
+| 6 games from the opening: root mean square miss | 6.3 | 8.3 | |
+| the owner's own game, last Player Turn | +38 | +88 | +110.95 |
+| the 15 attacks on Beiping, total prior, trained also on the owner's 690 decisions, 200 training steps | 0.017 | 0.93 | |
+| the same, without the owner's 106 decisions of game round 4 | 0.017 | 0.002 | |
+
+The first four rows are after 800 training steps; 50 already gave +85.2 and a
+miss of 22.2. Each copy was trained once.
+
+- **The network as built can learn both things it misses.** What it lacked is
+  games that hold them. In the 20,560 games since 29 November the Axis's final
+  score was at most +88.8, and at most +49.3 in 99% of them, and Japan ended
+  with at most 25 land zones.
+- **Not excluded: that the setup costs accuracy.** At the owner's last Player
+  Turn the trained copy still misses by 23 points, and with 8 of the 12 late
+  games in its training by 26.
+- **One game teaches its own positions, not the plan.** The owner's decisions
+  of the other game rounds did not make the attack on Beiping likelier.

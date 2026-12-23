@@ -831,5 +831,132 @@
    "one_infantry_takes_beiping": 18,
    "owners_five_take_beiping": 54
   }
+ },
+ "training_range": {
+  "games": 20560,
+  "axis_final_score": {
+   "median": 28.25,
+   "95%": 42.45,
+   "99%": 49.25,
+   "max": 88.8
+  },
+  "axis_land_zones": {
+   "median": 13,
+   "99%": 19,
+   "max": 25
+  }
+ },
+ "setup_check": {
+  "training_games": {
+   "opening": 24,
+   "owner_rounds_4_to_8": 50
+  },
+  "training_samples": 29423,
+  "samples_a_training_step": 128,
+  "learning_rate": 0.0003,
+  "values": {
+   "training_steps": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    400,
+    600,
+    800
+   ],
+   "games_from_owner_rounds_9_to_11": {
+    "games": 12,
+    "real_mean_axis": 105.4,
+    "predicted_mean": [
+     43.7,
+     85.2,
+     91.4,
+     92.5,
+     93.4,
+     95.0,
+     97.7,
+     96.5
+    ],
+    "rms_miss": [
+     62.1,
+     22.2,
+     17.2,
+     15.8,
+     15.0,
+     13.4,
+     11.4,
+     12.2
+    ]
+   },
+   "games_from_opening": {
+    "games": 6,
+    "real_mean_axis": 29.6,
+    "rms_miss": [
+     6.3,
+     8.2,
+     7.5,
+     7.7,
+     7.7,
+     8.3,
+     8.2,
+     8.3
+    ]
+   },
+   "owner_last_player_turn": {
+    "board": 111.0,
+    "predicted": [
+     38,
+     64,
+     71,
+     78,
+     79,
+     86,
+     89,
+     88
+    ]
+   }
+  },
+  "values_with_8_of_the_12_late_games_in_training": {
+   "training_steps": [
+    0,
+    200,
+    400,
+    600,
+    800
+   ],
+   "real_mean_axis": 107.6,
+   "predicted_mean": [
+    43.6,
+    100.7,
+    99.4,
+    98.7,
+    103.7
+   ],
+   "rms_miss": [
+    64.0,
+    9.9,
+    10.2,
+    11.0,
+    8.0
+   ],
+   "owner_last_player_turn_predicted": [
+    38,
+    84,
+    82,
+    82,
+    85
+   ]
+  },
+  "beiping_attacks_total_prior_after_200_steps": {
+   "before": 0.0168,
+   "owner_decisions_all_rounds": 0.929,
+   "owner_decisions_without_round_4": 0.0024
+  },
+  "first_infantry_prior_after_200_steps": {
+   "before": 0.00094,
+   "owner_decisions_all_rounds": 0.275,
+   "owner_decisions_without_round_4": 0.00013
+  }
  }
 }

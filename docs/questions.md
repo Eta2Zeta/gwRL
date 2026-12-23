@@ -403,8 +403,10 @@ player who invades well.
   ([Hester et al. 2018](https://arxiv.org/abs/1704.03732)) and AlphaGo's first
   network from people's games
   ([Silver et al. 2016](https://doi.org/10.1038/nature16961)). One game is few
-  decisions: the network could learn that game's moves rather than its plan
-  (inferred).
+  decisions, and the network learned that game's moves rather than its plan:
+  trained on the owner's decisions of the other game rounds, a copy gave the
+  15 attacks on Beiping 0.2% in all, against 1.7% before
+  ([record](archive/records/training_plateau_2026_12_23.md#is-the-networks-setup-the-cause)).
 - **D, a scripted Japan that plays the owner's plan, as a training opponent of
   the network's Allies only,** choice B of Q-026 above: the Allies would learn
   to defend, and the network's Japan would learn nothing from it.
@@ -628,7 +630,11 @@ meets the same wall: games without an invasion teach none.
      reached the battle, and the attack's average result rose from +4.2 to
      about +5.6, below the best action's +7.4. So this change helps only once
      the values rate an attack under way higher, which 2 and 3 are for.
-  2. **The owner's game as a teacher:** Q-033's choices B and C.
+  2. **The owner's game as a teacher:** Q-033's choices B and C. In a [test on
+     23 December](archive/records/training_plateau_2026_12_23.md#is-the-networks-setup-the-cause)
+     games from the owner's positions taught a copy of the network within
+     minutes to read later conquests (B). The owner's decisions taught it the
+     attack on Beiping only when they included that attack (C).
   3. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,

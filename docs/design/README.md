@@ -4784,9 +4784,12 @@ land zones and the wealth gave the Axis +111.0; the game ended at +110.95.
 Through the game its prediction for the Axis stayed between +20 and +45, while
 the score the wealth gave rose from +29 to +111
 ([record](../archive/records/owner_game_axis_2026_12_08.md#what-its-values-made-of-the-game)).
-Self-play had not reached such positions, so the miss shows values that fall
-back on self-play's usual result where they have not learned, as well as, or
-instead of, values that cannot count (inferred).
+Mostly the network had never met such positions: a copy trained for a few
+minutes on games from the owner's positions of game rounds 4 to 8 predicted +96.5
+on average in games from game rounds 9 to 11, where the newest network predicted
++43.7 and the real mean was +105.4. At the owner's last Player Turn that copy
+still said only +88, so part of the miss may be the network's setup
+([record](../archive/records/training_plateau_2026_12_23.md#is-the-networks-setup-the-cause)).
 
 **Alternatives:** a summary vector that also holds the sum of the zones' vectors
 before layer normalization, global features that count each nation's units, or
