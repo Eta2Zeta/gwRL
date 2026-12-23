@@ -66,7 +66,10 @@ air drop or air blitz goes into a zone that the other nation of the Player
 Turn, Japan or Dadao, has attacked that turn
 ([one attacker for each land zone](politics.md#one-attacker-for-each-land-zone),
 RCL-024). Bombing a zone's targets is not an attack on the zone and is not
-affected.
+affected. Nor does the engine count it as one for a war with China, though the
+developers do
+([RCL-040](../../game_content/rules/clarifications.md#rcl-040-strategic-bombing-of-chinese-land),
+[Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 ## 3. Aircraft in a land battle
 

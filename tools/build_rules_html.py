@@ -25,10 +25,11 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {
-    "clarification": ("Clarification", "i"),
-    "fix": ("Correction / fix", "✓"),
-    "unresolved": ("Unresolved", "?"),
-    "project": ("Project choice", "◇"),
+    "clarification": ("Developer answered", "i"),
+    "fix": ("Fix in v4.4", "✓"),
+    "unresolved": ("Open", "?"),
+    "players": ("Players answered", "“"),
+    "project": ("Adopted", "◇"),
 }
 
 
@@ -114,7 +115,7 @@ def annotation_html(note, instance):
     link_label = "Discord message" if discord_url else note.get("reference_label", "Reference")
     source = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(link_label)} <span aria-hidden="true">↗</span></a>' if url else '<span class="missing-source">Source reference pending</span>'
     quotation = f'<blockquote>{esc(note["discussion_quote"])}</blockquote>' if note.get("discussion_quote") else ""
-    scope_labels = {"prior_register_outside_pilot": "Existing register · outside pilot dates", "pilot": "Pilot review"}
+    scope_labels = {"prior_register_outside_pilot": "Earlier register", "pilot": "Pilot review"}
     scope = note.get("scope_label", scope_labels.get(note.get("scope"), ""))
     scope_html = f'<div class="annotation-scope">{esc(scope)}</div>' if scope else ""
     return f'''<aside class="annotation {category}" id="note-{esc(note['id'])}-{instance}" data-category="{category}" data-note-id="{esc(note['id'])}" aria-label="{label}: {esc(note['id'])}">
@@ -246,8 +247,9 @@ def render(sources, sections, annotation_data, output):
         "COVERAGE": esc(coverage), "WINDOW": esc(window), "SOURCE_COUNT": str(len(sources)),
         "SECTION_COUNT": str(len(sections)), "NOTE_COUNT": str(len(notes)), "SOURCES": sources_summary,
         "CLARIFICATIONS": str(counts["clarification"]), "FIXES": str(counts["fix"]), "UNRESOLVED": str(counts["unresolved"]),
-        "PROJECT_LEGEND": '<span class="legend-item project"><b>◇</b>Project choice <small>User-adopted interpretation</small></span>' if counts["project"] else "",
-        "PROJECT_FILTER": f'<button class="category-filter project" data-category="project" aria-pressed="true">Project choices <span>{counts["project"]}</span></button>' if counts["project"] else "",
+        "PLAYERS": str(counts["players"]),
+        "PROJECT_LEGEND": '<span class="legend-item project"><b>◇</b>Adopted <small>Settled by the user for this project</small></span>' if counts["project"] else "",
+        "PROJECT_FILTER": f'<button class="category-filter project" data-category="project" aria-pressed="true">Adopted <span>{counts["project"]}</span></button>' if counts["project"] else "",
         "PILOT_METRICS": f'<p class="pilot-metrics"><strong>{esc(pilot["reviewed_messages"])}</strong> messages reviewed <span>·</span> <strong>{esc(pilot.get("new_findings", 0))}</strong> new rule issues in this pilot</p>' if "reviewed_messages" in pilot else "",
         "BUILD_DATE": date.today().isoformat(), "UNPLACED": str(len(unplaced)),
     }

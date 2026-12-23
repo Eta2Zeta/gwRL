@@ -100,7 +100,11 @@ in `src/land_combat.cpp`), limited in this order:
    casualty of its hit must be another such unit (rulebook 10.8.3, page 70).
 4. In an amphibious assault, while a land unit that came from the sea is still
    fighting, the attacker's land units that came overland cannot be chosen, in
-   every combat round; its aircraft can (rulebook 10.8.3, page 70).
+   every combat round; its aircraft can (rulebook 10.8.3, page 70). By the
+   developers' ruling
+   [RCL-074](../../game_content/rules/clarifications.md#rcl-074-target-selection-in-an-amphibious-assault)
+   this does not bind Target Selection; the engine does not follow it yet
+   ([Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 5. In an airborne assault, paratroopers still aboard their transport plane
    cannot be chosen apart from it during the first strike and the fire at
    aircraft (rulebook 10.6.1, page 66).

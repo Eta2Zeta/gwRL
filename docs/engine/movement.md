@@ -123,8 +123,8 @@ range of ships depend on it.
 - **Where it starts.** In Home Country land the nation holds.
 - **Over land.** Along railroads that are undamaged and have been held since
   the turn began.
-- **Over sea.** From a port or other naval facility, 2 sea zones for a minor
-  power and 4 for a major power, more with Improved Logistics. A facility
+- **Over sea.** From a port or other naval facility, 2 sea zones from a minor
+  facility and 4 from a major one (`navalRange`), more with Improved Logistics. A facility
   reached on the way renews the range once.
 - **Blockade.** Three enemy surface warships in a sea zone, with no surface
   warship of the facility's side there, blockade it (RCL-005). A facility is

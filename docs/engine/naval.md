@@ -85,6 +85,12 @@ in `src/naval_movement.cpp`):
   force must retreat back to the adjacent sea zone it entered from (RB 10.3,
   page 62) with its movement ended for the turn.
 
+A fleet may also divide when the nation it meets has just declared war on it. By
+the developers' ruling
+[RCL-060](../../game_content/rules/clarifications.md#rcl-060-a-fleet-attacked-by-a-nation-at-peace-as-it-enters-a-sea-zone)
+all its ships must then fight; the engine does not follow it yet
+([Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
+
 While a screening battle is pending, `waitingOnScreening`
 (`src/naval_movement.cpp`) locks the continuing force out of moving, joining
 another fleet, loading cargo and declaring amphibious assaults (`available` and
@@ -194,7 +200,11 @@ more of the land zones next to it.
    sea battle that turn, each ship for one landing (`shoreCandidates` in
    `src/naval_operations.cpp`; rulebook 10.8.2, page 70). Bombardment is no
    order of Combat Movement: a ship takes part by being in that sea zone when
-   the landing begins.
+   the landing begins. By the developers' ruling
+   [RCL-057](../../game_content/rules/clarifications.md#rcl-057-the-sea-zone-of-shore-bombardment)
+   any sea zone that borders the assaulted land zone would do; the engine does
+   not follow it yet
+   ([Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 4. **Shore fire.** The bombarding ships and the defender's Coastal Artillery
    fire first. Casualties are chosen by the side that was hit
    (`naval_shore_casualty`).

@@ -1,6 +1,6 @@
 # GW36 v4.3 rule clarifications and open questions
 
-Updated: 24 November 2026.
+Updated: 23 December 2026.
 
 This is the project's shared register of **unclear official rules**, including
 interpretations adopted after discussion. It is **not publisher-issued errata**.
@@ -18,18 +18,22 @@ uncertain artwork is not automatically an error in the official rules.
 
 ## Status and source conventions
 
-- **Adopted:** the user has settled an interpretation for the project.
-- **Proposed:** the audit recommends a reading, but it has not been approved as
-  a shared rule clarification.
-- **Open:** the official question remains unresolved here. A scenario may have
-  its own explicit convention without settling the general rule.
-- **Closed after checking:** the source already answers the question, or the
-  supposed conflict was an error in our earlier audit.
-- **Closed — developer fix reported:** the user reports that the developers
-  resolved the issue for the next version. Record the report and date separately
-  from any subsequently published correction.
-- **Closed — developer clarification reported:** the user reports that the
-  developers clarified the rule. Record the clarified rule and report date.
+| Status | Meaning |
+| --- | --- |
+| Open | Nobody has settled the question. |
+| Developer answered | A developer said how the v4.3 rule is meant. |
+| Fix in v4.4 | A developer said that v4.4 will change the text. The conclusion gives the intended rule and, where it differs, v4.3 as written. |
+| Players answered | Only players answered. Their answer is no ruling, and a developer's would replace it. |
+| Adopted | The user settled the question for this project. That is no developer's ruling. |
+
+A question that the printed rules answer has no entry here. It goes to the
+[archived checks](source_answered_questions.md), where the missing numbers are:
+[RCL-002](source_answered_questions.md#rcl-002-influence-spending-before-the-die-roll),
+[RCL-006](source_answered_questions.md#rcl-006-when-does-chinese-major-power-evolution-trigger),
+[RCL-007](source_answered_questions.md#rcl-007-breaking-the-chinese-truce),
+[RCL-008](source_answered_questions.md#rcl-008-ordinary-diplomacy-with-chinese-warlords),
+[RCL-011](source_answered_questions.md#rcl-011-construction-bombing-three-point-setbacks) and
+[RCL-021](source_answered_questions.md#rcl-021-upgrading-a-unit-aboard-a-transport).
 
 `RB` means [Global War 1936 v4.3 Rulebook](<Global War 1936 v4.3 Rulebook.pdf>);
 its printed and PDF page numbers coincide. `Japan`, `CCP` and `KMT` mean their
@@ -40,44 +44,166 @@ v4.3 national reference sheets, using one-based PDF pages:
 Discord messages are community evidence unless publisher authority is verified.
 A new entry requires a genuine omission or incompatible applicable rules after
 checking definitions, examples, cross-references and national exceptions.
-Source-answered questions are kept in the [archived checks](source_answered_questions.md),
-including retired IDs RCL-002, RCL-006, RCL-007, RCL-008, RCL-011 and RCL-021.
 
 ## Issue index
 
-| ID | Official-rule question | Status |
-| --- | --- | --- |
-| RCL-001 | Airborne assault: AAA appears in steps 4 and 5 | Closed: developer correction for v4.4; both sides fire in step 4 |
-| RCL-003 | Foreign invasion: alignment of a whole warlord | Closed: the whole warlord aligns, one roll per warlord; developer clarification reported by user |
-| RCL-004 | CCP purchases: railroad versus supply-path wording | Closed: developer fix for next version, reported by user |
-| RCL-005 | Blockade: enemy surface warships versus any enemy units | Closed: only enemy Surface Warships prevent a blockade; developer clarification reported by user |
-| RCL-009 | Japan-Soviet border clashes: named zones or broader borders | Adopted: Japan reference-sheet target list |
-| RCL-010 | Dadao lend-lease: recipient has no original Home Country | Adopted: Dadao-possessed Chinese Home Country destinations; pending developer clarification |
-| RCL-012 | Chinese Truce combat and retreat | Closed: developer-confirmed roles; same KMT elimination after voluntary or automatic termination |
-| RCL-013 | Does artillery city bombing use attrition's range and movement restrictions? | Adopted: use the same starting-adjacency and no-movement conditions |
-| RCL-014 | Combat roles when ships evacuate into a third party's fleet | Closed: evacuating fleet defends; fleet already at sea attacks; developer clarification |
-| RCL-015 | Neutral units required to relocate with no Friendly land remaining | Provisionally adopted: eliminate units with no Friendly relocation destination |
-| RCL-016 | KMT Low Morale 10+ with no legal retreat, such as after an amphibious assault | Closed: the unit is eliminated; developer clarification reported by user |
-| RCL-017 | May a patrol plane that let ships pass still fight them later that turn? | Adopted, revised the same day: yes, if they attack it anew; it then chooses again whether to fight |
-| RCL-018 | Amphibious assault whose sea zone is not cleared, or whose transports retreat | Adopted: the assault is called off; the cargo stays aboard |
-| RCL-019 | Several railroads on one border; the damage limit and repair of each side | Adopted: one railroad per border; each side holds its own damage and is repaired by its possessor |
-| RCL-020 | A patrol plane attacked in its own sea zone: the carrier choice or the patrol choice, before or after scrambles | Adopted: the patrol choice, made before any scramble; staying out costs nothing |
-| RCL-022 | An attack on land that was Chinese at the start: when a nation outside China holds it, and when the attacker may not go to war with all of China | Closed: the printed owner decides; the attack puts the attacker at war with every Chinese nation outside its own alliance, and Mongolia may make it; developer clarification reported by user |
-| RCL-023 | A land battle that no unit can end: the attacker's remaining units can neither fire nor retreat, and the defender's cannot fire | Adopted: the attacker retreats, and its units with nowhere to go are eliminated |
-| RCL-024 | A controlled Minor Power and its controller each attacking one land zone in their shared Player Turn | Adopted: only the first of the two to attack a land zone may attack it that turn |
+| ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Status | Question | Conclusion |
+| --- | --- | --- | --- |
+| [RCL-001](#rcl-001-aaa-in-the-airborne-assault-sequence) | Fix in v4.4 | In which step of an airborne assault does AAA fire, 4 or 5? | In step 4 only, each AAA once. |
+| [RCL-003](#rcl-003-whole-warlord-alignment-after-foreign-invasion) | Developer answered | Does a foreign invasion of China align a warlord land zone by land zone, or as a whole? | As a whole, with at most one roll. |
+| [RCL-004](#rcl-004-ccp-comintern-brothers-rail-versus-supply) | Fix in v4.4 | Do the CCP's Comintern Brothers purchases need a railroad to Soviet land, or any Supply Path? | An undamaged railroad; a path by sea or river alone is not enough. |
+| [RCL-005](#rcl-005-what-prevents-a-blockade) | Developer answered | Which enemy units prevent a blockade? | Only Surface Warships; submarines alone do not. |
+| [RCL-009](#rcl-009-japan-soviet-border-clash-geography) | Adopted | Which Soviet land zones may Japan attack in a border clash? | Only Chita, Amur and Primorsky Krai, as the Japan sheet lists them. |
+| [RCL-010](#rcl-010-dadao-home-country-destination-for-japanese-lend-lease) | Adopted | Where does Japan's lend-lease to the Dadao Government arrive, which has no Home Country? | In any land zone that Dadao possesses in Chinese Home Country. |
+| [RCL-012](#rcl-012-chinese-truce-combat-and-retreat) | Developer answered | When the Chinese Truce ends, who attacks, and does the KMT's Low Morale apply? | The faction whose turn it is; in a third nation's turn, the one that does not possess the land. Low Morale applies. |
+| [RCL-013](#rcl-013-applying-attrition-restrictions-to-artillery-city-bombing) | Adopted | Does Advanced Artillery's bombing of a city follow attrition's limits on range and movement? | Yes: the city must have been adjacent since the turn began, and the artillery does not move. |
+| [RCL-014](#rcl-014-third-party-combat-after-damaged-port-evacuation) | Developer answered | Who attacks when ships leaving a damaged port meet an enemy fleet? | The fleet already at sea, in a third nation's turn too; the leaving ships defend. |
+| [RCL-015](#rcl-015-neutral-relocation-with-no-friendly-destination) | Adopted | What happens to neutral units that must leave a captured land zone when no Friendly land is left? | They are eliminated, with their cargo. |
+| [RCL-016](#rcl-016-kmt-low-morale-with-no-legal-retreat) | Developer answered | What happens to a KMT unit that Low Morale sends back but that cannot retreat, as after an amphibious assault? | It is eliminated. |
+| [RCL-017](#rcl-017-a-patrol-planes-second-chance-against-ships-it-let-pass) | Adopted | May a patrol aircraft that let ships pass still fight them later that turn? | Yes, if they attack it anew; it then chooses again. |
+| [RCL-018](#rcl-018-an-amphibious-assault-whose-sea-zone-is-not-cleared) | Adopted | What happens to an amphibious assault whose sea zone is not cleared, or whose transports retreat? | It is called off, and its land units stay aboard. A transport that retreats takes out only its own cargo. |
+| [RCL-019](#rcl-019-one-railroad-per-border-damaged-and-repaired-by-side) | Adopted | May a border have several railroads, and who repairs what? | One railroad for each border. Each side takes its own damage, and its possessor repairs it. |
+| [RCL-020](#rcl-020-a-patrol-plane-attacked-in-its-own-sea-zone) | Adopted | Does a patrol aircraft attacked in its own sea zone choose as a patrol or as a carrier aircraft, before or after scrambles? | As a patrol, before any scramble; staying out costs it nothing. |
+| [RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-start) | Developer answered | Is an attack on land that was Chinese at the start an attack on all of China, whoever holds it now? | Yes, unless Dadao holds it. It brings war with every Chinese nation outside the attacker's Alliance, and Mongolia may make it. |
+| [RCL-023](#rcl-023-a-land-battle-that-no-unit-can-end) | Adopted | How does a land battle end when no unit left in it can roll a die? | The attacker retreats; its units with nowhere to go are eliminated. |
+| [RCL-024](#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller) | Adopted | May a controlled Minor Power and its controller both attack one land zone in their shared turn? | No, only the first of the two to attack it. |
+| [RCL-025](#rcl-025-the-usas-2d12-when-japan-attacks-an-originally-neutral-nation) | Developer answered | How often does the USA gain 2D12 when Japan attacks an Originally neutral nation? | Once for each nation, for all its land zones and turns. |
+| [RCL-026](#rcl-026-naval-supply-of-the-commonwealth-constituents) | Developer answered | Do FEC and ANZAC ships trace Naval Supply from their own Home Country, or from any of the Commonwealth's? | From their own. |
+| [RCL-027](#rcl-027-monroe-doctrine-and-income-determined-movement-restrictions) | Fix in v4.4 | May US ships attack under the Monroe Doctrine where the USA's income does not yet let them sail? | Yes, as RB 5.5 says; RB 15.8 and the USA sheet are to say so too. |
+| [RCL-028](#rcl-028-call-to-arms-winter-war-and-the-july-1939-limit-on-stage-iii) | Developer answered | May Call to Arms or Winter War develop Stage III before July 1939? | No, the limit of RB 8.2 holds. |
+| [RCL-029](#rcl-029-the-usas-income-when-japan-declares-war-on-free-france) | Open | Does the USA gain 2D12 when Japan declares war on Free France, as the Japan sheet says and the USA sheet does not? | None yet. A developer answered with a picture that was not seen here. |
+| [RCL-030](#rcl-030-airborne-infantry-attack-in-the-first-round-of-an-airborne-assault) | Developer answered | Is the stronger first attack of Airborne Infantry an attack of 3 or a bonus of +1? | A bonus of +1, so artillery does not raise it to 4. RB 13.1.1 is the wrong text. |
+| [RCL-031](#rcl-031-where-aircraft-must-reach-for-a-port-attack) | Fix in v4.4 | Must aircraft in a port attack reach a sea zone next to the facility, or is its land zone enough? | Either is enough, as intended; v4.3 as written needs the sea zone. |
+| [RCL-032](#rcl-032-ships-leaving-a-damaged-port-and-the-aircraft-attacking-it) | Developer answered | Do aircraft waiting for a port attack fight the ships that leave the damaged port? | Only those that the attacker chooses. |
+| [RCL-033](#rcl-033-escorts-and-the-blockade) | Fix in v4.4 | Do warships designated as escorts count towards a blockade? | No, as intended; v4.3 as written counts them. |
+| [RCL-034](#rcl-034-one-china-when-the-ccp-holds-no-land) | Fix in v4.4 | Does a CCP that holds no land score the point of One China? | No, as intended; v4.3 as written says yes. |
+| [RCL-035](#rcl-035-where-a-lend-lease-delivery-starts) | Developer answered | Where does the delivery of a lend-leased unit built at a factory start? | At that factory or shipyard, in Home Country. |
+| [RCL-036](#rcl-036-us-aircraft-on-maritime-air-patrol-and-allied-convoys) | Fix in v4.4 | Do US aircraft on Maritime Air Patrol help Allied convoys while the USA is at peace? | Yes, from 35 IPP on. |
+| [RCL-037](#rcl-037-interdicting-the-supply-path-of-diplomacy) | Developer answered | What does a hit on the Supply Path of diplomacy do? | It cancels the diplomacy roll, or the 1 IPP a turn from stage 2. |
+| [RCL-038](#rcl-038-straits-and-canals-captured-this-turn) | Developer answered | May a strait or a canal be used in the turn it is captured? | A strait for movement and supply, a canal for supply only. |
+| [RCL-039](#rcl-039-strategic-rail-movement-across-impassable-terrain) | Developer answered | May units use a railroad across impassable terrain? | Yes, while it exists. |
+| [RCL-040](#rcl-040-strategic-bombing-of-chinese-land) | Developer answered | Does strategic bombing of Chinese land declare war on all of China? | Yes. For port attacks it is not settled. |
+| [RCL-041](#rcl-041-keeping-some-aircraft-grounded) | Developer answered | May the defender keep only some aircraft grounded? | Yes, aircraft by aircraft. |
+| [RCL-042](#rcl-042-rivers-in-a-supply-path) | Developer answered | Whose enemy closes a river to a Supply Path, and does a river on its border supply a land zone? | The enemy of the nation that traces the path; and yes, it does. |
+| [RCL-043](#rcl-043-naval-supply-of-a-ship-that-becomes-an-escort-where-it-is) | Developer answered | Is Naval Supply determined for a ship that becomes an escort where it is? | Yes, before it is an escort. |
+| [RCL-044](#rcl-044-the-supply-path-between-italian-airbases) | Developer answered | May Italy's Supply Path between Airbases be joined to other legs, and does Improved Logistics lengthen it? | Yes, but the path may cross sea zones only once; and yes, by 1 zone. |
+| [RCL-045](#rcl-045-land-aligned-in-the-production-phase) | Developer answered | Is land that aligns in the Production Phase possessed since the beginning of that turn? | No. |
+| [RCL-046](#rcl-046-militia-of-the-faction-that-attacks-when-the-chinese-truce-ends) | Developer answered | What do the attacking faction's Militia do when the Chinese Truce ends? | They roll no dice and may be casualties. |
+| [RCL-047](#rcl-047-a-land-zone-captured-before-its-declared-bombing) | Developer answered | What happens to a declared bombing of a land zone that is captured first? | It is called off. |
+| [RCL-048](#rcl-048-blitzkrieg-and-the-city-penalty) | Developer answered | Does Blitzkrieg lift the city penalty in both of its sequences? | No, only in the second. |
+| [RCL-049](#rcl-049-units-that-cannot-leave-a-land-zone-they-must-give-back) | Open | What happens to units that take land they must give back and cannot leave? | None yet. A developer leans to eliminating them. |
+| [RCL-050](#rcl-050-raiding-submarines-the-pack-bonus-and-the-order-of-the-rolls) | Open | When is the pack bonus of raiding submarines counted, and in what order are the dice rolled? | None yet. A developer announced a clarification for v4.4. |
+| [RCL-051](#rcl-051-a-lent-militia-upgrade-when-sender-and-receiver-share-a-turn) | Open | May a lent Militia upgrade be used at once when sender and receiver share a turn? | None yet. The text says no; a developer reads the intent as yes. |
+| [RCL-052](#rcl-052-ships-in-port-that-provide-militia) | Fix in v4.4 | May the defender decline the Militia of ships in port, and does a ship that scrambled give one? | Yes, as intended; v4.3 as written leaves no choice. A ship that scrambled gives none. |
+| [RCL-053](#rcl-053-how-often-a-supply-path-may-be-interdicted) | Developer answered | How many Supply Paths may one unit interdict, and how often may a nation try to supply one sea zone? | All through its sea zone; once in each phase. |
+| [RCL-054](#rcl-054-neutral-minor-powers-defending-a-shared-sea-zone) | Developer answered | Do neutral Minor Powers defend a shared sea zone with others at war with the attacker? | Yes, by intent. |
+| [RCL-055](#rcl-055-what-a-defending-submarine-can-hit) | Developer answered | Which ships can a submarine hit when aircraft on Maritime Air Patrol attack it? | Any of the attacker's in the sea zone. |
+| [RCL-056](#rcl-056-who-receives-ships-captured-in-port) | Developer answered | Who receives ships captured in port when the land zone changes hands again? | The nation that possesses it when they are rolled for. |
+| [RCL-057](#rcl-057-the-sea-zone-of-shore-bombardment) | Developer answered | From which sea zones may ships bombard in support of an amphibious assault? | From any that borders the assaulted land zone. |
+| [RCL-058](#rcl-058-a-japanese-destroyer-that-takes-a-marine-aboard) | Developer answered | May a Japanese Destroyer take a Marine aboard after its full move, and carry Marines in Non-combat Movement? | No to the first, yes to the second. |
+| [RCL-059](#rcl-059-recalling-a-diplomat) | Developer answered | Does recalling a diplomat lose the stages reached with that nation? | Yes, all of them. A damaged Major Factory loses none. |
+| [RCL-060](#rcl-060-a-fleet-attacked-by-a-nation-at-peace-as-it-enters-a-sea-zone) | Developer answered | May a fleet leave a screening force when a nation at peace declares war as it enters a sea zone? | No, all its ships fight and stay, unless only submarines declare war. |
+| [RCL-061](#rcl-061-surprise-attack-and-a-transport-that-lands-in-two-zones) | Developer answered | May a transport that used Surprise Attack's +1 movement land in a second land zone too? | Yes, if it also lands a unit in the zone of the Surprise Attack. |
+| [RCL-062](#rcl-062-which-nations-diplomacy-may-target) | Developer answered | May diplomacy target a controlled neutral Minor Power, or Spain after its civil war? | Yes; v4.4 is to limit it. |
+| [RCL-063](#rcl-063-when-artillery-pairs-are-counted) | Developer answered | Do artillery pairs hold for the battle, for a combat round or until a casualty? | For a combat round; a loss to a first strike ends its pair at once. |
+| [RCL-064](#rcl-064-interdiction-by-a-unit-that-is-itself-attacked) | Developer answered | May a submarine or a patrol aircraft that is itself attacked interdict? | No, not for the rest of the Combat Movement Phase. For a raiding Battlecruiser it is not settled. |
+| [RCL-065](#rcl-065-an-airborne-assault-that-starts-a-war-with-a-minor-power) | Developer answered | May an airborne assault start a war with a Minor Power? | Yes. |
+| [RCL-066](#rcl-066-strategic-naval-movement-without-naval-supply) | Developer answered | May transports out of Naval Supply use Strategic Naval Movement? | Yes, up to 3 sea zones. |
+| [RCL-067](#rcl-067-frances-objective-a-world-power-and-paris) | Fix in v4.4 | Does France's objective A World Power need Paris? | Yes, as intended; v4.3 as written does not say so. |
+| [RCL-068](#rcl-068-lend-lease-to-the-british-commonwealth) | Developer answered | Who receives Lend-lease to the British Commonwealth? | Great Britain, FEC or ANZAC, whichever is named. |
+| [RCL-069](#rcl-069-the-fortification-of-a-nation-that-has-surrendered) | Developer answered | Does the Fortification of a nation that has surrendered still fire? | Yes. |
+| [RCL-070](#rcl-070-vichy-units-and-the-second-sequence-of-blitzkrieg) | Developer answered | Do Vichy's units move when Vichy is created in Blitzkrieg's second sequence? | No. |
+| [RCL-071](#rcl-071-a-landing-spot-beyond-the-attacked-zone) | Developer answered | May an aircraft plan to land beyond the zone it attacks when an Enemy Fighter is there? | Yes. |
+| [RCL-072](#rcl-072-lend-lease-for-a-nation-that-no-longer-exists) | Fix in v4.4 | What becomes of Lend-lease for a nation that no longer exists? | It goes back to the nation that built it, as intended; in v4.3 as written it waits. |
+| [RCL-073](#rcl-073-repairing-a-bombed-city) | Fix in v4.4 | Does repairing a bombed city bring its IPP value back? | Yes, as intended; v4.3 as written says no. |
+| [RCL-074](#rcl-074-target-selection-in-an-amphibious-assault) | Developer answered | Must Target Selection pick the amphibious units first? | No. Of those it may pick only the ones ashore. |
+| [RCL-075](#rcl-075-diplomacy-of-the-british-commonwealth) | Developer answered | How does the British Commonwealth conduct diplomacy? | Great Britain rolls, with the Major Factories of all three nations. |
+| [RCL-076](#rcl-076-the-terrain-of-a-bombed-railroad) | Developer answered | Which side's terrain sets the maximum damage of a bombed railroad? | The bombed side's. |
+| [RCL-077](#rcl-077-the-militia-limit-and-decentralized-production) | Open | May the KMT and the CCP place more than one Militia a turn in a land zone not Originally theirs? | None yet. A developer leans to yes. |
+| [RCL-078](#rcl-078-submarines-that-choose-to-fight-when-their-sea-zone-is-attacked) | Open | Do submarines that choose to fight when their sea zone is attacked initiate the combat? | None yet. Players disagree. |
+| [RCL-079](#rcl-079-an-attrition-attack-on-a-minor-power-at-peace) | Open | Can an attrition attack start a war with a Minor Power? | None yet. Players disagree. |
+| [RCL-080](#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters) | Open | Which screening rules hold in a sea zone with both ships and Fighters? | None yet. Nobody answered. |
+| [RCL-081](#rcl-081-strategic-bombing-in-the-turn-after-operation-barbarossa) | Open | Does strategic bombing count against the one land zone the USSR may attack after Operation Barbarossa? | None yet. A developer saw the gap and did not settle it. |
+| [RCL-082](#rcl-082-interdiction-by-free-france-at-peace) | Open | Is Free France at Full Production, so that it may interdict while at peace? | None yet. Players disagree. |
+| [RCL-083](#rcl-083-the-two-major-ports-in-istanbul) | Open | May Istanbul have two Major Ports, as the map prints, when a city may have only one? | None yet. Nobody answered. |
+| [RCL-084](#rcl-084-the-usas-income-when-the-chinese-declared-war-on-japan-first) | Open | Does the USA gain 5 IPP for Japan's war on China when the Chinese declared it first? | None yet. Players disagree. |
+| [RCL-085](#rcl-085-vichy-and-free-french-ships-in-a-british-port) | Open | May Vichy's aircraft attack Free French ships in a British port? | None yet. Nobody answered. |
+| [RCL-086](#rcl-086-how-often-an-escort-rolls-against-interdiction) | Players answered | Does an escort roll once, or once against each interdicting unit? | Once. |
+| [RCL-087](#rcl-087-alignment-after-a-common-war-ends) | Players answered | Do nations stay Aligned when the war that Aligned them ends? | Yes. |
+| [RCL-088](#rcl-088-when-a-nation-that-does-not-surrender-is-eliminated) | Players answered | Is a nation that does not surrender eliminated when it has lost its land but still has units? | No, only when it has neither. |
+| [RCL-089](#rcl-089-bulgaria-hungary-and-romania-when-the-ussr-attacks-one) | Players answered | Do Bulgaria, Hungary and Romania all align with Germany when the USSR attacks one of them? | No, only the one attacked. |
+| [RCL-090](#rcl-090-allied-ships-in-french-ports-when-paris-is-captured) | Players answered | What becomes of Allied ships in French ports when Paris is captured? | Nothing until the land zone they are in is captured; then they are rolled for. |
+| [RCL-091](#rcl-091-i-want-you-and-militia-upgrades) | Players answered | Does I Want You! make upgrading Militia to Infantry 1 IPP cheaper? | No, though one player disagrees. |
+| [RCL-092](#rcl-092-scrambling-against-a-port-attack-from-the-land-zone) | Players answered | May Fighters from zones next to the sea zone scramble when a port is attacked from its land zone? | No, only when it is attacked from the sea zone. |
+| [RCL-093](#rcl-093-a-capital-ship-damaged-while-it-passes-a-narrow-crossing) | Players answered | Does a Capital Ship damaged while it passes a narrow crossing lose 1 movement on that same move? | Yes. |
+| [RCL-094](#rcl-094-the-burma-road-in-the-turn-burma-is-taken) | Players answered | Is the Burma Road open in the turn the Allies take Burma? | No. |
+| [RCL-095](#rcl-095-operation-barbarossa-in-a-turn-with-blitzkrieg) | Players answered | Do Operation Barbarossa's bonuses hold in both sequences of Blitzkrieg? | No, only in the first. |
+| [RCL-096](#rcl-096-carrier-aircraft-flying-home-from-a-surprise-attack) | Players answered | Does an aircraft keep Surprise Attack's +1 movement for its flight home? | Yes, for the whole Player Turn. |
+| [RCL-097](#rcl-097-big-blue-fleet-when-neither-side-has-a-capital-ship) | Players answered | Is Big Blue Fleet met when neither the USA nor Japan has a Capital Ship in the Pacific? | No, the USA needs at least one undamaged. |
 
-## Pilot discussion review
+## Discord discussion reviews
 
-The [26 August–26 September 2025 audit](discord_audits/2025-08-26_2025-09-26/README.md)
-reviewed all 1,129 visible messages and their attachment context. No additional
-genuine missing rule, verified fix or confirmed unresolved conflict qualified.
-The entries below come from the earlier register, outside those pilot dates.
-The [HTML rules reader](html/index.html) places these notes beside the source rules,
-with separate colors and explicit authority labels.
+The [audit of 23 October 2026](discord_audits/2025-08-26_2025-09-26/README.md)
+read all 1,129 messages of the game's `v4_3-general-discussion` channel from 26
+August to 26 September 2025 and found no new entry; it did not count a
+developer's explanation of a printed clause. On 16 December 2026 the user
+reported ten rulings and open questions from the same channel, read in the
+Discord app from its first message to 30 September 2025, 10:51 PM. Checked
+against the v4.3 PDFs, seven are entries here, RCL-025 to RCL-031: in each the
+printed text leaves the question open, contradicts itself or another sheet, or
+is to change in v4.4. The printed rules answer the other three, which are in the
+[archived checks](source_answered_questions.md#closed-after-checking-not-new-official-errata).
+
+The rest of the channel, from 1 October 2025 to its last message on 18 December
+2026, 5:28 AM, was then read for the user in the Discord app. That reading noted
+404 questions. A first pass judged 165 of them, most with a message from the
+Developer role, and called 63 genuine. Checked on 22 December 2026 against the
+whole rulebook and all national sheets, 33 of the 63 make RCL-032 to RCL-058. Five bear on what
+was already recorded: [RCL-012](#rcl-012-chinese-truce-combat-and-retreat) (two), [RCL-024](#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller),
+[RCL-031](#rcl-031-where-aircraft-must-reach-for-a-port-attack) and the archived check on
+the KMT's war permission. The printed rules answer 24, which are in the
+[archived checks](source_answered_questions.md#answered-in-the-channel-october-2025-to-december-2026).
+Two wait for the user: when Dadao aligns with Japan, which the first pass left
+undecided
+([Q-035](../../docs/questions.md#q-035-does-the-dadao-government-align-with-japan-at-once-or-at-the-end-of-japans-combat-phase)),
+and ships that sail in Combat Movement without a fight, the last of the 63
+([Q-036](../../docs/questions.md#q-036-may-ships-sail-in-combat-movement-when-neither-a-fight-nor-a-declaration-of-war-can-follow)).
+
+The first pass had set the other 239 aside as having no message from the Developer
+role. Checked in the same way, the printed rules answer 158 of them, and 36 concern
+what was already recorded. Twenty-one do have a developer's answer that the text
+does not give; with some that the first pass had left open or called printed, they
+make RCL-059 to RCL-076. Twelve were answered by players only; with one that the
+notes had not numbered, they make RCL-086 to RCL-097. Three were settled by nobody:
+one stands in [RCL-064](#rcl-064-interdiction-by-a-unit-that-is-itself-attacked); the other two, with some that the notes had not numbered or
+the first pass had left open, make RCL-077 to RCL-085. Eight do not ask about the
+rules of v4.3, and one has no line in the notes.
+
+Where the program differs from a ruling, the entry says so, and
+[Q-037](../../docs/questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)
+asks which rulings to build.
+
+- **Authority.** Global War '36 Enthusiast, called the developer in RCL-025 to
+  RCL-031, holds the channel's Developer role, and RB p4 credits GW '36
+  Enthusiast as the editor of v4.3. The Warden holds the Developer role too;
+  from RCL-032 on each ruling names who gave it. Morten is the rules author,
+  whom Global War '36 Enthusiast consults. MadManDan is a Commander and Silk the
+  Tournament Moderator; the other authors are members, whose messages are
+  community evidence only.
+- **Evidence.** Times are as Discord shows them in America/Chicago; those in
+  RCL-025 to RCL-031 are in 2025. Messages up to 26 September 2025 link to
+  Discord and were checked against the 23 October audit's local copy of the
+  channel. Later messages were read in the Discord app and have no link here;
+  the quotations in RCL-032 to RCL-097 come from the notes of that reading and
+  were not compared with the messages again.
+
+The [HTML rules reader](html/index.html) places a note for each entry of this
+register beside the rules it concerns, under the same status labels.
 
 ## RCL-001: AAA in the airborne-assault sequence
 
-**Status: closed — developer correction for v4.4, posted 6 October 2026; applied to this project at the user's request, 23 October 2026.**
+**Status: Fix in v4.4.** Posted 6 October 2026; applied to this project at the user's
+request, 23 October 2026.
 
 **Sources:** RB §10.6.1 pp65–66; [developer's corrected sequence](https://discord.com/channels/876158750870863964/1409991574292795392/1557027622016516186).
 
@@ -91,8 +217,8 @@ does not land or attack.
 
 ## RCL-003: whole-warlord alignment after foreign invasion
 
-**Status: closed — developer clarification reported by the user, 22 November
-2026.** The user had adopted the same reading on 5 October 2026.
+**Status: Developer answered.** Reported by the user, 22 November 2026, who had
+adopted the same reading on 5 October 2026.
 
 **Sources:** RB §4.9, pp30-31.
 
@@ -117,11 +243,8 @@ intact. This is the shared rule, not a campaign-only exception.
 
 ## RCL-004: CCP Comintern Brothers, rail versus supply
 
-**Status: closed, 17 October 2026.**
-
-**Resolution:** the user spoke with the developers and reports that they have
-fixed the wording for the next version. This closes the issue; it is no longer
-classified as an adopted project interpretation.
+**Status: Fix in v4.4.** The user spoke with the developers and reported on
+17 October 2026 that they have fixed the wording for the next version.
 
 **Sources:** RB §15.2, p103; CCP p3 ability text and minor build chart.
 
@@ -137,7 +260,7 @@ income bonus's Soviet **Home Country** requirement (CCP p2).
 
 ## RCL-005: what prevents a blockade?
 
-**Status: closed, 18 October 2026.**
+**Status: Developer answered.** Reported by the user, 18 October 2026.
 
 **Resolution:** the user clarified this with the developers and reports that
 only enemy **Surface Warships** prevent a blockade under the enemy-presence
@@ -155,8 +278,8 @@ size/alliance requirements and coverage of every sea access of a shared facility
 
 ## RCL-009: Japan-Soviet border-clash geography
 
-**Status: adopted by the user, 21 October 2026. The geography question is
-resolved by following Japan's national reference sheet.**
+**Status: Adopted.** By the user, 21 October 2026: Japan's national reference sheet
+decides.
 
 **Sources:** Japan p1; RB §10.5.2, pp64-65.
 
@@ -172,9 +295,12 @@ follows Japan's attack permissions; it does not create a new list of permitted
 USSR attack origins. The mechanic remains inactive in the current campaign
 because USSR is excluded.
 
+In the Discord channel Shadow10ac (member) read the list the same way, 21 October
+2026, 10:37 AM. No developer answered.
+
 ## RCL-010: Dadao Home Country destination for Japanese lend-lease
 
-**Status: adopted by the user, 22 October 2026; pending developer clarification.**
+**Status: Adopted.** By the user, 22 October 2026; no developer has answered yet.
 
 **The question.** The rules let Japan send lend-lease to the Dadao Government,
 but they deliver lend-lease only into the receiving nation's Home Country, and
@@ -254,11 +380,14 @@ Country.
 and so no Home Country. Where is lend-lease from Japan to Dadao delivered, and
 where does Dadao place a lend-leased base or Militia upgrade?
 
+Shadow10ac (member) asked in the Discord channel whether Dadao has a Home Country,
+23 November 2026, 1:36 PM. No one answered.
+
 ## RCL-012: Chinese Truce combat and retreat
 
-**Status: closed, 22 October 2026. Third-party roles are developer-confirmed as
-reported by the user; applying the same Low Morale consequence after automatic
-termination is the user's clarification.**
+**Status: Developer answered.** The user reported the third-party roles on
+22 October 2026; that Low Morale holds after automatic termination too is the
+user's clarification.
 
 **Sources:** RB §0.2 p5; §6.6 p42; §10.3 p62; §10.10.1 p73; §15.7 p107;
 city/tundra limits, pp12-13.
@@ -279,11 +408,18 @@ city/tundra limits, pp12-13.
 reports a v4.4 amendment granting possession to the surviving faction, including
 a victorious defender. The
 [22 June discussion](https://discord.com/channels/876158750870863964/1409991574292795392/1518702751113150535)
-also identifies the voluntary breaker as attacker.
+also identifies the voluntary breaker as attacker. Morten agreed to the amendment
+(Global War '36 Enthusiast, 26 February 2026, 7:56 AM). The Warden, 22 October
+2026, 8:19 PM, gave the third-party roles above. What the attacking faction's
+Militia do is in [RCL-046](#rcl-046-militia-of-the-faction-that-attacks-when-the-chinese-truce-ends).
+
+**What the program does:** the roles and the Low Morale rule above. It does not
+play the amendment: when the defender wins, the land zone stays with its
+possessor (`finishBattle`, `src/land_combat.cpp`).
 
 ## RCL-013: Applying attrition restrictions to artillery city bombing
 
-**Status: adopted by the user, 22 October 2026.**
+**Status: Adopted.** By the user, 22 October 2026.
 
 **Sources:** RB §10.5.3 p65; §10.6.2 pp66-67; §13.1.3 p86.
 
@@ -300,10 +436,10 @@ attrition hit-at-2 roll against units.
 
 ## RCL-014: Third-party combat after damaged-port evacuation
 
-**Status: closed — developer clarification supplied by the user, 23 October 2026.**
+**Status: Developer answered.** Supplied by the user, 23 October 2026.
 
-**Sources:** RB §0.2 p5; §11.5 p78; user-provided screenshot of The Warden's
-Discord explanation, 23 October 2026 (direct message link not supplied).
+**Sources:** RB §0.2 p5; §11.5 p78; The Warden's message in the Discord
+channel, 23 October 2026, 12:59 PM (America/Chicago; no link).
 
 **Clarified rule:** when damaged-port evacuation forces combat, the evacuating
 fleet defends and the enemy fleet already at sea attacks, including during a
@@ -316,7 +452,8 @@ that exact example was not in the developer's message.
 
 ## RCL-015: Neutral relocation with no Friendly destination
 
-**Status: provisionally adopted by the user, 23 October 2026; pending developer clarification.**
+**Status: Adopted.** By the user, for now, 23 October 2026; no developer has answered
+yet.
 
 **The question.** When an attacker takes a land zone, units in it that did not
 take part in the battle are moved to the nearest Friendly-possessed land zone
@@ -341,7 +478,7 @@ land zone. The case needs every step below.
    RB §15.4, p105), so if the KMT has attacked Dadao and the CCP has not, Dadao
    is at war with the KMT alone. Mongolia can be another: an attack of its own
    on Chinese land puts it at war only with the Chinese nations outside the
-   Comintern, its alliance and the CCP's (RCL-022). The CCP units sit out the
+   Comintern, its alliance and the CCP's ([RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-start)). The CCP units sit out the
    battle unless the CCP or the attacker declares war (RB §0.3), and neither can
    then. Against Dadao, Japan may not put Dadao into a war it is not already in
    (RB §4.5, p27), and the CCP declares war on a Minor Power only by moving land
@@ -363,7 +500,7 @@ land zone. The case needs every step below.
    In the full game the USSR can be the nation of this step, and the outcome
    could then differ. A Major Power of the Comintern, the CCP's alliance, it
    goes to war with the KMT but not with the CCP when it attacks KMT land
-   (RCL-022), and neither it nor the CCP may declare war on the other
+   ([RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-start)), and neither it nor the CCP may declare war on the other
    (RB §5.1). A Major Power that conquers a land zone of Chinese Home Country
    it did not Originally possess must at once keep the zone or give it to a
    Chinese faction (RB §10.10.1, p73). The USSR may give it to the CCP if its
@@ -424,8 +561,8 @@ are?
 
 ## RCL-016: KMT Low Morale with no legal retreat
 
-**Status: closed — developer clarification reported by the user, 21 November
-2026.** The user had adopted the same ruling on 2 November 2026.
+**Status: Developer answered.** Reported by the user, 21 November 2026, who had
+adopted the same ruling on 2 November 2026.
 
 **Sources:** RB §15.7 p107 and KMT reference sheet p3 (Low Morale); §10.3 p62
 and §10.8.3 p71 (no retreat from an amphibious assault); §§1.7.5 and 1.7.7
@@ -443,13 +580,13 @@ unchanged: a unit that can retreat to the zone it attacked from still does so,
 it still cannot be taken as a casualty, and Major-Power KMT remains exempt.
 When the user adopted the ruling on 2 November 2026, it followed the city and
 tundra/ice rules, which eliminate attackers that must retreat but cannot, and
-matched the 10+ elimination under the Chinese Truce (RCL-012).
+matched the 10+ elimination under the Chinese Truce ([RCL-012](#rcl-012-chinese-truce-combat-and-retreat)).
 
 ## RCL-017: A patrol plane's second chance against ships it let pass
 
-**Status: adopted by the user, 4 November 2026; found in random-play seed 9487
+**Status: Adopted.** By the user, 4 November 2026; found in random-play seed 9487
 on 2 November. The user first adopted one decision per turn and reversed it
-later that day, after weighing §0.3.**
+later that day, after weighing §0.3.
 
 **Sources:** RB §0.3 p9 (zone sharing); §9.3.1 pp55-56; §9.4 p57; §9.4.2 p58;
 §10.4 p63; §10.8.1 p70.
@@ -486,11 +623,11 @@ the transport retreated to P15.
   amphibious assault (§10.8.1).
 - The ships may still attack it in Combat Movement, a new combat move (§0.3).
   The battle is fought in the Combat Phase, where the plane chooses again by
-  the patrol rule (RCL-020): it may stay out unless the Attacker has aircraft
+  the patrol rule ([RCL-020](#rcl-020-a-patrol-plane-attacked-in-its-own-sea-zone)): it may stay out unless the Attacker has aircraft
   with an attack value present, and it chooses before any scramble.
 - If it stays out, it has declined combat again. If it fights, it is no longer
   an aircraft on MAP which declined combat: if it survives, it stops an
-  amphibious assault from its sea zone, which is then called off (RCL-018).
+  amphibious assault from its sea zone, which is then called off ([RCL-018](#rcl-018-an-amphibious-assault-whose-sea-zone-is-not-cleared)).
 - Ships it has not let pass, such as ships that started the turn beside it,
   may engage it as before, and ships entering its zone later get a fresh choice.
 
@@ -503,8 +640,8 @@ turn ("Refusal settles it"), then, after the conflict with §0.3 was raised:
 
 ## RCL-018: An amphibious assault whose sea zone is not cleared
 
-**Status: adopted by the user, 3 November 2026; found in self-play on the night
-of 2 November (seed 4238465544019468396).**
+**Status: Adopted.** By the user, 3 November 2026; found in self-play on the night
+of 2 November (seed 4238465544019468396).
 
 **Sources:** RB §10.8.1 p70 (naval combat by the screening force); §10.4 p63
 (scrambling); §10.8.3 pp70-71.
@@ -528,7 +665,9 @@ engine could neither start nor drop the assault, and KMT had no legal move.
 
 ## RCL-019: One railroad per border, damaged and repaired by side
 
-**Status: adopted by the user, 3 and 4 November 2026.**
+**Status: Adopted.** By the user, 3 and 4 November 2026. For borders whose two
+sides differ in terrain, [RCL-076](#rcl-076-the-terrain-of-a-bombed-railroad)
+says which terrain sets each side's maximum.
 
 **Sources:** RB §13.2.8 pp98-99 (railroads: placement, price, maximum damage,
 repair cost); §10.6.2 p67 (strategic bombing of railroads); §1.6 p10.
@@ -571,7 +710,7 @@ Northern, repairs that side for 1 IPP.
 
 ## RCL-020: A patrol plane attacked in its own sea zone
 
-**Status: adopted by the user, 4 November 2026.**
+**Status: Adopted.** By the user, 4 November 2026.
 
 **Sources:** RB §0.3 p9 (zone sharing); §9.3.1 pp55-56; §9.4 p57; §9.4.2 p58;
 §10.1 pp61-62; §10.4 pp63-64 (scrambling); §10.7 p70 (naval combat sequence).
@@ -628,8 +767,7 @@ scramble to join it.
 
 ## RCL-022: An attack on land that was Chinese at the start
 
-**Status: closed — developer clarification reported by the user, 22 November
-2026.** It replaces the reading the user had adopted for now on 19 November
+**Status: Developer answered.** Reported by the user, 22 November 2026. It replaces the reading the user had adopted for now on 19 November
 2026, under which no nation could make an attack that put it at war with its
 own alliance, so Mongolia never could.
 
@@ -698,14 +836,14 @@ may.
 
 ## RCL-023: A land battle that no unit can end
 
-**Status: adopted by the user, 22 November 2026.** It answers Q-014 of the
+**Status: Adopted.** By the user, 22 November 2026. It answers Q-014 of the
 project's list of questions, raised on 21 November 2026 after a training game
 failed on such a battle.
 
 **Sources:** RB §1.7.5 p12 and §1.7.7 p13 (tundra or ice and city round
 limits); §10.3 p62 (retreating from combat); §10.5 p64, steps 9 and 10 (the
 attacker may retreat if possible; the rounds repeat until the battle is over);
-§10.8.3 p71 (no retreat from an amphibious assault); RCL-016.
+§10.8.3 p71 (no retreat from an amphibious assault); [RCL-016](#rcl-016-kmt-low-morale-with-no-legal-retreat).
 
 **Question:** how does a land battle end when the attacker's remaining units
 can neither fire nor retreat, and the defender's units cannot fire either?
@@ -756,7 +894,7 @@ eliminated after the first round.
 
 ## RCL-024: Two attacks on one land zone by a controlled Minor Power and its controller
 
-**Status: adopted by the user, 24 November 2026.** It answers Q-019 of the
+**Status: Adopted.** By the user, 24 November 2026. It answers Q-019 of the
 project's list of questions, raised on 23 November 2026 after a training game
 failed when Japan and Dadao had both attacked one land zone.
 
@@ -806,7 +944,7 @@ the zone from the nation that won the first, a member of the same Alliance
 - The zone is open to both again in their next Player Turn.
 - Read here, not stated by the user: an attack counts from the moment it is
   made or declared, even if the battle is then lost or the assault is called
-  off (RCL-018). Strategic bombing of a zone's facilities, cities or railroads
+  off ([RCL-018](#rcl-018-an-amphibious-assault-whose-sea-zone-is-not-cleared)). Strategic bombing of a zone's facilities, cities or railroads
   and rocket attacks on them are not attacks on the zone: they target no unit
   and take nothing, and §10.1 p61 tells "an attack on" a land zone apart from
   "strategic bombing of" a facility.
@@ -814,11 +952,1697 @@ the zone from the nation that won the first, a member of the same Alliance
 **Authority:** the user in chat on 24 November 2026: "Go with A for Q19",
 choice A of Q-019, one attacker for each zone.
 
+**The developers on the same question:** Global War '36 Enthusiast, on Germany
+and Vichy, 11 January 2026, was against letting both attack one target separately
+(2:32 PM) but let Germany bomb a facility in a land zone that Vichy attacks
+(7:54 AM), which is the exception above. For declaring war on China, bombing does
+count as an attack on the land zone ([RCL-040](#rcl-040-strategic-bombing-of-chinese-land)). At sea the rules author is said to
+read RB 7.1 the same way: when GeneralMalaize (member) wanted Vichy and German
+ships to attack one Free French submarine in separate combats, 20 April 2026,
+Memelord (member) wrote at 4:44 PM, "I had that conversation with Morten long ago.
+That isn't allowed."
+
 **Examples:** in the case above, once Japan has declared its assault on
 Manchuria-Rehe, Dadao may not attack Rehe that turn; had Dadao attacked first,
 Japan could have made no attack on Rehe, but could still have attacked
 Shantung from the same sea zone. If Dadao attacks Hopeh and loses, Japan's
 armour may not blitz into Hopeh later in that Combat Phase.
+
+## RCL-025: The USA's 2D12 when Japan attacks an Originally neutral nation
+
+**Status: Developer answered.** Posted 12 September 2025, and with Morten's agreement 15 October 2025. The words "(each time)" are to change.
+
+**Sources:** USA p2 (Peacetime Income Increases and the example under it); RB
+glossary p7 (Originally).
+
+**Question:** USA p2 raises the USA's income by "+2D12 (each time)" when "Japan
+attacks an Originally neutral nation". Is each land zone Japan attacks, or each
+turn in which it attacks the same nation, another time?
+
+**Already printed:** the example under the table has Japan attack Borneo and
+Sumatra in one turn, after the Netherlands East Indies have aligned with Great
+Britain, and gives the USA 2D12 once. So alignment does not end a nation's
+original neutrality, and two land zones attacked in one turn count once. The
+developer's total of 7D12 for a war on the Commonwealth that takes in the East
+Indies is the +5D12 of the row for Japan's declaration of war on the British
+Commonwealth and this 2D12.
+
+**Clarified rule:** the 2D12 is charged once for each Originally neutral nation
+that Japan attacks, for all its land zones, in whichever turns they are attacked.
+
+**Evidence:** michae1jay (member), 11 September, 11:34 PM, asked about the new
+row ([message](https://discord.com/channels/876158750870863964/1409991574292795392/1415918443651137588)).
+Global War '36 Enthusiast, 12 September: at 6:53 AM, of the Netherlands East
+Indies (DEI), Japan "cannot avoid the 2D12 income increase for DEI by having
+Germany align DEI to the Commonwealth"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416028906859003914));
+at 7:06 AM, "The total will be 7D12"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416032212771541072));
+at 7:28 AM, "We only want to charge 2D12 for all the land zones"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416037863660851302)).
+On 14 October MadManDan (Commander) asked about the East Indies attacked over two
+turns, 4:15 PM; the developer first read "(each time)" as 2D12 twice, 4:54 PM, and
+after asking Morten wrote on 15 October, 7:32 AM, that the words change to
+"(each nation)".
+
+The campaign has no USA; nothing in the program depends on this rule.
+
+## RCL-026: Naval supply of the Commonwealth constituents
+
+**Status: Developer answered.** Posted 12 and 13 September 2025.
+
+**Sources:** RB glossary pp5-7 (British Commonwealth; Home Country, which gives
+Great Britain, FEC and ANZAC one each; Naval Supply; Supply Path, traced "from
+your Home Country"); RB 1.11 p16; RB 7.1 p43; RB 10.10 p73.
+
+**Question:** the constituents of the British Commonwealth "move/attack/defend
+together as if one nation" (RB 7.1 p43), but each has its own Home Country
+(RB p6). Do FEC and ANZAC ships trace naval supply from their own Home Country,
+or from any of the three?
+
+**Clarified rule:** each from its own: Great Britain's ships from Great Britain's
+Home Country, FEC's from FEC's and ANZAC's from ANZAC's. An FEC path may still
+be refreshed at British Naval Facilities on the way. Ships of two constituents
+in one sea zone can therefore differ. In the developer's example, an Italian
+submarine in sea zone I4 interdicts the FEC path to the sea zone of Lower Egypt's
+major dockyard but not the British path, so FEC ships there are out of naval
+supply and British ships are not; the FEC ships still get the dockyard's +1
+movement, the dockyard being in British supply.
+
+**Already printed:** who takes a land zone the Commonwealth captures, which the
+developer also answered (12 September, 7:58 AM,
+[message](https://discord.com/channels/876158750870863964/1409991574292795392/1416045242737492080)): FEC units alone take it for
+FEC, constituents together for Great Britain, and a liberated zone goes back
+under its original roundel (RB 10.10 p73).
+
+**Evidence:** mp7 (member), 12 September, 5:25 AM, asked
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416006891535990914)).
+Silk (Tournament Moderator), 7:29 AM: "FEC ships now need to trace supply back
+to FEC home country (and Anzac too)"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416038120805371935)).
+Global War '36 Enthusiast: at 7:41 AM, "You do need to differentiate FEC ships
+from GB now"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416040909950292142));
+at 7:59 AM, "FEC can "refuel" at British ports, but must trace supply from FEC
+home country"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416045640831602751));
+on 13 September at 9:17 AM, the example above
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1416427553677115493)).
+
+The campaign has no Commonwealth nation.
+
+## RCL-027: Monroe Doctrine and income-determined movement restrictions
+
+**Status: Fix in v4.4.** Posted 30 September 2025.
+
+**Sources:** RB 5.5 pp37-38; RB 15.8 p108; USA p2 (income-determined abilities)
+and p5 (Monroe Doctrine); RB 10.10.1 p73.
+
+**Question:** RB 5.5 lets the USA attack Comintern units bordering North or
+South American land zones "without declaring war and regardless of its own
+income level or income determined movement restrictions". RB 15.8 and USA p5
+leave out the movement restrictions. May US ships sail to such an attack where
+the USA's income does not yet let them go, for instance through the Panama
+Canal, which USA p2 opens to them only at 63 IPP?
+
+**Clarified rule:** RB 5.5's wording holds, and the developer expects v4.4 to
+give RB 15.8 and the USA sheet the same words. Morten, consulted, judged the
+USSR unlikely to give up a ship to free the US fleet; the developer will look at
+the rule again if it becomes a problem in play.
+
+**By the developer's stated intent:** when the USA takes Commonwealth land back
+from the Comintern under the Monroe Doctrine, a case RB 10.10.1 does not cover,
+the rule for China in RB 10.10.1 applies: the conquering units must be able to
+move to a Friendly land zone or naval transport in the following Non-combat
+Movement Phase.
+
+**Evidence:** 5stargeneral (member), 19 September, 3:06 AM, asked about the
+Panama Canal
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418508446105337867)).
+Captain Napalm (member), 8:57 PM, posted RB 5.5 beside the USA sheet: "It's in
+the rulebook, but not on the National Reference Sheet"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418778097527816325)).
+jm0jm0 (member), 9:48 PM, asked about US attacks on Soviet units in Canada
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418790968630448128)).
+Global War '36 Enthusiast, 30 September: at 5:53 AM, "In v4.4, we'll likely
+mimick 5.5's verbiage ... for both 15.8 and USA's NRS"; at 6:07 AM, the case
+"isn't laid out in 10.10.1 Liberation, but RAI would be to follow the same rules
+as we do in China".
+
+The campaign has no USA.
+
+## RCL-028: Call to Arms, Winter War and the July 1939 limit on Stage III
+
+**Status: Developer answered.** Posted 18 September 2025, with the rules author's answer of 1 February 2025.
+
+**Sources:** RB 8.2 p45; RB chapter 15 p102 (special abilities supersede normal
+rules when in conflict); RB 15.5 p106 and GB p3 (Call to Arms); RB 3.3 p23 and
+USSR p4 (Winter War).
+
+**Question:** Great Britain's special ability Call to Arms and the Soviet
+strategic objective Winter War each move two technologies up one stage. RB 8.2
+says "Stage III cannot be developed before July, 1939", and RB p102 lets special
+abilities override normal rules where the two conflict. May either take a
+technology to Stage III before July 1939?
+
+**Clarified rule:** no. The July 1939 limit of RB 8.2 holds for both. Nor does
+Germany keep Call to Arms from Great Britain by declaring war on France in
+Germany's Place Units Phase: the ability comes in the first Production Phase
+after the British Commonwealth is at war with an Axis Major Power (Global War
+'36 Enthusiast, 30 September, 6:16 AM, quoting RB 15.5).
+
+**Not settled:** whether an advance that the limit blocks is lost or waits. No
+developer answered; players in the channel held it lost (The Veteran,
+18 September, 1:29 PM and 4:48 PM).
+
+**Evidence:** Crooked Leg (member), 18 September, 9:44 AM, asked
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418246362562170920)).
+Global War '36 Enthusiast: at 12:28 PM, "No, they may not go beyond Stage 2
+before July, 1939"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418287561465532610));
+at 5:24 PM, on Winter War, "You may not"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418362191639347371));
+at 5:30 PM, a screenshot of the developer's question to Morten of 1 February
+2025, whether Call to Arms or Winter War should be an exception, and Morten's
+answer: "No", "RAW", "Important for balance"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418363505366798467)).
+
+The campaign has neither ability.
+
+## RCL-029: The USA's income when Japan declares war on Free France
+
+**Status: Open.** The developer answered on 14 October 2025 with a picture that the
+reading of the channel could not show; whoever opens that message may settle it.
+
+**Sources:** Japan p2; USA p2.
+
+**Question:** Japan p2, in its table of Japanese actions that raise other
+nations' income, gives the USA +2D12 when Japan "Declares War on Free France".
+USA p2 has no such row. Its rows for Japan give +5D12 once for a declaration of
+war on the British Commonwealth or France, unless an Allied Major Power has
+declared war on Japan, and +2D12 for an attack on an Originally neutral nation,
+which Free France is not. Does the USA gain 2D12?
+
+**Why the printed text does not settle it:** v4.3 rewrote the USA's rows for
+Japan, replacing those for war on "any other nation" and on Free France
+(michae1jay, 11 September, 11:34 PM). So either the Japan sheet keeps a row
+that v4.3 dropped, or the USA sheet lost one. The audit of 23 October 2026 kept
+the Japan sheet's row, since silence on the USA sheet is no contrary rule; one
+player in the channel held that the row was taken off on purpose.
+
+**The question for the developers:** does the USA gain 2D12 when Japan declares
+war on Free France, as Japan p2 prints, although USA p2 does not list it?
+
+**Evidence:** michae1jay (member), 11 September, 11:34 PM
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1415918443651137588)),
+and Captain Napalm (member), 11:44 PM: "Free France has been lost in this
+"clarification""
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1415920885021544538)).
+MadManDan (Commander), 19 September, 3:05 PM, posting Japan's table and asking
+Global War '36 Enthusiast: "I think that might be a discrepancy, its not on the
+USA sheet"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418689398408482918)).
+The Veteran (member), 3:06 PM: "they took it off on purpose"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1418689817272909989)).
+Davvyk Lysander (member), 14 October, 4:03 and 4:08 PM, asked for a look at both
+sheets; Global War '36 Enthusiast, 4:10 PM: "This is what is intended:", with the
+picture (no link).
+
+The campaign has neither the USA nor Free France.
+
+## RCL-030: Airborne Infantry attack in the first round of an airborne assault
+
+**Status: Developer answered.** Posted 30 September 2025, after the developer checked with Morten. The note in RB 13.1.1 is the wrong text.
+
+**Sources:** RB 13.1.1 p83; the build chart of every v4.3 national sheet (Japan
+p5, for one); RB 0.5 p9; RB 8.2.1 p47.
+
+**Question:** RB 13.1.1 says Airborne Infantry conducting an airborne assault
+"attack at "3" on the first round only"; the build charts of all thirteen
+national sheets say they gain "+1 attack on the first round only". As an attack
+value of 3, the +1 bonus for pairing with artillery (RB 13.1.1) raises it to 4.
+As a +1 bonus, it does not, since a unit claims only its highest positive bonus
+each round (RB 0.5 p9).
+
+**Clarified rule:** the national sheets are right: the airborne +1 is a bonus.
+Pairing artillery with an air-assaulting Airborne Infantry does not raise its
+first-round attack above 3. Only Elite Airborne Infantry, whose attack is 3
+(RB 8.2.1 p47), attack at 4 when paired with artillery.
+
+**What the program does:** `landCombatStats` (`src/land_combat.cpp`) adds the
+airborne first-round +1 as a bonus, so a paired Airborne Infantry attacks at 3,
+as ruled. It also gives that +1 to an air-assaulting Elite Airborne Infantry,
+which RB 8.2.1 p47 says has no higher attack in the first round, so an unpaired
+one attacks at 4 instead of 3.
+
+**Evidence:** MadManDan (Commander), 20 September, 11:00 PM: "its probably
+supposed to be a +1 bonus"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1419171311929917630)).
+Silk (Tournament Moderator), 21 September, 9:52 AM, read RB 13.1.1 the other
+way: "Airborne do hit at 4 (on round 1) if there is an artilery boosting them"
+([message](https://discord.com/channels/876158750870863964/1409991574292795392/1419335555149463673)).
+Global War '36 Enthusiast, 30 September, 12:27 PM, after checking with Morten:
+RB 13.1.1 "is the incorrect one", so "you can't get to a "4" by pairing
+artillery with an air assaulting airborne infantry".
+
+## RCL-031: Where aircraft must reach for a port attack
+
+**Status: Fix in v4.4.** Posted 30 September 2025.
+v4.3 as written differs.
+
+**Sources:** RB 10.6.4 p68; RB 10.6.3 p67.
+
+**Question:** RB 10.6.4 says attacking aircraft "have to be able to reach a sea
+zone adjacent to the facility to do a port attack". Must they, when they can
+reach the land zone that holds the facility?
+
+**Clarified rule:** as written, yes. As intended, they may reach either a sea
+zone next to the facility or its land zone, and v4.4 will say so. The developer
+posted the intent on Discord at Morten's request, there being no errata since
+v4. Of the defending Fighters, all those in the facility's land zone may
+defend, as step 2 of RB 10.6.4 prints; for the others the developer said the
+port is treated as in strategic bombing of that facility (RB 10.6.3 p67), where
+step 1 of RB 10.6.4 prints Fighters scrambled from zones next to the sea zone.
+
+**What the program does:** it follows v4.3 as written. `navalOperationActions`
+(`src/naval_operations.cpp`) offers a port attack only to an aircraft that can
+reach a sea zone the facility opens onto.
+
+**Not settled:** who may scramble. On 1 October 2025, 8:38 PM, the developer
+called the clause of step 1 tangled and in need of rework. The players' answer is
+[RCL-092](#rcl-092-scrambling-against-a-port-attack-from-the-land-zone).
+
+**Evidence:** Global War '36 Enthusiast, 30 September: at 6:46 AM, "it is RAI
+that attacking aircraft may either reach sea zone A21 OR Southern England. This
+will be clarified in v4.4", pinned at 6:54 AM; at 6:56 AM, "Morten told me to
+post on Discord. We haven't been doing errata in v4+." At 10:24 PM, answering
+Captain Napalm (member), "only all the fighters in the land zone can defend"; at
+10:34 PM, the facility "is treated the same as if the mission were strategic
+bombing of that naval facility".
+
+## RCL-032: Ships leaving a damaged port and the aircraft attacking it
+
+**Status: Developer answered.** Posted 17 and 18 November 2025. The
+developer says the rules do not state it.
+
+**Sources:** RB 10.1 p61; RB 10.6.4 p68; RB 10.10 p73; RB 11.5 p78; [RCL-014](#rcl-014-third-party-combat-after-damaged-port-evacuation).
+
+**Question:** strategic bombing damages a port, and up to three ships leave it
+for the adjacent sea zone, where combat occurs "with all Enemy units" if an
+Enemy Surface Warship is present (RB 11.5). Do aircraft that declared a port
+attack from that sea zone fight the leaving ships, when a unit fights only one
+battle a Player Turn (RB 10.1)?
+
+**Clarified rule:** the combat aftermath (RB 10.10) follows each combat, so the
+order the attacker chooses decides. If the port attack is resolved first, its
+aircraft have already flown home. If the strategic bombing is resolved first,
+the attacker chooses for each of these aircraft whether it fights the leaving
+ships or makes the port attack. The leaving ships are fought at all only if the
+attacker has a Surface Warship in that sea zone.
+
+**Not settled:** whether enemy units that have already fought a battle this turn
+fight the leaving ships. RB 11.5 says all Enemy units, RB 10.1 allows one
+battle. Global War '36 Enthusiast first thought they fight again and gave no
+ruling (15 October 2025, 7:46 AM); The Warden holds to one battle (17 November
+2025, 8:35 PM).
+
+**What the program does:** `commitEvacuation` (`src/naval_operations.cpp`) puts
+every enemy ship and aircraft in the sea zone into the battle with the leaving
+ships, whether or not it has fought this turn. Aircraft waiting there for a port
+attack get no choice.
+
+**Evidence:** Captain Napalm (member) asked, 16 November 2025, 8:21 PM. Global
+War '36 Enthusiast: 17 November, 6:52 PM, "do the combat aftermath step after
+each combat"; 18 November, 7:22 AM, the attacker's choice, "It doesn't say this
+in the rules, but that would be RAI"; 8:37 AM, the Surface Warship.
+
+## RCL-033: Escorts and the blockade
+
+**Status: Fix in v4.4.** Posted 30 October 2025.
+v4.3 as written differs.
+
+**Sources:** RB 9.4.5 pp59-60; RB 9.4.6 p60.
+
+**Question:** three or more Surface Warships in a sea zone "automatically
+blockade" (RB 9.4.6), and only their elimination opens the port. Enemy units may
+ignore warships designated as escorts (RB 9.4.5). Do escorts count towards a
+blockade?
+
+**Clarified rule:** no. Morten ruled that ships designated as escorts may not be
+used to blockade, and v4.4 adds that sentence to RB 9.4.5. As written, v4.3
+counts them.
+
+**Evidence:** Gorbon (member) asked, 29 October 2025, 8:51 AM. The Warden,
+30 October, 7:55 AM, held the same view, and that ships bombarding the shore may
+blockade. Global War '36 Enthusiast, 10:31 PM, "Morten has ruled", with a
+picture of the v4.4 text.
+
+The campaign leaves escorts out, so every warship there counts.
+
+## RCL-034: One China when the CCP holds no land
+
+**Status: Fix in v4.4.** Posted 21 February 2026.
+v4.3 as written differs.
+
+**Sources:** RB 3.3 p23; CCP p2.
+
+**Question:** the CCP's objective One China scores 1 point when the KMT
+possesses no Chinese Home Country land zone. The condition "if CCP possesses a
+land zone at time of KMT surrender" stands in the Bonus column, beside the
+3 Cavalry and 2 Infantry. Does a CCP without land score the point?
+
+**Clarified rule:** as written, yes. As Morten intended, no: the CCP must still
+possess at least one land zone when the KMT loses its last one, and v4.4 will
+say so.
+
+**What the program does:** nothing changes. The campaign scores wealth, not
+victory points, and `surrenderNation` (`src/politics.cpp`) already gives the
+troops only to a CCP that holds land.
+
+**Evidence:** Chovely (member) asked, 20 February 2026, 9:43 PM. Global War '36
+Enthusiast, 21 February, 12:35 AM: "This has been clarified by Morten!"
+
+## RCL-035: Where a lend-lease delivery starts
+
+**Status: Developer answered.** Posted 23 February 2026. Clearer
+wording is planned for v4.4.
+
+**Sources:** RB 8.7 p52; RB 12.1 p79; RB 12.4 p80.
+
+**Question:** RB 12.4 says "You must start the Lend-lease delivery in your Home
+Country". May a unit built at a factory start its Supply Path in another Home
+Country land zone, one that no Supply Path joins to the factory?
+
+**Clarified rule:** no. A unit that needs a factory or a shipyard is first placed
+at one under RB 12.1: in Home Country, in a Supply Path, with free capacity,
+possessed since the beginning of the Player Turn. Its delivery starts in that
+land zone. Militia, Militia upgrades and bases need no factory and start in
+Home Country.
+
+**What the program does:** `lendLeaseActions` (`src/economy_lendlease.cpp`)
+accepts any factory of the sender with free capacity and traces the delivery
+from any Home Country land zone held since the turn began
+(`lendLeaseSupplyRoute`, `src/movement.cpp`).
+
+**Evidence:** Adalwolf (member) asked, 23 February 2026, 12:20 PM. The Warden,
+3:34 PM: the start at the factory is common sense but "not objectively stated".
+Global War '36 Enthusiast: 6:20 PM, "There is no "teleportation""; 6:23 and
+6:45 PM, the start at the factory; 6:42 PM, agreeing with Silk (Tournament
+Moderator) on ships and shipyards.
+
+## RCL-036: US aircraft on Maritime Air Patrol and Allied convoys
+
+**Status: Fix in v4.4.** Posted 9 March 2026.
+
+**Sources:** USA p2 (35 IPP); RB 10.9 p72.
+
+**Question:** from 35 IPP the USA, still at peace, may perform escort duty for
+Allied convoy lines within 3 sea zones of its Home Country (USA p2). The sheet
+names ships only. Does a US aircraft on Maritime Air Patrol there give the
+convoy the "+2 per aircraft on MAP in sea zone" of RB 10.9?
+
+**Clarified rule:** yes, each one from 35 IPP on, as Morten wants it; below
+35 IPP none does. v4.4 is to say so.
+
+**Evidence:** Jambaaro (member) asked, 7 March 2026, 2:20 AM. Global War '36
+Enthusiast: 8 March, 5:55 PM, no benefit before 35; 9 March, 7:17 AM, "Morten
+does want each USA aircraft on MAP to confer the +2".
+
+The campaign has neither the USA nor convoys.
+
+## RCL-037: Interdicting the Supply Path of diplomacy
+
+**Status: Developer answered.** Posted 9 March 2026.
+
+**Sources:** RB 8.8 p53; RB 12.5 pp80-81.
+
+**Question:** a diplomacy roll and its benefits need a Supply Path (RB 8.8), and
+Supply Paths can be interdicted. RB 12.5 says only that a hit eliminates "the
+delivery". What does a hit do when nothing is delivered?
+
+**Clarified rule:** it cancels the diplomacy roll. The 1 IPP a turn from stage 2
+can be interdicted in the same way.
+
+**Evidence:** PsychedelicMojo (member) asked, 9 March 2026, 10:11 PM. The Warden,
+10:20 PM: "if they hit they negate the diplo roll".
+
+The campaign has neither diplomacy nor interdiction.
+
+## RCL-038: Straits and canals captured this turn
+
+**Status: Developer answered.** Posted 10 March 2026.
+
+**Sources:** RB 1.8 pp14-15; RB 1.11 p16; RB 11.1 p74.
+
+**Question:** RB 1.11 asks that railroads, rivers and Naval Facilities be
+possessed since the beginning of the Player Turn, and does not say whether
+straits and canals must be. May a nation use a strait or a canal in the turn it
+captures the controlling land zone?
+
+**Clarified rule:** a strait may be sailed through, and a Supply Path traced
+through it, in the same turn. A canal may carry a Supply Path in the same turn
+but no movement, which RB 11.1 already forbids in Non-combat Movement.
+
+**Evidence:** Caesar Seriona (member) asked, 10 March 2026, 9:35 PM. The Warden,
+10:56 PM, quoting The Warden's own v4.3 clarifications for the Clash tournament.
+
+The campaign's map has no canal, and no strait that ships pass.
+
+## RCL-039: Strategic Rail Movement across impassable terrain
+
+**Status: Developer answered.** Posted 20 March 2026.
+
+**Sources:** RB 1.7 p11; RB 11.2 p74; RB 15.3 p104 (Scorched Earth).
+
+**Question:** land units cannot move into terrain marked impassable, and no
+railroad can be built there (RB 1.7). May units use Strategic Rail Movement on a
+railroad printed across such terrain?
+
+**Clarified rule:** yes, while the railroad exists. If it is destroyed, by
+Scorched Earth for instance, it cannot be rebuilt.
+
+**Evidence:** GrottoGuru (member) asked, 20 March 2026, 11:37 AM. The Warden,
+11:42 AM: "If the rail line exists, then yes."
+
+The campaign's map has no impassable terrain.
+
+## RCL-040: Strategic bombing of Chinese land
+
+**Status: Developer answered.** Posted 1 April 2026. Port attacks
+are not settled.
+
+**Sources:** RB 4.9 p30; RB 5.1 p35; RB 10.6.2 pp66-67; [RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-start); [RCL-024](#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller).
+
+**Question:** "An attack by a foreign nation" on a land zone that was originally
+a warlord's, the CCP's or the KMT's is a declaration of war on all of China
+(RB 4.9). Is strategic bombing of a facility or a city in such a zone an attack
+on it?
+
+**Clarified rule:** yes. Facilities and cities are in land zones, so bombing them
+attacks the land zone: the warlords align, and the attacker is at war with the
+Chinese nations of [RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-start). A nation declares war on a Minor Power only by a land
+combat move (RB 5.1), so the case needs a Chinese faction that declared war
+first.
+
+**Not settled:** a port attack. Global War '36 Enthusiast held that it should
+count by intent but is unclear as written (5:34 PM), and ended inclined to leave
+it as it is (6:14 PM). The Warden counts it (6:01 PM).
+
+**What the program does:** a bombing mission (`air_bomb`, `src/air.cpp`) is not
+recorded as an attack on China. In random play with seed 326, in the third game
+round, Japan was at war with the KMT alone, and its bombing of Hunan left six
+warlords out of the war. An attrition attack, which RB 10.5.3 p65 makes "on land
+zones", is not recorded either (`registerAttritionBattle`,
+`src/land_combat.cpp`).
+
+**Evidence:** The Veteran (member) asked, 1 April 2026, 1:59 PM. The Warden,
+2:15 PM: "it would trigger Warlords". Global War '36 Enthusiast, 5:59 PM: "you
+are attacking a land zone".
+
+## RCL-041: Keeping some aircraft grounded
+
+**Status: Developer answered.** Posted 15 May 2026.
+
+**Sources:** RB 10.5 p63, step 2; the same step in RB 10.6.1 p66, 10.7 p69 and
+10.8.3 p71.
+
+**Question:** before a battle the defender decides "if his aircraft should
+participate in combat or not". Is that one choice for all of them?
+
+**Clarified rule:** no. The defender chooses how many take part and which ones, as
+in scrambling.
+
+**What the program does:** the same. `continueDefence` (`src/air.cpp`) asks for
+each aircraft.
+
+**Evidence:** Jambaaro (member) asked, 15 May 2026, 7:40 AM. Global War '36
+Enthusiast, 4:28 PM: "You may choose how many participate and which ones."
+
+## RCL-042: Rivers in a Supply Path
+
+**Status: Developer answered.** Posted 25 May and 31 July 2026.
+
+**Sources:** RB glossary p6 (Enemy); RB 1.11 p16.
+
+**Question:** RB 1.11 lets a Supply Path follow a river, and "if a river travels
+between two land zones, one side may not be possessed by an Enemy nation".
+Whose enemy? And does a river that only borders a land zone supply it?
+
+**Clarified rule:** the enemy of the nation that traces the path, whoever owns
+the land zones along it. A river on a land zone's border supplies that land zone.
+
+**What the program does:** the same. `riverRouteAvailable` (`src/movement.cpp`)
+refuses a river only if an enemy of the nation tracing the path holds a bank,
+and carries a path between the two land zones that a river divides.
+
+**Evidence:** Shadow10ac (member) asked about the enemy, 25 May 2026, 6:05 PM;
+Global War '36 Enthusiast, 10:57 PM: "The sender of supply." The Veteran (member)
+asked, 31 July 2026, 1:02 PM, whether the USSR, holding Hungary and Slovakia,
+supplies Slovakia by the river on its border; Global War '36 Enthusiast, 6:29 PM:
+"Yes, via the Danube."
+
+## RCL-043: Naval supply of a ship that becomes an escort where it is
+
+**Status: Developer answered.** Posted 2 June 2026.
+
+**Sources:** RB glossary p7 (Naval Supply); RB 7.3 p44; RB 9.4.5 p59.
+
+**Question:** Naval Supply is determined "when moving Surface Ships". Is it
+determined for a ship that is designated as an escort without leaving its sea
+zone?
+
+**Clarified rule:** yes. Morten counts the designation as moving, so the ship's
+Supply Path is traced before it is an escort, and the ship cannot protect that
+path from interdiction.
+
+**Evidence:** The Veteran (member) asked, 28 May 2026, 6:00 PM. Global War '36
+Enthusiast, 2 June, 3:55 AM, after asking Morten: "it does count as movement".
+
+The campaign has neither escorts nor interdiction.
+
+## RCL-044: The Supply Path between Italian Airbases
+
+**Status: Developer answered.** Posted 4 and 28 July 2026.
+
+**Sources:** RB 3.3 p21 and Italy p2 (Impero Italiano); RB 1.11 p17; RB 8.2.1 p49
+(Improved Logistics).
+
+**Question:** the objective Impero Italiano lets Italy trace a Supply Path between
+two Airbases within 5 zones. May such a leg be joined to legs by rail, river and
+sea, and does Improved Logistics lengthen it?
+
+**Clarified rule:** legs by land, air and sea may be joined. Morten lets RB 1.11
+p17 stand for them: once the path has come back to land from sea zones, by ship
+or by air, it cannot cross sea zones again. Legs between Airbases that cross only
+land zones may follow one another. Improved Logistics makes the 5 zones 6.
+
+**Evidence:** Shadow10ac (member) asked, 26 June 2026, 9:13 PM, and 28 July,
+3:25 PM. Global War '36 Enthusiast: 4 July, 4:25 AM, Morten "doesn't want
+multiple sea jumps"; 11:27 AM, the same by air; 1:08 PM, legs over land;
+28 July, 5:59 PM, Improved Logistics.
+
+The campaign has no Italy.
+
+## RCL-045: Land aligned in the Production Phase
+
+**Status: Developer answered.** Posted 20 July 2026.
+
+**Sources:** RB 4.6 p28; RB 4.7 p29 (Iraq, Siam); RB 7.3 p44; RB 12.1 p79.
+
+**Question:** Iraq aligns "at the beginning of the German / Italian Production
+Phase", the first phase of the Player Turn. Has Germany then possessed Iraq
+"since the beginning of the Player Turn", as placing a facility there requires?
+
+**Clarified rule:** no. The Player Turn has begun before its first phase, so a
+land zone that aligns in the Production Phase counts as possessed only from the
+next Player Turn. Aircraft may land there in the same turn, since the zone was
+neither captured nor liberated (RB 4.6 p28 has the same example).
+
+**Evidence:** Adalwolf (member) asked, 20 July 2026, 4:29 PM. Global War '36
+Enthusiast, 7:13 PM: "you cannot build a facility in a land zone the turn you
+align it".
+
+In the campaign no land aligns in a Production Phase.
+
+## RCL-046: Militia of the faction that attacks when the Chinese Truce ends
+
+**Status: Developer answered.** Posted 24 July 2026.
+
+**Sources:** RB 6.6 p42; RB 13.1.1 p83; CCP p3; [RCL-012](#rcl-012-chinese-truce-combat-and-retreat).
+
+**Question:** when the truce ends, combat is resolved in every land zone that
+holds units of both factions. Militia "May not be used for attacking"
+(RB 13.1.1). What do the attacking faction's Militia in such a zone do?
+
+**Clarified rule:** they are in the battle. They roll no dice and may be taken as
+casualties.
+
+**What the program does:** the same. `queueSharedBattles`
+(`src/politics_warlords.cpp`) enters every unit of the faction, and Militia have
+no attack value to roll.
+
+**Evidence:** Mufooy (member) asked, 24 July 2026, 6:17 PM. The Warden leaned to
+leaving them out of the battle (6:42 and 6:52 PM). Global War '36 Enthusiast
+settled it at 9:47 PM: Militia "soak hits, but it doesn't roll". The Warden still
+questioned it at 10:24 PM.
+
+## RCL-047: A land zone captured before its declared bombing
+
+**Status: Developer answered.** Posted 4 September 2026.
+
+**Sources:** RB 10.1 p61; RB 10.6.2 p66; RB 10.10 p73.
+
+**Question:** the attacker has declared a land attack on a zone and strategic
+bombing of a facility there, and captures the zone before the bombing is
+resolved. What happens to the bombing?
+
+**Clarified rule:** it is called off. The combat aftermath follows each combat, so
+the attacker already possesses the zone and cannot bomb it. A Strategic Rocket
+stays unfired. An attacker who wants the damage resolves the bombing first
+(RB 10.1).
+
+**What the program does:** it resolves the bombing all the same. In random play
+with seed 4, Japan captured Shantung and then rolled its declared bombing against
+Shantung's railroads (`air_begin_bombing`, `src/air.cpp`).
+
+**Evidence:** Jambaaro (member) asked, 4 September 2026, 5:30 AM. Global War '36
+Enthusiast, 7:18 AM: "you cannot bomb yourself and the attack is called off".
+
+## RCL-048: Blitzkrieg and the city penalty
+
+**Status: Developer answered.** Posted 5 October 2026.
+
+**Sources:** RB 1.7.7 p13; RB 15.1 p102 and Germany p3 (Blitzkrieg).
+
+**Question:** Blitzkrieg gives Germany a second sequence of movement and combat,
+and "Attacking vehicle-class units do not suffer -2 attack penalty when attacking
+cities". In both sequences, or only in the second?
+
+**Clarified rule:** only in the second.
+
+**Evidence:** Mufooy (member) asked, 5 October 2026, 7:43 AM. The Warden: 8:19 AM,
+"only on the 2nd impulse"; 1:00 PM, the text could say it more clearly.
+
+The campaign has no Germany.
+
+## RCL-049: Units that cannot leave a land zone they must give back
+
+**Status: Open.** A developer leans to elimination; raised 5 October 2026.
+
+**Sources:** RB 0.3 p8; RB 4.3 p26; RB 10.10 p73; RB 10.10.1 p73; RB 14.3.1 p101;
+[RCL-015](#rcl-015-neutral-relocation-with-no-friendly-destination); [RCL-027](#rcl-027-monroe-doctrine-and-income-determined-movement-restrictions).
+
+**Question:** a nation that takes a land zone originally owned by another Major
+Power of its Alliance must return it at once (RB 10.10.1). Until the KMT evolves
+it aligns with no one, so its units may not share the zone. If KMT airborne
+infantry take Hong Kong from Japan and have no Friendly land zone or transport to
+move to, what happens to them?
+
+**Where it stands:** RB 10.10.1 asks for a way out only when a Major Power gives
+Chinese land to a Chinese faction. The Warden would eliminate the units, like
+aircraft without a landing spot, and adds that "this is not specified in the
+rules" (5 October 2026, 11:59 PM).
+
+**The question for the developers:** are units eliminated when they take a land
+zone that must be returned to a nation they are not Aligned with and cannot leave
+it?
+
+**Evidence:** Captain Napalm (member) asked, 5 October 2026, 11:22 PM.
+
+The campaign's map has neither Hong Kong nor other land that the KMT would have
+to give back.
+
+## RCL-050: Raiding submarines: the pack bonus and the order of the rolls
+
+**Status: Open.** The Warden announced a clarification for v4.4 on 9 October 2026
+without its text.
+
+**Sources:** RB 8.2.1 p48; RB 10.9 pp71-72.
+
+**Question:** with Advanced Submarines each raiding submarine gets +1 "if more
+than one raiding submarine in sea zone". Two submarines raid, and the first is
+sunk by the defensive rolls after its own convoy roll. Does the second still get
+the +1?
+
+**Where it stands:** RB 10.9 rolls for each raiding unit separately and does not
+say when the bonus is counted or whether all convoy rolls come before the
+defensive rolls. The Warden sees both readings and prefers one operation for each
+sea zone: the bonus counted at the start, then all convoy rolls, then the
+defensive rolls. Silk (Tournament Moderator) counts the bonus at each raid.
+
+**Evidence:** BlindCamel (member) asked, 9 October 2026, 10:52 PM; Silk,
+10:57 PM; The Warden, 11:10 PM.
+
+The campaign has no convoy raiding.
+
+## RCL-051: A lent Militia upgrade when sender and receiver share a turn
+
+**Status: Open.** The Warden reads the intent against the text; raised
+11 October 2026.
+
+**Sources:** RB 7.1 p43; RB 12.4 p80; [RCL-010](#rcl-010-dadao-home-country-destination-for-japanese-lend-lease).
+
+**Question:** a lend-leased Militia upgrade goes to the receiver's place units box
+"to be placed anywhere in their Home Country in their next Place Units Phase"
+(RB 12.4). Germany and Nationalist Spain, or Japan and the Dadao Government,
+share a Player Turn. May the receiver use the upgrade in the Place Units Phase in
+which it arrives?
+
+**Where it stands:** as written, no: the next Place Units Phase is that of the
+next Player Turn. The Warden first said yes, then agreed that the text looks to
+state otherwise, held yes to be the intent, and would clarify it in the next
+rules update. Silk (Tournament Moderator) plays yes in the league.
+
+**What the program does:** it follows the text. An upgrade Japan lends to Dadao
+waits until their next Place Units Phase (`applyLendLeaseAction`,
+`src/economy_lendlease.cpp`).
+
+**The question for the developers:** when sender and receiver share a Player Turn,
+is the Place Units Phase in which the lend-lease arrives the receiver's next one?
+
+**Evidence:** Jambaaro (member) asked, 11 October 2026, 2:00 PM; The Warden, 2:05,
+2:11 and 2:15 PM; Silk, 2:16 PM.
+
+## RCL-052: Ships in port that provide Militia
+
+**Status: Fix in v4.4.** Announced for the next version, 18 October 2026. v4.3 as written differs.
+
+**Sources:** RB 10.1 p61; RB 10.4 p63; RB 11.5 p78.
+
+**Question:** when a land zone with ships in port is attacked, each Heavy Cruiser,
+Battlecruiser, Carrier and Battleship "temporarily provides one Militia". May the
+defender decline, to keep a ship free to scramble? Does a ship that has scrambled
+still provide one?
+
+**Clarified rule:** a ship that scrambled provides none: it returns only after the
+Combat Phase (RB 10.4) and has fought its one battle (RB 10.1). Declining is
+intended, and the text will say "may". As written, v4.3 leaves no choice.
+
+**What the program does:** v4.3 as written. `preparePortLandDefence`
+(`src/naval_operations.cpp`) adds a Militia for each such ship in port without
+asking; a scrambled ship is not in port and adds none.
+
+**Evidence:** The Veteran (member) asked, 18 October 2026, 4:15 PM. Global War '36
+Enthusiast, 4:19 PM, on RB 10.4. The Warden: 5:31 PM, one combat a turn; 5:45 PM,
+"we're gonna make that a "may"".
+
+## RCL-053: How often a Supply Path may be interdicted
+
+**Status: Developer answered.** Posted 1 December 2025 and 30 October, 6 December and 18 December 2026.
+
+**Sources:** RB glossary p7 (Naval Supply); RB 9.4.1 p57; RB 12.5 pp80-81.
+
+**Question:** RB 12.5 gives no limit to what one unit interdicts in a turn. Does a
+submarine interdict one Supply Path or every one through its sea zone? And how
+many attempts does a nation have to supply one sea zone?
+
+**Clarified rule:** a unit may interdict every Supply Path traced through its sea
+zone, for production, lend-lease or naval supply, each on its own. Naval supply
+is rolled once for a sea zone, together with the Naval Facilities next to it, not
+for each ship or facility. If that path is interdicted, no second path may be
+traced to the same sea zone in that phase, and the nation's ships there are out
+of naval supply. A facility next to it may still be supplied another way, such as
+by rail. Each phase is judged on its own.
+
+**Evidence:** Global War '36 Enthusiast, 1 December 2025, 5:40 PM: "supply in a
+particular sea zone during one phase doesn't guarantee or prevent supply in the
+same sea zone in another phase". lewis.cr77 (member) asked, 30 October 2026,
+7:49 PM; The Warden, 8:36 PM. 5stargeneral (member) asked, 6 December, 9:24 AM; The Warden, 10:39 AM:
+"for as many different "paths" that are drawn thru the zone". Shadow10ac (member)
+asked, 17 December, 2:38 PM; Global War '36 Enthusiast, 18 December, 5:28 AM:
+"You roll for a sea zone, not ship-by-ship".
+
+The campaign leaves interdiction out.
+
+## RCL-054: Neutral Minor Powers defending a shared sea zone
+
+**Status: Developer answered.** Posted 8 November 2026. The
+developer agrees that the text could say it.
+
+**Sources:** RB 0.3 pp8-9; RB 4.3 p26; RB 4.7 p28 (Turkey).
+
+**Question:** members of one Alliance, and members of different Alliances, defend
+a shared sea zone together against a power both are at war with (RB 0.3). A
+nation in no Alliance is not named. If Germany, at war with Turkey and Great
+Britain, attacks a sea zone that holds ships of both, do they defend together?
+
+**Clarified rule:** yes, by intent: neutral Minor Powers at war with the same
+attacker defend together with the others.
+
+**Evidence:** Jambaaro (member) asked, 7 November 2026, 3:28 PM. Global War '36
+Enthusiast, 8 November, 11:53 AM: they "should defend together".
+
+Every nation of the campaign that can have ships is in an Alliance.
+
+## RCL-055: What a defending submarine can hit
+
+**Status: Developer answered.** Posted 4 December 2026.
+
+**Sources:** RB 9.4.2 p58; RB 10.7 pp68-69.
+
+**Question:** aircraft on Maritime Air Patrol, with paired Destroyers, attack a
+submarine in their sea zone. The submarine may limit its own casualties to hits
+by those units (RB 10.7). May its hits, and its Target Selection at "1", fall on
+the attacker's other ships in the sea zone?
+
+**Clarified rule:** yes, on any of the attacker's ships there. The attacker cannot
+hold ships back as a continuing force, since submarines are not screened.
+
+**What the program does:** the submarine may hit any ship of the force that
+attacks it (`targetsFor`, `src/naval_combat.cpp`), but none that the attacker
+left out of the attack.
+
+**Not settled:** whether v4.4 will allow such a continuing force.
+
+**Evidence:** lewis.cr77 (member) asked, 1 December 2026, 7:32 PM. Global War '36
+Enthusiast first answered that a continuing force would be safe (3 December,
+7:14 PM), and withdrew it when The Veteran (member) answered that submarines are
+not screened: 4 December, 7:23 AM, "the coastal submarine may target everything".
+
+## RCL-056: Who receives ships captured in port
+
+**Status: Developer answered.** Posted 6 December 2026.
+
+**Sources:** RB 10.10.1 p73; RB 11.5 p78; RB 12.6 p81.
+
+**Question:** ships in port in a conquered land zone are rolled for in the Place
+Units Phase, and on 10-12 are "Captured by Attacking player" (RB 12.6). Who gets
+them when the attacker had to return the zone, or gave it away (RB 10.10.1)?
+
+**Clarified rule:** the nation that possesses the land zone when the ships are
+rolled for. If Free France takes Malta, the zone returns to Great Britain, and so
+do the captured ships.
+
+**What the program does:** `resolveCapturedPorts` (`src/naval_operations.cpp`)
+marks the ships for the nation that took the zone, which keeps them. The two
+differ when Japan gives a zone to a Chinese faction, and when Dadao takes back
+land that was Japan's.
+
+**Evidence:** Caesar Seriona (member) asked, 6 December 2026, 7:23 PM. The Warden:
+7:59 PM, "whomever owns the territory at that time"; 8:04 PM, Malta.
+
+## RCL-057: The sea zone of shore bombardment
+
+**Status: Developer answered.** Posted 13 December 2026.
+
+**Sources:** RB 1.10 p16; RB 10.8.2 p70; RB 13.2.7 pp97-98.
+
+**Question:** may ships bombard in support of an amphibious assault from a sea
+zone other than the one the transports unload from?
+
+**Clarified rule:** yes, from any sea zone that borders the assaulted land zone. A
+Coastal Artillery fires only at ships in a sea zone it borders, one shot for each
+ship and three at most. In the special fortification areas of RB 1.10 it borders
+them all.
+
+**What the program does:** `shoreCandidates` (`src/naval_operations.cpp`) offers
+only ships in the sea zone of the assault.
+
+**Evidence:** The Veteran (member) asked, 13 December 2026, 12:55 PM. The Warden:
+1:21 PM, "You can bombard from alternate SZs that border the same LZ"; 1:40 PM,
+the Coastal Artillery.
+
+## RCL-058: A Japanese Destroyer that takes a Marine aboard
+
+**Status: Developer answered.** Posted 23 June and 16 December 2026.
+
+**Sources:** Japan p4 and RB 15.4 p106 (Destroyer Transports); RB 9.4.3 p58;
+RB 11.4.1 p76.
+
+**Question:** a Destroyer has -1 movement "while transporting Marines", and ships
+may pick up units during their movement. May it sail its full movement, then take
+a Marine aboard and assault from the same sea zone? May it carry Marines in
+Non-combat Movement?
+
+**Clarified rule:** no to the first: the reduced movement binds a Destroyer that
+loads on the way as well. Yes to the second, with the Marine picked up on the way
+and the same reduced movement, 2 instead of 3 before bonuses.
+
+**What the program does:** it takes the 1 off only when the Destroyer sails with
+the Marine already aboard, so it allows the first
+([Q-034](../../docs/questions.md#q-034-may-a-japanese-destroyer-take-a-marine-aboard-after-moving-farther-than-it-may-move-with-one)).
+
+**Evidence:** Justin (member) asked about Non-combat Movement, 23 June 2026,
+3:57 PM; The Veteran (member) answered yes, and The Warden, 4:31 PM, gave the
+movement of 2. Shadow10ac (member) asked about the full move,
+15 December, 4:16 PM; The Warden, 16 December, 4:48 PM: "No".
+
+## RCL-059: Recalling a diplomat
+
+**Status: Developer answered.** Posted 11 October 2025.
+
+**Sources:** RB 8.8 p53.
+
+**Question:** a player may recall diplomats, and must when it loses a Major
+Factory that a relationship needs. Is the stage reached with that nation lost?
+And what does a damaged Major Factory still support?
+
+**Clarified rule:** all stages with that nation are lost. A damaged Major Factory
+gives no roll, but the relationships already reached stay, with their benefits.
+
+**Not settled:** the developer meant to ask Morten about the recall; no answer
+of Morten's is recorded.
+
+**Evidence:** Captain Napalm (member) asked, 11 October 2025, 11:38 AM; Crooked
+Leg (member) answered yes to both, 12:34 PM. Global War '36 Enthusiast, 3:42 PM:
+"I agree with your assessment Crooked. It will work well this way."
+
+The campaign has no diplomacy.
+
+## RCL-060: A fleet attacked by a nation at peace as it enters a sea zone
+
+**Status: Developer answered.** Posted 11 and 12 October 2025.
+
+**Sources:** RB 9.1 p54; RB 9.4 p57; RB 9.4.2 p58.
+
+**Question:** a fleet enters a sea zone with ships of a nation at peace with it,
+and that nation declares war. May the fleet leave a screening force there and
+sail on with the rest?
+
+**Clarified rule:** no. A screening force can be declared only against ships that
+are already enemies. All the ships that entered are in the battle, and none of
+them moves on that turn. Ships brought there later in the phase may be divided
+into a screening and a continuing force. If only submarines declare war, they
+fight one combat round and the fleet may sail on.
+
+**What the program does:** it still lets the fleet divide. After
+`naval_entry_defender_declare`, `resumeEntry` (`src/naval_movement.cpp`) treats
+the ships as any enemy's, and `screenChoice` offers a screening force when the
+route goes on.
+
+**Evidence:** Jambaaro (member) asked, 11 October 2025, 10:09 AM. Global War '36
+Enthusiast: at 3:37 PM, "They pounce on you, attacking all enemy surface
+ships!"; at 3:44 PM, "enemy surface ships declaring war and engaging your fleet
+will stop that fleet cold that turn".
+
+## RCL-061: Surprise Attack and a transport that lands in two zones
+
+**Status: Developer answered.** Posted 15 October 2025.
+
+**Sources:** Japan p4 (Surprise Attack); RB 9.4.3 p58.
+
+**Question:** Japanese ships gain +1 movement "to reach this zone", the zone of the
+Surprise Attack. May a Naval Transport that used the +1 also land a unit in
+another land zone next to its sea zone?
+
+**Clarified rule:** yes, if it lands at least one unit in the zone of the Surprise
+Attack.
+
+**What the program does:** it gives the +1 to ships bound for the sea zone Japan
+names (`surpriseBonus` in `src/naval_movement.cpp`) and does not ask where their
+cargo lands. Aircraft on Carriers, to which Japan p4 gives the +1 as well, do not
+get it, which is an error.
+
+**Evidence:** The Veteran (member) asked, 15 October 2025, 11:50 AM. Global War
+'36 Enthusiast, 5:24 PM: "To gain the extra movement, you have to drop off at
+least one unit in that land zone."
+
+## RCL-062: Which nations diplomacy may target
+
+**Status: Developer answered.** Posted 29 October and 1 December 2025.
+
+**Sources:** RB 8.8 p53; RB 4.3 p26; RB glossary p7 (Spanish
+Nationalists/Republicans); RB 4.10 p31.
+
+**Question:** the target for diplomacy "are neutral nations". Does that take in a
+neutral Minor Power that another nation controls, and Spain after its civil war?
+
+**Clarified rule:** yes to both, except the Minor Powers in the Alliance table of
+RB 4.3, which are not neutral. Morten finds diplomacy with Nationalist or
+Republican Spain odd, and v4.4 is to let only nations of the controlling
+Alliance conduct diplomacy with a controlled nation.
+
+**Evidence:** StarlightSaphron (member) asked, 28 October 2025, 7:46 PM. Global
+War '36 Enthusiast, 29 October, 4:29 AM: "I checked with Morten."; of Spain, 1
+December, 8:24 AM: "RAW in v4.3, you can, but Morten agrees it is weird."
+
+The campaign has no diplomacy.
+
+## RCL-063: When artillery pairs are counted
+
+**Status: Developer answered.** Posted 1 November 2025.
+
+**Sources:** RB 13.1.3 p86; RB 10.2 pp61-62; RB 10.5 pp63-64.
+
+**Question:** an artillery-class unit gives +1 to one paired infantry-class unit and
+loses 1 when unpaired. Do pairs hold for the battle, for a combat round, or
+change with each casualty?
+
+**Clarified rule:** they are counted again each combat round. A unit lost to a
+first strike is gone at once, and its pair with it. A unit chosen by Target
+Selection still counts in that round, as it still fires.
+
+**What the program does:** the same. `requestPairing` (`src/land_combat.cpp`) pairs
+at the start of each combat round, and `landCombatStats` drops a pair only when
+one of its units has left the battle.
+
+**Evidence:** Captain Napalm (member) asked, 1 November 2025, 2:21 AM. Global War
+'36 Enthusiast, 6:44 AM: "first strikes affect the bonus, but target selection
+does not".
+
+## RCL-064: Interdiction by a unit that is itself attacked
+
+**Status: Developer answered.** Posted 7 November 2025 and 4 December 2026.
+
+**Sources:** RB 12.5 pp80-81; RB 9.4.1 p57.
+
+**Question:** in the example of RB 9.4.1 Japan attacks a submarine first, so that
+it cannot interdict the Supply Path of a fleet that moves later. No rule says
+that an attacked unit cannot interdict. Is that what stops it?
+
+**Clarified rule:** yes. From the moment an attack on it is declared, a submarine
+or an aircraft on Maritime Air Patrol cannot interdict for the rest of the Combat
+Movement Phase. v4.4 adds the sentence to RB 12.5.
+
+**Not settled:** whether the same holds for a Battlecruiser designated as a raider,
+which must first be discovered to be engaged (RB 10.7 p69). MadManDan (Commander)
+held on 7 November 2025, 3:39 PM, that it may still interdict; Shadow10ac
+(member) asked about v4.4's text on 9 December 2026, 6:20 PM, without an answer.
+
+**Evidence:** Jambaaro (member) asked, 7 November 2025, 8:58 AM; Global War '36
+Enthusiast, 3:37 PM: "An engaged submarine cannot interdict (and neither can an
+aircraft on MAP)." Shadow10ac asked again, 4 December 2026, 5:37 PM; Global War
+'36 Enthusiast, 6:02 PM: "This is being clarified in v4.4."
+
+The campaign leaves interdiction out.
+
+## RCL-065: An airborne assault that starts a war with a Minor Power
+
+**Status: Developer answered.** Posted 11 November 2025.
+
+**Sources:** RB 5.1 p35; RB 10.6.1 pp65-66.
+
+**Question:** war on a Minor Power is declared "only by means of a land unit combat
+movement against that nation". Is Airborne Infantry dropped from an aircraft
+such a movement?
+
+**Clarified rule:** yes.
+
+**What the program does:** it does not offer it. `AirRules::actions`
+(`src/air.cpp`) offers an airborne assault only on land of a nation already at
+war with the attacker. Attrition attacks are not settled
+([RCL-079](#rcl-079-an-attrition-attack-on-a-minor-power-at-peace)).
+
+**Evidence:** Gorbon (member) asked, 11 November 2025, 10:17 AM. Global War '36
+Enthusiast, 10:29 AM: "yes".
+
+## RCL-066: Strategic Naval Movement without Naval Supply
+
+**Status: Developer answered.** Posted 12 November 2025.
+
+**Sources:** RB 11.4.2 p77; RB 9.4.1 p57; RB 11.4 p76.
+
+**Question:** Strategic Naval Movement goes "up to 4 sea zones in a Supply Path" and
+ends at a Naval Facility in a Supply Path. May Naval Transports that are out of
+Naval Supply use it?
+
+**Clarified rule:** yes, with the usual -1 movement, so up to 3 sea zones. The
+Supply Path meant is the one from the starting Naval Facility to the last.
+
+**What the program does:** it is stricter. `validateNavalRoute`
+(`src/naval_movement.cpp`) requires every sea zone of the route to be in supply
+from Home Country and never shortens it.
+
+**Evidence:** Jambaaro (member) asked, 12 November 2025, 5:10 AM, about an ANZAC
+transport at a British port. Global War '36 Enthusiast, 5:25 AM: "9.4.1 still
+applies and the strategic naval movement would have -1 range"; and then, "Morten
+just confirmed that this is correct."
+
+## RCL-067: France's objective A World Power and Paris
+
+**Status: Fix in v4.4.** Posted 21 November 2025.
+v4.3 as written differs.
+
+**Sources:** RB 3.3 p22 and France p3 (A World Power).
+
+**Question:** the objective gives 2 points while France is "a Major Power at war
+with an Axis Major Power". Once Paris is liberated, one of the points "can not be
+taken away". What takes the other away?
+
+**Clarified rule:** the loss of Paris. The objective is also meant to require that
+France possess Paris. v4.4 will say so; v4.3 leaves it out.
+
+**Evidence:** Jambaaro (member) asked, 21 November 2025, 6:01 AM; Captain Napalm
+(member) named the missing condition, 10:15 AM. Global War '36 Enthusiast,
+10:33 AM: "We will clarify #3 for v4.4!"
+
+The campaign has no France.
+
+## RCL-068: Lend-lease to the British Commonwealth
+
+**Status: Developer answered.** Posted 23 November 2025.
+
+**Sources:** RB 4.1 p26; RB 8.7 p52; RB 12.4 p80; RB glossary p6 (Home Country).
+
+**Question:** the recipient of Lend-lease must be named, and the delivery goes to
+its Home Country. RB 4.1 counts the British Commonwealth as one Major Power, the
+glossary gives Great Britain, FEC and ANZAC a Home Country each. Which is the
+recipient?
+
+**Clarified rule:** Great Britain, FEC or ANZAC, each a Major Power of its own. The
+developer said so while proposing to reword RB 4.1 and 4.3; that a delivery
+therefore goes to the one named is this register's reading of the answer.
+
+**Evidence:** Shadow10ac (member) asked, 23 November 2025, 5:16 PM. Global War '36
+Enthusiast, 9:47 PM: "The British Commonwealth is composed of 3 major power
+nations: ANZAC, FEC, and Great Britain."
+
+The campaign has no Commonwealth nation.
+
+## RCL-069: The Fortification of a nation that has surrendered
+
+**Status: Developer answered.** Posted 2 and 5 December 2025.
+
+**Sources:** RB 5.7 p38; RB 13.2.6 pp96-97.
+
+**Question:** a surrendered nation's units are removed and nobody possesses its land
+zones. A Fortification protects against attacks "by Enemy units". Does one there
+still fire at whoever walks in?
+
+**Clarified rule:** yes. The land zone must be captured in a Combat Movement, and
+the Fortification makes its two first strikes, as in any empty land zone.
+
+**What the program does:** the same. `shoot` (`src/land_combat.cpp`) lets an
+undamaged Fortification fire whoever possesses the land zone.
+
+**Evidence:** Caesar Seriona (member) asked, 2 December 2025, 12:45 AM. Global War
+'36 Enthusiast, 3:56 AM: "you would need to walk a unit into Tobruk and face the
+fortification first strikes", and again on 5 December, 5:23 AM.
+
+## RCL-070: Vichy units and the second sequence of Blitzkrieg
+
+**Status: Developer answered.** Posted 13 December 2025.
+
+**Sources:** RB 4.11.2 pp32-34; Germany p3 (Blitzkrieg).
+
+**Question:** Vichy may make Non-combat Movement "in the same Player Turn it is
+created". If France surrenders in the second sequence of Blitzkrieg, do Vichy's
+units move in the Non-combat Movement that ends it?
+
+**Clarified rule:** no. The second sequence is for German land and air units only.
+
+**Evidence:** MadManDan (Commander) asked, 13 December 2025, 10:44 AM. Global War
+'36 Enthusiast, 3:30 PM: "No, but the sentence forbidding Vichy naval units from
+moving was necessary due to the potential for Vichy being created on the 1st
+impulse."
+
+The campaign has no Germany.
+
+## RCL-071: A landing spot beyond the attacked zone
+
+**Status: Developer answered.** Posted 18 and 19 December 2025.
+
+**Sources:** RB 9.3 p55.
+
+**Question:** each attacking aircraft needs "a suitable landing spot", and "Attacks
+which potentially may eliminate Enemy Fighters cannot create shorter flight paths
+for landing". May an aircraft plan to fly on over the zone it attacks, when an
+Enemy Fighter is there?
+
+**Clarified rule:** yes. The zone the aircraft is in never blocks its way on, as a
+retreat may leave it on any side. Another zone with an Enemy Fighter that has not
+been cleared does.
+
+**What the program does:** the same. `flightPaths` (`src/air.cpp`) stops only at
+Enemy Fighters in zones other than the one the aircraft is in.
+
+**Evidence:** Global War '36 Enthusiast first wrote the opposite, 18 December 2025,
+10:31 PM, and corrected it from 10:36 PM on; on 19 December, between 5:58 and
+6:32 AM: "you don't have to clear the zone you are in".
+
+## RCL-072: Lend-lease for a nation that no longer exists
+
+**Status: Fix in v4.4.** Posted 23 and 24 December 2025. v4.3 as written differs.
+
+**Sources:** RB 12.4 p80 (Failure to Deliver); RB 8.7 p52; RB 4.6 p28.
+
+**Question:** Lend-lease that cannot be delivered "must wait on the build queue and
+be attempted again". What if its recipient has ceased to exist, as a side of the
+Spanish Civil War does when that war ends?
+
+**Clarified rule:** in v4.4 it goes back in the next Production Phase to the nation
+that built it, which places it in the Place Units Phase of that turn. v4.3
+prints only the waiting.
+
+**What the program does:** it follows v4.3. A gift named for Dadao or the KMT stays
+in the giver's queue for good once Dadao has become Japan's or the KMT has
+surrendered (`lendLeaseActions` in `src/economy_lendlease.cpp`).
+
+**Evidence:** Global War '36 Enthusiast, 24 December 2025, 8:02 AM: "if a nation no
+longer exists, the LL in the place units box will be reassigned in the production
+phase to arrive in the place units phase for the nation that built it".
+
+## RCL-073: Repairing a bombed city
+
+**Status: Fix in v4.4.** Posted 2 January 2026. v4.3
+as written differs.
+
+**Sources:** RB 10.6.2 pp66-67; RB 8.6 p51.
+
+**Question:** bombing a city "permanently destroys IPPs", 1 for every 20 damage
+"inflicted". Does repairing the city bring the IPP value back?
+
+**Clarified rule:** yes, as Morten intends: the loss follows the damage the city has
+now, and v4.4 will say "currently assigned" for "inflicted".
+
+**What the program does:** it follows v4.3. `applyCityBombDamage` (`src/air.cpp`)
+keeps the highest loss, and a repair leaves it.
+
+**Evidence:** The Veteran (member) held that repaired damage no longer counts.
+Global War '36 Enthusiast agreed after asking Morten, 2 January 2026, 9:56 AM.
+
+## RCL-074: Target Selection in an amphibious assault
+
+**Status: Developer answered.** Posted 15 January 2026.
+
+**Sources:** RB 10.8.3 p70; RB 10.2 p62.
+
+**Question:** when other land units attack together with amphibious ones, the
+amphibious ones "must be chosen as casualties before these other land units". Does
+that bind a defender who scores a Target Selection hit?
+
+**Clarified rule:** no. Target Selection may pick any attacking unit of its class.
+Of the amphibious units it may pick only those already ashore.
+
+**What the program does:** it applies the order to Target Selection too:
+`eligibleHits` (`src/land_combat.cpp`) leaves out the other land units as long as
+an amphibious one is in the battle. Units still aboard cannot be picked, as the
+developer says.
+
+**Evidence:** Global War '36 Enthusiast, 15 January 2026, 8:33 AM: "target selection
+is not bound by the requirement to pick amphibiously assaulting units first".
+
+## RCL-075: Diplomacy of the British Commonwealth
+
+**Status: Developer answered.** Posted 24 and 25 January 2026.
+
+**Sources:** RB 8.8 p53; ANZAC p1; FEC p1; RB glossary p5 (British Commonwealth).
+
+**Question:** the ANZAC and FEC sheets say that neither can conduct diplomacy. Do
+their Major Factories count for the Commonwealth's rolls, and where does its
+Supply Path start?
+
+**Clarified rule:** as for technology, Great Britain rolls, with the Major Factories
+of all three. The Supply Path to the target nation starts in Great Britain's Home
+Country. The factories themselves need no supply. The line on the two sheets is
+left over from v4.2.
+
+**Evidence:** MadManDan (Commander) asked, 24 January 2026, 3:20 PM. Global War '36
+Enthusiast, 25 January, 6:38 AM: "Talked with Morten. Commonwealth Diplomacy will
+work like Commonwealth Technology as far as rolls."
+
+The campaign has no Commonwealth nation and no diplomacy.
+
+## RCL-076: The terrain of a bombed railroad
+
+**Status: Developer answered.** Posted 14 August 2026. The developer
+agrees that the text is not clear.
+
+**Sources:** RB 10.6.2 p67; RB 13.2.8 pp98-99.
+
+**Question:** a railroad takes 1 damage in normal terrain and 2 in desert, jungle,
+marsh, mountain or tundra, and "the terrain on the border the railroad is in"
+decides. Which side's terrain is it when the two differ, as on the border of
+Austria and Hungary?
+
+**Clarified rule:** that of the bombed land zone's side, where the damage is marked,
+for the maximum damage and so for the cost of the repair. The terrain of the
+other side counts only for the price of building the railroad. In the rulebook's
+example a railroad in Alsace-Lorraine toward Switzerland has a maximum of 1.
+
+**What the program does:** the opposite on borders with two terrains.
+`applyRailBombDamage` (`src/air.cpp`) reads the terrain met on entering the other
+land zone. Of the railroads at the start this concerns four: Beiping to Suiyuan,
+Hopeh to Shensi, Hunan to Kwangtung and Korea to Rehe. Bombed in Shensi, which is
+mountain, the second takes 1 damage instead of 2; bombed in Hopeh, 2 instead of 1.
+
+**Bearing on [RCL-019](#rcl-019-one-railroad-per-border-damaged-and-repaired-by-side):**
+[RCL-019](#rcl-019-one-railroad-per-border-damaged-and-repaired-by-side) gives each side "the border terrain's maximum" without saying which when
+the sides differ; this entry says it. One railroad per border still changes no
+outcome, since repairing both sides of such a border costs 3 IPP and a new
+railroad 4.
+
+**Evidence:** The Veteran (member) asked, 12 August 2026, 12:56 PM. Global War '36
+Enthusiast, 14 August: at 9:52 AM, asked by Shadow10ac (member) whether both
+sides count, "no"; at 9:53 AM, "only the bombed side"; at 1:41 PM, "I agree, not
+clear"; at 1:45 PM, "I would suggest we follow the terrain glossary."
+
+## RCL-077: The Militia limit and Decentralized Production
+
+**Status: Open.** A developer leans to no limit, but is not sure.
+
+**Sources:** RB 12.1 p79; KMT p3; CCP p3.
+
+**Question:** a nation may place at most 1 Militia per Player Turn in a land zone
+that was not Originally its own. Decentralized Production lets the KMT and the
+CCP place "infantry-class units and Cavalry in any Chinese Home Country land
+zone" they have possessed since the beginning of the turn. Does it lift the
+limit?
+
+**Where it stands:** Global War '36 Enthusiast leaned to yes, since "Special
+Abilities trump regular rules", and 38 minutes later wrote "I could definitely be
+wrong". Captain Napalm (member) held that the ability only spares units a factory,
+which Militia never need; The Veteran (member) remembered the intent as no limit.
+
+**What the program does:** it keeps the limit (`militiaAllowance` in
+`src/economy.cpp`).
+
+**The question for the developers:** may the KMT or the CCP, while a Minor Power,
+place more than one Militia in a turn in a Chinese land zone that was not
+Originally its own?
+
+**Evidence:** Gorbon (member) asked, 23 October 2025, 7:59 AM; Global War '36
+Enthusiast, 7:08 and 7:46 PM; The Veteran, 7:52 PM.
+
+## RCL-078: Submarines that choose to fight when their sea zone is attacked
+
+**Status: Open.** Players disagree.
+
+**Sources:** RB 10.7 p68; RB 9.4 p57.
+
+**Question:** defending submarines may take casualties only from aircraft on
+Maritime Air Patrol and Destroyers paired with them, "unless the submarines
+initiated the combat". When the attacker attacks their sea zone and they do not
+decline, have they initiated it?
+
+**Where it stands:** Captain Napalm (member) held that they have not: they initiate
+combat only against ships that pass through. MadManDan (Commander) held that they
+have, as did The Veteran and Shadow10ac (members), and that submarines alone in
+the sea zone may fight only during the movement; for this last MadManDan cited
+Global War '36 Enthusiast, whose words nobody showed.
+
+**What the program does:** it follows the first reading. Each submarine that joins
+the battle chooses whether to take casualties only from such aircraft and
+Destroyers (`prepareSubmarines` in `src/naval_combat.cpp`).
+
+**The question for the developers:** in a battle the attacker declares in the
+submarines' sea zone, may submarines that take part refuse the hits of the other
+ships?
+
+**Evidence:** PsychedelicMojo (member) asked, 2 March 2026, 8:42 PM; Captain
+Napalm, 10:31 PM; MadManDan, 3 March, 12:43 and 12:52 PM.
+
+## RCL-079: An attrition attack on a Minor Power at peace
+
+**Status: Open.** Players disagree.
+
+**Sources:** RB 5.1 p35; RB 9.1 p54; RB 10.5.3 p65.
+
+**Question:** war on a Minor Power is declared "only by means of a land unit combat
+movement against that nation". Advanced Artillery makes an attrition attack on the
+next land zone without moving. Can it start that war?
+
+**Where it stands:** Captain Napalm (member) held that it cannot, as nothing moves;
+Hyaw (member) held that it can, as the attack is declared in the Combat Movement
+Phase. An airborne assault can
+([RCL-065](#rcl-065-an-airborne-assault-that-starts-a-war-with-a-minor-power)).
+
+**What the program does:** it offers attrition attacks only against nations already
+at war with the attacker (`LandCombatRules::actions` in `src/land_combat.cpp`).
+
+**The question for the developers:** is an attrition attack a land unit combat
+movement in the sense of RB 5.1?
+
+**Evidence:** Caesar Seriona (member) asked, 18 November 2025, 3:45 PM; Captain
+Napalm, 6:40 PM; Hyaw, 8:54 PM.
+
+## RCL-080: Screening a sea zone that holds both ships and Fighters
+
+**Status: Open.** Nobody settled it.
+
+**Sources:** RB 9.4.2 p58.
+
+**Question:** RB 9.4.2 has one set of rules for sea zones, whose continuing force
+may land troops, and one for Enemy Fighters, whose continuing force "can only
+consist of aircraft". A sea zone with Enemy ships and a Fighter fits both. Which
+holds for a force of ships and aircraft that wants to go on?
+
+**What the program does:** both, each for its own units: ships go on or land when no
+Enemy Surface Warship or patrol aircraft bars them (`barring` in
+`src/naval_movement.cpp`), aircraft when no Enemy Fighter is left
+(`finishAirCombat` in `src/air.cpp`).
+
+**The question for the developers:** may a continuing force of ships and aircraft go
+on together from such a sea zone, and what must the screening force have
+eliminated?
+
+**Evidence:** Captain Napalm (member) raised it, 10 June 2026, 10:56 AM, after a
+question by Laker (member) of 9 June, 4:13 PM.
+
+## RCL-081: Strategic bombing in the turn after Operation Barbarossa
+
+**Status: Open.** A developer saw the gap and did not settle it.
+
+**Sources:** Germany p4 (Operation Barbarossa).
+
+**Question:** on its next Player Turn after Operation Barbarossa the USSR may not
+"attack more than one German-possessed land zone". Does strategic bombing count
+as such an attack?
+
+**Where it stands:** Silk (Tournament Moderator) answered no, then "maybe". The
+Warden (developer) said that bombing strikes a facility, not a land zone, "But
+clarification never hurts". For war with China it later counted as an attack on
+the land zone ([RCL-040](#rcl-040-strategic-bombing-of-chinese-land)).
+
+**Evidence:** Shadow10ac (member) asked, 9 November 2025, 6:23 PM; Silk,
+10 November, 1:24 and 1:26 PM; The Warden, 1:32 PM.
+
+The campaign has neither Germany nor the USSR.
+
+## RCL-082: Interdiction by Free France at peace
+
+**Status: Open.** Players disagree.
+
+**Sources:** RB 12.5 p81.
+
+**Question:** a nation at peace may interdict only "At Full Production" or in a
+civil war with the receiver. Free France has no income steps to climb. Is it at
+Full Production?
+
+**Where it stands:** The Veteran (member) says yes; Silk (Tournament Moderator) and
+MadManDan (Commander) say no.
+
+**Evidence:** BlindCamel (member) asked, 30 September 2026, 5:59 PM; The Veteran,
+8:38 PM; Silk, 9:33 PM; MadManDan, 11:39 PM.
+
+The campaign has no Free France.
+
+## RCL-083: The two Major Ports in Istanbul
+
+**Status: Open.** Nobody answered.
+
+**Sources:** RB 13.2 p92; the printed map.
+
+**Question:** "Cities can only contain one minor and one major Naval Facility", but
+the map prints two Major Ports in Istanbul. Which holds?
+
+**Evidence:** Shadow10ac (member) asked, 22 December 2025.
+
+The campaign's map has no Istanbul.
+
+## RCL-084: The USA's income when the Chinese declared war on Japan first
+
+**Status: Open.** Players disagree.
+
+**Sources:** USA p2; RB 4.9 p30.
+
+**Question:** the USA gains 5 IPP when "Japan declares war on China". Does it when
+the KMT and the CCP declared war on Japan first and every warlord has aligned?
+
+**Where it stands:** HybridHunter775 (member) says no. Shadow10ac (member) says yes,
+since an attack on Chinese land "is considered declaration of war on all of China"
+(RB 4.9).
+
+**Evidence:** Memelord (member) asked, 5 February 2026, 6:57 PM; Shadow10ac,
+8:39 PM.
+
+The campaign has no USA.
+
+## RCL-085: Vichy and Free French ships in a British port
+
+**Status: Open.** Nobody answered.
+
+**Sources:** RB 4.11.4 p34.
+
+**Question:** Vichy may attack Free French land zones, and Free French ships at sea
+beside other Allies. May its aircraft attack Free French ships in a British port,
+such as Gibraltar?
+
+**Evidence:** Adalwolf (member) asked, 2 November 2025, 10:30 PM.
+
+The campaign has neither Vichy nor Free France.
+
+## RCL-086: How often an escort rolls against interdiction
+
+**Status: Players answered.**
+
+**Sources:** RB 9.4.5 pp59-60; RB 12.5 p81.
+
+**Question:** "Each escorting ship gets one defensive roll" (RB 9.4.5), but escorts
+"get one defensive roll against each interdicting submarine and aircraft on MAP"
+(RB 12.5). Which holds when several units interdict?
+
+**The players' answer:** one roll for each escort. BlindCamel (member) asked,
+10 October 2025, 9:29 PM; The Veteran (member), 9:44 PM: "1 destroyer 1 shot";
+Captain Napalm (member) agreed, 11 October, 3:34 AM.
+
+The campaign has neither escorts nor interdiction.
+
+## RCL-087: Alignment after a common war ends
+
+**Status: Players answered.**
+
+**Sources:** RB 4.6 p27.
+
+**Question:** nations of an Alliance are Aligned "when they are at war with the same
+Major Power". Does that end when the war does?
+
+**The players' answer:** no. Jambaaro (member) asked, 20 October 2025, 1:12 PM;
+Shadow10ac (member), 1:23 PM: "Aligning is permanent"; MadManDan (Commander)
+agreed.
+
+In the campaign no common war Aligns two nations
+([politics](../../docs/engine/politics.md#1-war)).
+
+## RCL-088: When a nation that does not surrender is eliminated
+
+**Status: Players answered.**
+
+**Sources:** RB 5.7 p39; RB 14.3 p101.
+
+**Question:** such a nation may be eliminated "when they no longer have land zones or
+units". Is it enough that one of the two is gone, as when Denmark is taken and its
+ship remains?
+
+**The players' answer:** no, both must be gone. GrottoGuru (member) asked,
+15 February 2026, 1:32 AM; Captain Napalm (member), 2:16 AM: "Both must be true."
+MadManDan (Commander) said the same of Denmark's fleet, 23 November 2026.
+
+**What the program does:** for the CCP it goes by RB 14.3, by which the Chinese Civil
+War ends "when one faction no longer has any surviving units". A CCP without units
+counts as eliminated even while it still has land, and the KMT may then attack
+warlords (`markEliminatedChineseFactions`, `src/politics.cpp`).
+
+## RCL-089: Bulgaria, Hungary and Romania when the USSR attacks one
+
+**Status: Players answered.**
+
+**Sources:** RB 4.7 p28.
+
+**Question:** "Bulgaria, Hungary & Romania Align with Germany if attacked by USSR". Do
+all three when one is attacked?
+
+**The players' answer:** no, only the one attacked. Adalwolf (member) asked, 2 March
+2026, 6:01 PM; MadManDan (Commander), 6:02 PM; The Veteran (member), 6:05 PM.
+
+The campaign has none of these nations.
+
+## RCL-090: Allied ships in French ports when Paris is captured
+
+**Status: Players answered.**
+
+**Sources:** RB 4.11.2 p32; RB 12.6 p81.
+
+**Question:** when Paris is captured, Allied land units and aircraft elsewhere in the
+French Home Country may leave. What becomes of Allied ships in port there?
+
+**The players' answer:** nothing special: they are rolled for when the land zone they
+are in is captured (RB 12.6). The Veteran (member) asked, 1 May 2026, 11:13 PM;
+MadManDan (Commander), 2 May, 12:50 AM; Captain Napalm (member), 2:58 AM.
+
+The campaign has no France.
+
+## RCL-091: I Want You! and Militia upgrades
+
+**Status: Players answered.** One player disagrees.
+
+**Sources:** USA p5 (I Want You!); RB 8.4 p51.
+
+**Question:** for one Production Phase "infantry-class units cost -1 IPP". Does
+upgrading Militia to Infantry cost 1 less too?
+
+**The players' answer:** no. PsychedelicMojo (member) asked, 18 May 2026, 12:06 PM;
+The Veteran (member), 12:10 PM; Silk (Tournament Moderator), 5:39 PM. Apaullo
+Leonhardt (member) disagreed.
+
+The campaign has no USA.
+
+## RCL-092: Scrambling against a port attack from the land zone
+
+**Status: Players answered.**
+
+**Sources:** RB 10.6.4 p68; [RCL-031](#rcl-031-where-aircraft-must-reach-for-a-port-attack).
+
+**Question:** Fighters "from zones adjacent to the sea zone" may scramble against a
+port attack. May they when the attack is made from the port's land zone, as [RCL-031](#rcl-031-where-aircraft-must-reach-for-a-port-attack)
+allows?
+
+**The players' answer:** no, only when it is made from the sea zone; Fighters already
+in the port's land zone may always defend. Shadow10ac (member) asked, 10 June 2026,
+11:58 AM; Silk (Tournament Moderator), 17 June, 1:14 PM.
+
+**What the program does:** it has only attacks from the sea zone.
+
+## RCL-093: A Capital Ship damaged while it passes a narrow crossing
+
+**Status: Players answered.**
+
+**Sources:** RB 13.1.6 p90; RB 13.2.7 p98.
+
+**Question:** a damaged Capital Ship has 1 less movement. Does one hit by Coastal
+Artillery while it passes a narrow crossing lose it on that same move?
+
+**The players' answer:** yes. Jambaaro (member) asked, 5 August 2026, 4:51 AM; Silk
+(Tournament Moderator), 8:38 PM: "All effects are immediate unless otherwise
+specified".
+
+No route in the campaign has to pass such a crossing.
+
+## RCL-094: The Burma Road in the turn Burma is taken
+
+**Status: Players answered.**
+
+**Sources:** RB 1.12 p17; RB 1.11 p16.
+
+**Question:** the Burma Road is open while the Allies possess Burma. Is it open in the
+turn they take Burma, when a railroad or a port taken that turn could not be used
+(RB 1.11)?
+
+**The players' answer:** no. Mufooy (member) asked, 4 October 2026, 7:29 PM; Silk
+(Tournament Moderator), 9:29 PM: no, as with a port; Shadow10ac (member), 9:45 PM: as
+written yes, but Silk is likely right on the intent.
+
+The campaign's map has no Burma Road.
+
+## RCL-095: Operation Barbarossa in a turn with Blitzkrieg
+
+**Status: Players answered.**
+
+**Sources:** Germany p4 (Operation Barbarossa) and p3 (Blitzkrieg).
+
+**Question:** Operation Barbarossa's bonuses hold "in the subsequent German Combat
+Phase". In a turn with Blitzkrieg, which has two sequences of combat, do they hold
+in both?
+
+**The players' answer:** no, only in the first. The Veteran (member) asked,
+8 November 2025, 5:36 PM; Captain Napalm (member) agreed, 5:48 PM; Silk
+(Tournament Moderator), 5 October 2026, 5:30 PM.
+
+The campaign has no Germany.
+
+## RCL-096: Carrier aircraft flying home from a Surprise Attack
+
+**Status: Players answered.**
+
+**Sources:** Japan p4 (Surprise Attack).
+
+**Question:** Japanese ships and aircraft on Carriers gain +1 movement "to reach this
+zone", that of the Surprise Attack. Does an aircraft keep the +1 after the attack, to
+fly home?
+
+**The players' answer:** yes, for the whole Player Turn, if it took part in the
+Surprise Attack. 5stargeneral (member) asked, 2 November 2026, 1:44 PM; Shadow10ac
+(member), 2:04 PM.
+
+**What the program does:** it gives these aircraft no +1 at all, which is an error
+([RCL-061](#rcl-061-surprise-attack-and-a-transport-that-lands-in-two-zones)).
+
+## RCL-097: Big Blue Fleet when neither side has a Capital Ship
+
+**Status: Players answered.**
+
+**Sources:** RB 3.3 p22.
+
+**Question:** the objective asks that the USA have "Twice as many undamaged Capital
+Ships" in the Pacific as Japan. Is that met when neither has any?
+
+**The players' answer:** no, the USA needs at least one. Jambaaro (member) asked,
+27 November 2025, 10:32 AM; Silk (Tournament Moderator), the same day. The players'
+own list of intended readings, which The Veteran (member) posted on 22 June 2026,
+9:04 PM, says the same. The Warden (developer) joined the discussion of
+27 November; the notes of it record no ruling.
+
+The campaign has no USA.
 
 ## Maintenance
 

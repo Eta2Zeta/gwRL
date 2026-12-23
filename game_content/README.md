@@ -4,21 +4,19 @@ This directory keeps source material and authored game data separate from engine
 
 The campaign's rules are implemented, including the naval source review,
 complete 44-turn campaigns and the multi-agent API and vector search. Reviewed
-rule profiles supplement the frozen scenario map. RCL-012 is
-closed; RCL-013 is adopted. RCL-014 is closed following developer clarification:
-evacuating ships defend and the enemy fleet already at sea attacks. RCL-015
-remains provisionally adopted. Consult the shared
-clarification register for the developer-report list; user interpretations are
-not publisher-confirmed errata.
+rule profiles supplement the frozen scenario map. The
+[clarification register](rules/clarifications.md#issue-index) gives the status and
+the conclusion of every unclear rule.
 
 ## Rule sources and discussion review
 
 The [annotated HTML rules reader](rules/html/index.html) combines the main
-rulebook and all 13 national sheets with separately labeled clarifications,
-fixes, unresolved questions and campaign choices. The
+rulebook and all 13 national sheets with the register's entries as notes, each
+under its status. The
 [pilot audit](rules/discord_audits/2025-08-26_2025-09-26/README.md) covers all
 1,129 visible discussion messages from 26 August through 26 September 2025.
-It found no new genuine rule gaps. The active
+It found no new genuine rule gaps; later readings of the channel, to
+18 December 2026, added RCL-025 to RCL-097. The active
 [clarification register](rules/clarifications.md) excludes questions already
 answered by the sources; their earlier records remain in
 [archived source checks](rules/source_answered_questions.md).

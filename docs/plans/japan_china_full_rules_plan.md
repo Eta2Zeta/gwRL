@@ -300,17 +300,17 @@ Tannu Tuva is not included and its political ambiguity is deferred.
    introduced. Both ships use eligible supplied shipyards; Fleet Carrier placement
    requires a Major Shipyard. P15's Fleet Carrier carries one Fighter and one
    Tactical Bomber; the Light Carrier carries one Fighter.
-3. **Warlord foreign-war rolls, RCL-003, closed by a developer clarification the
-   user reported on 22 November 2026:** the entire warlord aligns, so always
-   resolve each whole warlord once. Evaluate relevant neighbors across its territories and apply the
+3. **Warlord foreign-war rolls
+   ([RCL-003](../../game_content/rules/clarifications.md#rcl-003-whole-warlord-alignment-after-foreign-invasion)):**
+   the entire warlord aligns, so always resolve each whole warlord once. Evaluate relevant neighbors across its territories and apply the
    existing alignment table once; the result covers all its territories and units.
-4. **Influence spending, RCL-002, closed after checking on 22 November 2026:**
+4. **Influence spending
+   ([RCL-002](../../game_content/rules/source_answered_questions.md#rcl-002-influence-spending-before-the-die-roll)):**
    pre-roll spending is capped by the unmodified success threshold, the only
    reading of the printed cap. Preserve the natural-12 backfire and
    beginning-of-turn influencing-zone requirement.
-5. **CCP Soviet route, closed RCL-004:** the user reported on 17 October 2026 that
-   the developers fixed the wording for the next version; no publication or version
-   number has been independently checked. The mechanic remains unchanged:
+5. **CCP Soviet route
+   ([RCL-004](../../game_content/rules/clarifications.md#rcl-004-ccp-comintern-brothers-rail-versus-supply)):**
    during Production require an undamaged
    railroad from CCP-possessed to Soviet-possessed land, and place qualifying
    purchases in connected CCP-possessed territory. Generic river/sea supply is
@@ -338,21 +338,15 @@ Tannu Tuva is not included and its political ambiguity is deferred.
 12. **Kamikaze source check closed:** the ability activates when USA reaches
     Wartime Income. The supposed alternative trigger was our misreading of the
     parenthesized Light Carrier build-queue footnote, not conflicting Kamikaze
-    rules. See the shared register's closed-source-check section. No outside
+    rules. See the [archived checks](../../game_content/rules/source_answered_questions.md#closed-after-checking-not-new-official-errata). No outside
     U.S. event is fabricated for this campaign.
 
 The campaign's specification is verified and frozen; source
 reconciliation records numeric queue payments and research thresholds. Ship values, queue
 scope and scoring, Mongolia timing, starting-cash adjustment, controlled-minor
-attribution, city/rail scoring and RCL-009 are recorded decisions;
-RCL-001 now follows the developer’s corrected airborne sequence;
-RCL-002–008 and RCL-011 are closed after source/developer checks. RCL-010
-remains a campaign interpretation pending developer clarification. RCL-012 is closed: combat roles follow the reported developer ruling, and the
-user clarified that attacking KMT has the same elimination consequence after
-automatic termination.
-RCL-013 is adopted and implemented. RCL-014 now follows the developer clarification
-supplied on 23 October 2026: evacuating ships defend and the fleet already at sea
-attacks. RCL-015 remains provisionally adopted pending developer clarification.
+attribution and city/rail scoring are recorded decisions. The register's
+[index](../../game_content/rules/clarifications.md#issue-index) gives the status and
+the conclusion of every unclear rule.
 Tannu Tuva is excluded and is not a blocker.
 
 ## 4. Verification policy

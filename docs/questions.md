@@ -358,8 +358,8 @@ the owner's seed by the same network in all three seats, Japan bought one Naval
 Transport and nothing more, gave 1,038 of its 1,398 actions to fleet orders, and
 the Axis ended at +29.25. To 14 of the owner's 15 attacks from Rehe in game
 round 4 the network, asked as the Axis, gave less probability than a choice at
-random would; at the start of the last Player Turn its values gave the Axis
-+45.1, where the wealth gave +111.0; and its KMT bought Cavalry and began no
+random would; at the start of the last Player Turn its values gave the
+Axis +45.1, where the wealth gave +111.0; and its KMT bought Cavalry and began no
 battle before game round 5.
 
 **Why it matters.** The training loop improves the network only in the states
@@ -445,10 +445,12 @@ Marine aboard from Korea and was offered an assault on Shantung or Nanking.
 With the Marine aboard, its movement is 3.
 
 **Why it matters.** Moving first and loading last avoids the penalty
-whenever the Marine waits next to the sea zone where the Destroyer ends. In
-the game's v4.3 Discord channel on 15 December 2026 a player asked exactly
-this: the tournament moderator and two players held it illegal, the player
-who asked answered that no rule forbids it, and no developer had answered.
+whenever the Marine waits next to the sea zone where the Destroyer ends. A
+player asked exactly this in the game's v4.3 Discord channel on 15 December
+2026, and the next day The Warden, who holds the channel's Developer role,
+answered "No"
+([RCL-058](../game_content/rules/clarifications.md#rcl-058-a-japanese-destroyer-that-takes-a-marine-aboard)).
+That is choice B.
 
 **Choices.**
 
@@ -460,24 +462,165 @@ who asked answered that no rule forbids it, and no developer had answered.
   Japan's Surprise Attack. In the case above, after at most 3. One test in
   `canLoad`, with an engine test.
 
-**Recommendation.** B. The sheet takes the 1 off "while transporting
-Marines", and a Destroyer that lands a Marine in its Combat Movement has
-transported it in that Combat Movement; under A the penalty binds only a
-Destroyer that loads before it sails, so a player can always avoid it. If the
-developers answer otherwise, their answer goes in the
-[rule clarifications](../game_content/rules/clarifications.md) and the
-engine follows it.
+**Recommendation.** B, the developer's answer. The sheet takes the 1 off "while
+transporting Marines", and a Destroyer that lands a Marine in its Combat
+Movement has transported it in that Combat Movement; under A a player can always
+avoid the penalty.
+[Q-037](#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)
+asks whether to build it with the other rulings.
+
+### Q-035: Does the Dadao Government align with Japan at once, or at the end of Japan's Combat Phase?
+
+**What the program does now.** Dadao, the Minor Power that Japan controls in
+China, gives its land and units to Japan at the end of the Combat Phase of
+Japan's turn, if Japan is then at war with a Chinese nation and with a Major
+Power (`considerDadaoAlignment` in `src/politics_warlords.cpp`). Rulebook 4.7,
+page 29, prints that time: "at the end of the Japanese Combat Phase". In this
+campaign the Major Power can only be the KMT or the CCP, once its land is worth
+13 IPP. The real case, replayed on 22 December 2026 from the move log of
+self-play game 7365 (seed 7407298788252397603): at the end of Japan's Combat
+Phase in game round 4 a warlord joined the KMT, which made the KMT a Major
+Power, and Dadao's five land zones and 16 units became Japan's in the next step.
+
+**Why it matters.** On 10 October 2025 The Warden, who holds the Developer role
+in the game's Discord channel, told a player: "Once at war with both China and a
+Major Power, Dadao aligns immediately as Japanese". A Japanese unit's move could
+declare the war, and Dadao's units, then Japanese, "can also move in to attack
+the very same zone". The answer names no rule, and the table of rulebook 4.7
+uses "immediately" where it means it: Mongolia aligns "immediately" if the USSR
+is at war with a Major Power. The Japanese sheet, page 4, gives no time. A player
+put that sheet and the table to the editor of v4.3 on 8 November 2025; no answer
+is recorded. In game 7365 both readings give the same result.
+They differ when the second war begins earlier, for example when the KMT becomes
+a Major Power in its own turn: aligned at once, Dadao's units would fight Japan's
+next Combat Phase as Japan's, together with Japan's units, which they may not do
+as a nation of their own
+([RCL-024](../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller)).
+
+**Choices.**
+
+- **A, keep the printed time,** the end of Japan's Combat Phase.
+- **B, align at once,** in whoever's turn the second of the two wars begins. One
+  change where the engine declares wars and makes Major Powers, with an engine
+  test.
+
+**Recommendation.** A. The rulebook gives the time, and a chat answer that names
+no rule does not change it. Asking The Warden about the two passages of rulebook
+4.7 would settle it.
+
+### Q-036: May ships sail in Combat Movement when neither a fight nor a declaration of war can follow?
+
+**What the program does now.** Yes. In seed 0, at Japan's first Combat Movement
+Phase, checked on 22 December 2026, the Fleet Carrier in sea zone P15 is offered
+13 routes, to P14, P16, P32, P33 and P41, although no other nation has a ship at
+sea. v4.3 allows it: rulebook 9.1, page 54, says when ships must move in Combat
+Movement, not when they may. A land unit must start a combat with such a move
+(`MovementRules::apply` in `src/movement.cpp`).
+
+**Why it matters.** On 24 March 2026 Global War '36 Enthusiast, the editor of
+v4.3, announced an "Important change to GW36 game mechanics!", which Morten, the
+author of the rules, wants: "Combat movement is used to either perform combat or
+when a DoW is possible", a DoW being a declaration of war. Japan's fleet would
+then sail in Combat Movement for little but landings and their support, and
+otherwise in Noncombat Movement. That would spare the search many choices: in
+the network's own game of 8 December, 1,038 of Japan's 1,398 actions were fleet
+orders ([record](archive/records/owner_game_axis_2026_12_08.md)). The two days
+of discussion that followed left the exceptions open: carriers that move so that
+aircraft can land, aircraft that leave a carrier to make room, and transports
+that pass submarines.
+
+**Choices.**
+
+- **A, wait for v4.4.** The engine keeps to v4.3 until the new text is printed.
+- **B, build it now,** with an exception for carriers that give aircraft a place
+  to land. It may have to change again when v4.4 prints its exceptions.
+
+**Recommendation.** A.
+
+### Q-037: Which of the developers' rulings should the engine follow now?
+
+**What the program does now.** The rule clarifications hold nineteen answers of the
+game's developers that the engine does not follow, and two errors of the engine
+found while checking them. Each entry gives the rule, the developer's words and
+the engine's function.
+
+| Entry | The ruling | The engine now |
+| --- | --- | --- |
+| **How v4.3 is meant** | | |
+| [RCL-032](../game_content/rules/clarifications.md#rcl-032-ships-leaving-a-damaged-port-and-the-aircraft-attacking-it) | Aircraft waiting for a port attack fight the ships that leave the damaged port only if the attacker chooses so | They always fight them |
+| [RCL-035](../game_content/rules/clarifications.md#rcl-035-where-a-lend-lease-delivery-starts) | A lent unit built at a factory starts its delivery at that factory | It starts in any Home Country land zone |
+| [RCL-040](../game_content/rules/clarifications.md#rcl-040-strategic-bombing-of-chinese-land) | Strategic bombing of Chinese land is a declaration of war on all of China | It brings no one into the war |
+| [RCL-047](../game_content/rules/clarifications.md#rcl-047-a-land-zone-captured-before-its-declared-bombing) | A declared bombing is called off if the attacker captures the land zone first | The attacker bombs its own new zone |
+| [RCL-055](../game_content/rules/clarifications.md#rcl-055-what-a-defending-submarine-can-hit) | A submarine attacked by patrol aircraft may hit any of the attacker's ships in its sea zone | It may hit only the ships that attack it |
+| [RCL-056](../game_content/rules/clarifications.md#rcl-056-who-receives-ships-captured-in-port) | Ships captured in port go to the nation that holds the land zone when they are rolled for | They go to the nation that took the zone |
+| [RCL-057](../game_content/rules/clarifications.md#rcl-057-the-sea-zone-of-shore-bombardment) | Ships may bombard from any sea zone that borders the assaulted land zone | Only from the sea zone of the assault |
+| [RCL-058](../game_content/rules/clarifications.md#rcl-058-a-japanese-destroyer-that-takes-a-marine-aboard) | A Destroyer that takes a Marine aboard after its full move may not land it that turn ([Q-034](#q-034-may-a-japanese-destroyer-take-a-marine-aboard-after-moving-farther-than-it-may-move-with-one)) | It may |
+| [RCL-060](../game_content/rules/clarifications.md#rcl-060-a-fleet-attacked-by-a-nation-at-peace-as-it-enters-a-sea-zone) | When a nation at peace declares war on a fleet that enters its sea zone, all the ships fight and stay there | The fleet may leave a screening force and sail on |
+| [RCL-061](../game_content/rules/clarifications.md#rcl-061-surprise-attack-and-a-transport-that-lands-in-two-zones) | A transport that uses the +1 movement of Japan's Surprise Attack must land a unit in the zone of that attack | It may land its units in other zones only |
+| [RCL-065](../game_content/rules/clarifications.md#rcl-065-an-airborne-assault-that-starts-a-war-with-a-minor-power) | An airborne assault may start a war with a Minor Power | It is offered only against nations already at war |
+| [RCL-066](../game_content/rules/clarifications.md#rcl-066-strategic-naval-movement-without-naval-supply) | Transports out of Naval Supply may use Strategic Naval Movement, up to 3 sea zones | The whole route must be in supply |
+| [RCL-074](../game_content/rules/clarifications.md#rcl-074-target-selection-in-an-amphibious-assault) | Target Selection may pick any land unit of its class in an assault that comes from sea and land | It must pick the units landed from the sea first |
+| [RCL-076](../game_content/rules/clarifications.md#rcl-076-the-terrain-of-a-bombed-railroad) | The terrain of the bombed side decides how much damage a railroad takes. This completes your ruling [RCL-019](../game_content/rules/clarifications.md#rcl-019-one-railroad-per-border-damaged-and-repaired-by-side), which names no side | The other side's terrain decides; on the starting map the two sides differ on four railroads |
+| **Changes announced for the next version** | | |
+| [RCL-012](../game_content/rules/clarifications.md#rcl-012-chinese-truce-combat-and-retreat) | After the Chinese Truce ends, a defender that wins the shared land zone takes possession of it | The possessor keeps it |
+| [RCL-031](../game_content/rules/clarifications.md#rcl-031-where-aircraft-must-reach-for-a-port-attack) | For a port attack, aircraft may reach the facility's land zone instead of a sea zone next to it | They must reach the sea zone |
+| [RCL-052](../game_content/rules/clarifications.md#rcl-052-ships-in-port-that-provide-militia) | The defender may decline the Militia that ships in port provide | Every such ship provides one |
+| [RCL-072](../game_content/rules/clarifications.md#rcl-072-lend-lease-for-a-nation-that-no-longer-exists) | Lend-lease for a nation that no longer exists goes back to the nation that built it | It waits in the giver's queue for good |
+| [RCL-073](../game_content/rules/clarifications.md#rcl-073-repairing-a-bombed-city) | Repairing a bombed city brings its IPP value back | The IPP value is lost for good |
+| **Errors of the engine** | | |
+| [RCL-030](../game_content/rules/clarifications.md#rcl-030-airborne-infantry-attack-in-the-first-round-of-an-airborne-assault) | Elite Airborne Infantry have no higher attack in the first round of an assault (rulebook 8.2.1, page 47) | They attack at 4 instead of 3 |
+| [RCL-061](../game_content/rules/clarifications.md#rcl-061-surprise-attack-and-a-transport-that-lands-in-two-zones) | Aircraft on Carriers gain the +1 movement of the Surprise Attack too (Japanese sheet, page 4) | Only ships gain it |
+
+**Why it matters.** The network learns the game that the engine plays. Three of the
+rulings are likely to show in play, though how much has not been measured: under
+RCL-040 one bombing raid brings the warlords into the war, under RCL-057 more
+ships can support a landing, and under RCL-065 Airborne Infantry can open a war
+behind the border.
+
+**Choices.**
+
+- **A, build the fourteen rulings on v4.3 and correct the two errors,** each with
+  an engine test, and leave the five changes for v4.4's text.
+- **B, build all twenty-one.**
+- **C, build none now.**
+
+**Recommendation.** A. The engine plays v4.3, and the fourteen say how v4.3 is
+meant. The training part `6-air-landing-fix` runs from its own copy of the code,
+so a change reaches training only when a new part starts.
 
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:
 
-- **Printed rules waiting for the game's developers:**
+- **Printed rules waiting for the game's developers.** Seven can matter in this
+  campaign; each entry says what the engine does until they answer:
   [RCL-010](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease),
-  where Japanese lend-lease to Dadao may be delivered, and
+  where Japanese lend-lease to Dadao may be delivered;
   [RCL-015](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination),
-  what happens to neutral units with no friendly land to go to. Both have a
-  reading adopted for now.
+  what happens to neutral units with no friendly land to go to;
+  [RCL-051](../game_content/rules/clarifications.md#rcl-051-a-lent-militia-upgrade-when-sender-and-receiver-share-a-turn),
+  when a lent Militia upgrade may be used;
+  [RCL-077](../game_content/rules/clarifications.md#rcl-077-the-militia-limit-and-decentralized-production),
+  how many Militia the KMT and the CCP may place in Chinese land not originally
+  theirs;
+  [RCL-078](../game_content/rules/clarifications.md#rcl-078-submarines-that-choose-to-fight-when-their-sea-zone-is-attacked),
+  which hits a submarine may refuse when its sea zone is attacked;
+  [RCL-079](../game_content/rules/clarifications.md#rcl-079-an-attrition-attack-on-a-minor-power-at-peace),
+  whether an attrition attack can start a war with a Minor Power; and
+  [RCL-080](../game_content/rules/clarifications.md#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters),
+  how to screen a sea zone that holds ships and Fighters.
+  Outside this campaign:
+  [RCL-029](../game_content/rules/clarifications.md#rcl-029-the-usas-income-when-japan-declares-war-on-free-france),
+  whether the USA gains 2D12 when Japan declares war on Free France, which the
+  developer's picture of 14 October 2025, not seen here, may settle;
+  [RCL-049](../game_content/rules/clarifications.md#rcl-049-units-that-cannot-leave-a-land-zone-they-must-give-back),
+  units that take a land zone they must give back and cannot leave;
+  [RCL-050](../game_content/rules/clarifications.md#rcl-050-raiding-submarines-the-pack-bonus-and-the-order-of-the-rolls),
+  the pack bonus of raiding submarines; and
+  [RCL-081 to RCL-085](../game_content/rules/clarifications.md#issue-index).
+- **Rules questions that only players answered:**
+  [RCL-086 to RCL-097](../game_content/rules/clarifications.md#issue-index). No
+  developer has confirmed the answers.
 - **What is not built or not measured yet:**
   [open work](plans/japan_china_full_rules_plan.md#5-open-work) on the campaign
   and [known gaps](design/README.md#known-gaps) of the learning system.

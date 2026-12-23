@@ -6,7 +6,7 @@ and three image-only setup pages are embedded in the generated HTML. Original
 PDFs and Discord messages are links; neither is loaded to display the reader.
 
 Source inclusion is separate from discussion review. The visible coverage banner
-states the pilot window; it does not imply that all rules, channels, or later
+states the review window; it does not imply that all rules, channels, or later
 messages have been reviewed. Current local source editions can postdate that
 window. Such edition caveats remain visible beside the affected sources.
 
@@ -55,12 +55,13 @@ Annotations are a separate JSON document:
 }
 ```
 
-Categories are `clarification` (blue text), `fix` (green text), `unresolved`
-(amber text), and `project` (gray text for campaign choices without a verified
-publisher ruling). They have distinct visible labels as well as colors. This
-pilot found no qualifying new issues; the 19 existing reference notes are
-explicitly marked as outside the pilot window. Their stable RCL IDs are visible
-and searchable. Repeated placement beside relevant rules does not create new
+The categories carry the status labels of the
+[register](../clarifications.md#status-and-source-conventions): `clarification` is
+Developer answered (blue), `fix` is Fix in v4.4 (green), `unresolved` is Open
+(amber), `players` is Players answered (purple) and `project` is Adopted (gray).
+The reader holds 92 notes: 19 from the earlier register, marked as such, and 73
+from the later readings of the channel (RCL-025 to RCL-097), the first audit
+having found none. Their stable RCL IDs are visible and searchable. Repeated placement beside relevant rules does not create new
 issues: the reader reports both placements and unique notes.
 
 `--strict` rejects unmatched section anchors. An annotation

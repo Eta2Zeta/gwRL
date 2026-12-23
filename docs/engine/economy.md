@@ -33,7 +33,9 @@ increases (the same rule):
   collects nothing.
 
 Bombing a city lowers its zone's IPP value for good, by one for every 20 points
-of damage. Repairing the city does not bring the IPP value back.
+of damage. Repairing the city does not bring the IPP value back; in v4.4 it is to
+([RCL-073](../../game_content/rules/clarifications.md#rcl-073-repairing-a-bombed-city),
+[Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 The other sources of income in the full game need nations or routes this
 campaign leaves out (`closed_income` in `game_content/rules/gw36_economy_v43.json`):

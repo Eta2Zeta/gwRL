@@ -3,6 +3,13 @@
 Reviewed on 23 October 2026, using America/Chicago dates, in
 `v4_3-general-discussion` (channel 1409991574292795392).
 
+This page records that review. The user's later reading of the same channel, to
+30 September 2025, recorded on 16 December 2026, added RCL-025 to RCL-031 to the
+[register](../../clarifications.md#discord-discussion-reviews): six of them on
+questions raised within this window, among them the Free France income row that
+this review judged editorial. The channel's messages from 1 October 2025 to
+18 December 2026 are in the register too, as RCL-032 to RCL-097.
+
 All **1,129 messages across 46 search pages** were read, with replies and attachment
 context. IDs are unique; every displayed timestamp matches its message snowflake.
 The review also checked 42 static attachment files. Two unrelated probability

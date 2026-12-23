@@ -4,11 +4,13 @@
 it navigable when pages move: every relative link in a tracked Markdown file
 must lead to an existing file and, in a Markdown file, to an existing heading;
 every document the game data or the code cites must exist; dated records may
-live only under `docs/archive`; and nothing outside it is named after one of
-the engine's build stages.
+live only under `docs/archive`; nothing outside it is named after one of the
+engine's build stages; and the index of the rule clarifications leads to every
+entry and gives its status.
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import unittest
@@ -37,6 +39,9 @@ STAGE_LABEL = re.compile(r"\bM(?:1[0-2]|\d)\b(?!\s+(?:Max|Pro|Ultra|chip)\b)|\bS
 BOARD_PAGES = ("docs/map_audits/", "game_content/maps/")
 # The page that states this rule has to name the labels it rules out.
 STATES_THE_RULE = "AGENTS.md"
+# The status labels of the rule clarifications and the rules reader's categories for them.
+STATUS_CATEGORY = {"Open": "unresolved", "Developer answered": "clarification", "Fix in v4.4": "fix",
+                   "Players answered": "players", "Adopted": "project"}
 
 
 def tracked(*patterns: str) -> list[str]:
@@ -123,6 +128,19 @@ class DocumentationTests(unittest.TestCase):
             for label in sorted(set(STAGE_LABEL.findall(prose((ROOT / name).read_text(encoding="utf-8"))))):
                 labelled.append(f"{name}: {label}")
         self.assertEqual(labelled, [], "Say what the thing is, not the stage that built it:\n" + "\n".join(labelled))
+
+    def test_the_clarifications_index_leads_to_every_entry(self):
+        """One linked row for each entry, with the status that the entry and its note in the rules reader have."""
+        text = (ROOT / "game_content/rules/clarifications.md").read_text(encoding="utf-8")
+        entries = {issue: (f"#{issue.lower()}", status) for issue, status in
+                   re.findall(r"^## (RCL-\d{3}): .*\n\n\*\*Status: (.+?)\.\*\*", text, re.MULTILINE)}
+        self.assertEqual(sorted(entries), re.findall(r"^## (RCL-\d{3})", text, re.MULTILINE), "an entry has no status line")
+        rows = {issue: (target, status) for issue, target, status in
+                re.findall(r"^\| \[(RCL-\d{3})\]\((#rcl-\d{3})[^)]*\) \| ([^|]+) \|", text, re.MULTILINE)}
+        self.assertEqual(rows, entries)
+        notes = json.loads((ROOT / "game_content/rules/html/annotations.json").read_text(encoding="utf-8"))["annotations"]
+        self.assertEqual({note["id"]: note["category"] for note in notes if note["id"] in entries},
+                         {issue: STATUS_CATEGORY[status] for issue, (_, status) in entries.items()})
 
 
 if __name__ == "__main__":
