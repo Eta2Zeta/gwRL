@@ -328,7 +328,8 @@ OpenGo, an AlphaZero-style Go program, with about a 50th of its computation
 **Recommendation.** B. Its measurements decide whether the whole game takes
 months, years or decades; a computer bought now would only run them 3 to 5
 times as fast as the Mac's 8 cores (inferred). Gumbel search is the largest
-change and the quickest to measure; its two runs need the Mac's allowance for a
+change and the quickest to measure, once Q-038 has given the training something
+new to learn; its two runs need the Mac's allowance for a
 few days each, in place of the nightly training of `6-air-landing-fix`, the
 current part of the training run at 256×16
 ([`tools/nightly_campaign_training.sh`](../tools/nightly_campaign_training.sh)).
@@ -383,13 +384,13 @@ player who invades well.
   owner's game, as below.
 - **B, start a share of self-play games from the owner's positions.** A
   quarter of the games, say, would start from the owner's game at the start of
-  one of Japan's Player Turns of game rounds 2 to 6, with dice of their own,
-  and the network would play all three alliances from there, its kept
-  decisions training it as now. Only the positions would be used, not the
-  owner's moves: the network's Japan would start with the owner's army in
-  place, its Allies would have to meet it, and its values would learn how such
-  games end. The start would move earlier as the network's Japan, started from
-  it, comes to hold as much land as the owner's did. Starting its games from
+  one of Japan's Player Turns, with dice of their own, and the network would
+  play all three alliances from there, its kept decisions training it as now.
+  Only the positions would be used, not the owner's moves: the network's Japan
+  would start with the owner's army in place, its Allies would have to meet
+  it, and its values would learn how such games end. The starts would begin
+  late, from game round 8, and move earlier as the network's Japan comes to
+  hold as much land from them as the owner's did. Starting its games from
   states of one recorded human game, a reinforcement learner reached a score
   of 74,500 in Montezuma's Revenge, an Atari game on which reinforcement
   learning without demonstrations had made little progress; its authors found
@@ -415,14 +416,14 @@ of Japan's Player Turn of game round 4, against the network's Allies and
 Comintern, on 24 seeds of dice; the network's values along the owner's game;
 and the owner's next games.
 
-**Recommendation.** B, measured as above, as the next change to training,
-before or together with the Gumbel search of Q-032's choice B. It needs no new
-output of the network, no new target and no new score, it uses the only expert
-play the project has, and it is cheap to build: a game process would play the
-owner's move log again up to the chosen Player Turn, as the
-[record](archive/records/owner_game_axis_2026_12_08.md)'s script does, and roll
-dice of its own from there (inferred). C can follow if B's Japan learns to
-attack from the owner's positions but not to prepare from the opening. Until
+**Recommendation.** B and C together, as part of Q-038's choice B. B alone
+would teach little: from the owner's positions, on 23 December, the newest
+network did not attack, and took two or three land zones where the owner took
+all of them ([record](archive/records/training_plateau_2026_12_23.md)). Both
+are cheap to build: a game process plays the owner's move log again up to the
+chosen Player Turn, as the
+[record of the game](archive/records/owner_game_axis_2026_12_08.md)'s script
+does, and rolls dice of its own from there. Until
 the owner answers, nothing feeds the owner's games into training: the play
 server trains nothing
 ([section 9.5](design/README.md#95-playing-a-network-yourself)).
@@ -587,6 +588,58 @@ behind the border.
 **Recommendation.** A. The engine plays v4.3, and the fourteen say how v4.3 is
 meant. The training part `6-air-landing-fix` runs from its own copy of the code,
 so a change reaches training only when a new part starts.
+
+### Q-038: Which changes should training get before it goes on?
+
+**What the program does now.** The training run at 256×16, paused since 19
+December, no longer improves its agents measurably, and its self-play keeps
+Japan at 13 to 14 land zones, where the owner's Japan took all 31. The
+[record of 23 December](archive/records/training_plateau_2026_12_23.md) finds
+three reasons, at the owner's position in game round 4, where Japan's army
+stands ready to attack Beiping:
+
+- **The network's instinct is against attacking:** it gave the 15 attacks on
+  Beiping 1.7% of its probability together.
+- **The search confirms the instinct:** its 800 simulations looked at each
+  attack once, right after the move and before any battle, and did not come
+  back. With the first infantry sent, the same search put most of its
+  simulations on the rest of the attack and rated the position higher.
+- **The values cannot read a conquest:** at the owner's last Player Turn, with
+  the board at +111 for the Axis, the newest network said +38; in its own
+  games, too, the board's score predicts the final score better than its
+  values from game round 9 on.
+
+**Why it matters.** More of the same training, or a cheaper search (Q-032),
+meets the same wall: games without an invasion teach none.
+
+**Choices.**
+
+- **A, go on as before.**
+- **B, change all three, and go on from the newest network:**
+  1. **Exploration that reaches the battle:** KataGo's noise, alpha 10.83
+     divided by the number of legal actions, and its forced playouts with
+     policy target pruning
+     ([Wu 2019](https://arxiv.org/abs/1902.10565), sections 2 and 3.2), which
+     give an action the noise favours a minimum of simulations and keep the
+     forced ones out of the training target. At the Beiping decision that
+     noise alone carried an attack to 8 to 12 simulations in 5 of 6 searches;
+     the present noise carried one to 6 simulations in one search of 6.
+  2. **The owner's game as a teacher:** Q-033's choices B and C.
+  3. **Values that count the board:** a state's value becomes the score the
+     board gives there, which the engine computes in about 24 µs against
+     1.2 ms of CPU time for a network evaluation, plus the network's output,
+     trained toward the final score less that score. The values still stand
+     for the final score. The network keeps its policy; its value output
+     starts from zero.
+- **C, only the exploration and the values,** without the owner's game.
+
+**Recommendation.** B. None of the three is shown to work alone: with half of
+every value taken from the board, the newest network played no better. Together
+they act on all three reasons, and the owner's game is the only successful
+invasion the project has to learn from. After each night of training, the test
+is the owner's position in game round 4, before Japan's first attack, from
+which the newest network's Japan now ends with 13.9 land zones on average; then
+the 24 held-out seeds.
 
 ## Open elsewhere
 

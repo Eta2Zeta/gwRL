@@ -1,0 +1,812 @@
+{
+ "schema": "training-plateau-v1",
+ "network": "6-air-landing-fix/run/models/generation-000336.pt",
+ "self_play_blocks": [
+  {
+   "updates": [
+    1,
+    45
+   ],
+   "self_play_games": 627,
+   "final_scores": {
+    "axis": 24.9,
+    "allies": -46.97,
+    "comintern": -77.27
+   },
+   "axis_land_zones": 13.62
+  },
+  {
+   "updates": [
+    46,
+    93
+   ],
+   "self_play_games": 669,
+   "final_scores": {
+    "axis": 24.42,
+    "allies": -46.57,
+    "comintern": -76.83
+   },
+   "axis_land_zones": 13.25
+  },
+  {
+   "updates": [
+    94,
+    141
+   ],
+   "self_play_games": 675,
+   "final_scores": {
+    "axis": 24.76,
+    "allies": -46.44,
+    "comintern": -76.77
+   },
+   "axis_land_zones": 13.21
+  },
+  {
+   "updates": [
+    142,
+    189
+   ],
+   "self_play_games": 654,
+   "final_scores": {
+    "axis": 26.34,
+    "allies": -46.39,
+    "comintern": -77.88
+   },
+   "axis_land_zones": 13.52
+  },
+  {
+   "updates": [
+    190,
+    237
+   ],
+   "self_play_games": 695,
+   "final_scores": {
+    "axis": 25.52,
+    "allies": -46.6,
+    "comintern": -77.7
+   },
+   "axis_land_zones": 13.23
+  },
+  {
+   "updates": [
+    238,
+    285
+   ],
+   "self_play_games": 659,
+   "final_scores": {
+    "axis": 25.48,
+    "allies": -46.49,
+    "comintern": -78.14
+   },
+   "axis_land_zones": 13.54
+  },
+  {
+   "updates": [
+    286,
+    333
+   ],
+   "self_play_games": 675,
+   "final_scores": {
+    "axis": 25.75,
+    "allies": -46.74,
+    "comintern": -79.22
+   },
+   "axis_land_zones": 13.58
+  },
+  {
+   "updates": [
+    334,
+    381
+   ],
+   "self_play_games": 665,
+   "final_scores": {
+    "axis": 28.44,
+    "allies": -48.63,
+    "comintern": -79.18
+   },
+   "axis_land_zones": 13.97
+  },
+  {
+   "updates": [
+    382,
+    429
+   ],
+   "self_play_games": 671,
+   "final_scores": {
+    "axis": 28.54,
+    "allies": -49.9,
+    "comintern": -77.55
+   },
+   "axis_land_zones": 13.87
+  },
+  {
+   "updates": [
+    430,
+    477
+   ],
+   "self_play_games": 691,
+   "final_scores": {
+    "axis": 29.76,
+    "allies": -49.59,
+    "comintern": -78.83
+   },
+   "axis_land_zones": 14.22
+  },
+  {
+   "updates": [
+    478,
+    525
+   ],
+   "self_play_games": 663,
+   "final_scores": {
+    "axis": 29.04,
+    "allies": -49.71,
+    "comintern": -76.66
+   },
+   "axis_land_zones": 13.69
+  },
+  {
+   "updates": [
+    526,
+    573
+   ],
+   "self_play_games": 666,
+   "final_scores": {
+    "axis": 29.17,
+    "allies": -50.05,
+    "comintern": -76.12
+   },
+   "axis_land_zones": 13.7
+  },
+  {
+   "updates": [
+    574,
+    621
+   ],
+   "self_play_games": 656,
+   "final_scores": {
+    "axis": 27.47,
+    "allies": -48.58,
+    "comintern": -77.93
+   },
+   "axis_land_zones": 14.05
+  },
+  {
+   "updates": [
+    622,
+    674
+   ],
+   "self_play_games": 723,
+   "final_scores": {
+    "axis": 28.56,
+    "allies": -49.58,
+    "comintern": -76.91
+   },
+   "axis_land_zones": 13.97
+  },
+  {
+   "updates": [
+    675,
+    722
+   ],
+   "self_play_games": 679,
+   "final_scores": {
+    "axis": 25.31,
+    "allies": -47.13,
+    "comintern": -77.99
+   },
+   "axis_land_zones": 13.62
+  },
+  {
+   "updates": [
+    723,
+    770
+   ],
+   "self_play_games": 668,
+   "final_scores": {
+    "axis": 26.95,
+    "allies": -47.57,
+    "comintern": -78.45
+   },
+   "axis_land_zones": 13.65
+  },
+  {
+   "updates": [
+    771,
+    818
+   ],
+   "self_play_games": 659,
+   "final_scores": {
+    "axis": 27.09,
+    "allies": -47.62,
+    "comintern": -77.89
+   },
+   "axis_land_zones": 13.52
+  },
+  {
+   "updates": [
+    819,
+    866
+   ],
+   "self_play_games": 675,
+   "final_scores": {
+    "axis": 26.43,
+    "allies": -47.79,
+    "comintern": -77.29
+   },
+   "axis_land_zones": 13.42
+  },
+  {
+   "updates": [
+    867,
+    914
+   ],
+   "self_play_games": 658,
+   "final_scores": {
+    "axis": 28.49,
+    "allies": -48.55,
+    "comintern": -76.87
+   },
+   "axis_land_zones": 13.48
+  },
+  {
+   "updates": [
+    915,
+    962
+   ],
+   "self_play_games": 648,
+   "final_scores": {
+    "axis": 26.51,
+    "allies": -47.45,
+    "comintern": -77.27
+   },
+   "axis_land_zones": 13.37
+  },
+  {
+   "updates": [
+    963,
+    1010
+   ],
+   "self_play_games": 671,
+   "final_scores": {
+    "axis": 25.65,
+    "allies": -46.75,
+    "comintern": -77.34
+   },
+   "axis_land_zones": 13.18
+  },
+  {
+   "updates": [
+    1011,
+    1028
+   ],
+   "self_play_games": 242,
+   "final_scores": {
+    "axis": 26.82,
+    "allies": -47.23,
+    "comintern": -78.16
+   },
+   "axis_land_zones": 13.59
+  }
+ ],
+ "owner_game": [
+  {
+   "round": 1,
+   "nation": "ccp",
+   "board": 29.1,
+   "network_played": 25.91,
+   "newest_network": 25.22
+  },
+  {
+   "round": 1,
+   "nation": "mongolia",
+   "board": 29.0,
+   "network_played": 26.17,
+   "newest_network": 25.9
+  },
+  {
+   "round": 1,
+   "nation": "japan",
+   "board": 29.0,
+   "network_played": 25.72,
+   "newest_network": 26.23
+  },
+  {
+   "round": 1,
+   "nation": "kmt",
+   "board": 29.65,
+   "network_played": 29.89,
+   "newest_network": 31.04
+  },
+  {
+   "round": 2,
+   "nation": "ccp",
+   "board": 29.35,
+   "network_played": 29.48,
+   "newest_network": 28.82
+  },
+  {
+   "round": 2,
+   "nation": "mongolia",
+   "board": 29.3,
+   "network_played": 29.89,
+   "newest_network": 30.47
+  },
+  {
+   "round": 2,
+   "nation": "japan",
+   "board": 29.3,
+   "network_played": 28.59,
+   "newest_network": 31.81
+  },
+  {
+   "round": 2,
+   "nation": "kmt",
+   "board": 29.95,
+   "network_played": 28.62,
+   "newest_network": 30.61
+  },
+  {
+   "round": 3,
+   "nation": "ccp",
+   "board": 29.65,
+   "network_played": 28.96,
+   "newest_network": 29.22
+  },
+  {
+   "round": 3,
+   "nation": "mongolia",
+   "board": 26.8,
+   "network_played": 24.66,
+   "newest_network": 26.95
+  },
+  {
+   "round": 3,
+   "nation": "japan",
+   "board": 26.8,
+   "network_played": 27.38,
+   "newest_network": 30.94
+  },
+  {
+   "round": 3,
+   "nation": "kmt",
+   "board": 27.5,
+   "network_played": 27.68,
+   "newest_network": 24.16
+  },
+  {
+   "round": 4,
+   "nation": "ccp",
+   "board": 27.2,
+   "network_played": 25.34,
+   "newest_network": 28.36
+  },
+  {
+   "round": 4,
+   "nation": "mongolia",
+   "board": 20.75,
+   "network_played": 25.76,
+   "newest_network": 26.38
+  },
+  {
+   "round": 4,
+   "nation": "japan",
+   "board": 20.75,
+   "network_played": 23.42,
+   "newest_network": 28.51
+  },
+  {
+   "round": 4,
+   "nation": "kmt",
+   "board": 40.45,
+   "network_played": 26.88,
+   "newest_network": 25.17
+  },
+  {
+   "round": 5,
+   "nation": "ccp",
+   "board": 40.2,
+   "network_played": 20.42,
+   "newest_network": 30.92
+  },
+  {
+   "round": 5,
+   "nation": "mongolia",
+   "board": 40.35,
+   "network_played": 27.9,
+   "newest_network": 35.79
+  },
+  {
+   "round": 5,
+   "nation": "japan",
+   "board": 40.15,
+   "network_played": 24.02,
+   "newest_network": 17.09
+  },
+  {
+   "round": 5,
+   "nation": "kmt",
+   "board": 70.2,
+   "network_played": 40.58,
+   "newest_network": 27.53
+  },
+  {
+   "round": 6,
+   "nation": "ccp",
+   "board": 62.7,
+   "network_played": 34.78,
+   "newest_network": 32.06
+  },
+  {
+   "round": 6,
+   "nation": "mongolia",
+   "board": 58.95,
+   "network_played": 32.85,
+   "newest_network": 31.65
+  },
+  {
+   "round": 6,
+   "nation": "japan",
+   "board": 58.95,
+   "network_played": 34.25,
+   "newest_network": 24.12
+  },
+  {
+   "round": 6,
+   "nation": "kmt",
+   "board": 74.65,
+   "network_played": 37.77,
+   "newest_network": 30.14
+  },
+  {
+   "round": 7,
+   "nation": "ccp",
+   "board": 75.05,
+   "network_played": 36.92,
+   "newest_network": 33.07
+  },
+  {
+   "round": 7,
+   "nation": "mongolia",
+   "board": 75.05,
+   "network_played": 39.0,
+   "newest_network": 31.94
+  },
+  {
+   "round": 7,
+   "nation": "japan",
+   "board": 75.05,
+   "network_played": 32.43,
+   "newest_network": 29.43
+  },
+  {
+   "round": 7,
+   "nation": "kmt",
+   "board": 81.25,
+   "network_played": 39.27,
+   "newest_network": 34.68
+  },
+  {
+   "round": 8,
+   "nation": "ccp",
+   "board": 73.95,
+   "network_played": 39.33,
+   "newest_network": 38.41
+  },
+  {
+   "round": 8,
+   "nation": "mongolia",
+   "board": 73.95,
+   "network_played": 42.16,
+   "newest_network": 38.07
+  },
+  {
+   "round": 8,
+   "nation": "japan",
+   "board": 73.95,
+   "network_played": 31.55,
+   "newest_network": 32.67
+  },
+  {
+   "round": 8,
+   "nation": "kmt",
+   "board": 90.25,
+   "network_played": 42.35,
+   "newest_network": 33.29
+  },
+  {
+   "round": 9,
+   "nation": "ccp",
+   "board": 90.25,
+   "network_played": 39.76,
+   "newest_network": 32.94
+  },
+  {
+   "round": 9,
+   "nation": "mongolia",
+   "board": 90.25,
+   "network_played": 41.8,
+   "newest_network": 33.22
+  },
+  {
+   "round": 9,
+   "nation": "japan",
+   "board": 90.25,
+   "network_played": 38.14,
+   "newest_network": 31.84
+  },
+  {
+   "round": 9,
+   "nation": "kmt",
+   "board": 96.6,
+   "network_played": 42.0,
+   "newest_network": 37.7
+  },
+  {
+   "round": 10,
+   "nation": "ccp",
+   "board": 96.6,
+   "network_played": 44.82,
+   "newest_network": 44.88
+  },
+  {
+   "round": 10,
+   "nation": "mongolia",
+   "board": 96.6,
+   "network_played": 45.24,
+   "newest_network": 46.58
+  },
+  {
+   "round": 10,
+   "nation": "japan",
+   "board": 96.4,
+   "network_played": 41.91,
+   "newest_network": 31.75
+  },
+  {
+   "round": 10,
+   "nation": "kmt",
+   "board": 107.0,
+   "network_played": 38.55,
+   "newest_network": 36.71
+  },
+  {
+   "round": 11,
+   "nation": "ccp",
+   "board": 107.0,
+   "network_played": 40.46,
+   "newest_network": 38.12
+  },
+  {
+   "round": 11,
+   "nation": "mongolia",
+   "board": 107.0,
+   "network_played": 40.8,
+   "newest_network": 39.56
+  },
+  {
+   "round": 11,
+   "nation": "japan",
+   "board": 107.0,
+   "network_played": 43.32,
+   "newest_network": 37.28
+  },
+  {
+   "round": 11,
+   "nation": "kmt",
+   "board": 110.95,
+   "network_played": 45.13,
+   "newest_network": 37.87
+  }
+ ],
+ "starts_from_owner_positions": {
+  "game round 4": {
+   "games": 8,
+   "start_axis_zones": 11,
+   "start_board": 20.75,
+   "end_axis": [
+    31.55,
+    1.22
+   ],
+   "end_axis_zones": 13.88,
+   "attacks_in_first_japan_turn": 2.0
+  },
+  "game round 5": {
+   "games": 8,
+   "start_axis_zones": 16,
+   "start_board": 40.15,
+   "end_axis": [
+    42.39,
+    3.98
+   ],
+   "end_axis_zones": 16.75,
+   "attacks_in_first_japan_turn": 4.38
+  },
+  "game round 6": {
+   "games": 8,
+   "start_axis_zones": 18,
+   "start_board": 58.95,
+   "end_axis": [
+    58.39,
+    4.54
+   ],
+   "end_axis_zones": 18.62,
+   "attacks_in_first_japan_turn": 0.88
+  },
+  "game round 8": {
+   "games": 8,
+   "start_axis_zones": 22,
+   "start_board": 73.95,
+   "end_axis": [
+    84.41,
+    3.88
+   ],
+   "end_axis_zones": 23.88,
+   "attacks_in_first_japan_turn": 3.0
+  },
+  "game_rounds_9_to_11": {
+   "decisions": 12750,
+   "mean_board": 54.45,
+   "mean_search_value": 34.73,
+   "mean_final": 55.72,
+   "slope_value_per_board": 0.249,
+   "slope_final_per_board": 1.03
+  }
+ },
+ "board_score_in_values": {
+  "seeds": 24,
+  "share_from_board": 0.5,
+  "NNN": {
+   "final": {
+    "axis": 33.39,
+    "allies": -50.5,
+    "comintern": -78.49
+   },
+   "axis_zones": 14.17,
+   "japan_attack_moves": 6.75
+  },
+  "BNN": {
+   "final": {
+    "axis": 33.05,
+    "allies": -48.83,
+    "comintern": -78.97
+   },
+   "axis_zones": 13.67,
+   "japan_attack_moves": 5.42,
+   "minus_NNN": {
+    "axis": [
+     -0.35,
+     1.04,
+     10
+    ],
+    "allies": [
+     1.67,
+     2.29,
+     14
+    ],
+    "comintern": [
+     -0.48,
+     2.46,
+     12
+    ]
+   }
+  },
+  "BBB": {
+   "final": {
+    "axis": 30.26,
+    "allies": -49.07,
+    "comintern": -76.8
+   },
+   "axis_zones": 13.46,
+   "japan_attack_moves": 6.42,
+   "minus_NNN": {
+    "axis": [
+     -3.13,
+     2.05,
+     8
+    ],
+    "allies": [
+     1.43,
+     3.07,
+     10
+    ],
+    "comintern": [
+     1.7,
+     3.0,
+     15
+    ]
+   }
+  },
+  "value_credit_in_normal_games": {
+   "game rounds 1-4": {
+    "r2_value": 0.051,
+    "r2_board": -0.774,
+    "slope_value_per_board": 0.511,
+    "slope_final_per_board": 0.756
+   },
+   "game rounds 5-8": {
+    "r2_value": 0.49,
+    "r2_board": 0.403,
+    "slope_value_per_board": 0.814,
+    "slope_final_per_board": 0.84
+   },
+   "game rounds 9-11": {
+    "r2_value": 0.616,
+    "r2_board": 0.814,
+    "slope_value_per_board": 0.834,
+    "slope_final_per_board": 0.955
+   },
+   "game rounds 11-11": {
+    "r2_value": 0.765,
+    "r2_board": 0.961,
+    "slope_value_per_board": 0.807,
+    "slope_final_per_board": 0.972
+   }
+  }
+ },
+ "starts_with_board_share": {
+  "share_from_board": 0.5,
+  "owner round 4": {
+   "pairs": 8,
+   "axis_minus_plain": [
+    -7.01,
+    3.93
+   ],
+   "axis_zones": 13.0
+  },
+  "owner round 6": {
+   "pairs": 8,
+   "axis_minus_plain": [
+    -1.52,
+    8.01
+   ],
+   "axis_zones": 18.0
+  }
+ },
+ "beiping_decision": {
+  "position": "owner's game, game round 4, just before the first move into Beiping; 75 legal actions",
+  "simulations": 800,
+  "board_score": 20.8,
+  "before": {
+   "search_value": 6.3,
+   "beiping_attacks": 15,
+   "their_prior_sum": 0.017,
+   "their_visits": 15,
+   "best_of_them": 4.18,
+   "best_action": 7.35
+  },
+  "after_one_infantry": {
+   "search_value": 7.1,
+   "further_beiping_attacks": 14,
+   "their_visits": 450,
+   "their_prior_sum": 0.235
+  },
+  "half_of_value_from_board": {
+   "search_value": 13.5,
+   "beiping_visits": 15
+  },
+  "noise_most_visits_of_one_beiping_attack": {
+   "alpha_0.3": [
+    1,
+    1,
+    1,
+    1,
+    6,
+    1
+   ],
+   "alpha_0.144": [
+    8,
+    10,
+    12,
+    1,
+    8,
+    8
+   ]
+  },
+  "random_rollouts_of_the_combat_phase": {
+   "rollouts": 60,
+   "one_infantry_takes_beiping": 18,
+   "owners_five_take_beiping": 54
+  }
+ }
+}

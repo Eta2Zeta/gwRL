@@ -4355,65 +4355,22 @@ which addresses four of the six together: more search behind the moves played,
 exploration noise at a quarter of the decisions instead of 1 in 100, simulations
 that reach the end of a Combat Phase, and about 25 times the training samples a
 game; the values and the one opponent stay open. See [how big the network and
-the search should be](#how-big-should-the-network-and-the-search-be). After 55 network updates and 1,195 games, the network of the training run at
-those sizes scored above this run's network after 595 network updates in all
-three seats on the 24 held-out seeds, its Allies by 39.1 ± 7.4 points, with
-about 2.4 times the network evaluations of a network twice as deep
-([record](../archive/records/training_256x16_update_55_2026_11_26.md)). After 138 network updates, 2,855 games and 1.10 billion network evaluations,
-however, it did not hold those gains against the scripted balanced policy: its
-Allies fell 33.2 ± 7.1 points back to −68.2 (indistinguishable from its
-untrained network's −69.1), its Comintern fell 6.8 ± 3.3 points to −88.8
-(+2.2 ± 4.1 above the scripted policy), and its Axis stayed flat at +20.7
-([record](../archive/records/training_256x16_update_138_2026_11_27.md)).
-Another 24.4 hours and 92 network updates—to 230 network updates, 4,695 games
-and 1.69 billion network evaluations—did not recover held-out strength: Allies
-stood at −60.8 (−25.7 ± 6.7 below update 55), Comintern fell further to −92.0
-(−9.9 ± 3.4 below update 55 and −1.0 ± 4.2 below scripted, with a value head
-+25.6 points too optimistic on held-out play), and Axis remained flat at +20.4,
-while self-play warlord alignment slid back to 26%–28%
-([record](../archive/records/training_256x16_update_230_2026_11_28.md),
-[Q-024](../questions.md#answered)). Switching to a historical self-play opponent pool (`4-opponent-pool` and
-`5-opponent-pool`, ~31% mixed games, 150,000-sample replay buffer) kept
-training games in the same 23–29-battle, ~10-influence-roll regime with a
-65%–71% Axis sample share: by 93 opponent-pool updates Allies stood at −57.3,
-Comintern at −94.3 and Axis at +19.5
-([pool-93 record](../archive/records/training_256x16_pool_93_2026_11_30.md)),
-and after 189 opponent-pool updates (3,780 games, 855.1 million evaluations)
-Axis climbed to a new project-wide high of +24.3 (+31.0 ± 5.4 above scripted,
-21 of 24 seeds) while Allies (−63.8, −28.7 ± 7.8 below update 55) and Comintern
-(−95.8, −13.8 ± 2.7 below update 55) remained low against scripted `balanced`
-([pool-189 record](../archive/records/training_256x16_pool_189_2026_12_01.md)).
-A subsequent 192-game matched neural head-to-head across all 8 seatings of
-`{pool-189, update-55}³` proved that `pool-189` in fact beats `update-55` in
-**all three seats** inside neural play (Axis +3.8 ± 1.2, Allies +7.4 ± 1.6,
-Comintern +2.1 ± 1.3; `(pool-189, pool-189, pool-189)` is the unique strict
-pure-strategy Nash equilibrium), isolating the scripted Allies/Comintern gap as
-pure opponent-style distribution shift
-([head-to-head record](../archive/records/head_to_head_pool_189_vs_update_55_2026_12_01.md)).
-By 285 opponent-pool updates (5,700 games, 1.25 billion evaluations), Allies
-rebounded +16.2 ± 5.2 on the unseen scripted `balanced` policy (to −47.6,
-18 of 24 seeds, 11.4 KMT zones, single war declaration on 23 of 24 seeds)
-while Axis held +23.3 (+30.0 ± 5.5 above scripted, all 24 seeds positive) and
-Comintern stayed at −98.0
-([pool-285 record](../archive/records/training_256x16_pool_285_2026_12_02.md));
-by 573 opponent-pool updates (11,460 games, 2.42 billion evaluations),
-Comintern in turn surged +15.5 ± 3.0 to −82.5 (19 of 24 seeds, +8.5 ± 3.4 above
-scripted, record 1.92 CCP land zones, value error down from +19.2 to +5.3)
-while Axis held +20.1 (+26.8 ± 5.5 above scripted, 45.1 air flights/game) and
-Allies swung back down −14.5 ± 5.0 to −62.1 on 2 war declarations and 18.2
-`pass_interrupt` calls/game, showing single-checkpoint off-policy oscillation
-even as fresh policy KL fell monotonically to 0.246 nats
-([pool-573 record](../archive/records/training_256x16_pool_573_2026_12_04.md));
-and by 634 opponent-pool updates (12,680 games, 2.70 billion evaluations, fresh
-KL down to 0.235 nats), all three seats fired together for the first time —
-Axis setting a project record of +27.2 (+33.9 ± 5.1 above scripted, 23 of 24
-seeds; +5.8 ± 2.4 above update 55), Allies rebounding +9.9 ± 5.1 to −52.3
-(23/24 single war declarations, record 9.58 artillery pairings/game), and
-Comintern holding −84.4 (+13.6 ± 1.9 above `pool-285`, +6.6 ± 3.5 above
-scripted on 19/24 seeds), lifting the 3-seat mean sum to a new opponent-pool
-high of −109.5
-([pool-634 record](../archive/records/training_256x16_pool_634_2026_12_05.md),
-[Q-026](../questions.md#open-questions)).
+the search should be](#how-big-should-the-network-and-the-search-be). The
+training run at 256×16 has had those sizes since 25 November
+([list of runs](../archive/runs.md)). After 55 network updates it scored above
+this run's network in all three seats
+([record](../archive/records/training_256x16_update_55_2026_11_26.md)), and
+after 634 more, against frozen earlier networks, its Axis scored 5.8 ± 2.4
+points better against the scripted policy than after those 55, its Allies 17.2
+points worse and its Comintern no better
+([record](../archive/records/training_256x16_pool_634_2026_12_05.md)). But its
+self-play kept to one regime, with Japan ending on 13 to 14 land zones in every
+block of network updates, and since then it no longer beats its own earlier
+networks measurably. On 23 December the cause was traced at the owner's position
+in game round 4, before Japan's first attack: the network's probabilities, its
+search and its values each hold it back from attacking
+([record](../archive/records/training_plateau_2026_12_23.md)); what to change is
+[Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
 
@@ -4835,7 +4792,10 @@ instead of, values that cannot count (inferred).
 before layer normalization, global features that count each nation's units, or
 values that predict only the change from the score the wealth gives at the
 moment, which the engine computes exactly (`CampaignAdapter.wealth`), so that
-at a position unlike self-play's the values start from its present score.
+at a position unlike self-play's the values start from its present score, part
+of [Q-038](../questions.md#open-questions). Taking half of every value from that
+score, without training on it, did not make the newest network play better on 23
+December ([record](../archive/records/training_plateau_2026_12_23.md)).
 **Would settle it:** held-out value error on the saved training samples
 (`tools/train_on_saved_samples.py`) for each variant, then games, and the
 values along the owner's games.
