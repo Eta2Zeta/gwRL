@@ -511,16 +511,18 @@ stands ready to attack Beiping:
   search, from the state with the first infantry sent, began 450 of its 800
   with the rest of the attack and rated the position higher. No simulation of
   either reached a battle, so both rest on the network's values.
-- **The values cannot read a conquest:** at the owner's last Player Turn, with
-  the board at +111 for the Axis, the newest network said +38; in its own
-  games, too, the board's score predicts the final score better than its
-  values from game round 9 on.
+- **The values cannot read a conquest:** they put the Axis at +23.7 before the
+  owner's first attack order of game round 4 and at +13.4 after the five
+  battles it won, while games the network plays on from after them end 11
+  points higher than games from before
+  ([record of 24 December](archive/records/several_units_2026_12_24.md)). At
+  the owner's last Player Turn, with the board at +111, they said +38.
 
 **Why it matters.** More of the same training, or a cheaper search (Q-032),
 meets the same wall: games without an invasion teach none. In 24 games of the
-newest network against itself, Japan attacked land zones in China 6 times over
+newest network against itself, Japan attacked land zones in China 13 times over
 land, never with more than 3 units
-([record](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
+([record](archive/records/several_units_2026_12_24.md)).
 The owner ruled out training on their own game (Q-033, [answered](#answered)):
 self-play has to find the attack.
 
@@ -529,33 +531,36 @@ self-play has to find the attack.
 - **A, go on as before.**
 - **B, three changes, and go on from the newest network:**
   1. **Q-039's change,** which makes an attack with several units one action.
+     Tested on 24 December: bigger attacks, no more land.
   2. **Attacks tried on purpose:** in a small share of the self-play games the
-     program sends a group of units, drawn at random, into an enemy land zone,
-     the network plays on, and only the decisions after that attack become
-     training samples. The final scores then correct the values of attacks that
-     the search would not play. KataGo, trained by self-play alone, branches 5%
-     of its games with a move picked from 3 to 10 random ones
+     program sends units, drawn at random, into one or several enemy land zones
+     in one Player Turn, the network plays on, and only the decisions after
+     these attacks become training samples. The final scores then correct the
+     values of attacks that the search would not play. Several zones, since the
+     first attack on Chinese land has a price of its own: after the owner's
+     five battles, which won 26.6 points, warlord zones worth 8.2 joined the
+     KMT. KataGo, trained by self-play alone, branches 5% of its games with a
+     move picked from 3 to 10 random ones
      ([Wu 2019](https://arxiv.org/abs/1902.10565), Appendix D).
   3. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,
      trained toward the final score less that score. The values still stand
-     for the final score. The network keeps its policy; its value output
-     starts from zero.
+     for the final score. The network keeps its policy; its value output is
+     first trained on the run's saved samples, since with the board's score
+     alone Japan hardly attacked and ended with 11 land zones.
 - **C, more simulations for actions the policy is against, in place of 1 and
   2:** KataGo's noise, alpha 10.83 divided by the number of legal actions (Wu
   2019, section 2). At the Beiping decision it gave one attack 8 to 12
   simulations in 5 of 6 searches, but the attack's average result stayed at
   about +5.6, below the best action's +7.4: each try sends one infantry.
 
-**Recommendation.** B, with 1 first, once it has passed its test in whole
-games. With it the search began the attack on Beiping with the network as it
-is. 2 is for the attacks whose values are wrong: at the start of the owner's
-game round 5, after their first attacks, the network predicts +17.1 for the
-Axis, against +28.5 one game round earlier, while its own games from the two
-positions end at +42.4 and +31.5. 2 and 3 are not tested; half of every value
-taken from the board, without training, did not make the newest network play
-better. After each night of training, the tests are the attacks on China in games
+**Recommendation.** B, all three together. 1 lets the search choose a
+coordinated attack, but the search then trusts values that reject a war with
+China even after it is won; 2 and 3 are there to correct them. Next, test 2 in
+the copy of the program that tested 1: do games in which Japan attacks on
+purpose end better for it than the network predicts? If so, they would teach it.
+After each night of training, the tests are the attacks on China in games
 from the opening; the owner's position in game round 4, before Japan's first
 attack, from which the newest network's Japan now ends with 13.9 land zones on
 average; and the 24 held-out seeds.
@@ -587,12 +592,12 @@ different for the game, because names and the order of the moves count.
   alone that is 223 actions in place of 17 under B, and Japan can attack many
   zones.
 
-**Recommendation.** B, tried first in whole games from the owner's position in
-game round 4 with the newest network. In the search above, with nothing trained,
-it moved 673 of the 800 simulations to Beiping. It does not replace Q-038's
-changes to the values: at 16 of the owner's 19 land attacks it did not choose
-the owner's attack, in 10 of them because the network rates the whole attack
-below none.
+**Recommendation.** B, together with Q-038's changes to the values. In whole
+games of a copy of the program, on 24 December and without training, it made
+Japan's attacks over land into China bigger, up to 11 units against 3, but
+Japan ended with no more land: 13.4 land zones against 13.5 from the normal
+start, 13.8 against 13.9 from the owner's position in game round 4
+([record](archive/records/several_units_2026_12_24.md)).
 
 ## Open elsewhere
 

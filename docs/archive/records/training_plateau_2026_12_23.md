@@ -150,7 +150,10 @@ training (`one_action_per_unit.txt`, `merged_*.log`, `attacks.jsonl`).
   800 simulations. Offering "send 1, 2, ... of them" in place of the copies gave
   it 673 in each of three random orders, and the search chose to send 9 infantry
   (4 of the 13 carry a mark left by an old sea voyage and formed a second group).
-  Merging the copies without a number gave it 4.
+  Merging the copies without a number gave it 4. At this state the owner had
+  already ordered the landings that begin the war; before the first of them the
+  search with numbers does not attack China
+  ([24 December](several_units_2026_12_24.md)).
 - **It acts only where the network already rates the group higher.** At the start
   of each of the owner's 19 land attacks, the search with numbers chose that
   attack 3 times (Beiping and Suiyuan in game round 4, Ulyassutai in 10), the
@@ -165,5 +168,6 @@ training (`one_action_per_unit.txt`, `merged_*.log`, `attacks.jsonl`).
   Beiping one after the other, 0.017, 0.235, 0.091, 0.062 and 0.041, multiply to
   9 in 10 million.
 
-Not shown: how it plays whole games. The question is
+In whole games, played on 24 December, the attacks were bigger but Japan ended
+with no more land ([record](several_units_2026_12_24.md)). The question is
 [Q-039](../../questions.md#open-questions).

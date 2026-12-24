@@ -1,0 +1,258 @@
+{
+ "schema": "several-units-v1",
+ "network": "training-256x16-2026-11-25/6-air-landing-fix/run/models/generation-000336.pt",
+ "simulations": 150,
+ "games": {
+  "normal start, today": {
+   "games": 24,
+   "japan_attacks_over_land": 77,
+   "into_china": 13,
+   "games_with_one_into_china": 6,
+   "units_in_each_into_china": {
+    "1": 6,
+    "2": 3,
+    "3": 4
+   },
+   "axis_land_zones": [
+    13.54,
+    0.29
+   ],
+   "axis_final_score": [
+    27.98,
+    1.96
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    17.67,
+    31.42
+   ]
+  },
+  "normal start, several units": {
+   "games": 24,
+   "japan_attacks_over_land": 72,
+   "into_china": 15,
+   "games_with_one_into_china": 11,
+   "units_in_each_into_china": {
+    "1": 3,
+    "2": 4,
+    "3": 4,
+    "4": 3,
+    "6": 1
+   },
+   "axis_land_zones": [
+    13.38,
+    0.32
+   ],
+   "axis_final_score": [
+    28.21,
+    2.11
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    25.54,
+    30.47
+   ],
+   "axis_land_zones_minus_today": [
+    -0.17,
+    0.4
+   ],
+   "axis_final_score_minus_today": [
+    0.23,
+    2.37
+   ]
+  },
+  "owner's game round 4, today": {
+   "games": 8,
+   "japan_attacks_over_land": 29,
+   "into_china": 2,
+   "games_with_one_into_china": 1,
+   "units_in_each_into_china": {
+    "2": 1,
+    "3": 1
+   },
+   "axis_land_zones": [
+    13.88,
+    0.48
+   ],
+   "axis_final_score": [
+    31.55,
+    1.22
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    33.95,
+    31.21
+   ]
+  },
+  "owner's game round 4, several units": {
+   "games": 8,
+   "japan_attacks_over_land": 35,
+   "into_china": 7,
+   "games_with_one_into_china": 4,
+   "units_in_each_into_china": {
+    "1": 1,
+    "3": 1,
+    "5": 3,
+    "7": 1,
+    "11": 1
+   },
+   "axis_land_zones": [
+    13.75,
+    0.16
+   ],
+   "axis_final_score": [
+    27.31,
+    1.81
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    23.19,
+    31.43
+   ],
+   "axis_land_zones_minus_today": [
+    -0.12,
+    0.44
+   ],
+   "axis_final_score_minus_today": [
+    -4.24,
+    2.16
+   ]
+  },
+  "owner's game round 4, only the Axis: several": {
+   "games": 7,
+   "japan_attacks_over_land": 27,
+   "into_china": 7,
+   "games_with_one_into_china": 4,
+   "units_in_each_into_china": {
+    "1": 1,
+    "3": 3,
+    "4": 1,
+    "6": 2
+   },
+   "axis_land_zones": [
+    13.57,
+    0.57
+   ],
+   "axis_final_score": [
+    26.27,
+    2.4
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    23.35,
+    30.17
+   ],
+   "axis_land_zones_minus_today": [
+    -0.29,
+    1.08
+   ],
+   "axis_final_score_minus_today": [
+    -5.14,
+    2.99
+   ]
+  },
+  "owner's game round 4, only the Axis: board": {
+   "games": 8,
+   "japan_attacks_over_land": 2,
+   "into_china": 0,
+   "games_with_one_into_china": 0,
+   "units_in_each_into_china": {},
+   "axis_land_zones": [
+    11.25,
+    0.25
+   ],
+   "axis_final_score": [
+    23.33,
+    0.97
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    null,
+    23.33
+   ],
+   "axis_land_zones_minus_today": [
+    -2.62,
+    0.65
+   ],
+   "axis_final_score_minus_today": [
+    -8.22,
+    2.07
+   ]
+  },
+  "owner's game round 4, only the Axis: several+board": {
+   "games": 8,
+   "japan_attacks_over_land": 3,
+   "into_china": 0,
+   "games_with_one_into_china": 0,
+   "units_in_each_into_china": {},
+   "axis_land_zones": [
+    11.38,
+    0.26
+   ],
+   "axis_final_score": [
+    23.63,
+    0.93
+   ],
+   "axis_final_score_games_with_and_without_one": [
+    null,
+    23.63
+   ],
+   "axis_land_zones_minus_today": [
+    -2.5,
+    0.65
+   ],
+   "axis_final_score_minus_today": [
+    -7.92,
+    2.01
+   ]
+  }
+ },
+ "fisher_two_sided": {
+  "games_with_an_attack_into_china": 0.0643,
+  "attacks_into_china_with_4_or_more_units": 0.0052
+ },
+ "attacks_into_china_with_4_or_more_units": {
+  "today": [
+   0,
+   15
+  ],
+  "several units": [
+   9,
+   22
+  ]
+ },
+ "owner_strike_of_game_round_4": {
+  "before the first attack order": {
+   "board": 20.8,
+   "network_value": 23.7
+  },
+  "before the first infantry into Beiping": {
+   "board": 20.8,
+   "network_value": 4.6
+  },
+  "all attacks ordered": {
+   "board": 20.8,
+   "network_value": 9.6
+  },
+  "all five battles won": {
+   "board": 47.4,
+   "network_value": 16.5
+  },
+  "end of the Combat Phase": {
+   "board": 39.2,
+   "network_value": 13.4
+  },
+  "start of Japan's next Player Turn": {
+   "board": 40.2,
+   "network_value": 17.1
+  }
+ },
+ "beiping_state_with_several_units": {
+  "simulations_on_beiping": {
+   "800": 664,
+   "150": 66,
+   "64": 2
+  },
+  "chosen_with_800_and_150": "send 9"
+ },
+ "random_play_check": {
+  "games": 4,
+  "decisions": 5743,
+  "next_states_compared": 4158,
+  "differences": 0
+ }
+}

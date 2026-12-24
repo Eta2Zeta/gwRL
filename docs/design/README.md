@@ -4374,7 +4374,10 @@ block of network updates, and since then it no longer beats its own earlier
 networks measurably. On 23 December the cause was traced at the owner's position
 in game round 4, before Japan's first attack: the network's probabilities, its
 search and its values each hold it back from attacking
-([record](../archive/records/training_plateau_2026_12_23.md)); what to change is
+([record](../archive/records/training_plateau_2026_12_23.md)). One action that
+sends several units made its attacks bigger on 24 December but won no more land,
+since the values reject a war with China even after it is won
+([record](../archive/records/several_units_2026_12_24.md)); what to change is
 [Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4803,7 +4806,9 @@ moment, which the engine computes exactly (`CampaignAdapter.wealth`), so that
 at a position unlike self-play's the values start from its present score, part
 of [Q-038](../questions.md#open-questions). Taking half of every value from that
 score, without training on it, did not make the newest network play better on 23
-December ([record](../archive/records/training_plateau_2026_12_23.md)).
+December ([record](../archive/records/training_plateau_2026_12_23.md)), and
+taking all of it made Japan play worse on 24 December
+([record](../archive/records/several_units_2026_12_24.md)).
 **Would settle it:** held-out value error on the saved training samples
 (`tools/train_on_saved_samples.py`) for each variant, then games, and the
 values along the owner's games.
