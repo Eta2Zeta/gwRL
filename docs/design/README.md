@@ -4375,8 +4375,8 @@ networks measurably. On 23 December the cause was traced at the owner's position
 in game round 4, before Japan's first attack: the network's probabilities, its
 search and its values each hold it back from attacking
 ([record](../archive/records/training_plateau_2026_12_23.md)). One action that
-sends several units made its attacks bigger on 24 December but won no more land,
-since the values reject a war with China even after it is won
+sends several units made its attacks bigger on 24 December, before any training
+with it, while the values still reject a war with China even after it is won
 ([record](../archive/records/several_units_2026_12_24.md)); what to change is
 [Q-038](../questions.md#open-questions).
 

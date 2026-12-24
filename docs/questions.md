@@ -530,18 +530,21 @@ self-play has to find the attack.
 
 - **A, go on as before.**
 - **B, three changes, and go on from the newest network:**
-  1. **Q-039's change,** which makes an attack with several units one action.
-     Tested on 24 December: bigger attacks, no more land.
+  1. **Q-039's change,** which makes an attack one choice.
   2. **Attacks tried on purpose:** in a small share of the self-play games the
-     program sends units, drawn at random, into one or several enemy land zones
-     in one Player Turn, the network plays on, and only the decisions after
-     these attacks become training samples. The final scores then correct the
-     values of attacks that the search would not play. Several zones, since the
-     first attack on Chinese land has a price of its own: after the owner's
-     five battles, which won 26.6 points, warlord zones worth 8.2 joined the
-     KMT. KataGo, trained by self-play alone, branches 5% of its games with a
-     move picked from 3 to 10 random ones
-     ([Wu 2019](https://arxiv.org/abs/1902.10565), Appendix D).
+     program draws one or several enemy land zones and units that can reach
+     them, the network plays on, and only the decisions after these attacks
+     become training samples. The final scores then correct the values of
+     attacks that the search would not play. Several zones, since the first
+     attack on Chinese land has a price of its own: after the owner's five
+     battles, which won 26.6 points, warlord zones worth 8.2 joined the KMT. In
+     Diplomacy, where the winning orders of one position had a chance of one in
+     a million to be drawn, DORA drew new orders for the units around one random
+     place of the map: 1,023 ± 13 Elo against 927 ± 13 without
+     ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), Figure 1,
+     section 3.2, Table 3). KataGo branches 5% of its games with a move picked
+     from 3 to 10 random ones ([Wu 2019](https://arxiv.org/abs/1902.10565),
+     Appendix D).
   3. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,
@@ -557,47 +560,85 @@ self-play has to find the attack.
 
 **Recommendation.** B, all three together. 1 lets the search choose a
 coordinated attack, but the search then trusts values that reject a war with
-China even after it is won; 2 and 3 are there to correct them. Next, test 2 in
-the copy of the program that tested 1: do games in which Japan attacks on
-purpose end better for it than the network predicts? If so, they would teach it.
+China even after it is won; 2 and 3 are there to correct them. Only training can
+show what each is worth: compare the designs of 1 in Q-039's practice problem
+first, then 2 and 3 the same way.
 After each night of training, the tests are the attacks on China in games
 from the opening; the owner's position in game round 4, before Japan's first
 attack, from which the newest network's Japan now ends with 13.9 land zones on
 average; and the 24 held-out seeds.
 
-### Q-039: Should one action send several identical units?
+### Q-039: What is one choice in an attack?
 
-**What the program does now.** Each unit's move is an action of its own. At the
-owner's position in game round 4, 13 identical infantry can attack Beiping, so
-the list of legal actions holds 13 copies of "send one infantry", and five
-infantry are five decisions in a row. The search judges the first of them
-alone, and one infantry alone looks worse to the network (+4.18) than none
-(+4.60), while five look better (+8.50). It gave each copy one simulation and
-never began the attack
-([record](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
+**What the program does now.** Each unit's order is an action of its own. Just
+before the owner's first infantry entered Beiping in game round 4, 17 of Japan's
+75 legal actions each sent one unit there; those units make up to 599 different
+attacks ([24 December](archive/records/several_units_2026_12_24.md)). The newest
+network's probabilities for five units sent there in a row multiply to 9 in 10
+million. The search judges the first infantry alone, which looks worse to the
+network (+4.18) than none (+4.60), while five look better (+8.50)
+([23 December](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
 
-**Why it matters.** An attack is one plan, but it is never judged as one. The
-copies also fill the search: after the first infantry 344 of its 874 states were
-different for the game, because names and the order of the moves count.
+**Why it matters.** Self-play learns only from the attacks it tries. The same
+holds for every plan of several units, such as gathering an army at a border.
+
+**What others do.** An AlphaZero program for small hex wargames chooses the
+target, adds attackers one at a time and confirms the attack
+([Palma et al. 2025](https://arxiv.org/abs/2502.13918), section 3.3). AlphaStar
+chooses the units before the target
+([Mathieu et al. 2023](https://arxiv.org/abs/2308.03526), section 4.2), DeepNash
+the piece before its destination
+([Perolat et al. 2022](https://arxiv.org/abs/2206.15378)). None of the three
+measured its order against another.
 
 **Choices.**
 
 - **A, keep one action for each unit.**
-- **B, replace the copies with numbers:** "send 1", "send 2", up to all of the
-  identical units of a zone. The list grows no longer and every choice stays,
-  since "send 1" does. States that are the same for the game are stored once,
-  whatever the order of the moves. Infantry and a fighter stay two choices, in
-  either order.
-- **C, one action for a whole attack, all kinds of units together.** For Beiping
-  alone that is 223 actions in place of 17 under B, and Japan can attack many
-  zones.
+- **B, numbers of identical units:** "send 1", "send 2", up to all of the
+  identical units of a zone. In whole games of a copy of the program, before any
+  training with it, it did what it is for: Japan's largest attack over land into
+  China had 11 units against 3
+  ([record](archive/records/several_units_2026_12_24.md)). Infantry, cavalry and
+  fighters stay separate choices in the list of all actions.
+- **C, the land zone first** (the owner, 24 December): "attack Beiping" is one
+  action, and the 75 become 36. The next choices say, for one kind of unit after
+  another in a fixed order, how many of those that can reach Beiping go. Every
+  attack stays possible and is reached in one way only. The network needs the
+  attack being planned as a new input and has to learn the new choices.
+- **D, one action for a whole attack:** up to 599 actions for Beiping alone at
+  that state, 63,359 at the start of the same Combat Movement Phase.
 
-**Recommendation.** B, together with Q-038's changes to the values. In whole
-games of a copy of the program, on 24 December and without training, it made
-Japan's attacks over land into China bigger, up to 11 units against 3, but
-Japan ended with no more land: 13.4 land zones against 13.5 from the normal
-start, 13.8 against 13.9 from the owner's position in game round 4
-([record](archive/records/several_units_2026_12_24.md)).
+**Recommendation.** C, which contains B's numbers. An attack then hangs on one
+unlikely choice in place of several, and every attack tried is a whole one, so
+its result teaches both whether and how to attack; in the whole game the first
+list grows with the zones that can be attacked, not with the units. Games of a
+network trained with A cannot show which design learns best, so compare A, B and
+C by training: small fresh networks, the same computing time, and a practice
+problem of one Player Turn of Japan with an army ready at China's border, whose
+final score is the board's score at its end. A weak attack loses points there,
+since the first attack on Chinese land makes the unaligned warlords pick a side,
+and a strong one wins them.
+
+### Q-040: Should the search compare whole plans for a phase?
+
+**What the program does now.** The search looks ahead one action at a time. On
+23 December no simulation reached a battle, neither before nor after the first
+infantry into Beiping, so the network's values decided
+([record](archive/records/training_plateau_2026_12_23.md)).
+
+**Why it matters.** What an attack is worth shows only after its battles.
+
+**Choices.**
+
+- **A, as now.**
+- **B, whole plans:** the network draws complete Combat Movement plans, each is
+  played to the end of its battles, and the values there decide. For Diplomacy,
+  where all units move at once, DORA compares up to 50 complete sets of orders
+  for each player by the values of the positions after the turn
+  ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), section 3.1 and
+  Table 10).
+
+**Recommendation.** Decide after Q-039, whose choices would also draw the plans.
 
 ## Open elsewhere
 

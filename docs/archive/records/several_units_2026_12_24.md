@@ -69,7 +69,16 @@ searches taken from the board (`run_board.py`), Japan attacked twice over land i
 +23.3 ± 1.0, and with the change as well with 11.4 and +23.6 ± 0.9. The board's
 score changes only when a battle is won, and the simulations stop earlier.
 
-**What this shows and does not.** The change lets the search choose a coordinated
-attack. Whether it chooses a good one rests on the network's values, which
-learned from games without a successful invasion. Not shown: what training with
-the change would do.
+**How many attacks there are** (`count_designs.py`, the owner's game). At Japan's
+first Combat Movement decision of game round 4, 96 of the 190 legal actions each
+sent one unit into one of 9 land zones; the 26 units that could attack Beiping,
+in 10 groups of identical units, make up to 63,359 different attacks. Just
+before the first infantry into Beiping it was 48 of 75 actions, 17 units and up
+to 599 attacks.
+Lists that offered the zone first would hold 103 and 36 actions.
+
+**What this shows and does not.** The change does what it is for: self-play can
+now choose, and so try, a coordinated attack. Whether the search chooses a good
+one rests on the network's values, which learned from games without a successful
+invasion. Not shown: what training with the change would do, and so whether this
+design is the best one.
