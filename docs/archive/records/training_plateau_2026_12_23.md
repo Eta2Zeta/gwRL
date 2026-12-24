@@ -116,5 +116,11 @@ miss of 22.2. Each copy was trained once.
 - **Not excluded: that the setup costs accuracy.** At the owner's last Player
   Turn the trained copy still misses by 23 points, and with 8 of the 12 late
   games in its training by 26.
-- **One game teaches its own positions, not the plan.** The owner's decisions
-  of the other game rounds did not make the attack on Beiping likelier.
+- **One game teaches its own positions, not the plan.** The owner's 584
+  decisions of the other game rounds did not make the attack on Beiping
+  likelier. In 7 of them, in game rounds 1 to 3, the attack was legal and the
+  owner waited, but they are not the reason. A repeat with 24 new games and two
+  random orders of the samples (`few_games.py`, `few_train.py`) gave the 15
+  attacks 0.002 and 0.007 without those 7, 0.002 and 0.003 with them, and 0.004
+  twice without any decision of the owner. Only sending a second infantry after
+  the first became likelier, from 0.23 to between 0.36 and 0.64.

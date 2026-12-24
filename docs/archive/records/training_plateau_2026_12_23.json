@@ -957,6 +957,45 @@
    "before": 0.00094,
    "owner_decisions_all_rounds": 0.275,
    "owner_decisions_without_round_4": 0.00013
+  },
+  "repeat": {
+   "training_games": {
+    "opening": 9,
+    "owner_rounds_4_to_8": 15
+   },
+   "training_samples": 10059,
+   "owner_decisions_outside_round_4": 584,
+   "of_them_with_a_legal_attack_on_beiping_not_chosen": 7,
+   "beiping_attacks_total_prior_before_the_first_infantry": {
+    "before": 0.0168,
+    "no_owner_decisions": [
+     0.0037,
+     0.0044
+    ],
+    "without_round_4": [
+     0.0018,
+     0.0032
+    ],
+    "without_round_4_and_those_7": [
+     0.0066,
+     0.0024
+    ]
+   },
+   "before_the_second_infantry": {
+    "before": 0.2346,
+    "no_owner_decisions": [
+     0.2177,
+     0.2277
+    ],
+    "without_round_4": [
+     0.3635,
+     0.4689
+    ],
+    "without_round_4_and_those_7": [
+     0.6396,
+     0.4482
+    ]
+   }
   }
  }
 }
