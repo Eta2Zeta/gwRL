@@ -124,3 +124,38 @@ miss of 22.2. Each copy was trained once.
   attacks 0.002 and 0.007 without those 7, 0.002 and 0.003 with them, and 0.004
   twice without any decision of the owner. Only sending a second infantry after
   the first became likelier, from 0.23 to between 0.36 and 0.64.
+
+## One action for each unit
+
+The owner asked whether an attack's units, sent infantry first or fighter
+first, should be one choice. Measured with the newest network, without any
+training (`one_action_per_unit.txt`, `merged_*.log`, `attacks.jsonl`).
+
+- **The search stores each order as its own state.** After the owner's five
+  infantry and then a fighter into Beiping, or the fighter first, the network's
+  prediction (+7.78) and the legal actions are the same, but the planning key is
+  not: a battle lists its attackers in the order they joined.
+- **Most states of a search can be copies.** The search after the first infantry
+  held 874 states, 344 of them different for the game. Units that differ only in
+  their names make most of the copies: merging orders alone leaves 859. The
+  search before it held 880, 704 of them different.
+- **One infantry alone looks worse than none, the group better:**
+
+| Infantry sent into Beiping | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Predicted final score of the Axis | +4.60 | +4.18 | +6.51 | +7.61 | +8.12 | +8.50 |
+
+- **With an action that sends several infantry, the search attacks.** `merged.py`
+  writes the search out in Python. One action for each unit gave Beiping 15 of
+  800 simulations. Offering "send 1, 2, ... of them" in place of the copies gave
+  it 673 in each of three random orders, and the search chose to send 9 infantry
+  (4 of the 13 carry a mark left by an old sea voyage and formed a second group).
+  Merging the copies without a number gave it 4.
+- **It acts only where the network already rates the group higher.** At the start
+  of each of the owner's 19 land attacks, the search with numbers chose that
+  attack 3 times (Beiping and Suiyuan in game round 4, Ulyassutai in 10), the
+  present one never. In 10 of the other 16 the network rates the owner's whole
+  group below no attack at all.
+
+Not shown: how it plays whole games. The question is
+[Q-039](../../questions.md#open-questions).

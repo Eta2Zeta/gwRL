@@ -651,7 +651,10 @@ from a state always reaches the same state. The simulation copies a saved state 
 simulation has played from there yet, or to roll dice. In the toy example,
 simulation 4 follows A to RA in the tree alone, copies the saved RA and plays
 only x. Passing on an offer of declarations changes nothing in the game, so the
-state after a pass shares the saved copy of the state before it.
+state after a pass shares the saved copy of the state before it. Two orders of
+the same moves get a node each when the state records the order, as a battle's
+list of attackers does, and so do the moves of two identical units, which differ
+in name ([Q-039](../questions.md#open-questions)).
 
 **The dice.** Each simulation rolls its own dice, from a stream seeded per
 simulation, so one action can lead to different outcomes in different
@@ -5220,7 +5223,8 @@ kept that choice; what the rules forbid is an upgrade that would leave a
 transport with cargo it may not carry
 ([RCL-021](../../game_content/rules/source_answered_questions.md#rcl-021-upgrading-a-unit-aboard-a-transport)).
 Merging identical units touches the list of legal actions, the network input and
-the search, so it needs its own check.
+the search, so it needs its own check. At an attack the copies also hide the
+attack from the search: [Q-039](../questions.md#open-questions).
 
 **Measured:** the percentages above
 ([record](../archive/records/never_better_choices_2026_11_05.md)). Fewer legal

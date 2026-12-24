@@ -649,7 +649,42 @@ they act on all three reasons, and the owner's game is the only successful
 invasion the project has to learn from. After each night of training, the test
 is the owner's position in game round 4, before Japan's first attack, from
 which the newest network's Japan now ends with 13.9 land zones on average; then
-the 24 held-out seeds.
+the 24 held-out seeds. Q-039's change should be tried before the first of the
+three: with it the search began the attack on Beiping with the network as it is.
+
+### Q-039: Should one action send several identical units?
+
+**What the program does now.** Each unit's move is an action of its own. At the
+owner's position in game round 4, 13 identical infantry can attack Beiping, so
+the list of legal actions holds 13 copies of "send one infantry", and five
+infantry are five decisions in a row. The search judges the first of them
+alone, and one infantry alone looks worse to the network (+4.18) than none
+(+4.60), while five look better (+8.50). It gave each copy one simulation and
+never began the attack
+([record](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
+
+**Why it matters.** An attack is one plan, but it is never judged as one. The
+copies also fill the search: after the first infantry 344 of its 874 states were
+different for the game, because names and the order of the moves count.
+
+**Choices.**
+
+- **A, keep one action for each unit.**
+- **B, replace the copies with numbers:** "send 1", "send 2", up to all of the
+  identical units of a zone. The list grows no longer and every choice stays,
+  since "send 1" does. States that are the same for the game are stored once,
+  whatever the order of the moves. Infantry and a fighter stay two choices, in
+  either order.
+- **C, one action for a whole attack, all kinds of units together.** For Beiping
+  alone that is 223 actions in place of 17 under B, and Japan can attack many
+  zones.
+
+**Recommendation.** B, tried first in whole games from the owner's position in
+game round 4 with the newest network. In the search above, with nothing trained,
+it moved 673 of the 800 simulations to Beiping. It does not replace Q-038's
+changes to the values: at 16 of the owner's 19 land attacks it did not choose
+the owner's attack, in 10 of them because the network rates the whole attack
+below none.
 
 ## Open elsewhere
 

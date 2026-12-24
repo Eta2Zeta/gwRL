@@ -997,5 +997,155 @@
     ]
    }
   }
+ },
+ "one_action_per_unit": {
+  "states_of_the_800_simulation_search": {
+   "before_the_first_infantry": {
+    "held": 880,
+    "orders_merged": 878,
+    "different_for_the_game": 704
+   },
+   "after_the_first_infantry": {
+    "held": 874,
+    "orders_merged": 859,
+    "different_for_the_game": 344
+   }
+  },
+  "predicted_axis_score_by_units_in_beiping": [
+   4.6,
+   4.18,
+   6.51,
+   7.61,
+   8.12,
+   8.5,
+   8.68,
+   8.84,
+   8.94,
+   8.97,
+   8.76,
+   8.77,
+   8.56,
+   7.4,
+   6.16,
+   4.77
+  ],
+  "five_infantry_and_a_fighter": {
+   "infantry_first": 7.78,
+   "fighter_first": 7.78,
+   "same_legal_actions": true,
+   "same_planning_key": false
+  },
+  "simulations_on_beiping_of_800": {
+   "one_action_per_unit": [
+    15,
+    15,
+    15
+   ],
+   "copies_merged": [
+    4
+   ],
+   "numbers": [
+    673,
+    673,
+    673
+   ]
+  },
+  "owner_land_attacks": {
+   "4 land_china_beiping": {
+    "predicted_before_one_unit_all_units": "4.6 4.18 8.5",
+    "simulations_and_choice_now": "15 movement_route attack land_mongolia_kerulen x1",
+    "with_numbers": "673 movement_route attack land_china_beiping x9"
+   },
+   "5 land_china_shantung": {
+    "predicted_before_one_unit_all_units": "18.91 17.12 17.22",
+    "simulations_and_choice_now": "3 naval_start_move  x1",
+    "with_numbers": "3 naval_start_move  x1"
+   },
+   "7 land_china_tsinghai": {
+    "predicted_before_one_unit_all_units": "24.43 20.6 24.41",
+    "simulations_and_choice_now": "5 end_phase  x1",
+    "with_numbers": "5 movement_route attack land_mongolia_central_mongolia x2"
+   },
+   "8 land_china_yunnan": {
+    "predicted_before_one_unit_all_units": "26.79 27.89 27.89",
+    "simulations_and_choice_now": "14 movement_route attack land_china_sinkiang x1",
+    "with_numbers": "14 movement_route attack land_mongolia_central_mongolia x2"
+   },
+   "10 land_mongolia_central_mongolia": {
+    "predicted_before_one_unit_all_units": "35.38 37.14 37.03",
+    "simulations_and_choice_now": "14 naval_start_move  x1",
+    "with_numbers": "8 air_ground_attack land_mongolia_central_mongolia x1"
+   },
+   "4 land_china_suiyuan": {
+    "predicted_before_one_unit_all_units": "8.5 8.46 9.55",
+    "simulations_and_choice_now": "10 naval_start_move  x1",
+    "with_numbers": "646 movement_route attack land_china_suiyuan x6"
+   },
+   "6 land_china_suiyuan": {
+    "predicted_before_one_unit_all_units": "23.28 20.73 21.8",
+    "simulations_and_choice_now": "10 end_phase  x1",
+    "with_numbers": "10 end_phase  x1"
+   },
+   "7 land_china_kweichow": {
+    "predicted_before_one_unit_all_units": "24.41 26.07 27.67",
+    "simulations_and_choice_now": "15 movement_route attack land_china_yunnan x1",
+    "with_numbers": "15 movement_route attack land_china_yunnan x1"
+   },
+   "9 land_tibet": {
+    "predicted_before_one_unit_all_units": "28.79 23.81 23.41",
+    "simulations_and_choice_now": "11 movement_route attack land_mongolia_central_mongolia x1",
+    "with_numbers": "11 movement_route attack land_mongolia_central_mongolia x1"
+   },
+   "10 land_mongolia_ulyassutai": {
+    "predicted_before_one_unit_all_units": "37.03 38.41 38.16",
+    "simulations_and_choice_now": "130 naval_start_move  x1",
+    "with_numbers": "500 movement_route attack land_mongolia_ulyassutai x2"
+   },
+   "5 land_china_shensi": {
+    "predicted_before_one_unit_all_units": "20.28 20.02 19.1",
+    "simulations_and_choice_now": "10 end_phase  x1",
+    "with_numbers": "8 end_phase  x1"
+   },
+   "6 land_china_hunan": {
+    "predicted_before_one_unit_all_units": "18.06 15.27 15.57",
+    "simulations_and_choice_now": "8 end_phase  x1",
+    "with_numbers": "8 end_phase  x1"
+   },
+   "8 land_kwangtung": {
+    "predicted_before_one_unit_all_units": "26.5 26.63 26.33",
+    "simulations_and_choice_now": "23 air_ground_attack land_china_sinkiang x1",
+    "with_numbers": "15 movement_route attack land_mongolia_central_mongolia x2"
+   },
+   "9 land_china_sinkiang": {
+    "predicted_before_one_unit_all_units": "23.41 29.4 25.7",
+    "simulations_and_choice_now": "5 movement_route attack land_mongolia_central_mongolia x1",
+    "with_numbers": "4 movement_route attack land_mongolia_central_mongolia x1"
+   },
+   "11 land_mongolia_kobdo": {
+    "predicted_before_one_unit_all_units": "42.32 42.13 41.35",
+    "simulations_and_choice_now": "46 naval_start_move  x1",
+    "with_numbers": "19 naval_start_move  x1"
+   },
+   "5 land_china_hopeh": {
+    "predicted_before_one_unit_all_units": "20.37 20.38 19.49",
+    "simulations_and_choice_now": "40 naval_start_move  x1",
+    "with_numbers": "28 movement_route attack land_mongolia_central_mongolia x2"
+   },
+   "6 land_china_szechwan": {
+    "predicted_before_one_unit_all_units": "16.88 17.02 18.27",
+    "simulations_and_choice_now": "9 end_phase  x1",
+    "with_numbers": "9 end_phase  x1"
+   },
+   "8 land_china_sikang": {
+    "predicted_before_one_unit_all_units": "26.33 26.79 25.54",
+    "simulations_and_choice_now": "97 air_start_patrol sea_p14 x1",
+    "with_numbers": "23 movement_route attack land_mongolia_central_mongolia x2"
+   },
+   "10 land_mongolia_kerulen": {
+    "predicted_before_one_unit_all_units": "35.37 34.49 35.38",
+    "simulations_and_choice_now": "17 naval_start_move  x1",
+    "with_numbers": "20 naval_load  x1"
+   }
+  }
  }
 }
