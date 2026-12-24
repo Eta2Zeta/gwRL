@@ -388,9 +388,9 @@ player who invades well.
   play all three alliances from there, its kept decisions training it as now.
   Only the positions would be used, not the owner's moves: the network's Japan
   would start with the owner's army in place, its Allies would have to meet
-  it, and its values would learn how such games end. The starts would begin
-  late, from game round 8, and move earlier as the network's Japan comes to
-  hold as much land from them as the owner's did. Starting its games from
+  it, and its values would learn how such games end. The starts would be
+  spread over game rounds 4 to 11, so that the games after each round of
+  attacks show what those attacks were worth. Starting its games from
   states of one recorded human game, a reinforcement learner reached a score
   of 74,500 in Montezuma's Revenge, an Atari game on which reinforcement
   learning without demonstrations had made little progress; its authors found
@@ -418,11 +418,16 @@ of Japan's Player Turn of game round 4, against the network's Allies and
 Comintern, on 24 seeds of dice; the network's values along the owner's game;
 and the owner's next games.
 
-**Recommendation.** B and C together, as part of Q-038's choice B. B alone
-would teach little: from the owner's positions, on 23 December, the newest
-network did not attack, and took two or three land zones where the owner took
-all of them ([record](archive/records/training_plateau_2026_12_23.md)). Both
-are cheap to build: a game process plays the owner's move log again up to the
+**Recommendation.** B, as part of Q-038's choice D, and C only if the
+network's Japan then still does not prepare an invasion in game rounds 1 to 3.
+The newest network takes the owner's first attacks for a mistake: at the start
+of Japan's Player Turn of game round 5, after them, it predicts +17.1 for the
+Axis, against +28.5 one game round earlier. Its own games from these two
+positions end at +42.4 and +31.5. Games from the owner's positions taught a copy
+of it to read later conquests, while the owner's decisions taught only the
+positions they were made in
+([record](archive/records/training_plateau_2026_12_23.md)). B is cheap to
+build: a game process plays the owner's move log again up to the
 chosen Player Turn, as the
 [record of the game](archive/records/owner_game_axis_2026_12_08.md)'s script
 does, and rolls dice of its own from there. Until
@@ -642,15 +647,17 @@ meets the same wall: games without an invasion teach none.
      for the final score. The network keeps its policy; its value output
      starts from zero.
 - **C, only the exploration and the values,** without the owner's game.
+- **D, Q-039's change in place of 1, with 2 and 3,** and of 2 only the games
+  from the owner's positions.
 
-**Recommendation.** B. None of the three is shown to work alone: with half of
-every value taken from the board, the newest network played no better. Together
-they act on all three reasons, and the owner's game is the only successful
-invasion the project has to learn from. After each night of training, the test
-is the owner's position in game round 4, before Japan's first attack, from
-which the newest network's Japan now ends with 13.9 land zones on average; then
-the 24 held-out seeds. Q-039's change should be tried before the first of the
-three: with it the search began the attack on Beiping with the network as it is.
+**Recommendation.** D, once Q-039's change has passed its test in whole games.
+With more simulations alone the search never chose an attack on Beiping; with
+Q-039's change it did, with the network as it is. 2 and 3 are for the values,
+which rate the owner's first attacks as a loss (Q-033). Neither is shown to make
+Japan attack: with half of every value taken from the board, the newest network
+played no better. After each night of training, the test is the owner's position
+in game round 4, before Japan's first attack, from which the newest network's
+Japan now ends with 13.9 land zones on average; then the 24 held-out seeds.
 
 ### Q-039: Should one action send several identical units?
 
