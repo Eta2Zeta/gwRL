@@ -334,107 +334,6 @@ few days each, in place of the nightly training of `6-air-landing-fix`, the
 current part of the training run at 256×16
 ([`tools/nightly_campaign_training.sh`](../tools/nightly_campaign_training.sh)).
 
-### Q-033: Should self-play start some of its games from the positions of the owner's games, so that the network meets the invasion it does not find?
-
-**What the program does now.** Every self-play game starts from the scenario's
-opening position ([section 7.1 of the design
-document](design/README.md#71-a-training-iterations-games)), and the network
-plays all three alliances, or some of them against frozen networks of the same
-run (`OpponentPool` in `studies/campaign/opponent_pool.py`). In the owner's
-first game against a network, played on the [play
-page](../web/campaign_viewer/play.md) from 2 to 8 December 2026 as the Axis
-against the network after 333 opponent-pool network updates of the training run
-at 256×16, the owner's Japan attacked nothing in game rounds 1 to 3. It spent
-its income on Marines and Infantry, gathered 19 land units in Rehe and brought
-its fleet, carriers and transports off China's coast. In game round 4 it began
-five land battles, two from Rehe and three landings from the sea, and after that
-it attacked in every game round. It won all 23 land battles it began and took
-every land zone on the map, and the Axis ended at +110.95, against +29.1 at the
-start ([record](archive/records/owner_game_axis_2026_12_08.md)). The network's
-own Japan does not play so. In the 960 self-play games of the 48 network updates
-up to the one that wrote the owner's opponent, the Axis scored +25.7 on average
-and ended with 13.5 land zones
-([record](archive/records/training_256x16_pool_573_2026_12_04.md)). Played from
-the owner's seed by the same network in all three seats, Japan bought one Naval
-Transport and nothing more, gave 1,038 of its 1,398 actions to fleet orders, and
-the Axis ended at +29.25. To 14 of the owner's 15 attacks from Rehe in game
-round 4 the network, asked as the Axis, gave less probability than a choice at
-random would; at the start of the last Player Turn its values gave the
-Axis +45.1, where the wealth gave +111.0; and its KMT bought Cavalry and began no
-battle before game round 5.
-
-**Why it matters.** The training loop improves the network only in the states
-its self-play reaches ([why training stopped
-improving](design/README.md#why-did-training-stop-improving)). Its self-play has
-not reached an invasion like the owner's: the Axis ends its games with 13 to 14
-land zones on average in every block of network updates of the run's records.
-The invasion pays game rounds after its first steps, beyond what a search of 150
-to 800 simulations can follow, and the values, trained on games without it, rate
-its first steps below keeping still: during the owner's attacks of game round 4
-the network's searches rated the Axis at +14 to +24, against +23 to +27 before
-them. So the network's Japan does not learn to invade, its Allies do not learn
-to defend, and its values do not learn what an invasion's positions are worth;
-more games of the same self-play, or a cheaper search (Q-032, above), would meet
-the same wall (inferred). The owner's game is the only play the project has by a
-player who invades well.
-
-**Choices.**
-
-- **A, keep self-play as it is,** and measure each network also against the
-  owner's game, as below.
-- **B, start a share of self-play games from the owner's positions.** A
-  quarter of the games, say, would start from the owner's game at the start of
-  one of Japan's Player Turns, with dice of their own, and the network would
-  play all three alliances from there, its kept decisions training it as now.
-  Only the positions would be used, not the owner's moves: the network's Japan
-  would start with the owner's army in place, its Allies would have to meet
-  it, and its values would learn how such games end. The starts would be
-  spread over game rounds 4 to 11, so that the games after each round of
-  attacks show what those attacks were worth. Starting its games from
-  states of one recorded human game, a reinforcement learner reached a score
-  of 74,500 in Montezuma's Revenge, an Atari game on which reinforcement
-  learning without demonstrations had made little progress; its authors found
-  that the method failed on other games, varied between runs and needed
-  careful tuning
-  ([Salimans and Chen 2018](https://arxiv.org/abs/1812.03381)).
-- **C, also train the action probabilities toward the owner's actions,** at
-  the owner's 690 decisions with a choice, with a small weight beside the
-  search's visit shares, as DQfD learned from a few demonstrations
-  ([Hester et al. 2018](https://arxiv.org/abs/1704.03732)) and AlphaGo's first
-  network from people's games
-  ([Silver et al. 2016](https://doi.org/10.1038/nature16961)). One game is few
-  decisions, and the network learned that game's moves rather than its plan:
-  trained on the owner's decisions of the other game rounds, a copy gave the
-  15 attacks on Beiping 0.2% in all, against 1.7% before
-  ([record](archive/records/training_plateau_2026_12_23.md#is-the-networks-setup-the-cause)).
-- **D, a scripted Japan that plays the owner's plan, as a training opponent of
-  the network's Allies only,** choice B of Q-026 above: the Allies would learn
-  to defend, and the network's Japan would learn nothing from it.
-
-**How each would be measured.** Beside the 24 held-out seeds
-([section 10](design/README.md#10-measuring-strength)): the land the network's
-Japan holds at the end when it plays on from the owner's position at the start
-of Japan's Player Turn of game round 4, against the network's Allies and
-Comintern, on 24 seeds of dice; the network's values along the owner's game;
-and the owner's next games.
-
-**Recommendation.** B, as part of Q-038's choice D, and C only if the
-network's Japan then still does not prepare an invasion in game rounds 1 to 3.
-The newest network takes the owner's first attacks for a mistake: at the start
-of Japan's Player Turn of game round 5, after them, it predicts +17.1 for the
-Axis, against +28.5 one game round earlier. Its own games from these two
-positions end at +42.4 and +31.5. Games from the owner's positions taught a copy
-of it to read later conquests, while the owner's decisions taught only the
-positions they were made in
-([record](archive/records/training_plateau_2026_12_23.md)). B is cheap to
-build: a game process plays the owner's move log again up to the
-chosen Player Turn, as the
-[record of the game](archive/records/owner_game_axis_2026_12_08.md)'s script
-does, and rolls dice of its own from there. Until
-the owner answers, nothing feeds the owner's games into training: the play
-server trains nothing
-([section 9.5](design/README.md#95-playing-a-network-yourself)).
-
 ### Q-034: May a Japanese destroyer take a Marine aboard after moving farther than it may move with one?
 
 **What the program does now.** A Japanese Destroyer may carry one Marine,
@@ -618,46 +517,48 @@ stands ready to attack Beiping:
   values from game round 9 on.
 
 **Why it matters.** More of the same training, or a cheaper search (Q-032),
-meets the same wall: games without an invasion teach none.
+meets the same wall: games without an invasion teach none. In 24 games of the
+newest network against itself, Japan attacked land zones in China 6 times over
+land, never with more than 3 units
+([record](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
+The owner ruled out training on their own game (Q-033, [answered](#answered)):
+self-play has to find the attack.
 
 **Choices.**
 
 - **A, go on as before.**
-- **B, change all three, and go on from the newest network:**
-  1. **More simulations for actions the policy is against:** KataGo's noise,
-     alpha 10.83 divided by the number of legal actions, and its forced
-     playouts with policy target pruning
-     ([Wu 2019](https://arxiv.org/abs/1902.10565), sections 2 and 3.2), which
-     give an action the noise favours a minimum of simulations and take the
-     forced ones out of the training target unless the action proves good. At
-     the Beiping decision that noise alone gave an attack 8 to 12 simulations
-     in 5 of 6 searches; the present noise gave one 6 in one search of 6. None
-     reached the battle, and the attack's average result rose from +4.2 to
-     about +5.6, below the best action's +7.4. So this change helps only once
-     the values rate an attack under way higher, which 2 and 3 are for.
-  2. **The owner's game as a teacher:** Q-033's choices B and C. In a [test on
-     23 December](archive/records/training_plateau_2026_12_23.md#is-the-networks-setup-the-cause)
-     games from the owner's positions taught a copy of the network within
-     minutes to read later conquests (B). The owner's decisions taught it the
-     attack on Beiping only when they included that attack (C).
+- **B, three changes, and go on from the newest network:**
+  1. **Q-039's change,** which makes an attack with several units one action.
+  2. **Attacks tried on purpose:** in a small share of the self-play games the
+     program sends a group of units, drawn at random, into an enemy land zone,
+     the network plays on, and only the decisions after that attack become
+     training samples. The final scores then correct the values of attacks that
+     the search would not play. KataGo, trained by self-play alone, branches 5%
+     of its games with a move picked from 3 to 10 random ones
+     ([Wu 2019](https://arxiv.org/abs/1902.10565), Appendix D).
   3. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,
      trained toward the final score less that score. The values still stand
      for the final score. The network keeps its policy; its value output
      starts from zero.
-- **C, only the exploration and the values,** without the owner's game.
-- **D, Q-039's change in place of 1, with 2 and 3,** and of 2 only the games
-  from the owner's positions.
+- **C, more simulations for actions the policy is against, in place of 1 and
+  2:** KataGo's noise, alpha 10.83 divided by the number of legal actions (Wu
+  2019, section 2). At the Beiping decision it gave one attack 8 to 12
+  simulations in 5 of 6 searches, but the attack's average result stayed at
+  about +5.6, below the best action's +7.4: each try sends one infantry.
 
-**Recommendation.** D, once Q-039's change has passed its test in whole games.
-With more simulations alone the search never chose an attack on Beiping; with
-Q-039's change it did, with the network as it is. 2 and 3 are for the values,
-which rate the owner's first attacks as a loss (Q-033). Neither is shown to make
-Japan attack: with half of every value taken from the board, the newest network
-played no better. After each night of training, the test is the owner's position
-in game round 4, before Japan's first attack, from which the newest network's
-Japan now ends with 13.9 land zones on average; then the 24 held-out seeds.
+**Recommendation.** B, with 1 first, once it has passed its test in whole
+games. With it the search began the attack on Beiping with the network as it
+is. 2 is for the attacks whose values are wrong: at the start of the owner's
+game round 5, after their first attacks, the network predicts +17.1 for the
+Axis, against +28.5 one game round earlier, while its own games from the two
+positions end at +42.4 and +31.5. 2 and 3 are not tested; half of every value
+taken from the board, without training, did not make the newest network play
+better. After each night of training, the tests are the attacks on China in games
+from the opening; the owner's position in game round 4, before Japan's first
+attack, from which the newest network's Japan now ends with 13.9 land zones on
+average; and the 24 held-out seeds.
 
 ### Q-039: Should one action send several identical units?
 
@@ -982,3 +883,9 @@ the page that now states it.
   measured and unbuilt. Stated in
   [section 9.3 of the design document](design/README.md#93-what-a-larger-network-and-a-longer-search-cost),
   under *When memory would limit*.
+- **Q-033**, whether self-play should start some of its games from the positions
+  of the owner's games, or train toward the owner's actions. Answered by the
+  owner on 24 December 2026: no. Self-play is to find its own strategies, as
+  AlphaGo Zero did, and not lean on a person's; what it needs is a way to try
+  coordinated attacks (Q-038 and Q-039). The owner's games stay tests. Stated in
+  [section 10 of the design document](design/README.md#games-against-a-person).

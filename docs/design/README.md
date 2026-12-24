@@ -3939,7 +3939,9 @@ choice at random would
 game says little about strength in general. It showed what the held-out
 evaluations cannot, since no scripted policy prepares an invasion: how far one
 outscores the network's Japan, and how little the network's Allies and values
-make of it ([Q-033](../questions.md#open-questions)).
+make of it. The owner's games stay tests: no training uses their positions or
+actions, so that the network finds its own strategies
+([Q-033](../questions.md#answered)).
 
 ### Losses on fresh games
 
@@ -4922,7 +4924,7 @@ while Japan's wealth gained 17.5 in the same Player Turn, and Japan took
 their land by game round 9. So under these weights a prepared invasion beats
 keeping still, at least against the network's Allies; that the network's Japan does not find one is a
 matter of what it has learned ([above](#why-did-training-stop-improving),
-[Q-033](../questions.md#open-questions)), not of the objective.
+[Q-038](../questions.md#open-questions)), not of the objective.
 
 **Would settle it:** the same measurements, on all 24 held-out seeds, of a
 training run under another objective, if the owner chooses one: under these
@@ -5144,7 +5146,7 @@ three game rounds, then invaded and took every land zone of the KMT, the CCP
 and Mongolia, while the network's KMT bought Cavalry and began no battle
 before game round 5
 ([record](../archive/records/owner_game_axis_2026_12_08.md),
-[Q-033](../questions.md#open-questions)).
+[Q-038](../questions.md#open-questions)).
 
 **How historical opponent diversity works in the code.** To run mixed-opponent
 games on the Mac's GPU under the 8-core / 20 GB allowance without splitting

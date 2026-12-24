@@ -157,5 +157,13 @@ training (`one_action_per_unit.txt`, `merged_*.log`, `attacks.jsonl`).
   present one never. In 10 of the other 16 the network rates the owner's whole
   group below no attack at all.
 
+- **Self-play almost never attacks China.** In the 24 games of the newest network
+  against itself on the held-out seeds, Japan made 83 attacks over land with 1 to
+  5 units, 77 of them outside China proper, most in Mongolia, where one unit can
+  be enough. The 6 into China had at most 3 units; the owner made 13 such attacks
+  in one game, with up to 10. The network's priors for five units sent into
+  Beiping one after the other, 0.017, 0.235, 0.091, 0.062 and 0.041, multiply to
+  9 in 10 million.
+
 Not shown: how it plays whole games. The question is
 [Q-039](../../questions.md#open-questions).
