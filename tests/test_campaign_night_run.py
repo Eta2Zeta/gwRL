@@ -5,6 +5,7 @@ import json
 import tempfile
 import time
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
@@ -53,8 +54,14 @@ class SampleFractionTests(unittest.TestCase):
             return self.play(fraction, rounds, **settings), searches
 
     def test_keeping_fewer_samples_plays_the_same_game_when_kept_decisions_are_searched_alike(self):
-        # Without exploration noise and kept_simulations, a kept decision is searched as any other.
-        everything, some = self.play(1.0, root_noise=False), self.play(.25, root_noise=False)
+        # A kept decision gets all its simulations new, any other counts the visits of the reused tree among
+        # them (count_reused_visits), and only a kept one gets exploration noise. Without both differences the
+        # share of decisions kept changes nothing in the game.
+        def alike(env, evaluator, config, *, add_root_noise, tree=None):
+            return search_decision(env, evaluator, replace(config, count_reused_visits=False),
+                                   add_root_noise=add_root_noise, tree=tree)
+        with patch("studies.campaign.learning.search_decision", alike):
+            everything, some = self.play(1.0, root_noise=False), self.play(.25, root_noise=False)
         self.assertTrue(everything["terminal"])
         self.assertEqual(some["events"], everything["events"])
         self.assertEqual(some["counts"], everything["counts"])
