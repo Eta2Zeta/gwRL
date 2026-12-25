@@ -1665,7 +1665,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                     validateFlight(s, id, path, true, true).allowed)
                     for (const auto &[bid, b] : s.battles)
                         if (b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
-                            !marked(b.flags, mark::finished) &&
+                            !marked(b.flags, mark::attrition) && !marked(b.flags, mark::finished) &&
                             (b.stage == "awaiting_combat_rules" || b.stage == "naval_declared")) {
                             if (flightKeepsLanding(s, id, path))
                                 out.push_back(action(s, s.currentNation(), "air_screen_continue",

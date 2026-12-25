@@ -442,11 +442,13 @@ void aircraftTakeNoPartInAnAttritionAttack() {
   add(s, "guns", "advanced_artillery", "japan", beiping);
   add(s, "plane", "fighter", "japan", beiping);
   add(s, "defender", "infantry", "kmt", hopeh);
+  add(s, "enemy_plane", "fighter", "kmt", hopeh);
   s.captureTurnStart();
   Engine e(s, rules());
   choose(e, "land_declare_attrition", [](const auto &a) { return a.parameters.require("zone").asString() == hopeh; });
   const auto actions = e.legalActions();
-  check(std::none_of(actions.begin(), actions.end(), [](const auto &a) { return a.kind == "air_support"; }),
+  check(std::none_of(actions.begin(), actions.end(),
+                     [](const auto &a) { return a.kind == "air_support" || a.kind == "air_screen_continue"; }),
         "An aircraft may join an attrition attack");
   choose(e, "air_ground_attack", [](const auto &a) { return a.parameters.require("path").asArray().back().asString() == hopeh; });
   check(e.state().battles.size() == 2, "An aircraft's attack beside an attrition attack is no battle of its own");

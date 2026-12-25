@@ -3,7 +3,7 @@
   "scope": "Evidence index for all rows of the core rules ledger. A listed focused fixture exercises the named mechanic; it is not a claim that every clause or legal position has exhaustive coverage. Full initial-state campaign traces are separately recorded.",
   "ledger_sha256": "d492cd4cc8ed71cfecdbb9870a7b7d530f2008f27f9eef77322252870153ff2b",
   "evidence_file_sha256": {
-    "src/air.cpp": "d5b22e4951ed1d9dc639a9c222225279fd0710499f6b6e4ce5bb9b074bc0798b",
+    "src/air.cpp": "9f5759d30039cdc84c0c2572b1cae0a46f9af2e473c6fb91d7306854c84f63a9",
     "src/campaign_objective.cpp": "2bd3113cbe9d9f9923e53b473d83ef4a1eefd9dce0a9a9eeccac4abffea53541",
     "src/campaign_runtime.cpp": "05699310359ed357298b7590dd68eea5876a23236217694eb525b9ac18eb7c98",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
@@ -20,7 +20,7 @@
     "src/politics_warlords.cpp": "ad77f9a0a1905187c32c08e05f39467f0752c3a3a6831b916120d2afc0a7d9fb",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
     "tests/air_logistics_tests.cpp": "774247565026cdd6ea6dc7e91d07196e0198190aa90533d3b3e42ae3b82d84a8",
-    "tests/air_mission_tests.cpp": "21ab4cfa2a372468224ed6fa264a441cabe10f9f8d2ee0bf1c7d1a00cceecf99",
+    "tests/air_mission_tests.cpp": "f00619d2870b18ce99436dfc2412aee838769b38f07848f653d13701dc894b3e",
     "tests/air_tests.cpp": "5dcdd88671c30b54ad11bfa9aeb377cfeef6e88ae1e02f850637d63ab974e067",
     "tests/campaign_env_tests.cpp": "b3270902ba72325de57e936aec18831f68a033f9ea1e7399c5f21e80b016896e",
     "tests/campaign_integration_tests.cpp": "6107e6f61a1498ab02e1a85f12b69ea2bf8d07a1675fbc55b7e69e5d78d7ee3e",
