@@ -513,6 +513,22 @@ void fortificationConstrainsApproach() {
               e.legalActions().front().parameters.require("unit").asString() == "a",
           "Fort hit escaped protected approach");
 }
+// Marines that cross a Narrow Crossing make an amphibious assault (RB 1.9),
+// also when an aircraft or a unit from another zone began the battle.
+void aCrossingMakesAnAmphibiousAssaultWhoeverWentFirst() {
+    for (const bool marineFirst : {true, false}) {
+        auto s = fixture();
+        add(s, "plane", "japan", hopeh, "fighter");
+        add(s, "marine", "japan", hopeh, "marine");
+        s.units.at("marine").commitments.insert(mark::amphibious_assault);
+        Id joined;
+        for (const Id& unit : marineFirst ? std::vector<Id>{"marine", "plane"} : std::vector<Id>{"plane", "marine"})
+            joined = battle(s, {unit}, {{unit, beiping}});
+        check(s.battles.size() == 1 && s.battles.at(joined).attackers.size() == 2 &&
+                  flag(s.battles.at(joined).flags, mark::amphibious_assault),
+              "A battle that Marines cross into is no amphibious assault");
+    }
+}
 void attritionIsSeparateAndNoReturnFire() {
     auto s = fixture();
     clearTerrain(s, hopeh);
@@ -1245,6 +1261,7 @@ int main() {
                  {"city round limit", cityRoundLimitAndRetreatChoice},
                  {"terrain and Dug In", terrainAndJapaneseModifiers},
                  {"fort approach", fortificationConstrainsApproach},
+                 {"amphibious mark of a crossing", aCrossingMakesAnAmphibiousAssaultWhoeverWentFirst},
                  {"attrition", attritionIsSeparateAndNoReturnFire},
                  {"choice state and rollback", choiceChangesPlanningKeyAndForgedCasualtyRollsBack},
                  {"Strategic Rocket casualty and replay", strategicRocketsAreNotCombatCasualties},

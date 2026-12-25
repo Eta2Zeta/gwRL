@@ -40,7 +40,7 @@ and a unit spends it as it goes (`validateRoute`):
 | Way | Phase | What it is |
 | --- | --- | --- |
 | Ordinary | Combat Movement, Noncombat Movement | The unit walks, spending its movement allowance |
-| Narrow crossing | Combat Movement, Noncombat Movement | Across a strait between two land zones. It carries a limited number of units and can be closed by enemy ships in the sea it crosses. Only infantry-class units cross outside combat, and only Marines attack across one. |
+| Narrow crossing | Combat Movement, Noncombat Movement | Across a strait between two land zones. It carries a limited number of units and can be closed by enemy ships in the sea it crosses. Only infantry-class units cross outside combat, and only Marines attack across one, which makes the battle an amphibious assault (rulebook 1.9, page 16). |
 | Blitz | Combat | Armour that won its battle within two combat rounds moves on, with the companions paired to it ([land combat](land_combat.md)) |
 | Strategic rail | Noncombat Movement | The unit rides the railroads as far as they are connected and usable, and then cannot move again |
 

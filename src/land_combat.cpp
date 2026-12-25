@@ -1179,6 +1179,8 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
                 o[unit] = V(zoneName(s, origins.at(unit)));
                 if (ground(s, s.units.at(unit)) && !airborne(s.units.at(unit)) &&
                     !amphibious(s.units.at(unit))) landEntries.emplace_back(zoneName(s, origins.at(unit)));
+                // Marines may cross a Narrow Crossing (RB 1.9) after other units went.
+                if (amphibious(s.units.at(unit))) b.flags[mark::amphibious_assault] = 1;
             }
             put(b, "origins", V(o));
             put(b, "land_entry_origins", V(std::move(landEntries)));
