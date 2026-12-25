@@ -3,7 +3,7 @@
   "scope": "Evidence index for all rows of the core rules ledger. A listed focused fixture exercises the named mechanic; it is not a claim that every clause or legal position has exhaustive coverage. Full initial-state campaign traces are separately recorded.",
   "ledger_sha256": "d492cd4cc8ed71cfecdbb9870a7b7d530f2008f27f9eef77322252870153ff2b",
   "evidence_file_sha256": {
-    "src/air.cpp": "5c1bf261321560e0192cdda98408aed7b88c4eb7b552d2614d368aa4f813c919",
+    "src/air.cpp": "4025f6a7eed6738959fea2f696a6f6b40fa2b1ca98326bf0b1ccf15460e3329e",
     "src/campaign_objective.cpp": "2bd3113cbe9d9f9923e53b473d83ef4a1eefd9dce0a9a9eeccac4abffea53541",
     "src/campaign_runtime.cpp": "05699310359ed357298b7590dd68eea5876a23236217694eb525b9ac18eb7c98",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
@@ -14,7 +14,7 @@
     "src/movement.cpp": "104d0fbaf541998e3fa1f245cbf5c72f03f04320732c8b1e26300baef4d777d8",
     "src/naval_combat.cpp": "febf83872c98152c43500d76596a551f78b52be3076d74a3b126336ab84b4bfb",
     "src/naval_movement.cpp": "0962bcdced6a36708a7cd80212ddeafbf2d3f42166cb0dd7e196c6bf0873543f",
-    "src/naval_operations.cpp": "4617ccacb84589d8f752a23fae157b9dfb527b6c4c024c95c7348df36b73196d",
+    "src/naval_operations.cpp": "f45ded39b44dccc9a114d7b2630ef52013f1d23ebbd041018d9225b6738436f3",
     "src/politics.cpp": "0641f97d2ae3638a9b33f4284ff73cc0bc90382e1809269712cc7e29dc03bd72",
     "src/politics_influence.cpp": "74e8e82a6af52b902fe666685adf28cb0bc762e72a5b6d542b62584940d134ed",
     "src/politics_warlords.cpp": "ad77f9a0a1905187c32c08e05f39467f0752c3a3a6831b916120d2afc0a7d9fb",
@@ -34,7 +34,7 @@
     "tests/movement_tests.cpp": "d5f1d499ed2520dc952f2c2e97787ec70777ddf949faa40b8072e1d8ddc82810",
     "tests/naval_combat_tests.cpp": "93eb5e2c31d0d1591b722677d56fb9cb847cfc1cbfaa3d7a7ef559611b3a15d7",
     "tests/naval_movement_tests.cpp": "8357a517295e8e477767a8518c1df73e9115e02cc8ffacae089302bbcbaef247",
-    "tests/naval_operations_tests.cpp": "af910d6d8d5bfdd0607b201364fb492d024a547fb7acea5c4f22edbb16644138",
+    "tests/naval_operations_tests.cpp": "4c0beef1915bc6ce625e0b3ffe7f456f15a040eef42e17c4556b76ae1a400b32",
     "tests/politics_influence_tests.cpp": "69fba5d75fb4892ca40f70cf3ba10d19a31bba43dfa42aa841ea7957ea298486",
     "tests/politics_tests.cpp": "1c163691054e1e375b6349600571f32d9a11028008edd8dcfe28471f0733d16c",
     "tests/politics_warlords_tests.cpp": "3445cefcc20aa0b853d618ad0dbafeed6a6859418f8336c73985816be1e5c8ea"
@@ -1989,7 +1989,7 @@
         {
           "file": "tests/naval_operations_tests.cpp",
           "symbol": "japanAndDadaoNeverAttackOneZone",
-          "line": 1670,
+          "line": 1708,
           "behavior_assertions": [
             "Dadao could not attack Rehe before Japan did",
             "Dadao was offered an attack on the zone Japan's assault attacks",
@@ -2009,7 +2009,7 @@
         {
           "file": "tests/naval_operations_tests.cpp",
           "symbol": "noBlitzIntoTheZoneTheOtherAttacked",
-          "line": 1744,
+          "line": 1782,
           "behavior_assertions": [
             "Japan's armour could not blitz into Rehe",
             "Japan's armour blitzed into the zone Dadao had attacked",
@@ -2517,7 +2517,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         },
         {
           "file": "src/land_combat.cpp",
@@ -3645,7 +3645,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         }
       ],
       "fixtures": [
@@ -4601,7 +4601,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         },
         {
           "file": "src/naval_combat.cpp",
@@ -4762,7 +4762,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         },
         {
           "file": "src/land_combat.cpp",
@@ -4819,7 +4819,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         },
         {
           "file": "src/land_combat.cpp",
@@ -5233,12 +5233,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1170
+          "line": 1169
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 789
+          "line": 788
         }
       ],
       "fixtures": [
@@ -5302,7 +5302,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1138
+          "line": 1137
         }
       ],
       "fixtures": [
@@ -5549,12 +5549,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1165
+          "line": 1164
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1002
+          "line": 1001
         }
       ],
       "fixtures": [
@@ -6437,7 +6437,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1002
+          "line": 1001
         }
       ],
       "fixtures": [

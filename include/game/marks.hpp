@@ -88,7 +88,6 @@ using MarkId = Number<MarkKind>;
     X(amphibious_assault, "amphibious_assault", "", unit | battle) \
     X(amphibious_preparation, "amphibious_preparation", "", battle) \
     X(amphibious_sequence, "amphibious_sequence", "", game) \
-    X(amphibious_transport, "amphibious_transport", "unit", unit) \
     X(artillery_city_bombing, "artillery_city_bombing", "", battle) \
     X(assault_declared, "assault_declared", "", unit) \
     X(assault_zone, "assault_zone", "zone", unit) \

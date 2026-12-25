@@ -254,7 +254,6 @@ void beginAssaultLand(State &s, const Id &id) {
     u.commitments.insert(mark::combat_move);
     u.movementRemaining = 0;
     u.turnFlags[mark::from_attack_naval_transport] = attackTransport;
-    u.gameFlags[MarkKey(mark::amphibious_transport, transport)] = 1;
     attackers.push_back(c);
     origins[c] = water;
   }
@@ -1202,7 +1201,6 @@ void releaseAmphibiousReserves(State &s, const Id &battle) {
       u.commitments.insert(mark::amphibious_assault);
       u.commitments.insert(mark::combat_move);
       u.movementRemaining = 0;
-      u.gameFlags[MarkKey(mark::amphibious_transport, transport)] = 1;
       b.attackers.push_back(id);
       origins[id] = V(water);
     }

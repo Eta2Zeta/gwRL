@@ -129,13 +129,20 @@ void NavalRules::beginTurn(State &s) const {
   if (gameplay_)
     gameplay_->beginTurn(s);
   beginNavalMovementTurn(s);
-  for (auto &[id, unit] : s.units)
-    if (movementController(s, unit.owner) &&
-        unit.gameFlags.contains(mark::skeleton_crew) &&
+  for (auto &[id, unit] : s.units) {
+    if (!movementController(s, unit.owner))
+      continue;
+    // When a unit was last loaded or put ashore in a port binds it only until
+    // its next turn. Kept longer, the marks would tell units apart that are
+    // alike in every rule, and an attack asks about each kind (unitGroups).
+    unit.gameFlags.erase(mark::naval_loaded_completed_turns);
+    unit.gameFlags.erase(mark::port_unloaded_round);
+    if (unit.gameFlags.contains(mark::skeleton_crew) &&
         unit.gameFlags.at(mark::skeleton_crew) &&
         !unit.gameFlags.contains(mark::skeleton_crew_until_own_turn))
       unit.gameFlags[mark::skeleton_crew_until_own_turn] =
           navalCompletedTurns(s, unit.owner) + 1;
+  }
 }
 void NavalRules::finishPhase(State &s) const {
   callOffUnclearedAssaults(s);

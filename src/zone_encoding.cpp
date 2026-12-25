@@ -168,7 +168,7 @@ const std::vector<std::string> kUnitBaseStats{"count", "move_0", "move_1", "move
                                               "origin_elsewhere", "attacker", "defender"};
 const std::vector<std::string> kTopUnitFlags{
     "air_battle", "air_combat", "air_in_flight", "air_landed_after_combat", "air_screening_ready",
-    "air_screening_wait", "air_transport_unloaded", "airborne_assault", "amphibious_assault", "amphibious_transport",
+    "air_screening_wait", "air_transport_unloaded", "airborne_assault", "amphibious_assault",
     "assault_declared", "assault_zone", "attrition", "blitz_eligible", "blitz_from", "blitz_to", "blitz_with",
     "captured_port_pending", "combat_move", "crossed_enemy_fortification", "from_attack_naval_transport", "in_port",
     "land_retreating", "launched_from_carrier", "map_range", "maritime_air_patrol",
@@ -180,7 +180,7 @@ const std::vector<std::string> kTopUnitFlags{
 // Unit marks whose argument names a place; the unit is also counted there.
 // route and turn_origin are the unit's own route and the zone its turn began in.
 const std::vector<std::string> kRefKinds{
-    "air_battle", "air_defending_carrier", "air_scramble_origin", "air_scramble_source", "amphibious_transport",
+    "air_battle", "air_defending_carrier", "air_scramble_origin", "air_scramble_source",
     "assault_zone", "blitz_from", "blitz_to", "blitz_with", "captured_port_pending", "in_port", "naval_last_origin",
     "naval_scramble_origin", "naval_start_sea", "naval_strategic_destination", "repair_at", "route", "ship_crew",
     "towed_by", "towing", "turn_origin"};

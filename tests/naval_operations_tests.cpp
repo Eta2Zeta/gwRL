@@ -1619,6 +1619,44 @@ void militiaStepAshoreWhenTheirShipBerths() {
   choose(e, "naval_unload", [](const Action &a) { return a.parameters.require("unit").asString() == "n"; });
   check(offered(e, "end_phase"), "Militia ashore at home still held the phase");
 }
+// Units that are alike in every rule are asked about together in an attack
+// (unitGroups), so how a unit came must leave no mark on it once it no longer
+// binds the unit: when its nation's next turn begins.
+void aRideLeavesNoMarkOnceTheNextTurnBegins() {
+  auto s = fixture(Phase::NonCombatMovement);
+  for (const auto &[id, f] : loadScenario(std::filesystem::path(GWRL_SOURCE_DIR) /
+                                          "game_content/scenarios/japan_china_1936").facilities)
+    if (f.zone == zoneNumber(s, honshu))
+      s.facilities.insert_or_assign(id, f);
+  for (const auto &ship : {Id("t"), Id("u")})
+    add(s, ship, "naval_transport", "japan", "sea_p15");
+  for (const auto &unit : {Id("stayed"), Id("unloaded"), Id("berthed")})
+    add(s, unit, "infantry", "japan", honshu);
+  Engine e(s, rules());
+  const auto load = [&](const Id &ship, const Id &unit) {
+    choose(e, "naval_load", [&](const Action &a) {
+      return a.parameters.require("transport").asString() == ship && a.parameters.require("unit").asString() == unit;
+    });
+  };
+  load("t", "unloaded");
+  choose(e, "naval_unload");
+  load("u", "berthed");
+  choose(e, "naval_enter_port", [](const Action &a) {
+    return a.parameters.require("unit").asString() == "u" && a.parameters.require("unload").asBool();
+  });
+  for (const auto &unit : {Id("unloaded"), Id("berthed")})
+    check(!e.state().units.at(unit).carriedBy && !e.state().units.at(unit).gameFlags.empty(),
+          "The unit was not carried, or nothing says so for the rest of its turn");
+  auto next = e.state().clone();
+  next.units.at("stayed").gameFlags[mark::air_allied_loaded_turn] = static_cast<int>(next.clock.playerTurnSerial + 1);
+  ++next.clock.roundIndex;
+  next.clock.playerTurnSerial += next.definition->turnOrder.size();
+  for (auto &[nation, turns] : next.completedTurns)
+    ++turns;
+  rules()->beginTurn(next);
+  for (const auto &unit : {Id("stayed"), Id("unloaded"), Id("berthed")})
+    check(next.units.at(unit).gameFlags.empty(), "How " + unit + " came still marks it in the next turn");
+}
 // The zone an attack goes into: an assault's or attrition attack's zone, or the
 // end of a move's or a flight's path; and the unit that attacks.
 Id attackTarget(const Action &a) {
@@ -1768,6 +1806,7 @@ int main() {
              {"militia stay home at sea", militiaNeitherAttackNorLeaveHomeBySea},
              {"militia end movement ashore at home", militiaEndEachMovementAshoreAtHome},
              {"militia land when their ship berths", militiaStepAshoreWhenTheirShipBerths},
+             {"a ride leaves no mark in the next turn", aRideLeavesNoMarkOnceTheNextTurnBegins},
              {"sea clearance", seaMustBeClearedBeforeAssault},
              {"waiting second wave", waitingArmorRemainsAboardUntilFoothold},
              {"shore and coastal fire", shoreBombardmentAndCoastalFirstStrike},

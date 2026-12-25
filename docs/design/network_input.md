@@ -54,11 +54,11 @@ process spent per game in the 2 November profile: about 4%, a rough estimate.
 The input for one decision is one bundle with three parts:
 
 1. **The zone features:** each of the 37 zones (31 land and 6 sea) has values for
-   the same list of 35,354 zone features.
+   the same list of 34,994 zone features.
 2. **The global features:** 2,786 features about the state as a whole: the game
    round, the phase, whose turn it is, treasuries, wars and so on.
 3. **The action features:** every legal action has values for the same list of
-   11,091 action features about itself.
+   10,935 action features about itself.
 
 **A real decision** (game seed 5): the CCP's first Combat Movement decision of
 game round 1, chosen by the Comintern player. It has 5 legal actions, attacks on
@@ -124,9 +124,9 @@ The largest zone feature families:
 
 | Feature family | Features | Asks, for one zone |
 | --- | ---: | --- |
-| `unit_stat` | 11,881 | how many units of an alliance and type have a condition: damaged, moved, movement points left, landed after combat, ... |
+| `unit_stat` | 11,701 | how many units of an alliance and type have a condition: damaged, moved, movement points left, landed after combat, ... |
 | `battle_data_unit`, `battle_data_zone` | 8,365 | what a battle's notes say about unit types and zones |
-| `unit_reference_here` | 3,781 | how many units, by alliance and type, point at this zone, and why: a blitz destination, an assault target, a route, ... |
+| `unit_reference_here` | 3,601 | how many units, by alliance and type, point at this zone, and why: a blitz destination, an assault target, a route, ... |
 | `battle_data_word` | 3,706 | which words a battle's notes hold, such as the battle's next step or its situation |
 | `unit_facility` | 1,601 | units inside a facility, by type and facility type |
 | `units` | 586 | how many units of each nation and type are here |
@@ -200,7 +200,7 @@ land taken in a battle counts at the next decision
 
 ### Every legal action has the same features
 
-Every legal action has values for the same fixed list of 11,091 action features.
+Every legal action has values for the same fixed list of 10,935 action features.
 So every legal action is a feature vector of the same length, a row of the
 action feature matrix, almost all zeros, and only its non-zero feature values are
 stored. An action has non-zero values only for the features that apply to it:
@@ -768,6 +768,10 @@ nation; a rare situation keeps its feature.
   an "other" column nothing wrote, out of `unit_reference_here` and
   `unit_reference_place`. And `unit_flag` now asks only about the three unit
   classes a unit type has, not about an "other" class.
+- **A mark no rule reads.** A unit that landed from a transport kept a mark with
+  the transport's name for the rest of the game, and no rule read it. The mark
+  and its 516 features went on 25 December 2026, since they told apart units that
+  are alike in every rule.
 - **Facts that never change.** A feature with one possible value tells no two
   states apart. Every nation but Dadao is in every game (`alwaysInGame` in
   `src/politics.cpp`); Japan, the KMT, the CCP and Mongolia each have one
@@ -848,14 +852,16 @@ features*:
 - the 160 directed borders, with 22 static features each, such as rivers, narrow
   crossings, railway connections and terrain.
 
-The layout version, now `campaign-zone-v1-57ae41ce357b0730`, is a hash of every
+The layout version, now `campaign-zone-v1-a9564486e62fb17f`, is a hash of every
 feature name and every static feature. A network refuses inputs of another
 layout, and a training run cannot resume across a layout change. It last changed
 on 25 December 2026, when an attack on a land zone became one order: 64 features
 were added, the 19 of the order in the state ([section 4](#4-the-zone-features))
-and 45 of its actions ([example 1](#example-1-how-many-cavalry-attack)). Since a
-new feature's embedding starts at zero, a network of the layout before keeps all
-it has learned when its embeddings are moved to the same features' new places.
+and 45 of its actions ([example 1](#example-1-how-many-cavalry-attack)), and the
+516 of a mark that no rule reads were removed ([section
+8](#8-features-removed-as-impossible)). Since a new feature's embedding starts at
+zero, a network of the layout before keeps what it has learned of every feature
+that stays when its embeddings are moved to the same features' new places.
 
 ## 10. Why the encoder translates names
 

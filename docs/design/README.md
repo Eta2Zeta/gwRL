@@ -847,7 +847,7 @@ These are all the non-zero feature values of the zone Shensi at decision 612:
 | `unit_stat:comintern:mountain_infantry:move_1` | 1 | ... with 1 movement point left |
 | `rail_to:land_china_hopeh` | 1 | a railroad runs from here to Hopeh |
 
-Shensi's other 35,345 zone features have the value 0. Hopeh, next door, has 28
+Shensi's other 34,985 zone features have the value 0. Hopeh, next door, has 28
 non-zero feature values: the KMT holds it and is building a fortification and a
 major shipyard there, and none of its features says a unit is there.
 
@@ -856,12 +856,12 @@ major shipyard there, and none of its features says a unit is there.
 The input for one decision has three parts:
 
 1. **The zones:** each of the 37 zones of the board (31 land, 6 sea) gives values
-   to the same list of 35,354 *zone features*, such as
+   to the same list of 34,994 *zone features*, such as
    `units:ccp:mountain_infantry`.
 2. **The state as a whole:** one list of 2,786 *global features*, such as the
    game round, the phase, whose turn it is, treasuries and wars.
 3. **Each legal action:** every legal action gives values to the same list of
-   11,091 *action features* about itself, such as which kind of action it is,
+   10,935 *action features* about itself, such as which kind of action it is,
    which unit it moves and which zones it names.
 
 At decision 612 the zones have 840 non-zero feature values, from 2 in Szechwan to
@@ -876,7 +876,7 @@ as one row per legal action. One row of a feature matrix, all the feature values
 of one zone, of the state as a whole or of one legal action, is a *feature
 vector*. Almost every entry is 0, and only the non-zero entries are stored.
 
-![Two feature matrices of real feature values from decision 612. The zone features: one row per zone, one column per zone feature; shown are Shensi, Hopeh, Suiyuan, Szechwan and Tsinghai, and 8 of the 35,354 columns. Shensi has the value 1 for possessor:ccp, units:ccp:militia, units:ccp:mountain_infantry and rail_to:land_china_hopeh; Hopeh 1 for possessor:kmt and project:kmt:fortification; Suiyuan 1 for possessor:kmt and 3 for units:kmt:militia; Szechwan 1 for possessor:kmt; Tsinghai 1 for possessor:kmt, 1 for units:kmt:militia and 2 for units:kmt:infantry; every other entry shown is 0. In all, Shensi has 9 non-zero feature values, Hopeh 28, Suiyuan 12, Szechwan 2 and Tsinghai 13, and the 37 zones 840. The global features: one row of 2,786 features, with round 5, completed_rounds 4, rounds_left 7, phase:combat_movement 1, turn_nation:ccp 1, turn_nation:japan 0 and phase:noncombat_movement 0; 131 non-zero feature values in all.](figures/feature_matrices.svg)
+![Two feature matrices of real feature values from decision 612. The zone features: one row per zone, one column per zone feature; shown are Shensi, Hopeh, Suiyuan, Szechwan and Tsinghai, and 8 of the 34,994 columns. Shensi has the value 1 for possessor:ccp, units:ccp:militia, units:ccp:mountain_infantry and rail_to:land_china_hopeh; Hopeh 1 for possessor:kmt and project:kmt:fortification; Suiyuan 1 for possessor:kmt and 3 for units:kmt:militia; Szechwan 1 for possessor:kmt; Tsinghai 1 for possessor:kmt, 1 for units:kmt:militia and 2 for units:kmt:infantry; every other entry shown is 0. In all, Shensi has 9 non-zero feature values, Hopeh 28, Suiyuan 12, Szechwan 2 and Tsinghai 13, and the 37 zones 840. The global features: one row of 2,786 features, with round 5, completed_rounds 4, rounds_left 7, phase:combat_movement 1, turn_nation:ccp 1, turn_nation:japan 0 and phase:noncombat_movement 0; 131 non-zero feature values in all.](figures/feature_matrices.svg)
 
 A feature vector holds one zone's, the state's global or one legal action's
 feature values. In the usual picture of a neural network, the feature vectors
@@ -887,7 +887,7 @@ holds learned numbers.
 
 ### 5.4 An action's features, and its zones
 
-![A feature matrix of real feature values from decision 612's five legal actions, one row per action, with 10 of the 11,091 action-feature columns. Each of the four attacks has the value 1 for kind:movement_route, unit:0_source:ccp:mountain_infantry, unit_stat:0_source:move_1, zone:1_path:land_china_shensi, the path column of its own destination and true:combat, and has 19 non-zero feature values in all; ending the phase has the value 1 for kind:end_phase and has 4. On the right, the action's zones: each attack has Shensi as its source zone and its destination as its target zone; ending the phase names no zone. In all 80 non-zero feature values.](figures/action_features.svg)
+![A feature matrix of real feature values from decision 612's five legal actions, one row per action, with 10 of the 10,935 action-feature columns. Each of the four attacks has the value 1 for kind:movement_route, unit:0_source:ccp:mountain_infantry, unit_stat:0_source:move_1, zone:1_path:land_china_shensi, the path column of its own destination and true:combat, and has 19 non-zero feature values in all; ending the phase has the value 1 for kind:end_phase and has 4. On the right, the action's zones: each attack has Shensi as its source zone and its destination as its target zone; ending the phase names no zone. In all 80 non-zero feature values.](figures/action_features.svg)
 
 These are all 19 feature values of the attack on Hopeh:
 
@@ -939,7 +939,7 @@ not with each decision. They are the *static features*:
   directions: 160 *directed borders*. The border from Shensi to Hopeh is land to
   land, crosses a river, carries a railway connection and is passable.
 
-The *layout version*, now `campaign-zone-v1-57ae41ce357b0730`, is a hash of every
+The *layout version*, now `campaign-zone-v1-a9564486e62fb17f`, is a hash of every
 feature name and every static feature. A network refuses inputs of another
 layout, and a training run cannot resume across a layout change.
 
@@ -1057,8 +1057,8 @@ adds another. It keeps vectors on a common scale, whatever went into them.
 
 ### 6.3 The embedding layer: embeddings and embedding tables
 
-**The input layer.** Every zone has a value for each of the same 35,354 zone
-features (section 5.2), so every zone has an input layer of its own: 35,354
+**The input layer.** Every zone has a value for each of the same 34,994 zone
+features (section 5.2), so every zone has an input layer of its own: 34,994
 input neurons, one for each zone feature, holding that zone's feature values.
 Shensi's input neuron 83 holds Shensi's value of `units:ccp:mountain_infantry`,
 and Hopeh's input neuron 83 holds Hopeh's value of the same feature. A zone's
@@ -1072,7 +1072,7 @@ bias and no activation function. Its 64 outputs are the first part of the zone's
 vector, to which section 6.4 adds two more. The figure draws Shensi's input layer
 and embedding layer:
 
-![Decision 612, the Comintern's network after one network update. Left, the input layer: Shensi's feature vector, one input neuron per zone feature, 35,354 in all, each holding its feature value after a fixed scaling, 0.69 for a feature value of 1 and 0 for a feature value of 0. Shown are features 0 possessor:ccp (0.69), 1 possessor:dadao (0), 14 turn_start_possessor:ccp (0.69), 81 units:ccp:militia (0.69), 83 units:ccp:mountain_infantry (0.69), 199 units:kmt:fighter (0), 8,752 and 8,753, the Comintern militia's count and movement points left (0.69 each), 8,884 and 8,886, the Comintern mountain infantry's count and movement points left (0.69 each), 22,119 rail_to:land_china_hopeh (0.69) and the last, 35,328 battle_order (0). Right, the embedding layer: 64 output neurons, of which outputs 1 to 4 and 64 are shown, with −0.001, 0.137, −0.118, −0.104 and −0.073. Every input neuron has a connection to every output neuron. The connections that leave units:ccp:mountain_infantry carry its embedding, row 83 of the zone embedding table, beginning 0.019, 0.001, −0.030, 0.021. Each output adds up input times weight over its 35,354 connections; the inputs of 0 add nothing, so the output is 0.69 times embedding 0 plus 0.69 times embedding 14 and so on to embedding 22,119, and only 9 embeddings are fetched. In all 35,354 × 64 = 2,262,656 connections, whose weights make up the zone embedding table. Every other zone has its own 35,354 input neurons and its own 64 outputs, connected with these same weights: one zone embedding table for all zones.](figures/embedding_layer.svg)
+![Decision 612, the Comintern's network after one network update. Left, the input layer: Shensi's feature vector, one input neuron per zone feature, 34,994 in all, each holding its feature value after a fixed scaling, 0.69 for a feature value of 1 and 0 for a feature value of 0. Shown are features 0 possessor:ccp (0.69), 1 possessor:dadao (0), 14 turn_start_possessor:ccp (0.69), 81 units:ccp:militia (0.69), 83 units:ccp:mountain_infantry (0.69), 199 units:kmt:fighter (0), 8,629 and 8,630, the Comintern militia's count and movement points left (0.69 each), 8,759 and 8,761, the Comintern mountain infantry's count and movement points left (0.69 each), 21,772 rail_to:land_china_hopeh (0.69) and, near the end, 34,981 battle_order (0). Right, the embedding layer: 64 output neurons, of which outputs 1 to 4 and 64 are shown, with −0.001, 0.137, −0.118, −0.104 and −0.073. Every input neuron has a connection to every output neuron. The connections that leave units:ccp:mountain_infantry carry its embedding, row 83 of the zone embedding table, beginning 0.019, 0.001, −0.030, 0.021. Each output adds up input times weight over its 34,994 connections; the inputs of 0 add nothing, so the output is 0.69 times embedding 0 plus 0.69 times embedding 14 and so on to embedding 21,772, and only 9 embeddings are fetched. In all 34,994 × 64 = 2,239,616 connections, whose weights make up the zone embedding table. Every other zone has its own 34,994 input neurons and its own 64 outputs, connected with these same weights: one zone embedding table for all zones.](figures/embedding_layer.svg)
 
 **Embeddings and embedding tables.** As in the toy layer, the 64 weights on the
 connections that leave one input neuron are that input neuron's embedding. Input
@@ -1081,8 +1081,8 @@ zone's input layer, and in every zone the connections that leave input neuron
 83 carry the same 64 weights.
 So the network keeps one embedding for each feature, the feature's *embedding*,
 and not one for each zone: the connections of Shensi's embedding layer carry the
-embeddings of all 35,354 zone features, and those of every other zone's
-embedding layer carry the same 35,354 embeddings. Using the same weights in
+embeddings of all 34,994 zone features, and those of every other zone's
+embedding layer carry the same 34,994 embeddings. Using the same weights in
 several places of a network is called *weight sharing*; a convolutional network
 shares its weights in the same way across the points of a grid
 ([section 6.10](#610-more-detail-how-other-game-networks-read-their-input)). The
@@ -1094,21 +1094,21 @@ each of the three parts of the input of section 5.2:
 
 | Embedding table | Embeddings: one for each | The feature vectors that go through it at decision 612 |
 | --- | --- | --- |
-| Zone embedding table | 35,354: one for each zone feature | all 37 zones' feature vectors |
+| Zone embedding table | 34,994: one for each zone feature | all 37 zones' feature vectors |
 | Global embedding table | 2,786: one for each global feature | the one global feature vector |
-| Action embedding table | 11,091: one for each action feature | all 5 legal actions' feature vectors |
+| Action embedding table | 10,935: one for each action feature | all 5 legal actions' feature vectors |
 
 In the picture of section 5.3, where the zone features form a matrix with one
 row per zone and one column per zone feature, the zone embedding table has one
 embedding for each column, used by every row:
 
-![Decision 612's zone features as a matrix: one row per zone, each row that zone's input layer of 35,354 input neurons, one per zone feature, holding the zone's feature value after feature scaling; one column per zone feature. Shown are 8 columns, 0 possessor:ccp, 3 possessor:kmt, 81 units:ccp:militia, 83 units:ccp:mountain_infantry, 207 units:kmt:infantry, 216 units:kmt:militia, 20,621 project:kmt:fortification, 22,119 rail_to:land_china_hopeh, and 5 of the 37 rows. Shensi: 0.69 for possessor:ccp, 0.69 for units:ccp:militia, 0.69 for units:ccp:mountain_infantry, 0.69 for rail_to:land_china_hopeh; Hopeh: 0.69 for possessor:kmt, 0.69 for project:kmt:fortification; Suiyuan: 0.69 for possessor:kmt, 1.39 for units:kmt:militia; Szechwan: 0.69 for possessor:kmt; Tsinghai: 0.69 for possessor:kmt, 1.10 for units:kmt:infantry, 0.69 for units:kmt:militia; every other entry shown is 0. To the right, each zone's row gives its own 64 outputs. Below the matrix, the zone embedding table: one embedding of 64 learned numbers under each column, 35,354 in all, the same for every row. Column 3, possessor:kmt, is outlined: Hopeh, Suiyuan, Szechwan and Tsinghai each hold 0.69 in it, and each adds 0.69 times embedding 3 to its own outputs, one embedding used in four zones. Column 216, units:kmt:militia: Suiyuan adds 1.39 times embedding 216 for its 3 militia, Tsinghai 0.69 times embedding 216 for its 1. A zone's outputs add up, along its row, each input times the embedding under its column. The board has 37 rows of 35,354 input neurons, 37 × 35,354 = 1,308,098 in all, and the table has 35,354 embeddings, one per column, not one per zone.](figures/shared_embedding_table.svg)
+![Decision 612's zone features as a matrix: one row per zone, each row that zone's input layer of 34,994 input neurons, one per zone feature, holding the zone's feature value after feature scaling; one column per zone feature. Shown are 8 columns, 0 possessor:ccp, 3 possessor:kmt, 81 units:ccp:militia, 83 units:ccp:mountain_infantry, 207 units:kmt:infantry, 216 units:kmt:militia, 20,274 project:kmt:fortification, 21,772 rail_to:land_china_hopeh, and 5 of the 37 rows. Shensi: 0.69 for possessor:ccp, 0.69 for units:ccp:militia, 0.69 for units:ccp:mountain_infantry, 0.69 for rail_to:land_china_hopeh; Hopeh: 0.69 for possessor:kmt, 0.69 for project:kmt:fortification; Suiyuan: 0.69 for possessor:kmt, 1.39 for units:kmt:militia; Szechwan: 0.69 for possessor:kmt; Tsinghai: 0.69 for possessor:kmt, 1.10 for units:kmt:infantry, 0.69 for units:kmt:militia; every other entry shown is 0. To the right, each zone's row gives its own 64 outputs. Below the matrix, the zone embedding table: one embedding of 64 learned numbers under each column, 34,994 in all, the same for every row. Column 3, possessor:kmt, is outlined: Hopeh, Suiyuan, Szechwan and Tsinghai each hold 0.69 in it, and each adds 0.69 times embedding 3 to its own outputs, one embedding used in four zones. Column 216, units:kmt:militia: Suiyuan adds 1.39 times embedding 216 for its 3 militia, Tsinghai 0.69 times embedding 216 for its 1. A zone's outputs add up, along its row, each input times the embedding under its column. The board has 37 rows of 34,994 input neurons, 37 × 34,994 = 1,294,778 in all, and the table has 34,994 embeddings, one per column, not one per zone.](figures/shared_embedding_table.svg)
 
-Multiplying the zone feature matrix, 37 rows of 35,354 inputs, by the zone
-embedding table, 35,354 rows of 64 numbers, gives 37 rows of 64 numbers, one
+Multiplying the zone feature matrix, 37 rows of 34,994 inputs, by the zone
+embedding table, 34,994 rows of 64 numbers, gives 37 rows of 64 numbers, one
 output vector for each zone. The table's rows match the feature matrix's
-columns, the zone features, and not its rows, the zones: the 37 × 35,354 =
-1,308,098 input neurons of decision 612's zones share 35,354 embeddings.
+columns, the zone features, and not its rows, the zones: the 37 × 34,994 =
+1,294,778 input neurons of decision 612's zones share 34,994 embeddings.
 
 **One vector per feature vector.** Sharing one embedding table does not merge
 the feature vectors that go through it: an embedding layer reads one feature
@@ -1124,12 +1124,12 @@ another's (`_bag` in `studies/campaign/neural.py` makes one sum per feature
 vector): the vectors meet only in the layers after it, as the plan at the end of
 this section shows.
 
-![Decision 612 of the game of 5 November. Left, the input layer: 43 feature vectors, each drawn as a bar with a tick for every non-zero feature value at its column. The zones have 37 feature vectors of 35,354 inputs each, 840 non-zero feature values in all: shown are Shensi with 9, Hopeh 28, Suiyuan 12, Szechwan 2, Tsinghai 13, 31 more zones, and sea zone P14 with 86. The global features are 1 feature vector of 2,786 inputs with 131 non-zero feature values. The legal actions have 5 feature vectors of 11,091 inputs each, 80 non-zero feature values in all: the attacks on Hopeh, Suiyuan, Szechwan and Tsinghai with 19 each, and ending the phase with 4. Middle, the embedding layers: every zone feature vector goes through the zone embedding table, 35,354 embeddings of 64, the same weights for all 37 zones; the global feature vector through the global embedding table, 2,786 embeddings of 64; every action feature vector through the action embedding table, 11,091 embeddings of 64, the same weights for all 5 legal actions. Each feature vector goes through on its own. Right, the outputs: one vector of 64 numbers per feature vector, 43 in all: 37 zone vectors, 1 global vector and 5 action vectors. No embedding layer adds one feature vector to another; the vectors meet only in the layers after it.](figures/embedding_layers.svg)
+![Decision 612 of the game of 5 November. Left, the input layer: 43 feature vectors, each drawn as a bar with a tick for every non-zero feature value at its column. The zones have 37 feature vectors of 34,994 inputs each, 840 non-zero feature values in all: shown are Shensi with 9, Hopeh 28, Suiyuan 12, Szechwan 2, Tsinghai 13, 31 more zones, and sea zone P14 with 86. The global features are 1 feature vector of 2,786 inputs with 131 non-zero feature values. The legal actions have 5 feature vectors of 10,935 inputs each, 80 non-zero feature values in all: the attacks on Hopeh, Suiyuan, Szechwan and Tsinghai with 19 each, and ending the phase with 4. Middle, the embedding layers: every zone feature vector goes through the zone embedding table, 34,994 embeddings of 64, the same weights for all 37 zones; the global feature vector through the global embedding table, 2,786 embeddings of 64; every action feature vector through the action embedding table, 10,935 embeddings of 64, the same weights for all 5 legal actions. Each feature vector goes through on its own. Right, the outputs: one vector of 64 numbers per feature vector, 43 in all: 37 zone vectors, 1 global vector and 5 action vectors. No embedding layer adds one feature vector to another; the vectors meet only in the layers after it.](figures/embedding_layers.svg)
 
-**Skipping the zeros: an embedding lookup.** Each output adds up all 35,354
+**Skipping the zeros: an embedding lookup.** Each output adds up all 34,994
 inputs, each times its weight, so the 64 outputs together are the sum of every
-input times its embedding. An input of 0 adds nothing, and 35,345 of Shensi's
-35,354 inputs are 0. So the network fetches only the embeddings of the 9 non-zero
+input times its embedding. An input of 0 adds nothing, and 34,985 of Shensi's
+34,994 inputs are 0. So the network fetches only the embeddings of the 9 non-zero
 inputs, multiplies each by its input and adds them up. With $x_{zq}$ for zone
 $z$'s input of feature $q$ and $e_q$ for the embedding of feature $q$, zone $z$'s
 output of the embedding layer is
@@ -1141,9 +1141,9 @@ $$
 where only the features with $x_{zq} \neq 0$ count. The input $x_{zq}$ belongs
 to zone $z$; the embedding $e_q$ carries no zone, because every zone uses the
 same zone embedding table. Multiplying Shensi's whole
-feature vector of 35,354 inputs by the zone embedding table, as a matrix
+feature vector of 34,994 inputs by the zone embedding table, as a matrix
 multiplication, gives the same 64 numbers (checked: equal to within
-$3 \times 10^{-8}$, float rounding), but it would multiply 35,345 zeros. Fetching
+$3 \times 10^{-8}$, float rounding), but it would multiply 34,985 zeros. Fetching
 only the embeddings of the non-zero features is an *embedding lookup*. The
 network's numbers live in PyTorch, a library that keeps them in arrays and does
 their arithmetic, and the network's code works by *PyTorch calls*, each applying
@@ -1157,7 +1157,7 @@ without first copying the fetched embeddings into a temporary array (`_bag` in
 [record](../archive/records/coordinator_lookups_2026_11_12.md)). The embedding
 table's view of the same layer, with real embeddings:
 
-![Top: one embedding, the 64 learned numbers the Comintern's network keeps for the zone feature units:ccp:mountain_infantry, row 83 of its zone embedding table after one network update, drawn as 64 coloured cells, blue for negative and red for positive numbers up to ±0.15; its first numbers are 0.019, 0.001, −0.030, 0.021, −0.007, 0.018, −0.015 and −0.028. Left: the zone embedding table, the network's one table for all 37 zones, one row per zone feature, 35,354 embeddings of 64 numbers; shown with their row numbers are rows 0 to 3 (possessor:ccp, possessor:dadao, possessor:japan, possessor:kmt), 14 (turn_start_possessor:ccp), 81 and 83 (units:ccp:militia and units:ccp:mountain_infantry), 199 (units:kmt:fighter, still all zeros because no kept training sample had a KMT fighter), 8,752, 8,753, 8,884 and 8,886 (Comintern militia and mountain infantry counts and movement points left), 22,119 (rail_to:land_china_hopeh) and the last, 35,328 (battle_order). The 9 embeddings Shensi's feature values pick are highlighted. A fresh network's embeddings are all zeros; after one network update 1,840 have moved. Right: Shensi's 9 feature values, each 1, enter as ln 2 ≈ 0.69 each, so Shensi's vector starts as 0.69 times embedding 0 plus 0.69 times embedding 14 and so on to embedding 22,119; the sum's first numbers are −0.001, 0.137, −0.118 and −0.104. The network fetches only these 9 embeddings: Shensi's other 35,345 feature values are 0.](figures/embedding_table.svg)
+![Top: one embedding, the 64 learned numbers the Comintern's network keeps for the zone feature units:ccp:mountain_infantry, row 83 of its zone embedding table after one network update, drawn as 64 coloured cells, blue for negative and red for positive numbers up to ±0.15; its first numbers are 0.019, 0.001, −0.030, 0.021, −0.007, 0.018, −0.015 and −0.028. Left: the zone embedding table, the network's one table for all 37 zones, one row per zone feature, 34,994 embeddings of 64 numbers; shown with their row numbers are rows 0 to 3 (possessor:ccp, possessor:dadao, possessor:japan, possessor:kmt), 14 (turn_start_possessor:ccp), 81 and 83 (units:ccp:militia and units:ccp:mountain_infantry), 199 (units:kmt:fighter, still all zeros because no kept training sample had a KMT fighter), 8,629, 8,630, 8,759 and 8,761 (Comintern militia and mountain infantry counts and movement points left), 21,772 (rail_to:land_china_hopeh) and, near the end, 34,981 (battle_order). The 9 embeddings Shensi's feature values pick are highlighted. A fresh network's embeddings are all zeros; after one network update 1,840 have moved. Right: Shensi's 9 feature values, each 1, enter as ln 2 ≈ 0.69 each, so Shensi's vector starts as 0.69 times embedding 0 plus 0.69 times embedding 14 and so on to embedding 21,772; the sum's first numbers are −0.001, 0.137, −0.118 and −0.104. The network fetches only these 9 embeddings: Shensi's other 34,985 feature values are 0.](figures/embedding_table.svg)
 
 **Feature scaling.** An input neuron holds not its feature value $a$ but a fixed
 formula of it, written by hand, not learned (`_signed_log` in
@@ -1223,12 +1223,12 @@ computed from the feature value: it stays the same from state to state until
 training changes it, and the feature value only sets how strongly it is added.
 
 **The embedding tables' parameters.** Each of an embedding's 64 numbers is one
-parameter. The zone embedding table is one table for all 37 zones, so its 35,354
-embeddings hold 35,354 × 64 = 2,262,656 parameters in the whole network, not
-2,262,656 for each zone. The global embedding table holds 2,786 × 64 = 178,304
+parameter. The zone embedding table is one table for all 37 zones, so its 34,994
+embeddings hold 34,994 × 64 = 2,239,616 parameters in the whole network, not
+2,239,616 for each zone. The global embedding table holds 2,786 × 64 = 178,304
 parameters, and the action embedding table, which all legal actions share in the
-same way, holds 11,091 × 64 = 709,824. The three embedding tables together hold
-3,150,784 parameters, 96% of a 64×2 network's 3,284,168; the identity embeddings
+same way, holds 10,935 × 64 = 699,840. The three embedding tables together hold
+3,117,760 parameters, 96% of a 64×2 network's 3,251,144; the identity embeddings
 and the layers of sections 6.4 to 6.8 hold the other 133,384 (counted from
 `CampaignPolicyValueNet` in `studies/campaign/neural.py`).
 
@@ -1236,7 +1236,7 @@ and the layers of sections 6.4 to 6.8 hold the other 133,384 (counted from
 embedding only when it trains on training samples in which the embedding's
 feature has a non-zero value
 ([section 8.5](#85-which-numbers-a-training-step-moves)). After the first network
-update of the 5 November run, 1,840 of the zone embedding table's 35,354
+update of the 5 November run, 1,840 of the zone embedding table's 34,994
 embeddings had moved; the embedding of `units:kmt:fighter` was still all zeros,
 because no kept training sample had a KMT fighter. Starting at zero means a
 feature that training has never reached adds nothing, instead of a random
@@ -1299,7 +1299,7 @@ of the 64 numbers ([record](../archive/records/value_path_2026_11_18.md)):
 embedding of one more kind of input: 37 input neurons that say which zone this
 is, 1 for Shensi and 0 for the other 36. The static features' layer adds 39 input
 neurons, one per static feature, and a bias. So everything before the layer
-normalization is one linear layer with 35,354 + 37 + 39 = 35,430 inputs, which
+normalization is one linear layer with 34,994 + 37 + 39 = 35,070 inputs, which
 the code computes in three pieces.
 
 After one network update the feature values are still a small part of it:
@@ -1390,7 +1390,7 @@ estimates each alliance's final score. The figure follows decision 612's numbers
 along the whole path, in the Comintern's network after one network update
 ([record](../archive/records/value_path_2026_11_18.md)):
 
-![Decision 612, the Comintern's network after one network update, width 64; each vector shown by its first 4 of 64 numbers. Left, every zone, Shensi shown, all 37 the same way: Shensi's feature vector, 9 non-zero feature values of 35,354, goes through the embedding layer, gets its identity embedding and static features added and is layer-normalized into Shensi's zone vector, −0.294, 1.957, −1.422, −0.203, …. Right, the state as a whole: the global feature vector, 131 non-zero feature values of 2,786, goes through the embedding layer and layer normalization into the global vector, −1.063, −1.073, −1.086, 0.935, …. Two message-passing layers follow: each adds to Shensi's vector what its 4 neighbours send and the global vector, and to the global vector the average of the 37 zone vectors. After them Shensi's vector is 0.027, 1.158, −0.829, 1.170, …, and the global vector −1.064, −0.207, −2.095, −0.117, …. For each of the 64 numbers, the average of the 37 zone vectors, 0.159, −1.371, 0.093, 0.126, …, and their largest value, 1.995, 1.158, 2.248, 3.327, …, are joined with the global vector into 3 × 64 = 192 numbers, which a linear layer, GELU and layer normalization turn into the summary vector of the state, −0.597, 3.316, 1.445, −0.710, …. The value head's first linear layer and GELU turn it into 64 numbers, −0.154, −0.154, −0.155, 0.395, …; its second linear layer, with no activation function, into 3 numbers: Axis 0.251, Allies −0.424, Comintern −1.024. Times 100, from hundreds of points to points, these are the values: Axis +25.1, Allies −42.4, Comintern −102.4. The values read the board only through the summary vector, and never read the legal actions; training moves them toward the final scores.](figures/value_path.svg)
+![Decision 612, the Comintern's network after one network update, width 64; each vector shown by its first 4 of 64 numbers. Left, every zone, Shensi shown, all 37 the same way: Shensi's feature vector, 9 non-zero feature values of 34,994, goes through the embedding layer, gets its identity embedding and static features added and is layer-normalized into Shensi's zone vector, −0.294, 1.957, −1.422, −0.203, …. Right, the state as a whole: the global feature vector, 131 non-zero feature values of 2,786, goes through the embedding layer and layer normalization into the global vector, −1.063, −1.073, −1.086, 0.935, …. Two message-passing layers follow: each adds to Shensi's vector what its 4 neighbours send and the global vector, and to the global vector the average of the 37 zone vectors. After them Shensi's vector is 0.027, 1.158, −0.829, 1.170, …, and the global vector −1.064, −0.207, −2.095, −0.117, …. For each of the 64 numbers, the average of the 37 zone vectors, 0.159, −1.371, 0.093, 0.126, …, and their largest value, 1.995, 1.158, 2.248, 3.327, …, are joined with the global vector into 3 × 64 = 192 numbers, which a linear layer, GELU and layer normalization turn into the summary vector of the state, −0.597, 3.316, 1.445, −0.710, …. The value head's first linear layer and GELU turn it into 64 numbers, −0.154, −0.154, −0.155, 0.395, …; its second linear layer, with no activation function, into 3 numbers: Axis 0.251, Allies −0.424, Comintern −1.024. Times 100, from hundreds of points to points, these are the values: Axis +25.1, Allies −42.4, Comintern −102.4. The values read the board only through the summary vector, and never read the legal actions; training moves them toward the final scores.](figures/value_path.svg)
 
 1. **A vector for every zone and one for the state as a whole** (sections 6.3
    to 6.5). Shensi's zone vector begins −0.294, 1.957, −1.422, −0.203, and the
@@ -1488,14 +1488,14 @@ details count as "what acts" and so on comes from the roles explained in
 
 All the bricks together, for decision 612:
 
-![For decision 612 at width 64: the 37 zone feature vectors, one per zone, with 840 non-zero feature values in all, go through the zone embedding table of 35,354 embeddings, the embedding layer, each on its own, to 37 zone vectors; the global feature vector, with 131 non-zero feature values, through the global embedding table of 2,786 embeddings to one global vector; the 5 action feature vectors, with 80 non-zero feature values in all, through the action embedding table of 11,091 embeddings to 5 action vectors, one per legal action. Two message-passing layers update every zone vector from its neighbours along the 160 directed borders and from the global vector, and the global vector from the average zone. A linear layer turns the global vector and the zones' mean and maximum into a summary vector, and the value head turns that into three values, one per alliance. Each action vector is joined with the vectors of its source zone, its target zone and its path zones; with the summary vector, the policy head turns it into the action's logit, giving 5 logits and 5 probabilities, built by a hierarchical softmax.](figures/network_structure.svg)
+![For decision 612 at width 64: the 37 zone feature vectors, one per zone, with 840 non-zero feature values in all, go through the zone embedding table of 34,994 embeddings, the embedding layer, each on its own, to 37 zone vectors; the global feature vector, with 131 non-zero feature values, through the global embedding table of 2,786 embeddings to one global vector; the 5 action feature vectors, with 80 non-zero feature values in all, through the action embedding table of 10,935 embeddings to 5 action vectors, one per legal action. Two message-passing layers update every zone vector from its neighbours along the 160 directed borders and from the global vector, and the global vector from the average zone. A linear layer turns the global vector and the zones' mean and maximum into a summary vector, and the value head turns that into three values, one per alliance. Each action vector is joined with the vectors of its source zone, its target zone and its path zones; with the summary vector, the policy head turns it into the action's logit, giving 5 logits and 5 probabilities, built by a hierarchical softmax.](figures/network_structure.svg)
 
-**Its size.** A 64×2 network has 3,284,168 parameters. Most, 3.15 million or 96%,
+**Its size.** A 64×2 network has 3,251,144 parameters. Most, 3.12 million or 96%,
 are the embeddings of the three embedding tables; the other layers hold the rest.
-At 256×8 there are 17.02 million, 74% of them embeddings, since wider layers
+At 256×8 there are 16.88 million, 74% of them embeddings, since wider layers
 weigh more. A decision reads only the embeddings of its non-zero features: at
 decision 612, 1,051 embedding lookups (840 + 131 + 80) of 536 different
-embeddings, out of 49,231.
+embeddings, out of 48,715.
 
 **A fresh network gives every state the same values.** Its embeddings are all
 zero, so every feature value adds nothing: each zone's vector is only its identity
@@ -1520,7 +1520,7 @@ played on maps rather than AlphaZero's grids:
 | AlphaGo Zero, for Go | 17 grids of 19 × 19 numbers, each 0 or 1 | a convolution: at every point, the same learned numbers for the facts at and around that point | a fixed list of 362: one per point and one for passing |
 | Stockfish's NNUE, for chess | for each side's view, 40,960 numbers, at most 30 of them 1 (HalfKP) | adds up the weights that leave its non-zero inputs | none: it gives a value only |
 | DipNet, for Diplomacy | the features of each of the board's 81 locations | a graph convolution along the map's adjacency | one order per location in turn, invalid orders masked |
-| This network | 35,354 zone features per zone, 2,786 global features and 11,091 action features per legal action, almost all 0 | adds up the embeddings of its non-zero inputs, with one zone embedding table that all zones share | one logit per legal action, from the action's own vector |
+| This network | 34,994 zone features per zone, 2,786 global features and 10,935 action features per legal action, almost all 0 | adds up the embeddings of its non-zero inputs, with one zone embedding table that all zones share | one logit per legal action, from the action's own vector |
 
 **The embedding layer is the usual first layer.** Adding up the weights of the
 few non-zero inputs, instead of multiplying them all, is how a layer is computed
@@ -1536,7 +1536,7 @@ zone here (Sutton and Barto, section 16.6.2, describe its input).
 
 **Why not a grid.** The 37 zones are not a grid: each has its own neighbours,
 along 160 directed borders, so messages travel along borders (section 6.6)
-rather than across a grid. A zone can have values for any of 35,354 features,
+rather than across a grid. A zone can have values for any of 34,994 features,
 where a point of a Go board has 17. And the legal actions are no fixed list:
 decision 612 has 5, others over a hundred (section 4.7), and their kinds change
 with the phase. So the network gives every legal action a logit from its own
@@ -1796,7 +1796,7 @@ two losses count equally (Q-015, [answered](../questions.md#answered)).
 
 ### 8.2 The gradient
 
-A training step nudges each of the network's 3.28 million parameters the way that
+A training step nudges each of the network's 3.25 million parameters the way that
 lowers the loss. For that, training first works out every parameter's *gradient*
 (`loss.backward()`): how fast the loss on the training step's minibatch would
 change if that one number were raised a little. A positive gradient means that
@@ -2037,23 +2037,26 @@ that only the first decision used.
 
 | Embedding table | Embeddings moved, Axis network | Allies | Comintern | Embeddings in the embedding table |
 | --- | ---: | ---: | ---: | ---: |
-| Zone embedding table | 1,840 | 1,840 | 1,840 | 35,354 |
+| Zone embedding table | 1,840 | 1,840 | 1,840 | 34,994 |
 | Global embedding table | 670 | 670 | 670 | 2,786 |
-| Action embedding table | 948 | 430 | 242 | 11,091 |
+| Action embedding table | 948 | 430 | 242 | 10,935 |
 
-The embedding tables of that run had 12,816 more embeddings than today's. Of the
-embeddings removed since, only 76 had moved, all of them global and among the
-670: twelve said that a nation's income had been worked out and three that Japan,
-the KMT or the CCP keeps a treasury, removed on 14 November 2026; 33 stated a
-fact that never changes, such as `power_status:japan:major`, and 26 a nation's
-player, a copy of its alliance, removed on 18 November 2026; and two said that
-Mongolia and the CCP were at war, each way round, removed on 19 November 2026.
-Those two had values in that run's games because the engine then let Mongolia's
-attack on land that was Chinese at the start put it at war with the CCP of its
-own alliance, which, as the game's developers answered, it does not
-([RCL-022](../../game_content/rules/clarifications.md#rcl-022-an-attack-on-land-that-was-chinese-at-the-start)). No other removed embedding had moved, in any of the three
-networks: each feature asked about something that cannot happen
-([list](network_input.md#8-features-removed-as-impossible)).
+The embedding tables of that run had 13,332 more embeddings than today's. Of the
+embeddings removed since, 108 had moved. 76 were global, among the 670: twelve
+said that a nation's income had been worked out and three that Japan, the KMT or
+the CCP keeps a treasury, removed on 14 November 2026; 33 stated a fact that
+never changes, such as `power_status:japan:major`, and 26 a nation's player, a
+copy of its alliance, removed on 18 November 2026; and two said that Mongolia and
+the CCP were at war, each way round, removed on 19 November 2026. Those two had
+values in that run's games because the engine then let Mongolia's attack on land
+that was Chinese at the start put it at war with the CCP of its own alliance,
+which, as the game's developers answered, it does not
+([RCL-022](../../game_content/rules/clarifications.md#rcl-022-an-attack-on-land-that-was-chinese-at-the-start)).
+The other 32, 12 of the 1,840 zone embeddings and 20 of the Axis network's 948
+action embeddings, told of a mark that a landed unit kept of its transport and
+that no rule read, removed on 25 December 2026. No other removed embedding had
+moved, in any of the three networks: each feature asked about something that
+cannot happen ([list](network_input.md#8-features-removed-as-impossible)).
 
 That run kept a network for each alliance. Its three networks moved the same
 zone and global embeddings, because every network learns values from every
@@ -4397,9 +4400,9 @@ other, and a combination that training rarely meets keeps an embedding near zero
 **Alternative.** Build each embedding from its parts: one embedding for the
 alliance, one for the unit type, one for the property. Every part is trained
 wherever it appears, and the embedding tables shrink about tenfold: unit
-statistics would need 5 + 45 + 66 = 116 part embeddings instead of their 11,881
+statistics would need 5 + 45 + 65 = 115 part embeddings instead of their 11,701
 combination embeddings, and the three embedding tables about 5,000 embeddings
-instead of 49,231.
+instead of 48,715.
 
 **The catch.** Added parts lose which part went with which. With Axis infantry
 with one movement point left and Axis tanks with two in one zone, a sum of parts
@@ -4496,8 +4499,8 @@ network's; their output layers add little. DORA's parameters are as published;
 TD-Gammon's are estimated from its 198 board inputs and a few more input features
 (Sutton and Barto, section 16.1). This project's counts are for one of its three
 networks and leave out the embedding tables (section 6.3), which have no
-counterpart in those networks: 3.2 million parameters at 64×2, 12.6 million at
-256×8 and 25.2 million at 512×16. The *receptive field* here is how many points
+counterpart in those networks: 3.1 million parameters at 64×2, 12.5 million at
+256×8 and 24.9 million at 512×16. The *receptive field* here is how many points
 or borders the layers carry information, divided by the largest distance on the
 board: 18 king steps in Go, 7 in chess, 6 in Connect Four and 7 borders here.
 KataGo's networks, like this one through its global vector, also hand every point
@@ -5337,8 +5340,8 @@ qualifier, and the names the code and the dated records use instead.
   feature values are stored.
 - **Feature family:** a group of features with one name pattern, such as `units`.
 - **Zone features, global features, action features:** the three lists of
-  features: 35,354 that every zone has, 2,786 about the state as a whole and
-  11,091 that every legal action has.
+  features: 34,994 that every zone has, 2,786 about the state as a whole and
+  10,935 that every legal action has.
 - **Feature matrix:** one part of the input pictured as a matrix with one row per
   zone or per legal action, or a single row for the global features, and one
   column per feature.

@@ -2203,8 +2203,11 @@ void AirRules::applyChance(State &s, const ChanceRequest &r, const ChanceOutcome
 void AirRules::beginTurn(State &s) const {
     if (gameplay_)
         gameplay_->beginTurn(s);
-    for (auto &[id, u] : s.units)
-        if (isAircraft(s, u) && movementController(s, u.owner)) {
+    for (auto &[id, u] : s.units) {
+        if (!movementController(s, u.owner))
+            continue;
+        u.gameFlags.erase(mark::air_allied_loaded_turn);  // It binds a unit only in the turn it was loaded.
+        if (isAircraft(s, u)) {
             if (marked(u.gameFlags, mark::on_map)) {
                 u.turnFlags[mark::on_map] = 1;
                 u.commitments.insert(mark::maritime_air_patrol);
@@ -2224,6 +2227,7 @@ void AirRules::beginTurn(State &s) const {
                     break;
                 }
         }
+    }
 }
 void AirRules::finishPhase(State &s) const {
     enforcePatrolLandingAvailability(s);
