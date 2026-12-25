@@ -3826,7 +3826,7 @@ opponent.
 **How the scripted `balanced` and `cautious` policies work.** Neither `balanced`
 nor `cautious` came from training—both are short, hand-coded deterministic
 heuristics (`baseline_distribution` and `scripted_policy` in
-`studies/campaign/baselines.py`, version `campaign-active-baseline-v2`) with no
+`studies/campaign/baselines.py`, version `campaign-active-baseline-v3`) with no
 neural network and no lookahead search. At every decision, `baseline_distribution`
 assigns each legal action a fixed priority score and picks the single highest
 one (breaking ties by `action_key`):
@@ -3838,13 +3838,16 @@ one (breaking ties by `action_key`):
 - **Casualties:** always picks the cheapest legal unit (`100 − asset_value`).
 - **Purchasing (`economy_purchase`):** fixed preference order—Infantry (60),
   Fighter (56), Artillery (52), Militia (45), everything else (15).
-- **Land attacks and marching (`movement_route`):** moving into an enemy-held
-  zone scores `80 + income − 5 × defenders` under `balanced` (or `− 15 ×
-  defenders` under `cautious`); moving into friendly land runs a shortest-path
-  search (`_distances`) toward the nearest non-friendly zone and scores
-  `20 + 10 × steps_closer` (or `−10` if not closer). Because `end_phase` scores
-  `0`, `balanced` attacks almost every adjacent enemy zone unless heavily
+- **Land attacks (`attack_zone`, `attack_send`):** a zone that land units can
+  attack scores `80 + income − 5 × defenders` under `balanced` (or `− 15 ×
+  defenders` under `cautious`), one that only aircraft can attack the air score
+  below. The policy attacks the best zone first and sends every unit of each
+  group whose own attack would score above `0`. Because `end_phase` scores `0`,
+  `balanced` attacks almost every adjacent enemy zone unless heavily
   garrisoned—which explains why scripted games average ~76–91 land battles.
+- **Marching (`movement_route`):** a move into friendly land runs a
+  shortest-path search (`_distances`) toward the nearest non-friendly zone and
+  scores `20 + 10 × steps_closer` (or `−10` if not closer).
 - **Combat endurance, air/naval strikes, and interrupts:** `balanced` keeps
   fighting (`65`) through battle rounds 1–2 and retreats (`100`) only at round
   3+, takes interrupts (`+5`), scores air and amphibious attacks at `65`, and

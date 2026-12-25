@@ -11,7 +11,7 @@ from typing import Any, Sequence
 
 from studies.shared.multiplayer_mcts import OpponentPolicy, action_key
 
-BASELINE_VERSION = "campaign-active-baseline-v2"
+BASELINE_VERSION = "campaign-active-baseline-v3"
 
 
 def raw_action(action: Any) -> dict:
@@ -33,6 +33,11 @@ def _costs(context: dict) -> dict[str, float]:
                 if isinstance(row, dict) and row.get("asset_value") is not None:
                     result[row["id"]] = float(row["asset_value"])
     return result
+
+
+def _aircraft(context: dict) -> set[str]:
+    return {row["id"] for document in context["catalog"].values() if isinstance(document, dict)
+            for row in document.get("units", []) if isinstance(row, dict) and "aircraft" in row.get("classes", [])}
 
 
 def _distances(context: dict, state: dict, nation: str) -> dict[str, int]:
@@ -66,6 +71,15 @@ def baseline_distribution(env: Any, actions: Sequence[Any], *, style: str = "bal
         if isinstance(document, dict):
             catalog_rows.update({row["id"]: row for row in document.get("rows", [])})
     distances = {}
+    air_attack = 65.0 if style == "balanced" else 35.0
+
+    def land_attack(target, nation):
+        """What sending a land unit into this zone is worth, or None where no other nation holds it."""
+        if not target or state["territories"].get(target, {}).get("possessor") in (None, nation):
+            return None
+        defenders = [u for u in state["units"].values() if u["zone"] == target and u["owner"] != nation]
+        income = context["geography"]["nodes"][target].get("ipp_value", 0) or 0
+        return 80.0 + income - (len(defenders) * (5 if style == "balanced" else 15))
 
     def score(action):
         outer_kind = getattr(action, "kind", None)
@@ -126,18 +140,23 @@ def baseline_distribution(env: Any, actions: Sequence[Any], *, style: str = "bal
         if kind == "movement_route":
             path = args.get("path", [])
             target = path[-1] if path else args.get("zone")
-            land = state["territories"].get(target, {})
-            if target and land.get("possessor") not in (None, nation):
-                defenders = [u for u in state["units"].values() if u["zone"] == target and u["owner"] != nation]
-                income = context["geography"]["nodes"][target].get("ipp_value", 0) or 0
-                return 80.0 + income - (len(defenders) * (5 if style == "balanced" else 15))
+            attack = land_attack(target, nation)
+            if attack is not None:
+                return attack
             if nation not in distances:
                 distances[nation] = _distances(context, state, nation)
             source = path[0] if path else None
             progress = distances[nation].get(source, 100) - distances[nation].get(target, 100)
             return 20.0 + progress * 10 if progress > 0 else -10.0
         if kind in {"air_ground_attack", "air_support", "air_bomb", "naval_air_attack", "naval_port_attack", "naval_declare_assault"}:
-            return 65.0 if style == "balanced" else 35.0
+            return air_attack
+        if kind == "attack_zone":  # Worth as much as the best attack in it by one unit.
+            aircraft = _aircraft(context)
+            worth = [air_attack if unit_type in aircraft else land_attack(args["zone"], nation) for unit_type in args["units"]]
+            return max((value for value in worth if value is not None), default=-10.0)
+        if kind == "attack_send":  # Every unit of the group if one of them would go, else as few as the order allows.
+            one = score({"kind": args["order_kind"], "nation": nation, "parameters": args})
+            return args["count"] if one > 0 else -args["count"]
         if kind.startswith(("naval_load", "air_load")):
             return 40.0
         if kind == "naval_start_move":

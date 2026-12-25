@@ -210,6 +210,7 @@ def sampled_step(env):
 
 def prepare(seeds, *, max_transitions, max_state_visits, factory=None, deadline=None):
     """Play balanced-baseline three-round games, saving the real benchmark positions on the way."""
+    from studies.campaign.baselines import BASELINE_VERSION
     from studies.campaign.curriculum import make_env, task_manifest
     factory = factory or (lambda seed: make_env(seed, calendar_rounds=3))
     plans, fixtures, task = [], [], None
@@ -245,7 +246,7 @@ def prepare(seeds, *, max_transitions, max_state_visits, factory=None, deadline=
                       "steps_sha256": digest(steps), "final_public_checkpoint_sha256": digest(public_checkpoint(env.serialize())),
                       "terminal_returns": list(env.returns())})
     return {"schema": "campaign-backend-recorded-workload-v1", "task": task, "plans": plans, "fixtures": fixtures,
-            "selection": "campaign-active-baseline-v2:balanced, sampled preparation outside measurement",
+            "selection": f"{BASELINE_VERSION}:balanced, sampled preparation outside measurement",
             "chance": "Every complete request, die face and reroll is recorded; replay uses explicit outcomes preserving execution RNG."}
 
 

@@ -31,6 +31,7 @@ class CampaignBaselineTests(unittest.TestCase):
         self.assertEqual(owners, {"axis", "allies", "comintern"})
         self.assertIn("economy_purchase", kinds)
         self.assertIn("movement_route", kinds)
+        self.assertIn("attack_send", kinds)
         self.assertIn("naval_route", kinds)
         self.assertEqual(kinds["naval_cancel_move"], 0, "Baseline repeatedly opened a force picker without a usable route")
         self.assertEqual(env.observation()["state"]["clock"]["completed_rounds"], 1)
@@ -82,6 +83,46 @@ class CampaignBaselineTests(unittest.TestCase):
         actions = moved.legal_actions()
         self.assertEqual(actions[policy.sample(moved, actions, random.Random(9))]["kind"], "end_phase",
                          "Already-recorded movement should not invite a pointless repeat sortie")
+
+    def test_an_attack_takes_every_unit_that_would_go_by_itself(self):
+        class AttackEnv:
+            def __init__(self, defenders):
+                self.defenders = defenders
+
+            def context(self):
+                return {"catalog": {"land_air": {"units": [{"id": "infantry", "classes": ["land"]},
+                                                           {"id": "fighter", "classes": ["aircraft"]}]}},
+                        "geography": {"nodes": {"weak": {"ipp_value": 1}, "strong": {"ipp_value": 2}, "home": {}}}}
+
+            def observation(self):
+                units = {f"defender_{number}": {"zone": "strong", "owner": "kmt"} for number in range(self.defenders)}
+                return {"state": {"units": units, "territories": {"weak": {"possessor": "kmt"}, "strong": {"possessor": "kmt"},
+                                                                  "home": {"possessor": "japan"}}, "battles": {}}}
+
+        def order(zone, **units):
+            return {"id": zone, "kind": "attack_zone", "nation": "japan", "parameters": {"zone": zone, "units": units}}
+
+        def send(kind, count, available=3):
+            return {"id": f"{kind}:{count}", "kind": "attack_send", "nation": "japan", "parameters": {
+                "zone": "strong", "order_kind": kind, "count": count, "available": available, "unit": "one",
+                "path": ["home", "strong"]}}
+
+        def chosen(env, actions):
+            return actions[scripted_policy().sample(env, actions, random.Random(9))]["id"]
+
+        end = {"id": "end", "kind": "end_phase", "parameters": {}}
+        # The zone a land unit gains most in, then everybody; against 17 defenders only the aircraft go.
+        zones = [order("weak", infantry=2), order("strong", infantry=3, fighter=1), end]
+        by_land = [send("movement_route", count) for count in range(4)]
+        by_air = [send("air_support", count, 1) for count in range(2)]
+        for defenders, zone, land in ((0, "strong", 3), (1, "weak", 3), (17, "weak", 0)):
+            env = AttackEnv(defenders)
+            self.assertEqual(chosen(env, zones), zone)
+            self.assertEqual(chosen(env, by_land), f"movement_route:{land}")
+            self.assertEqual(chosen(env, by_air), "air_support:1")
+        self.assertEqual(chosen(AttackEnv(17), [order("strong", infantry=3), end]), "end")
+        self.assertEqual(chosen(AttackEnv(17), [order("strong", infantry=3, fighter=1), end]), "strong")
+        self.assertEqual(chosen(AttackEnv(17), by_land[1:]), "movement_route:1", "the order needs one unit at least")
 
     def test_fixed_opponent_sampler_and_search_policy_are_identical(self):
         env = make_env(17, calendar_rounds=1)
