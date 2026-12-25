@@ -1420,6 +1420,68 @@ Id AirRules::id() const {
 std::vector<Action> AirRules::interrupts(const State &s) const {
     return gameplay_ ? gameplay_->interrupts(s) : std::vector<Action>{};
 }
+namespace {
+// An aircraft's orders to attack a land zone, or to support its nation's attack
+// there, along a flight that keeps it a landing.
+void landZoneOrders(const State &s, const Id &id, ZoneId zone, const std::vector<ZoneId> &path, bool partnerAttacked,
+                    std::vector<Action> &out) {
+    const auto &u = s.units.at(id);
+    if (u.type == knownUnitTypes(s).seaplane || transport(s, u) ||
+        (has(s, u, knownUnitClasses(s).strategic_bomber) &&
+         !hasTechnology(s, u.owner, knownTechnologies(s).heavy_strategic_bombers)))
+        return;
+    // A declared landing is not yet a land battle: aircraft may still start
+    // one, which the landing joins as it comes ashore (beginAssaultLand), so
+    // they attack with an amphibious assault whichever is declared first
+    // (RB 10.8.3, pages 70-71; Q-029).
+    const auto own = [&](const BattleState &b) {
+        return b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
+               !marked(b.flags, mark::finished);
+    };
+    if (!partnerAttacked && std::none_of(s.battles.begin(), s.battles.end(), [&](const auto &entry) {
+            return own(entry.second) && !marked(entry.second.flags, mark::amphibious_preparation);
+        }))
+        out.push_back(action(s, s.currentNation(), "air_ground_attack", {{"unit", V(id)}, {"path", V(zoneIds(s, path))}}));
+    // An aircraft supports only its own nation's battle: a controlled Minor
+    // Power and its controller never attack together (RCL-024).
+    for (const auto &[bid, b] : s.battles)
+        if (own(b) && b.stage == "awaiting_combat_rules")
+            out.push_back(action(s, s.currentNation(), "air_support",
+                                 {{"unit", V(id)}, {"path", V(zoneIds(s, path))}, {"battle", V(bid)}}));
+}
+} // namespace
+bool flightLandsAshore(const State &s, const Id &unit, const std::vector<ZoneId> &path) {
+    const auto after = flightPreview(s, unit, path);
+    return landsAshore(s, unit, returnZones(s, s.units.at(unit).owner, after.zone, after.movement));
+}
+std::vector<Action> airAttackOrders(const State &s, NationId nation, ZoneId zone) {
+    std::vector<Action> out;
+    if (s.clock.phase != Phase::CombatMovement || !movementController(s, nation) || !s.territories.contains(zone))
+        return out;
+    const auto owner = s.territories.at(zone).possessor;
+    if (!owner || !hostile(s, nation, *owner))
+        return out;
+    const PositionScope scope(s);
+    const bool partnerAttacked = landAttackedByPartner(s, nation, zone);
+    std::map<std::pair<ZoneId, int>, std::optional<std::vector<ZoneId>>> flights;  // By start and reach.
+    for (const auto &[id, u] : s.units) {
+        // The aircraft whose flights AirRules::actions lists in Combat Movement.
+        if (u.owner != nation || !isAircraft(s, u) ||
+            (u.carriedBy && !has(s, s.units.at(*u.carriedBy), knownUnitClasses(s).carrier)) ||
+            marked(u.turnFlags, mark::air_screening_wait) || marked(u.gameFlags, mark::on_map) ||
+            ((used(s, u) || u.commitments.contains(mark::air_combat)) && !marked(u.turnFlags, mark::air_screening_ready)))
+            continue;
+        auto [flight, fresh] = flights.try_emplace({u.zone, u.movementRemaining.value_or(0)});
+        if (fresh) {
+            const auto paths = flightPaths(s, id, true);
+            if (const auto found = paths.find(zone); found != paths.end())
+                flight->second = found->second;
+        }
+        if (flight->second && flightKeepsLanding(s, id, *flight->second))
+            landZoneOrders(s, id, zone, *flight->second, partnerAttacked, out);
+    }
+    return out;
+}
 std::vector<Action> AirRules::actions(const State &s) const {
     auto out = gameplay_ ? gameplay_->actions(s) : std::vector<Action>{};
     if (s.chance || !s.decisions.empty())
@@ -1631,33 +1693,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 // RCL-024: no air attack on, or air drop into, a land zone that
                 // another nation of this Player Turn has attacked.
                 const bool partnerAttacked = landAttackedByPartner(s, u.owner, zone);
-                if (u.type != knownUnitTypes(s).seaplane && !transport(s, u) && !partnerAttacked &&
-                    (!has(s, u, knownUnitClasses(s).strategic_bomber) || hasTechnology(s, u.owner, knownTechnologies(s).heavy_strategic_bombers))) {
-                    // A declared landing is not yet a land battle: aircraft may still start
-                    // one, which the landing joins as it comes ashore (beginAssaultLand), so
-                    // they attack with an amphibious assault whichever is declared first
-                    // (RB 10.8.3, pages 70-71; Q-029).
-                    bool existing = false;
-                    for (const auto &[bid, b] : s.battles)
-                        if (b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
-                            !marked(b.flags, mark::amphibious_preparation) && !marked(b.flags, mark::finished))
-                            existing = true;
-                    if (!existing)
-                        out.push_back(action(s, s.currentNation(), "air_ground_attack",
-                                             {{"unit", V(id)}, {"path", V(zoneIds(s, path))}}));
-                }
-                // An aircraft supports only its own nation's battle: a controlled
-                // Minor Power and its controller never attack together (RCL-024).
-                if (u.type != knownUnitTypes(s).seaplane && !transport(s, u)) {
-                    for (const auto &[bid, b] : s.battles)
-                        if (b.zone == zone && b.attacker == u.owner &&
-                            !marked(b.flags, mark::air_mission) && !marked(b.flags, mark::finished) &&
-                            b.stage == "awaiting_combat_rules" &&
-                            (!has(s, u, knownUnitClasses(s).strategic_bomber) || hasTechnology(s, u.owner, knownTechnologies(s).heavy_strategic_bombers)))
-                            out.push_back(
-                                action(s, s.currentNation(), "air_support",
-                                       {{"unit", V(id)}, {"path", V(zoneIds(s, path))}, {"battle", V(bid)}}));
-                }
+                landZoneOrders(s, id, zone, path, partnerAttacked, out);
                 if (!u.commitments.contains(mark::air_screening_continued) && !u.cargo.empty() && !partnerAttacked &&
                     (transport(s, u) || has(s, u, knownUnitClasses(s).strategic_bomber)) &&
                     std::all_of(u.cargo.begin(), u.cargo.end(), [&](const Id &c) {

@@ -3,6 +3,7 @@
 #include "game/campaign_env.hpp"
 #include "game/catalog.hpp"
 #include "game/naval.hpp"
+#include "game/zone_orders.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -20,9 +21,10 @@ void check(bool condition, const std::string &message) {
     throw std::runtime_error(message);
 }
 
-// The training profile without the steps it takes itself when a transition
+// The training profile without the clearing it does itself when a transition
 // ends, which is how it worked before finished battles were cleared
-// automatically. The rules modules beneath it still settle, as under any profile.
+// automatically. The rules modules beneath it still settle, as under any
+// profile, and an order to a zone still ends with its last question.
 class WithoutAutomaticSteps final : public Rules {
 public:
   explicit WithoutAutomaticSteps(std::shared_ptr<const Rules> rules) : rules_(std::move(rules)) {}
@@ -37,7 +39,10 @@ public:
   void finishTurn(State &s) const override { rules_->finishTurn(s); }
   void beginTurn(State &s) const override { rules_->beginTurn(s); }
   void finishPhase(State &s) const override { rules_->finishPhase(s); }
-  void settle(State &s) const override { modules_->settle(s); }
+  void settle(State &s) const override {
+    modules_->settle(s);
+    settleZoneOrder(s, *modules_);
+  }
 
 private:
   std::shared_ptr<const Rules> rules_;

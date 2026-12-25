@@ -15,7 +15,10 @@ Code: `include/game/movement.hpp`, `src/movement.cpp`. Rules data:
 The action that moves a land unit (`movement_route`) names the unit, the path it
 takes zone by zone, and the way it moves. The engine lists every legal path for
 every unit that can still move, so a unit with several places to go appears in
-several legal actions.
+several legal actions. In training the attacks of Combat Movement are not
+listed unit by unit: an order names the zone and then how many units go, and
+each of them makes this move
+([overview, section 3](README.md#3-states-and-actions)).
 
 | Detail | Meaning |
 | --- | --- |
@@ -152,8 +155,9 @@ landings, and the phase cannot end.
 | `movement_factory_rail` | Noncombat Movement | the same alliance | Moves a factory by rail |
 | `movement_grant_rail` | Noncombat Movement, out of turn | a friendly nation's alliance | Lets the nation whose turn it is ride through its land |
 
-In 240 random games `movement_route` was a legal action at 102,194 of 312,365
-decisions, more than any other kind of action except `end_phase`
+In 240 random games of November, when training still listed attacks unit by
+unit, `movement_route` was a legal action at 102,194 of 312,365 decisions, more
+than any other kind of action except `end_phase`
 ([record](../archive/records/move_census_2026_11_14.md)). The other two never
 came up in those games.
 

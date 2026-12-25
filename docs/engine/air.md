@@ -58,6 +58,10 @@ All are declared in Combat Movement, as a flight to the target.
 | `air_rocket_attack` | Strategic Rockets | A rocket strike, once per rocket |
 | `air_artillery_city_bomb` | Advanced Artillery | Bombards a neighbouring city without moving (RCL-013) |
 
+In training, aircraft and land units attack a zone in one order, which takes
+the place of the first two kinds
+([overview, section 3](README.md#3-states-and-actions)).
+
 Strategic bombers join land battles only with the technology Heavy Strategic
 Bombers. Seaplanes and transports do not attack.
 

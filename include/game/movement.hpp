@@ -71,6 +71,10 @@ bool riverRouteAvailable(const State &, NationId nation, ZoneId from,
 Id railRegion(const State &, ZoneId zone);
 int regionalRailCapacity(const Id &region);
 RouteResult validateRoute(const State &, const RouteRequest &);
+// The orders by which this nation's land units can attack the land zone in
+// Combat Movement: those of MovementRules::actions that end there, without
+// listing the others.
+std::vector<Action> landAttackOrders(const State &, NationId nation, ZoneId zone);
 RouteResult validateFactoryRailRoute(const State &, const Id &facility,
                                      const std::vector<ZoneId> &path);
 bool blitzPairValid(const State &, const UnitState &, ZoneId from,

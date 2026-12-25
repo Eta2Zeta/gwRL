@@ -50,6 +50,13 @@ bool airLandingsKept(const State &before, const State &after);
 // Whether `unit` flying `path` keeps itself a landing and leaves no more
 // aircraft without one, without changing or copying the state.
 bool airFlightKeepsLandings(const State &, const Id &unit, const std::vector<ZoneId> &path);
+// Whether `unit` can still land ashore after flying `path`: it then needs no
+// carrier's seat, and takes none from another aircraft.
+bool flightLandsAshore(const State &, const Id &unit, const std::vector<ZoneId> &path);
+// The orders by which this nation's aircraft can attack the land zone in Combat
+// Movement or support its attack there: those of AirRules::actions for the
+// zone, without listing the others.
+std::vector<Action> airAttackOrders(const State &, NationId nation, ZoneId zone);
 // Whether the moving side has aircraft in flight or on patrol, whose landings
 // its moves must keep; without them no move can strand one.
 bool movingSideAirborne(const State &);

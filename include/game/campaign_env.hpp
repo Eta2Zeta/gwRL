@@ -25,6 +25,9 @@ class CampaignEnv {
     void applyChanceOutcome(const std::string& expectedKey, const ChanceOutcome&);
     std::array<double, 3> returns() const { return terminalReturns(engine_.state()); }
     json::Value wealth() const { return wealthJson(engine_.state()); }
+    // The attacks that can be ordered now, each with the groups of units that
+    // can go (zoneOrdersJson); none under the interface with single orders.
+    json::Value zoneOrders() const;
     // Valid until this environment's next successful mutation. Callers that
     // need an independently mutable snapshot can copy the returned value.
     const json::Value& observation() const;

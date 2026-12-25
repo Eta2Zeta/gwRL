@@ -1198,6 +1198,79 @@ MovementRules::MovementRules(std::shared_ptr<const Rules> gameplay)
 Id MovementRules::id() const {
   return "gw36_v43_movement" + (gameplay_ ? "+" + gameplay_->id() : "");
 }
+namespace {
+// A land unit's moves by land, but for strategic ones, in the phase it is: with
+// `only`, those that end in this zone. `ordinaryEnds` collects the zones it
+// reaches by an ordinary noncombat move.
+void landRoutes(const State &s, const Id &id, const UnitState &u,
+                std::optional<ZoneId> only, NumberSet<ZoneId> &ordinaryEnds,
+                std::vector<Action> &out) {
+  const bool combat = s.clock.phase == Phase::CombatMovement;
+  const bool blitz = s.clock.phase == Phase::Combat;
+  const auto movement = static_cast<std::size_t>(u.movementRemaining.value_or(0));
+  std::function<void(std::vector<ZoneId>)> visit = [&](std::vector<ZoneId> path) {
+    if (path.size() > 1) {
+      RouteRequest r{id, path,
+                     blitz ? MovementMode::Blitz : MovementMode::Ordinary,
+                     combat || blitz};
+      if (!validateRoute(s, r).allowed)
+        return;
+      // RB 9.1: Combat Movement declares combats. A move into the mover's own
+      // or friendly land waits for Noncombat Movement, but the search still
+      // passes through it to farther targets.
+      if ((!combat || landRouteAttacks(s, u.owner, r)) &&
+          (!only || path.back() == *only)) {
+        out.push_back(movementAction(s, r));
+        if (!combat && !blitz)
+          ordinaryEnds.insert(path.back());
+        if (u.type == knownUnitTypes(s).motorized_infantry && !blitz)
+          for (const auto &[partner, towed] : s.units)
+            if (partner != id && towed.zone == u.zone &&
+                towed.owner == u.owner) {
+              auto tow = r;
+              tow.towed = partner;
+              if (validateRoute(s, tow).allowed)
+                out.push_back(movementAction(s, tow));
+            }
+      }
+    }
+    if (path.size() > movement)
+      return;
+    for (const auto next : mapNeighbors(s, path.back())) {
+      if (!s.territories.contains(next) ||
+          std::find(path.begin(), path.end(), next) != path.end())
+        continue;
+      if (only && next != *only && path.size() == movement)
+        continue; // The route would end here, not in the zone asked for.
+      auto nextPath = path;
+      nextPath.push_back(next);
+      visit(std::move(nextPath));
+    }
+  };
+  visit({u.zone});
+  if (blitz)
+    return;
+  for (const auto &e : node(s, u.zone).require("neighbors").asArray())
+    if (narrow(&e)) {
+      const auto across = zoneNumber(s, e.require("neighbor_id").asString());
+      RouteRequest r{id, {u.zone, across}, MovementMode::NarrowCrossing, combat};
+      if ((!only || across == *only) && validateRoute(s, r).allowed &&
+          (!combat || landRouteAttacks(s, u.owner, r)))
+        out.push_back(movementAction(s, r));
+    }
+}
+} // namespace
+std::vector<Action> landAttackOrders(const State &s, NationId nation, ZoneId zone) {
+  std::vector<Action> out;
+  if (s.clock.phase != Phase::CombatMovement || !movementController(s, nation))
+    return out;
+  NumberSet<ZoneId> none;
+  for (const auto &[id, u] : s.units)
+    if (u.owner == nation && !u.carriedBy && s.territories.contains(u.zone) &&
+        unitClass(s, u, knownUnitClasses(s).land))
+      landRoutes(s, id, u, zone, none, out);
+  return out;
+}
 std::vector<Action> MovementRules::actions(const State &s) const {
   auto out = gameplay_ ? gameplay_->actions(s) : std::vector<Action>{};
   if (!s.decisions.empty() || s.chance)
@@ -1211,57 +1284,8 @@ std::vector<Action> MovementRules::actions(const State &s) const {
         s.territories.contains(u.zone)) {
       // Zones this unit reaches by an ordinary noncombat move.
       NumberSet<ZoneId> ordinaryEnds;
-      if (unitClass(s, u, knownUnitClasses(s).land)) {
-        std::function<void(std::vector<ZoneId>)> visit = [&](std::vector<ZoneId> path) {
-          if (path.size() > 1) {
-            RouteRequest r{id, path,
-                           blitz ? MovementMode::Blitz : MovementMode::Ordinary,
-                           combat || blitz};
-            if (validateRoute(s, r).allowed) {
-              // RB 9.1: Combat Movement declares combats. A move into the
-              // mover's own or friendly land waits for Noncombat Movement,
-              // but the search still passes through it to farther targets.
-              if (!combat || landRouteAttacks(s, u.owner, r)) {
-                out.push_back(movementAction(s, r));
-                if (!combat && !blitz)
-                  ordinaryEnds.insert(path.back());
-                if (u.type == knownUnitTypes(s).motorized_infantry && !blitz)
-                  for (const auto &[partner, towed] : s.units)
-                    if (partner != id && towed.zone == u.zone &&
-                        towed.owner == u.owner) {
-                      auto tow = r;
-                      tow.towed = partner;
-                      if (validateRoute(s, tow).allowed)
-                        out.push_back(movementAction(s, tow));
-                    }
-              }
-            } else
-              return;
-          }
-          if (path.size() >
-              static_cast<std::size_t>(u.movementRemaining.value_or(0)))
-            return;
-          for (const auto next : mapNeighbors(s, path.back())) {
-            if (!s.territories.contains(next) ||
-                std::find(path.begin(), path.end(), next) != path.end())
-              continue;
-            auto nextPath = path;
-            nextPath.push_back(next);
-            visit(std::move(nextPath));
-          }
-        };
-        visit({u.zone});
-        if (!blitz)
-          for (const auto &e : node(s, u.zone).require("neighbors").asArray())
-            if (narrow(&e)) {
-              RouteRequest r{id,
-                             {u.zone, zoneNumber(s, e.require("neighbor_id").asString())},
-                             MovementMode::NarrowCrossing,
-                             combat};
-              if (validateRoute(s, r).allowed && (!combat || landRouteAttacks(s, u.owner, r)))
-                out.push_back(movementAction(s, r));
-            }
-      }
+      if (unitClass(s, u, knownUnitClasses(s).land))
+        landRoutes(s, id, u, std::nullopt, ordinaryEnds, out);
       if (!combat && !blitz) {
         std::deque<std::vector<ZoneId>> todo{{u.zone}};
         NumberSet<ZoneId> seen{u.zone};

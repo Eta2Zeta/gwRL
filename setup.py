@@ -60,6 +60,7 @@ ext_modules = [
             "src/search.cpp",
             "src/simple_json.cpp",
             "src/zone_encoding.cpp",
+            "src/zone_orders.cpp",
         ],
         # Forward slashes: a Windows path's backslashes would be escapes in a C string.
         define_macros=[("GWRL_SOURCE_DIR", chr(34) + ROOT.as_posix() + chr(34))],

@@ -601,7 +601,7 @@ class NativePlayActionTests(unittest.TestCase):
         later = self.opening.clone()
         later.apply_action(self.end_phase(later))
         self.pass_offers(later)
-        self.assertGreater(len(later.clone().legal_actions()), 10)
+        self.assertGreater(len(later.clone().legal_actions()), 4)  # Four zones the CCP can attack, and end_phase.
         for position in (self.offers, self.opening, later):
             with self.subTest(kind=position.decision_kind()):
                 direct_env, full_env = self.counted(position), self.counted(position)

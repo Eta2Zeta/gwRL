@@ -100,9 +100,11 @@ void raiderChoicesRemainReachableAndBounceStops() {
     check(completed.state().clock.phase == Phase::Combat &&
           completed.state().actionInterface.require("visited_configurations").asArray().empty(),
           "Phase boundary retained an earlier role-configuration frame");
-    choose(engine, "movement_route", [](const Action& action) {
-        return action.parameters.require("unit").asString() == "walker" &&
-               action.parameters.require("path").asArray().back().asString() == hopeh;
+    choose(engine, "attack_zone", [](const Action& action) { return action.parameters.require("zone").asString() == hopeh; });
+    check(engine.state().actionInterface.require("visited_configurations").asArray().empty() &&
+              !offers(engine, "naval_remove_raider"), "An order that is being given offered something else");
+    choose(engine, "attack_send", [](const Action& action) {
+        return action.parameters.require("unit").asString() == "walker" && action.parameters.require("count").asInt() == 1;
     });
     check(engine.state().actionInterface.require("visited_configurations").asArray().empty(),
           "Physical movement retained stale configuration restrictions");
@@ -238,7 +240,8 @@ void progressMetadataReplaysAndRejectsMalformedRestore() {
     const auto valid = engine.state().actionInterface;
     for (const auto& corrupt : std::vector<V>{V(O{{"schema", V("unknown")}}),
             V(O{{"schema", V(trainingActionSchema)}, {"visited_configurations", V("opaque hash")},
-                {"declined_rail_requests", V(A{})}})}) {
+                {"declined_rail_requests", V(A{})}, {"order", V(nullptr)}, {"held_back", V(O{})}}),
+            V(O{{"schema", V(trainingActionSchema)}, {"visited_configurations", V(A{})}, {"declined_rail_requests", V(A{})}})}) {
         auto broken = engine.state().clone();
         broken.actionInterface = corrupt;
         rejects([&] { broken.validate(); }, "Malformed interface state passed validation");

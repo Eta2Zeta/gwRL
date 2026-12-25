@@ -281,7 +281,7 @@ void everyFreeFormPayloadRetainsFiniteValidation() {
         O visited{{"raiders",V(std::move(raiders))},{"aircraft",V(O{})},{"carriers",V(O{})}};
         V::Array configurations{V(std::move(visited))};
         return V(O{{"schema",V(trainingActionSchema)},{"visited_configurations",V(std::move(configurations))},
-                   {"declined_rail_requests",V(V::Array{})}});
+                   {"declined_rail_requests",V(V::Array{})},{"order",V(nullptr)},{"held_back",V(O{})}});
     };
     state.actionInterface=configuration(-0.0);state.validate();
     check(std::signbit(state.actionInterface.require("visited_configurations").asArray().front()

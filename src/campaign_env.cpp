@@ -2,6 +2,7 @@
 #include "game/campaign_audit.hpp"
 #include "game/campaign_actions.hpp"
 #include "game/catalog.hpp"
+#include "game/zone_orders.hpp"
 
 #include <stdexcept>
 #include <mutex>
@@ -68,6 +69,11 @@ CampaignEnv CampaignEnv::curriculum(const std::filesystem::path& path, int calen
     initial.definition = freezeDefinition(std::move(definition));
     initial.validate();
     return CampaignEnv(Engine::start(std::move(initial), trainingActions ? trainingCampaignRules() : campaignRules(), seed));
+}
+
+V CampaignEnv::zoneOrders() const {
+    engine_.requireIntact();
+    return trainingActions_ ? zoneOrdersJson(engine_.state(), *campaignRules()) : V(V::Array{});
 }
 
 std::string CampaignEnv::decisionKind() const {

@@ -6,6 +6,7 @@
 #include "game/land_combat.hpp"
 #include "game/naval.hpp"
 #include "game/politics.hpp"
+#include "game/zone_orders.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -35,18 +36,25 @@ V ids(const std::vector<Id>& source) {
     return V(std::move(result));
 }
 
-O metadata(const State& state) {
-    if (state.actionInterface.asObject().empty())
-        return { {"schema", V(trainingActionSchema)}, {"visited_configurations", V(A{})},
-                 {"declined_rail_requests", V(A{})} };
-    return state.actionInterface.asObject();
+// The interface's part of the state with nothing remembered and no order open.
+O fresh() {
+    return {{"schema", V(trainingActionSchema)}, {"visited_configurations", V(A{})},
+            {"declined_rail_requests", V(A{})}, {"order", V(nullptr)}, {"held_back", V(O{})}};
 }
 
-void reset(State& state) {
-    state.actionInterface = V(O{{"schema", V(trainingActionSchema)},
-                               {"visited_configurations", V(A{})},
-                               {"declined_rail_requests", V(A{})}});
+O metadata(const State& state) {
+    return state.actionInterface.asObject().empty() ? fresh() : state.actionInterface.asObject();
 }
+
+// Forgets the configurations and refusals that an order has made void. Orders
+// to a zone last for the phase.
+void reset(State& state) {
+    auto data = state.actionInterface.asObject().empty() ? fresh() : std::move(state.actionInterface).asObject();
+    data["visited_configurations"] = V(A{});
+    data["declined_rail_requests"] = V(A{});
+    state.actionInterface = V(std::move(data));
+}
+void resetAll(State& state) { state.actionInterface = V(fresh()); }
 
 const A& records(const State& state, const Id& key) {
     static const A empty;
@@ -173,6 +181,10 @@ class TrainingRules final : public Rules {
     explicit TrainingRules(std::shared_ptr<const Rules> core) : core_(std::move(core)) {}
     Id id() const override { return std::string(trainingActionSchema) + "+" + core_->id(); }
     std::vector<Action> actions(const State& state) const override {
+        // An open order's next question is all there is to choose. Without one
+        // the order waits: for a battle that must be fought first.
+        if (zoneOrderOpen(state))
+            if (auto numbers = zoneOrderNumbers(state, *core_); !numbers.empty()) return numbers;
         auto result = forwardNavalOrderActions(state, core_->actions(state));
         std::optional<V> current;
         result.erase(std::remove_if(result.begin(), result.end(), [&](const Action& action) {
@@ -184,11 +196,18 @@ class TrainingRules final : public Rules {
             core_->apply(candidate, action);
             return visited(state, *current, configuration(candidate));
         }), result.end());
+        offerZoneOrders(state, *core_, result);
         return result;
     }
-    std::vector<Action> interrupts(const State& state) const override { return core_->interrupts(state); }
-    bool phaseComplete(const State& state) const override { return core_->phaseComplete(state); }
+    // Nobody declares war in the middle of an order, as in that of a fleet's.
+    std::vector<Action> interrupts(const State& state) const override {
+        return zoneOrderOpen(state) ? std::vector<Action>{} : core_->interrupts(state);
+    }
+    bool phaseComplete(const State& state) const override {
+        return !zoneOrderOpen(state) && core_->phaseComplete(state);
+    }
     void apply(State& state, const Action& action) const override {
+        if (action.player != politicalPlayer(state, state.currentNation())) reconsiderZoneOrders(state);
         if (reversibleConfigurationAction(state, action)) {
             const auto current = configuration(state);
             auto next = state.clone();
@@ -206,29 +225,30 @@ class TrainingRules final : public Rules {
         if (action.kind == "economy_request_rail")
             require(!contains(records(state, "declined_rail_requests"), railSignature(state, action)),
                     "Identical railroad consent was already declined in this decision context");
-        core_->apply(state, action);
         if (!preservesConstructionContext(action)) reset(state);
+        if (!applyZoneOrder(state, *core_, action)) core_->apply(state, action);
         if (decline) remember(state, "declined_rail_requests", *decline);
         forwardNavalOrderDecision(state);
     }
     void applyChance(State& state, const ChanceRequest& request, const ChanceOutcome& outcome) const override {
         core_->applyChance(state, request, outcome);
         reset(state);
+        reconsiderZoneOrders(state);
         forwardNavalOrderDecision(state);
     }
     void finishTurn(State& state) const override {
         core_->finishTurn(state);
-        reset(state);
+        resetAll(state);
         forwardNavalOrderDecision(state);
     }
     void beginTurn(State& state) const override {
         core_->beginTurn(state);
-        reset(state);
+        resetAll(state);
         forwardNavalOrderDecision(state);
     }
     void finishPhase(State& state) const override {
         core_->finishPhase(state);
-        reset(state);
+        resetAll(state);
         forwardNavalOrderDecision(state);
     }
     void settle(State& state) const override {
@@ -241,6 +261,7 @@ class TrainingRules final : public Rules {
             apply(state, *clearing);
             core_->settle(state);
         }
+        settleZoneOrder(state, *core_);
     }
   private:
     std::shared_ptr<const Rules> core_;
@@ -283,13 +304,14 @@ std::shared_ptr<const Rules> trainingCampaignRules() {
 void validateTrainingActionState(const State& state) {
     require(state.actionInterface.isObject(), "Action-interface state must be an object");
     if (state.actionInterface.asObject().empty()) return;
-    exactKeys(state.actionInterface, {"schema", "visited_configurations", "declined_rail_requests"}, "state");
+    exactKeys(state.actionInterface, {"schema", "visited_configurations", "declined_rail_requests", "order", "held_back"}, "state");
     require(state.actionInterface.require("schema").isString() &&
             state.actionInterface.require("schema").asString() == trainingActionSchema,
             "Unsupported campaign action-interface schema");
     require(state.actionInterface.require("visited_configurations").isArray() &&
             state.actionInterface.require("declined_rail_requests").isArray(),
             "Campaign action-interface continuation lists must be arrays");
+    validateZoneOrders(state);
     const auto* visitedRecords = state.actionInterface.find("visited_configurations");
     const auto current = visitedRecords && !visitedRecords->asArray().empty() ? configuration(state) : V(nullptr);
     std::set<std::string> seen;

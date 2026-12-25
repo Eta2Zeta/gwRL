@@ -36,7 +36,7 @@ Everything about a game at one moment is its *state* (`State` in
 | Politics | The Chinese Truce, capitals, surrenders, warlords waiting to pick a side | the KMT and the CCP at war |
 | Battles | Every declared or running battle, with the stage it has reached | none |
 | The clock | The game round, the nation whose turn it is and the phase | game round 1, the CCP, Production |
-| Pending work | Pending decisions: what a rule has asked an alliance to decide, such as which unit takes a hit; and a dice roll waiting to be made | none |
+| Pending work | Pending decisions: what a rule has asked an alliance to decide, such as which unit takes a hit; a dice roll waiting to be made; and, in training, an attack being ordered ([section 3](#3-states-and-actions)) | none |
 
 The state holds zones, nations, unit types, facility types, technologies and
 the bases of marks as numbers: each one's place in the sorted list of the names
@@ -114,7 +114,7 @@ The state at any moment is one of three kinds:
 
 **An action is a small record:** its kind, the nation it is taken for, and
 labelled details, such as the unit and its path. The engine's rules can produce
-141 kinds of action:
+141 kinds of action, and training adds two of its own:
 
 | Family | Kinds | Examples | Page |
 | --- | ---: | --- | --- |
@@ -125,15 +125,56 @@ labelled details, such as the unit and its path. The engine's rules can produce
 | `economy_` | 14 | `economy_purchase`, `economy_place`, `economy_research` | [Economy](economy.md) |
 | `politics_`, `truce_`, `influence_`, `recruitment_` | 18 | `politics_declare_war`, `truce_offer`, `influence_roll`, `recruitment_roll` | [Politics](politics.md) |
 | `end_phase` | 1 | ends the current phase | this page |
+| `attack_`, in training | 2 | `attack_zone`, `attack_send`: an attack on a land zone, in parts | this page, below |
 
 **Long orders are built one part at a time.** In training the engine uses an
 order interface made for agents (`trainingCampaignRules` in
-`src/campaign_actions.cpp`, version `campaign-orders-v2`). A fleet's move, for
-example, takes several decisions: start an order, add ships one at a time,
-choose the route. Each of these decisions has a bounded list of legal actions,
-an order can only go forward, and a finished battle is cleared away without an
-action. The same rules decide what is legal as in the interface for people,
-where an order can be edited.
+`src/campaign_actions.cpp`, version `campaign-orders-v3`). Each of its decisions
+has a bounded list of legal actions, an order can only go forward, and a
+finished battle is cleared away without an action. The same rules decide what
+is legal as in the interface for people, where an order can be edited and every
+attacking unit has an order of its own. Two orders are given in parts:
+
+- **A fleet's move:** start an order, add ships one at a time, choose the route
+  ([naval operations, section 2](naval.md#2-moving-a-fleet-an-order-in-parts)).
+- **An attack on a land zone** by land units and aircraft in Combat Movement
+  (`src/zone_orders.cpp`): `attack_zone` names the nation and the zone. Then
+  `attack_send` says, for one group of the nation's units after another, how
+  many of the group go: none, all or any number between, and at least one unit
+  in all. A *group* is units that differ in nothing but their names and would
+  go the same way. Land units come before aircraft, some of which can only
+  support an attack that is under way.
+
+In its first Combat Movement of a game, for example, Japan can order this:
+
+| Decision | Japan chooses |
+| --- | --- |
+| `attack_zone` | Beiping, Suiyuan or Kerulen; here Beiping |
+| `attack_send`, the Cavalry in Eastern Manchuria | 0 or 1 |
+| `attack_send`, the Infantry in Rehe | 0, 1 or 2 |
+| `attack_send`, a Fighter in Formosa, one in Tokyo and one on each of two carriers in sea zone P15: four groups | 0 or 1 each |
+| `attack_send`, the Tactical Bombers in Tokyo | 0, 1 or 2 |
+| `attack_send`, a Tactical Bomber in sea zone P15 | 0 or 1 |
+
+Each unit sent goes by the rules' own order for it (`movement_route`,
+`air_ground_attack` or `air_support`), checked as if it were ordered alone. A
+number is offered only if so many can go one after another, which a narrow
+crossing or the places on a carrier may limit (`sendable`). While an order is
+open, its next number is the only thing to decide.
+
+The state keeps the open order and how many units of each group stayed at home
+(`State::actionInterface`). A zone can be attacked again in the same phase, but
+a group is asked about again only once more of it can go than stayed at home.
+So every attack that orders for single units allow can be ordered, and one
+zone's in one way only. `tools/check_zone_orders.py` compares the two
+interfaces on positions of random games.
+
+An attacking unit's arrival can bring a roll of the dice or a decision of
+another alliance. When the KMT attacks a warlord, for example, the warlord joins
+the CCP at once, and if that lifts the CCP to 13 IPP, the CCP chooses its
+capital ([politics](politics.md#4-becoming-a-major-power)). The order goes on
+afterwards, and every group is asked about again, since what the attacker wants
+may have changed (`reconsiderZoneOrders`).
 
 ## 4. Applying an action or a dice roll
 
@@ -186,7 +227,8 @@ The second list is empty while a decision is pending and while battles that
 must be fought at once are under way: a fight a fleet meets on its route in
 Combat Movement, or the battles that breaking the Chinese Truce starts. It
 holds no declaration during strategic naval movement either
-(`Engine::interruptMenu`, `PoliticsRules::interrupts`).
+(`Engine::interruptMenu`, `PoliticsRules::interrupts`), and it is empty while
+an attack on a land zone is being ordered ([section 3](#3-states-and-actions)).
 
 The engine does not say who is asked first. The adapter the learner uses
 (`studies/shared/campaign_adapter.py`) turns the second list into ordinary
@@ -270,7 +312,7 @@ does.
   people and the one for agents.
 - **Each module has its own test suite** in `tests/`, with small states set up
   by hand for each rule, and one for the name tables and the containers keyed
-  by numbers (`tests/names_tests.cpp`): 27 C++ suites in all.
+  by numbers (`tests/names_tests.cpp`): 28 C++ suites in all.
 - **Random play** finds what states set up by hand miss.
   `tools/fuzz_campaign_dead_ends.py` plays random games looking for dead ends,
   states where the game has not ended and no legal action exists, and for

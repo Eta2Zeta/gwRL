@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "scope": "Evidence index for all rows of the core rules ledger. A listed focused fixture exercises the named mechanic; it is not a claim that every clause or legal position has exhaustive coverage. Full initial-state campaign traces are separately recorded.",
-  "ledger_sha256": "f4e179ce294095803a2eaba84f4fad4ab0a48736a354a3d2d928bf8bf3c90e52",
+  "ledger_sha256": "d492cd4cc8ed71cfecdbb9870a7b7d530f2008f27f9eef77322252870153ff2b",
   "evidence_file_sha256": {
-    "src/air.cpp": "893ad80489b9223042fcdea2ead8eaabdd624d3fac9f48bffd45a184fc94f698",
+    "src/air.cpp": "5c1bf261321560e0192cdda98408aed7b88c4eb7b552d2614d368aa4f813c919",
     "src/campaign_objective.cpp": "2bd3113cbe9d9f9923e53b473d83ef4a1eefd9dce0a9a9eeccac4abffea53541",
-    "src/campaign_runtime.cpp": "6700efbf18ba8dc6c30ee4700dd63721c8898631590b2e5f48650efda003a890",
+    "src/campaign_runtime.cpp": "05699310359ed357298b7590dd68eea5876a23236217694eb525b9ac18eb7c98",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "31300d35fa95af67c13b7d61909c5dc6d84c35d34094036feb3f811f534697e4",
     "src/economy.cpp": "1e67f1044592a63393237be5fe79462e0cde70e068055d99518bf32cd0cb1d93",
     "src/economy_lendlease.cpp": "072712e5c80734056353b7aa3f3af9c450a92aa21f9a7481b97c58f5ffddf15a",
-    "src/land_combat.cpp": "27fa9b1f7c1ce2a6cac1043217b1cdb3f879b67ad3aadc2e74d4a777b6d2afc9",
-    "src/movement.cpp": "76688cf9c94facdf9a239fe9939f70aef9599b86333699228058b2e6ecd0ef44",
+    "src/land_combat.cpp": "d40c4defddd4217344e0583b0944e5df1e5ad352b1acc12f5c8a17e394052411",
+    "src/movement.cpp": "104d0fbaf541998e3fa1f245cbf5c72f03f04320732c8b1e26300baef4d777d8",
     "src/naval_combat.cpp": "febf83872c98152c43500d76596a551f78b52be3076d74a3b126336ab84b4bfb",
-    "src/naval_movement.cpp": "624a6aff6bc5e0a661e64b6f357c02e1681c7ac2c69fd8312817ff248a0e5e5d",
-    "src/naval_operations.cpp": "f68410c3926c24e32a02aa3772b0054a91576998f8a9356b160881225343b206",
+    "src/naval_movement.cpp": "0962bcdced6a36708a7cd80212ddeafbf2d3f42166cb0dd7e196c6bf0873543f",
+    "src/naval_operations.cpp": "4617ccacb84589d8f752a23fae157b9dfb527b6c4c024c95c7348df36b73196d",
     "src/politics.cpp": "0641f97d2ae3638a9b33f4284ff73cc0bc90382e1809269712cc7e29dc03bd72",
     "src/politics_influence.cpp": "74e8e82a6af52b902fe666685adf28cb0bc762e72a5b6d542b62584940d134ed",
     "src/politics_warlords.cpp": "ad77f9a0a1905187c32c08e05f39467f0752c3a3a6831b916120d2afc0a7d9fb",
@@ -24,17 +24,17 @@
     "tests/air_tests.cpp": "5dcdd88671c30b54ad11bfa9aeb377cfeef6e88ae1e02f850637d63ab974e067",
     "tests/campaign_env_tests.cpp": "b3270902ba72325de57e936aec18831f68a033f9ea1e7399c5f21e80b016896e",
     "tests/campaign_integration_tests.cpp": "6107e6f61a1498ab02e1a85f12b69ea2bf8d07a1675fbc55b7e69e5d78d7ee3e",
-    "tests/campaign_runtime_tests.cpp": "9026865b1bc4ac27ac269bfdb0861ee5b38f6a8b66128f5a48582376007df7b0",
+    "tests/campaign_runtime_tests.cpp": "4bd67c156081d66e3c6954fc87e9151bc4adae922d73d76f2befd051fb88dc8a",
     "tests/campaign_setup_tests.cpp": "0212e799b0c4fdcedd75e0bf20eb3ed7683f47a31c69ebd564e2e4ec02c78eb6",
-    "tests/campaign_state_tests.cpp": "0d540142764809a6e4328e07e67ae6bde18ceceafc013e65b604ecbcf4431dab",
+    "tests/campaign_state_tests.cpp": "2c5369e239f0c402d62a5b54494e74a8f64ac2eb7a962db0551ea5222101590e",
     "tests/catalog_tests.cpp": "b53e20f93661f1c3f75ee8e93400ca4fc9c14c20a8ee07eb8e31c4fe394b2dbc",
     "tests/economy_tests.cpp": "83f4f653f6b65e36e2204afc18ceb25a5e214584097dc0e8440fdc02d9b7687c",
-    "tests/land_combat_tests.cpp": "867578a090a3a6f5a5cf1b10576cd5dc20c9e7d056df1dacfacee25674d0ac6c",
+    "tests/land_combat_tests.cpp": "1a5d04c4e3310592d24621019164d7875e546ac46d6afbe8434591d26a130983",
     "tests/land_truce_tests.cpp": "9334c5b5525931adbc2cafead57741621ebbce7f57907607ecfea2876af0cc52",
     "tests/movement_tests.cpp": "d5f1d499ed2520dc952f2c2e97787ec70777ddf949faa40b8072e1d8ddc82810",
     "tests/naval_combat_tests.cpp": "93eb5e2c31d0d1591b722677d56fb9cb847cfc1cbfaa3d7a7ef559611b3a15d7",
-    "tests/naval_movement_tests.cpp": "cfae73a962193ece9d2a32bc81395792c44496949adf920039ffc1eec85bfe8e",
-    "tests/naval_operations_tests.cpp": "8b9d6ca110c99a81887ca938d63ab0e77003f8ede7b97a7bbc3439331e824c3c",
+    "tests/naval_movement_tests.cpp": "8357a517295e8e477767a8518c1df73e9115e02cc8ffacae089302bbcbaef247",
+    "tests/naval_operations_tests.cpp": "af910d6d8d5bfdd0607b201364fb492d024a547fb7acea5c4f22edbb16644138",
     "tests/politics_influence_tests.cpp": "69fba5d75fb4892ca40f70cf3ba10d19a31bba43dfa42aa841ea7957ea298486",
     "tests/politics_tests.cpp": "1c163691054e1e375b6349600571f32d9a11028008edd8dcfe28471f0733d16c",
     "tests/politics_warlords_tests.cpp": "3445cefcc20aa0b853d618ad0dbafeed6a6859418f8336c73985816be1e5c8ea"
@@ -201,7 +201,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         },
         {
           "file": "src/naval_combat.cpp",
@@ -249,7 +249,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "jointDefendersConsentAndDiceDispute",
-          "line": 1031,
+          "line": 1047,
           "behavior_assertions": [
             "Joint defender was not asked to agree",
             "Dispute did not roll entitled players",
@@ -764,7 +764,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -780,7 +780,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "attritionIsSeparateAndNoReturnFire",
-          "line": 516,
+          "line": 532,
           "behavior_assertions": [
             "Attrition moved artillery or allowed return fire",
             "Attrition captured territory or continued rounds",
@@ -923,7 +923,7 @@
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::endPhase",
-          "line": 587
+          "line": 597
         },
         {
           "file": "src/campaign_objective.cpp",
@@ -1158,7 +1158,7 @@
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::endPhase",
-          "line": 587
+          "line": 597
         },
         {
           "file": "src/politics.cpp",
@@ -1352,7 +1352,7 @@
     },
     {
       "id": "R030",
-      "source": "RB \u00a74.9 pp30-31; RCL-003, developer clarification",
+      "source": "RB \u00a74.9 pp30-31; RCL-003",
       "contract": "R: foreign attack on original Chinese faction/warlord zone declares war on China; all warlords align end Cmb using the existing border/D12 table once per whole warlord; evaluate relevant neighbors across that warlord's territories",
       "acceptance_fixture": "KMT-only if no CCP/Dadao neighbor; only-one-neighbor 1-6/7-12 split; both-neighbor 1-5/6-10/11-12 split; one result transfers every territory and unit of the warlord together",
       "status": "runtime_and_executable_evidence_indexed",
@@ -1840,7 +1840,7 @@
     },
     {
       "id": "R041",
-      "source": "RB \u00a76.6 p42; closed RCL-007",
+      "source": "RB \u00a76.6 p42; RCL-007",
       "contract": "C: separation may occur in the preceding CM under ordinary movement restrictions; the decision to break the truce and formal break occur during Cmb; remaining co-located forces fight; KMT low-morale10+ eliminated; Major evolution auto-ends truce and blocks future signing",
       "acceptance_fixture": "No retroactive or extra movement phase; no declaration or prior commitment to breaking the truce is required in CM; no retreat-to-origin for KMT truce-break failures; separation permission does not grant unrestricted new attacks",
       "status": "runtime_and_executable_evidence_indexed",
@@ -1853,7 +1853,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         }
       ],
       "fixtures": [
@@ -1924,7 +1924,7 @@
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::endPhase",
-          "line": 587
+          "line": 597
         },
         {
           "file": "src/politics.cpp",
@@ -1989,7 +1989,7 @@
         {
           "file": "tests/naval_operations_tests.cpp",
           "symbol": "japanAndDadaoNeverAttackOneZone",
-          "line": 1612,
+          "line": 1670,
           "behavior_assertions": [
             "Dadao could not attack Rehe before Japan did",
             "Dadao was offered an attack on the zone Japan's assault attacks",
@@ -2009,7 +2009,7 @@
         {
           "file": "tests/naval_operations_tests.cpp",
           "symbol": "noBlitzIntoTheZoneTheOtherAttacked",
-          "line": 1686,
+          "line": 1744,
           "behavior_assertions": [
             "Japan's armour could not blitz into Rehe",
             "Japan's armour blitzed into the zone Dadao had attacked",
@@ -2028,12 +2028,12 @@
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::step",
-          "line": 447
+          "line": 464
         },
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::replay",
-          "line": 688
+          "line": 703
         }
       ],
       "fixtures": [
@@ -2189,14 +2189,14 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1230
+          "line": 1232
         }
       ],
       "fixtures": [
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "blitzPairingIsAnExplicitChoice",
-          "line": 994,
+          "line": 1010,
           "behavior_assertions": [
             "Blitz pairing choice missing",
             "Blitz ordinary companion allowed after half advanced capacity was used",
@@ -2208,7 +2208,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "attritionIsSeparateAndNoReturnFire",
-          "line": 516,
+          "line": 532,
           "behavior_assertions": [
             "Attrition moved artillery or allowed return fire",
             "Attrition captured territory or continued rounds",
@@ -2245,7 +2245,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         },
         {
           "file": "src/naval_combat.cpp",
@@ -2432,12 +2432,12 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -2467,7 +2467,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "airborneFightersAndBothAaaRollTogether",
-          "line": 798,
+          "line": 814,
           "behavior_assertions": [
             "Airborne step 4 did not include both Fighters and both AAA sides together",
             "Airborne cargo landed before the shared Air Superiority/AAA roll",
@@ -2517,12 +2517,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -2746,7 +2746,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "strategicNavalCapacity",
-          "line": 664
+          "line": 666
         }
       ],
       "fixtures": [
@@ -2802,12 +2802,12 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         },
         {
           "file": "src/land_combat.cpp",
@@ -3186,7 +3186,7 @@
     },
     {
       "id": "R064",
-      "source": "RB \u00a7\u00a74.2-4.3 p26, \u00a7\u00a74.8-4.9 p30, \u00a78.8 p53; closed RCL-008",
+      "source": "RB \u00a7\u00a74.2-4.3 p26, \u00a7\u00a74.8-4.9 p30, \u00a78.8 p53; RCL-008",
       "contract": "C: Major-war diplomacy, undamaged Major Factory capacity, supply to neutral Home Country, stage0->1->2 on2orless; one roll/nation/CT, recall/capacity loss; Chinese warlords are ineligible for ordinary diplomacy under the source classifications",
       "acceptance_fixture": "Reject ordinary diplomacy targeting a Chinese warlord even when factory capacity and supply requirements are met; retain the separate warlord influence/alignment procedures",
       "status": "inactive_in_frozen_profile",
@@ -3207,12 +3207,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalMovementActions",
-          "line": 1547
+          "line": 1568
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         }
       ],
       "fixtures": [
@@ -3316,7 +3316,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         }
       ],
       "fixtures": [
@@ -3361,12 +3361,12 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::actions",
-          "line": 1423
+          "line": 1485
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         },
         {
           "file": "src/naval_combat.cpp",
@@ -3414,12 +3414,12 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -3449,7 +3449,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "airborneFightersAndBothAaaRollTogether",
-          "line": 798,
+          "line": 814,
           "behavior_assertions": [
             "Airborne step 4 did not include both Fighters and both AAA sides together",
             "Airborne cargo landed before the shared Air Superiority/AAA roll",
@@ -3499,12 +3499,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalMovementActions",
-          "line": 1547
+          "line": 1568
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         }
       ],
       "fixtures": [
@@ -3554,7 +3554,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1250
+          "line": 1253
         }
       ],
       "fixtures": [
@@ -3580,7 +3580,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         },
         {
           "file": "src/air.cpp",
@@ -3640,12 +3640,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         }
       ],
       "fixtures": [
@@ -3690,7 +3690,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementChance",
-          "line": 1812
+          "line": 1833
         },
         {
           "file": "src/naval_combat.cpp",
@@ -3739,7 +3739,7 @@
     },
     {
       "id": "R076",
-      "source": "RB \u00a79.4.6 p60; closed RCL-005",
+      "source": "RB \u00a79.4.6 p60; RCL-005",
       "contract": "R/C: 3 same-alliance Surface Warships with no enemy Surface Warships blockade; every access sea needed for two-access facility; no neutral blockade; major-yard build-in-port exception",
       "acceptance_fixture": "Blockading only one of Nanking's seas does not blockade physical port; enemy Surface Warships prevent a blockade, but enemy submarines alone do not",
       "status": "runtime_and_executable_evidence_indexed",
@@ -3806,12 +3806,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1353
+          "line": 1355
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         },
         {
           "file": "src/air.cpp",
@@ -3837,7 +3837,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "replayableGroundCampaignAndCounterattack",
-          "line": 1092,
+          "line": 1108,
           "behavior_assertions": [
             "Opening ground attack did not capture",
             "Ground campaign did not advance calendar slots",
@@ -3870,7 +3870,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         },
         {
           "file": "src/naval_combat.cpp",
@@ -3929,14 +3929,14 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         }
       ],
       "fixtures": [
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "aaaFiresOnlyOnceAndCountsAircraft",
-          "line": 724,
+          "line": 740,
           "behavior_assertions": [
             "Two AAA against two aircraft must fire four shots plus two fighter shots",
             "AAA fired again in ordinary defender step",
@@ -3946,7 +3946,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "airborneFightersAndBothAaaRollTogether",
-          "line": 798,
+          "line": 814,
           "behavior_assertions": [
             "Airborne step 4 did not include both Fighters and both AAA sides together",
             "Airborne cargo landed before the shared Air Superiority/AAA roll",
@@ -3981,7 +3981,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landRetreatOrigins",
-          "line": 1303
+          "line": 1305
         },
         {
           "file": "src/land_combat.cpp",
@@ -4007,7 +4007,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "aRetreatLeavingNoUnitThatCanFightEliminatesTheUnitsThatStay",
-          "line": 1173,
+          "line": 1189,
           "behavior_assertions": [
             "The Self-propelled Artillery did not roll",
             "A battle the Self-propelled Artillery can still fight lost its choice to continue",
@@ -4097,12 +4097,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1353
+          "line": 1355
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         },
         {
           "file": "src/land_combat.cpp",
@@ -4133,7 +4133,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "replayableGroundCampaignAndCounterattack",
-          "line": 1092,
+          "line": 1108,
           "behavior_assertions": [
             "Opening ground attack did not capture",
             "Ground campaign did not advance calendar slots",
@@ -4145,7 +4145,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "aBattleNoUnitCanEndEliminatesTheUnitsThatCannotLeave",
-          "line": 1150,
+          "line": 1166,
           "behavior_assertions": [
             "The battle asked something with nothing to choose",
             "A battle no unit can end did not end in a forced retreat",
@@ -4156,7 +4156,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "aBattleNoUnitCanFightOffersOnlyTheRetreat",
-          "line": 1207,
+          "line": 1223,
           "behavior_assertions": [
             "A battle no unit can fight offered more than the retreat",
             "The forced retreat did not end the battle",
@@ -4187,7 +4187,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "blitzEligible",
-          "line": 1315
+          "line": 1317
         },
         {
           "file": "src/movement.cpp",
@@ -4204,7 +4204,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "blitzPairingIsAnExplicitChoice",
-          "line": 994,
+          "line": 1010,
           "behavior_assertions": [
             "Blitz pairing choice missing",
             "Blitz ordinary companion allowed after half advanced capacity was used",
@@ -4245,7 +4245,7 @@
     },
     {
       "id": "R084",
-      "source": "RB \u00a710.5.2 pp64-65; J p1; adopted RCL-009",
+      "source": "RB \u00a710.5.2 pp64-65; J p1; RCL-009",
       "contract": "I: following Japan NRS, Japanese border-clash attacks may target Soviet units only in Chita, Amur or Primorsky Krai; retain shared-border, one-round/no-conquest and pact restrictions; inactive here because USSR is excluded",
       "acceptance_fixture": "Soviet ownership or incorporation of Mongolian tiles adds no Japanese clash target; do not infer symmetric restrictions on Soviet attack origins or override USSR NRS",
       "status": "inactive_in_frozen_profile",
@@ -4266,19 +4266,19 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1230
+          "line": 1232
         },
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         }
       ],
       "fixtures": [
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "attritionIsSeparateAndNoReturnFire",
-          "line": 516,
+          "line": 532,
           "behavior_assertions": [
             "Attrition moved artillery or allowed return fire",
             "Attrition captured territory or continued rounds",
@@ -4311,7 +4311,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -4337,20 +4337,20 @@
     },
     {
       "id": "R087",
-      "source": "RB \u00a710.6.1 pp65-66",
-      "contract": "C: RCL-001 adopted; step 4 attacking AAA plus both sides' fighters, step 5 defending AAA; each regular AAA fires once; separate inherent city AA; transport/cargo linkage, landing and no-airborne-retreat rules retained",
+      "source": "RB \u00a710.6.1 pp65-66; RCL-001",
+      "contract": "C: step 4 both sides' AAA and Fighters, each regular AAA once; step 5 surviving transports to a landing spot; separate inherent city AA; transport/cargo linkage, landing and no-airborne-retreat rules retained",
       "acceptance_fixture": "No double-firing AAA; destroyed transport loses cargo; facility AA adds no airborne volley; doctrine disables city AA, not regular AAA",
       "status": "runtime_and_executable_evidence_indexed",
       "handlers": [
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -4380,7 +4380,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "airborneFightersAndBothAaaRollTogether",
-          "line": 798,
+          "line": 814,
           "behavior_assertions": [
             "Airborne step 4 did not include both Fighters and both AAA sides together",
             "Airborne cargo landed before the shared Air Superiority/AAA roll",
@@ -4435,7 +4435,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         }
       ],
       "fixtures": [
@@ -4484,7 +4484,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         }
       ],
       "fixtures": [
@@ -4521,7 +4521,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         }
       ],
       "fixtures": [
@@ -4552,7 +4552,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2086
+          "line": 2126
         }
       ],
       "fixtures": [
@@ -4601,7 +4601,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         },
         {
           "file": "src/naval_combat.cpp",
@@ -4622,7 +4622,7 @@
         {
           "file": "tests/naval_operations_tests.cpp",
           "symbol": "actualNavalAirDeclarationsKeepContextAndCombatPhase",
-          "line": 1169,
+          "line": 1227,
           "behavior_assertions": [
             "Actual naval air mission serialized a boolean context",
             "Declared naval aircraft received another move or landed before  its battle",
@@ -4644,7 +4644,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/air.cpp",
@@ -4654,7 +4654,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         }
       ],
       "fixtures": [
@@ -4762,12 +4762,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -4819,12 +4819,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -4884,7 +4884,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         },
         {
           "file": "src/politics.cpp",
@@ -5102,7 +5102,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/air.cpp",
@@ -5151,12 +5151,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1250
+          "line": 1253
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1588
+          "line": 1609
         }
       ],
       "fixtures": [
@@ -5192,12 +5192,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1250
+          "line": 1253
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "strategicNavalCapacity",
-          "line": 664
+          "line": 666
         }
       ],
       "fixtures": [
@@ -5233,12 +5233,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1166
+          "line": 1170
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 787
+          "line": 789
         }
       ],
       "fixtures": [
@@ -5302,7 +5302,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1134
+          "line": 1138
         }
       ],
       "fixtures": [
@@ -5549,12 +5549,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1161
+          "line": 1165
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 998
+          "line": 1002
         }
       ],
       "fixtures": [
@@ -5642,7 +5642,7 @@
         {
           "file": "src/campaign_runtime.cpp",
           "symbol": "Engine::endPhase",
-          "line": 587
+          "line": 597
         }
       ],
       "fixtures": [
@@ -5859,14 +5859,14 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         }
       ],
       "fixtures": [
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "aaaFiresOnlyOnceAndCountsAircraft",
-          "line": 724,
+          "line": 740,
           "behavior_assertions": [
             "Two AAA against two aircraft must fire four shots plus two fighter shots",
             "AAA fired again in ordinary defender step",
@@ -5876,7 +5876,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "airborneFightersAndBothAaaRollTogether",
-          "line": 798,
+          "line": 814,
           "behavior_assertions": [
             "Airborne step 4 did not include both Fighters and both AAA sides together",
             "Airborne cargo landed before the shared Air Superiority/AAA roll",
@@ -5911,7 +5911,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::actions",
-          "line": 1423
+          "line": 1485
         },
         {
           "file": "src/naval_combat.cpp",
@@ -5963,7 +5963,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1250
+          "line": 1253
         },
         {
           "file": "src/naval_combat.cpp",
@@ -6034,19 +6034,19 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1712
+          "line": 1752
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "unsupportedRocketsFallOnEnemyLandEntry",
-          "line": 612,
+          "line": 628,
           "behavior_assertions": [
             "Rockets remained alone alongside an enemy land unit",
             "Unsupported Rocket battle stuck",
@@ -6056,7 +6056,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "strategicRocketsAreNotCombatCasualties",
-          "line": 562,
+          "line": 578,
           "behavior_assertions": [
             "Strategic Rocket received an attack die",
             "Unexpected defender dice against attacking Rocket",
@@ -6402,7 +6402,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1272
+          "line": 1274
         }
       ],
       "fixtures": [
@@ -6418,7 +6418,7 @@
         {
           "file": "tests/land_combat_tests.cpp",
           "symbol": "attritionIsSeparateAndNoReturnFire",
-          "line": 516,
+          "line": 532,
           "behavior_assertions": [
             "Attrition moved artillery or allowed return fire",
             "Attrition captured territory or continued rounds",
@@ -6437,7 +6437,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 998
+          "line": 1002
         }
       ],
       "fixtures": [
@@ -6570,7 +6570,7 @@
     },
     {
       "id": "R132",
-      "source": "RB \u00a714.3.1 p101; K/C p1; RCL-006 closed after checking",
+      "source": "RB \u00a714.3.1 p101; K/C p1; RCL-006",
       "contract": "C: evolution immediately when possessed land totals 13+ IPP, including outside the faction's turn; choose capital/free factory, Major catalog/research/aid/outside-Home-Country permission; lose minor abilities except same-PT decentralized exception",
       "acceptance_fixture": "Reaching or exceeding 13 evolves without waiting for collection or turn boundary; only one factory; CCP stops recruitment/influence; KMT stops Low Morale; same-PT evolution still allows decentralized placement",
       "status": "runtime_and_executable_evidence_indexed",
@@ -6727,7 +6727,7 @@
     },
     {
       "id": "R134",
-      "source": "RB \u00a715.2 p103; C pp2-3; closed RCL-004",
+      "source": "RB \u00a715.2 p103; C pp2-3; RCL-004",
       "contract": "I: Comintern Brothers requires an undamaged railroad from CCP-possessed to Soviet-possessed land during Production; place qualifying purchases in connected CCP-possessed territory; CCP +2 bonus separately needs Soviet Home Country",
       "acceptance_fixture": "Generic river/sea supply cannot satisfy the purchase rule; both Soviet-dependent abilities remain inactive in this USSR-excluded campaign; Mongolia's turn slot creates no Soviet possession",
       "status": "inactive_in_frozen_profile",
@@ -6915,7 +6915,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalCargoFits",
-          "line": 1236
+          "line": 1239
         },
         {
           "file": "src/land_combat.cpp",
@@ -6968,7 +6968,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1585
+          "line": 1587
         },
         {
           "file": "src/economy.cpp",

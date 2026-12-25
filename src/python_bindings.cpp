@@ -545,6 +545,10 @@ PYBIND11_MODULE(gwrl_cpp, module) {
             return tables;
         }, "The tables that number the definition's names, by kind: each kind's names listed in "
            "number order, so a name's number is its place in its list (include/game/names.hpp).")
+        .def("zone_orders", [](const NativeCampaignEnv& self) {
+            auto text = self.call([](const CampaignEnv& env) { return game::campaign::canonicalJson(env.zoneOrders()); });
+            return py::module_::import("json").attr("loads")(text);
+        }, "The attacks that can be ordered now, each with the groups of units that can go (CampaignEnv::zoneOrders).")
         .def("zone_encoding_spec", [](const NativeCampaignEnv& self) {
             const auto spec = self.call([](const CampaignEnv& env) {
                 return game::campaign::zoneEncodingSpec(env.engine().state());
