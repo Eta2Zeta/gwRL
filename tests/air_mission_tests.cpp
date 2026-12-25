@@ -434,6 +434,23 @@ void anAttackOnARaidedZoneIsABattleOfItsOwn() {
           "The attacker cannot choose which of the two combats comes first");
   }
 }
+// Only Advanced Artillery makes an attrition attack, a combat apart from any
+// other in the zone (RB 10.5.3): aircraft neither join it nor are kept from an
+// attack of their own.
+void aircraftTakeNoPartInAnAttritionAttack() {
+  auto s = fixture();
+  add(s, "guns", "advanced_artillery", "japan", beiping);
+  add(s, "plane", "fighter", "japan", beiping);
+  add(s, "defender", "infantry", "kmt", hopeh);
+  s.captureTurnStart();
+  Engine e(s, rules());
+  choose(e, "land_declare_attrition", [](const auto &a) { return a.parameters.require("zone").asString() == hopeh; });
+  const auto actions = e.legalActions();
+  check(std::none_of(actions.begin(), actions.end(), [](const auto &a) { return a.kind == "air_support"; }),
+        "An aircraft may join an attrition attack");
+  choose(e, "air_ground_attack", [](const auto &a) { return a.parameters.require("path").asArray().back().asString() == hopeh; });
+  check(e.state().battles.size() == 2, "An aircraft's attack beside an attrition attack is no battle of its own");
+}
 } // namespace
 int main() {
   try {
@@ -450,7 +467,8 @@ int main() {
     pairedAircraftBlitz();
     noAircraftBlitzIntoCapturedZone();
     anAttackOnARaidedZoneIsABattleOfItsOwn();
-    std::cout << "13 air mission fixture groups passed\n";
+    aircraftTakeNoPartInAnAttritionAttack();
+    std::cout << "14 air mission fixture groups passed\n";
     return 0;
   } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';

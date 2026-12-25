@@ -194,8 +194,10 @@ RCL-024).
 
 **Attrition.** Advanced Artillery that has not moved may bombard a neighbouring
 enemy zone without entering it (`land_declare_attrition`, in Combat Movement).
-The bombardment is an attack on that zone, so it closes the zone to the other
-of Japan and Dadao for the turn, and is not offered against a zone the other
+It is a combat apart from any other in the zone (rulebook 10.5.3, page 65): no
+aircraft joins it, and an army or aircraft that attack the zone fight a battle of
+their own. The bombardment is an attack on that zone, so it closes the zone to the
+other of Japan and Dadao for the turn, and is not offered against a zone the other
 has attacked (RCL-024).
 
 **Japan's Surprise Attack.** In the turn Japan first declares war on a major

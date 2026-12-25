@@ -109,10 +109,6 @@ std::string groupKey(const State& s, const Action& order) {
         (key += "|tows ") += unitTypeName(s, gun.type);
         describe(s, gun, key);
     }
-    // An aircraft starts its nation's battle for the zone or joins it, whichever
-    // the case is; an attrition attack on the zone is another battle.
-    if (const auto* battle = p.find("battle"); battle && flagged(s.battles.at(battle->asString()).flags, mark::attrition))
-        (key += "|joins ") += battle->asString();
     key += '|';
     describe(s, unit, key);
     return key;

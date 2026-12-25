@@ -284,7 +284,7 @@ void beginAssaultLand(State &s, const Id &id) {
   } else if (!waiting.empty()) {
     for (auto &[battle, b] : s.battles)
       if (b.zone == prep.zone && b.attacker == prep.attacker &&
-          b.stage == "awaiting_combat_rules") {
+          b.stage == "awaiting_combat_rules" && !flag(b.flags, mark::attrition)) {
         put(b, "amphibious_waiting", ids(waiting));
         put(b, "amphibious_sea", V(waterName));
         b.flags[mark::amphibious_assault] = 1;

@@ -1434,9 +1434,11 @@ void landZoneOrders(const State &s, const Id &id, ZoneId zone, const std::vector
     // one, which the landing joins as it comes ashore (beginAssaultLand), so
     // they attack with an amphibious assault whichever is declared first
     // (RB 10.8.3, pages 70-71; Q-029).
+    // An attrition attack is Advanced Artillery's alone, apart from any other
+    // combat in the zone (RB 10.5.3, page 65).
     const auto own = [&](const BattleState &b) {
         return b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
-               !marked(b.flags, mark::finished);
+               !marked(b.flags, mark::attrition) && !marked(b.flags, mark::finished);
     };
     if (!partnerAttacked && std::none_of(s.battles.begin(), s.battles.end(), [&](const auto &entry) {
             return own(entry.second) && !marked(entry.second.flags, mark::amphibious_preparation);

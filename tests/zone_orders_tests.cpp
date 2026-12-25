@@ -253,8 +253,8 @@ void everyAttackIsReachedInOneWay() {
     choose(fleet, "naval_declare_assault", at(shantung));
     everyAttackInOneWay("aircraft that support a landing", fleet.state(), shantung, 3);
 
-    // An attrition attack from the next zone and the zone's own battle are two
-    // battles, and an aircraft supports one of them.
+    // An attrition attack from the next zone is a combat apart, which no
+    // aircraft joins (RB 10.5.3): they attack as if there were none.
     s = fixture();
     possess(s, "japan", {beiping});
     possess(s, "kmt", {hopeh});
@@ -265,7 +265,7 @@ void everyAttackIsReachedInOneWay() {
     s.captureTurnStart();
     auto guns = agents(s);
     choose(guns, "land_declare_attrition", at(hopeh));
-    everyAttackInOneWay("aircraft beside an attrition attack", guns.state(), hopeh, 4);
+    everyAttackInOneWay("aircraft beside an attrition attack", guns.state(), hopeh, 5);
 
     // One Marine a turn crosses from Hainan (map.json, unit_capacity).
     s = fixture();

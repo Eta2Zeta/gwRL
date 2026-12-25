@@ -216,6 +216,45 @@ void waitingArmorRemainsAboardUntilFoothold() {
             foothold.units.at("armor").zone == zoneNumber(foothold, shantung),
         "Surviving first wave did not release armor");
 }
+void waitingArmorFollowsTheArmyNotAnAttritionAttack() {
+  // Armor from an ordinary transport lands once the army has a foothold; an
+  // attrition attack on the zone is a combat apart (RB 10.5.3).
+  auto s = fixture();
+  const Id hopeh = "land_china_hopeh";
+  s.territories.at(zoneNumber(s, hopeh)).possessor = nationNumber(s, "japan");
+  add(s, "t", "naval_transport", "japan", p14);
+  add(s, "armor", "light_armor", "japan", p14);
+  attachCargo(s, "t", "armor");
+  add(s, "guns", "advanced_artillery", "japan", hopeh);
+  add(s, "army", "infantry", "japan", hopeh);
+  add(s, "defender", "infantry", "kmt", shantung);
+  s.captureTurnStart();
+  Engine e(s, rules());
+  choose(e, "land_declare_attrition", [](const Action &a) {
+    return a.parameters.require("zone").asString() == shantung;
+  });
+  choose(e, "movement_route", [](const Action &a) {
+    return a.parameters.require("unit").asString() == "army" &&
+           a.parameters.require("path").asArray().back().asString() == shantung;
+  });
+  choose(e, "naval_declare_assault", [](const Action &a) {
+    return a.parameters.require("zone").asString() == shantung;
+  });
+  choose(e, "end_phase");
+  choose(e, "naval_begin_assault");
+  if (offered(e, "naval_finish_shore_selection"))
+    choose(e, "naval_finish_shore_selection");
+  int landBattles = 0;
+  for (const auto &[id, b] : e.state().battles) {
+    const auto *waiting = b.data.find("amphibious_waiting");
+    const bool attrition = b.flags.contains(mark::attrition);
+    landBattles += !attrition;
+    check((waiting && !waiting->asArray().empty()) == !attrition,
+          "Waiting armor was put with the attrition attack, or with no battle");
+  }
+  check(landBattles == 1 && e.state().battles.size() == 2,
+        "The attrition attack and the army's attack are not two battles");
+}
 void shoreBombardmentAndCoastalFirstStrike() {
   auto s = fixture();
   add(s, "t", "naval_transport", "japan", p14);
@@ -1809,6 +1848,7 @@ int main() {
              {"a ride leaves no mark in the next turn", aRideLeavesNoMarkOnceTheNextTurnBegins},
              {"sea clearance", seaMustBeClearedBeforeAssault},
              {"waiting second wave", waitingArmorRemainsAboardUntilFoothold},
+             {"waiting armor beside an attrition attack", waitingArmorFollowsTheArmyNotAnAttritionAttack},
              {"shore and coastal fire", shoreBombardmentAndCoastalFirstStrike},
              {"berthing", berthLocksMovementAndKeepsCargo},
              {"port unload alternatives", portUnloadAlternativeNeedsOwnedCargo},
