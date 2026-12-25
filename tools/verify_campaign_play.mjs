@@ -15,20 +15,24 @@ import * as playModel from '../web/campaign_viewer/play-model.js';
 
 const { buildMenu, firstAction, unitCount, rowLabel, reachableIds, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
   targetTone, sentenceGroups, zoneEntries, zoneHasEntries, buildZones, leftOut, matches, sameAgain, standings, signed,
-  topAlternatives, lastSearched, sinceOwnMove } = playModel;
+  topAlternatives, lastSearched, sinceOwnMove, unitsToSend, attacksOn, attackTargets, joinAttacks, listed } = playModel;
 
-// A decision as the server sends it: two interchangeable Mountain Infantry and
-// a Cavalry in Shensi, a purchase with a place, a battle to begin, and the end of the phase.
-const GROUPS = [['battle', 'Battles'], ['buy_facility', 'Buy facilities'], ['land', 'Land units'], ['end', 'End the phase']];
+// A decision as the server sends it: two Mountain Infantry alike and a Cavalry in Shensi that can attack,
+// a purchase with a place, a battle to begin, and the end of the phase.
+const GROUPS = [['battle', 'Battles'], ['buy_facility', 'Buy facilities'], ['land', 'Land units'], ['air', 'Aircraft'],
+  ['end', 'End the phase']];
+const LABELS = { mountain_infantry: 'Mountain Infantry', cavalry: 'Cavalry', fighter: 'Fighter' };
 const stack = (type) => `unit|land_china_shensi|ccp|${type}`;
 function move(id, unit, type, to, extra = {}) {
-  const label = { mountain_infantry: 'Mountain Infantry', cavalry: 'Cavalry' }[type];
-  return { id, kind: 'movement_route', nation: 'ccp', group: 'land', subject: stack(type), subject_label: label,
+  return { id, kind: 'movement_route', nation: 'ccp', group: 'land', subject: stack(type), subject_label: LABELS[type],
     unit, item: null, from: 'land_china_shensi', to, text: `Attack ${to.slice(11)}`, detail: '', repeat: true,
     zones: ['land_china_shensi', to], route: ['land_china_shensi', to], units: [unit], role: null, confirm: null,
-    label: `${label}, Shensi: Attack ${to.slice(11)}`, tone: 'attack', ...extra };
+    label: `${LABELS[type]}, Shensi: Attack ${to.slice(11)}`, tone: 'attack', ...extra };
 }
-const war = 'Mountain Infantry, Shensi: Attack hopeh. This attack puts the CCP at war with the Zhili Clique.';
+/** A group of units alike that can attack a zone: one entry, with how many can go. */
+const attack = (id, members, type, to, extra = {}) => move(id, members[0], type, to, { count: members.length, members,
+  units: members, order: { nation: 'ccp', zone: to, group: `${type}s` }, joins: false, later: false, ...extra });
+const war = 'Attack hopeh. This attack puts the CCP at war with the Zhili Clique.';
 const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Movement', player: 'comintern', nation: 'ccp',
   prompt: 'Move the units that will attack.', note: '', battle: null, groups: GROUPS,
   actions: [
@@ -44,11 +48,9 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
       subject_label: 'Buy: Airbase · 3 IPP', unit: null, item: null, from: null, to: 'land_china_shensi',
       text: 'in Shensi', detail: 'facing Szechwan', repeat: false, zones: ['land_china_szechwan', 'land_china_shensi'],
       route: [], units: [], role: null, confirm: null, label: 'Buy: Airbase · 3 IPP: in Shensi (facing Szechwan)', tone: 'money' },
-    move('cav-s', 'cav', 'cavalry', 'land_china_szechwan'),
-    move('mi1-h', 'mi1', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
-    move('mi2-h', 'mi2', 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
-    move('mi1-s', 'mi1', 'mountain_infantry', 'land_china_szechwan'),
-    move('mi2-s', 'mi2', 'mountain_infantry', 'land_china_szechwan'),
+    attack('cav-s', ['cav'], 'cavalry', 'land_china_szechwan'),
+    attack('mi-h', ['mi1', 'mi2'], 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
+    attack('mi-s', ['mi1', 'mi2'], 'mountain_infantry', 'land_china_szechwan'),
     { id: 'end', kind: 'end_phase', nation: 'ccp', group: 'end', subject: null, subject_label: null, unit: null,
       item: null, from: null, to: null, text: 'End Combat Movement', detail: '', repeat: false, zones: [], route: [],
       units: [], role: 'end_phase', confirm: 'End Combat Movement? No more units can be moved into attacks.',
@@ -59,7 +61,7 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
 {
   const first = decision();
   const menu = buildMenu(first);
-  assert.equal(menu.count, 9);
+  assert.equal(menu.count, 7);
   assert.equal(menu.endPhase.id, 'end');
   assert.deepEqual(reachableIds(menu).sort(), first.actions.map((action) => action.id).sort(),
     'every legal action is reachable, once');
@@ -68,8 +70,8 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
   assert.deepEqual([cavalry.label, cavalry.units.size, infantry.label, infantry.units.size],
     ['Cavalry', 1, 'Mountain Infantry', 2]);
   assert.deepEqual(infantry.rows.map((row) => [rowLabel(row), unitCount(row), row.actions.length]),
-    [['Attack hopeh', 2, 2], ['Attack szechwan', 2, 2]]);
-  assert.equal(firstAction(infantry.rows[1]).id, 'mi1-s');
+    [['Attack hopeh', 2, 1], ['Attack szechwan', 2, 1]]);
+  assert.equal(firstAction(infantry.rows[1]).id, 'mi-s');
   const airbase = menu.groups[1].entries[0];
   assert.equal(airbase.rows.length, 1, 'two borders of one site are ways of one row');
   assert.deepEqual(airbase.rows[0].variants.map((variant) => variant.detail), ['facing Hopeh', 'facing Szechwan']);
@@ -78,14 +80,10 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
   assert.deepEqual([...targetsOf(infantry).keys()], ['land_china_hopeh', 'land_china_szechwan']);
   assert.deepEqual([...looseTargets(menu).keys()], ['land_china_szechwan']);
   const here = zoneEntries(menu, 'land_china_szechwan');
-  assert.deepEqual([here.subjects.length, here.rows.map((row) => row.text)],
-    [0, ['Fight the battle in Szechwan', 'Attack szechwan', 'Attack szechwan']]);
+  assert.deepEqual([here.subjects.length, here.rows.map((row) => row.text), here.attacks.map((one) => one.groups.length)],
+    [0, ['Fight the battle in Szechwan'], [2]], 'an attack is one order, not a row for each stack');
   assert.equal(zoneEntries(menu, 'land_china_shensi').subjects.length, 2);
   assert.ok(matches(infantry, 'hopeh') && !matches(cavalry, 'hopeh') && matches(cavalry, ''));
-  const next = decision();
-  next.actions = next.actions.filter((action) => action.unit !== 'mi1');
-  assert.equal(sameAgain(next, first.actions[6]).id, 'mi2-s', 'the same again finds the next unit of the stack');
-  assert.equal(sameAgain({ actions: [] }, first.actions[6]), null);
   assert.deepEqual(standings({ wealth: { axis: { wealth: 50 }, allies: { wealth: 14 }, comintern: { wealth: 8 } } })
     .map((entry) => entry.score), [28, -44, -56]);
   assert.deepEqual([signed(28.04), signed(-44), signed('x')], ['+28.0', '−44.0', '—']);
@@ -105,6 +103,50 @@ const decision = () => ({ number: 0, kind: 'combat_movement', title: 'Combat Mov
     [['Land in …', 'go', 3], [null, 'air', 1], [null, 'air', 1], [null, 'plain', 1]]);
   assert.deepEqual([targetTone([rows[0], rows[3]]), targetTone([rows[3]]), targetTone([said('Attack Rehe', 'land_rehe', 'attack')])],
     ['go', 'air', 'attack'], 'a zone is coloured by what a click there does');
+}
+
+// Attacks: every group that can go to a zone is in one order. Groups that read alike, as Infantry of
+// one zone with different marks, are sent one after the other; aircraft that can only support are in
+// the order and in no row of their own.
+{
+  const first = decision();
+  const support = attack('ftr-h', ['ftr'], 'fighter', 'land_china_hopeh', { group: 'air', text: 'Support the battle in hopeh', later: true });
+  const alike = attack('mi3-s', ['mi3'], 'mountain_infantry', 'land_china_szechwan',
+    { order: { nation: 'ccp', zone: 'land_china_szechwan', group: 'others' } });
+  first.actions.splice(6, 0, support, alike);
+  const menu = buildMenu(first);
+  assert.deepEqual(menu.attacks.map((one) => [one.nation, one.zone, one.open, one.groups.map((group) => group.id)]),
+    [['ccp', 'land_china_szechwan', false, ['cav-s', 'mi-s', 'mi3-s']], ['ccp', 'land_china_hopeh', false, ['mi-h', 'ftr-h']]]);
+  assert.ok(!menu.subjects.some((subject) => subject.label === 'Fighter'));
+  assert.deepEqual(reachableIds(menu).sort(), first.actions.map((action) => action.id).sort());
+  assert.deepEqual([...attackTargets(menu).keys()].sort(), ['land_china_hopeh', 'land_china_szechwan']);
+  assert.equal(attacksOn(menu, 'land_china_hopeh').length, 1);
+  const infantry = menu.subjects.find((subject) => subject.label === 'Mountain Infantry');
+  assert.deepEqual([infantry.units.size, infantry.rows.map((row) => unitCount(row))], [3, [2, 3]]);
+  const [one] = infantry.rows[1].variants[0].actions;
+  assert.deepEqual([1, 2, 3].map((count) => unitsToSend(menu, one, count)),
+    [{ mountain_infantrys: 1 }, { mountain_infantrys: 2 }, { mountain_infantrys: 2, others: 1 }]);
+  // A journal tells an attack in one entry, with everyone it sends.
+  const step = (kind, sent, summary = '') => ({ by: 'network', summary, sent, action: { action: { kind } } });
+  const steps = [step('attack_zone', undefined, 'Japan · Attack Beiping'), step('attack_send', '3 Infantry from Rehe'),
+    step('attack_send', ''), step('attack_send', 'a Fighter from Tokyo'), step('end_phase', undefined, 'Japan · End Combat Movement')];
+  assert.deepEqual(joinAttacks(steps.map((entry, index) => ({ step: entry, number: index + 1 })))
+    .map((entry) => [entry.step.summary, entry.number, entry.sent && listed(entry.sent)]),
+  [['Japan · Attack Beiping', 4, '3 Infantry from Rehe and a Fighter from Tokyo'], ['Japan · End Combat Movement', 5, null]]);
+  assert.deepEqual([listed([]), listed(['a']), listed(['a', 'b', 'c'])], ['', 'a', 'a, b and c']);
+}
+
+// Units that each act by an action of their own, here two Infantry that board one transport: one row, and
+// "the same again" finds the next unit.
+const boarding = () => ({ ...decision(), actions: ['mi1', 'mi2'].map((unit) => move(`${unit}-b`, unit, 'mountain_infantry', 'sea_p32',
+  { kind: 'naval_load', text: 'Board the Naval Transport in sea zone P32', tone: 'go' })) });
+{
+  const first = boarding();
+  const [infantry] = buildMenu(first).subjects;
+  assert.deepEqual(infantry.rows.map((row) => [rowLabel(row), unitCount(row), row.actions.length]),
+    [['Board the Naval Transport in sea zone P32', 2, 2]]);
+  assert.equal(sameAgain({ actions: first.actions.slice(1) }, first.actions[0]).id, 'mi2-b', 'the same again finds the next unit of the stack');
+  assert.equal(sameAgain({ actions: [] }, first.actions[0]), null);
 }
 
 // Production: a unit is bought for no place, and the server names the zones
@@ -185,7 +227,14 @@ for (const path of process.argv.slice(2)) {
     assert.deepEqual(reachableIds(menu).sort(), real.actions.map((action) => action.id).sort());
     for (const row of menu.rows) {
       assert.ok(row.text && row.variants.length && firstAction(row));
-      assert.ok(unitCount(row) <= row.variants[0].actions.length);
+      const { actions: ways } = row.variants[0];
+      assert.ok(unitCount(row) <= ways.reduce((sum, action) => sum + (action.count || 1), 0));
+    }
+    // Every attack has a unit that can start it, and its groups, each named once, hold as many units as can go.
+    for (const attack of menu.attacks) {
+      assert.ok(attack.open || attack.groups.some((group) => !group.later), attack.zone);
+      assert.equal(new Set(attack.groups.map((group) => group.order.group)).size, attack.groups.length);
+      for (const group of attack.groups) assert.ok(group.count > 0 && group.members.length >= group.count, group.id);
     }
     for (const subject of menu.subjects) assert.ok(subject.label && subject.rows.length);
     // A zone that can build a unit lists that unit, and names its factory or shipyard.
@@ -277,19 +326,19 @@ adopt(answer({ replay: header, decision: decision() }));
 assert.equal(UI.replay.steps.length, 0);
 assert.equal($('game').hidden, false);
 assert.equal($('decision-tag').textContent, 'YOUR MOVE');
-assert.match($('decision-caption').textContent, /CCP · Combat Movement · 9 legal actions/);
+assert.match($('decision-caption').textContent, /CCP · Combat Movement · 7 choices/);
 assert.match($('turn-phase').textContent, /CCP’s turn · Combat Movement/);
 assert.match($('decision-owner').textContent, /You, the Comintern/);
 assert.match($('scores-now').textContent, /Axis \+29\.1 · Allies −45\.5 · Comintern \(you\) −57\.5/);
 let panel = textOf($('decision-body'));
-for (const words of ['Move the units that will attack.', 'Fight the battle in Szechwan', 'Buy: Airbase · 3 IPP',
-  'Mountain Infantry', '×2', 'Attack hopeh', 'STARTS A WAR', 'all 2', 'Cavalry']) assert.ok(panel.includes(words), words);
+for (const words of ['Move the units that will attack.', 'Attacks on land zones', 'Attack …', 'war', 'Fight the battle in Szechwan',
+  'Buy: Airbase · 3 IPP', 'Mountain Infantry', '×2', 'Attack hopeh', 'STARTS A WAR', 'all 2', 'Cavalry']) assert.ok(panel.includes(words), words);
 assert.equal($('end-phase').hidden, false);
 assert.equal($('end-phase').textContent, 'End Combat Movement ▸');
 assert.equal($('undo').disabled, true);
 assert.deepEqual(marks('land_china_shensi'), ['play-source']);
 assert.deepEqual(marks('land_china_szechwan'), ['play-attack', 'play-target'], 'the battle to fight is marked, as an attack');
-assert.deepEqual(marks('land_china_hopeh'), []);
+assert.deepEqual(marks('land_china_hopeh'), ['play-attack', 'play-target'], 'and so is a zone that can be attacked');
 // Every row is coloured by what it does, and the key names the colours this decision uses.
 assert.ok(withClass($('decision-body'), 'tone-attack').some((node) => textOf(node).includes('Fight the battle in Szechwan')));
 for (const words of ['your units that can act', 'attack: a battle or a war', 'costs IPP']) assert.ok(panel.includes(words), words);
@@ -304,18 +353,29 @@ assert.match(PLAY.armed, /mountain_infantry/);
 assert.deepEqual(marks('land_china_hopeh'), ['play-attack', 'play-target']);
 assert.deepEqual(marks('land_china_szechwan'), ['play-attack', 'play-target']);
 assert.deepEqual(marks('land_china_shensi'), ['play-from', 'play-source', 'play-zone']);
-const moved = { index: 0, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human', summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan',
-  action: { id: 'mi1-s', kind: 'play' }, clock: initial.clock, search: null,
-  changes: { units: { upsert: { mi1: { id: 'mi1', type: 'mountain_infantry', owner: 'ccp', zone: 'land_china_szechwan' } }, remove: [] } } };
+const own = { kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human', clock: initial.clock, search: null };
+/** The events of an attack on Szechwan: the zone, then each group with how many of it go. */
+const attackOn = (index, groups) => [{ ...own, index, summary: 'The CCP · Attack Szechwan', changes: {},
+  action: { id: 'zone', kind: 'play', action: { kind: 'attack_zone', nation: 'ccp', parameters: { zone: 'land_china_szechwan' } } } },
+...groups.map(([group, sent, ...units], place) => ({ ...own, index: index + 1 + place, group, sent, summary: `The CCP · ${group}`,
+  action: { id: `send-${group}`, kind: 'play', action: { kind: 'attack_send', nation: 'ccp',
+    parameters: { zone: 'land_china_szechwan', count: units.length } } },
+  changes: { units: { upsert: Object.fromEntries(units.map((id) => [id, { id, type: 'mountain_infantry', owner: 'ccp', zone: 'land_china_szechwan' }])), remove: [] } } }))];
+const moved = attackOn(0, [['cavalrys', ''], ['mountain_infantrys', 'a Mountain Infantry from Shensi', 'mi1']]);
+/** What is left once a Mountain Infantry has gone to Szechwan: units left at home may still join the attack. */
 const second = decision();
-second.number = 1;
-second.actions = second.actions.filter((action) => action.unit !== 'mi1');
-answers.push(answer({ version: 2, total: 1, steps: [moved], decision: second, undo: true }));
+second.number = 3;
+second.actions = second.actions.filter((action) => action.id !== 'mi-h' && !action.order).concat(
+  attack('mi-h', ['mi2'], 'mountain_infantry', 'land_china_hopeh', { confirm: war, war: ['warlord_beiping_hopeh'] }),
+  attack('mi-s', ['mi2'], 'mountain_infantry', 'land_china_szechwan', { joins: true }),
+  attack('cav-s', ['cav'], 'cavalry', 'land_china_szechwan', { joins: true }));
+answers.push(answer({ version: 2, total: 3, steps: moved, decision: second, undo: true, window: 0, history: 0 }));
 zoneChosen('land_china_szechwan');
 await settle();
-assert.deepEqual(requests.at(-1), { url: '/api/play/act', body: { action: 'mi1-s', position: 0, since: 0, game: 'test-game' } });
-assert.equal(UI.replay.steps.length, 1);
-assert.equal(UI.position, 1, 'the board shows the move');
+assert.deepEqual(requests.at(-1), { url: '/api/play/attack', body: { nation: 'ccp', zone: 'land_china_szechwan',
+  send: { mountain_infantrys: 1 }, position: 0, since: 0, history: null, game: 'test-game' } });
+assert.equal(UI.replay.steps.length, 3);
+assert.equal(UI.position, 3, 'the board shows the move');
 assert.equal(UI.state.units.mi1.zone, 'land_china_szechwan');
 assert.equal($('undo').disabled, false);
 assert.match(PLAY.armed, /mountain_infantry/, 'the stack stays chosen for its next unit');
@@ -328,31 +388,99 @@ assert.equal(confirmations.at(-1), war);
 assert.equal(requests.length, 1, 'nothing was sent');
 confirmAnswer = true;
 
-// A stack of several units has one switch: with "all 2" chosen, a click on a choice plays it for each
-// unit that can, one request after another.
+// A stack of several units has one switch: with "all 2" chosen, a click on an attack sends both in one
+// order, and a click on what each unit does by itself plays it for each that can, one request after another.
 {
+  const chooseAll = () => {
+    zoneChosen('land_china_shensi');
+    if (!PLAY.armed) withClass($('decision-body'), 'subject-head').find((node) => textOf(node).includes('Mountain Infantry')).listeners.click();
+    const box = withClass($('decision-body'), 'subject').find((node) => String(node.className).includes('armed'));
+    withClass(box, 'count-option').find((node) => node.textContent === 'all 2').listeners.click();
+    assert.ok(PLAY.many.has(PLAY.armed));
+    return withClass(box, 'subject-list')[0];
+  };
+  const row = (list, words) => list.childNodes.find((node) => node.className === 'choice' && textOf(node).includes(words));
   adopt(answer({ replay: header, decision: decision() }));
-  zoneChosen('land_china_shensi');
-  withClass($('decision-body'), 'subject-head').find((node) => textOf(node).includes('Mountain Infantry')).listeners.click();
-  const box = withClass($('decision-body'), 'subject').find((node) => String(node.className).includes('armed'));
-  withClass(box, 'count-option').find((node) => node.textContent === 'all 2').listeners.click();
-  assert.ok(PLAY.many.has(PLAY.armed));
-  const list = withClass(box, 'subject-list')[0];
-  const simple = list.childNodes.find((node) => node.className === 'choice' && textOf(node).includes('Attack szechwan'));
+  const simple = row(chooseAll(), 'Attack szechwan');
   assert.ok(simple && !withClass(simple, 'choice-all').length, 'the stack’s switch stands for the row’s own button');
-  const sent = requests.length;
-  const afterFirst = decision();
-  afterFirst.number = 1;
-  afterFirst.actions = afterFirst.actions.filter((action) => action.unit !== 'mi1');
-  answers.push(answer({ version: 2, total: 1, steps: [{ index: 0, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human',
-    summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan', action: { id: 'mi1-s', kind: 'play' }, clock: initial.clock,
-    search: null, changes: {} }], decision: afterFirst }),
-  answer({ version: 3, total: 2, since: 1, steps: [{ index: 1, kind: 'action', actor: 'comintern', nation: 'ccp', by: 'human',
-    summary: 'The CCP · Mountain Infantry, Shensi: Attack Szechwan', action: { id: 'mi2-s', kind: 'play' }, clock: initial.clock,
-    search: null, changes: {} }], decision: { ...afterFirst, number: 2, actions: afterFirst.actions.filter((action) => action.unit !== 'mi2') } }));
+  answers.push(answer({ version: 2, total: 3, steps: moved, decision: { ...decision(), number: 3 } }));
   simple.childNodes[0].listeners.click();
+  await settle();
+  assert.deepEqual([requests.at(-1).url, requests.at(-1).body.send], ['/api/play/attack', { mountain_infantrys: 2 }]);
+
+  adopt(answer({ replay: header, decision: boarding() }));
+  const board = row(chooseAll(), 'Board the Naval Transport');
+  const sent = requests.length;
+  const boarded = (index, id) => ({ ...own, index, summary: 'The CCP · Mountain Infantry, Shensi: Board the Naval Transport in sea zone P32',
+    action: { id, kind: 'play', action: { kind: 'naval_load', nation: 'ccp', parameters: {} } }, changes: {} });
+  answers.push(answer({ version: 2, total: 1, steps: [boarded(0, 'mi1-b')], decision: { ...boarding(), number: 1, actions: boarding().actions.slice(1) } }),
+    answer({ version: 3, total: 2, since: 1, steps: [boarded(1, 'mi2-b')], decision: { ...decision(), number: 2 } }));
+  board.childNodes[0].listeners.click();
   for (let turn = 0; turn < 6; turn += 1) await settle();
-  assert.deepEqual(requests.slice(sent).map((request) => request.body.action), ['mi1-s', 'mi2-s']);
+  assert.deepEqual(requests.slice(sent).map((request) => [request.url, request.body.action, request.body.position]),
+    [['/api/play/act', 'mi1-b', 0], ['/api/play/act', 'mi2-b', 1]]);
+  assert.equal(UI.replay.steps.length, 2);
+  // The panel keeps count of what the person has done in the phase: the same move twice is told once.
+  panel = textOf($('decision-body'));
+  assert.ok(panel.includes('What you have done this turn · 2 moves'), 'the moves of the turn are counted');
+  assert.ok(panel.includes('Last: Mountain Infantry, Shensi: Board the Naval Transport in sea zone P32 ×2'), 'once, without the nation');
+  PLAY.many.clear();
+}
+
+// A zone that can be attacked, chosen with no stack armed, opens the attack as one order: a number to
+// set for each stack, and one button.
+{
+  const choices = decision();
+  choices.actions.splice(6, 0, attack('ftr-h', ['ftr1', 'ftr2'], 'fighter', 'land_china_hopeh',
+    { group: 'air', text: 'Support the battle in hopeh', later: true }));
+  adopt(answer({ replay: header, decision: choices, history: 0 }));
+  zoneChosen('land_china_hopeh');
+  assert.equal(PLAY.zone, 'land_china_hopeh');
+  const form = () => withClass($('decision-body'), 'attack-form')[0];
+  const line = (words) => withClass(form(), 'attack-line').find((node) => textOf(node).includes(words));
+  const press = (node, words) => descendants(node).find((item) => item.tag === 'button' && item.textContent === words).listeners.click();
+  for (const words of ['Attack Hopeh', 'STARTS A WAR', 'Land units', 'Mountain Infantry', '0 of 2', 'Aircraft', 'Fighter',
+    'They go only in support: a land unit has to go too.', 'Set how many go']) assert.ok(textOf(form()).includes(words), words);
+  const send = () => withClass(form(), 'attack-send')[0];
+  assert.equal(send().disabled, true, 'an attack sends at least one unit');
+  press(line('Mountain Infantry'), '+');
+  press(line('Fighter'), 'all');
+  assert.ok(textOf(line('Mountain Infantry')).includes('1 of 2') && textOf(line('Fighter')).includes('2 of 2'));
+  assert.equal(send().textContent, 'Attack with 3 units');
+  // The numbers stay while the person looks at something else.
+  zoneChosen('land_china_shensi');
+  zoneChosen('land_china_hopeh');
+  if (!form()) { PLAY.armed = null; PLAY.zone = null; zoneChosen('land_china_hopeh'); }
+  assert.equal(send().textContent, 'Attack with 3 units');
+  const count = requests.length;
+  confirmAnswer = false;
+  send().listeners.click();
+  await settle();
+  assert.deepEqual([confirmations.at(-1), requests.length], [war, count], 'a war is asked about first');
+  confirmAnswer = true;
+  // The server says when other moves would be undone; the person's yes is sent with the same order.
+  answers.push({ plan: { taken: ['Attack Hopeh with a Cavalry from Shensi'], dependent: ['Fighter, Shensi: Patrol over sea zone P32'],
+    unplayed: [], kept: 0 } }, answer({ version: 2, total: 3, steps: moved, decision: second, history: 1 }));
+  send().listeners.click();
+  for (let turn = 0; turn < 6; turn += 1) await settle();
+  assert.equal(confirmations.at(-1), 'With these units in the attack on Hopeh, other moves of yours no longer fit:\n• Fighter, Shensi: Patrol over sea zone P32');
+  assert.deepEqual(requests.slice(count).map(({ url, body }) => [url, body.zone, body.send, body.sure, body.history]),
+    [['/api/play/attack', 'land_china_hopeh', { mountain_infantrys: 1, fighters: 2 }, undefined, 0],
+      ['/api/play/attack', 'land_china_hopeh', { mountain_infantrys: 1, fighters: 2 }, true, 0]]);
+  assert.deepEqual([PLAY.zone, PLAY.history], [null, 1], 'with the attack ordered, the whole list is shown again');
+
+  // An attack that something interrupted is the whole decision, with the numbers still wanted.
+  const rest = { ...decision(), number: 3, attack: 'land_china_szechwan', title: 'Attack on Szechwan', prompt: 'The attack on Szechwan goes on.',
+    held: [], blocked: 'Combat Movement goes on once the attack on Szechwan is ordered.',
+    actions: [attack('mi-s', ['mi1', 'mi2'], 'mountain_infantry', 'land_china_szechwan', { wanted: 2 })] };
+  adopt(answer({ version: 3, total: 3, since: 3, decision: rest, history: 1 }));
+  assert.equal(PLAY.zone, 'land_china_szechwan');
+  assert.equal(send().textContent, 'Send 2 units more');
+  press(line('Mountain Infantry'), 'none');
+  assert.deepEqual([send().textContent, send().disabled], ['Send no more', false]);
+  assert.equal(withClass($('decision-body'), 'subject').length, 0);
+  zoneChosen('land_china_shensi');
+  assert.equal(PLAY.zone, 'land_china_szechwan', 'nothing else can be chosen until it is ordered');
 }
 
 // In a movement phase the person's units that cannot act are named with why, under the heading of their
@@ -398,59 +526,67 @@ confirmAnswer = true;
   assert.equal(withClass($('decision-body'), 'held').length, 1);
 }
 
-// "All of them" plays the same for each unit of the stack, one request after another.
-adopt(answer({ replay: header, decision: decision() }));
+// An attack is one line of the turn's moves, with everyone it sends. A line made since the last roll of the
+// dice or move of the network has a button that takes it back: it asks the server what goes with it, says
+// so, and on the person's word takes it back. The answer then begins with the first event that changed.
 const third = decision();
-third.number = 2;
-third.actions = third.actions.filter((action) => !action.unit || action.unit === 'cav');
-const movedAgain = { ...moved, index: 1, action: { id: 'mi2-s', kind: 'play' },
-  changes: { units: { upsert: { mi2: { id: 'mi2', type: 'mountain_infantry', owner: 'ccp', zone: 'land_china_szechwan' } }, remove: [] } } };
-answers.push(answer({ version: 2, total: 1, steps: [moved], decision: second }),
-  answer({ version: 3, total: 2, since: 1, steps: [movedAgain], decision: third }));
-const all = withClass($('decision-body'), 'choice-all').find((node) => node.textContent === 'all 2');
-const row = withClass($('decision-body'), 'choice').find((node) => textOf(node).includes('Attack szechwan') && textOf(node).includes('all 2'));
-withClass(row, 'choice-all')[0].listeners.click();
-assert.ok(all);
-for (let turn = 0; turn < 6; turn += 1) await settle();
-assert.deepEqual(requests.slice(-2).map((request) => [request.body.action, request.body.position]), [['mi1-s', 0], ['mi2-s', 1]]);
-assert.equal(UI.replay.steps.length, 2);
-// The panel keeps count of what the person has done in the phase: the same move twice is told once.
-panel = textOf($('decision-body'));
-assert.ok(panel.includes('What you have done this turn · 2 moves'), 'the moves of the turn are counted');
-assert.ok(panel.includes('Mountain Infantry, Shensi: Attack Szechwan ×2'), 'without the nation, and once');
-assert.ok(panel.includes('Last: Mountain Infantry, Shensi: Attack Szechwan ×2'), 'the closed block names the last move');
-
-// A line of the turn's moves made since the last roll of the dice or move of the network has a button
-// that takes it back. It asks the server what goes with it, says so, and on the person's word takes it
-// back; a game with another history from there on is then read again whole.
+third.number = 4;
+third.actions = third.actions.filter((action) => !action.order).concat(
+  attack('mi-s', ['mi2'], 'mountain_infantry', 'land_china_szechwan', { joins: true }));
+const bought = { ...own, index: 0, summary: 'The CCP · Buy: Militia · 2 IPP', action: { id: 'buy-militia', kind: 'play',
+  action: { kind: 'economy_purchase', nation: 'ccp', parameters: {} } }, changes: {} };
+const attacked = attackOn(1, [['cavalrys', 'a Cavalry from Shensi', 'cav'], ['mountain_infantrys', 'a Mountain Infantry from Shensi', 'mi1']]);
 {
-  adopt(answer({ version: 3, total: 2, since: 2, decision: third, window: 1, history: 0 }));
+  adopt(answer({ version: 3, total: 4, replay: header, steps: [bought, ...attacked], decision: third, window: 4, history: 0 }));
+  panel = textOf($('decision-body'));
+  for (const words of ['What you have done this turn · 2 moves',
+    'Last: Attack Szechwan with a Cavalry from Shensi and a Mountain Infantry from Shensi',
+    'Send more units to the attack on …']) assert.ok(panel.includes(words), words);
   assert.equal(withClass($('decision-body'), 'take-back').length, 0, 'not for a line with a move before the window');
-  adopt(answer({ version: 3, total: 2, since: 2, decision: third, window: 0, history: 0 }));
-  const back = withClass($('decision-body'), 'take-back');
-  assert.equal(back.length, 1, 'one line, the same move twice');
-  const sent = requests.length;
-  answers.push({ plan: { taken: ['Mountain Infantry, Shensi: Attack Szechwan', 'Mountain Infantry, Shensi: Attack Szechwan'],
+  adopt(answer({ version: 3, total: 4, since: 4, decision: third, window: 1, history: 0 }));
+  const button = (words) => withClass($('decision-body'), 'take-back').find((node) => node.textContent === words);
+  assert.ok(button('take back') && button('change'));
+  zoneChosen('land_china_szechwan');
+  assert.ok(textOf(withClass($('decision-body'), 'attack-form')[0]).includes('Going already: a Cavalry from Shensi and a Mountain Infantry from Shensi.'));
+  let sent = requests.length;
+  answers.push({ plan: { taken: ['Attack Szechwan with a Cavalry from Shensi and a Mountain Infantry from Shensi'],
     dependent: ['Fighter, Shensi: Support the attack on Szechwan'], unplayed: [], kept: 1 } },
-  answer({ version: 4, total: 0, since: 2, truncated: true, decision: decision(), window: 0, history: 1 }),
-  answer({ version: 4, replay: header, decision: decision(), window: 0, history: 1 }));
-  back[0].listeners.click();
+  answer({ version: 4, total: 1, since: 1, truncated: true, decision: { ...decision(), number: 1 }, window: 1, history: 1 }));
+  button('take back').listeners.click();
   for (let turn = 0; turn < 8; turn += 1) await settle();
-  assert.deepEqual(requests.slice(sent).map((request) => [request.url, request.body?.moves, request.body?.check]),
-    [['/api/play/take-back', [0, 1], true], ['/api/play/take-back', [0, 1], undefined], ['/api/play/state?since=0', undefined, undefined]]);
-  assert.equal(confirmations.at(-1), ['Take back:', '• Mountain Infantry, Shensi: Attack Szechwan ×2', '',
-    'These later moves no longer fit without them, and are taken back too:', '• Fighter, Shensi: Support the attack on Szechwan', '',
-    'Your other move after them stays as you made it.'].join('\n'));
-  assert.equal(UI.replay.steps.length, 0, 'the game read again whole');
-  assert.equal(PLAY.history, 1);
-  // Back to the game as the checks below have it.
-  adopt(answer({ version: 3, total: 2, replay: header, steps: [moved, movedAgain], decision: third, window: 0, history: 1 }));
-  assert.equal(UI.replay.steps.length, 2);
+  assert.deepEqual(requests.slice(sent).map((request) => [request.url, request.body.moves, request.body.check, request.body.history]),
+    [['/api/play/take-back', [1, 2, 3], true, undefined], ['/api/play/take-back', [1, 2, 3], undefined, 0]]);
+  assert.equal(confirmations.at(-1), ['Take back:', '• Attack Szechwan with a Cavalry from Shensi and a Mountain Infantry from Shensi', '',
+    'These later moves no longer fit without it, and are taken back too:', '• Fighter, Shensi: Support the attack on Szechwan', '',
+    'Your other move after it stays as you made it.'].join('\n'));
+  assert.deepEqual([UI.replay.steps.length, PLAY.history], [1, 1]);
+  assert.equal(UI.state.units.mi1.zone, 'land_china_shensi');
+
+  // Changing an attack takes it back and opens its order with the same numbers; nothing is asked where no other move is lost.
+  adopt(answer({ version: 5, total: 4, since: 1, steps: attacked, decision: third, window: 1, history: 1 }));
+  sent = requests.length;
+  const asked = confirmations.length;
+  answers.push({ plan: { taken: ['Attack Szechwan'], dependent: [], unplayed: [], kept: 0 } },
+    answer({ version: 6, total: 1, since: 1, truncated: true, decision: { ...decision(), number: 1 }, window: 1, history: 2 }));
+  button('change').listeners.click();
+  for (let turn = 0; turn < 8; turn += 1) await settle();
+  assert.deepEqual([requests.length - sent, confirmations.length - asked, PLAY.zone], [2, 0, 'land_china_szechwan']);
+  const form = textOf(withClass($('decision-body'), 'attack-form')[0]);
+  assert.ok(form.includes('1 of 1') && form.includes('1 of 2') && form.includes('Attack with 2 units'), form);
+
+  // Moves written anew in the middle of the game: the page keeps what it has before them.
+  adopt(answer({ version: 7, total: 4, since: 1, truncated: true, steps: attacked, decision: third, window: 1, history: 3 }));
+  assert.deepEqual([UI.replay.steps.length, UI.position, PLAY.history], [4, 4, 3]);
+  // A server started again counts the histories from none: the game is read again whole.
+  answers.push(answer({ version: 1, total: 2, replay: header, steps: moved.slice(0, 2), decision: { ...third, number: 2 }, window: 0, history: 0 }));
+  adopt(answer({ version: 1, total: 4, since: 4, decision: third, window: 1, history: 0 }));
+  await settle();
+  assert.deepEqual([requests.at(-1).url, UI.replay.steps.length, PLAY.history], ['/api/play/state?since=0', 2, 0]);
 }
 
 // Ending the phase asks first.
 const fourth = { ...third, number: 3, kind: 'combat', title: 'Combat', actions: third.actions.slice(0, 1) };
-answers.push(answer({ version: 4, total: 3, since: 2, steps: [{ ...moved, index: 2, summary: 'The CCP · End Combat Movement', action: { id: 'end', kind: 'play' }, changes: {} }], decision: fourth }));
+answers.push(answer({ version: 4, total: 3, since: 2, steps: [{ ...own, index: 2, summary: 'The CCP · End Combat Movement', action: { id: 'end', kind: 'play' }, changes: {} }], decision: fourth, history: 0 }));
 $('end-phase').listeners.click();
 await settle();
 await settle();
@@ -471,7 +607,7 @@ adopt(answer({ version: 5, total: 3, since: 3, status: 'network', decision: null
 assert.match(textOf($('decision-body')), /The network is choosing for the Allies: production, 5 legal actions\./);
 assert.equal($('decision-tag').textContent, 'THE NETWORK’S MOVE');
 for (let turn = 0; turn < 4; turn += 1) await settle();
-assert.match(requests.at(-1).url, /^\/api\/play\/state\?game=test-game&since=3&version=5&wait=20$/);
+assert.match(requests.at(-1).url, /^\/api\/play\/state\?game=test-game&since=3&history=0&version=5&wait=20$/);
 assert.equal(UI.replay.steps.length, 4);
 assert.equal(PLAY.status, 'human');
 const network = textOf($('network-body'));
@@ -544,7 +680,7 @@ assert.ok(panel.includes('Militia') && panel.includes('2 IPP') && !panel.include
 // on the zone an aircraft can land in is the landing, not the flight that stays in the air.
 // The Fighter comes with an event that leaves it in the air over Shensi.
 adopt(answer({ version: 9, total: 4, since: 3, decision: { ...flying(), number: 4 },
-  steps: [{ ...moved, index: 3, summary: 'The CCP · Fighter, Szechwan: Fly to Shensi without landing', action: { id: 'x', kind: 'play' },
+  steps: [{ ...own, index: 3, summary: 'The CCP · Fighter, Szechwan: Fly to Shensi without landing', action: { id: 'x', kind: 'play' },
     changes: { units: { upsert: { ftr: { id: 'ftr', type: 'fighter', owner: 'ccp', zone: 'land_china_shensi',
       turn_flags: { air_in_flight: 1 } } }, remove: [] } } }] }));
 skipToPresent();
@@ -577,15 +713,15 @@ const research = { ...purchase('research-radar', 'Research Radar', [], 'passes t
 // phase's moves names the last move, the face the die showed and what the roll did.
 answers.push(answer({ version: 10, total: 7, since: 4,
   decision: { ...production(), number: 7, actions: [research, ...production().actions] },
-  steps: [{ ...moved, index: 4, summary: 'The CCP · Fighter, Shensi: Land in Szechwan', action: { id: 'ftr-land', kind: 'play' }, changes: {} },
-    { ...moved, index: 5, summary: 'The CCP · Research Radar', action: { id: 'research-radar', kind: 'play' }, changes: {} },
-    { ...moved, index: 6, kind: 'chance', by: 'dice', actor: null, action: null, summary: 'Resolve dice', changes: {},
+  steps: [{ ...own, index: 4, summary: 'The CCP · Fighter, Shensi: Land in Szechwan', action: { id: 'ftr-land', kind: 'play' }, changes: {} },
+    { ...own, index: 5, summary: 'The CCP · Research Radar', action: { id: 'research-radar', kind: 'play' }, changes: {} },
+    { ...own, index: 6, kind: 'chance', by: 'dice', actor: null, action: null, summary: 'Resolve dice', changes: {},
       outcome: 'the research succeeded: stage 1 of 4 reached',
       chance: { request: { purpose: 'economy_research:radar', dice: [{ sides: 12 }] },
         events: [{ kind: 'chance', payload: { outcome: { faces: [[5]] } } }] } }] }));
 zoneChosen('land_china_szechwan');
 await settle();
-assert.deepEqual(requests.at(-1).body, { action: 'ftr-land', position: 4, since: 4, game: 'test-game' });
+assert.deepEqual(requests.at(-1).body, { action: 'ftr-land', position: 4, since: 4, history: 0, game: 'test-game' });
 assert.equal(PLAY.zone, null, 'a move played from the map leaves no zone chosen');
 panel = textOf($('decision-body'));
 for (const words of ['Research Radar', 'passes the stage on a roll of 1 to 7: 7 chances in 12',

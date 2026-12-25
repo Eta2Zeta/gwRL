@@ -129,6 +129,28 @@ button.purchase-line:hover, button.purchase-line:focus-visible { background: var
 .zone-chip:hover, .zone-chip:focus-visible { background: var(--tone); color: #fff; }
 .zone-chip small { font-size: 10px; font-weight: 400; opacity: .85; }
 .chip-warning { font-size: 8px; letter-spacing: .08em; font-weight: 750; text-transform: uppercase; padding: 1px 4px; border-radius: 3px; background: #fff; color: #8c2a1f; border: 1px solid #e2b2ab; }
+/* An attack on a land zone as one order: each stack that can go, with how many of it do. */
+.attack-form { margin: 0 0 10px; padding: 9px 10px 10px; border: 1px solid #e6c0b9; border-left: 4px solid #c0392b; border-radius: 6px; background: #fff9f7; }
+.attack-title { margin: 0 0 4px; font-size: 13px; color: #6d1f16; }
+.attack-nation { margin-left: 7px; font-size: 11px; font-weight: 500; color: #7b5b54; }
+.attack-going { margin: 0 0 6px; font-size: 11px; line-height: 1.4; color: #6d1f16; }
+.attack-heading { margin: 8px 0 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7b5b54; }
+.attack-support { margin: 0 0 3px; font-size: 11px; color: #6f7a74; }
+.attack-line { display: grid; grid-template-columns: minmax(0, 1fr) 24px 50px 24px 42px; align-items: center; gap: 4px; padding: 4px 5px; border-radius: 4px; }
+.attack-line:hover { background: #fbf1ee; }
+.attack-line.going { background: #fde6e2; }
+.attack-who strong { font-size: 12px; font-weight: 650; }
+.attack-place { margin-left: 6px; font-size: 11px; color: #5d6a64; }
+.attack-who small { display: block; font-size: 10px; line-height: 1.35; color: #6f7a74; }
+.attack-step, .attack-all, .attack-everyone { height: 23px; padding: 0; border: 1px solid #cfd5cf; border-radius: 4px; background: #fffefa; color: var(--navy); font-size: 12px; line-height: 1; cursor: pointer; }
+.attack-all, .attack-everyone { font-size: 11px; }
+.attack-step:hover:not(:disabled), .attack-all:hover, .attack-everyone:hover { border-color: #c0392b; background: #fdecea; }
+.attack-step:disabled { opacity: .35; cursor: default; }
+.attack-number { font-size: 12px; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.attack-foot { position: sticky; bottom: -6px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 5px -10px -10px; padding: 8px 10px 10px; border-radius: 0 0 6px 0; background: #fff9f7; box-shadow: 0 -5px 6px -5px rgb(109 31 22 / 22%); }
+.attack-everyone { padding: 0 10px; height: 28px; }
+.button.primary.attack-send { background: #b03427; border-color: #b03427; }
+.button.primary.attack-send:hover:not(:disabled) { background: #c0392b; }
 .count-switch { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; font-size: 11px; color: #5d6b6c; }
 .count-label { margin-right: 3px; }
 .count-option { padding: 2px 9px; border: 1px solid #c9d2ca; border-radius: 11px; background: #fffefa; color: #46585a; font-size: 11px; }

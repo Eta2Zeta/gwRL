@@ -39,7 +39,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from studies.shared.file_replace import replace_file
 from studies.shared.multiplayer_mcts import PLAYERS, MctsConfig
-from .action_text import GROUPS, PHASES, ActionText, decision_prompt, decision_title
+from .action_text import GROUPS, PHASES, ActionText, decision_prompt, decision_title, listed
 from .curriculum import ROOT, compatibility, make_env, task_manifest
 from .replay import SCHEMA as REPLAY_SCHEMA, apply_changes, digest, new_replay, snapshot, state_changes
 from .viewer import ASSETS, BOARD_ART
@@ -56,6 +56,9 @@ C_PUCT = 1.5
 ROUNDS = 11
 # How many manual actions of the person can be taken back in a row.
 UNDO_DEPTH = 24
+# The moves of one order to attack a land zone: the zone, then how many of each group of units go
+# (src/zone_orders.cpp). A person gives the whole order at once (`PlayGame.attack`).
+ATTACK_PARTS = ("attack_zone", "attack_send")
 # The notes say how much there is to choose: the network's decisions with two or more legal
 # actions in the games of docs/archive/records/play_server_2026_12_02.md, 726 and 818 as the
 # Axis, 130 and 135 as the Allies, 98 and 77 as the Comintern.
@@ -99,6 +102,11 @@ def code_version() -> dict[str, Any]:
     except (OSError, subprocess.SubprocessError):
         commit = None
     return {"commit": commit, "sources_sha256": digest(source_hashes())}
+
+
+def _raw(event: dict[str, Any]) -> dict[str, Any]:
+    """The engine's action of a recorded event, empty for a roll of the dice or a pass."""
+    return (event.get("action") or {}).get("action") or {}
 
 
 def search_seed(game_seed: int, move: int) -> int:
@@ -205,9 +213,13 @@ class PlayGame:
         # The game as it stood after the last roll of the dice or action of the network other than a
         # pass, by number of events, from which any of the person's moves since can be taken back.
         self._base: tuple[int, Any] = (0, self.env.clone())
-        # How many times moves were taken back from the middle of the game: a page that has seen
-        # another history reads the game again.
+        # How many times the middle of the game was written anew, as when a move there is taken back,
+        # and the first event each time changed: a page that has seen another history reads on from there.
         self.history = 0
+        self._rewritten: list[int] = []
+        # How many more of each group are to join the attack being ordered, where a roll of the dice or
+        # another decision came between.
+        self._wanted: dict[str, int] = {}
         self._stop = False
         self._worker: threading.Thread | None = None
         self._moves = None
@@ -467,6 +479,7 @@ class PlayGame:
         owner = env.current_decision_player()
         key = env.planning_key()
         number = len(self.steps)
+        part: dict[str, Any] = {}
         if action is None:
             history = env.raw.history_size()
             env.resolve_chance()
@@ -477,6 +490,10 @@ class PlayGame:
             features = action.features()
             raw = features.get("action") or {}
             label = self.text.describe(features, before)["label"]
+            if raw.get("kind") == "attack_send":
+                # Which group of units it is about, and those that go in words.
+                part = {"group": env.raw.zone_orders()[0]["groups"][0]["name"],
+                        "sent": self.text.sent(raw["parameters"], before)}
             env.apply_action(action)
             nation = raw.get("nation") or before.get("current_nation")
             actor = self.text.the_nation(raw["nation"], capital=True) if raw.get("nation") \
@@ -493,7 +510,7 @@ class PlayGame:
             raise RuntimeError("The recorded changes of an event do not rebuild the state after it")
         step = {"index": number, "kind": "chance" if action is None else "action", "actor": owner, "nation": nation,
                 "action": features, "summary": summary, "clock": before["clock"], "changes": changes,
-                "search": search, "by": by,
+                "search": search, "by": by, **part,
                 "verification": {"before": key, "after": env.planning_key(), "kind": "planning"}}
         if automatic:
             step["automatic"] = True
@@ -559,13 +576,21 @@ class PlayGame:
             action = next((action for action in self.env.legal_actions() if action.id == action_id), None)
             if action is None:
                 raise ValueError("That action is not legal now")
-            self._undo.append({"env": self.env.clone(), "frame": self.frame, "steps": len(self.steps),
-                               "moves": self._moves.tell(), "written": self._steps.tell(),
-                               "last_search": self.last_search})
-            del self._undo[:-UNDO_DEPTH]
+            self._remember()
+            self._wanted = {}
             self.status = "network"
             self._transition(action, by="human")
         self.run()
+
+    def _remember(self, first: int | None = None) -> None:
+        """Note the game as it stands, for `undo`. With `first`, the game is about to be written anew
+        from that event on, and what is written over is kept too."""
+        first = len(self.steps) if first is None else first
+        steps = self.steps[first:]
+        moves = (self.folder / "moves.jsonl").read_bytes()[self._places(first)[0]:] if steps else b""
+        self._undo.append({"env": self.env.clone(), "frame": self.frame, "first": first, "steps": steps,
+                           "moves": moves, "last_search": self.last_search})
+        del self._undo[:-UNDO_DEPTH]
 
     def undo(self) -> None:
         """Take back the person's last action, while nothing but passes on
@@ -574,13 +599,17 @@ class PlayGame:
             if self.status != "human" or not self._undo:
                 raise ValueError("There is nothing to take back: dice were rolled or the network has acted")
             saved = self._undo.pop()
+            self._cut(saved["first"])
             self.env, self.frame = saved["env"], saved["frame"]
-            del self.steps[saved["steps"]:]
-            for handle, offset in ((self._moves, saved["moves"]), (self._steps, saved["written"])):
-                handle.truncate(offset)
-                handle.seek(offset)
-                handle.flush()
+            if saved["steps"]:  # The action had written the game anew from here on.
+                self._moves.write(saved["moves"])
+                self._steps.write(b"".join(line + b"\n" for line in saved["steps"]))
+                for handle in (self._moves, self._steps):
+                    handle.flush()
+                self.steps += saved["steps"]
+                self._note_rewrite(saved["first"])
             self.last_search = saved["last_search"]
+            self._wanted = {}
             self._decision = None
             self.status = "network"
             self._bump()
@@ -591,19 +620,33 @@ class PlayGame:
     @staticmethod
     def _orders(events: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
         """The person's own moves among `events`, as orders: a move that opens a decision of its own, such
-        as the start of a fleet order, with the moves that answer it, the fleet's ships and its route.
-        Moves played for the person and the network's passes are not orders: they are made again where
-        the game asks for them."""
+        as the start of a fleet order or an attack on a zone, with the moves that answer it, the fleet's
+        ships and its route or the units that attack. Moves played for the person and the network's passes
+        are not orders: they are made again where the game asks for them."""
         orders: list[list[dict[str, Any]]] = []
         for event in events:
-            if event.get("kind") != "action" or event.get("by") != "human" or event.get("automatic"):
+            if event.get("kind") != "action" or event.get("by") != "human":
                 continue
-            features = event.get("action") or {}
-            if (features.get("action") or {}).get("decision") and features.get("kind") == "play" and orders:
+            raw = _raw(event)
+            sends = raw.get("kind") == "attack_send"
+            if event.get("automatic") and not sends:
+                continue
+            part = _raw(orders[-1][0]).get("kind") in ATTACK_PARTS if sends and orders else \
+                bool(raw.get("decision")) and (event.get("action") or {}).get("kind") == "play" and bool(orders)
+            if part:
                 orders[-1].append(event)
             else:
                 orders.append([event])
         return orders
+
+    @staticmethod
+    def _numbers(order: list[dict[str, Any]]) -> dict[str, int]:
+        """How many units of each group an order to attack sends, by the group's name."""
+        numbers = Counter()
+        for event in order:
+            if event.get("group"):
+                numbers[event["group"]] += _raw(event)["parameters"]["count"]
+        return dict(+numbers)
 
     @staticmethod
     def _identity(features: dict[str, Any]) -> str:
@@ -628,6 +671,21 @@ class PlayGame:
         """Make the moves of one order again on `env`, with the moves the game plays for the person on the
         way, such as passes on declaration offers. "kept" when every move fits; "dropped" when one does
         not; "stopped" when the game reaches a roll of the dice or a decision that is not the person's."""
+        if _raw(order[0]).get("kind") in ATTACK_PARTS:
+            # The same numbers of the same units, whichever others are at hand now.
+            nation, zone = _raw(order[0])["nation"], _raw(order[0])["parameters"]["zone"]
+            while env.decision_kind() != "combat_movement":
+                if env.is_terminal() or env.decision_kind() == "chance" or env.current_decision_player() != self.human:
+                    return "stopped"
+                automatic = self._automatic(env.decision_kind(), env.legal_actions())
+                if automatic is None:
+                    return "dropped"
+                env.apply_action(automatic)
+                played.append((automatic.id, True))
+            try:
+                return "stopped" if self._give_attack(env, nation, zone, self._numbers(order), played) else "kept"
+            except ValueError:
+                return "dropped"
         for event in order:
             while True:
                 if env.is_terminal() or env.decision_kind() == "chance" or env.current_decision_player() != self.human:
@@ -645,85 +703,212 @@ class PlayGame:
                 played.append((automatic.id, True))
         return "kept"
 
-    @staticmethod
-    def _said(orders: list[list[dict[str, Any]]]) -> list[str]:
-        """The moves of `orders` as the turn's list says them: without the nation at the head."""
-        return [re.sub(r"^(The )?[^·:]{1,24} · ", "", str(event.get("summary") or "")) for order in orders
-                for event in order]
+    def _said(self, orders: list[list[dict[str, Any]]]) -> list[str]:
+        """The moves of `orders` as the turn's list says them: without the nation at the head, and an
+        attack in one sentence."""
+        said = []
+        for order in orders:
+            if _raw(order[0]).get("kind") in ATTACK_PARTS:
+                zone = self.text.zone(_raw(order[0])["parameters"]["zone"])
+                said.append(f"Attack {zone} with {listed([event['sent'] for event in order if event.get('sent')])}")
+            else:
+                said += [re.sub(r"^(The )?[^·:]{1,24} · ", "", str(event.get("summary") or "")) for event in order]
+        return said
+
+    # Attacks ------------------------------------------------------------------------------------
+
+    def _give_attack(self, env: Any, nation: str, zone: str, send: dict[str, int],
+                     played: list[tuple[str, bool]]) -> dict[str, int]:
+        """Order an attack on `env`: the zone, or the rest of an order already open, and as many units of
+        each group as `send` says by the group's name (`zone_orders`). The moves go to `played`. Returns
+        what is still to be sent where a roll of the dice or another decision comes first; raises
+        ValueError, with the reason for a person, where not every unit can go."""
+        left = {name: count for name, count in send.items() if count}
+        offers = env.raw.zone_orders()
+        offer = next((offer for offer in offers if (offer["nation"], offer["zone"]) == (nation, zone)), None)
+        if offer is None:
+            raise ValueError(f"{self.text.zone(zone)} cannot be attacked now")
+        names = {group["name"]: group for group in offer["groups"]}
+        if not offer["open"]:
+            if not left:
+                raise ValueError("Send at least one unit")
+            order = next((action for action in env.legal_actions() if (action.raw or {}).get("kind") == "attack_zone"
+                          and action.raw["nation"] == nation and action.raw["parameters"]["zone"] == zone), None)
+            if order is not None:
+                env.apply_action(order)
+                played.append((order.id, False))
+        while env.decision_kind() == "combat_movement":
+            sends = {action.raw["parameters"]["count"]: action for action in env.legal_actions()
+                     if (action.raw or {}).get("kind") == "attack_send"}
+            if not sends:
+                break
+            group = env.raw.zone_orders()[0]["groups"][0]
+            names.setdefault(group["name"], group)
+            wanted = left.pop(group["name"], 0)
+            count = min(wanted, max(sends))
+            if count not in sends:
+                raise ValueError("Send at least one unit")
+            env.apply_action(sends[count])
+            played.append((sends[count].id, False))
+            if count < wanted:  # Only the first can go before others decide, or fewer than were asked for.
+                left[group["name"]] = wanted - count
+        if left and env.decision_kind() != "combat_movement" \
+                and env.observation()["state"]["action_interface"]["order"] is not None:
+            return left
+        if left:
+            stay = [self.text.sent({**names[name]["order"]["parameters"], "count": count}, self.frame)
+                    if name in names else f"{count} units" for name, count in left.items()]
+            raise ValueError(f"Not every unit can go to {self.text.zone(zone)}. Left over: {listed(stay)}."
+                             + (" Aircraft can only support this attack: a land unit has to go too."
+                                if any((names.get(name) or {}).get("later") for name in left) else ""))
+        return {}
+
+    def attack(self, nation: str, zone: str, send: dict[str, int], position: int, *,
+               sure: bool = False) -> dict[str, Any] | None:
+        """Order an attack of `nation` on a land zone at once: as many units of each group as `send` says,
+        by the names `decision` gives the groups; the rest of an attack where one is being ordered. An
+        attack of this turn on the zone that left some of these units at home is given anew with them, in
+        its place. Returns None, or, where that would undo other moves and the person is not yet `sure`,
+        what would be taken back, in the form of `take_back`."""
+        with self.changed:
+            if self.status != "human":
+                raise ValueError("It is not your decision")
+            if position != len(self.steps):
+                raise ValueError("The game has moved on since that list of actions was shown")
+            if self.env.decision_kind() != "combat_movement":
+                raise ValueError("Attacks are ordered in Combat Movement")
+            offer = next((offer for offer in self.env.raw.zone_orders()
+                          if (offer["nation"], offer["zone"]) == (nation, zone)), None)
+            home = {group["name"] for group in offer["groups"] if group["held"]} if offer else set()
+            joining = {name: count for name, count in send.items() if name in home and count}
+            others = {name: count for name, count in send.items() if name not in joining}
+            if not joining:
+                played: list[tuple[str, bool]] = []
+                left = self._give_attack(self.env.clone(), nation, zone, others, played)
+                self._remember()
+            else:
+                orders = self._orders([json.loads(line) for line in self.steps[self._base[0]:]])
+                earlier = next((order for order in reversed(orders) if _raw(order[0]).get("kind") in ATTACK_PARTS
+                                and (_raw(order[0])["nation"], _raw(order[0])["parameters"]["zone"]) == (nation, zone)),
+                               None)
+                if earlier is None:
+                    raise ValueError(f"No more units can go to {self.text.zone(zone)}")
+                whole = dict(Counter(self._numbers(earlier)) + Counter(joining))
+                anew = self._anew({earlier[0]["index"]}, instead=(nation, zone, whole),
+                                  after=(nation, zone, others) if any(others.values()) else None)
+                if (anew["dropped"] or anew["unplayed"]) and not sure:
+                    return self._plan(anew)
+                played, left = anew["played"], anew["left"]
+                self._remember(anew["first"])
+                self._begin_again(anew)
+            self.status = "network"
+            for action_id, automatic in played:
+                self._transition(next(action for action in self.env.legal_actions() if action.id == action_id),
+                                 by="human", automatic=automatic)
+            self._wanted = left
+        self.run()
+        return None
+
+    def _anew(self, chosen: set[int], *, instead: tuple[str, str, dict[str, int]] | None = None,
+              after: tuple[str, str, dict[str, int]] | None = None) -> dict[str, Any]:
+        """The person's moves since the last of those rolls of the dice or actions of the network that
+        `_base` follows, played again on a copy of the game without the orders that hold the events
+        `chosen`: up to the "first" of them, "env"; with the attack `instead` in its place, then the
+        person's later orders while they fit, then the attack `after`, the moves "played". An order whose
+        moves no longer all fit is left out whole, so that no fleet order is left half given. "taken",
+        "kept", "dropped" and "unplayed" hold the orders, "left" what `_give_attack` returns."""
+        start, base = self._base
+        events = [json.loads(line) for line in self.steps[start:]]
+        orders = self._orders(events)
+        taken = [order for order in orders if chosen & {event["index"] for event in order}]
+        if not chosen or chosen - {event["index"] for order in taken for event in order}:
+            raise ValueError("Only your own moves since the last roll of the dice or move of the network can be "
+                             "taken back")
+        first = taken[0][0]["index"]
+        env = base.clone()
+        for event in events:
+            if event["index"] >= first:
+                break
+            env.apply_action(next(action for action in env.legal_actions() if action.id == event["action"]["id"]))
+        result: dict[str, Any] = {"first": first, "env": env.clone(), "taken": taken, "kept": [], "dropped": [],
+                                  "unplayed": [], "left": {}}
+        played: list[tuple[str, bool]] = []
+        if instead is not None:
+            result["left"] = self._give_attack(env, *instead, played)
+        for order in (order for order in orders if order[0]["index"] > first and order not in taken):
+            if result["unplayed"] or result["left"]:
+                result["unplayed"].append(order)
+                continue
+            saved, mark = env.clone(), len(played)
+            outcome = self._replay_order(env, order, played)
+            if outcome == "kept":
+                result["kept"].append(order)
+                continue
+            env = saved
+            del played[mark:]
+            result["dropped" if outcome == "dropped" else "unplayed"].append(order)
+        if after is not None and not result["unplayed"] and not result["left"]:
+            result["left"] = self._give_attack(env, *after, played)
+        return {**result, "played": played}
+
+    def _plan(self, anew: dict[str, Any]) -> dict[str, Any]:
+        """What playing the turn anew would do to the person's moves, in words."""
+        return {"taken": self._said(anew["taken"]), "dependent": self._said(anew["dropped"]),
+                "unplayed": self._said(anew["unplayed"]), "kept": len(self._said(anew["kept"]))}
+
+    def _begin_again(self, anew: dict[str, Any]) -> None:
+        """Go back to before the first move taken out, to save the moves as they are made again."""
+        self._cut(anew["first"])
+        self.env, self.frame = anew["env"], snapshot(anew["env"])
+        self._note_rewrite(anew["first"])
+
+    def _note_rewrite(self, first: int) -> None:
+        self._rewritten.append(first)
+        self.history = len(self._rewritten)
 
     def take_back(self, numbers: list[int], *, check: bool) -> dict[str, Any]:
         """Take back the person's moves numbered `numbers`, each with the rest of its order, and every
         later move of theirs that no longer fits without them; their other later moves are made again,
-        as they made them. Only moves since the last roll of the dice or action of the network other than
-        a pass can be taken back: the game from there on is the person's own doing. With `check`, only
-        say what would be taken back. The game is played again from the last of those rolls or actions
-        (`_base`), and an order whose moves no longer all fit is left out whole, so that no fleet order is
-        left half given. The answer lists the moves taken back as chosen, those taken back because they
-        no longer fit, those not made again because the game reached a decision of the network's or a
-        roll of the dice before them, and how many moves are made again."""
+        as they made them (`_anew`). Only moves since the last roll of the dice or action of the network
+        other than a pass can be taken back: the game from there on is the person's own doing. With
+        `check`, only say what would be taken back. The answer lists the moves taken back as chosen,
+        those taken back because they no longer fit ("dependent"), those not made again because the game
+        reached a decision of the network's or a roll of the dice before them ("unplayed"), and how many
+        moves are made again ("kept")."""
         with self.changed:
             if self.status != "human":
                 raise ValueError("It is not your decision")
-            start, base = self._base
-            events = [json.loads(line) for line in self.steps[start:]]
-            orders = self._orders(events)
-            chosen = {int(number) for number in numbers}
-            taken = [order for order in orders if chosen & {event["index"] for event in order}]
-            if not chosen or chosen - {event["index"] for order in taken for event in order}:
-                raise ValueError("Only your own moves since the last roll of the dice or move of the network can be "
-                                 "taken back")
-            first = taken[0][0]["index"]
-            env = base.clone()
-            for event in events:
-                if event["index"] >= first:
-                    break
-                env.apply_action(next(action for action in env.legal_actions()
-                                      if action.id == event["action"]["id"]))
-            at_first = env.clone()
-            played: list[tuple[str, bool]] = []
-            kept, dropped, unplayed = [], [], []
-            for order in (order for order in orders if order[0]["index"] > first and order not in taken):
-                if unplayed:
-                    unplayed.append(order)
-                    continue
-                saved, mark = env.clone(), len(played)
-                outcome = self._replay_order(env, order, played)
-                if outcome == "kept":
-                    kept.append(order)
-                    continue
-                env = saved
-                del played[mark:]
-                (dropped if outcome == "dropped" else unplayed).append(order)
-            plan = {"taken": self._said(taken), "dependent": self._said(dropped), "unplayed": self._said(unplayed),
-                    "kept": sum(len(order) for order in kept)}
+            anew = self._anew({int(number) for number in numbers})
+            plan = self._plan(anew)
             if check:
                 return plan
-            # The game itself: back to before the first move taken back, then the same moves again,
-            # saved as they are made.
-            self._cut(first)
-            self.env, self.frame = at_first, snapshot(at_first)
-            for action_id, automatic in played:
+            self._begin_again(anew)
+            for action_id, automatic in anew["played"]:
                 self._transition(next(action for action in self.env.legal_actions() if action.id == action_id),
                                  by="human", automatic=automatic)
             self._undo.clear()
-            self.history += 1
+            self._wanted = {}
             self._decision = None
             self.status = "network"
             self._bump()
         self.run()
         return plan
 
-    def _cut(self, number: int) -> None:
-        """Shorten the saved game to its first `number` events: the move log, the events and their list."""
+    def _places(self, number: int) -> tuple[int, int]:
+        """Where event `number` begins in the move log and in the file of the events."""
         lines = (self.folder / "moves.jsonl").read_bytes().split(b"\n")
         offset = len(lines[0]) + 1
         for line in lines[1:]:
             if not line or json.loads(line).get("move", -1) >= number:
                 break
             offset += len(line) + 1
-        written = len(self.header) + 1 + sum(len(line) + 1 for line in self.steps[:number])
+        return offset, len(self.header) + 1 + sum(len(line) + 1 for line in self.steps[:number])
+
+    def _cut(self, number: int) -> None:
+        """Shorten the saved game to its first `number` events: the move log, the events and their list."""
+        places = self._places(number)
         del self.steps[number:]
-        for handle, at in ((self._moves, offset), (self._steps, written)):
+        for handle, at in zip((self._moves, self._steps), places, strict=True):
             handle.flush()
             handle.truncate(at)
             handle.seek(at)
@@ -746,13 +931,17 @@ class PlayGame:
 
     # What the person sees ----------------------------------------------------------------
 
-    def _new_wars(self, action: Any, nation: str) -> list[str]:
-        """The nations `nation` would be at war with after `action` and is not now."""
+    def _new_wars(self, trial: Any, nation: str) -> list[str]:
+        """The nations `nation` is at war with in the game `trial` and is not now."""
         before = set((self.frame["nations"].get(nation) or {}).get("at_war_with") or ())
-        trial = self.env.clone()
-        trial.apply_action(action)
         after = set((trial.observation()["state"]["nations"].get(nation) or {}).get("at_war_with") or ())
         return sorted(after - before)
+
+    def _attack_wars(self, item: dict[str, Any]) -> list[str]:
+        """The nations an attack would put its nation at war with: its first unit starts the wars."""
+        order, trial = item["order"], self.env.clone()
+        self._give_attack(trial, order["nation"], order["zone"], {order["group"]: 1}, [])
+        return self._new_wars(trial, order["nation"])
 
     def decision(self) -> dict[str, Any]:
         """The person's open decision: its legal actions, described and in display order."""
@@ -761,20 +950,38 @@ class PlayGame:
         env, state = self.env, self.frame
         kind = env.decision_kind()
         described, wars = [], {}
+
+        def ask_first(item: dict[str, Any], enemies: list[str], what: str) -> None:
+            if enemies:
+                item["war"] = enemies
+                item["confirm"] = (f"{what}. This attack puts {self.text.the_nation(item['nation'])} at war with "
+                                   f"{listed([self.text.the_nation(enemy) for enemy in enemies])}.")
+
+        # Attacks on land zones: every group of units that can go, for whole orders (`attack`).
+        offers = env.raw.zone_orders() if kind == "combat_movement" else []
+        going_on = next((offer for offer in offers if offer["open"]), None)
+        for item in self.text.attacks(offers, state):
+            zone = item.pop("attacks", None) or item["to"]
+            order = item["order"]
+            if (order["nation"], zone) not in wars:
+                wars[order["nation"], zone] = [] if going_on or item["joins"] else self._attack_wars(item)
+            ask_first(item, wars[order["nation"], zone], f"Attack {self.text.zone(zone)}")
+            if going_on:
+                item["wanted"] = min(self._wanted.get(order["group"], 0), item["count"])
+            described.append(item)
         for action in env.legal_actions():
+            if (action.raw or {}).get("kind") in ATTACK_PARTS:
+                continue
             item = self.text.describe(action.features(), state)
             zone = item.pop("attacks", None)
             # Whom an attack puts its nation at war with is the engine's to say: an attack on land
             # that was Chinese at the start can start wars with nations that do not hold the zone.
             if zone is not None:
                 if (item["nation"], zone) not in wars:
-                    wars[item["nation"], zone] = self._new_wars(action, item["nation"])
-                enemies = wars[item["nation"], zone]
-                if enemies:
-                    names = [self.text.the_nation(enemy) for enemy in enemies]
-                    item["war"] = enemies
-                    item["confirm"] = (f"{item['label']}. This attack puts {self.text.the_nation(item['nation'])} "
-                                       f"at war with {', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0]}.")
+                    trial = env.clone()
+                    trial.apply_action(action)
+                    wars[item["nation"], zone] = self._new_wars(trial, item["nation"])
+                ask_first(item, wars[item["nation"], zone], item["label"])
             described.append(item)
         # A research attempt names its factory only where there is a choice of factories.
         sites = {item.get("site") for item in described if item.get("site")}
@@ -805,19 +1012,28 @@ class PlayGame:
                 note = f"{words}: {held or 'nothing yet'}."
                 break
         nation = nations.most_common(1)[0][0] if nations else state.get("current_nation")
+        title, prompt, blocked = decision_title(kind), decision_prompt(kind), \
+            self.text.blocked(kind, described, state, self.human)
+        if going_on:
+            where = self.text.zone(going_on["zone"])
+            title = f"Attack on {where}"
+            prompt = (f"The attack on {where} goes on: something else was decided in between. Say how many more units "
+                      "of each stack go, or that no more go.")
+            blocked = f"{PHASES[kind]} goes on once the attack on {where} is ordered."
         # Where units can be built: named only at a decision that offers a unit without a place.
         production = self.text.production(state, nation) if any(item["sites"] for item in described) else {}
         self._decision = {"number": len(self.steps), "kind": kind, "player": env.current_decision_player(),
                           "nation": nation,
-                          "title": decision_title(kind), "prompt": decision_prompt(kind), "note": note,
-                          "battle": battle, "production": production,
-                          "blocked": self.text.blocked(kind, described, state, self.human),
+                          "title": title, "prompt": prompt, "note": note,
+                          "battle": battle, "production": production, "blocked": blocked,
+                          # The zone of the attack being ordered, where something came between its parts.
+                          "attack": going_on["zone"] if going_on else None,
                           # In a phase of the person's own nation: what it has bought and is having built,
                           # and what it collects as its turn ends.
                           "queue": self.text.queue(state, nation) if kind in PHASES else None,
                           "income": self.text.income(state, nation) if kind in PHASES else None,
                           # In a movement phase: the units that cannot act, and why.
-                          "held": self.text.held(kind, described, state, nation),
+                          "held": [] if going_on else self.text.held(kind, described, state, nation),
                           "group_notes": self.text.group_notes(kind, described, state, nation, battle),
                           # The same for the units of one zone, shown where that zone is chosen.
                           "zone_notes": self.text.zone_notes(kind, described, state, nation),
@@ -832,21 +1048,25 @@ class PlayGame:
                           "generation": record["model"]["generation"], "path": record["model"]["path"]},
                 "folder": str(self.folder)}
 
-    def response(self, since: int) -> bytes:
+    def response(self, since: int, history: int | None = None) -> bytes:
         """The game for the browser: its status, the person's decision if one is
         open, and every event from number `since` on; with `since` 0, also the
-        replay's map, nations and initial state. A page that holds more events
-        than the game, after an action was taken back, is told so ("truncated")."""
+        replay's map, nations and initial state. `history` is the history the page
+        has seen. Where the game no longer holds all the events of the page, because
+        moves were taken back or the middle of the game was written anew, the events
+        begin with the first that changed ("since"), and the page drops those it has
+        from there on ("truncated")."""
         with self.changed:
             total = len(self.steps)
-            truncated = since > total
-            since = max(0, min(since, total))
+            same = min([total, *self._rewritten[history:]]) if history is not None else total
+            truncated = since > same
+            since = max(0, min(since, same))
             head = {"game": self.public(), "version": self.version, "total": total, "since": since,
                     "truncated": truncated,
                     "status": self.status, "thinking": self.thinking, "error": self.error, "result": self.result,
                     "settings": self.record["settings"], "undo": bool(self._undo) and self.status == "human",
                     # The first event a move of the person's can be taken back from, and which history of the
-                    # game this is: taking back moves from the middle of the game writes another.
+                    # game this is (`_note_rewrite`).
                     "window": self._base[0], "history": self.history,
                     "last_search": self.last_search,
                     "decision": self.decision() if self.status == "human" else None}
@@ -1140,10 +1360,11 @@ def make_server(session: PlaySession, *, port: int = 8770) -> ThreadingHTTPServe
                 self._reply(200, _json_bytes({"game": None}))
                 return
             since = int(query.get("since", ["0"])[0])
+            history = int(query["history"][0]) if query.get("history") else None
             known = query.get("version", [None])[0]
             wait = min(25.0, float(query.get("wait", ["0"])[0]))
             if query.get("game", [game.folder.name])[0] != game.folder.name:
-                since, known = 0, None  # The page shows another game.
+                since, known, history = 0, None, None  # The page shows another game.
             deadline = time.monotonic() + wait
             with game.changed:
                 while known is not None and str(game.version) == known and session.game is game:
@@ -1151,7 +1372,7 @@ def make_server(session: PlaySession, *, port: int = 8770) -> ThreadingHTTPServe
                     if left <= 0:
                         break
                     game.changed.wait(left)
-            self._reply(200, game.response(since))
+            self._reply(200, game.response(since, history))
 
         def do_POST(self):
             if not self._local():
@@ -1179,6 +1400,17 @@ def make_server(session: PlaySession, *, port: int = 8770) -> ThreadingHTTPServe
                         # Most actions are answered at once; a search goes on while the page waits for it.
                         with game.changed:
                             game.changed.wait_for(lambda: game.status != "network", timeout=0.3)
+                    elif path == "/api/play/attack":
+                        send = body.get("send")
+                        if not isinstance(send, dict) or any(type(count) is not int or count < 0 for count in send.values()):
+                            raise ValueError("Say how many units of each group go")
+                        plan = game.attack(str(body.get("nation")), str(body.get("zone")), send,
+                                           int(body.get("position", -1)), sure=bool(body.get("sure")))
+                        if plan is not None:
+                            self._reply(200, _json_bytes({"plan": plan}))
+                            return
+                        with game.changed:
+                            game.changed.wait_for(lambda: game.status != "network", timeout=0.3)
                     elif path == "/api/play/undo":
                         game.undo()
                         with game.changed:
@@ -1200,8 +1432,11 @@ def make_server(session: PlaySession, *, port: int = 8770) -> ThreadingHTTPServe
                     else:
                         self._reply(404, b"Not found", "text/plain; charset=utf-8")
                         return
-                since = int(body.get("since", 0))
-                self._reply(200, game.response(since if body.get("game") == game.folder.name else 0))
+                if body.get("game") != game.folder.name:
+                    self._reply(200, game.response(0))
+                    return
+                history = body.get("history")
+                self._reply(200, game.response(int(body.get("since", 0)), history if type(history) is int else None))
             except (ValueError, TypeError, KeyError, FileExistsError) as error:
                 self._fail(400, str(error))
             except OSError as error:

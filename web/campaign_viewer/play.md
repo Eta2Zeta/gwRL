@@ -61,9 +61,10 @@ the game's folder name with `--resume`.
 
 At each of your decisions the panel **Your decision** lists every legal action,
 the same list the network chooses from at its decisions
-(`CampaignAdapter.legal_actions` in `studies/shared/campaign_adapter.py`). The
-page knows no rule: a button or a marked zone always stands for an action of
-that list, and every action of the list can be reached from the panel.
+(`CampaignAdapter.legal_actions` in `studies/shared/campaign_adapter.py`), but
+for an attack on a land zone, which the network orders in parts and a person at
+once. The page knows no rule: a button or a marked zone always stands for an
+action of that list, and every action of the list can be reached from the panel.
 
 - **Groups and stacks.** The actions are grouped by what acts: land units,
   aircraft, ships, units aboard transports, battles, purchases and so on. Units
@@ -100,6 +101,21 @@ that list, and every action of the list can be reached from the panel.
   Combat and the zones that can take a finished unit in Place Units. Moving the
   pointer over a row, a zone button or a marked zone draws the route and
   outlines the zones in dark dashes. Esc drops the choice.
+- **Attacks on land.** In Combat Movement the zones you can attack are outlined
+  in red. Choose one, and a form lists the stacks that can go there, land units
+  before aircraft, each with a number to set; **Attack with 5 units** orders the
+  attack, and asks first if it starts a war. Or choose a stack and then the red
+  zone. Aircraft that cannot start the war themselves go only with a land unit,
+  and the form says so. An attack of this turn takes more units in the same way:
+  the server orders it again with them, in its place, and asks first if a later
+  move of yours no longer fits (`PlayGame.attack` in
+  `studies/campaign/play.py`). In **What you have done this turn** an attack is
+  one line, "Attack Beiping with a Cavalry from Eastern Manchuria and 2 Infantry
+  from Rehe", with **change**, which opens the form with these numbers, and
+  **take back**. Should another alliance have to decide something once your first
+  unit is there, the form comes back for the units that have not gone yet. The
+  network chooses the zone first and then the number of one stack after another
+  ([the rules engine, section 3](../../docs/engine/README.md#3-states-and-actions)).
 - **Buying and placing units.** A unit is bought for no place. The engine asks
   where it goes only in Place Units: at a factory, or for a ship at a shipyard,
   that has capacity left
@@ -249,7 +265,8 @@ that list, and every action of the list can be reached from the panel.
   network last acted (its passes on declaration offers do not count) can be
   taken back: each line of **What you have done this turn** has a **take back**
   button. The server first says what goes with it: the rest of its order (a fleet
-  order's start, ships and route are one order) and every later move of yours
+  order's start, ships and route are one order, and so is an attack with all its
+  units) and every later move of yours
   that no longer fits without it, such as the landings of the units aboard a
   transport whose fleet order is taken back; the units stay aboard. Your other
   later moves are made again as you made them. On your word the server plays
@@ -297,7 +314,8 @@ The panel **The network** shows:
 - its latest searched decision: the final scores its search expected for the
   three alliances, and the actions it visited most, with their visits and the
   network's prior probability;
-- every event since your last own move. Choosing one shows the board after it.
+- every event since your last own move, an attack with all its units as one
+  line. Choosing one shows the board after it.
 
 The timeline under the board looks back through the whole game; you choose your
 moves at the present. **Inside the network's decision** then shows the search
@@ -371,8 +389,9 @@ answers the page:
 | --- | --- |
 | `GET /api/play/options` | The alliances, the model exports and the saved games |
 | `POST /api/play/new`, `/api/play/resume` | Start a game, or open a saved one |
-| `GET /api/play/state` | The game's status, the events since a given number and, when it is the person's decision, every legal action; it can wait for news |
+| `GET /api/play/state` | The game's status, the events since a given number and, when it is the person's decision, every legal action and the units that can attack each zone; it can wait for news. `history` counts how often earlier events were written anew: a page that has seen fewer gets the events from the first that changed |
 | `POST /api/play/act` | Play one legal action of the open decision |
+| `POST /api/play/attack` | Attack a land zone with a number of units of each stack; where that would undo later moves, only say so, unless the person is `sure` |
 | `POST /api/play/undo` | Take the last action back |
 | `POST /api/play/take-back` | Take back moves of the person's by their event numbers, with what no longer fits without them; with `check`, only say what that would take back |
 | `POST /api/play/settings` | Passes and forced moves played for the person |
@@ -383,8 +402,8 @@ and the zone it aims at, and for a unit bought for no place the zones whose
 factory or shipyard can take it; it also says why a phase cannot be ended. The
 replay builder uses the same sentences for the
 event journal. In the browser, `play-model.js` arranges a decision's actions
-into the list, with every action in exactly one row, and `play.js` draws the
-panels and the map's marks on the Observatory's `app.js`.
+into the list, with every action in exactly one row or attack, and `play.js`
+draws the panels and the map's marks on the Observatory's `app.js`.
 
 The server listens on `127.0.0.1` only, answers only pages of this machine,
 serves fixed files and its own games, and plays only actions the engine lists.
@@ -398,7 +417,8 @@ node tools/verify_campaign_play.mjs
 
 The first plays whole games over the server's endpoints with a scripted
 stand-in for the person against a tiny untrained network, and checks the saved
-replay and move log, resuming, taking back and the server's refusals. The
+replay and move log, resuming, attacks that grow, are taken back or are
+interrupted, taking back and the server's refusals. The
 second checks the list and the page against a minimal DOM and scripted answers.
 
 Neither shows how the page looks. To look at it as Chrome renders it, start a

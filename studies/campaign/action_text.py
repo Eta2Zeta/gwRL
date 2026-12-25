@@ -126,7 +126,9 @@ PROMPTS = {
     "production": "Research first, if you can, then buy units and facilities, pay the next stage of what is being "
                   "built, and repair. End the phase when you are done.",
     "combat_movement": "Move the units that will attack: land units into enemy land, aircraft onto their missions, "
-                       "ships toward sea battles and landings. Everything else moves later, in Noncombat Movement.",
+                       "ships toward sea battles and landings. To attack a land zone, choose the zone and how many "
+                       "units of each stack go, or a stack and its zone. Everything else moves later, in Noncombat "
+                       "Movement.",
     "combat": "Fight the battles you declared, in the order you choose. The dice are rolled for you.",
     "non_combat_movement": "Move everything that did not attack, land aircraft that are still in the air, unload "
                            "transports and bring ships into port.",
@@ -671,7 +673,8 @@ class ActionText:
         for a unit that is bought or paid for without a place, the zones with a
         factory or a shipyard it can be placed at later; "tone", what it does
         to the person's side, one of TONES; and, for an attack on a land zone,
-        "attacks", that zone.
+        "attacks", that zone. `attacks` describes in this form the groups of
+        units that can attack each zone.
         """
         raw = features.get("action") or {}
         kind = raw.get("kind") or features.get("kind")
@@ -791,7 +794,8 @@ class ActionText:
         The moving nations are the decision's nation and every nation one of its actions belongs to."""
         if kind not in ("combat_movement", "non_combat_movement"):
             return []
-        acting = {item["unit"] for item in described if item.get("unit")}
+        acting = {unit for item in described if not item.get("later")
+                  for unit in item.get("members") or [item.get("unit")] if unit}
         nations = {item["nation"] for item in described if item.get("nation")} | {nation}
         entries: dict[tuple[Any, ...], dict[str, Any]] = {}
         for identifier, unit in sorted((state.get("units") or {}).items()):
@@ -1322,6 +1326,56 @@ class ActionText:
                       detail=", ".join(detail for detail in details if detail))
         if parameters.get("combat"):
             result["attacks"] = destination
+
+    # An order to attack a land zone, given in parts (src/zone_orders.cpp): the zone, then how many of
+    # one group of units after another.
+
+    def _attack_zone(self, result, parameters, state, nation) -> None:
+        zone = parameters.get("zone")
+        can_go = [counted(count, self.unit_type(kind)) for kind, count in (parameters.get("units") or {}).items()]
+        result.update(group="land", to=zone, text=f"Attack {self.zone(zone)}", note=f"can go: {listed(can_go)}")
+        result["attacks"] = zone
+
+    def _attack_send(self, result, parameters, state, nation) -> None:
+        count, available = parameters.get("count", 0), parameters.get("available", 0)
+        single = {key: value for key, value in parameters.items()
+                  if key not in ("zone", "order_kind", "count", "available")}
+        # What the group's units would do is said by the order one of them would get.
+        getattr(self, f"_{parameters['order_kind']}")(result, single, state, nation)
+        number = "none" if not count else "it" if available == 1 else f"all {count}" if count == available \
+            else f"{count} of {available}"
+        result["text"] = f"send {number} to {self.zone(parameters.get('zone'))}"
+        if not count:
+            result.pop("attacks", None)
+
+    def sent(self, parameters: Mapping[str, Any], state: Mapping[str, Any]) -> str:
+        """The units an `attack_send` sends, as part of a sentence: "3 Infantry from Rehe"; empty for none."""
+        if not parameters.get("count"):
+            return ""
+        unit = self.unit(state, parameters.get("unit")) or {}
+        text = f"{counted(parameters['count'], self.unit_type(unit.get('type')))} from {self.zone(unit.get('zone'))}"
+        if parameters.get("towed"):
+            gun = a(self.unit_name(state, parameters["towed"]))
+            text += f", {'towing' if parameters['count'] == 1 else 'each towing'} {gun}"
+        return text
+
+    def attacks(self, offers: list[Mapping[str, Any]], state: Mapping[str, Any]) -> list[dict[str, Any]]:
+        """The groups of units that can attack each zone, as `zone_orders()` of the engine's environment
+        lists them, each described as the order of its first unit, with "count", how many can go;
+        "members", its units; "order", the nation, the zone and the group's name, by which the server is
+        told how many go (`PlayGame.attack` in studies/campaign/play.py); "joins", whether they would join
+        an attack of this turn that left them at home; and "later", whether they are aircraft that can only
+        support the attack, once a land unit has started it."""
+        items = []
+        for offer in offers:
+            for group in offer["groups"]:
+                order = {"nation": offer["nation"], "zone": offer["zone"], "group": group["name"]}
+                item = self.describe({"id": "|".join(["attack", *order.values()]), "kind": "play",
+                                      "action": {**group["order"], "nation": offer["nation"]}}, state)
+                item.update(count=group["available"], members=list(group["units"]), order=order, joins=group["held"],
+                            later=group["later"], units=[*group["units"], *group["towed"]])
+                items.append(item)
+        return items
 
     def _movement_factory_rail(self, result, parameters, state, nation) -> None:
         self._generic(result, parameters, state, nation)

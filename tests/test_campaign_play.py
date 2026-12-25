@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 import torch
 
@@ -24,6 +25,7 @@ from studies.campaign.curriculum import make_env
 from studies.campaign.model_export import save_model_export
 from studies.campaign.replay import frame_at, snapshot
 from studies.shared.multiplayer_mcts import PLAYERS
+from tests.attack_positions import interrupted_attack
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -99,6 +101,25 @@ class PlayServerTests(unittest.TestCase):
             events.extend(state["steps"])
         return state, events
 
+    def perform(self, server, state, item, rng=None):
+        """Give the order of one thing on the page's list: an attack whole, with units of its other groups by
+        `rng`; anything else as its own action. What the page would do with the answer is left to `kept`."""
+        body = {"position": state["total"], "game": state["game"]["id"], "since": state["total"],
+                "history": state["history"]}
+        if not item.get("order"):
+            return self.call(server, "/api/play/act", {**body, "action": item["id"]})
+        nation, zone = item["order"]["nation"], item["order"]["zone"]
+        send = {item["order"]["group"]: 1}
+        for group in state["decision"]["actions"]:
+            if rng and (group.get("order") or {}).get("zone") == zone and group["order"]["nation"] == nation:
+                send[group["order"]["group"]] = rng.randint(int(group is item), group["count"])
+        return self.call(server, "/api/play/attack", {**body, "nation": nation, "zone": zone, "send": send, "sure": True})
+
+    @staticmethod
+    def kept(steps, state, events):
+        """The events a page holds after an answer: from its "since" on, the answer's take their place."""
+        return [*steps[:state["since"]], *events]
+
     def test_a_scripted_person_plays_a_whole_game_and_it_is_saved(self):
         session, server = self.serve("whole-game")
         self.assertEqual(server.server_address[0], "127.0.0.1")
@@ -128,6 +149,7 @@ class PlayServerTests(unittest.TestCase):
 
         rng = random.Random(1951)
         steps, chosen, kinds, took_back, group_keys = [], 0, set(), False, {key for key, _ in GROUPS}
+        attacks, sample = 0, []
         state, events = self.settled(server, state)
         steps.extend(events)
         while state["status"] == "human":
@@ -148,6 +170,8 @@ class PlayServerTests(unittest.TestCase):
             else:
                 self.assertIsNone(decision["queue"])
             kinds.add(decision["kind"])
+            if len(sample) < 150:
+                sample.append(decision)
             if chosen == 0:
                 # A choice made for an earlier state, and one that is not on the list, change nothing.
                 refused = self.call(server, "/api/play/act", {"action": actions[0]["id"], "position": state["total"] + 1,
@@ -158,33 +182,52 @@ class PlayServerTests(unittest.TestCase):
                 self.assertEqual(refused[0], 400)
             # The stand-in ends a phase one time in six, and otherwise plays any legal action.
             end = next((action for action in actions if action["role"] == "end_phase"), None)
-            action = end if end is not None and rng.random() < 1 / 6 else rng.choice(actions)
-            before = state["total"]
-            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": before,
-                                                                "game": game["id"], "since": before})
+            # Aircraft that can only support an attack are listed with it and cannot go alone.
+            action = end if end is not None and rng.random() < 1 / 6 else \
+                rng.choice([action for action in actions if not action.get("later")])
+            before, held, mark = state, list(steps), rng.getstate()
+            status, state = self.perform(server, before, action, rng)
+            if action.get("order") and status == 400:
+                # Two groups of the attack can need the same way home; the page says so and nothing changes.
+                self.assertIn("Not every unit can go", state["error"])
+                rng.setstate(mark)
+                status, state = self.perform(server, before, action)
             self.assertEqual(status, 200, state)
             chosen += 1
+            first = state["since"]
             state, events = self.settled(server, state)
-            self.assertEqual(events[0]["by"], "human")
-            self.assertEqual(events[0]["action"]["id"], action["id"])
+            steps = self.kept(steps, {"since": first}, events)
+            self.assertEqual(len(steps), state["total"])
+            self.assertEqual(steps[first]["by"], "human")
+            if action.get("order"):
+                attacks += 1
+                self.assertEqual((steps[first]["action"]["action"] or {}).get("kind"), "attack_zone")
+                self.assertTrue(any(step.get("sent") for step in steps[first:]))
+            else:
+                self.assertEqual((first, steps[first]["action"]["id"]), (before["total"], action["id"]))
             if state["undo"] and not took_back and chosen > 20:
                 # Taking the action back restores the same decision, and playing it again goes on from there.
-                status, undone = self.call(server, "/api/play/undo", {"game": game["id"], "since": state["total"]})
+                status, undone = self.call(server, "/api/play/undo", {"game": game["id"], "since": state["total"],
+                                                                      "history": state["history"]})
                 self.assertEqual(status, 200, undone)
                 self.assertTrue(undone["truncated"])
-                undone, _ = self.settled(server, undone)
-                self.assertEqual(undone["total"], before)
+                cut = undone["since"]
+                undone, events = self.settled(server, undone)
+                self.assertEqual(self.kept(steps, {"since": cut}, events), held)
                 self.assertEqual([item["id"] for item in undone["decision"]["actions"]],
                                  [item["id"] for item in actions])
-                status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": before,
-                                                                    "game": game["id"], "since": before})
+                rng.setstate(mark)
+                status, state = self.perform(server, undone, action, rng)
+                if status == 400:
+                    status, state = self.perform(server, undone, action)
                 self.assertEqual(status, 200, state)
+                first = state["since"]
                 state, events = self.settled(server, state)
+                steps = self.kept(held, {"since": first}, events)
                 took_back = True
-            steps.extend(events)
-            self.assertEqual(len(steps), state["total"])
         self.assertEqual(state["status"], "finished", state.get("error"))
         self.assertTrue(took_back)
+        self.assertGreater(attacks, 2)
         self.assertGreaterEqual(len(kinds), 6, kinds)
 
         # The result, and the three files of the finished game.
@@ -225,8 +268,9 @@ class PlayServerTests(unittest.TestCase):
         self.assertEqual(len(played), len(steps))
         self.assertEqual([move.get("action") for move in played],
                          [step["action"]["id"] if step["action"] else None for step in steps])
-        manual = [move for move in played if move.get("by") == "human" and not move.get("automatic")]
-        self.assertEqual(len(manual), chosen)  # The action taken back left the log; playing it again put it back.
+        # Each choice is one move of the log, but for an attack, whose moves are the zone and each group's number:
+        # the choice taken back left the log, and playing it again put it back.
+        self.assertGreater(len([move for move in played if move.get("by") == "human" and not move.get("automatic")]), chosen)
         self.assertEqual({move["player"] for move in played if move.get("by") == "human"}, {"axis"})
         self.assertEqual({move["player"] for move in played if move.get("by") == "network"}, {"allies", "comintern"})
         self.assertEqual(moves[-1]["kind"], "result")
@@ -244,25 +288,10 @@ class PlayServerTests(unittest.TestCase):
 
         # The page-level checks read real decisions of this game too, when Node.js is here.
         if shutil.which("node"):
-            sample = Path(self.scratch.name) / "decisions.json"
-            reference = make_env(1951, calendar_rounds=11)
-            text = ActionText(reference.context())
-            decisions = []
-            for step in steps[:400]:
-                if reference.decision_kind() != "chance" and reference.current_decision_player() == "axis":
-                    state_now = snapshot(reference)
-                    described = sorted((text.describe(action.features(), state_now)
-                                        for action in reference.legal_actions()), key=text.sort_key)
-                    builder = next((item["nation"] for item in described if item["sites"]), None)
-                    decisions.append({"groups": [list(group) for group in GROUPS], "actions": described,
-                                      "production": text.production(state_now, builder) if builder else {}})
-                if step["action"] is None:
-                    reference.resolve_chance()
-                else:
-                    reference.apply_action(next(action for action in reference.legal_actions()
-                                                if action.id == step["action"]["id"]))
-            sample.write_text(json.dumps(decisions))
-            checked = subprocess.run(["node", str(ROOT / "tools/verify_campaign_play.mjs"), str(sample)],
+            self.assertTrue(any(action.get("order") for decision in sample for action in decision["actions"]))
+            decisions = Path(self.scratch.name) / "decisions.json"
+            decisions.write_text(json.dumps(sample))
+            checked = subprocess.run(["node", str(ROOT / "tools/verify_campaign_play.mjs"), str(decisions)],
                                      capture_output=True, text=True)
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
@@ -280,9 +309,8 @@ class PlayServerTests(unittest.TestCase):
         for _ in range(12):
             self.assertEqual(state["status"], "human")
             self.assertNotEqual(state["decision"]["kind"], "declaration_offer")  # Passed for the person.
-            action = rng.choice(state["decision"]["actions"])
-            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": state["total"],
-                                                                "game": game["id"], "since": state["total"]})
+            action = rng.choice([action for action in state["decision"]["actions"] if not action.get("later")])
+            status, state = self.perform(server, state, action)
             self.assertEqual(status, 200, state)
             state, _ = self.settled(server, state)
         total, decision = state["total"], state["decision"]
@@ -308,7 +336,7 @@ class PlayServerTests(unittest.TestCase):
         self.assertTrue(restored["settings"]["auto_pass"])
         self.assertEqual([action["id"] for action in restored["decision"]["actions"]],
                          [action["id"] for action in decision["actions"]])
-        resumed.act(decision["actions"][0]["id"], total)
+        resumed.act(next(action["id"] for action in decision["actions"] if not action.get("order")), total)
         with resumed.changed:
             resumed.changed.wait_for(lambda: resumed.status in ("human", "finished"), timeout=30)
         self.assertGreater(len(resumed.steps), total)
@@ -330,8 +358,7 @@ class PlayServerTests(unittest.TestCase):
             nonlocal state
             action = next(action for action in state["decision"]["actions"] if choose(action))
             number = state["total"]
-            status, state = self.call(server, "/api/play/act", {"action": action["id"], "position": number,
-                                                                "game": game["id"], "since": number})
+            status, state = self.perform(server, state, action)
             self.assertEqual(status, 200, state)
             state, _ = self.settled(server, state)
             return number
@@ -426,13 +453,131 @@ class PlayServerTests(unittest.TestCase):
         self.assertIn("the Zhili Clique", attack["confirm"])
         at_war = set(game.frame["nations"]["japan"]["at_war_with"])
         self.assertFalse(at_war & set(attack["war"]))
-        game.act(attack["id"], position)
+        game.attack("japan", "land_china_beiping", {attack["order"]["group"]: 1}, position)
         decision, _position = waiting()
         self.assertEqual(set(game.frame["nations"]["japan"]["at_war_with"]) - at_war, set(attack["war"]))
         # Once at war, a further attack starts no war and asks nothing.
-        again = [item for item in decision["actions"] if item["text"] == "Attack Beiping"]
+        again = [item for item in decision["actions"] if item.get("order") and item["to"] in
+                 ("land_china_beiping", "land_china_suiyuan")]
         self.assertTrue(again)
         self.assertTrue(all(item["confirm"] is None and "war" not in item for item in again))
+
+    @staticmethod
+    def waiting(game):
+        """The person's next decision and the number of events before it."""
+        with game.changed:
+            game.changed.wait_for(lambda: game.status in ("human", "finished", "failed"), timeout=60)
+            if game.status != "human":
+                raise AssertionError(game.error or game.status)
+            return game.decision(), len(game.steps)
+
+    def turn(self, game):
+        """The person's moves of the turn since the last roll of the dice or move of the network, in words."""
+        return game._said(game._orders([json.loads(line) for line in game.steps[game._base[0]:]]))
+
+    def test_an_attack_is_one_order_that_can_grow_and_be_taken_back(self):
+        session, _server = self.serve("whole-attacks")
+        game = session.start(alliance="axis", seed=7, export=str(self.export.resolve()))
+        game.configure({"auto_pass": True})
+        decision, position = self.waiting(game)
+        while (decision["kind"], decision["nation"]) != ("combat_movement", "japan"):
+            game.act(next((item for item in decision["actions"] if item["role"] == "end_phase"
+                           or item["kind"] == "economy_finish_research"), decision["actions"][0])["id"], position)
+            decision, position = self.waiting(game)
+
+        def groups(zone):
+            return {item["order"]["group"]: item for item in decision["actions"] if (item.get("order") or {}).get("zone") == zone}
+
+        beiping = groups("land_china_beiping")
+        infantry = next(name for name, item in beiping.items() if item["subject_label"] == "Infantry" and item["count"] > 1)
+        fighter = next(name for name, item in beiping.items() if item["subject_label"].startswith("Fighter"))
+        self.assertTrue(beiping[fighter]["later"], "aircraft cannot start this war")
+        # What cannot be done is said, and changes nothing.
+        start, before = game.env.planning_key(), len(game.steps)
+        for send, reason in (({fighter: 1}, "Send at least one unit|a land unit has to go too"), ({}, "Send at least one unit"),
+                             ({infantry: 99}, "Not every unit can go to Beiping. Left over: "), ({"nobody": 1, infantry: 1}, "Left over: 1 unit")):
+            with self.assertRaisesRegex(ValueError, reason):
+                game.attack("japan", "land_china_beiping", send, position)
+        self.assertEqual((game.env.planning_key(), len(game.steps)), (start, before))
+
+        # A land unit and a fighter go in one order; the fighter supports the war the land unit starts.
+        self.assertIsNone(game.attack("japan", "land_china_beiping", {infantry: 1, fighter: 1}, position))
+        decision, position = self.waiting(game)
+        first = self.turn(game)[-1]
+        self.assertRegex(first, r"^Attack Beiping with an Infantry from \w+ and a Fighter from ")
+        steps = [json.loads(line) for line in game.steps[before:]]
+        self.assertEqual({step["action"]["action"]["kind"] for step in steps}, {"attack_zone", "attack_send"})
+        self.assertEqual([step["group"] for step in steps if step.get("sent")], [infantry, fighter])
+        battle = next(iter(game.frame["battles"].values()))
+        self.assertEqual((battle["zone"], len(battle["attackers"])), ("land_china_beiping", 2))
+        ordered = game.env.planning_key()
+
+        # Another attack; then a second Infantry joins the first attack in its place, and the later order stands.
+        other = next(item for item in decision["actions"] if item.get("order") and not item["later"] and not item["joins"]
+                     and item["order"]["zone"] != "land_china_beiping" and item["order"]["group"] not in (infantry, fighter))
+        game.attack("japan", other["order"]["zone"], {other["order"]["group"]: 1}, position)
+        decision, position = self.waiting(game)
+        second, history = self.turn(game)[-1], game.history
+        self.assertTrue(groups("land_china_beiping")[infantry]["joins"])
+        self.assertIsNone(game.attack("japan", "land_china_beiping", {infantry: 1}, position))
+        decision, position = self.waiting(game)
+        self.assertEqual(self.turn(game)[-2:], [first.replace("an Infantry", "2 Infantry"), second])
+        self.assertEqual(game.history, history + 1)
+        # The page that has seen the earlier history is told where the game changed.
+        answer = json.loads(game.response(position, history))
+        self.assertTrue(answer["truncated"])
+        self.assertEqual((answer["since"], len(answer["steps"])), (before + answer["since"] - before, position - answer["since"]))
+        self.assertEqual(answer["steps"][-1]["index"], position - 1)
+        self.assertFalse(json.loads(game.response(position, game.history))["truncated"])
+
+        # Undo gives back the attack as it was before the Infantry joined, then each order in turn.
+        game.undo()
+        self.waiting(game)
+        self.assertEqual(self.turn(game)[-2:], [first, second])
+        game.undo()
+        decision, position = self.waiting(game)
+        self.assertEqual(game.env.planning_key(), ordered)
+        # Taking the first order back leaves a later one that still fits.
+        game.attack("japan", other["order"]["zone"], {other["order"]["group"]: 1}, position)
+        self.waiting(game)
+        plan = game.take_back([before], check=True)
+        self.assertEqual((plan["taken"], len(plan["dependent"]) + plan["kept"]), ([first], 1))
+        game.take_back([before], check=False)
+        self.waiting(game)
+        self.assertNotIn(first, self.turn(game))
+        self.assertEqual(second in self.turn(game), bool(plan["kept"]))
+
+    def test_an_attack_that_others_interrupt_goes_on_with_the_units_still_wanted(self):
+        session, _server = self.serve("interrupted")
+        with patch.object(play, "make_env", lambda seed, calendar_rounds: interrupted_attack(seed=seed, rounds=calendar_rounds)):
+            game = session.start(alliance="allies", seed=7, export=str(self.export.resolve()))
+        game.configure({"auto_pass": True})
+        decision, position = self.waiting(game)
+        while decision["kind"] != "combat_movement":  # The network may declare war first, which asks the KMT too.
+            game.act(decision["actions"][-1]["id"], position)
+            decision, position = self.waiting(game)
+        self.assertEqual((decision["nation"], decision["attack"]), ("kmt", None))
+        groups = {item["subject_label"]: item for item in decision["actions"]
+                  if (item.get("order") or {}).get("zone") == "land_kwangtung"}
+        self.assertEqual({label: item["count"] for label, item in groups.items()}, {"Cavalry": 1, "Infantry": 3})
+        names = {label: item["order"]["group"] for label, item in groups.items()}
+        game.attack("kmt", "land_kwangtung", {names["Infantry"]: 3}, position)
+        # The first Infantry brings the CCP's choice of a capital, which the network makes; the page then
+        # asks about the rest, with the two Infantry still wanted.
+        decision, position = self.waiting(game)
+        chosen = json.loads(game.steps[-1])
+        self.assertEqual((chosen["by"], chosen["actor"], chosen["action"]["action"]["kind"]),
+                         ("network", "comintern", "politics_choose_capital"))
+        self.assertEqual((decision["attack"], decision["title"], decision["held"]), ("land_kwangtung", "Attack on Kwangtung", []))
+        self.assertIn("goes on", decision["prompt"])
+        self.assertEqual({item["subject_label"]: (item["count"], item["wanted"]) for item in decision["actions"]},
+                         {"Cavalry": (1, 0), "Infantry": (2, 2)})
+        self.assertIn("the attack on Kwangtung", decision["blocked"])
+        game.attack("kmt", "land_kwangtung", {names["Infantry"]: 2}, position)
+        decision, _position = self.waiting(game)
+        self.assertIsNone(decision["attack"])
+        self.assertEqual([(battle["zone"], len(battle["attackers"])) for battle in game.frame["battles"].values()],
+                         [("land_kwangtung", 3)])
 
     def test_only_this_machine_and_only_listed_things(self):
         session, server = self.serve("refusals")
@@ -455,6 +600,23 @@ class PlayServerTests(unittest.TestCase):
         self.assertFalse((Path(self.scratch.name) / "refusals").exists())
 
 
+def items(env, text, state):
+    """The decision's actions as the page lists them: with the units that can attack a zone in place of
+    the order to attack it."""
+    return [text.describe(action.features(), state) for action in env.legal_actions()
+            if (action.raw or {}).get("kind") != "attack_zone"] + text.attacks(env.raw.zone_orders(), state)
+
+
+def attack(env, item, count=1):
+    """Order the attack of one item of `ActionText.attacks` with `count` of its units and nobody else."""
+    order = item["order"]
+    env.apply_action(next(action for action in env.legal_actions() if (action.raw or {}).get("kind") == "attack_zone"
+                          and (action.raw["nation"], action.raw["parameters"]["zone"]) == (order["nation"], order["zone"])))
+    while (env.legal_actions()[0].raw or {}).get("kind") == "attack_send":
+        wanted = count if env.raw.zone_orders()[0]["groups"][0]["name"] == order["group"] else 0
+        env.apply_action(next(action for action in env.legal_actions() if action.raw["parameters"]["count"] == wanted))
+
+
 def japan_decision(env, text, kind):
     """Play on, passing offers, ending phases and finishing research, to Japan's
     next decision of this kind: the state, the legal actions and their descriptions."""
@@ -466,8 +628,7 @@ def japan_decision(env, text, kind):
         state = snapshot(env)
         if env.decision_kind() == kind and state["current_nation"] == "japan" \
                 and env.current_decision_player() == "axis":
-            return state, actions, sorted((text.describe(action.features(), state) for action in actions),
-                                          key=text.sort_key)
+            return state, actions, sorted(items(env, text, state), key=text.sort_key)
         env.apply_action(next((action for action in actions if action.kind == "pass_interrupt"), None)
                          or next((action for action in actions if action.id.endswith(":play:end_phase")
                                   or (action.raw or {}).get("kind") == "economy_finish_research"), actions[0]))
@@ -480,7 +641,7 @@ class ActionTextTests(unittest.TestCase):
         nodes = env.context()["geography"]["nodes"]
         rng = random.Random(77)
         groups = {key for key, _ in GROUPS}
-        described, kinds, tones, whys, casualties, own_land = 0, set(), set(), set(), 0, 0
+        described, kinds, tones, whys, casualties, own_land, sent = 0, set(), set(), set(), 0, 0, set()
         while not env.is_terminal():
             if env.decision_kind() == "chance":
                 env.resolve_chance()
@@ -511,13 +672,17 @@ class ActionTextTests(unittest.TestCase):
                 described += 1
             # In a movement phase every unit of the moving nations either acts or is listed with why.
             kind = env.decision_kind()
-            if kind in ("combat_movement", "non_combat_movement"):
-                items = [text.describe(action.features(), state) for action in actions]
+            sending = {item["text"] for item in (text.describe(action.features(), state) for action in actions)
+                       if item["kind"] == "attack_send"}
+            sent |= {re.sub(r"\d+", "N", sentence.split(" to ")[0]) for sentence in sending}
+            if kind in ("combat_movement", "non_combat_movement") and not sending:
+                listing = items(env, text, state)
                 nation = state["current_nation"]
-                acting = {item["unit"] for item in items if item["unit"]}
-                held = text.held(kind, items, state, nation)
+                acting = {unit for item in listing if not item.get("later")
+                          for unit in item.get("members") or [item["unit"]] if unit}
+                held = text.held(kind, listing, state, nation)
                 listed = [unit for entry in held for unit in entry["units"]]
-                moving = {item["nation"] for item in items if item["nation"]} | {nation}
+                moving = {item["nation"] for item in listing if item["nation"]} | {nation}
                 self.assertEqual(len(listed), len(set(listed)))
                 self.assertFalse(acting & set(listed))
                 self.assertEqual(set(listed) | (acting & set(state["units"])),
@@ -529,11 +694,11 @@ class ActionTextTests(unittest.TestCase):
                     whys.add(entry["why"].split(" (")[0].split(":")[0].split(";")[0])
             # In Combat Movement no land move the engine offers ends in land the page names as the
             # mover's own, next to where the unit stands.
-            if kind == "combat_movement":
-                for zone, notes in text.zone_notes(kind, items, state, nation).items():
+            if kind == "combat_movement" and not sending:
+                for zone, notes in text.zone_notes(kind, listing, state, nation).items():
                     self.assertNotIn("_", notes["land"])
                     own_land += 1
-                for item in items:
+                for item in listing:
                     if item["kind"] == "movement_route" and item["unit"] in state["units"]:
                         owner = state["units"][item["unit"]]["owner"]
                         self.assertNotIn(item["to"], text.own_land_next_to(state, owner, item["from"]), item["label"])
@@ -551,6 +716,7 @@ class ActionTextTests(unittest.TestCase):
         self.assertGreater(len(kinds), 30)
         self.assertLessEqual({"go", "attack", "air", "money", "chance", "plain"}, tones)
         self.assertGreater(len(whys), 3, whys)
+        self.assertEqual(sent, {"send none", "send it", "send N of N", "send all N"})
 
     def test_a_unit_bought_for_no_place_names_the_zones_that_can_build_it(self):
         env = make_env(7, calendar_rounds=2)
@@ -690,15 +856,15 @@ class ActionTextTests(unittest.TestCase):
         text = ActionText(env.context())
         state, actions, described = japan_decision(env, text, "combat_movement")
         # An attack overland starts the war that opens attacks from the air; both are coloured as attacks.
-        attack = next(item for item in described if item["kind"] == "movement_route" and item.get("attacks"))
-        self.assertEqual(attack["tone"], "attack")
-        env.apply_action(next(action for action in actions if action.id == attack["id"]))
+        overland = next(item for item in described if item["kind"] == "movement_route" and item.get("attacks"))
+        self.assertEqual(overland["tone"], "attack")
+        attack(env, overland)
         state, actions, described = japan_decision(env, text, "combat_movement")
-        missions = [item for item in described if item["kind"] == "air_ground_attack"]
+        missions = [item for item in described if item["kind"] == "air_ground_attack" and not item["joins"]]
         self.assertTrue(missions and all(item["tone"] == "attack" for item in missions))
         # The longest flight leaves the aircraft with no airfield or carrier in reach after its battle.
         far = max(missions, key=lambda item: len(item["route"]))
-        env.apply_action(next(action for action in actions if action.id == far["id"]))
+        attack(env, far)
         state, actions, described = japan_decision(env, text, "combat_movement")
         self.assertFalse(any(item["role"] == "end_phase" for item in described))
         unit = state["units"][far["unit"]]
@@ -715,7 +881,7 @@ class ActionTextTests(unittest.TestCase):
 
         def now():
             state = snapshot(env)
-            return state, [text.describe(action.features(), state) for action in env.legal_actions()]
+            return state, items(env, text, state)
 
         def play(item):
             env.apply_action(next(action for action in env.legal_actions() if action.id == item["id"]))
@@ -728,7 +894,7 @@ class ActionTextTests(unittest.TestCase):
         # Japan goes to war with China overland, puts an Infantry from Korea aboard its transport in
         # sea zone P15 and sails it to sea zone P32, beside Hunan.
         state, actions, described = japan_decision(env, text, "combat_movement")
-        play(next(item for item in described if item["kind"] == "movement_route" and item.get("attacks")))
+        attack(env, next(item for item in described if item["kind"] == "movement_route" and item.get("attacks")))
         state, described = now()
         load = next(item for item in described if item["kind"] == "naval_load" and item["from"] == "land_korea"
                     and item["to"] == "sea_p15")

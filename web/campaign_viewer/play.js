@@ -9,8 +9,9 @@ import { UI, $, element, svgElement, human, number, phaseText, positionFor, noti
 import { activeBattles, diceReport, eventSummary, factionColor, ownerOf, possessionChanges, possessionChangeText,
   recordEntries, territoryIdentity, unitState } from './model.js';
 import { buildMenu, firstAction, unitCount, rowLabel, sourceZones, targetsOf, rowFor, lesserOnly, looseTargets,
-  targetTone, sentenceGroups, zoneEntries, zoneHasEntries, buildZones, leftOut, matches,
-  sameAgain, standings, signed, topAlternatives, lastSearched, sinceOwnMove } from './play-model.js';
+  targetTone, sentenceGroups, zoneEntries, zoneHasEntries, buildZones, leftOut, matches, unitsToSend, attacksOn,
+  attackTargets, joinAttacks, listed, sameAgain, standings, signed, topAlternatives, lastSearched,
+  sinceOwnMove } from './play-model.js';
 
 const SEATS = { axis: 'Axis', allies: 'Allies', comintern: 'Comintern' };
 const PHASE_NAMES = { production: 'Production', combat_movement: 'Combat Movement', combat: 'Combat',
@@ -19,7 +20,7 @@ const OPEN_ROWS = 14;  // A list this short is shown with every stack opened.
 const PLAY = { game: null, version: null, status: null, decision: null, menu: null, thinking: null, result: null,
   error: null, settings: {}, undo: false, armed: null, zone: null, words: '', opened: new Set(), queue: [],
   timer: null, polling: false, busy: false, repeat: null, options: null, hover: null, startOpen: false,
-  choices: null, drawn: '', folds: {}, many: new Set(), window: null, history: null };
+  choices: null, drawn: '', folds: {}, many: new Set(), window: null, history: null, numbers: {} };
 
 const seat = (player) => SEATS[player] || human(player);
 const known = () => (UI.replay ? UI.replay.steps.length : 0) + PLAY.queue.length;
@@ -46,7 +47,7 @@ async function poll() {
   PLAY.polling = true;
   try {
     while (PLAY.game && ['network', 'starting'].includes(PLAY.status)) {
-      const query = `game=${encodeURIComponent(PLAY.game.id)}&since=${known()}&version=${PLAY.version}&wait=20`;
+      const query = `game=${encodeURIComponent(PLAY.game.id)}&since=${known()}&history=${PLAY.history ?? 0}&version=${PLAY.version}&wait=20`;
       adopt(await request(`/api/play/state?${query}`));
     }
   } catch (error) {
@@ -60,28 +61,28 @@ async function poll() {
 function adopt(data) {
   if (!data.game) { PLAY.game = null; showStart(); return; }
   const other = !PLAY.game || PLAY.game.id !== data.game.id;
-  // Moves taken back from the middle of the game make another history from there on: read it whole.
-  const rewritten = !other && !data.replay && typeof data.history === 'number' && PLAY.history !== null
-    && data.history !== PLAY.history;
+  // A server started again counts the game's histories from none: read the game whole.
+  const restarted = !other && !data.replay && typeof data.history === 'number' && data.history < PLAY.history;
   Object.assign(PLAY, { game: data.game, version: data.version, status: data.status, thinking: data.thinking,
     result: data.result, error: data.error, settings: data.settings || {}, undo: Boolean(data.undo),
     window: data.window ?? null, history: typeof data.history === 'number' ? data.history : PLAY.history });
-  if (rewritten) return reload();
+  if (restarted) return reload();
   if (data.replay) {
     window.clearTimeout(PLAY.timer);
-    Object.assign(PLAY, { timer: null, queue: [], armed: null, zone: null, words: '', repeat: null });
+    Object.assign(PLAY, { timer: null, queue: [], armed: null, zone: null, words: '', repeat: null, numbers: {} });
     PLAY.opened.clear();
     $('start').hidden = true; $('game').hidden = false; PLAY.startOpen = false;
     loadReplay({ ...data.replay, steps: data.steps }, '', { tail: true });
     $('observatory-link').href = `./observatory?replay=${encodeURIComponent(data.game.id)}`;
   } else if (other) {
     return reload();
-  } else if (data.truncated) {
-    window.clearTimeout(PLAY.timer);
-    PLAY.timer = null; PLAY.queue = [];
-    truncateReplay(data.total);
-  } else if (data.steps?.length) {
-    PLAY.queue.push(...data.steps);
+  } else {
+    if (data.truncated) {  // From event `since` on, the game has gone another way.
+      window.clearTimeout(PLAY.timer);
+      PLAY.timer = null; PLAY.queue = [];
+      truncateReplay(data.since);
+    }
+    if (data.steps?.length) PLAY.queue.push(...data.steps);
   }
   setDecision(data.decision);
   pump();
@@ -98,7 +99,11 @@ function setDecision(decision) {
   // Keep the person's place on the map while it still means something: within
   // one phase of one nation, not into a question asked in between.
   if (!before || before.kind !== decision.kind || before.nation !== decision.nation) {
-    PLAY.armed = null; PLAY.zone = null; PLAY.words = '';
+    PLAY.armed = null; PLAY.zone = null; PLAY.words = ''; PLAY.numbers = {};
+  }
+  if (decision.attack) {  // An attack that something interrupted goes on: its order is the whole decision.
+    PLAY.armed = null; PLAY.zone = decision.attack; PLAY.numbers = {};
+    return;
   }
   if (PLAY.armed && !PLAY.menu.subjects.some((subject) => subject.key === PLAY.armed)) PLAY.armed = null;
   if (PLAY.zone && !zoneHasEntries(zoneEntries(PLAY.menu, PLAY.zone))) PLAY.zone = null;
@@ -115,9 +120,11 @@ async function reload() {
 
 // Showing events one after another -------------------------------------------------------------
 
-// A pass on a declaration offer, a move played for the person and the person's
-// own move need no pause: the first two change nothing a person watches for.
-const quiet = (step) => step.by === 'human' || step.action?.kind === 'pass_interrupt';
+// A pass on a declaration offer, a move played for the person, the person's own
+// move and a part of an attack that sends nobody need no pause: they change
+// nothing a person watches for.
+const quiet = (step) => step.by === 'human' || step.action?.kind === 'pass_interrupt'
+  || (['attack_zone', 'attack_send'].includes(step.action?.action?.kind) && !step.sent);
 
 function pump() {
   if (PLAY.timer || !PLAY.queue.length || !UI.replay) return;
@@ -161,6 +168,7 @@ function confirmed(text) {
 
 async function playAction(action, repeat = 0) {
   if (!deciding() || !action) return;
+  if (action.order) { orderAttack(action.order, unitsToSend(PLAY.menu, action, 1 + repeat), action.confirm); return; }
   if (action.confirm && !(await confirmed(action.confirm))) return;
   if (!deciding()) return;
   PLAY.busy = true;
@@ -169,7 +177,7 @@ async function playAction(action, repeat = 0) {
   $('decision-body').setAttribute('aria-busy', 'true');
   try {
     const data = await request('/api/play/act', { action: action.id, position: PLAY.decision.number,
-      since: known(), game: PLAY.game.id });
+      since: known(), history: PLAY.history, game: PLAY.game.id });
     PLAY.busy = false;
     notice();
     adopt(data);
@@ -177,6 +185,36 @@ async function playAction(action, repeat = 0) {
     PLAY.busy = false; PLAY.repeat = null;
     notice(error.message);
     await reload();
+  }
+}
+
+/** Order an attack: the numbers of units of each group that go, in one order. Units that an attack
+ * of this turn on the zone left at home join it, in its place; the server says first what of the
+ * person's later moves that would undo, if anything. */
+async function orderAttack({ nation, zone }, send, confirm = null, after = null) {
+  if (!deciding()) return;
+  if (confirm && !(await confirmed(confirm))) return;
+  if (!deciding()) return;
+  const order = { nation, zone, send, position: PLAY.decision.number, since: known(), history: PLAY.history, game: PLAY.game.id };
+  PLAY.busy = true; PLAY.repeat = null;
+  $('decision-body').setAttribute('aria-busy', 'true');
+  try {
+    let data = await request('/api/play/attack', order);
+    if (data.plan) {
+      const lines = [`With these units in the attack on ${zoneName(zone)}, other moves of yours no longer fit:`,
+        ...undoneLines(data.plan)];
+      data = await confirmed(lines.join('\n')) ? await request('/api/play/attack', { ...order, sure: true }) : null;
+    }
+    PLAY.busy = false;
+    notice();
+    if (!data) { renderGame(); return; }
+    delete PLAY.numbers[attackKey({ nation, zone })];
+    after?.();
+    adopt(data);
+  } catch (error) {
+    PLAY.busy = false;
+    notice(error.message);
+    renderGame();
   }
 }
 
@@ -195,16 +233,18 @@ function continueRepeat() {
 }
 
 async function command(path, body = {}) {
-  if (PLAY.busy) return;
+  if (PLAY.busy) return false;
   PLAY.busy = true;
   try {
-    const data = await request(path, { ...body, since: known(), game: PLAY.game?.id });
+    const data = await request(path, { ...body, since: known(), history: PLAY.history, game: PLAY.game?.id });
     PLAY.busy = false;
     adopt(data);
+    return true;
   } catch (error) {
     PLAY.busy = false;
     notice(error.message);
     renderGame();
+    return false;
   }
 }
 
@@ -226,7 +266,8 @@ function decorate() {
   const builds = active ? buildZones(PLAY.menu) : new Set();
   const sources = active ? new Set([...sourceZones(PLAY.menu), ...builds]) : new Set();
   const subject = active ? armedSubject() : null;
-  const targets = active ? (subject ? targetsOf(subject) : looseTargets(PLAY.menu)) : new Map();
+  const targets = !active ? new Map() : subject ? targetsOf(subject)
+    : new Map([...looseTargets(PLAY.menu), ...attackTargets(PLAY.menu)]);
   const hover = new Set(active && PLAY.hover ? PLAY.hover.zones : []);
   for (const node of mapNodes()) {
     const id = node.getAttribute('data-location');
@@ -249,7 +290,8 @@ function decorate() {
   $('map-hint').textContent = !active ? 'Scroll or pinch to zoom in and list units by type · drag to pan'
     : subject ? `${subject.label}: choose one of the marked zones · Esc to choose something else`
       : builds.size ? 'Choose a marked zone to see what can be built there · zoom in to list units by type · drag to pan'
-        : 'Choose a marked zone to see what can be done there · zoom in to list units by type · drag to pan';
+        : PLAY.menu.attacks.length ? 'Choose a red zone to attack it, or a green one to use the units there · zoom in to list units by type · drag to pan'
+          : 'Choose a marked zone to see what can be done there · zoom in to list units by type · drag to pan';
 }
 
 function drawPlan(zones) {
@@ -265,9 +307,10 @@ function drawPlan(zones) {
 }
 
 /** A zone was chosen on the board. With a stack armed and the zone one of its
- * targets, that is the move; otherwise the zone's own units and actions are listed. */
+ * targets, that is the move; otherwise the attack on the zone, the zone's own units
+ * and its actions are listed. */
 function zoneChosen(id) {
-  if (!deciding()) return;
+  if (!deciding() || PLAY.decision.attack) return;  // An attack that goes on is all there is to decide.
   const subject = armedSubject();
   const rows = subject ? targetsOf(subject).get(id) : null;
   if (rows && id !== subject.from) {
@@ -287,7 +330,7 @@ function zoneChosen(id) {
     return;
   }
   PLAY.zone = id;
-  PLAY.armed = here.subjects.length === 1 ? here.subjects[0].key : null;
+  PLAY.armed = here.subjects.length === 1 && !here.attacks.length ? here.subjects[0].key : null;
   renderGame();
 }
 
@@ -314,7 +357,7 @@ function zoneSummary(id) {
 }
 
 function clearChoice() {
-  PLAY.zone = null; PLAY.armed = null; PLAY.words = '';
+  PLAY.zone = PLAY.decision?.attack || null; PLAY.armed = null; PLAY.words = '';
   renderGame();
 }
 
@@ -579,6 +622,111 @@ function heldMerged(held) {
   return [...merged.values()];
 }
 
+// Attacks on land zones: whole orders ---------------------------------------------------------------
+
+const attackKey = ({ nation, zone }) => `${nation}|${zone}`;
+
+/** How many of each group the person has set to go; kept while they look around. An attack that goes
+ * on after something interrupted it starts with the numbers still wanted. */
+function numbersFor(attack) {
+  const numbers = PLAY.numbers[attackKey(attack)] ||= Object.fromEntries(attack.groups
+    .map((group) => [group.order.group, group.wanted || 0]));
+  for (const group of attack.groups) {
+    numbers[group.order.group] = Math.min(group.count, numbers[group.order.group] || 0);
+  }
+  return numbers;
+}
+
+/** An attack as one order: every stack that can go to the zone with a number to set, and one button
+ * that sends them. */
+function attackView(attack) {
+  const numbers = numbersFor(attack);
+  const box = element('div', 'attack-form');
+  const title = element('h3', 'attack-title', `${attack.open ? 'The attack on' : 'Attack'} ${zoneName(attack.zone)}`);
+  if (new Set(PLAY.menu.attacks.map((item) => item.nation)).size > 1) title.append(element('span', 'attack-nation', human(attack.nation)));
+  const war = attack.groups.find((group) => group.confirm);
+  if (war) title.append(element('span', 'choice-warning', 'STARTS A WAR'));
+  box.append(title);
+  const going = turnAttacks().filter((line) => line.nation === attack.nation && line.zone === attack.zone && line.sent.length);
+  if (going.length) box.append(element('p', 'attack-going', `Going already: ${listed(going.flatMap((line) => line.sent))}.`));
+  const updates = [];
+  const update = () => updates.forEach((change) => change());
+  const total = () => attack.groups.reduce((sum, group) => sum + (numbers[group.order.group] || 0), 0);
+  for (const [domain, heading] of [['land', 'Land units'], ['air', 'Aircraft']]) {
+    const groups = attack.groups.filter((group) => (group.group === 'air') === (domain === 'air'));
+    if (!groups.length) continue;
+    const support = 'only in support: a land unit has to go too';
+    const allLater = groups.every((group) => group.later);
+    box.append(element('h4', 'attack-heading', heading));
+    if (allLater) box.append(element('p', 'attack-support', `They go ${support}.`));
+    for (const group of groups) {
+      const name = group.order.group;
+      const line = element('div', 'attack-line');
+      const who = element('span', 'attack-who');
+      who.append(element('strong', '', group.subject_label), element('span', 'attack-place', zoneName(group.from)));
+      const notes = [group.detail, group.later && !allLater ? support : ''].filter(Boolean).join(' · ');
+      if (notes) who.append(element('small', '', notes));
+      if (group.note) who.title = `${group.subject_label}: ${group.note}`;
+      const set = (count) => { numbers[name] = Math.max(0, Math.min(group.count, count)); update(); };
+      const less = button('attack-step', '−', () => set(numbers[name] - 1));
+      less.setAttribute('aria-label', `One ${group.subject_label} from ${zoneName(group.from)} less`);
+      const more = button('attack-step', '+', () => set(numbers[name] + 1));
+      more.setAttribute('aria-label', `One ${group.subject_label} from ${zoneName(group.from)} more`);
+      const shown = element('span', 'attack-number');
+      const all = button('attack-all', '', () => set(numbers[name] === group.count ? 0 : group.count));
+      updates.push(() => {
+        shown.textContent = `${numbers[name]} of ${group.count}`;
+        all.textContent = numbers[name] === group.count ? 'none' : group.count === 1 ? 'send' : 'all';
+        less.disabled = numbers[name] === 0;
+        more.disabled = numbers[name] === group.count;
+        line.setAttribute('class', `attack-line${numbers[name] ? ' going' : ''}`);
+      });
+      line.append(who, less, shown, more, all);
+      hoverable(line, group.zones || [], group.route || []);
+      box.append(line);
+    }
+  }
+  const foot = element('div', 'attack-foot');
+  const everyone = button('attack-everyone', '', () => {
+    const full = attack.groups.every((group) => numbers[group.order.group] === group.count);
+    for (const group of attack.groups) numbers[group.order.group] = full ? 0 : group.count;
+    update();
+  });
+  const send = button('button primary attack-send', '', () => orderAttack(attack, { ...numbers }, war?.confirm || null, () => {
+    PLAY.zone = null; PLAY.armed = null;  // The attack is ordered: back to the whole list.
+  }));
+  updates.push(() => {
+    const count = total();
+    const units = `${count} ${count === 1 ? 'unit' : 'units'}`;
+    everyone.textContent = attack.groups.every((group) => numbers[group.order.group] === group.count) ? 'Nobody' : 'Everyone';
+    send.disabled = !count && !attack.open;
+    send.textContent = attack.open ? (count ? `Send ${units} more` : 'Send no more')
+      : count ? `${going.length ? 'Add' : 'Attack with'} ${units}` : 'Set how many go';
+  });
+  foot.append(everyone, send);
+  box.append(foot);
+  update();
+  return box;
+}
+
+/** The zones that can be attacked, each a button to its order. */
+function attackChips(attacks, words) {
+  const box = element('div', 'sentence tone-attack attack-chips');
+  box.append(element('span', 'sentence-text', words));
+  const zones = element('div', 'sentence-zones');
+  for (const zone of new Set(attacks.map((attack) => attack.zone))) {
+    const chip = button('zone-chip tone-attack', shortName(zone), () => { PLAY.zone = zone; PLAY.armed = null; renderGame(); });
+    if (attacksOn(PLAY.menu, zone).some((attack) => attack.groups.some((group) => group.confirm))) {
+      chip.append(element('span', 'chip-warning', 'war'));
+    }
+    chip.title = `${zoneName(zone)}: ${zoneSummary(zone)}`;
+    hoverable(chip, [zone]);
+    zones.append(chip);
+  }
+  box.append(zones);
+  return box;
+}
+
 /** What the nation has bought and is having built, as the server read it from
  * the game's state: this turn's purchases and payments, what waits from
  * earlier turns, and how much its factories and shipyards can place. */
@@ -686,9 +834,26 @@ function turnMoves() {
       else if (results.length) lines.push({ text: String(eventSummary(step, UI.replay)).split(' · ')[0], count: 1, results, dice: true });
       continue;
     }
+    const last = lines[lines.length - 1];
+    const raw = step.action?.action;
+    if (['attack_zone', 'attack_send'].includes(raw?.kind)) {  // An attack is one move, with all its units.
+      const zone = raw.parameters.zone;
+      let line = last?.attack && last.zone === zone && last.nation === raw.nation && raw.kind === 'attack_send' ? last : null;
+      if (!line) {
+        line = { attack: true, nation: raw.nation, zone, sent: [], numbers: {}, count: 1, results: [], steps: [] };
+        lines.push(line);
+      }
+      line.steps.push(index);
+      if (step.sent) {
+        line.sent.push(step.sent);
+        line.numbers[step.group] = (line.numbers[step.group] || 0) + raw.parameters.count;
+      }
+      line.text = `Attack ${zoneName(zone)}${line.sent.length ? ` with ${listed(line.sent)}` : ''}`;
+      line.results.push(...results);
+      continue;
+    }
     // The sentence without the nation it begins with: the panel's head names it.
     const text = String(step.summary || '').replace(/^(The )?[^·:]{1,24} · /, '');
-    const last = lines[lines.length - 1];
     if (last && !last.dice && last.text === text && !last.results.length && !results.length) {
       last.count += 1;
       last.steps.push(index);
@@ -709,31 +874,50 @@ function countedLines(labels) {
   return lines.map(({ text, count }) => `• ${text}${count > 1 ? ` ×${count}` : ''}`);
 }
 
+/** The attacks the person has ordered in the turn now being played, as lines of its moves. */
+const turnAttacks = () => turnMoves().flatMap((phase) => phase.lines).filter((line) => line.attack);
+
+/** The later moves that a change undoes, as the server's plan names them. */
+function undoneLines(plan) {
+  const lines = countedLines(plan.dependent);
+  if (plan.unplayed.length) {
+    lines.push('', 'The game would come to a roll of the dice or a decision of the network’s before these, so they are '
+      + 'taken back too:', ...countedLines(plan.unplayed));
+  }
+  return lines;
+}
+
+/** Take back an attack and open its order again with the same numbers, to change them. */
+async function changeAttack(line) {
+  if (!(await takeBack(line, true))) return;
+  PLAY.numbers[attackKey(line)] = { ...line.numbers };
+  PLAY.zone = line.zone;
+  PLAY.armed = null;
+  renderGame();
+}
+
 /** Take back a line of the turn's moves: the server says first what goes with it, the moves of the
- * same order and the later moves that no longer fit, and the person confirms. */
-async function takeBack(line) {
-  if (!deciding()) return;
+ * same order and the later moves that no longer fit, and the person confirms. With `again`, the line
+ * is to be ordered again at once, and only the loss of other moves is asked about. */
+async function takeBack(line, again = false) {
+  if (!deciding()) return false;
   let plan;
   try {
     plan = (await request('/api/play/take-back', { moves: line.steps, check: true, game: PLAY.game.id })).plan;
   } catch (error) {
     notice(error.message);
-    return;
+    return false;
   }
+  if (again && !plan.dependent.length && !plan.unplayed.length) return command('/api/play/take-back', { moves: line.steps });
   const them = plan.taken.length > 1 ? 'them' : 'it';
   const text = ['Take back:', ...countedLines(plan.taken)];
-  if (plan.dependent.length) {
-    text.push('', `These later moves no longer fit without ${them}, and are taken back too:`, ...countedLines(plan.dependent));
-  }
-  if (plan.unplayed.length) {
-    text.push('', 'The game would come to a roll of the dice or a decision of the network’s before these, so they are '
-      + 'taken back too:', ...countedLines(plan.unplayed));
-  }
+  if (plan.dependent.length) text.push('', `These later moves no longer fit without ${them}, and are taken back too:`);
+  text.push(...undoneLines(plan));
   if (plan.kept === 1) text.push('', `Your other move after ${them} stays as you made it.`);
   else if (plan.kept) text.push('', `Your other ${number(plan.kept)} moves after ${them} stay as you made them.`);
   else text.push('', `No other move of yours comes after ${them}.`);
-  if (!(await confirmed(text.join('\n')))) return;
-  await command('/api/play/take-back', { moves: line.steps });
+  if (!(await confirmed(text.join('\n')))) return false;
+  return command('/api/play/take-back', { moves: line.steps });
 }
 
 function movesView(phases) {
@@ -753,6 +937,11 @@ function movesView(phases) {
         const back = button('take-back', 'take back', () => takeBack(line));
         back.title = line.count > 1 ? `Take back these ${line.count} moves, and what no longer fits without them`
           : 'Take back this move, and what no longer fits without it';
+        if (line.attack) {
+          const change = button('take-back', 'change', () => changeAttack(line));
+          change.title = 'Set again how many of each stack go';
+          item.append(change);
+        }
         item.append(back);
       }
       for (const result of line.results) {
@@ -860,7 +1049,7 @@ function menuView(box) {
     const chips = element('div', 'chips');
     if (PLAY.zone) chips.append(element('span', 'chip', zoneName(PLAY.zone)));
     if (subject) chips.append(element('span', 'chip', `${subject.label}${subject.units.size > 1 ? ` ×${subject.units.size}` : ''}`));
-    chips.append(button('chip-clear', 'Show everything', clearChoice));
+    if (!decision.attack) chips.append(button('chip-clear', 'Show everything', clearChoice));
     box.append(chips);
     if (PLAY.zone) box.append(element('p', 'zone-summary', zoneSummary(PLAY.zone)));
   }
@@ -892,6 +1081,17 @@ function renderChoices() {
   // act last under each heading, then what can come to it from elsewhere.
   // Without one: every group, filtered by the words typed; units that cannot
   // act only where words are typed.
+  if (here) for (const attack of here.attacks) { list.append(attackView(attack)); shown += 1; }
+  if (PLAY.decision.attack) return;  // The attack that goes on is the whole decision.
+  if (!here && !armedSubject() && menu.attacks.length && !PLAY.words.trim()) {
+    list.append(element('h3', 'choice-group', 'Attacks on land zones'));
+    const going = turnAttacks();
+    const begun = (attack) => going.some((line) => line.zone === attack.zone && line.nation === attack.nation);
+    for (const [attacks, words] of [[menu.attacks.filter((attack) => !begun(attack)), 'Attack …'],
+      [menu.attacks.filter(begun), 'Send more units to the attack on …']]) {
+      if (attacks.length) list.append(attackChips(attacks, words));
+    }
+  }
   const sections = here
     ? [{ title: 'Units to build', note: 'A unit is bought for no place. In Place Units you put it at a factory, or a '
       + `ship at a shipyard, that has capacity left${made ? `. Here: ${made}` : ''}.`,
@@ -1020,7 +1220,7 @@ function renderDecision() {
   const decision = PLAY.decision;
   $('decision-title').textContent = active ? 'Your decision' : PLAY.status === 'finished' ? 'Final scores' : 'Your decision';
   $('decision-caption').textContent = active
-    ? `${human(decision.nation)} · ${decision.title || phaseText(decision.kind)} · ${number(PLAY.menu.count)} legal ${PLAY.menu.count === 1 ? 'action' : 'actions'}`
+    ? `${human(decision.nation)} · ${decision.title || phaseText(decision.kind)} · ${number(PLAY.menu.count)} ${PLAY.menu.count === 1 ? 'choice' : 'choices'}`
     : PLAY.status === 'finished' ? 'The campaign has ended' : '';
   $('decision-tag').textContent = active ? 'YOUR MOVE' : PLAY.status === 'finished' ? 'FINISHED'
     : PLAY.status === 'failed' ? 'STOPPED' : !live() ? 'LOOKING BACK' : 'THE NETWORK’S MOVE';
@@ -1089,15 +1289,19 @@ function renderNetwork() {
       button('link-button', 'See this decision in full', () => { stop(); seek(searched); $('search-panel').scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); renderGame(); }));
   }
   const from = sinceOwnMove(steps, UI.position);
-  const recent = steps.slice(from, UI.position).map((step, index) => ({ step, number: from + index + 1 }))
-    .filter(({ step }) => !(step.action?.kind === 'pass_interrupt'));
+  const recent = joinAttacks(steps.slice(from, UI.position).map((step, index) => ({ step, number: from + index + 1 }))
+    .filter(({ step }) => !(step.action?.kind === 'pass_interrupt')));
   box.append(element('h3', 'network-heading', 'Since your last move'));
   if (!recent.length) { box.append(element('p', 'empty-copy', 'Nothing yet.')); return; }
   const log = element('div', 'network-log');
-  for (const { step, number: index } of recent.slice(-40)) {
+  for (const { step, number: index, parts, sent } of recent.slice(-40)) {
     const row = button(`network-event${step.by === 'human' ? ' own' : ''}`, '', () => { stop(); seek(index); renderGame(); });
+    // An attack with all its units, and what followed from sending them.
+    const label = sent ? [`${step.summary}${sent.length ? ` with ${listed(sent)}` : ''}`,
+      ...parts.flatMap((part) => eventSummary(part.step, UI.replay).split(' · ').slice(String(part.step.summary).split(' · ').length))].join(' · ')
+      : eventSummary(step, UI.replay);
     row.append(element('span', 'event-index', String(index)),
-      element('span', 'event-label', `${eventSummary(step, UI.replay)}${step.automatic ? ' (played for you)' : ''}`));
+      element('span', 'event-label', `${label}${step.automatic ? ' (played for you)' : ''}`));
     row.title = 'Look at the board after this event';
     log.append(row);
   }

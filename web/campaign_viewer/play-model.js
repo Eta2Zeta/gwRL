@@ -8,7 +8,12 @@
  * variants, such as the routes to one destination. Nothing is left out: every
  * legal action is in exactly one row. In a movement phase the server also
  * names the units that cannot act, each stack with why (`held`): they join
- * their group as entries of their own, after the stacks that can act. */
+ * their group as entries of their own, after the stacks that can act.
+ *
+ * An attack on a land zone is one order for all its units. The server sends
+ * the groups of units that can go, each as an action with `order`, which names
+ * the attack and the group, and `count`, how many can go. A row of such an
+ * action sends units of one stack; `menu.attacks` holds each attack whole. */
 
 const key = (...parts) => parts.map((part) => part ?? '').join('|');
 
@@ -18,7 +23,8 @@ export function buildMenu(decision) {
   const groups = new Map();
   const subjects = new Map();
   const rows = new Map();
-  const menu = { groups: [], rows: [], subjects: [], held: [], endPhase: null, pass: null, byId: new Map(), count: 0 };
+  const menu = { groups: [], rows: [], subjects: [], held: [], attacks: [], endPhase: null, pass: null, byId: new Map(),
+    count: 0 };
   const groupOf = (id) => {
     if (!groups.has(id)) {
       const group = { key: id, title: titles.get(id) || id, entries: [] };
@@ -32,6 +38,17 @@ export function buildMenu(decision) {
     menu.count += 1;
     if (action.role === 'end_phase') { menu.endPhase = action; continue; }
     if (action.role === 'pass') menu.pass = action;
+    if (action.order) {
+      const { nation, zone } = action.order;
+      let attack = menu.attacks.find((item) => item.nation === nation && item.zone === zone);
+      if (!attack) {
+        attack = { nation, zone, open: decision.attack === zone, groups: [] };
+        menu.attacks.push(attack);
+      }
+      attack.groups.push(action);
+      // Aircraft that can only support an attack go with its land units, never alone.
+      if (action.later) continue;
+    }
     const group = groupOf(action.group);
     let holder = group.entries;
     let subject = null;
@@ -45,7 +62,7 @@ export function buildMenu(decision) {
         menu.subjects.push(subject);
         group.entries.push(subject);
       }
-      if (action.unit || action.item) subject.units.add(action.unit || action.item);
+      for (const unit of action.members || [action.unit || action.item]) if (unit) subject.units.add(unit);
       holder = subject.rows;
     }
     const rowKey = key(action.group, action.subject, action.to, action.text);
@@ -85,8 +102,37 @@ export const firstAction = (row) => row.variants[0].actions[0];
  * variant says. Actions that differ in something else, such as the shipyard
  * one ship is placed at, are ways for one unit, not units. */
 export function unitCount(row) {
-  const who = new Set(row.variants[0].actions.map((action) => action.unit || action.item).filter(Boolean));
+  const { actions } = row.variants[0];
+  if (actions[0].order) return actions.reduce((sum, action) => sum + action.count, 0);
+  const who = new Set(actions.map((action) => action.unit || action.item).filter(Boolean));
   return Math.max(1, who.size);
+}
+
+/** How many of each group go when `count` units of a row's stack attack the same way: first of the
+ * group the action names, then of the others that read the same. */
+export function unitsToSend(menu, action, count) {
+  const alike = menu.rows.flatMap((row) => row.variants).find((variant) => variant.actions.includes(action)).actions;
+  const send = {};
+  let left = count;
+  for (const group of [action, ...alike.filter((other) => other !== action)]) {
+    const number = Math.min(left, group.count);
+    if (number) send[group.order.group] = number;
+    left -= number;
+  }
+  return send;
+}
+
+/** The attacks on a zone that can be ordered. */
+export const attacksOn = (menu, zone) => menu.attacks.filter((attack) => attack.zone === zone);
+
+/** The zones that can be attacked, each with the rows that attack it, as `targetsOf` gives a stack's. */
+export function attackTargets(menu) {
+  const targets = new Map();
+  for (const row of menu.rows) {
+    if (!firstAction(row).order) continue;
+    targets.set(row.to, [...(targets.get(row.to) || []), row]);
+  }
+  return targets;
 }
 
 /** What a row is called in a list, with the note of its first variant when it has only one. */
@@ -95,10 +141,12 @@ export function rowLabel(row) {
   return only ? `${row.text} (${only})` : row.text;
 }
 
-/** Every action id a person can reach through the menu's rows and its two buttons. */
+/** Every action id a person can reach through the menu's rows, its two buttons and, for the aircraft
+ * that go only in support, the orders of whole attacks. */
 export function reachableIds(menu) {
   const ids = menu.rows.flatMap((row) => row.actions.map((action) => action.id));
   if (menu.endPhase) ids.push(menu.endPhase.id);
+  for (const attack of menu.attacks) ids.push(...attack.groups.filter((group) => group.later).map((group) => group.id));
   return ids;
 }
 
@@ -180,19 +228,19 @@ export function buildZones(menu) {
   return new Set(menu.rows.filter(untied).flatMap((row) => row.sites));
 }
 
-/** The subjects standing in a zone, the rows of other entries aimed at it, the
- * units offered for no place that the zone's factory or shipyard can take, and
- * the person's units in the zone that cannot act. */
+/** The subjects standing in a zone, the attacks on it, the rows of other entries
+ * aimed at it, the units offered for no place that the zone's factory or
+ * shipyard can take, and the person's units in the zone that cannot act. */
 export function zoneEntries(menu, zone) {
-  return { subjects: menu.subjects.filter((subject) => subject.from === zone),
-    rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone)),
+  return { subjects: menu.subjects.filter((subject) => subject.from === zone), attacks: attacksOn(menu, zone),
+    rows: menu.rows.filter((row) => row.to === zone && (!row.subject || row.subject.from !== zone) && !firstAction(row).order),
     builds: menu.rows.filter((row) => untied(row) && row.sites.includes(zone)),
     held: (menu.held || []).filter((entry) => entry.from === zone) };
 }
 
 /** Whether a zone view of `zone` has anything to show. */
-export const zoneHasEntries = (here) => Boolean(here.subjects.length || here.rows.length || here.builds.length
-  || here.held.length);
+export const zoneHasEntries = (here) => Boolean(here.subjects.length || here.attacks.length || here.rows.length
+  || here.builds.length || here.held.length);
 
 /** The rows that belong to no zone and that a view of `zone` therefore leaves out. */
 export function leftOut(menu, zone) {
@@ -245,6 +293,28 @@ export function signed(value) {
 /** The most visited actions of a recorded search, most visited first. */
 export function topAlternatives(search, limit = 4) {
   return [...(search?.actions || [])].sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0)).slice(0, limit);
+}
+
+/** Names in a sentence: "a", "a and b", "a, b and c". */
+export const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+const partOf = (step) => step?.action?.action?.kind;
+
+/** Recorded events, each with its number, as a journal lists them: an attack in one entry, the event
+ * that names the zone with those after it that send units; what it says of them is `sent`. */
+export function joinAttacks(entries) {
+  const joined = [];
+  for (const entry of entries) {
+    const last = joined.at(-1);
+    if (partOf(entry.step) === 'attack_send' && last?.sent) {
+      if (entry.step.sent) last.sent.push(entry.step.sent);
+      last.parts.push(entry);
+      last.number = entry.number;
+      continue;
+    }
+    joined.push({ ...entry, parts: [entry], sent: partOf(entry.step) === 'attack_zone' ? [] : null });
+  }
+  return joined;
 }
 
 /** The index of the last event before `position` that carries a searched decision, or -1. */
