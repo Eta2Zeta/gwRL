@@ -561,8 +561,9 @@ self-play has to find the attack.
 **Recommendation.** B, all three together. 1 lets the search choose a
 coordinated attack, but the search then trusts values that reject a war with
 China even after it is won; 2 and 3 are there to correct them. Only training can
-show what each is worth: compare the designs of 1 in Q-039's practice problem
-first, then 2 and 3 the same way.
+show what each is worth. The designs of 1 are compared (Q-039). 2 and 3 need a
+practice problem over several Player Turns, in which the network has to learn
+values beyond the board's score.
 After each night of training, the tests are the attacks on China in games
 from the opening; the owner's position in game round 4, before Japan's first
 attack, from which the newest network's Japan now ends with 13.9 land zones on
@@ -600,24 +601,35 @@ measured its order against another.
   China had 11 units against 3
   ([record](archive/records/several_units_2026_12_24.md)). Infantry, cavalry and
   fighters stay separate choices in the list of all actions.
-- **C, the land zone first** (the owner, 24 December): "attack Beiping" is one
-  action, and the 75 become 36. The next choices say, for one kind of unit after
-  another in a fixed order, how many of those that can reach Beiping go. Every
-  attack stays possible and is reached in one way only. The network needs the
-  attack being planned as a new input and has to learn the new choices.
+- **C, the land zone first** (the owner, 24 December): "Japan attacks Beiping" is
+  one action, and the 75 become 36. The next choices say, for one kind of Japan's
+  units after another in a fixed order, how many of those that can reach Beiping
+  go. The first choice names the nation, since Japan and the Dadao Government
+  never both attack one land zone in a turn
+  ([RCL-024](../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller)).
+  Every attack stays possible and is reached in one way only. The network needs
+  the attack being planned as a new input and has to learn the new choices.
 - **D, one action for a whole attack:** up to 599 actions for Beiping alone at
   that state, 63,359 at the start of the same Combat Movement Phase.
 
-**Recommendation.** C, which contains B's numbers. An attack then hangs on one
-unlikely choice in place of several, and every attack tried is a whole one, so
-its result teaches both whether and how to attack; in the whole game the first
-list grows with the zones that can be attacked, not with the units. Games of a
-network trained with A cannot show which design learns best, so compare A, B and
-C by training: small fresh networks, the same computing time, and a practice
-problem of one Player Turn of Japan with an army ready at China's border, whose
-final score is the board's score at its end. A weak attack loses points there,
-since the first attack on Chinese land makes the unaligned warlords pick a side,
-and a strong one wins them.
+**Recommendation.** C. Small networks learned a practice problem with A, B and C:
+one Combat Movement Phase of Japan with an army ready at China's border, scored
+by the board
+([record](archive/records/attack_designs_2026_12_24.md)). Never attacking China
+gains +2.7 points there and the best scripted plans +8.7. In four conditions A
+reached +3.3 to +4.4, B +6.0 to +7.3 and C +6.7 to +7.5.
+
+- C led B by 0.7 ± 0.2 points on average, and by 2.2 ± 0.2 where only a large
+  attack pays. Part of that is search, since C takes about three times as many
+  decisions a turn: with equal search for the whole turn, C led only where a
+  large attack is needed.
+- C has the shortest list, 34 legal actions at the first decision against B's 87.
+  In the whole game that list grows with the zones that can be attacked, not with
+  the units.
+- Training can go on from the newest network: three networks trained with A and
+  then switched to C ended best of all.
+- C is more work to build than B, since the attack being planned becomes part of
+  the state that the search and the network see.
 
 ### Q-040: Should the search compare whole plans for a phase?
 
@@ -639,6 +651,32 @@ infantry into Beiping, so the network's values decided
   Table 10).
 
 **Recommendation.** Decide after Q-039, whose choices would also draw the plans.
+
+### Q-041: How should the search rate an action it has not tried yet?
+
+**What the program does now.** As good as the best result so far
+([design, section 4.3](design/README.md#43-the-puct-score-of-an-action)), so the
+search tries every legal action once before any of them twice, as long as its
+simulations last.
+
+**Why it matters.** Where there are many legal actions, most simulations go to
+these first tries, and the visit shares the network learns from say little more
+than which actions were tried
+([design](design/README.md#are-the-simulations-enough-when-there-are-many-legal-actions)).
+
+**Choices.**
+
+- **A, as now.**
+- **B, as the average of the decision's simulations so far:** KataGo's rule
+  without its reduction ([Wu 2019](https://arxiv.org/abs/1902.10565), section 2).
+  The search returns to the better actions sooner, and tries an action to which
+  the network gives a low prior late or not at all.
+
+**Recommendation.** B, built together with Q-039's change. In Q-039's practice
+problem it added 1.0 ± 0.3 and 1.2 ± 0.1 points to numbers of identical units,
+and 0.8 ± 0.5 and 0.2 ± 0.4 to the land zone first; networks that had first
+learned not to attack China learned to attack with it too
+([record](archive/records/attack_designs_2026_12_24.md)).
 
 ## Open elsewhere
 

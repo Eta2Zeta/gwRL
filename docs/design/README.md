@@ -4377,7 +4377,10 @@ search and its values each hold it back from attacking
 ([record](../archive/records/training_plateau_2026_12_23.md)). One action that
 sends several units made its attacks bigger on 24 December, before any training
 with it, while the values still reject a war with China even after it is won
-([record](../archive/records/several_units_2026_12_24.md)); what to change is
+([record](../archive/records/several_units_2026_12_24.md)). On a practice problem
+small networks learned large attacks when one choice names the land zone or a
+number of identical units, and not with one unit an action
+([record](../archive/records/attack_designs_2026_12_24.md)); what to change is
 [Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4999,8 +5002,9 @@ of 2 visits. Naval decisions were half of the searched training samples
 ([record](../archive/records/long_run_samples_2026_11_21.md#what-the-search-leaves-as-policy-targets)).
 
 **Alternatives:** more simulations where there are many legal actions, fewer legal
-actions per decision, or Gumbel search, which was designed for fewer simulations
-than legal actions (the next question). The owner's answer to
+actions per decision, a lower rating for actions not tried yet
+([Q-041](../questions.md#open-questions)), or Gumbel search, which was designed
+for fewer simulations than legal actions (the next question). The owner's answer to
 Q-016 ([answered](../questions.md#answered)) took the first: a kept decision
 gets 256 simulations in the Mac training command, four times the 64 of the
 training run of 19 to 21 November, paid for by 16 at the decisions that keep
