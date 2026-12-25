@@ -151,9 +151,9 @@ In its first Combat Movement of a game, for example, Japan can order this:
 | --- | --- |
 | `attack_zone` | Beiping, Suiyuan or Kerulen; here Beiping |
 | `attack_send`, the Cavalry in Eastern Manchuria | 0 or 1 |
-| `attack_send`, the Infantry in Rehe | 0, 1 or 2 |
+| `attack_send`, the two Infantry in Rehe | 0, 1 or 2; if the Cavalry stays, 1 or 2 |
 | `attack_send`, a Fighter in Formosa, one in Tokyo and one on each of two carriers in sea zone P15: four groups | 0 or 1 each |
-| `attack_send`, the Tactical Bombers in Tokyo | 0, 1 or 2 |
+| `attack_send`, the two Tactical Bombers in Tokyo | 0, 1 or 2 |
 | `attack_send`, a Tactical Bomber in sea zone P15 | 0 or 1 |
 
 Each unit sent goes by the rules' own order for it (`movement_route`,

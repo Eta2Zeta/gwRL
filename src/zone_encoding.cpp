@@ -29,7 +29,7 @@ const std::vector<std::string> kActionKinds{
     "air_decline_intercept", "air_decline_scramble", "air_defend", "air_end_patrol", "air_escort",
     "air_failed_landing", "air_fly", "air_ground", "air_ground_attack", "air_intercept", "air_land",
     "air_land_noncombat", "air_load", "air_resume_bombing", "air_rocket_attack", "air_scramble",
-    "air_screen_continue", "air_start_patrol", "air_support", "air_unload",
+    "air_screen_continue", "air_start_patrol", "air_support", "air_unload", "attack_send", "attack_zone",
     "economy_advance", "economy_approve_rail", "economy_decline_rail",
     "economy_finish_research", "economy_lease_declare", "economy_lease_deliver", "economy_lease_place",
     "economy_lease_repair", "economy_lease_upgrade", "economy_place", "economy_purchase", "economy_repair",
@@ -347,7 +347,7 @@ struct Context {
         rows, terrains, unitClasses, marks, topUnitFlags, unitStats, refKinds, actionKinds,
         decisionKinds, adapterKinds, battleStages, chancePurposes, pendingNames, dataKeys, phases, scheduleKinds,
         powerStatuses, incomeComponents, enumValues, parameterKeys, roleGroups, repairTargets, repairStats,
-        facilityStats, projectClasses, projectStats, chanceStats, positions, ranks, battleWordKeys, battleWords;
+        facilityStats, projectClasses, projectStats, chanceStats, positions, ranks, battleWordKeys, battleWords, sendNumbers;
     std::vector<int> unitClassOfType;
     // The projectTypes column of each unit type and each facility type, by number.
     std::vector<int> unitProjects, facilityProjects;
@@ -366,7 +366,8 @@ struct Context {
         zUnitStat, zUnitClassFlag, zUnitRef, zUnitAtFacility, zUnitFacilityBorder, zCarried, zNationHere, zFacility, zFacilityFlag, zFacilityBorder,
         zFacilityOriginalOwner, zFacilityOriginalType, zProject, zProjectStat, zProjectFlag, zProjectRow, zProjectBorder,
         zRepair, zRail, zRailDamage, zRailRepair, zBattle, zBattleStage, zBattleRound, zBattleAttacker, zBattleDefender, zBattleFlag,
-        zBattleData, zBattleDataUnit, zBattleDataRank, zBattleDataZone, zBattleDataWord, zBattleHits, zBattleOrder;
+        zBattleData, zBattleDataUnit, zBattleDataRank, zBattleDataZone, zBattleDataWord, zBattleHits, zBattleOrder,
+        zOrdered, zHeldBack;
     // Global families.
     int gRound, gCompletedRounds, gRoundsLeft, gPhase, gTurnNation, gIncomeCollected, gTerminal, gPresent, gAlliance,
         gPower, gController, gTreasury, gIncome, gTech, gWar, gAlly, gNationFlag,
@@ -375,7 +376,7 @@ struct Context {
         gDecisionKind, gDecisionNation, gDecisionReaction, gDecisionDepth, gDecisionStack, gAdapterKind, gOwner,
         gOffered, gPassed, gOrder, gChance, gChancePurpose, gChanceTech, gChanceNation, gChanceStat, gStateFlag,
         gStateFlagNation, gVisited, gDeclinedRails, gUnsitedProject, gUnsitedProjectStat, gUnsitedProjectRow,
-        gUnsitedProjectFlag;
+        gUnsitedProjectFlag, gOrdering, gOrderSent;
     // Option families.
     int aScheduleKind, aPlayer, aKind, aNation, aDecision, aKey, aUnitNationType, aUnitStat, aUnitZone, aUnitRank,
         aUnitOrigin, aUnitRefPlace, aUnitRefFacility, aUnitRefBorder, aUnitCargo, aUnitCargoOrigin, aUnitCargoFlag,
@@ -383,7 +384,7 @@ struct Context {
         aProjectStat, aProjectBorder, aProjectFlag, aFacilityBorder, aFacilityFlag, aFacilityDamage, aBattleAttacker, aBattleDefender, aBattleZone,
         aBattleUnits, aZone, aFacility,
         aBattleStage, aProject, aProjectOwner, aRailEndpoint, aRailDamage, aRow, aNationRef, aTech, aEnum, aNumber, aTrue, aFalse, aNull,
-        aListLength;
+        aListLength, aCouldGo, aSend, aSendCount, aSendLeft, aSendAll;
 };
 
 // A nation's column among nationOrNone; no nation (an empty optional or an
@@ -589,6 +590,7 @@ std::shared_ptr<const Context> buildContext(const State& s) {
     c->projectStats = Vocabulary("project_stat", kProjectStats, false);
     c->chanceStats = Vocabulary("chance_stat", kChanceStats, false);
     c->positions = Vocabulary("position", {"0", "1", "2"}, false);
+    c->sendNumbers = Vocabulary("send_number", {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12+"}, false, false);
     c->ranks = Vocabulary("rank", {"0", "1", "2", "3", "4", "5", "6", "7+"}, false);
 
     c->unitClassOfType.assign(static_cast<std::size_t>(c->unitTypes.size()), c->unitClasses.other());
@@ -714,6 +716,13 @@ std::shared_ptr<const Context> buildContext(const State& s) {
     const auto projectMark = [&](const Cell& x) {
         return on(x, MarkPlace::project) && !is(x, mark::row) && !is(x, mark::border);
     };
+    const auto nationName = [&](int n) -> const std::string& { return c->nations.names()[static_cast<std::size_t>(n)]; };
+    // The turn passes only along the scenario's turn order (State::currentNation).
+    const std::set<Id> turnOrder(s.definition->turnOrder.begin(), s.definition->turnOrder.end());
+    const auto takesTurns = [&](const Cell& x) { return turnOrder.contains(nationName(x[0])); };
+    // Orders go to a nation's units on its own turn, and to Dadao's on Japan's. A
+    // warlord's units belong to the nation it joins (incorporateNation).
+    const auto takesOrders = [&](const Cell& x) { return takesTurns(x) || nationName(x[0]) == "dadao"; };
 
     auto& z = c->zone;
     c->zPossessor = z.add("possessor", {&c->nationOrNone});
@@ -779,6 +788,10 @@ std::shared_ptr<const Context> buildContext(const State& s) {
     c->zBattleDataWord = z.add("battle_data_word", {&c->battleWordKeys, &c->battleWords});
     c->zBattleHits = z.add("battle_pending_hits", {});
     c->zBattleOrder = z.add("battle_order", {});
+    // The open order to this zone (zone_orders.hpp), by the nation whose units it
+    // sends, and how many units that could go there orders left at home.
+    c->zOrdered = z.add("order_to_zone", {&c->nations}, takesOrders);
+    c->zHeldBack = z.add("held_back", {&c->nations}, takesOrders);
 
     auto& g = c->global;
     c->gRound = g.add("round", {});
@@ -789,11 +802,7 @@ std::shared_ptr<const Context> buildContext(const State& s) {
     // of it. Each rule below is stated, with its reason, beside the engine code
     // that settles it (politics.cpp, economy.cpp); a nation never has any
     // other answer, and one that did would be reported.
-    const auto nationName = [&](int n) -> const std::string& { return c->nations.names()[static_cast<std::size_t>(n)]; };
     const auto orNone = [](const std::string& name) { return name == "~none" ? std::optional<Id>() : std::optional<Id>(name); };
-    // The turn passes only along the scenario's turn order (State::currentNation).
-    const std::set<Id> turnOrder(s.definition->turnOrder.begin(), s.definition->turnOrder.end());
-    const auto takesTurns = [&](const Cell& x) { return turnOrder.contains(nationName(x[0])); };
     const auto side = [&](const Cell& x) {
         return alliancePossible(nationName(x[0]), orNone(c->playerOrNone.names()[static_cast<std::size_t>(x[1])]));
     };
@@ -913,6 +922,9 @@ std::shared_ptr<const Context> buildContext(const State& s) {
                                    [&](const Cell& x) { return projectOf(-1, x[0]); });
     c->gUnsitedProjectRow = g.add("unsited_project_row", {&c->rows});
     c->gUnsitedProjectFlag = g.add("unsited_project_flag", {&c->projectClasses, &c->marks}, projectMark);
+    // Whose order to a zone is open, and how many units it has sent.
+    c->gOrdering = g.add("order_open", {&c->nations}, takesOrders);
+    c->gOrderSent = g.add("order_sent", {});
 
     auto& a = c->action;
     c->aScheduleKind = a.add("schedule", {&c->scheduleKinds});
@@ -967,6 +979,19 @@ std::shared_ptr<const Context> buildContext(const State& s) {
     c->aFalse = a.add("false", {&c->parameterKeys});
     c->aNull = a.add("null", {&c->parameterKeys});
     c->aListLength = a.add("list_length", {&c->parameterKeys});
+    // An order to a zone: the units that could go there, and how many of the
+    // group it asks about an option sends. Ships, seaplanes and air transports
+    // never fight for land (landAttackOrders, landZoneOrders).
+    std::vector<char> fightsForLand(static_cast<std::size_t>(typeCount), 0);
+    for (const auto& unit : catalog.units())
+        fightsForLand[static_cast<std::size_t>(c->unitTypes.find(unit.id))] =
+            unit.classes.contains(known.land) ||
+            (unit.classes.contains(known.aircraft) && !hasClass(unit, "air_transport") && unit.id != "seaplane");
+    c->aCouldGo = a.add("could_go", {&c->unitTypes}, [&](const Cell& x) { return owned[x[0]] && fightsForLand[x[0]]; });
+    c->aSend = a.add("send", {&c->sendNumbers});
+    c->aSendCount = a.add("send_count", {});
+    c->aSendLeft = a.add("send_left", {});
+    c->aSendAll = a.add("send_all", {});
 
     auto& spec = c->spec;
     spec.zones = c->zones.names();
@@ -1727,6 +1752,17 @@ void encodeClock(const Context& c, const State& s, Builder& b, const ZoneSchedul
                 if (item.isString())
                     if (const int z = c.zones.find(item.asString()); z >= 0) b.zone(z, c.zone.at(c.zDeclinedRail, {}), 1);
         }
+        if (const auto* order = s.actionInterface.find("order"); order && order->isObject()) {
+            const int nation = c.nations(order->require("nation").asString());
+            b.global(c.global.at(c.gOrdering, {nation}), 1);
+            b.global(c.global.at(c.gOrderSent, {}), order->require("sent").asInt());
+            b.zone(c.zones(order->require("zone").asString()), c.zone.at(c.zOrdered, {nation}), 1);
+        }
+        if (const auto* held = s.actionInterface.find("held_back"); held && held->isObject())
+            for (const auto& [nation, zones] : held->asObject())
+                for (const auto& [zone, groups] : zones.asObject())
+                    for (const auto& [group, count] : groups.asObject())
+                        b.zone(c.zones(zone), c.zone.at(c.zHeldBack, {c.nations(nation)}), count.asInt());
     }
 }
 
@@ -1871,6 +1907,28 @@ void optionValue(const Context& c, const State& s, Builder& b, const UnitRoles& 
     }
 }
 
+// An order to a zone (zone_orders.hpp). Its first choice names the zone and the
+// units that could go. The later ones each carry the order of a group's first
+// unit, which an option has as if it were that order, and how many go.
+void zoneOrderOption(const Context& c, const State& s, Builder& b, const UnitRoles& roles, const Action& action) {
+    const auto& parameters = action.parameters.asObject();
+    const auto* order = action.parameters.find("order_kind");
+    for (const auto& [key, value] : parameters)
+        if (order ? key != "zone" && key != "order_kind" && key != "count" && key != "available" : key != "units")
+            optionValue(c, s, b, roles, key, value, 0);
+    if (!order) {
+        for (const auto& [type, count] : parameters.at("units").asObject())
+            b.option(c.action.at(c.aCouldGo, {c.unitTypes(type)}), count.asInt(), -1);
+        return;
+    }
+    const int count = parameters.at("count").asInt(), available = parameters.at("available").asInt();
+    b.option(c.action.at(c.aKind, {c.actionKinds(order->asString())}), 1, -1);
+    b.option(c.action.at(c.aSend, {std::min(count, c.sendNumbers.size() - 1)}), 1, -1);
+    b.option(c.action.at(c.aSendCount, {}), count, -1);
+    b.option(c.action.at(c.aSendLeft, {}), available - count, -1);
+    b.option(c.action.at(c.aSendAll, {}), count == available, -1);
+}
+
 }  // namespace
 
 std::size_t ZoneInput::bytes() const {
@@ -1914,7 +1972,9 @@ ZoneInput encodeZoneInput(const State& s, const ZoneSchedule& schedule, const st
             b.option(c.action.at(c.aKind, {c.actionKinds(action.kind)}), 1, -1);
             if (const int n = c.nations.find(action.nation); n >= 0) b.option(c.action.at(c.aNation, {n}), 1, -1);
             if (action.decision) b.option(c.action.at(c.aDecision, {}), 1, -1);
-            if (action.parameters.isObject())
+            if (action.kind == "attack_zone" || action.kind == "attack_send")
+                zoneOrderOption(c, s, b, roles, action);
+            else if (action.parameters.isObject())
                 for (const auto& [key, value] : action.parameters.asObject()) optionValue(c, s, b, roles, key, value, 0);
             kind += ":" + action.kind;
         }

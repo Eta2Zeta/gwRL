@@ -54,17 +54,17 @@ process spent per game in the 2 November profile: about 4%, a rough estimate.
 The input for one decision is one bundle with three parts:
 
 1. **The zone features:** each of the 37 zones (31 land and 6 sea) has values for
-   the same list of 35,342 zone features.
-2. **The global features:** 2,779 features about the state as a whole: the game
+   the same list of 35,354 zone features.
+2. **The global features:** 2,786 features about the state as a whole: the game
    round, the phase, whose turn it is, treasuries, wars and so on.
 3. **The action features:** every legal action has values for the same list of
-   11,046 action features about itself.
+   11,091 action features about itself.
 
 **A real decision** (game seed 5): the CCP's first Combat Movement decision of
-game round 1, chosen by the Comintern player. It has 13 legal actions, and its
-input holds 326 non-zero zone feature values, 59 global ones and 244 across the
-13 legal actions. Each earlier decision took the action that ends the phase, or
-else the first listed action.
+game round 1, chosen by the Comintern player. It has 5 legal actions, attacks on
+four zones and the end of the phase, and its input holds 326 non-zero zone
+feature values, 59 global ones and 36 across the 5 legal actions. Each earlier
+decision took the action that ends the phase, or else the first listed action.
 
 **Each part is filed differently:**
 
@@ -89,7 +89,7 @@ a column. Its name, such as `units:ccp:cavalry`, is a readable label for that
 meaning; the network only sees the number. A name is built as
 `family:part:part`. The *feature family* says what kind of fact it is, and the
 parts say which nation, which unit type, which zone and so on. The zone features
-have 42 families, the global features 54 and the action features 45.
+have 44 families, the global features 56 and the action features 50.
 
 **A feature value** is a whole number: a count ("how many?"), 1 for "yes", or a
 number such as the game round. Almost every feature value is 0, so only the
@@ -155,6 +155,14 @@ counted by type, its zones by zone, its words, such as `movement_map` or
 `attacker_wins`, by word, and its numbers are added up.
 [Section 7](#a-battle-note-word-by-word) shows a real example.
 
+**An attack being ordered.** An attack on a land zone is ordered in parts
+([engine overview](../engine/README.md#3-states-and-actions)). Until it is
+complete, `order_to_zone:<nation>` marks the zone it goes to, and
+`held_back:<nation>` counts the units that could go to a zone and stayed at home.
+The global features `order_open:<nation>` and `order_sent` say whose order it is
+and how many units it has sent. Only the five nations whose units take orders
+have these features: Japan, Dadao, the CCP, the KMT and Mongolia.
+
 **Turn numbers become ages.** A mark that stores the turn when something happened
 is turned into "turns since", so equal situations in different turns look alike.
 
@@ -192,11 +200,11 @@ land taken in a battle counts at the next decision
 
 ### Every legal action has the same features
 
-Every legal action has values for the same fixed list of 11,046 action features.
+Every legal action has values for the same fixed list of 11,091 action features.
 So every legal action is a feature vector of the same length, a row of the
 action feature matrix, almost all zeros, and only its non-zero feature values are
-stored. An action has non-zero values only for the features that apply to it: the
-fighter attacking Hunan has 17, the airbase purchase 10.
+stored. An action has non-zero values only for the features that apply to it:
+sending the fighter to attack Hunan has 21, the airbase purchase 10.
 
 **A toy version.** Suppose the game had two unit types, infantry and tank, and
 three zones, a, b and c. Part of an action's feature vector would be these eight
@@ -240,8 +248,10 @@ Every action first says who chooses and what kind of action it is, for example
 detail with this label exists, such as `parameter:range = 1`, and then the
 detail's value. How it records the value depends on what the value is.
 
-All the examples below are details of real legal actions from random games: seed
-7001, except the railroad repair (seed 7004).
+All the examples below are details of real actions from random games: seed 7001,
+except the railroad repair (seed 7004). In training a unit's attack on land is not
+an action of its own: the action that says how many units go
+([example 1](#example-1-how-many-cavalry-attack)) carries its details.
 
 **Plain values:**
 
@@ -277,8 +287,10 @@ below.
 ### The same fighter in the zone features and in an action
 
 Zone features are filed by zone, but action features by action. The fighter
-attacking Hunan shows the difference. This is decision 41 of game seed 7001:
-Japan's Combat Movement in game round 1, with 106 legal actions.
+attacking Hunan shows the difference. This is decision 39 of game seed 7001,
+Japan's Combat Movement in game round 1. One of its 70 legal actions attacks
+Hunan, and the decision after that one is how many fighters go from Formosa: none
+or the one there.
 
 **In the zone features**, Formosa's feature vector lists everything in Formosa,
 counted by nation, alliance and type. These are all 9 of its non-zero feature
@@ -297,7 +309,7 @@ values:
 | `facility:major_port:count` | 1 | a major port |
 
 Hunan's feature vector says that the KMT holds it with two infantry, and P32's
-lists a Japanese destroyer, light cruiser and transport.
+lists a Japanese destroyer and a transport.
 
 **In the action**, the feature values describe the one unit the action uses and
 its route. The zones appear inside the names, because one action involves several
@@ -317,8 +329,10 @@ zones:
 | `zone:1_path:land_china_hunan` | 1 | Hunan |
 | `list_length:path` | 3 | the route has 3 zones |
 
-Plus the feature values every action has: `schedule:play`, `player:axis`,
-`nation:japan`, `kind:air_ground_attack`, `parameter:unit` and `parameter:path`.
+Plus the feature values every action has, `schedule:play`, `player:axis`,
+`nation:japan`, `kind:attack_send`, `parameter:unit` and `parameter:path`; the
+kind of the fighter's own order, `kind:air_ground_attack`; and the number,
+`send:1`, `send_count = 1` and `send_all`.
 
 **The action's zones join the two.** The action's source zone is Formosa, its
 target zone Hunan and its path zones Formosa, P32 and Hunan, so the network reads
@@ -330,9 +344,8 @@ infantry.
 Actions are not filed under zones for three reasons:
 
 - one action involves several zones;
-- many actions share a zone: of these 106 legal actions, 58 start in sea zone
-  P15, 18 in Tokyo and 7 in Formosa, and filed under their zones they would blur
-  together;
+- many actions share a zone: of the 70 legal actions of decision 39, 43 start in
+  sea zone P15 and 7 in P16, and filed under their zones they would blur together;
 - the network must score each action separately, so each action needs its own
   feature values.
 
@@ -407,8 +420,8 @@ detail labelled `target`. The engine writes its whole route as one detail,
 `path = [land_formosa, sea_p32, land_china_hunan]`, and the attacked zone is
 simply the route's last zone. Roles come from labels, one per detail, so all
 three zones get the role of `path`: `zone:1_path:land_china_hunan = 1`, the
-same kind of feature as for Formosa and P32. Movement actions that attack, such
-as the cavalry in [example 1](#example-1-a-cavalry-attack), are written the same
+same kind of feature as for Formosa and P32. Land units that attack, such as the
+cavalry in [example 1](#example-1-how-many-cavalry-attack), are written the same
 way.
 
 The network still learns where such an action ends in two ways:
@@ -424,7 +437,9 @@ Hunan" and "ends in Hunan" look the same, and the "what it acts on" level of the
 hierarchical softmax has nothing for such actions; their destinations separate
 them only at the "how it travels" level, which lists the path zones in order.
 Also writing the last path zone as a `2_target` zone would make the destination
-explicit there. That is an untested idea, not a known fault.
+explicit there. That is an untested idea, not a known fault, and an attack on
+land needs it least: its zone was the choice before, `attack_zone`, whose `zone`
+is a `2_target` detail.
 
 The role changes three things:
 
@@ -445,24 +460,38 @@ them) decides features like `parameter:cargo`. The role table (27 labels)
 decides roles. A label can be on the first and missing from the second, as
 `cargo` is.
 
-### Example 1: a cavalry attack
+### Example 1: how many cavalry attack
 
-The CCP cavalry in Shensi attacks Hopeh. In the engine's form:
+In the seed-5 decision the CCP can attack Hopeh, Suiyuan, Szechwan or Tsinghai.
+The action `attack_zone` for Hopeh has 8 non-zero feature values: that an
+ordinary action in play is chosen by the Comintern player for the CCP, its kind,
+its zone (`parameter:zone`, `zone:2_target:land_china_hopeh`) and the units that
+could go, `could_go:cavalry = 1` and `could_go:mountain_infantry = 2`.
+
+The next decision is how many of the CCP's cavalry in Shensi go: none or the
+one. In the engine's form, sending it is:
 
 | Kind | Label | Value |
 | --- | --- | --- |
-| `movement_route` | `unit` | `setup_ccp_land_china_shensi_cavalry_1` |
+| `attack_send` | `order_kind` | `movement_route` |
+| | `unit` | `setup_ccp_land_china_shensi_cavalry_1` |
 | | `path` | `[land_china_shensi, land_china_hopeh]` |
 | | `combat` | `true` |
 | | `mode` | `ordinary` |
+| | `zone` | `land_china_hopeh` |
+| | `count` | 1 |
+| | `available` | 1 |
 
-It becomes 21 non-zero feature values:
+The first five are the order of the group's first unit, as the rules write it for
+a single unit, and the encoder reads them as if they stood alone. It becomes 25
+non-zero feature values:
 
 | Feature | Feature value | Meaning |
 | --- | ---: | --- |
 | `schedule:play` | 1 | an ordinary action in play |
 | `player:comintern` | 1 | the Comintern player chooses |
-| `kind:movement_route` | 1 | a movement |
+| `kind:attack_send` | 1 | how many units of a group go |
+| `kind:movement_route` | 1 | each of them by a movement |
 | `nation:ccp` | 1 | for the CCP |
 | `parameter:unit`, `parameter:path`, `parameter:combat`, `parameter:mode` | 1 each | it has these four details |
 | `unit:0_source:ccp:cavalry` | 1 | the unit that acts is a CCP cavalry |
@@ -478,6 +507,13 @@ It becomes 21 non-zero feature values:
 | `list_length:path` | 2 | the path has 2 zones |
 | `value:mode:ordinary` | 1 | ordinary movement |
 | `true:combat` | 1 | it starts a combat |
+| `send:1` | 1 | one goes; each number from 0 to 11 has a feature, 12 and more share one |
+| `send_count` | 1 | the number again, as a count |
+| `send_all` | 1 | that is all of them; `send_left` counts those that stay |
+
+The numbers of one group differ only in the `send` features. These belong to no
+level of the hierarchical softmax but the last, where each action has its own
+logit.
 
 The action's zones: its source zone is Shensi (the unit's zone, role
 `0_source`), its target zone Hopeh (the last path zone) and its path zones
@@ -766,7 +802,8 @@ warlord, a war that ends as soon as it starts, took them to 2,766. The mark
 `land_attack`, which a nation gets for each land zone it attacks while another
 nation shares its Player Turn
 ([RCL-024](../../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller)),
-brought them to 2,779.
+brought them to 2,779, and the attack being ordered ([section 4](#4-the-zone-features))
+to 2,786.
 
 | Features | Kept for | Why no other value can happen |
 | --- | --- | --- |
@@ -811,17 +848,14 @@ features*:
 - the 160 directed borders, with 22 static features each, such as rivers, narrow
   crossings, railway connections and terrain.
 
-The layout version, now `campaign-zone-v1-0c67ec4e4810ee0f`, is a hash of every
+The layout version, now `campaign-zone-v1-57ae41ce357b0730`, is a hash of every
 feature name and every static feature. A network refuses inputs of another
 layout, and a training run cannot resume across a layout change. It last changed
-on 24 November 2026, when the owner ruled that Japan and Dadao may not both
-attack one land zone in a Player Turn
-([RCL-024](../../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller)):
-the engine marks a nation `land_attack` for each land zone it attacks while
-another nation shares its turn, and the layout gained the mark's 26 features,
-`nation_flag:<nation>:land_attack` among the global features and
-`nation_flag_here:<nation>:land_attack` among the zone features, one of each
-for each of the 13 nations.
+on 25 December 2026, when an attack on a land zone became one order: 64 features
+were added, the 19 of the order in the state ([section 4](#4-the-zone-features))
+and 45 of its actions ([example 1](#example-1-how-many-cavalry-attack)). Since a
+new feature's embedding starts at zero, a network of the layout before keeps all
+it has learned when its embeddings are moved to the same features' new places.
 
 ## 10. Why the encoder translates names
 

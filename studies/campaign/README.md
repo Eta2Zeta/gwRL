@@ -475,13 +475,14 @@ the input layout in `software.network_input`. Checkpoints and exports of the
 earlier graph-input network cannot be loaded.
 
 Self-play uses the versioned [AI order interface](../../docs/engine/README.md#3-states-and-actions)
-by default. Fleet and screening selection make forward progress; undo/cancel
-editing is kept in the ordinary game API. Unchanged role/deck configuration
+by default. An attack on a land zone names the zone and then how many units go;
+fleet and screening selection make forward progress; undo/cancel editing is
+kept in the ordinary game API. Unchanged role/deck configuration
 cycles and repeated declined railway requests are also bounded. Finished
 battles [clear themselves](../../docs/engine/land_combat.md#6-finished-battles)
 instead of waiting for a click. Context and checkpoint compatibility identify
-`campaign-orders-v2`; old replay/optimizer state is not implicitly migrated, and
-`campaign-orders-v1` recordings are rejected. Recordings from before the
+`campaign-orders-v3`; old replay/optimizer state is not implicitly migrated, and
+`campaign-orders-v1` and `v2` recordings are rejected. Recordings from before the
 training interface select the ordinary game interface for exact verification.
 
 ## Watch self-play

@@ -621,6 +621,85 @@ void repairsAndRareValuesHaveColumns() {
             "The two Improved Construction prices are told apart");
 }
 
+// An attack on a land zone, ordered in parts (zone_orders.hpp): the first choice
+// tells the units that could go; the numbers of one group share the policy's
+// four groups and differ only in how many go; the position keeps the open order,
+// what it has sent and what stayed at home.
+void ordersToAZoneTellHowManyGo() {
+    CampaignEnv env(scenario, 1, true);
+    const auto spec = zoneEncodingSpec(env.engine().state());
+    for (const auto& name : spec->actionColumnNames)
+        require(name != "could_go:battleship" && name != "could_go:seaplane" && name != "could_go:air_transport",
+                "Only units that fight for land have a column among those that could go");
+    require(std::none_of(spec->zoneColumnNames.begin(), spec->zoneColumnNames.end(), [](const std::string& name) {
+                return name == "order_to_zone:yunnan" || name == "held_back:yunnan";
+            }), "A warlord gives no orders");
+    // Japan's first Combat Movement, with nothing done before it.
+    const auto& s = env.engine().state();
+    while (s.clock.phase != Phase::CombatMovement || s.currentNation() != nationNumber(s, "japan")) {
+        if (env.decisionKind() == "chance") {
+            env.resolveChance();
+            continue;
+        }
+        const auto actions = env.legalActions();
+        const auto next = std::find_if(actions.begin(), actions.end(), [](const Action& a) {
+            return a.kind == "end_phase" || a.kind == "economy_finish_research";
+        });
+        env.applyAction(next == actions.end() ? actions.front() : *next);
+    }
+    const auto encoded = [&](const std::vector<Action>& actions) {
+        auto z = encodeZoneInput(s, scheduleOf(env), optionsOf(actions));
+        requireWellFormed(*spec, z, actions.size());
+        return z;
+    };
+    const auto beiping = zoneNumber(*spec, "land_china_beiping");
+    auto actions = env.legalActions();
+    auto z = encoded(actions);
+    const auto attack = static_cast<std::size_t>(std::find_if(actions.begin(), actions.end(), [](const Action& a) {
+        return a.kind == "attack_zone" && a.parameters.require("zone").asString() == "land_china_beiping";
+    }) - actions.begin());
+    require(attack < actions.size(), "Japan can attack Beiping");
+    auto answers = optionAnswers(*spec, z, attack);
+    require(answers.contains("kind:attack_zone=1") && answers.contains("nation:japan=1") &&
+            answers.contains("could_go:cavalry=1") && answers.contains("could_go:infantry=2") && z.actionTarget[attack] == beiping,
+            "An attack names its zone and the units that could go");
+
+    // The options of one group: its first unit's own order, and the number.
+    const auto group = [&](const std::string& unit, const Id& from, const std::vector<std::multiset<std::string>>& numbers) {
+        actions = env.legalActions();
+        z = encoded(actions);
+        require(actions.size() == numbers.size(), "Every number that can go is an option");
+        std::multiset<std::string> shared;
+        for (std::size_t option = 0; option < actions.size(); ++option) {
+            auto rest = optionAnswers(*spec, z, option);
+            std::multiset<std::string> number;
+            for (const auto& answer : rest)
+                if (answer.starts_with("send")) number.insert(answer);
+            require(number == numbers[option], "An option tells how many go and how many stay");
+            std::erase_if(rest, [](const std::string& answer) { return answer.starts_with("send"); });
+            require(option == 0 || rest == shared, "The numbers of a group differ only in how many go");
+            shared = std::move(rest);
+            for (std::size_t level = 0; level < 4; ++level)
+                require(z.factorGroups[4 * option + level] == z.factorGroups[level], "The numbers of a group are one policy group");
+            require(z.actionTarget[option] == beiping && z.actionSource[option] == zoneNumber(*spec, from),
+                    "A number names where its units come from and go to");
+        }
+        require(shared.contains("kind:attack_send=1") && shared.contains("kind:movement_route=1") &&
+                shared.contains("unit:0_source:japan:" + unit + "=1"), "A number carries its first unit's own order");
+    };
+    env.applyAction(actions[attack]);
+    group("cavalry", "land_manchuria_eastern", {{"send:0=1", "send_left=1"}, {"send:1=1", "send_count=1", "send_all=1"}});
+    require(positionAnswers(*spec, z).at("order_open:japan") == 1 && !positionAnswers(*spec, z).contains("order_sent") &&
+            zoneAnswers(*spec, z, "land_china_beiping").at("order_to_zone:japan") == 1, "The position tells the open order");
+    env.applyAction(actions[0]);
+    // Nobody has gone yet and no other group is left that could begin the attack: at least one goes.
+    group("infantry", "land_manchuria_rehe",
+          {{"send:1=1", "send_count=1", "send_left=1"}, {"send:2=1", "send_count=2", "send_all=1"}});
+    require(zoneAnswers(*spec, z, "land_china_beiping").at("held_back:japan") == 1, "The Cavalry stayed at home");
+    env.applyAction(actions[1]);
+    require(positionAnswers(*spec, encoded(env.legalActions())).at("order_sent") == 2, "The position counts the units sent");
+}
+
 void schedulingStateIsPartOfThePosition() {
     CampaignEnv env(scenario, 1, true);
     const auto& s = env.engine().state();
@@ -647,6 +726,7 @@ int main() {
                  {"nation questions follow the rules", nationQuestionsFollowTheRules},
                  {"battle notes keep their words", battleNotesKeepTheirWords},
                  {"repairs and rare values have columns", repairsAndRareValuesHaveColumns},
+                 {"orders to a zone tell how many go", ordersToAZoneTellHowManyGo},
                  {"scheduling state is part of the position", schedulingStateIsPartOfThePosition}}) {
             test();
             std::cout << "PASS " << name << '\n';
