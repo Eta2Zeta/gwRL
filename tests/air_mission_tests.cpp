@@ -397,6 +397,43 @@ void noAircraftBlitzIntoCapturedZone() {
   check(refused && s.units.at("fighter").zone == zoneNumber(s, beiping),
         "A stale blitz into the captured zone was not refused");
 }
+// An army and aircraft that attack a zone after their nation's bomber was sent
+// to raid it fight the zone's defenders in a battle of their own (RB 9.1, 10.1).
+void anAttackOnARaidedZoneIsABattleOfItsOwn() {
+  for (const bool raidFirst : {true, false}) {
+    auto s = fixture();
+    add(s, "bomber", "medium_bomber", "japan", shantung);
+    add(s, "army", "infantry", "japan", beiping);
+    add(s, "support", "fighter", "japan", beiping);
+    add(s, "defender", "infantry", "kmt", hopeh);
+    s.facilities.insert_or_assign("factory", {"factory", facilityTypeNumber(s, "major_factory"), zoneNumber(s, hopeh), 0, {}});
+    s.captureTurnStart();
+    Engine e(s, rules());
+    const auto raid = [&] {
+      choose(e, "air_bomb", [](const auto &a) { return a.parameters.require("target").asString() == "factory"; });
+    };
+    if (raidFirst) raid();
+    choose(e, "air_ground_attack", [](const auto &a) {
+      return a.parameters.require("unit").asString() == "support" && a.parameters.require("path").asArray().back().asString() == hopeh;
+    });
+    choose(e, "movement_route", [](const auto &a) {
+      return a.parameters.require("unit").asString() == "army" && a.parameters.require("path").asArray().back().asString() == hopeh;
+    });
+    if (!raidFirst) raid();
+    check(e.state().battles.size() == 2, "The raid and the attack are not two combats");
+    for (const auto &[id, b] : e.state().battles) {
+      const bool mission = b.flags.contains(mark::air_mission);
+      check(b.attackers == (mission ? std::vector<Id>{"bomber"} : std::vector<Id>{"support", "army"}) &&
+                b.defenders == (mission ? std::vector<Id>{} : std::vector<Id>{"defender"}),
+            "A unit of the attack is in the raid, or the attack meets no defender");
+    }
+    choose(e, "end_phase");
+    const auto actions = e.legalActions();
+    check(std::any_of(actions.begin(), actions.end(), [](const auto &a) { return a.kind == "air_begin_bombing"; }) &&
+              std::any_of(actions.begin(), actions.end(), [](const auto &a) { return a.kind == "land_begin_battle"; }),
+          "The attacker cannot choose which of the two combats comes first");
+  }
+}
 } // namespace
 int main() {
   try {
@@ -412,7 +449,8 @@ int main() {
     immediatePatrolLandingLoss();
     pairedAircraftBlitz();
     noAircraftBlitzIntoCapturedZone();
-    std::cout << "12 air mission fixture groups passed\n";
+    anAttackOnARaidedZoneIsABattleOfItsOwn();
+    std::cout << "13 air mission fixture groups passed\n";
     return 0;
   } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';

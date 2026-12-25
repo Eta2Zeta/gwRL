@@ -1166,10 +1166,12 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
         require(s.units.at(id).zone == zone && origins.contains(id),
                 "Attacker is not at battle zone or lacks its approach origin");
     }
+    // A bombing mission against the zone is a combat of its own, resolved before
+    // or after this one as the attacker chooses (RB 9.1, page 54; 10.1, page 61).
     for (auto &[id, b] : s.battles)
         if (b.zone == zone && b.attacker == attacker && !marked(b.flags, mark::attrition) &&
-            !marked(b.flags, mark::naval_battle) && !marked(b.flags, mark::amphibious_preparation) &&
-            !marked(b.flags, mark::finished)) {
+            !marked(b.flags, mark::air_mission) && !marked(b.flags, mark::naval_battle) &&
+            !marked(b.flags, mark::amphibious_preparation) && !marked(b.flags, mark::finished)) {
             auto o = object(b, "origins");
             auto landEntries = array(b, "land_entry_origins");
             for (const auto &unit : units) {

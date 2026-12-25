@@ -100,7 +100,9 @@ infantry, which fights the land battle and cannot retreat (RCL-001).
 
 1. **Declared** in Combat Movement (`air_bomb`), with escorts if any
    (`air_escort`).
-2. **Begun** in the Combat Phase by the attacker (`air_begin_bombing`).
+2. **Begun** in the Combat Phase by the attacker (`air_begin_bombing`). A raid is
+   a combat of its own (RB 9.1, page 54): where the same nation also attacks the
+   zone, the attacker chooses which of the two comes first (RB 10.1, page 61).
 3. **Interception.** The defender's fighters may intercept (`air_intercept`,
    `air_decline_intercept`). Interceptors and escorts fight, and each side
    chooses its casualties (`air_choose_casualty`).
