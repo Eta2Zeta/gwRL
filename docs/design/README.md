@@ -140,10 +140,26 @@ attack on Hopeh, as the engine writes it:
 | `mode` | `ordinary` |
 
 The other three attacks differ only in the path's second zone. The fifth action,
-ending the phase, has the kind `end_phase` and no details. Long orders, such as a
-fleet's, are built one part at a time, each part a decision of its own with a
-bounded list of legal actions: see
-[the rules engine, section 3](../engine/README.md#3-states-and-actions).
+ending the phase, has the kind `end_phase` and no details.
+
+**An attack today.** When that game was played, every attacking unit had an order
+of its own, such as the one above, and this document's examples keep it. Since 25
+December 2026 an attack on a land zone is ordered in parts: the action
+`attack_zone` names the nation and the zone, and then, for one group of identical
+units after another, `attack_send` says how many of them go
+([the rules engine, section 3](../engine/README.md#3-states-and-actions), which
+describes the fleets' orders too). At decision 612 the four attacks would be four
+`attack_zone` actions, each followed by sending the one unit there is, which is
+then the only legal action and so takes no decision.
+
+The design is the owner's: a player's decision to attack Beiping with this army
+is one choice of a zone and a few numbers. With an order for each unit the first
+unit's attack had to look good alone before any other could follow, and large
+attacks were hardly ever tried
+([record](../archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
+Compared by training, networks learned the attacks that need many units best
+with the land zone first
+([record](../archive/records/attack_designs_2026_12_24.md)).
 
 ### 2.4 The final score
 
@@ -654,7 +670,8 @@ only x. Passing on an offer of declarations changes nothing in the game, so the
 state after a pass shares the saved copy of the state before it. Two orders of
 the same moves get a node each when the state records the order, as a battle's
 list of attackers does, and so do the moves of two identical units, which differ
-in name ([Q-039](../questions.md#open-questions)).
+in name. An attack on land meets neither: it asks about groups of identical
+units, in a fixed order (section 2.3).
 
 **The dice.** Each simulation rolls its own dice, from a stream seeded per
 simulation, so one action can lead to different outcomes in different
@@ -3742,7 +3759,10 @@ closed to a network, or the other way round. The page shows each legal action
 as a sentence, grouped by the units that act, and marks on the board the zones
 it touches; units a person cannot tell apart are shown as one stack, and a
 choice is coloured by what it does, an attack red, a move yellow, a flight that
-stays in the air blue, as the board colours the zone it aims at. Around the
+stays in the air blue, as the board colours the zone it aims at. An attack on a
+land zone, which a network orders in parts (section 2.3), is one form with a
+number for each stack, and the server gives its parts one after the other
+(`PlayGame.attack`). Around the
 list it shows what the game's state says of the person's turn: what the nation
 has bought and is having built, the person's moves of the turn with the dice
 and losses that followed, the battle a decision belongs to, which rolls pass a
@@ -3791,7 +3811,7 @@ visits and the pass 31, and expected final scores of +23.5 for the Axis, −45.2
 for the Allies and −76.7 for the Comintern; the server played the declaration.
 The 59th event is the person's: an Infantry attacks Beiping from Rehe. The page
 asked first, because the attack, tried on a copy of the game, put Japan at war
-with the KMT and eight warlords (`PlayGame._new_wars`). In the move log the
+with the KMT and eight warlords (`PlayGame._attack_wars`). In the move log the
 network's action follows a line with its search's seed and settings, and the
 person's action is marked `"by": "human"`.
 
@@ -4321,8 +4341,8 @@ that they are why it stopped is inferred, from the measurements each names:
    595th network update Japan invaded no zone of China
    ([record](../archive/records/training_land_weighted_update_595_2026_11_24.md#who-fought-in-the-self-play-games-that-finished-from-0742-to-0757)).
 3. **A search shorter than a plan.** A simulation stops after 16 actions and
-   dice rolls (section 4.2). An action moves one unit or ends a phase, and a
-   fleet's order takes several (section 2.3), while an invasion takes dozens of
+   dice rolls (section 4.2). An action moved one unit or ended a phase, and a
+   fleet's order took several, while an invasion takes dozens of
    actions over several Player Turns. So the search judges an invasion's first
    steps by the values alone, and the values have learned from games without
    invasions. The first steps also cost at once: at the end of the Combat Phase
@@ -4386,8 +4406,10 @@ with it, while the values still reject a war with China even after it is won
 ([record](../archive/records/several_units_2026_12_24.md)). On a practice problem
 small networks learned large attacks when one choice names the land zone or a
 number of identical units, and not with one unit an action
-([record](../archive/records/attack_designs_2026_12_24.md)); what to change is
-[Q-038](../questions.md#open-questions).
+([record](../archive/records/attack_designs_2026_12_24.md)). An attack on a land
+zone has been ordered in that way, the zone first, since 25 December (section
+2.3), and no network has trained with it in whole games yet. What else to change
+is [Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
 
@@ -4451,8 +4473,9 @@ them. That table now gives Go 211 plies and a game tree of $10^{505}$:
 | Game tree, base-10 logarithm | 123 | 226 | 360 | 914 on average, counting the engine's action sequences and leaving the dice out |
 
 Two of these differences set the sizes below. First, a move there is a whole
-turn, and here a turn is a median of 12 decisions, each moving one unit, making
-one purchase or ending a phase (section 2.3). A search there compares whole
+turn, and here a turn was a median of 12 decisions, each moving one unit, making
+one purchase or ending a phase (measured before an attack became one order,
+section 2.3). A search there compares whole
 turns several turns ahead; a search here, at one decision, compares that
 decision's options a few decisions into the same turn, and an attack shows its
 result only when the Combat Phase that follows resolves it. Second, a game here
@@ -5222,14 +5245,16 @@ a strategic rail move to a zone the unit also reaches by an ordinary move, which
 spends rail capacity and ends the unit's movement, and the printed price once
 Improved Construction offers the discount (RB 8.2.1 offers the discount or the
 condensed stages). In random games they were 3.0% of legal actions and, in 1 game
-of 240, 1,930 legal actions. The engine still offers copies of one action for each
-of several identical units, and lets a player skip the free recruitment roll.
+of 240, 1,930 legal actions. Attacks on land ask how many of several identical
+units go (section 2.3). For every other action the engine still offers a copy for
+each of several identical units, and it lets a player skip the free recruitment
+roll.
 
 **Alternative.** Leave those out too:
 
 | Action | Why it is never better | In random games |
 | --- | --- | ---: |
-| The same action for another of several identical units | the states differ only in the units' names | 10.2% of legal actions |
+| The same action for another of several identical units | the states differ only in the units' names | 10.2% of legal actions, attacks on land included |
 | Ending the Place Units Phase without the recruitment roll | the roll is free and every result helps (RB 12.7) | skipped 472 times in 48 games |
 
 **The catch.** An action may go only if it is never better in any state, and some
@@ -5239,9 +5264,9 @@ off its transport before the Place Units Phase would change the game. The user
 kept that choice; what the rules forbid is an upgrade that would leave a
 transport with cargo it may not carry
 ([RCL-021](../../game_content/rules/source_answered_questions.md#rcl-021-upgrading-a-unit-aboard-a-transport)).
-Merging identical units touches the list of legal actions, the network input and
-the search, so it needs its own check. At an attack the copies also hide the
-attack from the search: [Q-039](../questions.md#open-questions).
+Merging identical units touches the list of legal actions and the network input,
+so it needs its own check. An army's move to a friendly zone is cut into single
+units in the same way as attacks were, and could get the same two choices.
 
 **Measured:** the percentages above
 ([record](../archive/records/never_better_choices_2026_11_05.md)). Fewer legal

@@ -1,6 +1,6 @@
 # Three designs of one choice in an attack, compared by training — 24 and 25 December 2026
 
-[Q-039](../../questions.md#open-questions) asks what one choice in an attack
+[Q-039](../../questions.md#answered) asks what one choice in an attack
 should be. Three designs were built into a copy of the program (commit c11d365
 with the changes in `code/`), and 80 small networks learned a practice problem
 with them by self-play. Scripts, positions and logs are in

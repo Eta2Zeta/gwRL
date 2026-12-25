@@ -526,12 +526,14 @@ land, never with more than 3 units
 The owner ruled out training on their own game (Q-033, [answered](#answered)):
 self-play has to find the attack.
 
+An attack on a land zone has been one choice of the zone and a few numbers since
+25 December ([Q-039](#answered)); no network has trained with it in whole games.
+
 **Choices.**
 
-- **A, go on as before.**
-- **B, three changes, and go on from the newest network:**
-  1. **Q-039's change,** which makes an attack one choice.
-  2. **Attacks tried on purpose:** in a small share of the self-play games the
+- **A, no other change.**
+- **B, two more changes, and go on from the newest network:**
+  1. **Attacks tried on purpose:** in a small share of the self-play games the
      program draws one or several enemy land zones and units that can reach
      them, the network plays on, and only the decisions after these attacks
      become training samples. The final scores then correct the values of
@@ -545,91 +547,28 @@ self-play has to find the attack.
      section 3.2, Table 3). KataGo branches 5% of its games with a move picked
      from 3 to 10 random ones ([Wu 2019](https://arxiv.org/abs/1902.10565),
      Appendix D).
-  3. **Values that count the board:** a state's value becomes the score the
+  2. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,
      trained toward the final score less that score. The values still stand
      for the final score. The network keeps its policy; its value output is
      first trained on the run's saved samples, since with the board's score
      alone Japan hardly attacked and ended with 11 land zones.
-- **C, more simulations for actions the policy is against, in place of 1 and
-  2:** KataGo's noise, alpha 10.83 divided by the number of legal actions (Wu
+- **C, more simulations for actions the policy is against, in place of B's
+  first change:** KataGo's noise, alpha 10.83 divided by the number of legal actions (Wu
   2019, section 2). At the Beiping decision it gave one attack 8 to 12
   simulations in 5 of 6 searches, but the attack's average result stayed at
-  about +5.6, below the best action's +7.4: each try sends one infantry.
+  about +5.6, below the best action's +7.4: each try sent one infantry.
 
-**Recommendation.** B, all three together. 1 lets the search choose a
-coordinated attack, but the search then trusts values that reject a war with
-China even after it is won; 2 and 3 are there to correct them. Only training can
-show what each is worth. The designs of 1 are compared (Q-039). 2 and 3 need a
-practice problem over several Player Turns, in which the network has to learn
-values beyond the board's score.
+**Recommendation.** B, both together. The search can now choose a coordinated
+attack, but it trusts values that reject a war with China even after it is won;
+the two changes are there to correct them. Only training can show what each is
+worth. They need a practice problem over several Player Turns, in which the
+network has to learn values beyond the board's score.
 After each night of training, the tests are the attacks on China in games
 from the opening; the owner's position in game round 4, before Japan's first
 attack, from which the newest network's Japan now ends with 13.9 land zones on
 average; and the 24 held-out seeds.
-
-### Q-039: What is one choice in an attack?
-
-**What the program does now.** Each unit's order is an action of its own. Just
-before the owner's first infantry entered Beiping in game round 4, 17 of Japan's
-75 legal actions each sent one unit there; those units make up to 599 different
-attacks ([24 December](archive/records/several_units_2026_12_24.md)). The newest
-network's probabilities for five units sent there in a row multiply to 9 in 10
-million. The search judges the first infantry alone, which looks worse to the
-network (+4.18) than none (+4.60), while five look better (+8.50)
-([23 December](archive/records/training_plateau_2026_12_23.md#one-action-for-each-unit)).
-
-**Why it matters.** Self-play learns only from the attacks it tries. The same
-holds for every plan of several units, such as gathering an army at a border.
-
-**What others do.** An AlphaZero program for small hex wargames chooses the
-target, adds attackers one at a time and confirms the attack
-([Palma et al. 2025](https://arxiv.org/abs/2502.13918), section 3.3). AlphaStar
-chooses the units before the target
-([Mathieu et al. 2023](https://arxiv.org/abs/2308.03526), section 4.2), DeepNash
-the piece before its destination
-([Perolat et al. 2022](https://arxiv.org/abs/2206.15378)). None of the three
-measured its order against another.
-
-**Choices.**
-
-- **A, keep one action for each unit.**
-- **B, numbers of identical units:** "send 1", "send 2", up to all of the
-  identical units of a zone. In whole games of a copy of the program, before any
-  training with it, it did what it is for: Japan's largest attack over land into
-  China had 11 units against 3
-  ([record](archive/records/several_units_2026_12_24.md)). Infantry, cavalry and
-  fighters stay separate choices in the list of all actions.
-- **C, the land zone first** (the owner, 24 December): "Japan attacks Beiping" is
-  one action, and the 75 become 36. The next choices say, for one kind of Japan's
-  units after another in a fixed order, how many of those that can reach Beiping
-  go. The first choice names the nation, since Japan and the Dadao Government
-  never both attack one land zone in a turn
-  ([RCL-024](../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller)).
-  Every attack stays possible and is reached in one way only. The network needs
-  the attack being planned as a new input and has to learn the new choices.
-- **D, one action for a whole attack:** up to 599 actions for Beiping alone at
-  that state, 63,359 at the start of the same Combat Movement Phase.
-
-**Recommendation.** C. Small networks learned a practice problem with A, B and C:
-one Combat Movement Phase of Japan with an army ready at China's border, scored
-by the board
-([record](archive/records/attack_designs_2026_12_24.md)). Never attacking China
-gains +2.7 points there and the best scripted plans +8.7. In four conditions A
-reached +3.3 to +4.4, B +6.0 to +7.3 and C +6.7 to +7.5.
-
-- C led B by 0.7 ± 0.2 points on average, and by 2.2 ± 0.2 where only a large
-  attack pays. Part of that is search, since C takes about three times as many
-  decisions a turn: with equal search for the whole turn, C led only where a
-  large attack is needed.
-- C has the shortest list, 34 legal actions at the first decision against B's 87.
-  In the whole game that list grows with the zones that can be attacked, not with
-  the units.
-- Training can go on from the newest network: three networks trained with A and
-  then switched to C ended best of all.
-- C is more work to build than B, since the attack being planned becomes part of
-  the state that the search and the network see.
 
 ### Q-040: Should the search compare whole plans for a phase?
 
@@ -650,7 +589,8 @@ infantry into Beiping, so the network's values decided
   ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), section 3.1 and
   Table 10).
 
-**Recommendation.** Decide after Q-039, whose choices would also draw the plans.
+**Recommendation.** Decide after training with attacks as one choice
+([Q-039](#answered)): the same choices would draw the plans.
 
 ### Q-041: How should the search rate an action it has not tried yet?
 
@@ -672,11 +612,11 @@ than which actions were tried
   The search returns to the better actions sooner, and tries an action to which
   the network gives a low prior late or not at all.
 
-**Recommendation.** B, built together with Q-039's change. In Q-039's practice
-problem it added 1.0 ± 0.3 and 1.2 ± 0.1 points to numbers of identical units,
-and 0.8 ± 0.5 and 0.2 ± 0.4 to the land zone first; networks that had first
-learned not to attack China learned to attack with it too
-([record](archive/records/attack_designs_2026_12_24.md)).
+**Recommendation.** B, before training goes on. On the practice problem of
+[Q-039](#answered) it added 0.8 ± 0.5 and 0.2 ± 0.4 points to attacks ordered as
+they are now, the land zone first, and 1.0 ± 0.3 and 1.2 ± 0.1 to numbers of
+identical units; networks that had first learned not to attack China learned to
+attack with it too ([record](archive/records/attack_designs_2026_12_24.md)).
 
 ## Open elsewhere
 
@@ -973,3 +913,12 @@ the page that now states it.
   AlphaGo Zero did, and not lean on a person's; what it needs is a way to try
   coordinated attacks (Q-038 and Q-039). The owner's games stay tests. Stated in
   [section 10 of the design document](design/README.md#games-against-a-person).
+- **Q-039**, what one choice in an attack is. Answered by the owner on 25
+  December 2026: the land zone first (choice C, the owner's design of 24
+  December). "Japan attacks Beiping" is one action, and the next ones say how
+  many of each group of identical units go. Networks learned the practice problem
+  best with it: +6.7 to +7.5 points in four conditions, against +6.0 to +7.3 with
+  numbers of identical units in the list of all actions and +3.3 to +4.4 with one
+  action for each unit ([record](archive/records/attack_designs_2026_12_24.md)).
+  Stated in [the rules engine, section 3](engine/README.md#3-states-and-actions)
+  and [section 2.3 of the design document](design/README.md#23-legal-actions-and-the-running-example).

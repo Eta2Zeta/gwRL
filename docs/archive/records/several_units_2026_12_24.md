@@ -1,7 +1,7 @@
 # One action that sends several units, in whole games — 24 December 2026
 
 The owner's idea of 23 December, that one action can send several identical
-units ([Q-039](../../questions.md#open-questions)), had been tested at single
+units ([Q-039](../../questions.md#answered)), had been tested at single
 decisions only
 ([record](training_plateau_2026_12_23.md#one-action-for-each-unit)). On 24
 December it was built into a copy of the program, and the newest network of the

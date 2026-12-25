@@ -170,4 +170,4 @@ training (`one_action_per_unit.txt`, `merged_*.log`, `attacks.jsonl`).
 
 In whole games, played on 24 December, the attacks were bigger but Japan ended
 with no more land ([record](several_units_2026_12_24.md)). The question is
-[Q-039](../../questions.md#open-questions).
+[Q-039](../../questions.md#answered).
