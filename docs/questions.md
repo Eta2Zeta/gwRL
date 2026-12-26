@@ -541,16 +541,22 @@ only 3.4 of its 17.6 land units stood where they could attack one
      program draws one or several enemy land zones and units that can reach
      them, the network plays on, and only the decisions after these attacks
      become training samples. The final scores then correct the values of
-     attacks that the search would not play. Several zones, since the first
-     attack on Chinese land has a price of its own: after the owner's five
-     battles, which won 26.6 points, warlord zones worth 8.2 joined the KMT. In
-     Diplomacy, where the winning orders of one position had a chance of one in
-     a million to be drawn, DORA drew new orders for the units around one random
-     place of the map: 1,023 ± 13 Elo against 927 ± 13 without
-     ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), Figure 1,
-     section 3.2, Table 3). KataGo branches 5% of its games with a move picked
-     from 3 to 10 random ones ([Wu 2019](https://arxiv.org/abs/1902.10565),
-     Appendix D).
+     attacks that the search would not play. The first attack on Chinese land
+     has a price: every free warlord then picks a side, and with five or more
+     warlord zones free no attack by Japan raised the board's score at once in
+     144 self-play positions
+     ([record](archive/records/attacks_on_china_2026_12_25.md)). So the plan
+     attacks several zones; it moves units to the border in the turn or two
+     before, since on average only 3.2 land units could attack any one Chinese
+     zone; and it begins in a game round drawn from the second on, since 8 of
+     the 12 first attacks in 37 self-play games came in game round 1, when they
+     cost most. In Diplomacy, where the winning orders of one position had a
+     chance of one in a million to be drawn, DORA drew new orders for the units
+     around one random place of the map: 1,023 ± 13 Elo against 927 ± 13
+     without ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), Figure
+     1, section 3.2, Table 3). KataGo branches 5% of its games with a move
+     picked from 3 to 10 random ones ([Wu
+     2019](https://arxiv.org/abs/1902.10565), Appendix D).
   2. **Values that count the board:** a state's value becomes the score the
      board gives there, which the engine computes in about 24 µs against
      1.2 ms of CPU time for a network evaluation, plus the network's output,

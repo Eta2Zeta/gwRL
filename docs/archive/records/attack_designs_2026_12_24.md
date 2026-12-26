@@ -90,8 +90,20 @@ standard error over the networks, whose number stands in brackets.
   simulations, played them at +5.6 at once with the zone first, and after 600,000
   simulations more gained +7.9 ± 0.1 on the 50, the best of all.
 
+**Asking for one group after another, or offering every group at once.** The zone
+first above asks how many of one group go, from none to all, and then of the
+next. In another form each decision after the zone offers 1 up to all of every
+group that can still go, or no more; it needs about half as many decisions.
+Twelve more networks learned it (part 7), six fresh and six first held back, with
+untried actions rated as the best. They ended at 6.4 ± 0.2 and 6.7 ± 0.3 on the
+50 positions and at 6.2 ± 0.4 and 6.5 ± 0.7 on the 8. With as many simulations
+for the whole turn as the form above, 280 a decision, it was level on the 50
+(−0.2 ± 0.3 over both conditions) and 1.4 ± 0.5 behind on the 8, where its largest
+attack had 7.6 units on average, against 12.5. So the program asks group by group.
+
 **What it does not show.** The problem is one phase scored by the board, with
-small networks and no ships. In the campaign the network's values reject a war
+small networks and no ships, and its search saw how the battles ended, which a
+search of the campaign seldom reaches. In the campaign the network's values reject a war
 with China even after it is won
 ([24 December](several_units_2026_12_24.md)), so the design alone need not end
 the plateau.

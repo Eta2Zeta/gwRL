@@ -495,9 +495,13 @@ network's values and priors are the same in every game
 phase, and they moved a land unit 201 times a game (`movement_route`), more than
 the 160 of the first games of the training run of 19 to 21 November, though they still began only about 10 land
 battles a game ([record](../archive/records/fresh_network_games_2026_11_22.md)).
-Not measured: whether games explore enough when, after game round 1, only the
-kept decisions, 1 in 100, are searched with exploration noise, and the dice, the
-noise and game round 1 are what make one game differ from another.
+The draw in game round 1 tries wars at their worst moment. In 37 self-play games
+of the training run at 256×16, the Axis's first attack on Chinese land came in
+game round 1 in 8, when the best attack costs about 21 points of the board's
+score at once, and in only 4 of Japan's 126 later turns that no such attack had
+preceded
+([record](../archive/records/attacks_on_china_2026_12_25.md);
+[Q-038](../questions.md#open-questions) asks what to do about it).
 
 **A decision with only one legal action** is played at once, with no search and
 without asking the network.
