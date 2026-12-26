@@ -499,86 +499,80 @@ so a change reaches training only when a new part starts.
 
 **What the program does now.** The training run at 256×16, paused since 19
 December, no longer improves its agents measurably, and its self-play keeps
-Japan at 13 to 14 land zones, where the owner's Japan took all 31. The
-[record of 23 December](archive/records/training_plateau_2026_12_23.md) finds
-three reasons, at the owner's position in game round 4, where Japan's army
-stands ready to attack Beiping:
+Japan at 13 to 14 land zones, where the owner's Japan took all 31. Since 25
+December an attack on a land zone is one order, the zone first and then how many
+units go ([Q-039](#answered)). No network has trained with it: played with it as
+it is, the newest network's Japan attacked zones in China over land in 14 of 24
+games instead of 7, still with at most 3 units
+([record](archive/records/land_zone_first_2026_12_25.md)). Two obstacles are
+left:
 
-- **The network's policy is against attacking:** its priors for the 15 attacks
-  on Beiping add up to 1.7%.
-- **The search does not correct the policy:** of its 800 simulations one began
-  with each attack and stopped at the state right after the move. A second
-  search, from the state with the first infantry sent, began 450 of its 800
-  with the rest of the attack and rated the position higher. No simulation of
-  either reached a battle, so both rest on the network's values.
-- **The values cannot read a conquest:** they put the Axis at +23.7 before the
-  owner's first attack order of game round 4 and at +13.4 after the five
-  battles it won, while games the network plays on from after them end 11
-  points higher than games from before
-  ([record of 24 December](archive/records/several_units_2026_12_24.md)). At
-  the owner's last Player Turn, with the board at +111, they said +38.
+- **The army is not at the border, and the network sees no use in one there.** 3
+  or 4 of Japan's 15 to 20 land units could attack a zone in China; in the
+  owner's game round 4 it was 19 of 22. A start with 20 more Infantry at the
+  border looks to the network like any other: it predicts +25.0 for the Axis
+  instead of +25.2, while the games it plays from there end at +35.6 ± 1.9
+  instead of +25.0 ± 2.3. So no move toward the border looks better than
+  another, and the search has nothing to follow
+  ([record](archive/records/attacks_on_china_2026_12_25.md)). One order for the
+  whole gathering, as for an attack, would not help yet: with all of Japan's
+  other land units set down at the border the network predicts 0.6 points less.
+- **Japan's first attack on Chinese land costs points at once and pays only
+  later.** Every unaligned warlord then picks a side: in 144 self-play positions
+  with five or more of their zones left, Japan's best attack lowered the board's
+  score every time, by 14.0 points on average (same record). Only the values can
+  tell the search that the conquest pays back later, and they cannot read a
+  conquest: in the owner's game round 4 they fell from +23.7 before the first
+  attack to +13.4 after the five battles it won
+  ([record](archive/records/several_units_2026_12_24.md)), and at the owner's
+  last Player Turn, with the board at +111, they said +38
+  ([record](archive/records/training_plateau_2026_12_23.md)).
 
-**Why it matters.** More of the same training, or a cheaper search (Q-032),
-meets the same wall: games without an invasion teach none. In 24 games of the
-newest network against itself, Japan attacked land zones in China 13 times over
-land, never with more than 3 units
-([record](archive/records/several_units_2026_12_24.md)).
-The owner ruled out training on their own game (Q-033, [answered](#answered)):
-self-play has to find the attack.
-
-An attack on a land zone has been one choice of the zone and a few numbers since
-25 December ([Q-039](#answered)); no network has trained with it in whole games.
-Before any training with it, the newest network's Japan attacked zones in China
-over land in 14 of 24 games instead of 7, still with at most 3 units: on average
-only 3.4 of its 17.6 land units stood where they could attack one
-([record](archive/records/land_zone_first_2026_12_25.md)).
+**Why it matters.** Self-play without a conquest teaches none, so more of the
+same training, or a cheaper search (Q-032), may meet the same wall. The owner
+ruled out training on their own game (Q-033, [answered](#answered)): self-play
+has to find the conquest.
 
 **Choices.**
 
-- **A, no other change.**
-- **B, two more changes, and go on from the newest network:**
-  1. **Attacks tried on purpose:** in a small share of the self-play games the
-     program draws one or several enemy land zones and units that can reach
-     them, the network plays on, and only the decisions after these attacks
-     become training samples. The final scores then correct the values of
-     attacks that the search would not play. The first attack on Chinese land
-     has a price: every free warlord then picks a side, and with five or more
-     warlord zones free no attack by Japan raised the board's score at once in
-     144 self-play positions
-     ([record](archive/records/attacks_on_china_2026_12_25.md)). So the plan
-     attacks several zones; it moves units to the border in the turn or two
-     before, since on average only 3.2 land units could attack any one Chinese
-     zone; and it begins in a game round drawn from the second on, since 8 of
-     the 12 first attacks in 37 self-play games came in game round 1, when they
-     cost most. In Diplomacy, where the winning orders of one position had a
-     chance of one in a million to be drawn, DORA drew new orders for the units
-     around one random place of the map: 1,023 ± 13 Elo against 927 ± 13
-     without ([Bakhtin et al. 2021](https://arxiv.org/abs/2110.02924), Figure
-     1, section 3.2, Table 3). KataGo branches 5% of its games with a move
-     picked from 3 to 10 random ones ([Wu
-     2019](https://arxiv.org/abs/1902.10565), Appendix D).
-  2. **Values that count the board:** a state's value becomes the score the
-     board gives there, which the engine computes in about 24 µs against
-     1.2 ms of CPU time for a network evaluation, plus the network's output,
-     trained toward the final score less that score. The values still stand
-     for the final score. The network keeps its policy; its value output is
-     first trained on the run's saved samples, since with the board's score
-     alone Japan hardly attacked and ended with 11 land zones.
-- **C, more simulations for actions the policy is against, in place of B's
-  first change:** KataGo's noise, alpha 10.83 divided by the number of legal actions (Wu
-  2019, section 2). At the Beiping decision it gave one attack 8 to 12
-  simulations in 5 of 6 searches, but the attack's average result stayed at
-  about +5.6, below the best action's +7.4: each try sent one infantry.
+- **A, no other change:** training goes on with the new orders.
+- **B, some self-play games start with a larger army at the border:** in a share
+  of the games Japan begins with a random number of extra Infantry, up to 20, in
+  Rehe, next to Beiping. The final scores of these games teach the values what
+  an army at the border is worth. Once they know it, each unit that moves there
+  in a normal game should raise the predicted score by itself. OpenAI Five did
+  this with a monster that its agents had learned never to approach: it drew the
+  monster's health at random between zero and full, so that attacking it
+  sometimes succeeded ([OpenAI 2019](https://arxiv.org/abs/1912.06680), Appendix
+  O.2, which does not measure the effect). KataGo gives Black up to three extra
+  moves in 5% of its games ([Wu 2019](https://arxiv.org/abs/1902.10565),
+  Appendix D).
+- **C, attacks tried on purpose, in place of B:** in a small share of the games
+  the program gathers the army and attacks several zones by a plan of its own,
+  the network plays on, and only the decisions after the attacks become training
+  samples. In Diplomacy, where the winning orders of one position had a chance
+  of one in a million to be drawn, DORA drew new orders for the units around one
+  random place of the map: 1,023 ± 13 Elo against 927 ± 13 without ([Bakhtin et
+  al. 2021](https://arxiv.org/abs/2110.02924), Figure 1, section 3.2, Table 3).
+  Here it needs a script that plans a war, and self-play would see the wars of
+  that script.
+- **D, values that count the board, with B or C:** a state's value becomes the
+  score the board gives there, which the engine computes in about 24 µs against
+  1.2 ms of CPU time for a network evaluation, plus the network's output,
+  trained toward the final score less that score. The values still stand for the
+  final score. The value output is first trained on the run's saved samples,
+  since with the board's score alone Japan hardly attacked and ended with 11
+  land zones.
 
-**Recommendation.** B, both together. The search can now choose a coordinated
-attack, but it trusts values that reject a war with China even after it is won;
-the two changes are there to correct them. Only training can show what each is
-worth. They need a practice problem over several Player Turns, in which the
-network has to learn values beyond the board's score.
-After each night of training, the tests are the attacks on China in games
-from the opening; the owner's position in game round 4, before Japan's first
-attack, from which the newest network's Japan now ends with 13.9 land zones on
-average; and the 24 held-out seeds.
+**Recommendation.** A now, because every other change needs networks that know
+the new orders, and B next, after a test by training: a practice problem over
+several Player Turns in which Japan has to gather its army and then strike, with
+and without the larger starting armies, both judged from the normal start. D
+follows if the values still misread a won conquest. After each night of
+training, the tests are the attacks on China in games from the opening; the
+owner's position in game round 4, before Japan's first attack, from which the
+newest network's Japan ends with 13.8 land zones on average; and the 24 held-out
+seeds.
 
 ### Q-040: Should the search compare whole plans for a phase?
 
@@ -622,11 +616,11 @@ than which actions were tried
   The search returns to the better actions sooner, and tries an action to which
   the network gives a low prior late or not at all.
 
-**Recommendation.** B, before training goes on. On the practice problem of
-[Q-039](#answered) it added 0.8 ± 0.5 and 0.2 ± 0.4 points to attacks ordered as
-they are now, the land zone first, and 1.0 ± 0.3 and 1.2 ± 0.1 to numbers of
-identical units; networks that had first learned not to attack China learned to
-attack with it too ([record](archive/records/attack_designs_2026_12_24.md)).
+**Recommendation.** B, but training need not wait for it. On the practice
+problem of [Q-039](#answered) it added 1.0 ± 0.3 and 1.2 ± 0.1 points to attacks
+ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to attacks
+ordered as they are now, the land zone first
+([record](archive/records/attack_designs_2026_12_24.md)).
 
 ## Open elsewhere
 

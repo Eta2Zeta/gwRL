@@ -4422,8 +4422,10 @@ number of identical units, and not with one unit an action
 zone has been ordered in that way, the zone first, since 25 December (section
 2.3), and no network has trained with it in whole games yet: played with it as
 it is, the newest network attacked China in more games, but with no more units
-([record](../archive/records/land_zone_first_2026_12_25.md)). What else to change
-is [Q-038](../questions.md#open-questions).
+([record](../archive/records/land_zone_first_2026_12_25.md)): most of Japan's army
+stands too far away, and the network's values see no use in an army at China's
+border ([record](../archive/records/attacks_on_china_2026_12_25.md)). What to
+change about that is [Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
 
