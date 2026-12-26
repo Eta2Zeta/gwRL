@@ -1,0 +1,1082 @@
+{
+ "record": "docs/archive/records/land_zone_first_2026_12_25.md",
+ "programs": {
+  "before": "1652984",
+  "after": "b432758"
+ },
+ "scripted_against_scripted": {
+  "before": {
+   "games": 24,
+   "finished": 24,
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": -6.71,
+     "sd": 23.022,
+     "standard_error": 4.699
+    },
+    "allies": {
+     "n": 24,
+     "mean": -2.165,
+     "sd": 29.837,
+     "standard_error": 6.09
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -91.006,
+     "sd": 14.51,
+     "standard_error": 2.962
+    }
+   },
+   "land_zones_at_the_end": {
+    "axis": {
+     "n": 24,
+     "mean": 8.917,
+     "sd": 3.67,
+     "standard_error": 0.749
+    },
+    "allies": {
+     "n": 24,
+     "mean": 20.25,
+     "sd": 5.152,
+     "standard_error": 1.052
+    },
+    "comintern": {
+     "n": 24,
+     "mean": 1.833,
+     "sd": 2.792,
+     "standard_error": 0.57
+    }
+   },
+   "decisions": {
+    "n": 24,
+    "mean": 1865.0,
+    "sd": 69.339,
+    "standard_error": 14.154
+   },
+   "attacks_on_a_land_zone": {
+    "all": {
+     "n": 24,
+     "mean": 31.917,
+     "sd": 7.94,
+     "standard_error": 1.621
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 20.083,
+     "sd": 6.795,
+     "standard_error": 1.387
+    },
+    "with_a_landing": {
+     "n": 24,
+     "mean": 19.25,
+     "sd": 4.296,
+     "standard_error": 0.877
+    }
+   },
+   "land_battles_begun": {
+    "n": 24,
+    "mean": 90.583,
+    "sd": 14.215,
+    "standard_error": 2.902
+   },
+   "attacks_on_zones_in_china": {
+    "all": {
+     "n": 24,
+     "mean": 21.083,
+     "sd": 6.071,
+     "standard_error": 1.239
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 11.042,
+     "sd": 4.805,
+     "standard_error": 0.981
+    },
+    "aircraft_only": {
+     "n": 24,
+     "mean": 7.583,
+     "sd": 1.501,
+     "standard_error": 0.306
+    },
+    "over_land_in_all_games": 265,
+    "games_with_one_over_land": 24,
+    "land_units_in_one": {
+     "1": 113,
+     "2": 80,
+     "3": 22,
+     "4": 17,
+     "5": 11,
+     "6": 13,
+     "7": 1,
+     "8": 5,
+     "9": 3
+    },
+    "units_in_one_with_aircraft_and_landings": {
+     "1": 102,
+     "2": 55,
+     "3": 25,
+     "4": 21,
+     "5": 36,
+     "6": 12,
+     "7": 6,
+     "8": 5,
+     "9": 3
+    }
+   },
+   "start_of_japans_combat_movement_by_game_round": {
+    "1": {
+     "player_turns": 24,
+     "land_units": 16.0,
+     "that_can_attack_a_chinese_zone": 3.0,
+     "most": 3,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.0
+    },
+    "2": {
+     "player_turns": 24,
+     "land_units": 10.17,
+     "that_can_attack_a_chinese_zone": 3.0,
+     "most": 7,
+     "player_turns_with_none": 4,
+     "chinese_zones_in_reach": 1.62
+    },
+    "3": {
+     "player_turns": 24,
+     "land_units": 11.38,
+     "that_can_attack_a_chinese_zone": 4.0,
+     "most": 7,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.92
+    },
+    "4": {
+     "player_turns": 24,
+     "land_units": 14.62,
+     "that_can_attack_a_chinese_zone": 4.21,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 4.88
+    },
+    "5": {
+     "player_turns": 24,
+     "land_units": 17.33,
+     "that_can_attack_a_chinese_zone": 4.04,
+     "most": 10,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 4.62
+    },
+    "6": {
+     "player_turns": 24,
+     "land_units": 19.67,
+     "that_can_attack_a_chinese_zone": 4.04,
+     "most": 11,
+     "player_turns_with_none": 3,
+     "chinese_zones_in_reach": 5.08
+    },
+    "7": {
+     "player_turns": 24,
+     "land_units": 22.25,
+     "that_can_attack_a_chinese_zone": 3.79,
+     "most": 9,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 5.12
+    },
+    "8": {
+     "player_turns": 24,
+     "land_units": 24.42,
+     "that_can_attack_a_chinese_zone": 3.83,
+     "most": 10,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 4.58
+    },
+    "9": {
+     "player_turns": 24,
+     "land_units": 26.71,
+     "that_can_attack_a_chinese_zone": 3.62,
+     "most": 11,
+     "player_turns_with_none": 4,
+     "chinese_zones_in_reach": 4.5
+    },
+    "10": {
+     "player_turns": 24,
+     "land_units": 28.92,
+     "that_can_attack_a_chinese_zone": 4.0,
+     "most": 17,
+     "player_turns_with_none": 5,
+     "chinese_zones_in_reach": 4.29
+    },
+    "11": {
+     "player_turns": 24,
+     "land_units": 31.0,
+     "that_can_attack_a_chinese_zone": 3.17,
+     "most": 15,
+     "player_turns_with_none": 10,
+     "chinese_zones_in_reach": 3.21
+    }
+   }
+  },
+  "after": {
+   "games": 24,
+   "finished": 24,
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": 20.529,
+     "sd": 31.971,
+     "standard_error": 6.526
+    },
+    "allies": {
+     "n": 24,
+     "mean": -24.596,
+     "sd": 34.516,
+     "standard_error": 7.045
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -97.017,
+     "sd": 8.255,
+     "standard_error": 1.685
+    }
+   },
+   "land_zones_at_the_end": {
+    "axis": {
+     "n": 24,
+     "mean": 12.792,
+     "sd": 4.854,
+     "standard_error": 0.991
+    },
+    "allies": {
+     "n": 24,
+     "mean": 17.167,
+     "sd": 5.546,
+     "standard_error": 1.132
+    },
+    "comintern": {
+     "n": 24,
+     "mean": 1.042,
+     "sd": 2.032,
+     "standard_error": 0.415
+    }
+   },
+   "decisions": {
+    "n": 24,
+    "mean": 1827.375,
+    "sd": 94.951,
+    "standard_error": 19.382
+   },
+   "attacks_on_a_land_zone": {
+    "all": {
+     "n": 24,
+     "mean": 22.542,
+     "sd": 4.482,
+     "standard_error": 0.915
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 21.333,
+     "sd": 5.289,
+     "standard_error": 1.08
+    },
+    "with_a_landing": {
+     "n": 24,
+     "mean": 18.167,
+     "sd": 2.869,
+     "standard_error": 0.586
+    }
+   },
+   "land_battles_begun": {
+    "n": 24,
+    "mean": 76.75,
+    "sd": 12.238,
+    "standard_error": 2.498
+   },
+   "attacks_on_zones_in_china": {
+    "all": {
+     "n": 24,
+     "mean": 14.958,
+     "sd": 4.339,
+     "standard_error": 0.886
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 13.833,
+     "sd": 4.851,
+     "standard_error": 0.99
+    },
+    "aircraft_only": {
+     "n": 24,
+     "mean": 0.917,
+     "sd": 1.412,
+     "standard_error": 0.288
+    },
+    "over_land_in_all_games": 332,
+    "games_with_one_over_land": 24,
+    "land_units_in_one": {
+     "1": 129,
+     "2": 87,
+     "3": 52,
+     "4": 15,
+     "5": 29,
+     "6": 7,
+     "7": 7,
+     "8": 6
+    },
+    "units_in_one_with_aircraft_and_landings": {
+     "1": 61,
+     "2": 45,
+     "3": 43,
+     "4": 16,
+     "5": 24,
+     "6": 21,
+     "7": 23,
+     "8": 27,
+     "9": 10,
+     "10": 11,
+     "11": 6,
+     "12": 39,
+     "13": 3,
+     "14": 2,
+     "15": 1
+    }
+   },
+   "start_of_japans_combat_movement_by_game_round": {
+    "1": {
+     "player_turns": 24,
+     "land_units": 16.0,
+     "that_can_attack_a_chinese_zone": 3.0,
+     "most": 3,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.0
+    },
+    "2": {
+     "player_turns": 24,
+     "land_units": 12.92,
+     "that_can_attack_a_chinese_zone": 5.67,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.0
+    },
+    "3": {
+     "player_turns": 24,
+     "land_units": 13.67,
+     "that_can_attack_a_chinese_zone": 4.67,
+     "most": 9,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 3.54
+    },
+    "4": {
+     "player_turns": 24,
+     "land_units": 16.04,
+     "that_can_attack_a_chinese_zone": 4.67,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 4.21
+    },
+    "5": {
+     "player_turns": 24,
+     "land_units": 19.42,
+     "that_can_attack_a_chinese_zone": 4.46,
+     "most": 9,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 4.21
+    },
+    "6": {
+     "player_turns": 24,
+     "land_units": 24.12,
+     "that_can_attack_a_chinese_zone": 4.38,
+     "most": 10,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 3.92
+    },
+    "7": {
+     "player_turns": 24,
+     "land_units": 25.25,
+     "that_can_attack_a_chinese_zone": 4.92,
+     "most": 10,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 5.0
+    },
+    "8": {
+     "player_turns": 24,
+     "land_units": 29.5,
+     "that_can_attack_a_chinese_zone": 5.0,
+     "most": 10,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 4.08
+    },
+    "9": {
+     "player_turns": 24,
+     "land_units": 33.08,
+     "that_can_attack_a_chinese_zone": 5.17,
+     "most": 13,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 4.25
+    },
+    "10": {
+     "player_turns": 24,
+     "land_units": 37.17,
+     "that_can_attack_a_chinese_zone": 5.04,
+     "most": 14,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 4.33
+    },
+    "11": {
+     "player_turns": 24,
+     "land_units": 40.96,
+     "that_can_attack_a_chinese_zone": 5.0,
+     "most": 18,
+     "player_turns_with_none": 4,
+     "chinese_zones_in_reach": 4.25
+    }
+   }
+  },
+  "after_less_before_seed_by_seed": {
+   "games": 24,
+   "axis": {
+    "n": 24,
+    "mean": 27.24,
+    "sd": 39.774,
+    "standard_error": 8.119
+   },
+   "allies": {
+    "n": 24,
+    "mean": -22.431,
+    "sd": 44.405,
+    "standard_error": 9.064
+   },
+   "comintern": {
+    "n": 24,
+    "mean": -6.01,
+    "sd": 12.382,
+    "standard_error": 2.528
+   },
+   "axis_land_zones": {
+    "n": 24,
+    "mean": 3.875,
+    "sd": 6.23,
+    "standard_error": 1.272
+   },
+   "axis_higher_on": 19
+  }
+ },
+ "network_against_itself": {
+  "before": {
+   "games": 24,
+   "finished": 24,
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": 27.369,
+     "sd": 10.316,
+     "standard_error": 2.106
+    },
+    "allies": {
+     "n": 24,
+     "mean": -48.06,
+     "sd": 9.823,
+     "standard_error": 2.005
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -77.831,
+     "sd": 11.927,
+     "standard_error": 2.435
+    }
+   },
+   "land_zones_at_the_end": {
+    "axis": {
+     "n": 24,
+     "mean": 13.667,
+     "sd": 1.606,
+     "standard_error": 0.328
+    },
+    "allies": {
+     "n": 24,
+     "mean": 8.75,
+     "sd": 2.27,
+     "standard_error": 0.463
+    },
+    "comintern": {
+     "n": 24,
+     "mean": 4.5,
+     "sd": 2.571,
+     "standard_error": 0.525
+    }
+   },
+   "decisions": {
+    "n": 24,
+    "mean": 1343.792,
+    "sd": 252.36,
+    "standard_error": 51.513
+   },
+   "decisions_with_more_than_one_legal_action": {
+    "n": 24,
+    "mean": 1144.417,
+    "sd": 249.145,
+    "standard_error": 50.857
+   },
+   "attack_orders": {
+    "attacks_on_a_land_zone_by_all_nations": {
+     "n": 24,
+     "mean": 22.042,
+     "sd": 4.877,
+     "standard_error": 0.995
+    },
+    "units_sent_over_land_or_by_air": {
+     "n": 24,
+     "mean": 53.333,
+     "sd": 13.435,
+     "standard_error": 2.742
+    },
+    "decisions_that_order_them": {
+     "n": 24,
+     "mean": 53.333,
+     "sd": 13.435,
+     "standard_error": 2.742
+    },
+    "of_them": {
+     "an attack over land by one unit": 48.92,
+     "air_ground_attack": 2.29,
+     "air_support": 2.12,
+     "attack_zone": 0.0,
+     "attack_send": 0.0,
+     "attack_send: none go": 0.0,
+     "attack_send: all go": 0.0
+    }
+   },
+   "attacks_on_a_land_zone": {
+    "all": {
+     "n": 24,
+     "mean": 5.0,
+     "sd": 2.377,
+     "standard_error": 0.485
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 3.333,
+     "sd": 1.435,
+     "standard_error": 0.293
+    },
+    "with_a_landing": {
+     "n": 24,
+     "mean": 0.708,
+     "sd": 1.628,
+     "standard_error": 0.332
+    }
+   },
+   "land_battles_begun": {
+    "n": 24,
+    "mean": 22.458,
+    "sd": 5.25,
+    "standard_error": 1.072
+   },
+   "attacks_on_zones_in_china": {
+    "all": {
+     "n": 24,
+     "mean": 1.208,
+     "sd": 2.303,
+     "standard_error": 0.47
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 0.625,
+     "sd": 1.209,
+     "standard_error": 0.247
+    },
+    "aircraft_only": {
+     "n": 24,
+     "mean": 0.5,
+     "sd": 1.063,
+     "standard_error": 0.217
+    },
+    "over_land_in_all_games": 15,
+    "games_with_one_over_land": 7,
+    "land_units_in_one": {
+     "1": 7,
+     "2": 4,
+     "3": 4
+    },
+    "units_in_one_with_aircraft_and_landings": {
+     "1": 3,
+     "2": 5,
+     "3": 3,
+     "4": 4
+    }
+   },
+   "start_of_japans_combat_movement_by_game_round": {
+    "1": {
+     "player_turns": 24,
+     "land_units": 16.0,
+     "that_can_attack_a_chinese_zone": 3.0,
+     "most": 3,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.0
+    },
+    "2": {
+     "player_turns": 24,
+     "land_units": 15.67,
+     "that_can_attack_a_chinese_zone": 1.88,
+     "most": 4,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 1.83
+    },
+    "3": {
+     "player_turns": 24,
+     "land_units": 16.62,
+     "that_can_attack_a_chinese_zone": 3.71,
+     "most": 7,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 1.75
+    },
+    "4": {
+     "player_turns": 24,
+     "land_units": 17.29,
+     "that_can_attack_a_chinese_zone": 3.96,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.46
+    },
+    "5": {
+     "player_turns": 24,
+     "land_units": 17.75,
+     "that_can_attack_a_chinese_zone": 4.38,
+     "most": 10,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.5
+    },
+    "6": {
+     "player_turns": 24,
+     "land_units": 18.08,
+     "that_can_attack_a_chinese_zone": 4.38,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.58
+    },
+    "7": {
+     "player_turns": 24,
+     "land_units": 17.92,
+     "that_can_attack_a_chinese_zone": 4.75,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.88
+    },
+    "8": {
+     "player_turns": 24,
+     "land_units": 18.21,
+     "that_can_attack_a_chinese_zone": 4.67,
+     "most": 9,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.83
+    },
+    "9": {
+     "player_turns": 24,
+     "land_units": 18.12,
+     "that_can_attack_a_chinese_zone": 4.33,
+     "most": 9,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 2.71
+    },
+    "10": {
+     "player_turns": 24,
+     "land_units": 18.54,
+     "that_can_attack_a_chinese_zone": 4.38,
+     "most": 9,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 2.5
+    },
+    "11": {
+     "player_turns": 24,
+     "land_units": 18.96,
+     "that_can_attack_a_chinese_zone": 4.17,
+     "most": 9,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 2.33
+    }
+   }
+  },
+  "after": {
+   "games": 24,
+   "finished": 24,
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": 25.017,
+     "sd": 11.248,
+     "standard_error": 2.296
+    },
+    "allies": {
+     "n": 24,
+     "mean": -37.996,
+     "sd": 12.629,
+     "standard_error": 2.578
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -86.108,
+     "sd": 10.807,
+     "standard_error": 2.206
+    }
+   },
+   "land_zones_at_the_end": {
+    "axis": {
+     "n": 24,
+     "mean": 13.583,
+     "sd": 2.185,
+     "standard_error": 0.446
+    },
+    "allies": {
+     "n": 24,
+     "mean": 10.833,
+     "sd": 3.332,
+     "standard_error": 0.68
+    },
+    "comintern": {
+     "n": 24,
+     "mean": 3.5,
+     "sd": 1.615,
+     "standard_error": 0.33
+    }
+   },
+   "decisions": {
+    "n": 24,
+    "mean": 1429.208,
+    "sd": 264.32,
+    "standard_error": 53.954
+   },
+   "decisions_with_more_than_one_legal_action": {
+    "n": 24,
+    "mean": 1207.208,
+    "sd": 252.563,
+    "standard_error": 51.554
+   },
+   "attack_orders": {
+    "attacks_on_a_land_zone_by_all_nations": {
+     "n": 24,
+     "mean": 29.708,
+     "sd": 7.141,
+     "standard_error": 1.458
+    },
+    "units_sent_over_land_or_by_air": {
+     "n": 24,
+     "mean": 61.625,
+     "sd": 14.702,
+     "standard_error": 3.001
+    },
+    "decisions_that_order_them": {
+     "n": 24,
+     "mean": 117.792,
+     "sd": 27.89,
+     "standard_error": 5.693
+    },
+    "of_them": {
+     "an attack over land by one unit": 0.0,
+     "air_ground_attack": 0.0,
+     "air_support": 0.0,
+     "attack_zone": 29.83,
+     "attack_send": 87.96,
+     "attack_send: none go": 41.12,
+     "attack_send: all go": 37.88
+    },
+    "japan_and_dadao_on_zones_in_china_with_land_units_to_ask_about": {
+     "orders": 38,
+     "land_units_asked_about": 105,
+     "land_units_sent": 60,
+     "all_went": 14,
+     "none_went": 6,
+     "most_asked_about": 6
+    }
+   },
+   "attacks_on_a_land_zone": {
+    "all": {
+     "n": 24,
+     "mean": 10.625,
+     "sd": 4.49,
+     "standard_error": 0.916
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 5.333,
+     "sd": 1.993,
+     "standard_error": 0.407
+    },
+    "with_a_landing": {
+     "n": 24,
+     "mean": 0.917,
+     "sd": 1.381,
+     "standard_error": 0.282
+    }
+   },
+   "land_battles_begun": {
+    "n": 24,
+    "mean": 30.25,
+    "sd": 7.629,
+    "standard_error": 1.557
+   },
+   "attacks_on_zones_in_china": {
+    "all": {
+     "n": 24,
+     "mean": 2.75,
+     "sd": 3.542,
+     "standard_error": 0.723
+    },
+    "with_land_units_over_land": {
+     "n": 24,
+     "mean": 1.333,
+     "sd": 1.465,
+     "standard_error": 0.299
+    },
+    "aircraft_only": {
+     "n": 24,
+     "mean": 1.292,
+     "sd": 1.967,
+     "standard_error": 0.401
+    },
+    "over_land_in_all_games": 32,
+    "games_with_one_over_land": 14,
+    "land_units_in_one": {
+     "1": 16,
+     "2": 4,
+     "3": 12
+    },
+    "units_in_one_with_aircraft_and_landings": {
+     "1": 13,
+     "2": 5,
+     "3": 12,
+     "4": 2
+    }
+   },
+   "start_of_japans_combat_movement_by_game_round": {
+    "1": {
+     "player_turns": 24,
+     "land_units": 16.0,
+     "that_can_attack_a_chinese_zone": 3.0,
+     "most": 3,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.0
+    },
+    "2": {
+     "player_turns": 24,
+     "land_units": 15.38,
+     "that_can_attack_a_chinese_zone": 1.71,
+     "most": 5,
+     "player_turns_with_none": 4,
+     "chinese_zones_in_reach": 1.83
+    },
+    "3": {
+     "player_turns": 24,
+     "land_units": 16.79,
+     "that_can_attack_a_chinese_zone": 3.33,
+     "most": 10,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 1.88
+    },
+    "4": {
+     "player_turns": 24,
+     "land_units": 17.62,
+     "that_can_attack_a_chinese_zone": 3.17,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.21
+    },
+    "5": {
+     "player_turns": 24,
+     "land_units": 17.5,
+     "that_can_attack_a_chinese_zone": 4.0,
+     "most": 8,
+     "player_turns_with_none": 0,
+     "chinese_zones_in_reach": 2.71
+    },
+    "6": {
+     "player_turns": 24,
+     "land_units": 17.62,
+     "that_can_attack_a_chinese_zone": 3.88,
+     "most": 8,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 2.29
+    },
+    "7": {
+     "player_turns": 24,
+     "land_units": 17.83,
+     "that_can_attack_a_chinese_zone": 3.67,
+     "most": 9,
+     "player_turns_with_none": 1,
+     "chinese_zones_in_reach": 2.29
+    },
+    "8": {
+     "player_turns": 24,
+     "land_units": 18.04,
+     "that_can_attack_a_chinese_zone": 3.67,
+     "most": 9,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 2.29
+    },
+    "9": {
+     "player_turns": 24,
+     "land_units": 18.46,
+     "that_can_attack_a_chinese_zone": 3.54,
+     "most": 10,
+     "player_turns_with_none": 2,
+     "chinese_zones_in_reach": 2.21
+    },
+    "10": {
+     "player_turns": 24,
+     "land_units": 19.08,
+     "that_can_attack_a_chinese_zone": 3.54,
+     "most": 10,
+     "player_turns_with_none": 3,
+     "chinese_zones_in_reach": 2.38
+    },
+    "11": {
+     "player_turns": 24,
+     "land_units": 19.67,
+     "that_can_attack_a_chinese_zone": 3.62,
+     "most": 8,
+     "player_turns_with_none": 3,
+     "chinese_zones_in_reach": 2.67
+    }
+   }
+  },
+  "after_less_before_seed_by_seed": {
+   "games": 24,
+   "axis": {
+    "n": 24,
+    "mean": -2.352,
+    "sd": 15.662,
+    "standard_error": 3.197
+   },
+   "allies": {
+    "n": 24,
+    "mean": 10.065,
+    "sd": 17.486,
+    "standard_error": 3.569
+   },
+   "comintern": {
+    "n": 24,
+    "mean": -8.277,
+    "sd": 16.784,
+    "standard_error": 3.426
+   },
+   "axis_land_zones": {
+    "n": 24,
+    "mean": -0.083,
+    "sd": 2.669,
+    "standard_error": 0.545
+   },
+   "axis_higher_on": 9
+  }
+ },
+ "axis_that_ends_every_phase_at_once_against_scripted": {
+  "before": {
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": 11.452,
+     "sd": 7.265,
+     "standard_error": 1.483
+    },
+    "allies": {
+     "n": 24,
+     "mean": -44.365,
+     "sd": 14.939,
+     "standard_error": 3.049
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -67.169,
+     "sd": 15.732,
+     "standard_error": 3.211
+    }
+   },
+   "axis_land_zones": {
+    "n": 24,
+    "mean": 9.667,
+    "sd": 1.09,
+    "standard_error": 0.223
+   },
+   "attacking_less_idle_axis_seed_by_seed": {
+    "games": 24,
+    "axis": {
+     "n": 24,
+     "mean": -18.162,
+     "sd": 22.624,
+     "standard_error": 4.618
+    },
+    "allies": {
+     "n": 24,
+     "mean": 42.2,
+     "sd": 32.595,
+     "standard_error": 6.653
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -23.838,
+     "sd": 22.418,
+     "standard_error": 4.576
+    },
+    "axis_land_zones": {
+     "n": 24,
+     "mean": -0.75,
+     "sd": 3.71,
+     "standard_error": 0.757
+    },
+    "axis_higher_on": 5
+   }
+  },
+  "after": {
+   "final_scores": {
+    "axis": {
+     "n": 24,
+     "mean": 10.292,
+     "sd": 12.682,
+     "standard_error": 2.589
+    },
+    "allies": {
+     "n": 24,
+     "mean": -36.779,
+     "sd": 21.791,
+     "standard_error": 4.448
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -73.408,
+     "sd": 18.536,
+     "standard_error": 3.784
+    }
+   },
+   "axis_land_zones": {
+    "n": 24,
+    "mean": 9.458,
+    "sd": 1.769,
+    "standard_error": 0.361
+   },
+   "attacking_less_idle_axis_seed_by_seed": {
+    "games": 24,
+    "axis": {
+     "n": 24,
+     "mean": 10.238,
+     "sd": 36.798,
+     "standard_error": 7.511
+    },
+    "allies": {
+     "n": 24,
+     "mean": 12.183,
+     "sd": 44.189,
+     "standard_error": 9.02
+    },
+    "comintern": {
+     "n": 24,
+     "mean": -23.608,
+     "sd": 20.318,
+     "standard_error": 4.147
+    },
+    "axis_land_zones": {
+     "n": 24,
+     "mean": 3.333,
+     "sd": 5.281,
+     "standard_error": 1.078
+    },
+    "axis_higher_on": 13
+   }
+  }
+ }
+}

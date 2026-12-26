@@ -528,6 +528,10 @@ self-play has to find the attack.
 
 An attack on a land zone has been one choice of the zone and a few numbers since
 25 December ([Q-039](#answered)); no network has trained with it in whole games.
+Before any training with it, the newest network's Japan attacked zones in China
+over land in 14 of 24 games instead of 7, still with at most 3 units: on average
+only 3.4 of its 17.6 land units stood where they could attack one
+([record](archive/records/land_zone_first_2026_12_25.md)).
 
 **Choices.**
 

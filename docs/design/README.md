@@ -3867,7 +3867,8 @@ one (breaking ties by `action_key`):
   below. The policy attacks the best zone first and sends every unit of each
   group whose own attack would score above `0`. Because `end_phase` scores `0`,
   `balanced` attacks almost every adjacent enemy zone unless heavily
-  garrisoned—which explains why scripted games average ~76–91 land battles.
+  garrisoned: 77 land battles a game when it plays all three alliances
+  ([record](../archive/records/land_zone_first_2026_12_25.md)).
 - **Marching (`movement_route`):** a move into friendly land runs a
   shortest-path search (`_distances`) toward the nearest non-friendly zone and
   scores `20 + 10 × steps_closer` (or `−10` if not closer).
@@ -3878,6 +3879,13 @@ one (breaking ties by `action_key`):
   cargo / `10` empty, probing that an executable route exists). `cautious`
   retreats on round 1 (`100`), passes interrupts (`−5`), and scores air/naval
   attacks lower (`35`).
+
+**Results against version 3 cannot be compared with earlier ones.** Every result
+against the scripted policies in this document is from before 25 December, when
+version 2 sent each aircraft to attack alone. Version 3 sends them with the army:
+when it plays all three alliances, the Axis ends at +20.5 ± 6.5 instead of
+−6.7 ± 4.7 on the 24 held-out seeds, and the Allies at −24.6 ± 7.0 instead of
+−2.2 ± 6.1 ([record](../archive/records/land_zone_first_2026_12_25.md)).
 
 **How to read paired score comparisons (`+2.3 ± 2.0 (14/24)`).** Evaluation
 records report checkpoint comparisons as three numbers computed over the same
@@ -4408,7 +4416,9 @@ small networks learned large attacks when one choice names the land zone or a
 number of identical units, and not with one unit an action
 ([record](../archive/records/attack_designs_2026_12_24.md)). An attack on a land
 zone has been ordered in that way, the zone first, since 25 December (section
-2.3), and no network has trained with it in whole games yet. What else to change
+2.3), and no network has trained with it in whole games yet: played with it as
+it is, the newest network attacked China in more games, but with no more units
+([record](../archive/records/land_zone_first_2026_12_25.md)). What else to change
 is [Q-038](../questions.md#open-questions).
 
 #### One embedding per combination, or embeddings built from parts?
@@ -4942,8 +4952,11 @@ rounds are left to take it back. From the 288th to the 595th network update it
 did not take more: on the 24 seeds it kept 14, then 5, then 1 zone of China
 taken from the KMT or the CCP, with final scores within 1.5 points of each
 other, and lost 16, 16 and then 9 of its starting zones of Manchuria. The scripted Japan, which attacks
-from the first game round, still scores below the untrained Japan, which never
-moves, by 15.5 ± 4.9 points on 20 of 24 seeds.
+from the first game round, still scored below the untrained Japan, which never
+moves, by 15.5 ± 4.9 points on 20 of 24 seeds. Its aircraft attacked alone then.
+Since 25 December the scripted policy sends them with the army, and its Axis
+scores 10.2 ± 7.5 points above one that ends every phase at once
+([record](../archive/records/land_zone_first_2026_12_25.md)).
 
 **A person's invasion pays under these weights.** In the owner's first game
 against a network, played from 2 to 8 December 2026 as the Axis against the
