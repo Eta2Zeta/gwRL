@@ -937,11 +937,23 @@ class PlayGame:
         after = set((trial.observation()["state"]["nations"].get(nation) or {}).get("at_war_with") or ())
         return sorted(after - before)
 
-    def _attack_wars(self, item: dict[str, Any]) -> list[str]:
-        """The nations an attack would put its nation at war with: its first unit starts the wars."""
+    def _attack_wars(self, item: dict[str, Any]) -> tuple[list[str], int]:
+        """The nations an attack would put its nation at war with, as its first unit starts the wars, and
+        how many warlords it makes pick a side."""
         order, trial = item["order"], self.env.clone()
         self._give_attack(trial, order["nation"], order["zone"], {order["group"]: 1}, [])
-        return self._new_wars(trial, order["nation"])
+        return self._new_wars(trial, order["nation"]), self._warlords_choosing(trial)
+
+    def _warlords_choosing(self, trial: Any) -> int:
+        """How many unaligned warlords join a side at the end of the Combat Phase in the game `trial` and would not
+        now: all of them after a foreign attack on Chinese land (`recordLandAttack`, rulebook 4.9, page 30)."""
+        state = trial.observation()["state"]
+        if not state["politics"]["foreign_china_war_pending"] or self.frame["politics"]["foreign_china_war_pending"]:
+            return 0
+        present = ({land.get("possessor") for land in state["territories"].values()}
+                   | {unit["owner"] for unit in state["units"].values()})
+        return sum(nation in present and row.get("power_status") == "warlord" and not row.get("alliance")
+                   for nation, row in state["nations"].items())
 
     def decision(self) -> dict[str, Any]:
         """The person's open decision: its legal actions, described and in display order."""
@@ -951,11 +963,16 @@ class PlayGame:
         kind = env.decision_kind()
         described, wars = [], {}
 
-        def ask_first(item: dict[str, Any], enemies: list[str], what: str) -> None:
+        def ask_first(item: dict[str, Any], starts: tuple[list[str], int], what: str) -> None:
+            enemies, warlords = starts
             if enemies:
                 item["war"] = enemies
                 item["confirm"] = (f"{what}. This attack puts {self.text.the_nation(item['nation'])} at war with "
                                    f"{listed([self.text.the_nation(enemy) for enemy in enemies])}.")
+                if warlords:
+                    item["confirm"] += (f" At the end of this Combat Phase {'each of the' if warlords > 1 else 'the'} "
+                                        f"{f'{warlords} unaligned warlords' if warlords > 1 else 'unaligned warlord'} joins the KMT, "
+                                        "the CCP or the Dadao Government.")
 
         # Attacks on land zones: every group of units that can go, for whole orders (`attack`).
         offers = env.raw.zone_orders() if kind == "combat_movement" else []
@@ -964,7 +981,7 @@ class PlayGame:
             zone = item.pop("attacks", None) or item["to"]
             order = item["order"]
             if (order["nation"], zone) not in wars:
-                wars[order["nation"], zone] = [] if going_on or item["joins"] else self._attack_wars(item)
+                wars[order["nation"], zone] = ([], 0) if going_on or item["joins"] else self._attack_wars(item)
             ask_first(item, wars[order["nation"], zone], f"Attack {self.text.zone(zone)}")
             if going_on:
                 item["wanted"] = min(self._wanted.get(order["group"], 0), item["count"])
@@ -980,7 +997,7 @@ class PlayGame:
                 if (item["nation"], zone) not in wars:
                     trial = env.clone()
                     trial.apply_action(action)
-                    wars[item["nation"], zone] = self._new_wars(trial, item["nation"])
+                    wars[item["nation"], zone] = self._new_wars(trial, item["nation"]), self._warlords_choosing(trial)
                 ask_first(item, wars[item["nation"], zone], item["label"])
             described.append(item)
         # A research attempt names its factory only where there is a choice of factories.

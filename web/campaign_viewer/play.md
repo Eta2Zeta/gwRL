@@ -233,8 +233,9 @@ action of that list, and every action of the list can be reached from the panel.
   put right later: a declaration of war, an attack that starts one, giving a
   captured zone away, giving up an aircraft. For an attack on a nation you are
   not at war with, the question names every nation the attack would put you at
-  war with; the server finds them by trying the attack on a copy of the game
-  (`PlayGame._new_wars`). When the rules do not let the phase end, a line
+  war with, and says how many unaligned warlords would join a side at the end of
+  the Combat Phase; the server finds both by trying the attack on a copy of the
+  game (`PlayGame._new_wars`, `_warlords_choosing`). When the rules do not let the phase end, a line
   stands where the button would, and says why as far as the game's state
   shows it (`ActionText.blocked` in `studies/campaign/action_text.py`): which
   aircraft are still in the air in Noncombat Movement; in Combat Movement,

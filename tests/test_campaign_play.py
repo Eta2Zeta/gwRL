@@ -451,6 +451,9 @@ class PlayServerTests(unittest.TestCase):
         self.assertGreater(len(attack["war"]), 3)
         self.assertIn("at war with", attack["confirm"])
         self.assertIn("the Zhili Clique", attack["confirm"])
+        # And every unaligned warlord then picks a side (rulebook 4.9), which costs Japan more than most battles bring.
+        self.assertIn("At the end of this Combat Phase each of the 8 unaligned warlords joins the KMT, the CCP or the Dadao",
+                      attack["confirm"])
         at_war = set(game.frame["nations"]["japan"]["at_war_with"])
         self.assertFalse(at_war & set(attack["war"]))
         game.attack("japan", "land_china_beiping", {attack["order"]["group"]: 1}, position)
