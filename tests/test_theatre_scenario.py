@@ -242,7 +242,8 @@ class TheatreScenarioIntegrationTests(unittest.TestCase):
                     edge = self.scenario_edges[pair]
                     self.assertEqual(edge["naval_facilities"], ["major_port"])
                     self.assertEqual(edge["naval_facility_ids"], ["port_nanking_major"])
-                    self.assertTrue(edge["railway_connection"])
+                    self.assertIs(edge["railway_connection"], False)
+                    self.assertTrue(self.scenario["nodes"]["land_china_nanking"]["printed_rail_coverage"])
 
     def test_honshu_keeps_two_distinct_shipyards_on_the_same_coast(self):
         pair = ("land_jap_honshu", "sea_p15")
@@ -299,7 +300,7 @@ class TheatreScenarioIntegrationTests(unittest.TestCase):
         shore = self.source_edges["sea_p41", "land_annam_tonkin"]
         self.assertEqual(shore["border_terrain"], "jungle")
         self.assertEqual(shore["naval_facilities"], ["minor_port"])
-        self.assertTrue(shore["railway_connection"])
+        self.assertIs(shore["railway_connection"], False)
         self.assertEqual(
             self.source_edges["sea_p41", "land_luzon_and_the_visayas"]["border_terrain"],
             "jungle",

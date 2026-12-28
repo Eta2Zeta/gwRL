@@ -108,7 +108,7 @@ were not added.
 The generated scenario now selects 37 nodes: 26 China/Mongolia-area land tiles,
 five Japanese tiles, and six seas. Tannu Tuva and Hong Kong were removed from the
 scenario by user decision after the initial 39-node extraction, but remain in the
-global map. The extraction removes 47 outbound neighbor entries, recorded as the
+global map. The extraction removes 48 outbound neighbor entries, recorded as the
 map's boundary cuts. The global map retains real outside connections and
 reciprocal data.
 
@@ -118,9 +118,8 @@ Hainan–Kwangtung retain their required P16/P41 blocking-sea references. A diff
 manifest must include all blocking seas for any retained annotated land crossing;
 the extractor fails clearly instead of silently rewriting that crossing's rules.
 
-Tannu Tuva's national identity/control/home-country treatment remains unresolved
-in the master map, but is deferred and does not affect this scenario's political
-setup or wealth attribution because the tile is excluded. Previously flagged
+Tannu Tuva is a separate nation on the [world map](full_world/uncertain.md).
+Its exclusion keeps it outside campaign setup and wealth. Previously flagged
 external China borders are cut away, not newly certified. South Sakhalin/Kurile
 node identity and terrain were not broadly corrected in this pass, despite the
 reviewed Hokkaido-facing crossings. This artifact is static geography, not a

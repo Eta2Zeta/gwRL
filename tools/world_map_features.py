@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE_SOURCE = ROOT / "game_content/maps/authoring/geographic_features.json"
+RAIL_SOURCE = FEATURE_SOURCE.with_name("rail_regions.json")
 RULES_PROFILE = "game_content/rules/map_geography_rules.json"
 FEATURE_LAYERS = (
     "convoy_lines", "passages", "exceptional_routes", "narrow_crossings",
@@ -71,6 +72,20 @@ def validate_features(document):
     """Validate complete feature references and their physical prerequisites."""
     nodes = document["nodes"]
     edges = _edges(nodes)
+    for (a, b), edge in edges.items():
+        if "river_channel_id" not in edge and "river_banks" not in edge:
+            continue
+        _require_nodes(nodes, (a, b), "land")
+        if edge.get("has_river") is not True:
+            raise ValueError(f"River details require a river route: {a}->{b}")
+        channel = edge.get("river_channel_id")
+        if "river_channel_id" in edge and not (isinstance(channel, str) and channel.strip()):
+            raise ValueError(f"Invalid river channel: {a}->{b}")
+        banks = edge.get("river_banks", [])
+        if (not isinstance(banks, list) or any(not isinstance(bank, str) for bank in banks)
+                or len(set(banks)) != len(banks)):
+            raise ValueError(f"Invalid river banks: {a}->{b}")
+        _require_nodes(nodes, banks, "land")
     if "facilities" in document:
         registry = document["facilities"]
         if not isinstance(registry, dict):
@@ -174,6 +189,26 @@ def validate_features(document):
                 raise ValueError(f"{route['id']}: restricted transit was added as an ordinary neighbor")
 
 
+def rail_geography(nodes, region_ids, regions):
+    """Assign named territories only where the map in RB 11.2 p74 puts them."""
+    if set(regions) != set(region_ids):
+        raise ValueError("Rail regions disagree with the capacity table")
+    memberships = {key: None for key, node in nodes.items() if node["type"] == "land"}
+    for region, lands in regions.items():
+        _require_nodes(nodes, lands, "land")
+        for land in lands:
+            if memberships[land] is not None:
+                raise ValueError(f"Duplicate rail region for {land}")
+            memberships[land] = region
+    return {
+        "region_ids": region_ids,
+        "membership_review_status": "partial" if None in memberships.values() else "confirmed",
+        "memberships": memberships,
+        "rule_id": "strategic_rail",
+        "notes": "RB 11.2 p74. Null means no region assigned from the printed figure.",
+    }
+
+
 def apply_features(document):
     """Apply global approved facts after the regional graph corrections."""
     raw = FEATURE_SOURCE.read_bytes()
@@ -260,14 +295,12 @@ def apply_features(document):
         edges[pair]["amphibious_assault_allowed"] = False
         edges[pair]["coast_restriction_ids"] = [restriction["id"]]
 
-    document["rail_geography"] = {
-        "region_ids": authored["rail_region_ids"],
-        "membership_review_status": "not_source_certified",
-        "memberships": {node_id: None for node_id, node in sorted(nodes.items()) if node["type"] == "land"},
-        "rule_id": "strategic_rail",
-        "notes": "Region capacities are defined; territory memberships remain unknown until individually reviewed.",
-    }
+    region_source = RAIL_SOURCE.read_bytes()
+    document["rail_geography"] = rail_geography(
+        nodes, authored["rail_region_ids"], json.loads(region_source)["regions"])
     document.setdefault("_meta", {}).update({
+        "rail_regions_source": RAIL_SOURCE.relative_to(ROOT).as_posix(),
+        "rail_regions_source_sha256": hashlib.sha256(region_source).hexdigest(),
         "geographic_features_source": FEATURE_SOURCE.relative_to(ROOT).as_posix(),
         "geographic_features_source_sha256": hashlib.sha256(raw).hexdigest(),
         "geographic_rules_profile": RULES_PROFILE,
@@ -317,6 +350,8 @@ def project_features(source, included, extracted_nodes):
     if "rail_geography" in source:
         rail = deepcopy(source["rail_geography"])
         rail["memberships"] = {node_id: value for node_id, value in rail.get("memberships", {}).items() if node_id in included}
+        if None not in rail["memberships"].values():
+            rail["membership_review_status"] = "confirmed"
         projected["rail_geography"] = rail
     for node_id, node in extracted_nodes.items():
         for edge in node["neighbors"]:

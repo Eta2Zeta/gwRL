@@ -343,6 +343,27 @@ void immobileRailAndContinuousPossession() {
   check(heldSinceNationTurnStart(s, nationNumber(s, "japan"), zoneNumber(s, "b")),
         "Base held across next own turn stayed unavailable");
 }
+void printedRailAcrossMarshes() {
+  Puzzle p;
+  p.link("a", "b", {{"passable", V(false)}, {"railway_connection", V(true)},
+                    {"rail_through_impassable", V(true)}});
+  auto s = p.state();
+  unit(s, "u", "a");
+  const auto a = zoneNumber(s, "a"), b = zoneNumber(s, "b");
+  s.rails["ab"] = {"ab", a, b, {}};
+  const auto crosses = [&](MovementMode mode) {
+    return validateRoute(s, {"u", {a, b}, mode, false}).allowed;
+  };
+  check(!passableLandBorder(s, a, b) && !crosses(MovementMode::Ordinary) &&
+            !crosses(MovementMode::StrategicRiver),
+        "Printed railway opened the marsh to other movement");
+  check(crosses(MovementMode::StrategicRail), "Intact marsh railroad blocked");
+  s.rails.at("ab").damageByEndpoint[a] = 1;
+  check(!crosses(MovementMode::StrategicRail), "Damaged marsh railroad allowed");
+  s.rails.clear();
+  check(!crosses(MovementMode::StrategicRail) && !railUndamaged(s, a, b),
+        "Destroyed marsh railroad restored from printed artwork");
+}
 void riverBanksAndImpassableRoads() {
   Puzzle p;
   p.link("a", "b",
@@ -942,6 +963,7 @@ int main() {
              {"unevolved China stays home", unevolvedChinaStaysHome},
              {"hostile stops and origins", hostileStopsAndOrigins},
              {"rail gauge damage capacity", railGaugeDamageCapacity},
+             {"printed rail through marshes", printedRailAcrossMarshes},
              {"immobile rail possession timing",
               immobileRailAndContinuousPossession},
              {"river banks and roads", riverBanksAndImpassableRoads},

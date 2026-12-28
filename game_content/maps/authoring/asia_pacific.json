@@ -1428,14 +1428,27 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The branch into Bengal crosses the border west of the Burma line."
+        }
       ],
       "source_id": "land_india_bengal",
       "target_id": "land_india_benares",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
       }
     },
     {
@@ -1445,14 +1458,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The eastern Calcutta boundary reaches the delta south of the branch to Bengal."
+        }
       ],
       "source_id": "land_india_bengal",
       "target_id": "land_india_calcutta",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1462,14 +1486,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The two systems end separately at the Ledo Road and Burma Road, which are not rail."
+        }
       ],
       "source_id": "land_india_bengal",
       "target_id": "land_burma",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1479,14 +1514,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The track ends south of Nepal."
+        }
       ],
       "source_id": "land_india_bengal",
       "target_id": "land_nepal",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1496,14 +1542,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "No track enters Nepal."
+        }
       ],
       "source_id": "land_india_benares",
       "target_id": "land_nepal",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1513,14 +1570,27 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The northern line crosses above Delhi."
+        }
       ],
       "source_id": "land_india_benares",
       "target_id": "land_india_punjab",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
       }
     },
     {
@@ -1530,14 +1600,27 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The branch west of Calcutta crosses the short shared border near (6051,2822)."
+        }
       ],
       "source_id": "land_india_benares",
       "target_id": "land_india_southern_india",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
       }
     },
     {
@@ -1547,14 +1630,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The southern branches turn outside the Delhi circle."
+        }
       ],
       "source_id": "land_india_delhi",
       "target_id": "land_india_southern_india",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1564,14 +1658,27 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5450, 2450, 6320, 3320); docs/map_audits/full_world/evidence/ap_india_borders.png",
-        "docs/map_audits/full_world/evidence/ap_india.png"
+        "docs/map_audits/full_world/evidence/ap_india.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5330,
+            2360,
+            6520,
+            3170
+          ],
+          "interpretation": "The western branch crosses into Maharashtra north of the port."
+        }
       ],
       "source_id": "land_india_punjab",
       "target_id": "land_india_maharashtra",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
       }
     },
     {
@@ -1934,14 +2041,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (6250, 2600, 8250, 4030); docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "Terrain Glossary p3 specifically lists these approach boundaries."
+        "Terrain Glossary p3 specifically lists these approach boundaries.",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6190,
+            2490,
+            6770,
+            3340
+          ],
+          "interpretation": "The white track turns south into Siam before the French border."
+        }
       ],
       "source_id": "land_burma",
       "target_id": "land_annam_tonkin",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1951,14 +2069,25 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (6250, 2600, 8250, 4030); docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "Terrain Glossary p3 specifically lists these approach boundaries."
+        "Terrain Glossary p3 specifically lists these approach boundaries.",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6190,
+            2490,
+            6770,
+            3340
+          ],
+          "interpretation": "The eastbound branch from Siam reaches Cochinchina."
+        }
       ],
       "source_id": "land_siam",
       "target_id": "land_annam_tonkin",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -1968,15 +2097,33 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5840,
+            1190,
+            6310,
+            1580
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 10,
+          "section": "1.6 Railroads"
+        }
       ],
       "source_id": "land_usr_novosibirsk",
       "target_id": "land_usr_eastern_kazakhstan",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
-      }
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "notes": "The southbound spur crosses the southwest city arc near (6035, 1438). Yellow checks on both sides."
     },
     {
       "op": "set_edge",
@@ -1985,14 +2132,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6100,
+            870,
+            6410,
+            1260
+          ]
+        }
       ],
       "source_id": "land_usr_novosibirsk",
       "target_id": "land_usr_stalino",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2002,14 +2159,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6100,
+            870,
+            6570,
+            1260
+          ]
+        }
       ],
       "source_id": "land_usr_novosibirsk",
       "target_id": "land_usr_vanavara",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2019,15 +2186,33 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6210,
+            995,
+            6670,
+            1450
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 10,
+          "section": "1.6 Railroads"
+        }
       ],
       "source_id": "land_usr_novosibirsk",
       "target_id": "land_usr_angara",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
-      }
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "notes": "The eastbound track crosses the city arc near (6336, 1174), just south of the Vanavara junction. Yellow checks on both sides."
     },
     {
       "op": "set_edge",
@@ -2036,14 +2221,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6200,
+            815,
+            6650,
+            1210
+          ]
+        }
       ],
       "source_id": "land_usr_vanavara",
       "target_id": "land_usr_angara",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2053,14 +2248,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6500,
+            505,
+            7200,
+            930
+          ]
+        }
       ],
       "source_id": "land_usr_irkutsk",
       "target_id": "land_usr_southern_yakutia",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2070,14 +2275,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6830,
+            505,
+            7430,
+            1000
+          ]
+        }
       ],
       "source_id": "land_usr_irkutsk",
       "target_id": "land_usr_yakutsk",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2087,14 +2302,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6760,
+            570,
+            7320,
+            1330
+          ]
+        }
       ],
       "source_id": "land_usr_irkutsk",
       "target_id": "land_usr_chita",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2104,14 +2329,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6980,
+            720,
+            7440,
+            1380
+          ]
+        }
       ],
       "source_id": "land_usr_chita",
       "target_id": "land_usr_yakutsk",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2121,14 +2356,24 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7200,
+            920,
+            7570,
+            1360
+          ]
+        }
       ],
       "source_id": "land_usr_amur",
       "target_id": "land_usr_magadan",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       }
     },
     {
@@ -2138,15 +2383,33 @@
       ],
       "evidence": [
         "game_content/maps/gw36map.png rect (5800, 350, 7200, 1570); docs/map_audits/full_world/evidence/ap_siberia_central.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png"
+        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_central_asia.png",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5230,
+            1330,
+            6080,
+            1900
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 10,
+          "section": "1.6 Railroads"
+        }
       ],
       "source_id": "land_usr_turkestan",
       "target_id": "land_usr_eastern_kazakhstan",
       "reciprocal": true,
       "phase": 40,
       "values": {
-        "passable": true
-      }
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "notes": "The track crosses east of the lake near (5975, 1665). Yellow checks on both sides."
     },
     {
       "op": "set_edge",
@@ -15311,7 +15574,9 @@
     },
     {
       "op": "set_edge",
-      "finding_ids": [],
+      "finding_ids": [
+        "AP-083"
+      ],
       "evidence": [
         {
           "source": "game_content/maps/gw36map.png",
@@ -15322,16 +15587,19 @@
             2420
           ],
           "crop": "docs/map_audits/full_world/evidence/ap_rail_turkmenistan.png"
-        }
+        },
+        "docs/map_audits/full_world/evidence/ap_turkestan_himalaya.png. Turkmenistan faces Sinkiang across the hatched belt south of the Turkestan boundary.",
+        "Rulebook §1.7 p11 prohibits ground movement and rail construction through the belt."
       ],
       "source_id": "land_china_sinkiang",
       "target_id": "land_usr_turkmenistan",
       "reciprocal": true,
-      "phase": 50,
+      "phase": 40,
       "values": {
         "railway_connection": false,
         "source_rail_gauge": null,
-        "target_rail_gauge": null
+        "target_rail_gauge": null,
+        "passable": false
       }
     },
     {
@@ -20432,6 +20700,364 @@
       "values": {
         "border_terrain_contains": "tundra"
       }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-049"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_india.png. White checks cross the frontier at (5384,2755) and end inside Southern Iran.",
+        "Rulebook §1.6 p10 and §13.2.8 p98."
+      ],
+      "source_id": "land_iran_southern_iran",
+      "target_id": "land_india_punjab",
+      "reciprocal": true,
+      "phase": 50,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-084"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_kobdo_junction.png. The shared border runs near x=6202, y=1509–1524 between the Tannu Tuva tip and the city arc."
+      ],
+      "source_id": "land_mongolia_kobdo",
+      "target_id": "land_usr_novosibirsk",
+      "reciprocal": true,
+      "phase": 50,
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      }
+    },
+    {
+      "op": "set_node",
+      "finding_ids": [
+        "AP-084"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_kobdo_junction.png. Tannu Tuva and Kobdo carry distinct roundels.",
+        "Rulebook §0.2 pp6–7, §4.7 p29 and §13.2.8 p98 distinguish Tannu Tuva from Mongolia. USSR NRS p1 lists both separately."
+      ],
+      "node_id": "land_mongolia_tannu_tuva",
+      "phase": 20,
+      "values": {
+        "original_owner": "Tannu Tuva",
+        "current_owner": "Tannu Tuva"
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "Yugria extends southwest to the Sibir–Vyatka border. Their shared segment lies west of the river, which must be crossed to reach Vyatka."
+      ],
+      "source_id": "land_usr_sibir",
+      "target_id": "land_usr_vyatka",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": true
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The approach from Yugria reaches the Vyatka roundel east of the river."
+      ],
+      "source_id": "land_usr_yugria",
+      "target_id": "land_usr_vyatka",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The path to Yugria's roundel crosses no river inside Yugria."
+      ],
+      "source_id": "land_usr_vyatka",
+      "target_id": "land_usr_yugria",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The path to Yugria's roundel crosses no river inside Yugria."
+      ],
+      "source_id": "land_usr_sibir",
+      "target_id": "land_usr_yugria",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The path to Yugria's roundel crosses no river inside Yugria."
+      ],
+      "source_id": "land_usr_samoyedia",
+      "target_id": "land_usr_yugria",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The path to Yugria's roundel crosses no river inside Yugria."
+      ],
+      "source_id": "land_usr_lower_tunguska",
+      "target_id": "land_usr_yugria",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-085"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
+        "The path to Yugria's roundel crosses no river inside Yugria."
+      ],
+      "source_id": "sea_a9",
+      "target_id": "land_usr_yugria",
+      "reciprocal": false,
+      "phase": 60,
+      "values": {
+        "river_crossing": false
+      }
+    },
+    {
+      "op": "set_node",
+      "finding_ids": [
+        "AP-093"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_east_asia.png. Printed roundel is Manchukuo.",
+        "Rulebook §0.2 pp6–7 includes Manchukuo in Japan and its roundels in Chinese Home Country."
+      ],
+      "node_id": "land_manchuria_eastern",
+      "phase": 20,
+      "values": {
+        "original_owner": "Japan"
+      }
+    },
+    {
+      "op": "set_node",
+      "finding_ids": [
+        "AP-093"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_east_asia.png. Printed roundel is Manchukuo.",
+        "Rulebook §0.2 pp6–7 includes Manchukuo in Japan and its roundels in Chinese Home Country."
+      ],
+      "node_id": "land_manchuria_northern",
+      "phase": 20,
+      "values": {
+        "original_owner": "Japan"
+      }
+    },
+    {
+      "op": "set_node",
+      "finding_ids": [
+        "AP-093"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_east_asia.png. Printed roundel is Manchukuo.",
+        "Rulebook §0.2 pp6–7 includes Manchukuo in Japan and its roundels in Chinese Home Country."
+      ],
+      "node_id": "land_manchuria_rehe",
+      "phase": 20,
+      "values": {
+        "original_owner": "Japan"
+      }
+    },
+    {
+      "op": "set_node",
+      "finding_ids": [
+        "AP-093"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ap_east_asia.png. Printed roundel is Manchukuo.",
+        "Rulebook §0.2 pp6–7 includes Manchukuo in Japan and its roundels in Chinese Home Country."
+      ],
+      "node_id": "land_manchuria_western",
+      "phase": 20,
+      "values": {
+        "original_owner": "Japan"
+      }
+    },
+    {
+      "op": "set_edge",
+      "finding_ids": [
+        "AP-099"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/ea_sov_new_rail_volga.png. Yellow checks cross near (5053,1273), south of the Gorky junction and north of the Orenburg junction.",
+        "Rulebook §1.6 p10 and §13.2.8 p98."
+      ],
+      "source_id": "land_usr_saratov",
+      "target_id": "land_usr_ural",
+      "reciprocal": true,
+      "phase": 50,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      }
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_burma",
+      "target_id": "land_siam",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AP-053"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6270,
+            2560,
+            6820,
+            3480
+          ],
+          "interpretation": "The branch to Siam splits from the Burma port line near (6441,2960)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_siam",
+      "target_id": "land_british_malaya",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AP-053"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6270,
+            2560,
+            6820,
+            3480
+          ],
+          "interpretation": "The southern line through the peninsula continues to British Malaya."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_siam",
+      "target_id": "land_cochinchina",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AP-053"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6270,
+            2560,
+            6820,
+            3480
+          ],
+          "interpretation": "The eastern branch crosses into the delta."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_annam_tonkin",
+      "target_id": "land_cochinchina",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AP-053"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6270,
+            2560,
+            6820,
+            3480
+          ],
+          "interpretation": "The coastal line links Annam-Tonkin to Cochinchina."
+        }
+      ]
     }
   ],
   "findings": {
@@ -20628,8 +21254,8 @@
       "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
     },
     "AP-049": {
-      "status": "deferred_uncertain",
-      "reason": "Southern Iran–Punjab printed rail gap"
+      "status": "implemented",
+      "reason": "The narrow-gauge spur crosses into Southern Iran. Its inland endpoint does not interrupt the border connection."
     },
     "AP-050": {
       "status": "implemented",
@@ -20764,20 +21390,20 @@
       "reason": "WG-013 canonical printed sea labels."
     },
     "AP-083": {
-      "status": "deferred_uncertain",
-      "reason": "South China/India/Himalayan impassable boundary treatment"
+      "status": "implemented",
+      "reason": "Keep the five blocked Himalayan borders in ap_india.png and record Turkmenistan–Sinkiang the same way. No route through the hatching from Afghanistan or Kashmir is inferred."
     },
     "AP-084": {
-      "status": "deferred_uncertain",
-      "reason": "Kobdo–Novosibirsk tiny border and Tannu Tuva state identity"
+      "status": "implemented",
+      "reason": "Keep the finite Kobdo–Novosibirsk border. Tannu Tuva has its own national identity and retains its existing tile ID."
     },
     "AP-085": {
-      "status": "deferred_uncertain",
-      "reason": "Glossary/map ambiguity: Vyatka self-reference and omitted Yugria"
+      "status": "implemented",
+      "reason": "Terrain Glossary p12 lists Vyatka as its own origin and omits Yugria. The map supplies the missing directions independently of the typo."
     },
     "AP-086": {
-      "status": "deferred_uncertain",
-      "reason": "Represent river transport separately from combat river crossings"
+      "status": "partially_implemented",
+      "reason": "Traced links have separate channel IDs and bank references where verified. Combat checks use directional river_crossing. The engine checks banks per link (RCL-042). Transfers between separate channels in one tile remain unresolved."
     },
     "AP-087": {
       "status": "implemented",
@@ -20800,20 +21426,20 @@
       "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
     },
     "AP-092": {
-      "status": "deferred_uncertain",
-      "reason": "Unlabeled USA roundel inside P27 has no identified land outline"
+      "status": "implemented",
+      "reason": "The USA emblem at (8478,2350) in ap_p27_roundel.png has no named land. Rulebook §§1.1–1.2 p10 give it no separate tile or sea ownership."
     },
     "AP-093": {
-      "status": "deferred_uncertain",
-      "reason": "Manchurian printed original identity is different from Japan control"
+      "status": "implemented",
+      "reason": "Keep Japanese ownership for the four Manchukuo zones and record their printed roundels in the field evidence."
     },
     "AP-094": {
       "status": "deferred_uncertain",
-      "reason": "Remote British Pacific ownership allocation requires explicit reconciliation"
+      "reason": "The six blue colonial badges in ap_pacific_north.png and ap_pacific_south.png differ from the red FEC badges in ap_india.png. Terrain Glossary p3 groups all six under FEC. Neither the British nor FEC setup sheet assigns them, and Rulebook §10.10 p73 covers joint conquest only."
     },
     "AP-095": {
-      "status": "deferred_uncertain",
-      "reason": "Philippine major-port owner and Manila convoy endpoint land node"
+      "status": "implemented",
+      "reason": "USA reference sheet p9 places surface ships in port at Luzon and the Visayas on P50. The separate submarine base cannot host them. See WG-031."
     },
     "AP-096": {
       "status": "implemented",
@@ -20824,12 +21450,12 @@
       "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
     },
     "AP-098": {
-      "status": "deferred_uncertain",
-      "reason": "P42–P50 open-water contact at the Philippine island-group divide"
+      "status": "implemented",
+      "reason": "The P42–P50 sea border between the small round island and Mindanao spans open water from approximately (7132,3169) to (7145,3182). The dotted narrow crossing lies east of it."
     },
     "AP-099": {
-      "status": "deferred_uncertain",
-      "reason": "Direct Saratov–Ural railway connection at the dense Volga junction"
+      "status": "implemented",
+      "reason": "The broad-gauge railway crosses directly from Saratov into Ural."
     },
     "AP-100": {
       "status": "implemented",

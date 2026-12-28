@@ -97,8 +97,11 @@ std::vector<const RailState *> rails(const State &s, ZoneId a, ZoneId b) {
   return out;
 }
 bool hasRail(const State &s, ZoneId a, ZoneId b) {
+  if (!rails(s, a, b).empty())
+    return true;
   const auto *e = edge(s, a, b);
-  return !rails(s, a, b).empty() || (e && truth(*e, "railway_connection"));
+  // RCL-039: destroying the marsh line removes the only usable crossing.
+  return e && truth(*e, "railway_connection") && !truth(*e, "rail_through_impassable");
 }
 bool hasRiver(const State &s, ZoneId a, ZoneId b) {
   const auto *e = edge(s, a, b);
@@ -536,7 +539,9 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
     const auto *e = edge(s, a, b);
     if (!e && !hasRail(s, a, b))
       return fail("Nonadjacent land route");
-    if ((e && !passableLandBorder(s, a, b)) ||
+    const bool barrierRail = e && truth(*e, "rail_through_impassable");
+    if ((e && !passableLandBorder(s, a, b) &&
+         !(barrierRail && r.mode == MovementMode::StrategicRail)) ||
         terrains(node(s, b).find("terrain")).contains("impassable"))
       return fail("Impassable land boundary");
     if (narrow(e) && r.mode != MovementMode::NarrowCrossing)
@@ -546,13 +551,13 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
           !strategicPermission(s, u.owner, b))
         return fail("Strategic destination must be continuously possessed with "
                     "permission");
-      if (!railUndamaged(s, a, b) && !riverRouteAvailable(s, u.owner, a, b))
+      const bool river = !barrierRail && riverRouteAvailable(s, u.owner, a, b);
+      if (!river && !railUndamaged(s, a, b))
         return fail("No undamaged railroad or usable river");
-      if (r.mode == MovementMode::StrategicRiver &&
-          !riverRouteAvailable(s, u.owner, a, b))
+      if (r.mode == MovementMode::StrategicRiver && !river)
         return fail("This route is not a river route");
-      if (railUndamaged(s, a, b) && !riverRouteAvailable(s, u.owner, a, b) &&
-          gaugeChange(s, a, b) && !hasTechnology(s, u.owner, knownTechnologies(s).improved_logistics))
+      if (!river && gaugeChange(s, a, b) &&
+          !hasTechnology(s, u.owner, knownTechnologies(s).improved_logistics))
         return fail("Gauge change requires Improved Logistics");
       out.regions.insert(railRegion(s, a));
       out.regions.insert(railRegion(s, b));

@@ -100,6 +100,8 @@ class ManualMapTests(unittest.TestCase):
             with patch.object(builder, "OUTPUT", output), contextlib.redirect_stdout(io.StringIO()):
                 builder.build()
             generated = json.loads(output.read_text(), object_pairs_hook=unique_object)
+            self.assertEqual(output.with_name("map_review.json").read_bytes(),
+                             MAP_PATH.with_name("gw36_manual_map_review.json").read_bytes())
         self.assertEqual(generated, self.document)
 
     def test_graph_ids_and_references(self):
@@ -505,9 +507,7 @@ class ManualMapTests(unittest.TestCase):
             ("western", "rehe"), ("eastern", "rehe"), ("eastern", "korea"),
             ("rehe", "korea"), ("rehe", "beiping"), ("hunan", "shantung"),
             ("hunan", "nanking"), ("hunan", "kwangtung"), ("yunnan", "annam_tonkin"),
-            ("annam_tonkin", "kwangtung"), ("kwangtung", "p41"),
-            ("hong_kong", "p41"), ("nanking", "p14"), ("nanking", "p32"),
-            ("rehe", "p14"), ("korea", "p14"), ("beiping", "p14"),
+            ("annam_tonkin", "kwangtung"),
         )
         for source, destination in regular_rail_pairs:
             self.assert_theatre_pair(source, destination, railway_connection=True)
@@ -518,11 +518,12 @@ class ManualMapTests(unittest.TestCase):
         # The old Soviet-only heuristic asserted a change here without a
         # separately recorded source/target gauge review.
         self.assert_theatre_pair("eastern", "primorsky_krai", railway_connection=True, gauge_change=None)
-        for source, destination in (("hopeh", "beiping"), ("kwangtung", "p41")):
-            self.assert_theatre_pair(source, destination, gauge_change=None)
+        self.assert_theatre_pair("hopeh", "beiping", gauge_change=None)
         for source, destination in (
             ("northern", "amur"), ("tibet", "kashmir"), ("tibet", "nepal"),
             ("suiyuan", "tsinghai"), ("korea", "p15"),
+            ("kwangtung", "p41"), ("hong_kong", "p41"), ("nanking", "p14"),
+            ("nanking", "p32"), ("rehe", "p14"), ("korea", "p14"), ("beiping", "p14"),
         ):
             self.assert_theatre_pair(source, destination, railway_connection=False, gauge_change=False)
         for node_id, node in self.nodes.items():

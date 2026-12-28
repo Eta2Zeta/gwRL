@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORING = ROOT / "game_content/maps/authoring"
-REGIONS = ("global_review", "americas_atlantic", "europe_africa_middle_east", "asia_pacific", "adopted_directional_values", "verified_existing_rail_gauges")
+REGIONS = ("global_review", "americas_atlantic", "europe_africa_middle_east", "asia_pacific",
+           "adopted_directional_values", "verified_existing_rail_gauges", "river_routes")
 NODE_DEFAULTS = {
     "name": None, "type": "land", "terrain": None, "ipp_value": None,
     "original_owner": None, "current_owner": None, "is_city": None,
@@ -88,6 +89,7 @@ def apply_authoring(document):
         "deferred_findings": global_review["deferred_findings"],
         "skipped_annotations_on_absent_edges": [],
         "legacy_authoring_confidence": {},
+        "legacy_coast_rail_spurs": [],
     }
     for src,node in nodes.items():
         for e in node["neighbors"]:
@@ -129,6 +131,10 @@ def apply_authoring(document):
                 raise ValueError(f"Self connection: {a}")
             directions = [(a, b)] + ([(b, a)] if op.get("reciprocal") else [])
             if kind == "remove_edge":
+                review["physical_pairs"].setdefault("|".join(pair_key(a, b)), {
+                    "status": "proposed_delete", "finding_ids": op["finding_ids"],
+                    "evidence": op["evidence"],
+                })
                 for src, dst in directions:
                     if src in nodes:
                         nodes[src]["neighbors"] = [e for e in nodes[src]["neighbors"] if e["neighbor_id"] != dst]
@@ -146,7 +152,7 @@ def apply_authoring(document):
                         continue
                     e = dict(deepcopy(EDGE_DEFAULTS), neighbor_id=dst)
                     nodes[src]["neighbors"].append(e)
-                    review["physical_pairs"]["|".join(pair_key(src,dst))] = {"status":"confirmed","finding_ids":op.get("finding_ids",[]),"evidence":op.get("evidence",[])}
+                    review["physical_pairs"]["|".join(pair_key(src,dst))] = {"status":op.get("review_status", "confirmed"),"finding_ids":op.get("finding_ids",[]),"evidence":op.get("evidence",[])}
                 directional_values = deepcopy(values)
                 if src == b and op.get("reciprocal"):
                     if "source_rail_gauge" in values or "target_rail_gauge" in values:
@@ -164,10 +170,11 @@ def apply_authoring(document):
             if edge(nodes, dst, src) is None:
                 raise ValueError(f"Missing independently represented reverse: {src}->{dst}")
             e.pop("special_fortification", None)
-            if node["type"] == "sea" and nodes[dst]["type"] == "sea":
+            # RB 13.2.8, p98. A shore spur is artwork, never a rail border.
+            if node["type"] == "land" and nodes[dst]["type"] == "sea" and e.get("railway_connection"):
+                review["legacy_coast_rail_spurs"].append({"land_id": src, "sea_id": dst})
+            if node["type"] == "sea" or nodes[dst]["type"] == "sea":
                 e["railway_connection"] = False
-                e["source_rail_gauge"] = None
-                e["target_rail_gauge"] = None
             if node["type"] == "land" and nodes[dst]["type"] == "sea":
                 e["border_terrain"] = "coast"
             if e.get("narrow_crossing"):
@@ -192,7 +199,7 @@ def apply_authoring(document):
         "build": {"method":"reviewed_authoring_operations","coverage":"full_world_with_explicit_unreviewed_fields"},
         "warnings": [
             "Physical geography is reviewed within recorded field scopes; legacy attributes are not automatically certified.",
-            "Uncertain findings and nested fields remain deferred in gw36_manual_map_review.json.",
+            "Consult gw36_manual_map_review.json for open findings and unreviewed fields.",
             "Canada seam rulings and adopted China-theatre directional values remain project decisions; their source status is preserved.",
             "Special routes and geographic rule references do not implement runtime permissions, combat or scenario setup.",
         ],
@@ -200,11 +207,11 @@ def apply_authoring(document):
         "unknown_values": "null means not source-reviewed; false means an authored negative or a retained legacy value whose review status is in the sidecar.",
         "field_review_file": "gw36_manual_map_review.json",
         "current_owner_semantics": "Legacy setup hint only; original_owner is static identity. Neither current_owner nor is_capital is runtime state.",
-        "rail_semantics": "Land-border railway_connection describes printed rail. Legacy coast railway_connection artwork is retained pending AM-229 and grants no rail movement into a sea. printed_rail_coverage is true when a land-border railroad establishes coverage, otherwise unknown. Gauge changes require verified gauges on both sides, never ownership.",
+        "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
         'gauge_change':{'rule':'Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.','finding_ids':['WG-015'],'source':'Rulebook 1.6 p10'},
-        'printed_rail_coverage':{'rule':'A land-border railway establishes whole-zone coverage; absence of such a record does not prove no internal railway.','source':'Rulebook 13.2.8 p98'},
+        'printed_rail_coverage':{'rule':'A land-border railway establishes whole-zone coverage. Legacy coast spurs confer no rail access.','source':'Rulebook 13.2.8 p98','finding_ids':['AM-229']},
         'sea_identity':{'rule':'Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.','finding_ids':['WG-013'],'source':'Rulebook 1.2 p10'},
         'naval_facility_arrays':{'rule':'Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial.'},
     }
@@ -277,7 +284,10 @@ def apply_facilities(document, review):
 
 def validate_world(document):
     nodes=document['nodes']
-    symmetric=('passable','has_river','railway_connection','gauge_change','naval_facilities','naval_facility_ids','narrow_crossing','narrow_crossings','narrow_crossing_sea_zones')
+    symmetric = ("passable", "has_river", "river_channel_id", "river_banks",
+                 "railway_connection", "rail_through_impassable", "gauge_change",
+                 "naval_facilities", "naval_facility_ids", "narrow_crossing",
+                 "narrow_crossings", "narrow_crossing_sea_zones")
     for a,n in nodes.items():
         seen=set()
         for e in n['neighbors']:
@@ -288,7 +298,11 @@ def validate_world(document):
             if reverse is None:raise ValueError(f'Missing reverse {a}->{b}')
             for k in symmetric:
                 if e.get(k)!=reverse.get(k):raise ValueError(f'Asymmetric {k}: {a}->{b}: {e.get(k)!r}/{reverse.get(k)!r}')
-            if e.get('railway_connection') and (e.get('passable') is False or e.get('narrow_crossing')):
+            rail = e.get("railway_connection") is True
+            if rail and (e.get("narrow_crossing") or n["type"] != "land" or nodes[b]["type"] != "land"):
                 raise ValueError(f'Rail crosses forbidden land route: {a}->{b}')
+            # RCL-039 allows a printed line across a barrier while it exists.
+            if (e.get("rail_through_impassable") is True) != (rail and e["passable"] is False):
+                raise ValueError(f'Impassable rail annotation disagrees: {a}->{b}')
     if edge(nodes,'sea_a9','sea_p1') or edge(nodes,'sea_a9','sea_a14'):
         raise ValueError('Exceptional transit leaked into ordinary adjacency')

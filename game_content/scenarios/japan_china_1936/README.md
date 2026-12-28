@@ -152,9 +152,8 @@ data. Both retained crossings here satisfy this dependency (P16 and P41).
   prerequisites are inactive in this profile; no implicit aid or off-map income.
 
 These manifest fields are specifications copied as provenance, not code that
-implements calendars, factions or rewards. Tannu Tuva's unresolved political
-identity is deferred and does not block this scenario because its node and all
-incoming neighbor entries are excluded.
+implements calendars, factions or rewards. The campaign excludes Tannu Tuva
+and all its incoming edges.
 
 See the [full implementation plan](../../../docs/plans/japan_china_full_rules_plan.md)
 and [Japan/sea audit](../../../docs/map_audits/japan_and_nearby_seas.md).

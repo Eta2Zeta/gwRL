@@ -140,10 +140,50 @@ class WorldMapFeatureTests(unittest.TestCase):
         nodes["land_usa_washington_dc"]["neighbors"].append({"neighbor_id": "land_usa_alaska"})
         self.assertEqual(home.contiguous_us_home(nodes), ids)
 
-    def test_authored_features_exclude_unresolved_route_and_keep_reef_specific(self):
+    def test_projection_requires_both_banks_of_a_retained_river(self):
+        document = fixture()
+        del document["convoy_lines"]
+        nodes = document["nodes"]
+        for key in ("a", "b"):
+            nodes[key] = dict(nodes["port"], id=key, name=key, neighbors=[])
+        for a, b in (("a", "b"), ("b", "a")):
+            nodes[a]["neighbors"].append(dict(edge(b), border_terrain="normal",
+                                             has_river=True, river_banks=["port", "b"]))
+        manifest = {"schema_version": 1, "scenario_id": "fixture", "included_node_ids": ["a", "b"]}
+        with self.assertRaisesRegex(ValueError, "excluded banks: port"):
+            theatre.extract_document(document, manifest)
+        manifest["included_node_ids"].append("port")
+        result = theatre.extract_document(document, manifest)
+        self.assertEqual(result["nodes"]["a"]["neighbors"][0]["river_banks"], ["port", "b"])
+        link = nodes["a"]["neighbors"][0]
+        link["has_river"] = False
+        with self.assertRaisesRegex(ValueError, "require a river route"):
+            features.validate_features(document)
+        link.update(has_river=True, river_banks=["s1"])
+        with self.assertRaisesRegex(ValueError, "requires land"):
+            features.validate_features(document)
+
+    def test_rail_regions_require_unique_land_assignments(self):
+        nodes = fixture()["nodes"]
+        regions = {"asia": ["port"], "europe": []}
+        for invalid in ("port", "s1", "absent"):
+            regions["europe"] = [invalid]
+            with self.assertRaises(ValueError):
+                features.rail_geography(nodes, list(regions), regions)
+
+    def test_manila_line_follows_the_printed_bend(self):
+        lines = json.loads(features.FEATURE_SOURCE.read_text())["convoy_lines"]
+        self.assertEqual(len(lines), 16)
+        line, = [row for row in lines if row["printed_name"] == "Manila Line"]
+        self.assertEqual(line["beneficiary_nation_id"], "usa")
+        self.assertEqual(line["maximum_ipp_loss"], 3)
+        self.assertEqual([end["node_id"] for end in line["endpoints"]],
+                         ["land_usa_san_francisco", "land_luzon_and_the_visayas"])
+        self.assertEqual(line["sea_zone_ids"], [
+            f"sea_p{number}" for number in (25, 24, 29, 37, 36, 35, 45, 43, 42, 51, 50)])
+
+    def test_authored_features_keep_reef_specific(self):
         authored = json.loads(features.FEATURE_SOURCE.read_text())
-        self.assertEqual(len(authored["convoy_lines"]), 15)
-        self.assertNotIn("Manila Line", [line["printed_name"] for line in authored["convoy_lines"]])
         arctic = next(line for line in authored["convoy_lines"] if line["printed_name"] == "Soviet Arctic Line")
         self.assertIsNone(arctic["maximum_ipp_loss"])
         self.assertEqual(arctic["loss_cap_status"], "no_numeric_cap_printed")

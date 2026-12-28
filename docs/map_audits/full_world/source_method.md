@@ -8,7 +8,7 @@ continents, seas and edge-wrap areas; not the Japan–China campaign projection.
 
 ## Source hierarchy
 
-1. `game_content/maps/gw36map.png`: original 9900 × 4888 board image. Crops are
+1. `game_content/maps/gw36map_full.png` (formerly `gw36map.png`): original 9900 × 4888 board image. Crops are
    diagnostic views of these pixels; none are generated illustrations.
 2. `game_content/rules/Global War 1936 v4.3 Rulebook.pdf`: mechanics and explicit
    lists, including victory cities, controlling canal zones and special routes.

@@ -68,8 +68,7 @@
         "name": "Canary Islands",
         "type": "land",
         "terrain": "mountain",
-        "ipp_value": 0,
-        "original_owner": "Spain"
+        "ipp_value": 0
       },
       "finding_ids": [
         "EA-074"
@@ -381,8 +380,7 @@
         "name": "Ifni",
         "type": "land",
         "terrain": "mountain",
-        "ipp_value": 0,
-        "original_owner": "Spain"
+        "ipp_value": 0
       },
       "finding_ids": [
         "EA-072"
@@ -691,8 +689,7 @@
         "name": "Rio de Oro",
         "type": "land",
         "terrain": "desert",
-        "ipp_value": 0,
-        "original_owner": "Spain"
+        "ipp_value": 0
       },
       "finding_ids": [
         "EA-073"
@@ -952,6 +949,39 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_canary_islands",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1690,
+            3130,
+            1990,
+            3290
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_chad",
       "values": {
         "terrain": "normal"
@@ -1007,6 +1037,39 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_esp_balearic_islands",
+      "values": {
+        "original_owner": "Spanish Nationalists",
+        "current_owner": "Spanish Nationalists"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2560,
+            2390,
+            2770,
+            2540
+          ],
+          "interpretation": "Red lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_esp_basque_country",
       "values": {
         "ipp_value": 0
@@ -1030,6 +1093,72 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_esp_basque_country",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2080,
+            2020,
+            2410,
+            2240
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_esp_catalonia",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2340,
+            2130,
+            2670,
+            2390
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_esp_eastern_andalucia",
       "values": {
         "ipp_value": 0
@@ -1047,6 +1176,39 @@
             3000
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_esp_eastern_andalucia",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2180,
+            2380,
+            2500,
+            2670
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
         }
       ]
     },
@@ -1108,6 +1270,39 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_esp_galicia_and_leon",
+      "values": {
+        "original_owner": "Spanish Nationalists",
+        "current_owner": "Spanish Nationalists"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1780,
+            2010,
+            2180,
+            2330
+          ],
+          "interpretation": "Red lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_esp_madrid",
       "values": {
         "terrain": "mountain"
@@ -1135,6 +1330,39 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_esp_madrid",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2100,
+            2190,
+            2380,
+            2490
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_esp_western_andalucia",
       "values": {
         "ipp_value": 0
@@ -1152,6 +1380,39 @@
             3000
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_esp_western_andalucia",
+      "values": {
+        "original_owner": "Spanish Nationalists",
+        "current_owner": "Spanish Nationalists"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1940,
+            2370,
+            2180,
+            2620
+          ],
+          "interpretation": "Red lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
         }
       ]
     },
@@ -1774,6 +2035,35 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_ifni",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2030,
+            3150,
+            2110,
+            3240
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_iran_northern_iran",
       "values": {
         "ipp_value": 0
@@ -2349,6 +2639,39 @@
     {
       "op": "set_node",
       "phase": 20,
+      "node_id": "land_rio_de_oro",
+      "values": {
+        "original_owner": "Spanish Republicans",
+        "current_owner": "Spanish Republicans"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            3250,
+            2165,
+            3510
+          ],
+          "interpretation": "Dark lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
       "node_id": "land_rom_central_romania",
       "values": {
         "node_facilities": [
@@ -2425,6 +2748,39 @@
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 9
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_spanish_morocco",
+      "values": {
+        "original_owner": "Spanish Nationalists",
+        "current_owner": "Spanish Nationalists"
+      },
+      "finding_ids": [
+        "EA-365"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2170,
+            2820,
+            2430,
+            2950
+          ],
+          "interpretation": "Red lower band."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 7,
+          "section": "0.2 Originally, Spain and Spanish Nationalists/Republicans"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "printed_page": 2
         }
       ]
     },
@@ -3250,6 +3606,29 @@
       "op": "remove_edge",
       "phase": 30,
       "source_id": "land_fra_picardy",
+      "target_id": "land_ger_bavaria",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-476"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2580,
+            1360,
+            2990,
+            1720
+          ],
+          "interpretation": "The borders meet only at the four-way junction with Belgium and Alsace-Lorraine near (2758,1489)."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_fra_picardy",
       "target_id": "sea_a23",
       "reciprocal": true,
       "values": {},
@@ -3266,6 +3645,29 @@
             2720,
             1770
           ]
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_fra_southern_france",
+      "target_id": "land_esp_basque_country",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-491"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2270,
+            1960,
+            2570,
+            2310
+          ],
+          "interpretation": "The two borders meet only at the four-way junction with Aquitaine and Catalonia near (2407,2160)."
         }
       ]
     },
@@ -3663,6 +4065,29 @@
     {
       "op": "remove_edge",
       "phase": 30,
+      "source_id": "land_latvia",
+      "target_id": "land_usr_leningrad",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-483"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3800,
+            560,
+            4350,
+            1060
+          ],
+          "interpretation": "The Leningrad circle reaches Estonia at (3998,787). The railway crosses Northern Belorussia before entering Latvia."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
       "source_id": "land_lower_egypt",
       "target_id": "sea_m9",
       "reciprocal": true,
@@ -3841,6 +4266,52 @@
             2980
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png"
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_northern_iraq",
+      "target_id": "land_saudi_arabia",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-190"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4530,
+            2620,
+            4920,
+            3110
+          ],
+          "interpretation": "Southern Iraq separates Saudi Arabia from Northern Iraq."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_northern_iraq",
+      "target_id": "land_transjordan",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-189"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4530,
+            2620,
+            4920,
+            3110
+          ],
+          "interpretation": "Southern Iraq separates Transjordan from Northern Iraq."
         }
       ]
     },
@@ -4071,29 +4542,6 @@
             4888
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_seas_south.png"
-        }
-      ]
-    },
-    {
-      "op": "remove_edge",
-      "phase": 30,
-      "source_id": "land_southern_iraq",
-      "target_id": "land_transjordan",
-      "reciprocal": true,
-      "values": {},
-      "finding_ids": [
-        "EA-177"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
         }
       ]
     },
@@ -4422,6 +4870,52 @@
     {
       "op": "remove_edge",
       "phase": 30,
+      "source_id": "land_usr_donets_kuban",
+      "target_id": "land_usr_stalingrad",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4560,
+            1280,
+            5050,
+            1770
+          ],
+          "interpretation": "The rail passes through Tula-Lipetsk between the Donets-Kuban border and the Stalingrad circle."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_tula_lipetsk",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4430,
+            1250,
+            4920,
+            1690
+          ],
+          "interpretation": "Orel-Kursk and Donets-Kuban share a curved boundary between these zones."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
       "source_id": "land_usr_gorky",
       "target_id": "land_usr_tula_lipetsk",
       "reciprocal": true,
@@ -4462,6 +4956,52 @@
             5380,
             2300
           ]
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4180,
+            1160,
+            4650,
+            1550
+          ],
+          "interpretation": "The northeast rail exits Kiev into Eastern Ukraine near (4386,1407) before reaching Orel-Kursk near (4442,1371)."
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_southern_belorussia",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3930,
+            1030,
+            4530,
+            1580
+          ],
+          "interpretation": "Western Ukraine continues across the Dnieper to its border with Eastern Ukraine north of Kiev."
         }
       ]
     },
@@ -4531,6 +5071,29 @@
             1550
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
+        }
+      ]
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_usr_moscow",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {},
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4190,
+            870,
+            4780,
+            1360
+          ],
+          "interpretation": "Kaluga Oblast extends east to Tula-Lipetsk, separating Orel-Kursk and the Moscow circle."
         }
       ]
     },
@@ -4886,7 +5449,8 @@
       "target_id": "land_oman",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-194"
@@ -4911,7 +5475,8 @@
       "target_id": "land_qatar",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-195"
@@ -5107,21 +5672,22 @@
       "target_id": "land_iran_southern_iran",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-188"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3850,
-            2050,
-            5580,
-            2980
+            4840,
+            2440,
+            5380,
+            3040
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png"
+          "interpretation": "The railway enters Northern Iran before turning south. No track crosses directly from Azerbaijan into Southern Iran."
         }
       ]
     },
@@ -5183,7 +5749,8 @@
       "target_id": "land_italian_somaliland",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-504"
@@ -5259,7 +5826,8 @@
       "target_id": "land_chad",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-501"
@@ -5274,6 +5842,16 @@
             4480,
             4460
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2830,
+            3510,
+            3750,
+            4200
+          ],
+          "interpretation": "The Cameroon border is south of the impassable Sahara."
         }
       ]
     },
@@ -5461,13 +6039,77 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_cyrenaica",
-      "target_id": "land_western_egypt",
+      "target_id": "land_chad",
       "reciprocal": true,
       "values": {
+        "passable": false,
         "railway_connection": false
       },
       "finding_ids": [
-        "EA-497"
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3420,
+            3180,
+            3890,
+            3750
+          ],
+          "interpretation": "The diagonal south of Cyrenaica is fully shaded."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_cyrenaica",
+      "target_id": "land_sudan",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3610,
+            3150,
+            4070,
+            3780
+          ],
+          "interpretation": "The stepped border east of Chad, below Western Egypt, is fully shaded."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_cyrenaica",
+      "target_id": "land_western_egypt",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false,
+        "passable": true
+      },
+      "finding_ids": [
+        "EA-497",
+        "EA-364"
       ],
       "evidence": [
         {
@@ -5479,6 +6121,21 @@
             4790,
             4000
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3590,
+            3030,
+            4210,
+            3470
+          ],
+          "interpretation": "Open land connects the roundels south of Tobruk and north of the Sahara."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -5579,14 +6236,28 @@
       "source_id": "land_dahomey",
       "target_id": "land_niger",
       "reciprocal": true,
-      "values": {},
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
       "finding_ids": [
-        "EA-144"
+        "EA-144",
+        "EA-363"
       ],
       "evidence": [
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 10
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2400,
+            3500,
+            3200,
+            4010
+          ],
+          "interpretation": "The boundary follows the river on the east side of Dahomey. No track crosses it."
         }
       ]
     },
@@ -5654,7 +6325,8 @@
       "target_id": "land_ger_western_germany",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-181"
@@ -5784,7 +6456,8 @@
           "sea_i5"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-258"
@@ -5799,6 +6472,11 @@
             3910
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -5809,7 +6487,8 @@
       "target_id": "land_esp_basque_country",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-489"
@@ -5834,7 +6513,8 @@
       "target_id": "land_portugal",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-488"
@@ -5953,7 +6633,8 @@
       "target_id": "land_fin_viipuri_province",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-480"
@@ -5978,7 +6659,8 @@
       "target_id": "land_usr_kola",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-481"
@@ -6152,7 +6834,8 @@
       "target_id": "land_usr_leningrad",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-482"
@@ -6217,7 +6900,8 @@
       "target_id": "land_switzerland",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-186"
@@ -6242,7 +6926,8 @@
       "target_id": "land_esp_basque_country",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-490"
@@ -6313,7 +6998,8 @@
           "sea_m3"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-254"
@@ -6328,6 +7014,11 @@
             3300
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -6384,7 +7075,8 @@
       "target_id": "land_fra_aquitaine",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-184"
@@ -6512,21 +7204,22 @@
       "target_id": "land_fra_alsace_lorraine",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-185"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            2220,
-            1180,
-            3070,
-            2110
+            2470,
+            1380,
+            2960,
+            1790
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_france.png"
+          "interpretation": "The rail exits the Paris circle into Alsace-Lorraine south of its untracked Picardy border."
         }
       ]
     },
@@ -6561,31 +7254,6 @@
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 7
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_fra_picardy",
-      "target_id": "land_ger_bavaria",
-      "reciprocal": true,
-      "values": {
-        "railway_connection": false
-      },
-      "finding_ids": [
-        "EA-476"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_france_germany.png",
-          "rectangle": [
-            2520,
-            1100,
-            3420,
-            1900
-          ]
         }
       ]
     },
@@ -6633,35 +7301,11 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_fra_southern_france",
-      "target_id": "land_esp_basque_country",
-      "reciprocal": true,
-      "values": {
-        "railway_connection": false
-      },
-      "finding_ids": [
-        "EA-491"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_iberia.png",
-          "rectangle": [
-            1700,
-            2000,
-            2850,
-            2800
-          ]
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_fra_southern_france",
       "target_id": "land_esp_catalonia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-492"
@@ -6846,10 +7490,12 @@
       "target_id": "land_western_algeria",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
-        "EA-493"
+        "EA-493",
+        "EA-364"
       ],
       "evidence": [
         {
@@ -6861,6 +7507,21 @@
             3940,
             3890
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2110,
+            2920,
+            2620,
+            3300
+          ],
+          "interpretation": "The mountain and desert meet north of the Sahara margin."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -6911,7 +7572,8 @@
       "target_id": "land_british_somaliland",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-502"
@@ -6953,7 +7615,8 @@
       "target_id": "land_eritrea",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-503"
@@ -7007,7 +7670,8 @@
           "sea_a23"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-252"
@@ -7022,6 +7686,11 @@
             3000
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -7126,7 +7795,8 @@
       "values": {
         "narrow_crossings": 2,
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-516"
@@ -7135,6 +7805,11 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -7147,7 +7822,8 @@
       "values": {
         "narrow_crossings": 2,
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-516"
@@ -7156,6 +7832,11 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -7381,7 +8062,8 @@
       "target_id": "land_cze_bohemia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-473"
@@ -7406,7 +8088,8 @@
       "target_id": "land_ger_bavaria",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-472"
@@ -7431,7 +8114,8 @@
       "target_id": "land_ger_western_germany",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-471"
@@ -7456,7 +8140,8 @@
       "target_id": "land_cze_bohemia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-474"
@@ -7532,21 +8217,22 @@
       "target_id": "land_pol_dolnoslaskie",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-475"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_poland_carpathians.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3450,
-            1120,
-            4300,
-            2000
-          ]
+            3220,
+            1160,
+            3700,
+            1570
+          ],
+          "interpretation": "The line crosses West Poland between (3529,1365) and (3570,1350). No track crosses directly into Dolnoslaskie from Eastern Germany."
         }
       ]
     },
@@ -7609,7 +8295,8 @@
           "sea_m2"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-256"
@@ -7624,6 +8311,11 @@
             3300
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -7762,7 +8454,8 @@
       "target_id": "land_albania",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-479"
@@ -7827,7 +8520,8 @@
       "target_id": "land_gre_thessaly",
       "reciprocal": true,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       },
       "finding_ids": [
         "EA-526"
@@ -7836,6 +8530,16 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3490,
+            2260,
+            3920,
+            2700
+          ],
+          "interpretation": "The line stops at Thessaly, short of the isthmus."
         }
       ]
     },
@@ -8197,7 +8901,8 @@
       "target_id": "land_yug_western_yugoslavia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-478"
@@ -8274,7 +8979,8 @@
           "sea_m9"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-257"
@@ -8289,6 +8995,11 @@
             3200
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -8541,7 +9252,8 @@
           "sea_m6"
         ],
         "railway_connection": false,
-        "narrow_crossing": true
+        "narrow_crossing": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-255"
@@ -8556,6 +9268,11 @@
             3300
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 16,
+          "section": "1.9"
         }
       ]
     },
@@ -8652,7 +9369,8 @@
       "target_id": "land_tanganyika",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-505"
@@ -8760,7 +9478,8 @@
       "target_id": "land_french_sudan",
       "reciprocal": true,
       "values": {
-        "passable": true
+        "passable": true,
+        "railway_connection": false
       },
       "finding_ids": [
         "EA-537"
@@ -8769,6 +9488,16 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_round2_sudan_west.png"
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2080,
+            3520,
+            2620,
+            3960
+          ],
+          "interpretation": "The western spur ends inside French Sudan, north of the Ivory Coast boundary."
         }
       ]
     },
@@ -8873,7 +9602,8 @@
       "target_id": "land_saudi_arabia",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-192"
@@ -8921,35 +9651,11 @@
       "target_id": "land_pol_podlachia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-484"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_finland_baltic.png",
-          "rectangle": [
-            3550,
-            0,
-            4380,
-            1550
-          ]
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_latvia",
-      "target_id": "land_usr_leningrad",
-      "reciprocal": true,
-      "values": {
-        "railway_connection": true
-      },
-      "finding_ids": [
-        "EA-483"
       ],
       "evidence": [
         {
@@ -9683,7 +10389,8 @@
       "target_id": "land_swe_gotaland",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-183"
@@ -9725,7 +10432,8 @@
       "target_id": "land_swe_norrland",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-182"
@@ -9899,7 +10607,8 @@
       "target_id": "land_azerbaijan",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-187"
@@ -9921,31 +10630,6 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_northern_iraq",
-      "target_id": "land_saudi_arabia",
-      "reciprocal": true,
-      "values": {
-        "railway_connection": false
-      },
-      "finding_ids": [
-        "EA-190"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_northern_iraq",
       "target_id": "land_syria",
       "reciprocal": true,
       "values": {},
@@ -9956,31 +10640,6 @@
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 9
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_northern_iraq",
-      "target_id": "land_transjordan",
-      "reciprocal": true,
-      "values": {
-        "railway_connection": false
-      },
-      "finding_ids": [
-        "EA-189"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
         }
       ]
     },
@@ -10008,7 +10667,8 @@
       "target_id": "land_eritrea",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-498"
@@ -10159,7 +10819,8 @@
       "target_id": "land_rom_bessarabia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-487"
@@ -10184,7 +10845,8 @@
       "target_id": "land_rom_central_romania",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-486"
@@ -10226,7 +10888,8 @@
       "target_id": "land_usr_southern_belorussia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-551"
@@ -10241,6 +10904,16 @@
             4170,
             1780
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3740,
+            940,
+            4100,
+            1250
+          ],
+          "interpretation": "This crossing lies north of the Pripet Marshes."
         }
       ]
     },
@@ -10285,7 +10958,8 @@
       "target_id": "land_pol_lubelskie",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-485"
@@ -10500,6 +11174,38 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_round2_sahara.png"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_rio_de_oro",
+      "target_id": "land_western_algeria",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-529",
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2110,
+            3160,
+            2260,
+            3320
+          ],
+          "interpretation": "The north-south border at x2152 runs from y3237 to y3267, where Mauritania begins."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -10795,7 +11501,8 @@
       "target_id": "land_portuguese_east_africa",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-197"
@@ -10857,13 +11564,77 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_southern_algeria",
-      "target_id": "land_tripolitania",
+      "target_id": "land_french_sudan",
       "reciprocal": true,
       "values": {
+        "passable": false,
         "railway_connection": false
       },
       "finding_ids": [
-        "EA-496"
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2300,
+            3100,
+            2970,
+            3750
+          ],
+          "interpretation": "The boundary ends at the Niger junction inside the shaded belt."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_southern_algeria",
+      "target_id": "land_niger",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2710,
+            3120,
+            3230,
+            3740
+          ],
+          "interpretation": "The diagonal to the Libyan frontier lies in the shaded belt."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_southern_algeria",
+      "target_id": "land_tripolitania",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false,
+        "passable": true
+      },
+      "finding_ids": [
+        "EA-496",
+        "EA-364"
       ],
       "evidence": [
         {
@@ -10875,6 +11646,21 @@
             3940,
             3890
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2720,
+            3060,
+            3460,
+            3460
+          ],
+          "interpretation": "The northern part of the border is clear."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -10902,7 +11688,8 @@
       "target_id": "land_saudi_arabia",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-191"
@@ -10917,6 +11704,32 @@
             3910
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_southern_iraq",
+      "target_id": "land_transjordan",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false,
+        "passable": true
+      },
+      "finding_ids": [
+        "EA-177"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4470,
+            2570,
+            5000,
+            3170
+          ],
+          "interpretation": "A border runs south from Syria to Saudi Arabia along the western side of Southern Iraq, from (4620,2915) to (4630,2990)."
         }
       ]
     },
@@ -10950,7 +11763,8 @@
       "target_id": "land_cape_town",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-196"
@@ -10965,6 +11779,16 @@
             4840
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png"
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3020,
+            4200,
+            3850,
+            4800
+          ],
+          "interpretation": "The common boundary remains open east of the Namib Desert."
         }
       ]
     },
@@ -11084,7 +11908,8 @@
       "target_id": "land_belgian_congo",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-500"
@@ -11143,7 +11968,8 @@
       "target_id": "land_tanganyika",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-499"
@@ -11300,7 +12126,8 @@
       "target_id": "land_aut_austria",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-477"
@@ -11496,7 +12323,8 @@
       "target_id": "land_lower_egypt",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-506"
@@ -11511,6 +12339,16 @@
             5460,
             3910
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4260,
+            3050,
+            4660,
+            3370
+          ],
+          "interpretation": "The border across Sinai is clear of the Qattara Depression."
         }
       ]
     },
@@ -11521,7 +12359,8 @@
       "target_id": "land_saudi_arabia",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
         "EA-193"
@@ -11566,6 +12405,68 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_tripolitania",
+      "target_id": "land_chad",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3260,
+            3180,
+            3670,
+            3760
+          ],
+          "interpretation": "The short section between Niger and Cyrenaica is fully shaded."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_tripolitania",
+      "target_id": "land_niger",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2910,
+            3140,
+            3460,
+            3740
+          ],
+          "interpretation": "The border west of the Chad junction lies inside the shaded belt."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_tripolitania",
       "target_id": "sea_m4",
       "reciprocal": true,
       "values": {},
@@ -11592,10 +12493,14 @@
       "target_id": "land_southern_algeria",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": true,
+        "passable": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
       },
       "finding_ids": [
-        "EA-495"
+        "EA-495",
+        "EA-364"
       ],
       "evidence": [
         {
@@ -11607,6 +12512,21 @@
             3940,
             3890
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2770,
+            2920,
+            3150,
+            3280
+          ],
+          "interpretation": "The white track crosses at (2938,3073) and ends inside Southern Algeria near (2910,3108)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -11617,10 +12537,12 @@
       "target_id": "land_tripolitania",
       "reciprocal": true,
       "values": {
-        "railway_connection": false
+        "railway_connection": false,
+        "passable": true
       },
       "finding_ids": [
-        "EA-494"
+        "EA-494",
+        "EA-364"
       ],
       "evidence": [
         {
@@ -11632,6 +12554,21 @@
             3940,
             3890
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2900,
+            2930,
+            3450,
+            3390
+          ],
+          "interpretation": "The boundary west of Tripoli is clear."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -11871,7 +12808,8 @@
       "target_id": "land_tur_eastern_anatolia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-368"
@@ -11939,6 +12877,32 @@
             2300
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_usr_donets_kuban",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4410,
+            1170,
+            4890,
+            1740
+          ],
+          "interpretation": "The curved boundary runs from (4660,1486) to (4738,1475). No track crosses it."
         }
       ]
     },
@@ -12056,14 +13020,28 @@
       "source_id": "land_usr_kalmytskaya",
       "target_id": "land_usr_tula_lipetsk",
       "reciprocal": true,
-      "values": {},
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
       "finding_ids": [
-        "EA-161"
+        "EA-161",
+        "EA-363"
       ],
       "evidence": [
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 11
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4610,
+            1490,
+            4960,
+            1840
+          ],
+          "interpretation": "The common boundary is south of the reservoir. The southern line enters Kalmytskaya directly from Stalingrad farther east."
         }
       ]
     },
@@ -12112,14 +13090,44 @@
     {
       "op": "set_edge",
       "phase": 40,
+      "source_id": "land_usr_kaluga_oblast",
+      "target_id": "land_usr_tula_lipetsk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4320,
+            910,
+            4890,
+            1370
+          ],
+          "interpretation": "The boundary between the Moscow and Orel-Kursk junctions runs from (4575,1138) to (4549,1179). The railroad stays west of it."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
       "source_id": "land_usr_karelia",
       "target_id": "land_usr_western_russia",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
       },
       "finding_ids": [
-        "EA-507"
+        "EA-507",
+        "EA-366"
       ],
       "evidence": [
         {
@@ -12131,6 +13139,31 @@
             5230,
             1600
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3990,
+            400,
+            4730,
+            980
+          ],
+          "interpretation": "Land is traversable on each side of the canal."
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4080,
+            490,
+            4500,
+            840
+          ],
+          "interpretation": "The yellow line crosses near (4327,648) just south of the canal."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -12250,7 +13283,8 @@
       "target_id": "land_usr_gorky",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-509"
@@ -12275,7 +13309,8 @@
       "target_id": "land_usr_saratov",
       "reciprocal": true,
       "values": {
-        "railway_connection": true
+        "railway_connection": true,
+        "passable": true
       },
       "finding_ids": [
         "EA-510"
@@ -12376,6 +13411,32 @@
             5910,
             620
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_usr_orel_kursk",
+      "target_id": "land_usr_smolensk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4070,
+            840,
+            4690,
+            1370
+          ],
+          "interpretation": "The southern arc of Smolensk runs from (4255,1140) to (4377,1105) along Orel-Kursk. The railroad passes south of the arc."
         }
       ]
     },
@@ -12493,14 +13554,28 @@
       "source_id": "land_usr_southern_ukraine",
       "target_id": "land_usr_taurida",
       "reciprocal": true,
-      "values": {},
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
       "finding_ids": [
-        "EA-165"
+        "EA-165",
+        "EA-363"
       ],
       "evidence": [
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 11
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4230,
+            1500,
+            4650,
+            1900
+          ],
+          "interpretation": "Tracks from Southern Ukraine and Taurida cross separately into Eastern Ukraine. No track crosses their shared boundary."
         }
       ]
     },
@@ -12695,6 +13770,130 @@
             5910,
             620
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_western_algeria",
+      "target_id": "land_french_sudan",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2200,
+            3150,
+            2660,
+            3720
+          ],
+          "interpretation": "The diagonal between Mauritania and Southern Algeria lies in the Sahara."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_western_egypt",
+      "target_id": "land_nubia",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3820,
+            3100,
+            4480,
+            3690
+          ],
+          "interpretation": "The Sahara reaches the Nile where the boundary meets Upper Egypt."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_western_egypt",
+      "target_id": "land_sudan",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3820,
+            3100,
+            4260,
+            3790
+          ],
+          "interpretation": "The horizontal boundary west of Nubia is fully shaded."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_western_egypt",
+      "target_id": "land_upper_egypt",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3820,
+            3100,
+            4480,
+            3540
+          ],
+          "interpretation": "The shaded rim follows the Nile from Lower Egypt to Nubia. Qattara and the Sahara close the western approach."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -14275,11 +15474,37 @@
     {
       "op": "set_edge",
       "phase": 50,
+      "source_id": "land_bechuanaland",
+      "target_id": "land_cape_town",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3560,
+            4340,
+            4070,
+            4780
+          ],
+          "interpretation": "The line reaches South Africa at (3869,4608), then Cape Town at (3736,4676) south of the junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
       "source_id": "land_belgian_congo",
       "target_id": "land_cameroon",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "cameroon"
       },
       "finding_ids": [
         "EA-556"
@@ -14329,7 +15554,8 @@
       "target_id": "land_oubangui_chari",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "oubangui_chari"
       },
       "finding_ids": [
         "EA-555"
@@ -14404,7 +15630,8 @@
       "target_id": "land_nigeria",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "niger"
       },
       "finding_ids": [
         "EA-553"
@@ -14812,7 +16039,8 @@
       "target_id": "land_nigeria",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "niger"
       },
       "finding_ids": [
         "EA-552"
@@ -16798,7 +18026,8 @@
       "target_id": "land_upper_egypt",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "nile"
       },
       "finding_ids": [
         "EA-558"
@@ -17105,7 +18334,12 @@
       "target_id": "land_dahomey",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "niger",
+        "river_banks": [
+          "land_niger",
+          "land_dahomey"
+        ]
       },
       "finding_ids": [
         "EA-560"
@@ -17120,6 +18354,16 @@
             4480,
             4460
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2600,
+            3690,
+            2900,
+            3900
+          ],
+          "note": "The Niger follows the border from (2715,3783) to (2772,3809)."
         }
       ]
     },
@@ -17683,6 +18927,38 @@
             4170,
             1780
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_pol_lubelskie",
+      "target_id": "land_usr_western_ukraine",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363",
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3840,
+            1100,
+            4240,
+            1510
+          ],
+          "interpretation": "The short boundary from (4049,1304) to (4041,1312) lies entirely in the marsh. No rail crosses it."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -18420,7 +19696,8 @@
       "target_id": "land_nubia",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "nile"
       },
       "finding_ids": [
         "EA-559"
@@ -19064,7 +20341,8 @@
       "target_id": "land_nubia",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": true,
+        "river_channel_id": "nile"
       },
       "finding_ids": [
         "EA-557"
@@ -19136,6 +20414,64 @@
       "op": "set_edge",
       "phase": 50,
       "source_id": "land_usr_donets_kuban",
+      "target_id": "land_usr_taurida",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4380,
+            1470,
+            4810,
+            1860
+          ],
+          "interpretation": "Neither branch crosses the shared boundary. Both cross separately from Eastern Ukraine."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_donets_kuban",
+      "target_id": "land_usr_tula_lipetsk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4560,
+            1180,
+            5030,
+            1770
+          ],
+          "interpretation": "The line leaves Donets-Kuban near (4770,1638), before crossing the river."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_donets_kuban",
       "target_id": "sea_m11",
       "reciprocal": false,
       "values": {
@@ -19154,6 +20490,262 @@
             2300
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_donets_kuban",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4350,
+            1330,
+            4850,
+            1800
+          ],
+          "interpretation": "The line crosses at (4648,1604), north of the Taurida junction at (4643,1618)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_kiev",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4160,
+            1280,
+            4630,
+            1620
+          ],
+          "interpretation": "The northern line crosses near (4386,1407) and the southern line near (4399,1558)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4210,
+            1150,
+            4730,
+            1580
+          ],
+          "interpretation": "Two yellow tracks cross, one near (4442,1371) and another near (4565,1425)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_southern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            1310,
+            4650,
+            1780
+          ],
+          "interpretation": "The track crosses near (4431,1645), northwest of the Taurida junction."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_taurida",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4370,
+            1410,
+            4750,
+            1850
+          ],
+          "interpretation": "The southern branch crosses at (4535,1633), west of the Donets-Kuban junction."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_gorky",
+      "target_id": "land_usr_saratov",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4590,
+            820,
+            5290,
+            1470
+          ],
+          "interpretation": "The line from Saratov enters Ural at (5050,1273), south of the tip of Gorky."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kalmytskaya",
+      "target_id": "land_usr_stalingrad",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4600,
+            1440,
+            5050,
+            1860
+          ],
+          "interpretation": "The southbound track leaves the Stalingrad circle near (4845,1695), east of the Tula-Lipetsk junction."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kaluga_oblast",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4190,
+            880,
+            4720,
+            1360
+          ],
+          "interpretation": "The southbound track from Moscow crosses at (4526,1179). A second track from Southern Belorussia crosses near (4430,1140)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -19179,6 +20771,63 @@
             5230,
             1600
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_leningrad",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4080,
+            500,
+            4450,
+            790
+          ],
+          "interpretation": "The Leningrad line goes through Western Russia before entering Karelia."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_northern_russia",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4160,
+            344,
+            4840,
+            700
+          ],
+          "interpretation": "The yellow line crosses near (4560,510), east of the White Sea port."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -19229,6 +20878,39 @@
             5230,
             1600
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_western_ukraine",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3970,
+            1280,
+            4460,
+            1600
+          ],
+          "interpretation": "Two yellow lines cross the western half of the Kiev circle."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -19286,6 +20968,38 @@
       "op": "set_edge",
       "phase": 50,
       "source_id": "land_usr_leningrad",
+      "target_id": "land_usr_western_russia",
+      "reciprocal": true,
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4010,
+            510,
+            4580,
+            950
+          ],
+          "interpretation": "The yellow line exits Leningrad towards Western Russia near (4200,705)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_leningrad",
       "target_id": "sea_a14",
       "reciprocal": false,
       "values": {
@@ -19304,6 +21018,39 @@
             1550
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_moscow",
+      "target_id": "land_usr_kaluga_oblast",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4180,
+            850,
+            4690,
+            1330
+          ],
+          "interpretation": "The southbound yellow line leaves the Moscow circle at (4555,1126) into Kaluga Oblast."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
         }
       ]
     },
@@ -19510,6 +21257,84 @@
     {
       "op": "set_edge",
       "phase": 50,
+      "source_id": "land_usr_southern_belorussia",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363",
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3970,
+            1020,
+            4690,
+            1400
+          ],
+          "interpretation": "The eastbound track crosses the border at (4254,1193), well north of the marshes."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_southern_belorussia",
+      "target_id": "land_usr_western_ukraine",
+      "reciprocal": true,
+      "values": {
+        "passable": false,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad",
+        "rail_through_impassable": true
+      },
+      "finding_ids": [
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3900,
+            1060,
+            4390,
+            1540
+          ],
+          "interpretation": "The boundary lies in the Pripet Marshes. A yellow checked line crosses near (4136,1297)."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-039",
+          "interpretation": "An intact printed line permits strategic rail movement through impassable terrain. A destroyed line cannot be rebuilt."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
       "source_id": "land_usr_southern_ukraine",
       "target_id": "sea_m10",
       "reciprocal": false,
@@ -19535,6 +21360,39 @@
     {
       "op": "set_edge",
       "phase": 50,
+      "source_id": "land_usr_tula_lipetsk",
+      "target_id": "land_usr_stalingrad",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4560,
+            1180,
+            5030,
+            1770
+          ],
+          "interpretation": "The western line enters the Stalingrad circle at (4800,1630). A northern line also connects these zones."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
       "source_id": "land_usr_vyatka",
       "target_id": "sea_a9",
       "reciprocal": false,
@@ -19554,6 +21412,45 @@
             5910,
             620
           ]
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_western_ukraine",
+      "target_id": "land_usr_eastern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "EA-363",
+        "EA-364"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3970,
+            1180,
+            4580,
+            1570
+          ],
+          "interpretation": "The line crosses at (4233,1360), north of Kiev and south of the marshes. The rulebook gives this direct crossing as an example."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 10,
+          "section": "1.6"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 11,
+          "section": "1.7"
         }
       ]
     },
@@ -21260,6 +23157,30 @@
       "op": "set_edge",
       "phase": 60,
       "source_id": "land_usr_donets_kuban",
+      "target_id": "land_usr_taurida",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_donets_kuban",
       "target_id": "land_usr_tula_lipetsk",
       "reciprocal": false,
       "values": {
@@ -21392,6 +23313,132 @@
     {
       "op": "set_edge",
       "phase": 60,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_leningrad",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-366"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3910,
+            340,
+            4800,
+            1000
+          ],
+          "interpretation": "The Baltic–White Sea Canal is within Karelia. The destination row gives no river border from Karelia."
+        },
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_northern_russia",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-366"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3910,
+            340,
+            4800,
+            1000
+          ],
+          "interpretation": "The Baltic–White Sea Canal is within Karelia. The destination row gives no river border from Karelia."
+        },
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_western_russia",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-366"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3910,
+            340,
+            4800,
+            1000
+          ],
+          "interpretation": "The Baltic–White Sea Canal is within Karelia. The destination row gives no river border from Karelia."
+        },
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_eastern_ukraine",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
       "source_id": "land_usr_moscow",
       "target_id": "land_usr_gorky",
       "reciprocal": false,
@@ -21500,6 +23547,30 @@
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 11
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_southern_belorussia",
+      "target_id": "land_usr_orel_kursk",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
         }
       ]
     },
@@ -21633,6 +23704,30 @@
         {
           "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
           "printed_page": 11
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 60,
+      "source_id": "land_usr_western_ukraine",
+      "target_id": "land_usr_eastern_ukraine",
+      "reciprocal": false,
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "EA-363"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "printed_page": 11
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "printed_page": 12,
+          "section": "1.7.6"
         }
       ]
     },
@@ -22805,8 +24900,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-177": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "The southern Iraqi boundary reaches Transjordan. The northern boundary stops at Syria."
     },
     "EA-178": {
       "status": "implemented",
@@ -22838,7 +24933,7 @@
     },
     "EA-185": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "The rail exits the Paris circle into Alsace-Lorraine south of its untracked Picardy border."
     },
     "EA-186": {
       "status": "implemented",
@@ -22850,15 +24945,15 @@
     },
     "EA-188": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "The railway enters Northern Iran before turning south. No track crosses directly from Azerbaijan into Southern Iran."
     },
     "EA-189": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "Southern Iraq separates Transjordan from Northern Iraq."
     },
     "EA-190": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "Southern Iraq separates Saudi Arabia from Northern Iraq."
     },
     "EA-191": {
       "status": "implemented",
@@ -23549,20 +25644,20 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-363": {
-      "status": "deferred_uncertain",
-      "reason": "Remaining field-specific interpretation limits"
+      "status": "implemented",
+      "reason": "Resolved the flagged contacts and rail crossings from the printed map. Each review applies only to the recorded fields."
     },
     "EA-364": {
-      "status": "deferred_uncertain",
-      "reason": "Impassable Sahara and Pripet boundary routing"
+      "status": "implemented",
+      "reason": "Retained physical borders where the Sahara or Pripet Marshes prevent ground movement. RCL-039 permits the printed rail across the marshes while intact."
     },
     "EA-365": {
-      "status": "deferred_uncertain",
-      "reason": "Spain original nationality versus civil-war setup"
+      "status": "implemented",
+      "reason": "Printed factions identify original ownership. The 1936 hints match the setup chart where it lists units. Ifni uses its roundel. Spain groups both factions. The postwar names do not apply yet."
     },
     "EA-366": {
-      "status": "deferred_uncertain",
-      "reason": "Karelia river-table wording"
+      "status": "implemented",
+      "reason": "The canal lies inside Karelia. Its three river penalties apply on entry, consistent with the reverse glossary rows."
     },
     "EA-367": {
       "status": "implemented",
@@ -23998,11 +26093,11 @@
     },
     "EA-475": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "The line crosses West Poland between (3529,1365) and (3570,1350). No track crosses directly into Dolnoslaskie from Eastern Germany."
     },
     "EA-476": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "The borders meet only at the four-way junction with Belgium and Alsace-Lorraine near (2758,1489)."
     },
     "EA-477": {
       "status": "implemented",
@@ -24029,8 +26124,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-483": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "The Leningrad circle reaches Estonia at (3998,787). The railway crosses Northern Belorussia before entering Latvia."
     },
     "EA-484": {
       "status": "implemented",
@@ -24061,8 +26156,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-491": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "The two borders meet only at the four-way junction with Aquitaine and Catalonia near (2407,2160)."
     },
     "EA-492": {
       "status": "implemented",
@@ -24162,7 +26257,7 @@
     },
     "EA-516": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Both capacity-two crossings traverse A17. The blocker sets are in geographic_features.json."
     },
     "EA-517": {
       "status": "implemented",
@@ -24202,7 +26297,7 @@
     },
     "EA-526": {
       "status": "implemented",
-      "reason": "Confirmed contacts are implemented; ambiguous candidate contacts and rail fields are deferred individually."
+      "reason": "The Peloponnese shares a land border with Thessaly. No railroad crosses it."
     },
     "EA-527": {
       "status": "implemented",
@@ -24214,7 +26309,7 @@
     },
     "EA-529": {
       "status": "implemented",
-      "reason": "Confirmed contacts are implemented; ambiguous candidate contacts and rail fields are deferred individually."
+      "reason": "Rio de Oro touches Western Algeria for about 30 pixels. The Sahara blocks ground movement."
     },
     "EA-530": {
       "status": "implemented",
@@ -24226,7 +26321,7 @@
     },
     "EA-532": {
       "status": "implemented",
-      "reason": "Confirmed contacts are implemented; ambiguous candidate contacts and rail fields are deferred individually."
+      "reason": "Western Algeria separates Mauritania from French Morocco. No direct connection."
     },
     "EA-533": {
       "status": "implemented",
@@ -24246,7 +26341,7 @@
     },
     "EA-537": {
       "status": "implemented",
-      "reason": "Confirmed contacts are implemented; ambiguous candidate contacts and rail fields are deferred individually."
+      "reason": "The Ivory Coast and French Sudan share a border without rail."
     },
     "EA-538": {
       "status": "implemented",
@@ -24705,8 +26800,8 @@
       "reason": "Implemented by the canonical physical-facility registry from the 2026-10-06 naval re-audit; not duplicated on regional coast operations."
     },
     "EA-652": {
-      "status": "deferred_uncertain",
-      "reason": "Cape Town type conflict remains unresolved. Separately approved coast geography is retained; no port/dockyard alternative is chosen, and the coast inventory is explicitly partial."
+      "status": "implemented",
+      "reason": "The Cape Town symbol identifies a minor dockyard on A54 in the naval facility registry. The supply example uses the same range for either minor facility."
     },
     "EA-653": {
       "status": "superseded",
@@ -24749,237 +26844,7 @@
       "reason": "Implemented by the canonical physical-facility registry from the 2026-10-06 naval re-audit; not duplicated on regional coast operations."
     }
   },
-  "deferred_items": [
-    {
-      "finding_id": "EA-363",
-      "field": "coverage",
-      "node_ids": [
-        "land_gbr_scotland",
-        "land_gbr_northern_england",
-        "land_gbr_southern_england",
-        "land_gbr_london",
-        "land_ireland",
-        "land_esp_galicia_and_leon",
-        "land_esp_basque_country",
-        "land_esp_catalonia",
-        "land_esp_madrid",
-        "land_esp_western_andalucia",
-        "land_esp_eastern_andalucia",
-        "land_esp_balearic_islands",
-        "land_gibraltar",
-        "land_portugal",
-        "land_fra_normandy",
-        "land_fra_picardy",
-        "land_fra_paris",
-        "land_fra_aquitaine",
-        "land_fra_southern_france",
-        "land_fra_alsace_lorraine",
-        "land_neu_belgium",
-        "land_neu_netherlands",
-        "land_ger_western_germany",
-        "land_ger_eastern_germany",
-        "land_ger_bavaria",
-        "land_ger_berlin",
-        "land_aut_austria",
-        "land_cze_bohemia",
-        "land_switzerland",
-        "land_ita_northern_italy",
-        "land_ita_rome",
-        "land_ita_lazio",
-        "land_ita_southern_italy",
-        "land_fra_corsica",
-        "land_ita_sardinia",
-        "land_denmark",
-        "land_nor_southern_norway",
-        "land_nor_trondelag",
-        "land_swe_norrland",
-        "land_swe_gotaland",
-        "land_fin_lapland",
-        "land_fin_southern_finland",
-        "land_fin_viipuri_province",
-        "land_estonia",
-        "land_latvia",
-        "land_lithuania",
-        "land_ger_konigsberg",
-        "land_pol_west_poland",
-        "land_pol_podlachia",
-        "land_pol_lubelskie",
-        "land_pol_warsaw",
-        "land_pol_dolnoslaskie",
-        "land_pol_east_poland",
-        "land_cze_slovakia",
-        "land_hun_hungary",
-        "land_rom_central_romania",
-        "land_rom_bessarabia",
-        "land_bulgaria",
-        "land_yug_western_yugoslavia",
-        "land_yug_eastern_yugoslavia",
-        "land_albania",
-        "land_gre_macedonia",
-        "land_gre_thessaly",
-        "land_tur_istanbul",
-        "land_tur_karadeniz",
-        "land_tur_ankara",
-        "land_tur_akdeniz",
-        "land_tur_eastern_anatolia",
-        "land_azerbaijan",
-        "land_iran_northern_iran",
-        "land_iran_southern_iran",
-        "land_northern_iraq",
-        "land_syria",
-        "land_southern_iraq",
-        "land_transjordan",
-        "land_kuwait",
-        "land_qatar",
-        "land_oman",
-        "land_aden",
-        "land_saudi_arabia",
-        "land_spanish_morocco",
-        "land_french_morocco",
-        "land_northern_algeria",
-        "land_western_algeria",
-        "land_southern_algeria",
-        "land_tunisia",
-        "land_tripoli",
-        "land_tripolitania",
-        "land_cyrenaica",
-        "land_tobruk",
-        "land_western_egypt",
-        "land_lower_egypt",
-        "land_upper_egypt",
-        "land_nubia",
-        "land_cyprus",
-        "land_french_sudan",
-        "land_niger",
-        "land_dahomey",
-        "land_nigeria",
-        "land_cameroon",
-        "land_chad",
-        "land_oubangui_chari",
-        "land_belgian_congo",
-        "land_sudan",
-        "land_eritrea",
-        "land_abyssinia",
-        "land_french_somaliland",
-        "land_british_somaliland",
-        "land_italian_somaliland",
-        "land_tanganyika",
-        "land_angola",
-        "land_rhodesia",
-        "land_portuguese_east_africa",
-        "land_southwest_africa",
-        "land_bechuanaland",
-        "land_cape_town",
-        "land_south_africa",
-        "land_madagascar",
-        "land_mauritius",
-        "land_seychelles",
-        "land_usr_karelia",
-        "land_usr_northern_russia",
-        "land_usr_yaroslavl",
-        "land_usr_leningrad",
-        "land_usr_western_russia",
-        "land_usr_northern_belorussia",
-        "land_usr_southern_belorussia",
-        "land_usr_smolensk",
-        "land_usr_kaluga_oblast",
-        "land_usr_moscow",
-        "land_usr_gorky",
-        "land_usr_orel_kursk",
-        "land_usr_tula_lipetsk",
-        "land_usr_saratov",
-        "land_usr_kiev",
-        "land_usr_western_ukraine",
-        "land_usr_eastern_ukraine",
-        "land_usr_southern_ukraine",
-        "land_usr_taurida",
-        "land_usr_crimea",
-        "land_usr_donets_kuban",
-        "land_usr_stalingrad",
-        "land_usr_kalmytskaya",
-        "land_usr_north_caucasia",
-        "land_usr_transcaucasia"
-      ],
-      "reason": "Second source pass replaced the first-pass blanket topology deferral. This is a proposal audit with field-scoped coverage, not full-field certification."
-    },
-    {
-      "finding_id": "EA-364",
-      "field": "passable",
-      "node_ids": [
-        "land_western_algeria",
-        "land_southern_algeria",
-        "land_french_sudan",
-        "land_niger",
-        "land_chad",
-        "land_cyrenaica",
-        "land_western_egypt",
-        "land_nubia",
-        "land_usr_southern_belorussia",
-        "land_usr_western_ukraine",
-        "land_pol_east_poland"
-      ],
-      "reason": "Shaded Sahara/Pripet areas cover parts of multiple named territories. Shortest within-two-zones route must be checked for each candidate border; rail lines across Pripet require explicit source/rules reconciliation, not automatic assumption."
-    },
-    {
-      "finding_id": "EA-365",
-      "field": "original_owner/current_owner",
-      "node_ids": [
-        "land_esp_madrid",
-        "land_esp_galicia_and_leon",
-        "land_esp_basque_country",
-        "land_esp_catalonia",
-        "land_esp_western_andalucia",
-        "land_esp_eastern_andalucia",
-        "land_esp_balearic_islands",
-        "land_spanish_morocco"
-      ],
-      "reason": "Current mix of Spain, Nationalist Spain and Republican Spain is inconsistent. Printed flags and the 1936 civil-war setup are not interchangeable with national identity."
-    },
-    {
-      "finding_id": "EA-366",
-      "field": "river_crossing",
-      "node_ids": [
-        "land_usr_karelia"
-      ],
-      "reason": "Glossary says River Border with, whereas most rows say from. Trace both sides of each river; do not mechanically set both directions."
-    },
-    {
-      "finding_id": "EA-526",
-      "source_id": "land_gre_peloponnese",
-      "target_id": "land_gre_thessaly",
-      "field": "railway_connection",
-      "reason": "No clear rail crossing through the tiny isthmus is resolved at source resolution; do not infer rail from neighboring Greek network."
-    },
-    {
-      "finding_id": "EA-529",
-      "source_id": "land_rio_de_oro",
-      "target_id": "land_western_algeria",
-      "field": "physical_adjacency",
-      "reason": "Possible political-border point at the Sahara junction; no positive-length passable boundary is established."
-    },
-    {
-      "finding_id": "EA-532",
-      "source_id": "land_mauritania",
-      "target_id": "land_french_morocco",
-      "field": "physical_adjacency",
-      "reason": "Possible point-only contact at the Rio de Oro/Western Algeria junction; do not create a movement edge from a point."
-    },
-    {
-      "finding_id": "EA-537",
-      "source_id": "land_ivory_coast",
-      "target_id": "land_french_sudan",
-      "field": "railway_connection",
-      "reason": "Rail spur enters the northern roundel boundary near the Guinea/Sudan/Ivory junction; exact border crossing needs finer source resolution."
-    },
-    {
-      "finding_id": "EA-652",
-      "node_ids": [
-        "land_cape_town"
-      ],
-      "field": "naval_facility_inventory",
-      "reason": "Cape Town board symbol conflicts with rulebook facility type; no type or access change is authorized pending user review."
-    }
-  ],
+  "deferred_items": [],
   "superseded_attributes": [
     {
       "finding_id": "EA-204",

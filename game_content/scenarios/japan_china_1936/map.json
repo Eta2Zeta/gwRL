@@ -14,7 +14,7 @@
       },
       "warnings": [
         "Physical geography is reviewed within recorded field scopes; legacy attributes are not automatically certified.",
-        "Uncertain findings and nested fields remain deferred in gw36_manual_map_review.json.",
+        "Consult gw36_manual_map_review.json for open findings and unreviewed fields.",
         "Canada seam rulings and adopted China-theatre directional values remain project decisions; their source status is preserved.",
         "Special routes and geographic rule references do not implement runtime permissions, combat or scenario setup."
       ],
@@ -23,25 +23,18 @@
       "unknown_values": "null means not source-reviewed; false means an authored negative or a retained legacy value whose review status is in the sidecar.",
       "field_review_file": "gw36_manual_map_review.json",
       "current_owner_semantics": "Legacy setup hint only; original_owner is static identity. Neither current_owner nor is_capital is runtime state.",
-      "rail_semantics": "Land-border railway_connection describes printed rail. Legacy coast railway_connection artwork is retained pending AM-229 and grants no rail movement into a sea. printed_rail_coverage is true when a land-border railroad establishes coverage, otherwise unknown. Gauge changes require verified gauges on both sides, never ownership.",
+      "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
+      "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
+      "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
       "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-      "geographic_features_source_sha256": "12445cb297b2759282f5b6c9f5acacb93bf97ebb8f69d37e46ced6ce7657baf9",
+      "geographic_features_source_sha256": "219edfe9e9c655c5a709ce2ee7ae91ba63047893bdc3ab1eb54665171f212afd",
       "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
       "feature_uncertainties": {
-        "rail_region_membership": "The rulebook capacity table names seven regions but audited territory memberships are not complete. Do not infer from current control.",
+        "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
         "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced.",
-        "river_routes": "Deferred with AP-086. A combat river crossing is not a navigable river network."
+        "river_routes": "Only independently traced river links support transport. Separate waterways in one land zone do not establish a continuous channel."
       },
-      "incomplete_legacy_narrow_crossings": [
-        [
-          "land_gbr_northern_england",
-          "land_gbr_northern_ireland"
-        ],
-        [
-          "land_gbr_northern_ireland",
-          "land_gbr_scotland"
-        ]
-      ]
+      "incomplete_legacy_narrow_crossings": []
     },
     "scenario_manifest": {
       "schema_version": 1,
@@ -216,7 +209,7 @@
       }
     },
     "extracted_node_count": 37,
-    "excluded_neighbor_count": 47,
+    "excluded_neighbor_count": 48,
     "boundary_cuts": [
       {
         "source_id": "land_china_sikang",
@@ -229,6 +222,10 @@
       {
         "source_id": "land_china_sinkiang",
         "excluded_neighbor_id": "land_usr_turkestan"
+      },
+      {
+        "source_id": "land_china_sinkiang",
+        "excluded_neighbor_id": "land_usr_turkmenistan"
       },
       {
         "source_id": "land_china_yunnan",
@@ -546,6 +543,25 @@
       },
       {
         "layer": "convoy_lines",
+        "id": "convoy_manila_line",
+        "excluded_node_ids": [
+          "land_luzon_and_the_visayas",
+          "land_usa_san_francisco",
+          "sea_p24",
+          "sea_p25",
+          "sea_p29",
+          "sea_p35",
+          "sea_p36",
+          "sea_p37",
+          "sea_p42",
+          "sea_p43",
+          "sea_p45",
+          "sea_p50",
+          "sea_p51"
+        ]
+      },
+      {
+        "layer": "convoy_lines",
         "id": "convoy_mediterranean_line",
         "excluded_node_ids": [
           "sea_a44",
@@ -828,6 +844,13 @@
         "id": "facility_can_quebec_minor_shipyard",
         "excluded_node_ids": [
           "land_can_quebec"
+        ]
+      },
+      {
+        "layer": "facilities",
+        "id": "facility_cape_town_minor_dockyard",
+        "excluded_node_ids": [
+          "land_cape_town"
         ]
       },
       {
@@ -1346,6 +1369,13 @@
         "id": "facility_lower_egypt_major_port",
         "excluded_node_ids": [
           "land_lower_egypt"
+        ]
+      },
+      {
+        "layer": "facilities",
+        "id": "facility_luzon_and_the_visayas_major_port",
+        "excluded_node_ids": [
+          "land_luzon_and_the_visayas"
         ]
       },
       {
@@ -2280,6 +2310,24 @@
       },
       {
         "layer": "narrow_crossings",
+        "id": "crossing_gbr_northern_england__gbr_northern_ireland",
+        "excluded_node_ids": [
+          "land_gbr_northern_england",
+          "land_gbr_northern_ireland",
+          "sea_a17"
+        ]
+      },
+      {
+        "layer": "narrow_crossings",
+        "id": "crossing_gbr_northern_ireland__gbr_scotland",
+        "excluded_node_ids": [
+          "land_gbr_northern_ireland",
+          "land_gbr_scotland",
+          "sea_a17"
+        ]
+      },
+      {
+        "layer": "narrow_crossings",
         "id": "crossing_gibraltar__spanish_morocco",
         "excluded_node_ids": [
           "land_gibraltar",
@@ -2485,7 +2533,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "5afddbbc72126a2563db6d8255982e2d0b0fe8ef206e70aca5134f55590520a3",
+    "source_map_sha256": "5d0801503ac6be16d05f043e3dfee4c77876781d7fba9f6bde1577b3c44ef7d5",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -2561,8 +2609,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "minor_port"
           ],
@@ -2976,8 +3024,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -2997,8 +3045,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -4160,8 +4208,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_shipyard",
             "major_shipyard"
@@ -4183,8 +4231,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -4239,8 +4287,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port",
             "major_shipyard"
@@ -4342,8 +4390,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_shipyard"
           ],
@@ -4420,8 +4468,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "minor_port"
           ],
@@ -4549,8 +4597,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -4811,8 +4859,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -5335,8 +5383,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "minor_port"
           ],
@@ -5373,8 +5421,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -5417,8 +5465,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "minor_port"
           ],
@@ -5438,8 +5486,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -5526,8 +5574,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_shipyard",
             "major_shipyard"
@@ -5549,8 +5597,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port",
             "major_shipyard"
@@ -5690,8 +5738,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -5711,8 +5759,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_shipyard"
           ],
@@ -5782,8 +5830,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -6015,8 +6063,8 @@
           "passable": true,
           "has_river": false,
           "river_crossing": null,
-          "railway_connection": true,
-          "gauge_change": null,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -6489,41 +6537,41 @@
       "middle_east",
       "asia"
     ],
-    "membership_review_status": "not_source_certified",
+    "membership_review_status": "confirmed",
     "memberships": {
-      "land_china_beiping": null,
-      "land_china_hopeh": null,
-      "land_china_hunan": null,
-      "land_china_kweichow": null,
-      "land_china_nanking": null,
-      "land_china_shantung": null,
-      "land_china_shensi": null,
-      "land_china_sikang": null,
-      "land_china_sinkiang": null,
-      "land_china_suiyuan": null,
-      "land_china_szechwan": null,
-      "land_china_tsinghai": null,
-      "land_china_yunnan": null,
-      "land_formosa": null,
-      "land_hainan": null,
-      "land_jap_hokkaido": null,
-      "land_jap_honshu": null,
-      "land_jap_kyushu": null,
-      "land_jap_okinawa": null,
-      "land_jap_tokyo": null,
-      "land_korea": null,
-      "land_kwangtung": null,
-      "land_manchuria_eastern": null,
-      "land_manchuria_northern": null,
-      "land_manchuria_rehe": null,
-      "land_manchuria_western": null,
-      "land_mongolia_central_mongolia": null,
-      "land_mongolia_kerulen": null,
-      "land_mongolia_kobdo": null,
-      "land_mongolia_ulyassutai": null,
-      "land_tibet": null
+      "land_china_beiping": "asia",
+      "land_china_hopeh": "asia",
+      "land_china_hunan": "asia",
+      "land_china_kweichow": "asia",
+      "land_china_nanking": "asia",
+      "land_china_shantung": "asia",
+      "land_china_shensi": "asia",
+      "land_china_sikang": "asia",
+      "land_china_sinkiang": "asia",
+      "land_china_suiyuan": "asia",
+      "land_china_szechwan": "asia",
+      "land_china_tsinghai": "asia",
+      "land_china_yunnan": "asia",
+      "land_formosa": "asia",
+      "land_hainan": "asia",
+      "land_jap_hokkaido": "asia",
+      "land_jap_honshu": "asia",
+      "land_jap_kyushu": "asia",
+      "land_jap_okinawa": "asia",
+      "land_jap_tokyo": "asia",
+      "land_korea": "asia",
+      "land_kwangtung": "asia",
+      "land_manchuria_eastern": "asia",
+      "land_manchuria_northern": "asia",
+      "land_manchuria_rehe": "asia",
+      "land_manchuria_western": "asia",
+      "land_mongolia_central_mongolia": "asia",
+      "land_mongolia_kerulen": "asia",
+      "land_mongolia_kobdo": "asia",
+      "land_mongolia_ulyassutai": "asia",
+      "land_tibet": "asia"
     },
     "rule_id": "strategic_rail",
-    "notes": "Region capacities are defined; territory memberships remain unknown until individually reviewed."
+    "notes": "RB 11.2 p74. Null means no region assigned from the printed figure."
   }
 }

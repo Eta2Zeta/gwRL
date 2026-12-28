@@ -204,8 +204,13 @@ def extract_document(source, manifest):
                     raise ValueError(
                         f"{source_id} <-> {target_id}: reciprocal {field} disagrees"
                     )
-            if edge.get("narrow_crossing_sea_zones") != reverse.get("narrow_crossing_sea_zones"):
-                raise ValueError(f"{source_id} <-> {target_id}: reciprocal narrow_crossing_sea_zones disagrees")
+            for field in ("narrow_crossing_sea_zones", "river_channel_id", "river_banks", "rail_through_impassable"):
+                if edge.get(field) != reverse.get(field):
+                    raise ValueError(f"{source_id} <-> {target_id}: reciprocal {field} disagrees")
+            missing_banks = set(edge.get("river_banks", [])) - included
+            if missing_banks:
+                raise ValueError(f"{source_id} <-> {target_id}: retained river has excluded banks: "
+                                 + ", ".join(sorted(missing_banks)))
             missing_seas = set(edge.get("narrow_crossing_sea_zones", [])) - included
             if missing_seas:
                 raise ValueError(

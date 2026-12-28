@@ -1,0 +1,1654 @@
+{
+  "schema_version": 1,
+  "description": "A river_channel_id groups visible segments of the same waterway. IDs use landmarks where the board gives no name. They describe geography only. A combat crossing or a shared land zone cannot establish a continuous waterway.",
+  "rules": [
+    "Rulebook §1.7.6 p12, §1.11 p16 and §11.2 pp74–75.",
+    "game_content/rules/clarifications.md RCL-042 covers a river on the boundary and hostile banks."
+  ],
+  "limits": [
+    "Angara contains two disconnected channels. The western channel from Vanavara reaches the lake. The eastern channel from Buryatia stops short of the lake. Their shared tile does not prove a water connection.",
+    "No continuation inferred through the Pripet hatching, from a lake alone, or from the dark line along Manchuria. Unlisted edges retain their separate review status.",
+    "The Sudan channel reaches the Chad border at a junction (3768,3781). The Oubangui-Chari branch starts separately near (3752,3792). No connection between those channels is assigned."
+  ],
+  "operations": [
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_india_benares",
+      "target_id": "land_india_calcutta",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "benares"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5960,
+            2500,
+            6320,
+            2870
+          ],
+          "note": "The channel south of Nepal crosses the Calcutta arc near (6249,2778) and fans into the bay."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_india_maharashtra",
+      "target_id": "land_india_southern_india",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "maharashtra"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5590,
+            2730,
+            6180,
+            3110
+          ],
+          "note": "The river south of Delhi crosses the boundary at (5869,2910) and reaches the coast west of Calcutta."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_india_delhi",
+      "target_id": "land_india_southern_india",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5770,
+            2780,
+            6000,
+            2990
+          ],
+          "note": "The river stays south of Delhi’s circular boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_india_benares",
+      "target_id": "land_india_bengal",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6130,
+            2500,
+            6360,
+            2810
+          ],
+          "note": "The channel beside Bengal stays on the Benares side of the boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_western_australia",
+      "target_id": "land_aus_northern_territory",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_western_australia",
+      "target_id": "land_aus_south_australia",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_northern_territory",
+      "target_id": "land_aus_south_australia",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_northern_territory",
+      "target_id": "land_aus_queensland",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_south_australia",
+      "target_id": "land_aus_queensland",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_south_australia",
+      "target_id": "land_aus_new_south_wales",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_queensland",
+      "target_id": "land_aus_new_south_wales",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aus_new_south_wales",
+      "target_id": "land_aus_sydney",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7130,
+            3860,
+            8070,
+            4650
+          ],
+          "note": "No blue channel crosses or follows this mainland boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_eastern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "kiev"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4270,
+            1470,
+            4520,
+            1650
+          ],
+          "note": "The outlet below the lake crosses Kiev’s southeastern arc near (4378,1579) into Eastern Ukraine."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_taurida",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "kiev"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4330,
+            1535,
+            4580,
+            1790
+          ],
+          "note": "The channel east of the Southern Ukraine boundary enters Taurida near (4457,1649)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_moscow",
+      "target_id": "land_usr_gorky",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "saratov"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4480,
+            808,
+            5010,
+            1090
+          ],
+          "note": "The channel inside Moscow’s northern arc crosses its northeastern edge near (4775,914) and runs east through Gorky."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_gorky",
+      "target_id": "land_usr_saratov",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "saratov"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4870,
+            968,
+            5160,
+            1360
+          ],
+          "note": "The channel west of the Urals crosses the southern Gorky boundary near (5035,1259), north of the railway."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_ural",
+      "target_id": "land_usr_saratov",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "saratov"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4980,
+            1080,
+            5320,
+            1340
+          ],
+          "note": "The eastern branch crosses directly into Saratov near (5059,1281), below the railway, before joining the main channel."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_saratov",
+      "target_id": "land_usr_stalingrad",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "saratov"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4840,
+            1220,
+            5120,
+            1620
+          ],
+          "note": "The joined channel crosses Stalingrad’s northern arc near (4975,1491)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_stalingrad",
+      "target_id": "land_usr_western_kazakhstan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "saratov"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4820,
+            1530,
+            5120,
+            1850
+          ],
+          "note": "The channel crosses the southern city arc near (4924,1719), east of the Kalmytskaya junction, before branching to the Caspian."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_vyatka",
+      "target_id": "land_usr_yugria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "tobolsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5410,
+            440,
+            5760,
+            880
+          ],
+          "note": "The channel west of the Vyatka roundel enters the southwestern projection of Yugria near (5575,780)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_yugria",
+      "target_id": "land_usr_sibir",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "tobolsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5440,
+            700,
+            5770,
+            1020
+          ],
+          "note": "The same channel leaves Yugria for Sibir near (5566,835), east of the Vyatka junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_vyatka",
+      "target_id": "land_usr_sibir",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5410,
+            660,
+            5700,
+            975
+          ],
+          "note": "The shared segment ends west of the river. The water route passes through Yugria."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_sibir",
+      "target_id": "land_usr_tobolsk",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "tobolsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5490,
+            801,
+            5900,
+            1270
+          ],
+          "note": "The channel west of the Sibir roundel enters Tobolsk near (5601,1026) and turns southeast."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_tobolsk",
+      "target_id": "land_usr_eastern_kazakhstan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "tobolsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5570,
+            970,
+            6120,
+            1550
+          ],
+          "note": "The channel south of Tobolsk crosses the railway then enters Eastern Kazakhstan near (5914,1349)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_samoyedia",
+      "target_id": "land_usr_lower_tunguska",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yenisei"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5820,
+            0,
+            6240,
+            520
+          ],
+          "note": "The river from the Arctic coast enters Lower Tunguska near (6094,193), east of the Yugria junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_lower_tunguska",
+      "target_id": "land_usr_yenisei",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yenisei"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5830,
+            250,
+            6180,
+            950
+          ],
+          "note": "The channel west of the Lower Tunguska roundel continues into Yenisei near (5978,652)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_yenisei",
+      "target_id": "land_usr_stalino",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yenisei"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5890,
+            830,
+            6360,
+            1180
+          ],
+          "note": "The channel turns east north of Novosibirsk and enters Stalino near (6193,1091)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_stalino",
+      "target_id": "land_usr_vanavara",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yenisei"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6130,
+            847,
+            6470,
+            1180
+          ],
+          "note": "The channel runs across southern Stalino into Vanavara near (6283,1105)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_vanavara",
+      "target_id": "land_usr_angara",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_banks": [
+          "land_usr_vanavara",
+          "land_usr_angara"
+        ],
+        "river_channel_id": "yenisei"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6220,
+            997,
+            6660,
+            1440
+          ],
+          "note": "The channel follows their boundary near (6368,1131) before turning southeast through Angara to the lake."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_angara",
+      "target_id": "land_usr_buryatia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yakutsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6640,
+            907,
+            6960,
+            1320
+          ],
+          "note": "The separate eastern channel ends inside Angara southwest of the border crossing near (6716,1172)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_buryatia",
+      "target_id": "land_usr_chita",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yakutsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6750,
+            793,
+            7140,
+            1030
+          ],
+          "note": "The eastern channel crosses near (6989,920) south of the Irkutsk boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_chita",
+      "target_id": "land_usr_yakutsk",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yakutsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6930,
+            632,
+            7310,
+            1030
+          ],
+          "note": "The channel crosses near (7185,851) and curves north inside Yakutsk."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_yakutsk",
+      "target_id": "land_usr_eastern_yakutia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yakutsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6990,
+            0,
+            7330,
+            781
+          ],
+          "note": "The northbound channel enters Eastern Yakutia near (7062,362) and reaches the Arctic coast."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_amur",
+      "target_id": "land_usr_primorsky_krai",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_banks": [
+          "land_usr_amur",
+          "land_usr_primorsky_krai"
+        ],
+        "river_channel_id": "amur"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7330,
+            1320,
+            7554,
+            1700
+          ],
+          "note": "The blue river between Amur and Primorsky Krai reaches the coast near (7510,1396). Both banks are visible. Terrain Glossary p12 lists both crossing directions."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_western_ukraine",
+      "target_id": "land_usr_kiev",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "kiev"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4180,
+            1230,
+            4315,
+            1430
+          ],
+          "note": "The lake outlet reaches the northwestern arc of Kiev near (4217,1398) west of the adjoining boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_tula_lipetsk",
+      "target_id": "land_usr_donets_kuban",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "donets_kuban"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4680,
+            1590,
+            4895,
+            1778
+          ],
+          "note": "The outlet southwest of the lake west of Stalingrad crosses near (4743,1730) north of the Kalmytskaya junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_kazakhstan",
+      "target_id": "land_usr_turkestan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "tobolsk"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5850,
+            1521,
+            6058,
+            1749
+          ],
+          "note": "The channel crosses the northern projection of Turkestan near (5964,1619) before reaching the lake."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_western_ukraine",
+      "target_id": "land_usr_eastern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4140,
+            1210,
+            4490,
+            1670
+          ],
+          "note": "The river runs through Kiev between these zones."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kiev",
+      "target_id": "land_usr_southern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4140,
+            1390,
+            4500,
+            1690
+          ],
+          "note": "The channel leaves Kiev on the east side of the junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_eastern_ukraine",
+      "target_id": "land_usr_southern_ukraine",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4340,
+            1500,
+            4510,
+            1710
+          ],
+          "note": "The river stays inside Eastern Ukraine until reaching Taurida."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_stalingrad",
+      "target_id": "land_usr_kalmytskaya",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4810,
+            1600,
+            5060,
+            1830
+          ],
+          "note": "The outlet enters Western Kazakhstan east of the junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_kalmytskaya",
+      "target_id": "land_usr_western_kazakhstan",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4810,
+            1600,
+            5060,
+            1830
+          ],
+          "note": "The outlet remains on the east side of the border."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_tobolsk",
+      "target_id": "land_usr_central_kazakhstan",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5520,
+            1050,
+            6070,
+            1600
+          ],
+          "note": "The southbound river reaches Eastern Kazakhstan east of the junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_neu_netherlands",
+      "target_id": "land_ger_western_germany",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "netherlands"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2580,
+            1170,
+            3040,
+            1530
+          ],
+          "note": "The channel from the Dutch coast crosses the border near (2767,1320)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_ger_western_germany",
+      "target_id": "land_ger_bavaria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "netherlands"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2680,
+            1170,
+            3040,
+            1610
+          ],
+          "note": "The same channel enters Bavaria near (2813,1469), east of Belgium."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_ger_western_germany",
+      "target_id": "land_ger_berlin",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "berlin"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2860,
+            1020,
+            3360,
+            1450
+          ],
+          "note": "The blue channel from Hamburg enters the Berlin circle west of the Eastern Germany junction near (3103,1175)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_pol_west_poland",
+      "target_id": "land_pol_dolnoslaskie",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "west_poland"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3420,
+            1020,
+            3760,
+            1550
+          ],
+          "note": "The blue line west of the Warsaw circle follows the edge of Dolnoslaskie near (3590,1340)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_ger_bavaria",
+      "target_id": "land_aut_austria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2960,
+            1370,
+            3460,
+            1790
+          ],
+          "note": "The river through the Bavarian mountains crosses into Austria near (3220,1625)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aut_austria",
+      "target_id": "land_cze_slovakia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            1490,
+            3550,
+            1780
+          ],
+          "note": "The river reaches the western end of the Slovak bank at (3412,1675)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_cze_slovakia",
+      "target_id": "land_hun_hungary",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_cze_slovakia",
+          "land_hun_hungary"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3340,
+            1510,
+            3590,
+            1850
+          ],
+          "note": "RCL-042 identifies the Danube along this border. It continues inside Hungary south of (3512,1713)."
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_aut_austria",
+      "target_id": "land_hun_hungary",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_cze_slovakia",
+          "land_hun_hungary"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3340,
+            1510,
+            3590,
+            1850
+          ],
+          "note": "The Danube continues from Austria along the shared Slovak and Hungarian bank."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_hun_hungary",
+      "target_id": "land_yug_eastern_yugoslavia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_yug_eastern_yugoslavia",
+          "land_yug_western_yugoslavia"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3410,
+            1760,
+            3720,
+            2060
+          ],
+          "note": "The river leaves Hungary at (3518,1922) and runs between the two Yugoslav banks before reaching Belgrade."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_hun_hungary",
+      "target_id": "land_yug_western_yugoslavia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_yug_eastern_yugoslavia",
+          "land_yug_western_yugoslavia"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3410,
+            1760,
+            3720,
+            2060
+          ],
+          "note": "The river leaves Hungary at (3518,1922) and runs between the two Yugoslav banks before reaching Belgrade."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_yug_western_yugoslavia",
+      "target_id": "land_yug_eastern_yugoslavia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_yug_western_yugoslavia",
+          "land_yug_eastern_yugoslavia"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3390,
+            1840,
+            3750,
+            2070
+          ],
+          "note": "The river follows the border south from Hungary before turning east through Belgrade."
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_yug_eastern_yugoslavia",
+      "target_id": "land_rom_central_romania",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3490,
+            1820,
+            4140,
+            2110
+          ],
+          "note": "The channel east of Belgrade reaches the Romanian border near (3680,2004) and follows the southern boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_rom_central_romania",
+      "target_id": "land_bulgaria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_rom_central_romania",
+          "land_bulgaria"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3670,
+            1890,
+            4200,
+            2150
+          ],
+          "note": "The river follows the northern Bulgarian border before turning into Romania towards the sea."
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_tur_eastern_anatolia",
+      "target_id": "land_syria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "syria"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4390,
+            2240,
+            4870,
+            2810
+          ],
+          "note": "The western channel enters Syria near (4660,2550)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_tur_eastern_anatolia",
+      "target_id": "land_northern_iraq",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baghdad"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4450,
+            2170,
+            4970,
+            2840
+          ],
+          "note": "The eastern channel crosses into Northern Iraq near (4777,2470) and runs south through its roundel."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_northern_iraq",
+      "target_id": "land_southern_iraq",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baghdad"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4590,
+            2670,
+            5030,
+            3110
+          ],
+          "note": "The channel south of Baghdad crosses into Southern Iraq near (4840,2910)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_french_guinea",
+      "target_id": "land_french_sudan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "niger"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2030,
+            3585,
+            2606,
+            4017
+          ],
+          "note": "The channel from French Guinea enters French Sudan at (2198,3806)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_french_sudan",
+      "target_id": "land_niger",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "niger"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2330,
+            3550,
+            2930,
+            3970
+          ],
+          "note": "A continuous branch crosses the boundary near (2625,3703) before reaching the Dahomey bank."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_rhodesia",
+      "target_id": "land_portuguese_east_africa",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "rhodesia"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3665,
+            4260,
+            4405,
+            4790
+          ],
+          "note": "The eastbound river turns sharply at (4202,4546) into Portuguese East Africa."
+        }
+      ]
+    }
+  ]
+}

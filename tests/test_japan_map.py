@@ -88,28 +88,23 @@ class JapanMapTests(unittest.TestCase):
 
     def test_coast_facilities_and_rail_connections(self):
         expected = {
-            ("tokyo", "sea_p16"): (["major_shipyard"], True),
-            ("honshu", "sea_p15"): (["major_shipyard", "major_shipyard"], True),
-            ("honshu", "sea_p16"): (["major_port"], True),
-            ("hokkaido", "sea_p7"): (["major_port"], True),
-            ("hokkaido", "sea_p15"): ([], False),
-            ("hokkaido", "sea_p16"): ([], False),
-            ("kyushu", "sea_p15"): (["major_port", "major_shipyard"], True),
-            ("okinawa", "sea_p33"): (["minor_port", "seaplane_base"], False),
+            ("tokyo", "sea_p16"): ["major_shipyard"],
+            ("honshu", "sea_p15"): ["major_shipyard", "major_shipyard"],
+            ("honshu", "sea_p16"): ["major_port"],
+            ("hokkaido", "sea_p7"): ["major_port"],
+            ("hokkaido", "sea_p15"): [],
+            ("hokkaido", "sea_p16"): [],
+            ("kyushu", "sea_p15"): ["major_port", "major_shipyard"],
+            ("okinawa", "sea_p33"): ["minor_port", "seaplane_base"],
         }
-        for (name, sea), (facilities, rail) in expected.items():
+        for (name, sea), facilities in expected.items():
             land = JAPAN_IDS[name]
             for source, destination in ((land, sea), (sea, land)):
                 with self.subTest(source=source, destination=destination):
                     edge = self.edge(source, destination)
                     self.assertEqual(edge["naval_facilities"], facilities)
-                    # AM-229 leaves legacy shore railway booleans in place;
-                    # these are not permission to rail-move into a sea zone.
-                    self.assertEqual(edge["railway_connection"], rail)
-                    if rail:
-                        self.assertIsNone(edge["gauge_change"])
-                    else:
-                        self.assertIs(edge["gauge_change"], False)
+                    self.assertIs(edge["railway_connection"], False)
+                    self.assertIs(edge["gauge_change"], False)
                     self.assertEqual(edge["port_or_dock_connection"], bool(facilities))
                     self.assertTrue(edge["passable"])
                     self.assertEqual(

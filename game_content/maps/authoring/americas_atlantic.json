@@ -31,6 +31,14 @@
     {
       "path": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
       "sha256": "3f9e222630be3f9168969b9c8184ad2cf72571ece4ee93c7f54672ee6bb3801b"
+    },
+    {
+      "path": "game_content/maps/gw36map_full.png",
+      "sha256": "f0e4c34846470eec355db4ccaf6e98d5c0876e9e67abc3eac2cd85a64562f3ba"
+    },
+    {
+      "path": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+      "sha256": "240d04e5bb9d20928f375ce115836c360ad614fc6215da8b901d7a1806eef11d"
     }
   ],
   "aliases": {
@@ -4244,6 +4252,96 @@
       ],
       "phase": 20,
       "node_id": "sea_a40"
+    },
+    {
+      "op": "set_node",
+      "values": {
+        "terrain": "tundra"
+      },
+      "finding_ids": [
+        "AM-033",
+        "AM-232"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            775,
+            320,
+            1155,
+            630
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.5 Tundra/Ice"
+        },
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 20,
+      "node_id": "land_can_baffin_island"
+    },
+    {
+      "op": "set_node",
+      "values": {
+        "terrain": "tundra"
+      },
+      "finding_ids": [
+        "AM-085",
+        "AM-232"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1340,
+            80,
+            1750,
+            365
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.5 Tundra/Ice"
+        },
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 8
+        }
+      ],
+      "phase": 20,
+      "node_id": "land_greenland"
+    },
+    {
+      "op": "set_node",
+      "values": {
+        "terrain": "mountain"
+      },
+      "finding_ids": [
+        "AM-089"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 8
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1190,
+            2325,
+            1530,
+            2530
+          ]
+        }
+      ],
+      "phase": 20,
+      "node_id": "land_azores"
     },
     {
       "op": "remove_edge",
@@ -16345,6 +16443,145 @@
     {
       "op": "set_edge",
       "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-073"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            280,
+            2900,
+            930,
+            3550
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 11,
+          "section": "1.7 Impassable terrain"
+        }
+      ],
+      "phase": 40,
+      "source_id": "land_colombia",
+      "target_id": "land_brazil_amazon_jungle",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": false,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-073"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            280,
+            2900,
+            930,
+            3550
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 11,
+          "section": "1.7 Impassable terrain"
+        }
+      ],
+      "phase": 40,
+      "source_id": "land_ecuador",
+      "target_id": "land_brazil_amazon_jungle",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "has_river": false,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9400,
+            1150,
+            9900,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            1150,
+            1250,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 10,
+          "section": "1.6 Railroads"
+        }
+      ],
+      "phase": 40,
+      "source_id": "land_usa_great_plains",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": true,
+        "railway_connection": false,
+        "has_river": false
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9400,
+            1150,
+            9900,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            1150,
+            1250,
+            2550
+          ]
+        }
+      ],
+      "phase": 40,
+      "source_id": "land_usa_upper_midwest",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": true,
+      "notes": "The y=1652 and y=1600 boundary cuts overlap even after correcting by the 27–36 px offsets of the two neighboring tracks.",
+      "review_status": "inferred_from_seam"
+    },
+    {
+      "op": "set_edge",
+      "values": {
         "border_terrain": "coast"
       },
       "finding_ids": [
@@ -19909,6 +20146,310 @@
     {
       "op": "set_edge",
       "values": {
+        "passable": true
+      },
+      "finding_ids": [
+        "AM-175"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9650,
+            400,
+            9900,
+            1360
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            400,
+            260,
+            1360
+          ]
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_can_alberta_saskatchewan",
+      "target_id": "land_can_manitoba",
+      "reciprocal": true,
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": true
+      },
+      "finding_ids": [
+        "AM-175"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9650,
+            400,
+            9900,
+            1360
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            400,
+            260,
+            1360
+          ]
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_can_district_of_mackenzie",
+      "target_id": "land_can_district_of_keewatin",
+      "reciprocal": true,
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-175"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9650,
+            400,
+            9900,
+            1360
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            400,
+            260,
+            1360
+          ]
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_can_district_of_mackenzie",
+      "target_id": "land_can_district_of_keewatin",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": true,
+        "railway_connection": true,
+        "has_river": false,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9400,
+            1150,
+            9900,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            1150,
+            1250,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 10,
+          "section": "1.6 Railroads"
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_upper_midwest",
+      "target_id": "land_usa_midwest",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "passable": true,
+        "railway_connection": false,
+        "has_river": false
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9400,
+            1150,
+            9900,
+            2550
+          ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            0,
+            1150,
+            1250,
+            2550
+          ]
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_great_plains",
+      "target_id": "land_usa_texas",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mississippi"
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            110,
+            1380,
+            795,
+            2302
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.6 Rivers"
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_midwest",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mississippi"
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            110,
+            1380,
+            795,
+            2302
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.6 Rivers"
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_texas",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mississippi"
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            110,
+            1380,
+            795,
+            2302
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.6 Rivers"
+        },
+        {
+          "source": "game_content/rules/clarifications.md",
+          "section": "RCL-042"
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_appalachia",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            110,
+            1380,
+            795,
+            2302
+          ]
+        }
+      ],
+      "phase": 50,
+      "source_id": "land_usa_midwest",
+      "target_id": "land_usa_chicago",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
         "river_crossing": true
       },
       "finding_ids": [
@@ -22268,6 +22809,538 @@
       "source_id": "sea_p77",
       "target_id": "land_ecuador",
       "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "border_terrain": "mountain"
+      },
+      "finding_ids": [
+        "AM-085"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 8
+        }
+      ],
+      "phase": 60,
+      "source_id": "sea_a2",
+      "target_id": "land_greenland",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "border_terrain": "mountain"
+      },
+      "finding_ids": [
+        "AM-085"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 8
+        }
+      ],
+      "phase": 60,
+      "source_id": "sea_a3",
+      "target_id": "land_greenland",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": true
+      },
+      "finding_ids": [
+        "AM-235"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 6
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            630,
+            2420,
+            1150,
+            3320
+          ]
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 11,
+          "section": "1.7 Amphibious approach"
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 12,
+          "section": "1.7.6 Rivers"
+        }
+      ],
+      "phase": 60,
+      "source_id": "sea_a41",
+      "target_id": "land_brazil_amazon_jungle",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false,
+        "border_terrain": "normal"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_great_plains",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false,
+        "border_terrain": "normal"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_great_plains",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false,
+        "border_terrain": "normal"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_upper_midwest",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false,
+        "border_terrain": "normal"
+      },
+      "finding_ids": [
+        "AM-228"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_upper_midwest",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_midwest",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_midwest",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_upper_midwest",
+      "target_id": "land_usa_midwest",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_new_orleans",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_appalachia",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_mex_eastern_mexico",
+      "target_id": "land_usa_texas",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_texas",
+      "target_id": "land_usa_heartlands",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_midwest",
+      "target_id": "land_usa_chicago",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_heartlands",
+      "target_id": "land_usa_chicago",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_appalachia",
+      "target_id": "land_usa_chicago",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_texas",
+      "target_id": "land_usa_new_orleans",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_appalachia",
+      "target_id": "land_usa_new_orleans",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "river_crossing": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+          "pdf_page": 5
+        }
+      ],
+      "phase": 60,
+      "source_id": "land_usa_new_orleans",
+      "target_id": "land_usa_appalachia",
+      "reciprocal": false
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-029"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            350,
+            3590,
+            650,
+            4020
+          ],
+          "interpretation": "The southern rail turns east within Patagonia. Cross the Andes via Norte Grande."
+        }
+      ],
+      "phase": 55,
+      "source_id": "land_chile",
+      "target_id": "land_patagonia",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-078"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            650,
+            3570,
+            880,
+            3800
+          ],
+          "interpretation": "The Paraguayan track crosses into the projecting strip of Norte Grande before reaching Brazil."
+        }
+      ],
+      "phase": 55,
+      "source_id": "land_brazil_pampas",
+      "target_id": "land_paraguay",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "narrow"
+      },
+      "finding_ids": [
+        "AM-078"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            650,
+            3570,
+            880,
+            3800
+          ],
+          "interpretation": "White checks cross Paraguay into Norte Grande near (758,3675)."
+        }
+      ],
+      "phase": 55,
+      "source_id": "land_paraguay",
+      "target_id": "land_rio_grande",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": true,
+        "source_rail_gauge": "narrow",
+        "target_rail_gauge": "broad"
+      },
+      "finding_ids": [
+        "AM-078"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            650,
+            3570,
+            880,
+            3800
+          ],
+          "interpretation": "White checks turn yellow on entering Pampas near (749,3720)."
+        }
+      ],
+      "phase": 55,
+      "source_id": "land_rio_grande",
+      "target_id": "land_brazil_pampas",
+      "reciprocal": true
+    },
+    {
+      "op": "set_edge",
+      "values": {
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "AM-176"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            165,
+            1400,
+            685,
+            1832
+          ],
+          "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
+        }
+      ],
+      "phase": 55,
+      "source_id": "land_usa_great_lakes",
+      "target_id": "land_usa_midwest",
+      "reciprocal": true
     }
   ],
   "findings": {
@@ -22400,8 +23473,8 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-033": {
-      "status": "deferred_uncertain",
-      "reason": "This is an actual source disagreement after visual glossary check, not an uninspected approach. It duplicates the more explicit AM-232 issue."
+      "status": "implemented",
+      "reason": "Baffin retains tundra for printed ice. See AM-232."
     },
     "AM-034": {
       "status": "implemented",
@@ -22560,8 +23633,8 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-073": {
-      "status": "deferred_uncertain",
-      "reason": "Entire western Amazonas boundary and both impassable-region tips were inspected. Venezuela and Bolivia have finite unhatched geographic contacts (current edge / AM-051 respectively); Colombia/Ecuador contacts and movement across the hatched tip remain source/model questions. Peru approach remains explicitly blocked by AM-072."
+      "status": "implemented",
+      "reason": "Colombia and Ecuador touch the hatched part of Amazonas only. Like Peru, they have physical contacts closed to land movement. Venezuela and Bolivia reach open segments."
     },
     "AM-074": {
       "status": "implemented",
@@ -22968,12 +24041,12 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-175": {
-      "status": "deferred_uncertain",
-      "reason": "Both seam fragments inspected; source-registration ambiguity is explicit. This no longer withholds the Alberta borders that can be seen on the same source fragment."
+      "status": "implemented",
+      "reason": "Aligning the national boundary at y=1339 west and y=1320 east leaves Manitoba and Upper Midwest at a corner. Retain both approved Canadian links. Alberta–Manitoba rail remains a legacy inference because the track ends differ by about 235 px."
     },
     "AM-176": {
-      "status": "deferred_uncertain",
-      "reason": "River artwork and all explicit glossary directions were inspected. Residual uncertainty is the legal/channel encoding into has_river, not an unperformed visual search for blue lines. Canal/seaway routes and navigability are separate from merely sharing a river border."
+      "status": "implemented",
+      "reason": "The Mississippi connects Midwest, Heartlands and Texas. A branch enters Appalachia. The trunk stays outside the Chicago and New Orleans circles. Combat crossings follow the glossary independently. No route is inferred from a tributary tip or a lake."
     },
     "AM-177": {
       "status": "implemented",
@@ -23180,12 +24253,12 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-228": {
-      "status": "deferred_uncertain",
-      "reason": "Composite places opposite image edges side by side at unchanged vertical coordinate. User-approved Canadian seam decisions are not superseded. Finite row overlap suggests missing US edges, but unequal map art and gutter must be reconciled before creating links."
+      "status": "implemented",
+      "reason": "The two white tracks meet at western/eastern rows 1570/1534 and 1840/1813, linking Upper Midwest–Midwest and Great Plains–Heartlands. Great Plains–Texas and the shorter Upper Midwest–Heartlands contact have no track."
     },
     "AM-229": {
-      "status": "deferred_uncertain",
-      "reason": "Corrected after rules QA: a dedicated spur to each naval facility must not be invented as an extra prerequisite. Visible tracks may document geography, but the game rule covers the entire zone."
+      "status": "implemented",
+      "reason": "Rulebook §13.2.8 p. 98 gives a zone rail coverage from a land-border railway. The builder excludes shore spurs from railway connections and preserves positive legacy claims in the review file."
     },
     "AM-230": {
       "status": "implemented",
@@ -23196,8 +24269,8 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-232": {
-      "status": "deferred_uncertain",
-      "reason": "The earlier Canadian audit assigns tundra. Glossary p5 has no X for Baffin whereas Keewatin explicitly has tundra. Resolve source mismatch before changing a previously authored territory."
+      "status": "implemented",
+      "reason": "Rulebook §1.7.5 shows plain ice and snowy trees. Baffin and Greenland roundels lie on plain ice despite blank Tundra cells in the glossary. Greenland has separate A2 and A3 mountain approaches."
     },
     "AM-233": {
       "status": "implemented",
@@ -23208,8 +24281,8 @@
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
     },
     "AM-235": {
-      "status": "deferred_uncertain",
-      "reason": "Literal glossary p6 quantifier is preserved in the directional table. Hatched Amazon impassable artwork takes precedence over any assumption that a listed river penalty creates legal movement."
+      "status": "implemented",
+      "reason": "The shortest A41 path around French Guiana crosses the river north of the Amazonas roundel. Apply the incoming penalty alongside the seven open land approaches. No crossing grants passage through the hatching."
     },
     "AM-236": {
       "status": "implemented",
@@ -23248,166 +24321,5 @@
       "reason": "Implemented by the canonical printed naval facility registry; no edge-local physical identity is inferred."
     }
   },
-  "deferred_items": [
-    {
-      "id": "AM-033",
-      "field": "terrain / directional border_terrain",
-      "node_ids": [
-        "land_can_baffin_island"
-      ],
-      "reason": "This is an actual source disagreement after visual glossary check, not an uninspected approach. It duplicates the more explicit AM-232 issue.",
-      "proposal": "Reconcile blank intrinsic glossary row with current tundra and board ice artwork; see AM-232."
-    },
-    {
-      "id": "AM-073",
-      "field": "impassable subregion / directional passage",
-      "node_ids": [
-        "land_colombia",
-        "land_ecuador",
-        "land_venezuela",
-        "land_peru",
-        "land_bolivia",
-        "land_brazil_amazon_jungle"
-      ],
-      "reason": "Entire western Amazonas boundary and both impassable-region tips were inspected. Venezuela and Bolivia have finite unhatched geographic contacts (current edge / AM-051 respectively); Colombia/Ecuador contacts and movement across the hatched tip remain source/model questions. Peru approach remains explicitly blocked by AM-072.",
-      "proposal": "Trace Colombia/Ecuador/Venezuela approaches against the hatched border; do not add ordinary passable neighbors through the impassable artwork. Keep air, supply, and river legality distinct."
-    },
-    {
-      "id": "AM-175",
-      "field": "directional topology / field attribution",
-      "node_ids": [
-        "land_usa_upper_midwest",
-        "land_can_manitoba",
-        "land_can_alberta_saskatchewan"
-      ],
-      "reason": "Both seam fragments inspected; source-registration ambiguity is explicit. This no longer withholds the Alberta borders that can be seen on the same source fragment.",
-      "proposal": "Alberta–Pacific Northwest and Alberta–Upper Midwest finite same-image borders are resolved by AM-241. Manitoba–Upper Midwest across opposite map cuts remains an uncertain candidate because the cut fragments do not align. Retain user-approved Alberta–Manitoba and Mackenzie–Keewatin."
-    },
-    {
-      "id": "AM-176",
-      "field": "directional topology / field attribution",
-      "node_ids": [
-        "land_usa_heartlands",
-        "land_usa_new_orleans",
-        "land_usa_midwest",
-        "land_usa_appalachia",
-        "land_usa_chicago"
-      ],
-      "reason": "River artwork and all explicit glossary directions were inspected. Residual uncertainty is the legal/channel encoding into has_river, not an unperformed visual search for blue lines. Canal/seaway routes and navigability are separate from merely sharing a river border.",
-      "proposal": "Printed Mississippi network is present through Midwest, Chicago, Heartlands, Appalachia, New Orleans and Texas; explicit combat directions have now been compared against glossary pp5–6. A rules-backed river-transport layer must represent channel continuity separately from river_crossing; see root mechanisms proposal."
-    },
-    {
-      "id": "AM-228",
-      "field": "seam land adjacency and railway",
-      "node_ids": [
-        "land_usa_upper_midwest",
-        "land_usa_midwest",
-        "land_usa_great_plains",
-        "land_usa_heartlands",
-        "land_usa_texas"
-      ],
-      "reason": "Composite places opposite image edges side by side at unchanged vertical coordinate. User-approved Canadian seam decisions are not superseded. Finite row overlap suggests missing US edges, but unequal map art and gutter must be reconciled before creating links.",
-      "proposal": {
-        "candidate_missing_pairs": [
-          [
-            "land_usa_great_plains",
-            "land_usa_heartlands"
-          ],
-          [
-            "land_usa_upper_midwest",
-            "land_usa_heartlands"
-          ]
-        ],
-        "railway": "trace each track across matched seam rows, do not infer from adjacent rails"
-      }
-    },
-    {
-      "id": "AM-229",
-      "field": "railway_connection semantics on land-sea entries",
-      "node_ids": [
-        "land_usa_pacific_northwest",
-        "land_usa_san_francisco",
-        "land_usa_southwest_united_states",
-        "land_usa_new_england",
-        "land_usa_new_york",
-        "land_usa_washington_dc",
-        "land_usa_the_carolinas",
-        "land_usa_texas",
-        "land_usa_new_orleans",
-        "land_peru",
-        "land_chile",
-        "land_brazil_rio_de_janeiro",
-        "land_uruguay",
-        "land_buenos_aires",
-        "land_patagonia"
-      ],
-      "reason": "Corrected after rules QA: a dedicated spur to each naval facility must not be invented as an extra prerequisite. Visible tracks may document geography, but the game rule covers the entire zone.",
-      "proposal": "Retain observed track/access artwork as evidence, but derive legal zone railway coverage using rulebook §13.2.8: a land zone with a border-crossing railway is covered by rail. Decide whether land-sea railway_connection stores artwork, legal access, or should be retired."
-    },
-    {
-      "id": "AM-232",
-      "field": "terrain",
-      "node_ids": [
-        "land_can_baffin_island"
-      ],
-      "reason": "The earlier Canadian audit assigns tundra. Glossary p5 has no X for Baffin whereas Keewatin explicitly has tundra. Resolve source mismatch before changing a previously authored territory.",
-      "proposal": {
-        "glossary_blank_columns": "normal",
-        "board_artwork": "white ice/glacier-looking interior; no printed tundra tree field"
-      }
-    },
-    {
-      "id": "AM-235",
-      "field": "river_crossing scope",
-      "node_ids": [
-        "land_brazil_amazon_jungle",
-        "sea_a41",
-        "land_colombia",
-        "land_ecuador",
-        "land_peru"
-      ],
-      "reason": "Literal glossary p6 quantifier is preserved in the directional table. Hatched Amazon impassable artwork takes precedence over any assumption that a listed river penalty creates legal movement.",
-      "proposal": "Apply to every legal incoming approach after determining whether the source wording includes sea landings and whether a proposed land edge is actually passable."
-    },
-    {
-      "id": "AM-existing-pair-land_can_alberta_saskatchewan--land_can_manitoba",
-      "field": "physical_adjacency / railway_connection",
-      "node_ids": [
-        "land_can_alberta_saskatchewan",
-        "land_can_manitoba"
-      ],
-      "reason": "Previously user-approved opposite-map-edge adjacency. The two cropped halves have unequal art alignment; this pass preserves authorization but cannot source-certify the finite border/rail transition.",
-      "policy": "Preserve baseline pair and its current attributes; do not certify them."
-    },
-    {
-      "id": "AM-existing-pair-land_can_district_of_keewatin--land_can_district_of_mackenzie",
-      "field": "physical_adjacency / railway_connection",
-      "node_ids": [
-        "land_can_district_of_keewatin",
-        "land_can_district_of_mackenzie"
-      ],
-      "reason": "Previously user-approved map-seam adjacency. The matching territory continuation is plausible but exact border projection is not aligned in the static image.",
-      "policy": "Preserve baseline pair and its current attributes; do not certify them."
-    },
-    {
-      "id": "AM-existing-pair-land_usa_great_plains--land_usa_texas",
-      "field": "physical_adjacency / railway_connection",
-      "node_ids": [
-        "land_usa_great_plains",
-        "land_usa_texas"
-      ],
-      "reason": "Both printed territories reach opposite map cuts. A finite contact is plausible; unequal boundary row positions prevent certifying exact segment and rail transition from this raster alone.",
-      "policy": "Preserve baseline pair and its current attributes; do not certify them."
-    },
-    {
-      "id": "AM-existing-pair-land_usa_midwest--land_usa_upper_midwest",
-      "field": "physical_adjacency / railway_connection",
-      "node_ids": [
-        "land_usa_midwest",
-        "land_usa_upper_midwest"
-      ],
-      "reason": "Current seam link is plausible from territory rows and rail continuation. Opposite edge terrain/boundary rows are visibly offset; retain as uncertain source registration rather than pretending same-row matching proves it.",
-      "policy": "Preserve baseline pair and its current attributes; do not certify them."
-    }
-  ]
+  "deferred_items": []
 }

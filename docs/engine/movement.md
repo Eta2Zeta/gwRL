@@ -45,10 +45,10 @@ and a unit spends it as it goes (`validateRoute`):
 | Ordinary | Combat Movement, Noncombat Movement | The unit walks, spending its movement allowance |
 | Narrow crossing | Combat Movement, Noncombat Movement | Across a strait between two land zones. It carries a limited number of units and can be closed by enemy ships in the sea it crosses. Only infantry-class units cross outside combat, and only Marines attack across one, which makes the battle an amphibious assault (rulebook 1.9, page 16). |
 | Blitz | Combat | Armour that won its battle within two combat rounds moves on, with the companions paired to it ([land combat](land_combat.md)) |
-| Strategic rail | Noncombat Movement | The unit rides the railroads as far as they are connected and usable, and then cannot move again |
+| Strategic rail | Noncombat Movement | The unit follows usable railroads and rivers, then cannot move again (rulebook §11.2 pp74–75) |
 
-The engine also knows a fifth way, strategic movement by river, but never
-offers it: no river on this map is confirmed as navigable.
+`MovementRules::actions` lists mixed routes under `strategic_rail`.
+`validateRoute` also accepts `strategic_river` for a river-only path.
 
 ## 3. Combat Movement and Noncombat Movement
 
@@ -98,10 +98,18 @@ A border between two land zones holds at most one railroad (RCL-019), and the
 state keeps the damage on each of its two sides separately. Bombing damages one
 side, and the nation holding that side repairs it ([economy](economy.md)).
 
+On the world map, the Pripet Marshes block ordinary movement between Southern
+Belorussia and Western Ukraine. The printed railway permits Strategic Rail
+Movement while intact. A destroyed line cannot be rebuilt there
+([RCL-039](../../game_content/rules/clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain),
+`validateRoute` in `src/movement.cpp`, `passableLandBorder` in `src/politics.cpp`).
+
 A strategic rail move needs, along its whole path:
 
-- **Usable track.** The railroad is undamaged and has been since the turn
-  began. A railroad built or repaired this turn does not count.
+- **A usable link at each step.** `validateSingleRoute` checks for an
+  undamaged railroad or an available river. `riverRouteAvailable` checks
+  each link's banks. It does not check whether successive links follow the
+  same channel.
 - **Land held since the turn began**, one's own or a friend's. Through a
   friend's land played by another alliance, the friend must first give leave
   (`movement_grant_rail`, an
@@ -124,8 +132,9 @@ Country (`supplyRoute`, `inSupply`). Placing new units, some purchases and the
 range of ships depend on it.
 
 - **Where it starts.** In Home Country land the nation holds.
-- **Over land.** Along railroads that are undamaged and have been held since
-  the turn began.
+- **Over land.** Along undamaged railroads held since the turn began and
+  rivers without enemy-held banks (`traceSupply`, rulebook §1.11 p16,
+  [RCL-042](../../game_content/rules/clarifications.md#rcl-042-rivers-in-a-supply-path)).
 - **Over sea.** From a port or other naval facility, 2 sea zones from a minor
   facility and 4 from a major one (`navalRange`), more with Improved Logistics. A facility
   reached on the way renews the range once.

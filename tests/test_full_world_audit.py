@@ -96,14 +96,19 @@ class FullWorldAuditTests(unittest.TestCase):
             {("major_port", ("sea_i1",))},
         )
 
-    def test_uncertain_cape_town_facility_is_not_a_usable_claim(self):
-        # The board's dockyard glyph and rulebook's minor-port example disagree.
-        self.assertEqual(self.naval_facilities("land_cape_town"), {})
-        for edge in self.nodes["land_cape_town"]["neighbors"]:
-            if edge["neighbor_id"].startswith("sea_"):
-                with self.subTest(sea=edge["neighbor_id"]):
-                    self.assertEqual(edge["naval_facilities"], [])
-                    self.assertEqual(edge["naval_facility_ids"], [])
+    def test_dockyard_symbol_and_us_starting_ships_locate_facilities(self):
+        self.assertEqual(self.naval_facilities("land_cape_town"), {
+            "facility_cape_town_minor_dockyard": ("minor_dockyard", ("sea_a54",))})
+        self.assertEqual(self.naval_facilities("land_mindanao"), {})
+        self.assertCountEqual(self.naval_facilities("land_luzon_and_the_visayas").values(), [
+            ("major_port", ("sea_p50",)), ("submarine_base", ("sea_p50",))])
+        for a, b in (("land_cape_town", "sea_a54"),
+                     ("land_luzon_and_the_visayas", "sea_p50")):
+            self.assertEqual(self.nodes[a]["naval_facility_inventory_status"], "confirmed")
+            for source, target in ((a, b), (b, a)):
+                self.assertCountEqual(self.edge(source, target)["naval_facility_ids"],
+                                      self.naval_facilities(a))
+        self.assertIs(self.edge("land_mindanao", "sea_p50")["port_or_dock_connection"], False)
 
     def test_facility_access_is_independent_of_other_coasts(self):
         # Iceland touches A3 and A4, but its anchor lies only on the A3 shore.
@@ -171,26 +176,57 @@ class FullWorldAuditTests(unittest.TestCase):
         # not create an outgoing penalty by mechanically mirroring the edge.
         self.assertIsNot(self.edge("land_ita_rome", "sea_m3")["river_crossing"], True)
 
-    def test_unreviewed_new_rail_fields_are_explicitly_unknown(self):
+    def test_nearby_track_does_not_imply_a_direct_railroad(self):
         for source, target in (
             ("land_gre_peloponnese", "land_gre_thessaly"),
             ("land_ivory_coast", "land_french_sudan"),
+            ("land_bechuanaland", "land_cape_town"),
+            ("land_usr_karelia", "land_usr_leningrad"),
+            ("land_usa_great_plains", "land_usa_texas"),
+            ("land_usa_great_lakes", "land_usa_midwest"),
+            ("land_chile", "land_patagonia"),
+            ("land_paraguay", "land_brazil_pampas"),
+            ("land_usr_gorky", "land_usr_saratov"),
+            ("land_southern_iraq", "land_transjordan"),
+            ("land_azerbaijan", "land_iran_southern_iran"),
+            ("land_fra_alsace_lorraine", "land_fra_picardy"),
+            ("land_ger_eastern_germany", "land_pol_dolnoslaskie"),
         ):
             with self.subTest(pair=(source, target)):
-                self.assertIsNone(self.edge(source, target)["railway_connection"])
-                self.assertIsNone(self.edge(target, source)["railway_connection"])
-        # Two point-contact candidates were never confirmed as physical edges.
+                self.assertIs(self.edge(source, target)["railway_connection"], False)
+                self.assertIs(self.edge(target, source)["railway_connection"], False)
+
+    def test_point_contacts_and_intervening_zones(self):
         for source, target in (
-            ("land_rio_de_oro", "land_western_algeria"),
+            ("land_northern_iraq", "land_transjordan"),
+            ("land_northern_iraq", "land_saudi_arabia"),
+            ("land_latvia", "land_usr_leningrad"),
+            ("land_esp_basque_country", "land_fra_southern_france"),
+            ("land_fra_picardy", "land_ger_bavaria"),
             ("land_mauritania", "land_french_morocco"),
+            ("land_can_manitoba", "land_usa_upper_midwest"),
+            ("land_usr_kiev", "land_usr_orel_kursk"),
+            ("land_usr_kiev", "land_usr_southern_belorussia"),
+            ("land_usr_eastern_ukraine", "land_usr_tula_lipetsk"),
+            ("land_usr_donets_kuban", "land_usr_stalingrad"),
         ):
             with self.subTest(unconfirmed_pair=(source, target)):
                 self.assertNotIn((source, target), self.edges)
                 self.assertNotIn((target, source), self.edges)
 
-    def test_existing_uncertain_physical_pairs_remain_for_user_review(self):
-        # These seven pairs existed at the checkpoint. Their existence is
-        # deliberately preserved; that does not certify their other attributes.
+    def test_physical_review_matches_all_connections(self):
+        review = json.loads((ROOT / "game_content/maps/gw36_manual_map_review.json").read_text())
+        pairs = {key for key, record in review["physical_pairs"].items()
+                 if record["status"] != "proposed_delete"}
+        self.assertEqual(pairs, {"|".join(sorted(pair)) for pair in self.edges})
+        self.assertEqual([row["id"] for row in review["deferred_findings"]], ["AP-094"])
+        self.assertEqual(review["findings"]["AP-086"]["status"], "partially_implemented")
+        for (a, b), edge in self.edges.items():
+            if a.startswith("land_") and b.startswith("land_"):
+                self.assertIsInstance(edge["passable"], bool, (a, b))
+                self.assertIsInstance(edge["railway_connection"], bool, (a, b))
+
+    def test_map_seam_and_short_borders(self):
         for source, target in (
             ("land_can_alberta_saskatchewan", "land_can_manitoba"),
             ("land_can_district_of_keewatin", "land_can_district_of_mackenzie"),
@@ -198,11 +234,113 @@ class FullWorldAuditTests(unittest.TestCase):
             ("land_pol_lubelskie", "land_usr_western_ukraine"),
             ("land_usa_great_plains", "land_usa_texas"),
             ("land_usa_midwest", "land_usa_upper_midwest"),
+            ("land_usa_heartlands", "land_usa_upper_midwest"),
+            ("land_usa_heartlands", "land_usa_great_plains"),
+            ("land_usr_orel_kursk", "land_usr_donets_kuban"),
             ("sea_p42", "sea_p50"),
         ):
             with self.subTest(pair=(source, target)):
                 self.edge(source, target)
                 self.edge(target, source)
+
+    def test_ordinary_barriers_and_printed_marsh_railway(self):
+        for a, b in (
+            ("land_rio_de_oro", "land_western_algeria"),
+            ("land_western_egypt", "land_upper_egypt"),
+            ("land_pol_lubelskie", "land_usr_western_ukraine"),
+            ("land_usr_turkmenistan", "land_china_sinkiang"),
+            ("land_brazil_amazon_jungle", "land_colombia"),
+            ("land_brazil_amazon_jungle", "land_ecuador"),
+        ):
+            for source, target in ((a, b), (b, a)):
+                edge = self.edge(source, target)
+                self.assertIs(edge["passable"], False)
+                self.assertIs(edge["railway_connection"], False)
+        for (a, b), edge in self.edges.items():
+            if a.startswith("sea_") or b.startswith("sea_"):
+                self.assertIs(edge["railway_connection"], False)
+            if edge["railway_connection"] and edge["passable"] is False:
+                self.assertEqual({a, b}, {"land_usr_southern_belorussia", "land_usr_western_ukraine"})
+        line = self.edge("land_usr_southern_belorussia", "land_usr_western_ukraine")
+        self.assertIs(line["passable"], False)
+        self.assertTrue(line["railway_connection"] and line["rail_through_impassable"])
+
+    def test_checked_rails_and_strategic_regions(self):
+        for a, b, gauge in (
+            ("land_usr_saratov", "land_usr_ural", "broad"),
+            ("land_iran_southern_iran", "land_india_punjab", "narrow"),
+            ("land_usa_great_plains", "land_usa_heartlands", "narrow"),
+        ):
+            edge = self.edge(a, b)
+            self.assertIs(edge["railway_connection"], True)
+            self.assertEqual((edge["source_rail_gauge"], edge["target_rail_gauge"]), (gauge, gauge))
+            self.assertIs(edge["gauge_change"], False)
+        self.assertTrue(self.edge("land_rio_grande", "land_brazil_pampas")["gauge_change"])
+        regions = self.document["rail_geography"]["memberships"]
+        self.assertEqual(regions["land_india_punjab"], "asia")
+        self.assertEqual(regions["land_iran_southern_iran"], "middle_east")
+        self.assertEqual(regions["land_usr_ural"], "soviet_union")
+        self.assertEqual(regions["land_lower_egypt"], "africa")
+
+    def test_terrain_and_directional_rivers(self):
+        self.assertEqual(self.nodes["land_greenland"]["terrain"], "tundra")
+        self.assertEqual(self.nodes["land_can_baffin_island"]["terrain"], "tundra")
+        self.assertEqual(self.nodes["land_azores"]["terrain"], "mountain")
+        self.assertIs(self.edge("sea_a41", "land_brazil_amazon_jungle")["river_crossing"], True)
+        for a, b in (("land_usr_western_russia", "land_usr_karelia"),
+                     ("land_usr_yugria", "land_usr_lower_tunguska")):
+            self.assertIs(self.edge(a, b)["river_crossing"], True)
+            self.assertIs(self.edge(b, a)["river_crossing"], False)
+        route = self.edge("land_usa_midwest", "land_usa_heartlands")
+        self.assertTrue(route["has_river"])
+        self.assertIs(route["river_crossing"], False)
+        for a, b in (("land_usr_vyatka", "land_usr_sibir"), ("land_usr_sibir", "land_usr_vyatka")):
+            self.assertIs(self.edge(a, b)["river_crossing"], True)
+            self.assertIs(self.edge(a, b)["has_river"], False)
+        self.assertIs(self.edge("land_usr_vyatka", "land_usr_yugria")["has_river"], True)
+
+    def test_traced_channels_and_banks(self):
+        banks = ["land_usr_vanavara", "land_usr_angara"]
+        self.assertEqual(self.edge(*banks)["river_banks"], banks)
+        self.assertEqual(self.edge(*reversed(banks))["river_banks"], banks)
+        western = self.edge(*banks)["river_channel_id"]
+        eastern = self.edge("land_usr_angara", "land_usr_buryatia")["river_channel_id"]
+        self.assertNotEqual(western, eastern)
+        self.assertEqual(eastern, self.edge("land_usr_buryatia", "land_usr_chita")["river_channel_id"])
+        danube = self.edge("land_cze_slovakia", "land_hun_hungary")
+        self.assertEqual(danube["river_channel_id"], "danube")
+        self.assertCountEqual(danube["river_banks"], ["land_cze_slovakia", "land_hun_hungary"])
+        channels = {}
+        for (a, b), edge in self.edges.items():
+            if "river_channel_id" in edge:
+                self.assertIs(edge["has_river"], True)
+                links = channels.setdefault(edge["river_channel_id"], {})
+                links.setdefault(a, set()).add(b)
+        for name, links in channels.items():
+            reached, todo = set(), {next(iter(links))}
+            while todo:
+                zone = todo.pop()
+                reached.add(zone)
+                todo.update(links[zone] - reached)
+            self.assertEqual(reached, set(links), name)
+
+    def test_printed_original_nations(self):
+        for zone, owner in (("land_esp_madrid", "Spanish Republicans"),
+                            ("land_esp_balearic_islands", "Spanish Nationalists"),
+                            ("land_mongolia_tannu_tuva", "Tannu Tuva"),
+                            ("land_manchuria_rehe", "Japan")):
+            self.assertEqual(self.nodes[zone]["original_owner"], owner)
+        self.assertIsNone(self.nodes["sea_p27"]["original_owner"])
+        home = json.loads((ROOT / "game_content/maps/gw36_nation_home_country.json").read_text())
+        for nation in ("KMT", "CCP"):
+            self.assertNotIn("land_mongolia_tannu_tuva", home["nations"][nation]["home_country_land_zone_ids"])
+
+    def test_northern_ireland_crossings(self):
+        for destination in ("land_gbr_northern_england", "land_gbr_scotland"):
+            crossing = self.edge("land_gbr_northern_ireland", destination)
+            self.assertEqual(crossing["narrow_crossing_sea_zones"], ["sea_a17"])
+            self.assertEqual(crossing["unit_capacity"], 2)
+        self.assertFalse(self.document["_meta"]["incomplete_legacy_narrow_crossings"])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,8 @@ It does not read the historical audit reports or require local image files.
 | `global_review.json` | Final physical deletions, global findings and deferred alternatives. |
 | `naval_facilities.json` | Rechecked physical facility instances and accesses, including explicit empty or partial inventories. |
 | `geographic_features.json` | Convoys, passages, exceptional routes, crossing blockers and coast restrictions. |
+| `rail_regions.json` | Territory assignments from the map in rulebook §11.2 p74. Omitted territories remain unassigned. |
+| `river_routes.json` | Traced waterways and bank dependencies. Regional files also record channels on their existing links. |
 | `verified_existing_rail_gauges.json` | Individually verified printed track colors. Construction defaults and owners cannot supply these values. |
 | `adopted_directional_values.json` | Existing Canadian and China-theatre decisions preserved from the checkpoint, explicitly labeled as adopted project values. |
 
@@ -27,10 +29,16 @@ field scope. A confirmed physical adjacency does not certify its rail, terrain,
 river or facility attributes. Preserve source references and finding IDs when
 editing; mark deferred fields explicitly rather than choosing an alternative.
 
-The canonical facility registry contains resolved physical instances only.
-Unresolved Cape Town/Philippine details remain in the review sidecar, with partial
-inventory status in the map so withheld details cannot be interpreted as absence.
-Legacy node/coast arrays are compatibility projections of the registry.
+The facility registry identifies each physical facility once. Node and coast
+arrays project its contents. The review file preserves historical shore spur
+claims. Only land borders carry rail. A printed railroad through impassable
+terrain requires both `rail_through_impassable: true` and `passable: false`
+([RCL-039](../../rules/clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain)).
+
+On a river link, `river_channel_id` identifies the traced waterway by name
+or landmark. Two branches entering the same tile can have different IDs.
+`river_banks` names land zones whose possession affects use. A closed
+scenario must retain every bank of a link it keeps.
 
 See [implementation status](../../../docs/map_audits/full_world/implementation.md)
 for the applied changes and remaining review items. Rule behavior belongs in

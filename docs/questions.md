@@ -625,6 +625,32 @@ ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to att
 ordered as they are now, the land zone first
 ([record](archive/records/attack_designs_2026_12_24.md)).
 
+### Q-042: Who starts with the six British Pacific islands?
+
+The [world map](map_audits/full_world/uncertain.md) assigns Fiji and New
+Hebrides to the United Kingdom. Solomon, Gilbert, Line and Pitcairn have no
+owner. The blue colonial badges resemble Britain's other colonies. The
+Terrain Glossary p3 lists all six under Far East Command (FEC). Neither
+national setup sheet names a starting garrison there.
+
+**Recommendation.** Use FEC for all six because the glossary names them
+together. Choosing Great Britain instead follows the badge colors. This
+determines the original possessor for liberation (RB §§0.2 pp5, 7 and
+10.10.1 p73). All six are worth zero IPP and outside the campaign.
+
+### Q-043: Which rail capacity applies in Australia?
+
+Sydney and New South Wales have a printed railway. Rulebook §11.2 p74 gives
+Asia one strategic rail move per player turn and names no region for Australia.
+The ANZAC sheet p1 shares rail capacity across the Commonwealth. The
+[region list](../game_content/maps/authoring/rail_regions.json) leaves
+Australia unassigned pending a ruling. The campaign excludes Australia.
+
+**Recommendation.** Count mainland Australian moves against Asia. A Sydney
+move would then use the same allowance as a move in India. Granting Australia
+its own allowance would let the Commonwealth make both moves on the same turn
+without Improved Logistics. That would add a region to the printed table.
+
 ## Open elsewhere
 
 These are open too, and stay in the pages that own them:
@@ -648,8 +674,8 @@ These are open too, and stay in the pages that own them:
 - **Design choices that need an experiment, not a ruling:** the
   [open design questions](design/README.md#open-design-questions), such as
   whether the final wealth gap is the right goal.
-- **What on the world map is uncertain:**
-  [open items](map_audits/full_world/uncertain.md).
+- [World map source checks](map_audits/full_world/uncertain.md) distinguish
+  missing evidence from the decisions above.
 
 ## Answered
 

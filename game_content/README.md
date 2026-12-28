@@ -39,11 +39,11 @@ closed-campaign Dadao controller ruling. The
 
 - `gw36_manual_map.json` is the detailed world graph used for ongoing environment development.
 - `gw36_nation_home_country.json` maps nations to their home-country land zones.
-- `gw36map.png` is the primary full-map image.
+- `gw36map_full.png` is the primary full-map image.
 - `gw36map_double.png` places two copies side by side for inspecting map-edge connections.
 
 The world map now uses schema 2 with **539 nodes**, a canonical physical-facility
-registry, 15 resolved convoy lines, passages, exceptional routes, crossing records
+registry, 16 convoy lines, passages, exceptional routes, crossing records
 and coast restrictions. Reviewed edits live in `maps/authoring/`; the generated
 `gw36_manual_map_review.json` preserves sources and deferred decisions. See
 [implementation status](../docs/map_audits/full_world/implementation.md). Board
@@ -87,7 +87,7 @@ convention. Ottawa has normal ground and `is_city: true`.
 The user-approved opposite-edge links are **District of Mackenzie ↔ District of
 Keewatin** and **Alberta-Saskatchewan ↔ Manitoba**. The latter's pre-existing
 railway is retained but **not visually verified**. The whole-world pass confirms
-Alberta–Upper Midwest; Manitoba–Upper Midwest remains unresolved and is not added.
+Alberta–Upper Midwest. Manitoba and Upper Midwest meet only at a corner.
 Ordinary Ottawa sea adjacency remains unresolved. Alaska, Southeast Alaska,
 New England and P1 now have their reviewed world connections.
 
@@ -110,13 +110,14 @@ of strategic movement, canal control, or enemy-bank restrictions in the engine.
 
 ### Rail connections
 
-`railway_connection` is a **boolean or explicit unknown (`null`)** on each neighbor entry. Both directions
+`railway_connection` is a boolean on each neighbor entry. Both directions
 agree; two printed tracks across the same border still mean `true`, not two
 separately named connections. There are no `railroads` arrays or `rail_id` fields.
 `gauge_change` is derived only from independently verified gauges on both sides
 of a printed railway; it is unknown where that source review is missing.
-Original ownership cannot determine track gauge. Legacy coast rail flags remain
-unchanged pending AM-229 and do not authorize rail movement into the sea.
+Original ownership cannot determine track gauge. A railway across a land border
+covers the whole zone (§13.2.8, p. 98). Coasts have no rail connections. The
+review file retains earlier shore spur claims.
 
 The v4.3 rulebook, §10.6.2 (p. 67), explicitly applies strategic-bombing damage to
 all railroads on the chosen border of the targeted land zone. Under §13.2.8
@@ -145,7 +146,7 @@ Key topology corrections:
   allow ordinary land movement through the Himalayas.
 - Add the one-unit Hainan–Kwangtung narrow crossing and Hunan–P32 coast.
 - Remove Northern Manchuria–Amur's railway; retain the Chita route and its gauge
-  change. Add the Annam-Tonkin–Kwangtung railway and reviewed port rail access.
+  change. Add the Annam-Tonkin–Kwangtung railway.
 - Add Kwangtung's P41 major port; remove Korea's duplicate P15 port. Nanking's
   P14 and P32 entries retain the same shared physical port ID.
 - Remove P7–P14; add P7–P8, P7–P15, P14–P32 and P15–P16. P15 is labeled Sea of
@@ -156,9 +157,9 @@ external endpoints, **not fully audited outside their China-facing borders**.
 The derived home-country file is refreshed to match current territory IDs.
 Bengal is not part of the FEC's explicit home-country list.
 
-Unresolved matters are deliberately retained: Kobdo–Novosibirsk adjacency,
-obscured southern Sinkiang/Himalayan contacts, and Tannu Tuva's national identity
-versus control/home-country treatment. The new Sinkiang → Eastern Kazakhstan
+Kobdo and Novosibirsk share a short border. Tannu Tuva has its own roundel
+and falls outside KMT and CCP Home Country (§0.2 p. 6). Turkmenistan and
+Sinkiang have a blocked border. The Sinkiang → Eastern Kazakhstan
 combat river flag remains an **unverified false default**. Annam-Tonkin →
 Kwangtung's jungle-plus-mountain entry is an image interpretation, not an
 official published ruling. Tiny corner contacts were not added as neighbors.

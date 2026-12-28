@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "review_date": "2026-10-06",
-  "description": "Printed physical naval facilities; uncertain Cape Town type and Philippine port territory remain outside the usable registry.",
+  "review_date": "2026-12-28",
+  "description": "Printed naval facilities and sea accesses. Individual evidence supplements the original roster.",
   "source": "docs/map_audits/full_world/data/naval_facility_reaudit.json",
   "source_sha256": "e8bac635b3691d320a5a99d4d927030cde446a9d80d63f389b4cf12cf5cd0dc6",
   "territories": [
@@ -3735,11 +3735,54 @@
     },
     {
       "land_id": "land_cape_town",
-      "facilities": [],
-      "review_status": "type_unresolved",
+      "facilities": [
+        {
+          "id": "facility_cape_town_minor_dockyard",
+          "type": "minor_dockyard",
+          "sea_accesses": [
+            "sea_a54"
+          ],
+          "evidence": [
+            {
+              "source": "game_content/maps/gw36map_full.png",
+              "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png",
+              "rectangle": [
+                3180,
+                4120,
+                5330,
+                4840
+              ]
+            },
+            {
+              "source": "game_content/maps/gw36map_full.png",
+              "rectangle": [
+                8650,
+                4500,
+                9900,
+                4888
+              ]
+            },
+            {
+              "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+              "printed_pages": [
+                16,
+                94,
+                95
+              ]
+            }
+          ],
+          "notes": "The circled anchor matches the minor dockyard in the board legend. The p16 example calls it a Minor Port. Both have the same naval supply range.",
+          "land_id": "land_cape_town",
+          "review_status": "confirmed",
+          "finding_ids": [
+            "EA-652"
+          ]
+        }
+      ],
+      "review_status": "confirmed",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png",
           "rectangle": [
             3180,
@@ -10936,19 +10979,56 @@
               "crop": "docs/map_audits/full_world/evidence/ap_philippines_edges.png"
             }
           ],
-          "notes": "Blue-square white submarine silhouette south of the P41/P50 seam. The separate plain-anchor port farther south remains unassigned.",
+          "notes": "Submarine base south of the P41/P50 boundary.",
           "land_id": "land_luzon_and_the_visayas",
           "review_status": "confirmed",
           "finding_ids": [
             "AP-066",
             "AP-103"
           ]
+        },
+        {
+          "id": "facility_luzon_and_the_visayas_major_port",
+          "type": "major_port",
+          "sea_accesses": [
+            "sea_p50"
+          ],
+          "evidence": [
+            {
+              "source": "game_content/maps/gw36map_full.png",
+              "rectangle": [
+                6810,
+                2730,
+                7500,
+                3390
+              ],
+              "crop": "docs/map_audits/full_world/evidence/ap_philippines_edges.png"
+            },
+            {
+              "source": "game_content/rules/GW36 - NRS - USA v4.3.pdf",
+              "pdf_page": 9
+            },
+            {
+              "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+              "printed_pages": [
+                94,
+                95
+              ]
+            }
+          ],
+          "notes": "The US setup places surface ships in port at Luzon and the Visayas on P50. Only the plain anchor can take those ships.",
+          "land_id": "land_luzon_and_the_visayas",
+          "review_status": "confirmed",
+          "finding_ids": [
+            "AP-095",
+            "WG-031"
+          ]
         }
       ],
-      "review_status": "uncertain",
+      "review_status": "confirmed",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
             6810,
             2730,
@@ -11045,10 +11125,10 @@
     {
       "land_id": "land_mindanao",
       "facilities": [],
-      "review_status": "uncertain",
+      "review_status": "confirmed",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
             6810,
             2730,
@@ -11056,6 +11136,10 @@
             3390
           ],
           "crop": "docs/map_audits/full_world/evidence/ap_philippines_edges.png"
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - USA v4.3.pdf",
+          "pdf_page": 9
         }
       ],
       "finding_ids": [
@@ -12132,96 +12216,7 @@
       "finding_ids": []
     }
   ],
-  "unresolved_facilities": [
-    {
-      "land_id": "land_cape_town",
-      "review_status": "uncertain",
-      "verified_sea_accesses": [
-        "sea_a54"
-      ],
-      "type": null,
-      "legacy_claims": [
-        {
-          "id": "facility_town_minor_port",
-          "type": "minor_port",
-          "sea_accesses": [
-            "sea_a40"
-          ],
-          "node_level_record": false
-        }
-      ],
-      "alternatives": [
-        {
-          "id": "facility_cape_town_minor_dockyard",
-          "type": "minor_dockyard",
-          "sea_accesses": [
-            "sea_a54"
-          ],
-          "evidence": [
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png",
-              "rectangle": [
-                3180,
-                4120,
-                5330,
-                4840
-              ]
-            }
-          ],
-          "notes": "Printed symbol; facility identity is independent of sea-access edges."
-        }
-      ],
-      "finding_ids": [
-        "EA-652"
-      ],
-      "uncertainties": [
-        {
-          "field": "map_vs_rule_example",
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "details": "The printed board clearly shows a white circled-anchor minor-dockyard symbol, while the supply-path example calls Cape Town a Minor Port. Expected facilities here transcribe the board symbol; reconcile edition/source precedence before applying a different type."
-        }
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png",
-          "rectangle": [
-            3180,
-            4120,
-            5330,
-            4840
-          ]
-        }
-      ]
-    },
-    {
-      "id": "facility_philippines_p50_major_port_unassigned",
-      "type": "major_port",
-      "sea_accesses": [
-        "sea_p50"
-      ],
-      "candidate_land_ids": [
-        "land_luzon_and_the_visayas",
-        "land_mindanao"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            6810,
-            2730,
-            7500,
-            3390
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-        }
-      ],
-      "notes": "The blue-square plain-anchor major port is definitely in P50. Raster island-group ownership is unresolved between Luzon/Visayas and Mindanao; do not silently assign it to either or count it twice.",
-      "region": "asia_pacific"
-    }
-  ],
+  "unresolved_facilities": [],
   "id_migrations": {
     "facility_brazil_caatinga_minor_port_map_1": "facility_brazil_caatinga_minor_port",
     "facility_brazil_caatinga_seaplane_base_map_2": "facility_brazil_caatinga_seaplane_base",
@@ -12266,6 +12261,7 @@
     "facility_usa_the_carolinas_major_shipyard_map_1": "facility_usa_the_carolinas_major_shipyard",
     "facility_usa_the_carolinas_seaplane_base_map_2": "facility_usa_the_carolinas_seaplane_base",
     "facility_usa_washington_dc_major_shipyard_map_1": "facility_usa_washington_dc_major_shipyard",
-    "facility_venezuela_major_port_map_1": "facility_venezuela_major_port"
+    "facility_venezuela_major_port_map_1": "facility_venezuela_major_port",
+    "facility_town_minor_port": "facility_cape_town_minor_dockyard"
   }
 }

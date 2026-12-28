@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Final source-backed topology guards and explicit uncertainty register. No uncertain alternative is selected.",
+  "description": "Physical reviews against the printed map and outstanding source conflicts.",
   "operations": [
     {
       "op": "upsert_node",
@@ -2348,38 +2348,6 @@
             4840
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png"
-        }
-      ]
-    },
-    {
-      "op": "remove_edge",
-      "phase": 30,
-      "source_id": "land_southern_iraq",
-      "target_id": "land_transjordan",
-      "reciprocal": true,
-      "finding_ids": [
-        "EA-177"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
         }
       ]
     },
@@ -6484,33 +6452,23 @@
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3180,
-                4120,
-                5330,
-                4840
+                3560,
+                4340,
+                4070,
+                4780
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3180,
-                4120,
-                5330,
-                4840
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_south_africa.png"
+              "interpretation": "The line reaches South Africa at (3869,4608), then Cape Town at (3736,4676) south of the junction."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Rail may enter South Africa before crossing into Bechuanaland; inspect the Cape Town circle/Bechuanaland/South Africa junction at larger original print. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The line reaches South Africa at (3869,4608), then Cape Town at (3736,4676) south of the junction.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -6853,7 +6811,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -7528,42 +7485,21 @@
           ],
           "uncertain_fields": [
             "has_river_transport_semantics",
-            "nonenumerated_directional_combat_flags",
-            "railway_connection_at_southern_Paraguay_triple_junction"
+            "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_south_north.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                0,
-                2750,
-                1500,
-                3880
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_south_south.png",
-              "rectangle": [
-                0,
-                3500,
-                1500,
-                4600
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_paraguay_rail.png",
-              "rectangle": [
-                660,
-                3580,
-                870,
-                3820
-              ]
+                650,
+                3570,
+                880,
+                3800
+              ],
+              "interpretation": "The Paraguayan track crosses into the projecting strip of Norte Grande before reaching Brazil."
             }
           ],
-          "notes": "Finite printed shared land border is visible; circular city boundaries and intervening zones were checked. Enlarged Paraguay crop shows the rail against the Paraguay/Pampas/Norte Grande junction and jungle; exact short cross-border attribution remains ambiguous at this raster resolution.",
+          "notes": "The Paraguayan track crosses into the projecting strip of Norte Grande before reaching Brazil.",
           "finding_ids": [
             "AM-078"
           ],
@@ -8808,19 +8744,18 @@
     {
       "source_id": "land_can_alberta_saskatchewan",
       "target_id": "land_can_manitoba",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_can_alberta_saskatchewan",
           "target_id": "land_can_manitoba",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "physical_adjacency",
             "ordinary_border_vs_narrow_or_canal",
             "both_map_edge_fragments"
           ],
           "uncertain_fields": [
-            "exact_seam_registration",
             "railway_connection_at_seam"
           ],
           "evidence": [
@@ -8845,8 +8780,10 @@
               ]
             }
           ],
-          "notes": "Previously user-approved opposite-map-edge adjacency. The two cropped halves have unequal art alignment; this pass preserves authorization but cannot source-certify the finite border/rail transition.",
-          "finding_ids": [],
+          "notes": "Retain the adopted Canadian seam. This confirms the physical border only. The printed track ends do not align.",
+          "finding_ids": [
+            "AM-175"
+          ],
           "region": "americas_atlantic"
         }
       ],
@@ -8870,7 +8807,6 @@
             "blocking_sea_geography"
           ],
           "uncertain_fields": [
-            "rules_layer_blocker_encoding",
             "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
@@ -8910,7 +8846,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -8949,7 +8884,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9218,7 +9152,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9288,7 +9221,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9344,21 +9276,18 @@
     {
       "source_id": "land_can_district_of_keewatin",
       "target_id": "land_can_district_of_mackenzie",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_can_district_of_keewatin",
           "target_id": "land_can_district_of_mackenzie",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "physical_adjacency",
             "ordinary_border_vs_narrow_or_canal",
             "both_map_edge_fragments"
           ],
-          "uncertain_fields": [
-            "exact_seam_registration",
-            "railway_connection_at_seam"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map.png",
@@ -9381,8 +9310,10 @@
               ]
             }
           ],
-          "notes": "Previously user-approved map-seam adjacency. The matching territory continuation is plausible but exact border projection is not aligned in the static image.",
-          "finding_ids": [],
+          "notes": "Retain the adopted Canadian seam between the two districts.",
+          "finding_ids": [
+            "AM-175"
+          ],
           "region": "americas_atlantic"
         }
       ],
@@ -9443,7 +9374,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9530,7 +9460,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9600,7 +9529,6 @@
             "blocking_sea_geography"
           ],
           "uncertain_fields": [
-            "rules_layer_blocker_encoding",
             "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
@@ -9678,7 +9606,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9717,7 +9644,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9756,7 +9682,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9890,7 +9815,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -9930,7 +9854,6 @@
             "blocking_sea_geography"
           ],
           "uncertain_fields": [
-            "rules_layer_blocker_encoding",
             "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
@@ -9970,7 +9893,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10104,7 +10026,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10143,7 +10064,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10431,7 +10351,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10470,7 +10389,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10604,7 +10522,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10643,7 +10560,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10682,7 +10598,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10741,7 +10656,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -10848,7 +10762,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -11252,42 +11165,21 @@
           ],
           "uncertain_fields": [
             "has_river_transport_semantics",
-            "nonenumerated_directional_combat_flags",
-            "railway_connection_along_Andes_country_boundary"
+            "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_south_north.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                0,
-                2750,
-                1500,
-                3880
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_south_south.png",
-              "rectangle": [
-                0,
-                3500,
-                1500,
-                4600
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_chile_patagonia_rail.png",
-              "rectangle": [
-                400,
-                3780,
-                610,
-                4070
-              ]
+                350,
+                3590,
+                650,
+                4020
+              ],
+              "interpretation": "The southern rail turns east within Patagonia. Cross the Andes via Norte Grande."
             }
           ],
-          "notes": "Finite printed shared land border is visible; circular city boundaries and intervening zones were checked. Enlarged mountain ridge shows the southbound rail immediately beside the Chile/Patagonia boundary and Norte Grande junction; retain rail attribution as source ambiguity rather than blanket-confirming the current true flag.",
+          "notes": "The southern rail turns east within Patagonia. Cross the Andes via Norte Grande.",
           "finding_ids": [
             "AM-029"
           ],
@@ -13363,7 +13255,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -18665,9 +18556,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_india.png (original rect [4850, 2150, 6650, 3700])",
             "docs/map_audits/full_world/evidence/ap_india_borders.png (original rect [5450, 2450, 6320, 3320])",
@@ -19053,9 +18942,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_india.png (original rect [4850, 2150, 6650, 3700])",
             "docs/map_audits/full_world/evidence/ap_india_borders.png (original rect [5450, 2450, 6320, 3320])",
@@ -19124,15 +19011,13 @@
             "express directional approach requirements in glossary"
           ],
           "uncertain_fields": [
-            "railway_connection: discontinuous printed endpoints at frontier, despite visible rails inside both tiles",
             "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
           ],
           "evidence": [
-            "docs/map_audits/full_world/evidence/ap_india.png (original rect [4850, 2150, 6650, 3700])",
-            "docs/map_audits/full_world/evidence/ap_india_borders.png (original rect [5450, 2450, 6320, 3320])",
-            "docs/map_audits/full_world/evidence/ap_ceylon_andamans.png (original rect [6050, 3090, 6620, 3610])"
+            "docs/map_audits/full_world/evidence/ap_india.png. White checks cross the frontier at (5384,2755) and end inside Southern Iran.",
+            "Rulebook §1.6 p10 and §13.2.8 p98."
           ],
-          "notes": "A finite physical shared boundary/coast is visible in the regional and native close-crop pass.",
+          "notes": "docs/map_audits/full_world/evidence/ap_india.png. White checks cross the frontier at (5384,2755) and end inside Southern Iran.",
           "finding_ids": [
             "AP-048",
             "AP-049"
@@ -21528,9 +21413,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -21563,9 +21446,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -21598,9 +21479,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -22339,7 +22218,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -22399,9 +22277,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -22434,9 +22310,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -22471,9 +22345,7 @@
             "intrinsic landing terrain against terrain glossary",
             "visible coastal facility symbol class"
           ],
-          "uncertain_fields": [
-            "physical facility owner when symbol lies in Philippine island-group ambiguity"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
             "docs/map_audits/full_world/evidence/ap_indonesia.png (original rect [6470, 3160, 7850, 4030])",
@@ -22840,12 +22712,12 @@
     {
       "source_id": "land_mongolia_kobdo",
       "target_id": "land_usr_novosibirsk",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_mongolia_kobdo",
           "target_id": "land_usr_novosibirsk",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "finite physical adjacency / printed polygon contact",
             "land/sea relation type",
@@ -22853,16 +22725,14 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_east_asia.png (original rect [6100, 1200, 8200, 2800])",
             "docs/map_audits/full_world/evidence/ap_central_asia.png (original rect [4300, 1200, 6400, 2500])",
             "docs/map_audits/full_world/evidence/ap_siberia_central.png (original rect [5800, 350, 7200, 1570])",
             "docs/map_audits/full_world/evidence/ap_siberia_east.png (original rect [6150, 0, 8600, 1600])"
           ],
-          "notes": "Close native crop ap_kobdo_junction still leaves the three-way corner/contact at the city arc visually ambiguous; do not assume a border from river/rail proximity.",
+          "notes": "Keep the finite Kobdo–Novosibirsk border. Tannu Tuva has its own national identity and retains its existing tile ID. Shared boundary near x=6202, y=1509–1524.",
           "finding_ids": [
             "AP-084"
           ],
@@ -24909,18 +24779,16 @@
     {
       "source_id": "land_pol_lubelskie",
       "target_id": "land_usr_western_ukraine",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_pol_lubelskie",
           "target_id": "land_usr_western_ukraine",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "physical_adjacency"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map.png",
@@ -24943,8 +24811,10 @@
               "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
             }
           ],
-          "notes": "The Lubelskie/East Poland boundary reaches the Soviet boundary within the Pripet marsh junction; native line width does not establish a positive-length Lubelskie/Western Ukraine boundary. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The shared segment near (4049,1304) to (4041,1312) lies inside the marshes. No rail crosses it.",
+          "finding_ids": [
+            "EA-364"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -26058,39 +25928,31 @@
     {
       "source_id": "land_southern_iraq",
       "target_id": "land_transjordan",
-      "relation_status": "proposed_delete",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_southern_iraq",
           "target_id": "land_transjordan",
-          "relation_status": "proposed_delete",
+          "relation_status": "confirmed",
           "checked_fields": [
-            "physical_adjacency"
+            "physical_adjacency",
+            "railway_connection",
+            "passable"
           ],
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                4230,
-                2760,
-                5460,
-                3910
+                4470,
+                2570,
+                5000,
+                3170
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                4230,
-                2760,
-                5460,
-                3910
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
+              "interpretation": "A border runs south from Syria to Saudi Arabia along the western side of Southern Iraq, from (4620,2915) to (4630,2990)."
             }
           ],
-          "notes": "Printed source has no matching direct adjacency; see linked deletion proposal. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "A border runs south from Syria to Saudi Arabia along the western side of Southern Iraq, from (4620,2915) to (4630,2990).",
           "finding_ids": [
             "EA-177"
           ],
@@ -27765,7 +27627,6 @@
             "explicit_glossary_directional_requirements"
           ],
           "uncertain_fields": [
-            "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
@@ -28309,53 +28170,25 @@
             "railway_artwork_across_shared_border"
           ],
           "uncertain_fields": [
-            "railway_connection_at_overlaid_junction",
             "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                0,
-                1200,
-                1300,
-                2420
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_usa_west.png",
-              "rectangle": [
-                9400,
-                1180,
-                9900,
-                2350
-              ]
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/americas_usa_seam.png",
-              "source_rectangles": [
-                [
-                  9400,
-                  1150,
-                  9900,
-                  2550
-                ],
-                [
-                  0,
-                  1150,
-                  1250,
-                  2550
-                ]
+                165,
+                1400,
+                685,
+                1832
               ],
-              "scale": 1
+              "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
             }
           ],
-          "notes": "Finite printed shared land border is visible; circular city boundaries and intervening zones were checked. Rail line overlays the short lake/Chicago junction; the shared land border is clear, but this close approach needs source resolution beyond the enlarged raster for a confident track attribution.",
-          "finding_ids": [],
+          "notes": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle.",
+          "finding_ids": [
+            "AM-176"
+          ],
           "region": "americas_atlantic"
         }
       ],
@@ -28446,7 +28279,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -28501,21 +28333,18 @@
     {
       "source_id": "land_usa_great_plains",
       "target_id": "land_usa_texas",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_usa_great_plains",
           "target_id": "land_usa_texas",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "physical_adjacency",
             "ordinary_border_vs_narrow_or_canal",
             "both_map_edge_fragments"
           ],
-          "uncertain_fields": [
-            "exact_seam_registration",
-            "railway_connection_at_seam"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map.png",
@@ -28557,8 +28386,10 @@
               "scale": 1
             }
           ],
-          "notes": "Both printed territories reach opposite map cuts. A finite contact is plausible; unequal boundary row positions prevent certifying exact segment and rail transition from this raster alone.",
-          "finding_ids": [],
+          "notes": "The border wraps below the Heartlands. The track enters Heartlands farther north.",
+          "finding_ids": [
+            "AM-228"
+          ],
           "region": "americas_atlantic"
         }
       ],
@@ -28719,7 +28550,6 @@
             "railway_artwork_across_shared_border"
           ],
           "uncertain_fields": [
-            "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
@@ -28854,7 +28684,6 @@
             "railway_artwork_across_shared_border"
           ],
           "uncertain_fields": [
-            "has_river_transport_semantics",
             "nonenumerated_directional_combat_flags"
           ],
           "evidence": [
@@ -28909,21 +28738,18 @@
     {
       "source_id": "land_usa_midwest",
       "target_id": "land_usa_upper_midwest",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "land_usa_midwest",
           "target_id": "land_usa_upper_midwest",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "physical_adjacency",
             "ordinary_border_vs_narrow_or_canal",
             "both_map_edge_fragments"
           ],
-          "uncertain_fields": [
-            "exact_seam_registration",
-            "railway_connection_at_seam"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map.png",
@@ -28965,8 +28791,10 @@
               "scale": 1
             }
           ],
-          "notes": "Current seam link is plausible from territory rows and rail continuation. Opposite edge terrain/boundary rows are visibly offset; retain as uncertain source registration rather than pretending same-row matching proves it.",
-          "finding_ids": [],
+          "notes": "Opposite coast cuts align along the Midwest track at y=1570 and y=1534.",
+          "finding_ids": [
+            "AM-228"
+          ],
           "region": "americas_atlantic"
         }
       ],
@@ -29125,7 +28953,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -29331,7 +29158,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -30508,7 +30334,6 @@
             "printed_naval_facility_types_and_location"
           ],
           "uncertain_fields": [
-            "shore_railway_connection_field_semantics_under_rule_13.2.8",
             "nonenumerated_landing_terrain_and_river_rules"
           ],
           "evidence": [
@@ -30634,9 +30459,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_siberia_east.png (original rect [6150, 0, 8600, 1600])",
             "docs/map_audits/full_world/evidence/ap_siberia_central.png (original rect [5800, 350, 7200, 1570])",
@@ -30707,9 +30530,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_siberia_east.png (original rect [6150, 0, 8600, 1600])",
             "docs/map_audits/full_world/evidence/ap_siberia_central.png (original rect [5800, 350, 7200, 1570])"
@@ -30815,9 +30636,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_siberia_east.png (original rect [6150, 0, 8600, 1600])",
             "docs/map_audits/full_world/evidence/ap_siberia_central.png (original rect [5800, 350, 7200, 1570])"
@@ -30930,19 +30749,9 @@
                 2300
               ],
               "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "The narrow crossing over M11 has no railway.",
           "finding_ids": [
             "EA-259"
           ],
@@ -31144,33 +30953,28 @@
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
+                4350,
+                1330,
+                4850,
+                1800
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "interpretation": "The line crosses at (4648,1604), north of the Taurida junction at (4643,1618)."
             },
             {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+              "printed_page": 10,
+              "section": "1.6"
             }
           ],
-          "notes": "Shared positive land border confirmed. Railway passes the dense Eastern Ukraine/Tula-Lipetsk/Donets-Kuban triple junction; direct railway attribution is unresolved at native line width. Do not inherit the current true railway flag as certified. Directional combat effects remain separately evidenced.",
-          "finding_ids": [],
+          "notes": "The line crosses at (4648,1604), north of the Taurida junction at (4643,1618).",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -31270,12 +31074,12 @@
     {
       "source_id": "land_usr_donets_kuban",
       "target_id": "land_usr_stalingrad",
-      "relation_status": "confirmed",
+      "relation_status": "proposed_delete",
       "regional_source_reviews": [
         {
           "source_id": "land_usr_donets_kuban",
           "target_id": "land_usr_stalingrad",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency",
             "railway_connection"
@@ -31283,28 +31087,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
+                4560,
+                1280,
+                5050,
+                1770
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "interpretation": "The rail passes through Tula-Lipetsk between the Donets-Kuban border and the Stalingrad circle."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The rail passes through Tula-Lipetsk between the Donets-Kuban border and the Stalingrad circle.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -31323,33 +31119,23 @@
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
+                4380,
+                1470,
+                4810,
+                1860
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "interpretation": "Neither branch crosses the shared boundary. Both cross separately from Eastern Ukraine."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Track goes through the Eastern Ukraine/Taurida/Donets-Kuban junction; the original line weights prevent deciding whether a short Donets segment is crossed. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "Neither branch crosses the shared boundary. Both cross separately from Eastern Ukraine.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -31504,33 +31290,28 @@
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4370,
+                1410,
+                4750,
+                1850
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "The southern branch crosses at (4535,1633), west of the Donets-Kuban junction."
             },
             {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+              "printed_page": 10,
+              "section": "1.6"
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Track passes the triple junction; positive physical boundary is clear but direct rail attribution is not. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The southern branch crosses at (4535,1633), west of the Donets-Kuban junction.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -31540,42 +31321,32 @@
     {
       "source_id": "land_usr_eastern_ukraine",
       "target_id": "land_usr_tula_lipetsk",
-      "relation_status": "confirmed",
+      "relation_status": "proposed_delete",
       "regional_source_reviews": [
         {
           "source_id": "land_usr_eastern_ukraine",
           "target_id": "land_usr_tula_lipetsk",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4430,
+                1250,
+                4920,
+                1690
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "Orel-Kursk and Donets-Kuban share a curved boundary between these zones."
             }
           ],
-          "notes": "Shared positive land border confirmed. Railway passes the dense Eastern Ukraine/Tula-Lipetsk/Donets-Kuban triple junction; direct railway attribution is unresolved at native line width. Do not inherit the current true railway flag as certified. Directional combat effects remain separately evidenced.",
-          "finding_ids": [],
+          "notes": "Orel-Kursk and Donets-Kuban share a curved boundary between these zones.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -31594,34 +31365,23 @@
           "checked_fields": [
             "physical_adjacency"
           ],
-          "uncertain_fields": [
-            "railway_connection"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4590,
+                820,
+                5290,
+                1470
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "The line from Saratov enters Ural at (5050,1273), south of the tip of Gorky."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Rail and administrative boundaries converge in a dense Volga junction; direct passage versus an intervening Ural sliver remains ambiguous. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "The line from Saratov enters Ural at (5050,1273), south of the tip of Gorky.",
           "finding_ids": [
-            "EA-170"
+            "EA-170",
+            "EA-363"
           ],
           "region": "europe_africa_middle_east"
         }
@@ -32193,28 +31953,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4080,
+                500,
+                4450,
+                790
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "The Leningrad line goes through Western Russia before entering Karelia."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The Leningrad line goes through Western Russia before entering Karelia.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -32268,12 +32020,12 @@
     {
       "source_id": "land_usr_kiev",
       "target_id": "land_usr_orel_kursk",
-      "relation_status": "confirmed",
+      "relation_status": "proposed_delete",
       "regional_source_reviews": [
         {
           "source_id": "land_usr_kiev",
           "target_id": "land_usr_orel_kursk",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency",
             "railway_connection"
@@ -32281,28 +32033,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4180,
+                1160,
+                4650,
+                1550
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "The northeast rail exits Kiev into Eastern Ukraine near (4386,1407) before reaching Orel-Kursk near (4442,1371)."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The northeast rail exits Kiev into Eastern Ukraine near (4386,1407) before reaching Orel-Kursk near (4442,1371).",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -32312,12 +32056,12 @@
     {
       "source_id": "land_usr_kiev",
       "target_id": "land_usr_southern_belorussia",
-      "relation_status": "confirmed",
+      "relation_status": "proposed_delete",
       "regional_source_reviews": [
         {
           "source_id": "land_usr_kiev",
           "target_id": "land_usr_southern_belorussia",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency",
             "railway_connection"
@@ -32325,28 +32069,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                3930,
+                1030,
+                4530,
+                1580
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "Western Ukraine continues across the Dnieper to its border with Eastern Ukraine north of Kiev."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "Western Ukraine continues across the Dnieper to its border with Eastern Ukraine north of Kiev.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -32803,12 +32539,12 @@
     {
       "source_id": "land_usr_moscow",
       "target_id": "land_usr_orel_kursk",
-      "relation_status": "confirmed",
+      "relation_status": "proposed_delete",
       "regional_source_reviews": [
         {
           "source_id": "land_usr_moscow",
           "target_id": "land_usr_orel_kursk",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency",
             "railway_connection"
@@ -32816,28 +32552,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4190,
+                870,
+                4780,
+                1360
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "interpretation": "Kaluga Oblast extends east to Tula-Lipetsk, separating Orel-Kursk and the Moscow circle."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "Kaluga Oblast extends east to Tula-Lipetsk, separating Orel-Kursk and the Moscow circle.",
+          "finding_ids": [
+            "EA-363"
+          ],
           "region": "europe_africa_middle_east"
         }
       ],
@@ -33804,29 +33532,24 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
+              "printed_page": 11
             },
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
+                4230,
+                1500,
+                4650,
+                1900
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
+              "interpretation": "Tracks from Southern Ukraine and Taurida cross separately into Eastern Ukraine. No track crosses their shared boundary."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "Tracks from Southern Ukraine and Taurida cross separately into Eastern Ukraine. No track crosses their shared boundary.",
           "finding_ids": [
-            "EA-165"
+            "EA-165",
+            "EA-363"
           ],
           "region": "europe_africa_middle_east"
         }
@@ -33972,9 +33695,7 @@
             "railway artwork at the shared boundary",
             "express directional approach requirements in glossary"
           ],
-          "uncertain_fields": [
-            "has_river transport-route semantics: compare traced watercourse with dedicated river network; directional combat statements alone do not settle this field"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             "docs/map_audits/full_world/evidence/ap_siberia_east.png (original rect [6150, 0, 8600, 1600])",
             "docs/map_audits/full_world/evidence/ap_siberia_central.png (original rect [5800, 350, 7200, 1570])"
@@ -34852,9 +34573,7 @@
             "physical_adjacency",
             "ordinary_border_vs_narrow_or_canal"
           ],
-          "uncertain_fields": [
-            "rules_layer_passage_controls"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map.png",
@@ -38385,12 +38104,12 @@
     {
       "source_id": "sea_p42",
       "target_id": "sea_p50",
-      "relation_status": "uncertain",
+      "relation_status": "confirmed",
       "regional_source_reviews": [
         {
           "source_id": "sea_p42",
           "target_id": "sea_p50",
-          "relation_status": "uncertain",
+          "relation_status": "confirmed",
           "checked_fields": [
             "finite physical adjacency / printed polygon contact",
             "land/sea relation type",
@@ -38399,16 +38118,12 @@
           ],
           "uncertain_fields": [],
           "evidence": [
-            "docs/map_audits/full_world/evidence/ap_se_asia.png (original rect [6250, 2600, 8250, 4030])",
-            "docs/map_audits/full_world/evidence/ap_papua_coasts.png (original rect [7080, 3220, 8340, 3870])",
-            "docs/map_audits/full_world/evidence/ap_borneo_java.png (original rect [6650, 3210, 7380, 3950])",
-            "docs/map_audits/full_world/evidence/ap_pacific_south.png (original rect [8000, 2750, 9900, 4888])",
-            "docs/map_audits/full_world/evidence/ap_australia.png (original rect [6100, 3750, 8650, 4888])"
+            "game_content/maps/gw36map_full.png rect (7090,3132,7175,3227)",
+            "Rulebook §0.4 p9, §11.2 p74 sea boundary in the rail map"
           ],
-          "notes": "Philippine inter-island division: no clear open-water boundary segment is separable from island-group outlines in the current raster. This is a grouping/junction interpretation, not an omitted image review. Complete revised sea sets are in data/asia_pacific_sea_neighbors.json; restricted Arctic route is separate.",
+          "notes": "The P42–P50 sea border between the small round island and Mindanao spans open water from approximately (7132,3169) to (7145,3182). The dotted narrow crossing lies east of it.",
           "finding_ids": [
-            "AP-098",
-            "AP-080"
+            "AP-098"
           ],
           "region": "asia_pacific"
         }
@@ -39392,994 +39107,6 @@
   ],
   "deferred_findings": [
     {
-      "id": "WG-031",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Resolve Manila Line Philippine land endpoint",
-      "node_ids": [
-        "land_luzon_and_the_visayas",
-        "land_mindanao",
-        "land_usa_san_francisco",
-        "sea_p25",
-        "sea_p24",
-        "sea_p29",
-        "sea_p37",
-        "sea_p36",
-        "sea_p35",
-        "sea_p45",
-        "sea_p43",
-        "sea_p42",
-        "sea_p51",
-        "sea_p50"
-      ],
-      "field": "convoy_lines endpoints / ordered seas / beneficiary",
-      "current": "No production convoy layer; observed label and cap in audit register",
-      "proposed": {
-        "printed_name": "Manila Line",
-        "observed_loss_cap": 3,
-        "printed_loss_cap_status": "numeric_cap_printed",
-        "beneficiary_nation_id": "usa",
-        "complete_path": [
-          "sea_p25",
-          "sea_p24",
-          "sea_p29",
-          "sea_p37",
-          "sea_p36",
-          "sea_p35",
-          "sea_p45",
-          "sea_p43",
-          "sea_p42",
-          "sea_p51",
-          "sea_p50"
-        ],
-        "endpoints": [
-          {
-            "kind": "land",
-            "node_id": "land_usa_san_francisco"
-          },
-          {
-            "kind": "land",
-            "node_id": null,
-            "candidate_node_ids": [
-              "land_luzon_and_the_visayas",
-              "land_mindanao"
-            ],
-            "access_sea_id": "sea_p50",
-            "facility_type": "major_port"
-          }
-        ]
-      },
-      "evidence": [
-        "docs/map_audits/full_world/evidence/root_convoy_manila_sf.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_western_pacific.jpg",
-        "docs/map_audits/full_world/evidence/root_pacific_east.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_manila_35_45_43.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_far_east.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_manila_west_end.jpg"
-      ],
-      "confidence": "high_sea_path_unresolved_land_endpoint",
-      "notes": "Entire sea path is traced, including P45 and the P51→P50 Philippine bend. The white-anchor-on-blue terminal is a major port, not a dockyard. It is drawn on the western Visayas island cluster; assignment to Luzon and the Visayas versus Mindanao is unresolved in the source interpretation. Do not infer the endpoint from the Manila label or proximity to the Mindanao label. Do not import as a complete usable route until the endpoint is resolved."
-    },
-    {
-      "id": "AM-033",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Baffin source conflict: blank glossary row versus earlier tundra assignment",
-      "node_ids": [
-        "land_can_baffin_island"
-      ],
-      "field": "terrain / directional border_terrain",
-      "current": {
-        "terrain": "tundra",
-        "edges": {
-          "land_can_district_of_keewatin": "tundra",
-          "sea_a1": "coast",
-          "sea_a2": "coast"
-        }
-      },
-      "proposed": "Reconcile blank intrinsic glossary row with current tundra and board ice artwork; see AM-232.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "pdf_page": 5,
-          "render": "docs/map_audits/full_world/evidence/americas_glossary-05.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "This is an actual source disagreement after visual glossary check, not an uninspected approach. It duplicates the more explicit AM-232 issue."
-    },
-    {
-      "id": "AM-073",
-      "category": "uncertain",
-      "severity": "high",
-      "subject": "Impassable Amazon needs explicit non-normal adjacency treatment",
-      "node_ids": [
-        "land_colombia",
-        "land_ecuador",
-        "land_venezuela",
-        "land_peru",
-        "land_bolivia",
-        "land_brazil_amazon_jungle"
-      ],
-      "field": "impassable subregion / directional passage",
-      "current": {
-        "amazon_peru": {
-          "neighbor_id": "land_peru",
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": true,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "special_fortification": null
-        },
-        "amazon_venezuela": {
-          "neighbor_id": "land_brazil_amazon_jungle",
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": true,
-          "railway_connection": true,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "special_fortification": null
-        }
-      },
-      "proposed": "Trace Colombia/Ecuador/Venezuela approaches against the hatched border; do not add ordinary passable neighbors through the impassable artwork. Keep air, supply, and river legality distinct.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            280,
-            2900,
-            930,
-            3550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_andes_amazon_detail.png"
-        }
-      ],
-      "confidence": "high",
-      "notes": "Entire western Amazonas boundary and both impassable-region tips were inspected. Venezuela and Bolivia have finite unhatched geographic contacts (current edge / AM-051 respectively); Colombia/Ecuador contacts and movement across the hatched tip remain source/model questions. Peru approach remains explicitly blocked by AM-072."
-    },
-    {
-      "id": "AM-175",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "US–Canada map-seam contacts",
-      "node_ids": [
-        "land_usa_upper_midwest",
-        "land_can_manitoba",
-        "land_can_alberta_saskatchewan"
-      ],
-      "field": "directional topology / field attribution",
-      "current": "See current node/edge records",
-      "proposed": "Alberta–Pacific Northwest and Alberta–Upper Midwest finite same-image borders are resolved by AM-241. Manitoba–Upper Midwest across opposite map cuts remains an uncertain candidate because the cut fragments do not align. Retain user-approved Alberta–Manitoba and Mackenzie–Keewatin.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            9400,
-            1180,
-            9900,
-            2350
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_west.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Both seam fragments inspected; source-registration ambiguity is explicit. This no longer withholds the Alberta borders that can be seen on the same source fragment."
-    },
-    {
-      "id": "AM-176",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Mississippi river-route and directional crossing audit",
-      "node_ids": [
-        "land_usa_heartlands",
-        "land_usa_new_orleans",
-        "land_usa_midwest",
-        "land_usa_appalachia",
-        "land_usa_chicago"
-      ],
-      "field": "directional topology / field attribution",
-      "current": "See current node/edge records",
-      "proposed": "Printed Mississippi network is present through Midwest, Chicago, Heartlands, Appalachia, New Orleans and Texas; explicit combat directions have now been compared against glossary pp5–6. A rules-backed river-transport layer must represent channel continuity separately from river_crossing; see root mechanisms proposal.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "River artwork and all explicit glossary directions were inspected. Residual uncertainty is the legal/channel encoding into has_river, not an unperformed visual search for blue lines. Canal/seaway routes and navigability are separate from merely sharing a river border."
-    },
-    {
-      "id": "AM-228",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Remaining US opposite-map-edge land borders",
-      "node_ids": [
-        "land_usa_upper_midwest",
-        "land_usa_midwest",
-        "land_usa_great_plains",
-        "land_usa_heartlands",
-        "land_usa_texas"
-      ],
-      "field": "seam land adjacency and railway",
-      "current": {
-        "land_usa_upper_midwest": [
-          "land_usa_great_lakes",
-          "land_usa_great_plains",
-          "land_usa_midwest",
-          "land_usa_pacific_northwest"
-        ],
-        "land_usa_great_plains": [
-          "land_usa_texas",
-          "land_usa_upper_midwest",
-          "land_usa_western_united_states"
-        ]
-      },
-      "proposed": {
-        "candidate_missing_pairs": [
-          [
-            "land_usa_great_plains",
-            "land_usa_heartlands"
-          ],
-          [
-            "land_usa_upper_midwest",
-            "land_usa_heartlands"
-          ]
-        ],
-        "railway": "trace each track across matched seam rows, do not infer from adjacent rails"
-      },
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            9400,
-            1150,
-            9900,
-            2550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_seam.png",
-          "source_rectangles": [
-            [
-              9400,
-              1150,
-              9900,
-              2550
-            ],
-            [
-              0,
-              1150,
-              1250,
-              2550
-            ]
-          ],
-          "scale": 1
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1150,
-            1250,
-            2550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_seam.png",
-          "source_rectangles": [
-            [
-              9400,
-              1150,
-              9900,
-              2550
-            ],
-            [
-              0,
-              1150,
-              1250,
-              2550
-            ]
-          ],
-          "scale": 1
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Composite places opposite image edges side by side at unchanged vertical coordinate. User-approved Canadian seam decisions are not superseded. Finite row overlap suggests missing US edges, but unequal map art and gutter must be reconciled before creating links."
-    },
-    {
-      "id": "AM-229",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Clarify shore railway fields against whole-zone rail coverage",
-      "node_ids": [
-        "land_usa_pacific_northwest",
-        "land_usa_san_francisco",
-        "land_usa_southwest_united_states",
-        "land_usa_new_england",
-        "land_usa_new_york",
-        "land_usa_washington_dc",
-        "land_usa_the_carolinas",
-        "land_usa_texas",
-        "land_usa_new_orleans",
-        "land_peru",
-        "land_chile",
-        "land_brazil_rio_de_janeiro",
-        "land_uruguay",
-        "land_buenos_aires",
-        "land_patagonia"
-      ],
-      "field": "railway_connection semantics on land-sea entries",
-      "current": "Mostly false on existing legacy coast entries; several ports are attached to wrong seas",
-      "proposed": "Retain observed track/access artwork as evidence, but derive legal zone railway coverage using rulebook §13.2.8: a land zone with a border-crossing railway is covered by rail. Decide whether land-sea railway_connection stores artwork, legal access, or should be retired.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            9400,
-            1180,
-            9900,
-            2350
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_west.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2750,
-            1500,
-            3880
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_south_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            3500,
-            1500,
-            4600
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_south_south.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "pdf_page": 98,
-          "section": "13.2.8"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Corrected after rules QA: a dedicated spur to each naval facility must not be invented as an extra prerequisite. Visible tracks may document geography, but the game rule covers the entire zone."
-    },
-    {
-      "id": "AM-232",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Baffin Island glossary blank row versus ice artwork",
-      "node_ids": [
-        "land_can_baffin_island"
-      ],
-      "field": "terrain",
-      "current": "tundra",
-      "proposed": {
-        "glossary_blank_columns": "normal",
-        "board_artwork": "white ice/glacier-looking interior; no printed tundra tree field"
-      },
-      "evidence": [
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "pdf_page": 5,
-          "render": "docs/map_audits/full_world/evidence/americas_glossary-05.png"
-        },
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "pdf_page": 6,
-          "render": "docs/map_audits/full_world/evidence/americas_glossary-06.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "The earlier Canadian audit assigns tundra. Glossary p5 has no X for Baffin whereas Keewatin explicitly has tundra. Resolve source mismatch before changing a previously authored territory."
-    },
-    {
-      "id": "AM-235",
-      "category": "uncertain",
-      "severity": "medium",
-      "subject": "Interpret the Amazonas all-adjacent-territories river requirement",
-      "node_ids": [
-        "land_brazil_amazon_jungle",
-        "sea_a41",
-        "land_colombia",
-        "land_ecuador",
-        "land_peru"
-      ],
-      "field": "river_crossing scope",
-      "current": "Partial incoming river flags",
-      "proposed": "Apply to every legal incoming approach after determining whether the source wording includes sea landings and whether a proposed land edge is actually passable.",
-      "evidence": [
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "pdf_page": 5,
-          "render": "docs/map_audits/full_world/evidence/americas_glossary-05.png"
-        },
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "pdf_page": 6,
-          "render": "docs/map_audits/full_world/evidence/americas_glossary-06.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Literal glossary p6 quantifier is preserved in the directional table. Hatched Amazon impassable artwork takes precedence over any assumption that a listed river penalty creates legal movement."
-    },
-    {
-      "id": "EA-363",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Remaining field-specific interpretation limits",
-      "node_ids": [
-        "land_gbr_scotland",
-        "land_gbr_northern_england",
-        "land_gbr_southern_england",
-        "land_gbr_london",
-        "land_ireland",
-        "land_esp_galicia_and_leon",
-        "land_esp_basque_country",
-        "land_esp_catalonia",
-        "land_esp_madrid",
-        "land_esp_western_andalucia",
-        "land_esp_eastern_andalucia",
-        "land_esp_balearic_islands",
-        "land_gibraltar",
-        "land_portugal",
-        "land_fra_normandy",
-        "land_fra_picardy",
-        "land_fra_paris",
-        "land_fra_aquitaine",
-        "land_fra_southern_france",
-        "land_fra_alsace_lorraine",
-        "land_neu_belgium",
-        "land_neu_netherlands",
-        "land_ger_western_germany",
-        "land_ger_eastern_germany",
-        "land_ger_bavaria",
-        "land_ger_berlin",
-        "land_aut_austria",
-        "land_cze_bohemia",
-        "land_switzerland",
-        "land_ita_northern_italy",
-        "land_ita_rome",
-        "land_ita_lazio",
-        "land_ita_southern_italy",
-        "land_fra_corsica",
-        "land_ita_sardinia",
-        "land_denmark",
-        "land_nor_southern_norway",
-        "land_nor_trondelag",
-        "land_swe_norrland",
-        "land_swe_gotaland",
-        "land_fin_lapland",
-        "land_fin_southern_finland",
-        "land_fin_viipuri_province",
-        "land_estonia",
-        "land_latvia",
-        "land_lithuania",
-        "land_ger_konigsberg",
-        "land_pol_west_poland",
-        "land_pol_podlachia",
-        "land_pol_lubelskie",
-        "land_pol_warsaw",
-        "land_pol_dolnoslaskie",
-        "land_pol_east_poland",
-        "land_cze_slovakia",
-        "land_hun_hungary",
-        "land_rom_central_romania",
-        "land_rom_bessarabia",
-        "land_bulgaria",
-        "land_yug_western_yugoslavia",
-        "land_yug_eastern_yugoslavia",
-        "land_albania",
-        "land_gre_macedonia",
-        "land_gre_thessaly",
-        "land_tur_istanbul",
-        "land_tur_karadeniz",
-        "land_tur_ankara",
-        "land_tur_akdeniz",
-        "land_tur_eastern_anatolia",
-        "land_azerbaijan",
-        "land_iran_northern_iran",
-        "land_iran_southern_iran",
-        "land_northern_iraq",
-        "land_syria",
-        "land_southern_iraq",
-        "land_transjordan",
-        "land_kuwait",
-        "land_qatar",
-        "land_oman",
-        "land_aden",
-        "land_saudi_arabia",
-        "land_spanish_morocco",
-        "land_french_morocco",
-        "land_northern_algeria",
-        "land_western_algeria",
-        "land_southern_algeria",
-        "land_tunisia",
-        "land_tripoli",
-        "land_tripolitania",
-        "land_cyrenaica",
-        "land_tobruk",
-        "land_western_egypt",
-        "land_lower_egypt",
-        "land_upper_egypt",
-        "land_nubia",
-        "land_cyprus",
-        "land_french_sudan",
-        "land_niger",
-        "land_dahomey",
-        "land_nigeria",
-        "land_cameroon",
-        "land_chad",
-        "land_oubangui_chari",
-        "land_belgian_congo",
-        "land_sudan",
-        "land_eritrea",
-        "land_abyssinia",
-        "land_french_somaliland",
-        "land_british_somaliland",
-        "land_italian_somaliland",
-        "land_tanganyika",
-        "land_angola",
-        "land_rhodesia",
-        "land_portuguese_east_africa",
-        "land_southwest_africa",
-        "land_bechuanaland",
-        "land_cape_town",
-        "land_south_africa",
-        "land_madagascar",
-        "land_mauritius",
-        "land_seychelles",
-        "land_usr_karelia",
-        "land_usr_northern_russia",
-        "land_usr_yaroslavl",
-        "land_usr_leningrad",
-        "land_usr_western_russia",
-        "land_usr_northern_belorussia",
-        "land_usr_southern_belorussia",
-        "land_usr_smolensk",
-        "land_usr_kaluga_oblast",
-        "land_usr_moscow",
-        "land_usr_gorky",
-        "land_usr_orel_kursk",
-        "land_usr_tula_lipetsk",
-        "land_usr_saratov",
-        "land_usr_kiev",
-        "land_usr_western_ukraine",
-        "land_usr_eastern_ukraine",
-        "land_usr_southern_ukraine",
-        "land_usr_taurida",
-        "land_usr_crimea",
-        "land_usr_donets_kuban",
-        "land_usr_stalingrad",
-        "land_usr_kalmytskaya",
-        "land_usr_north_caucasia",
-        "land_usr_transcaucasia"
-      ],
-      "field": "coverage",
-      "current": {
-        "regional_nodes": 145
-      },
-      "proposed": "Every stored physical pair touching the reviewed regional land nodes was examined (three Iranian external borders are covered by AP), and the additional 19 regional sea pairs were examined. See the explicit pair ledger. Remaining unresolved fields are listed per pair; river-route and facility/gauge scope is not implied by physical-adjacency confirmation.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png"
-        },
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "printed_pages": [
-            7,
-            8,
-            9,
-            10,
-            11
-          ]
-        }
-      ],
-      "confidence": "explicit_limit",
-      "notes": "Second source pass replaced the first-pass blanket topology deferral. This is a proposal audit with field-scoped coverage, not full-field certification."
-    },
-    {
-      "id": "EA-364",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Impassable Sahara and Pripet boundary routing",
-      "node_ids": [
-        "land_western_algeria",
-        "land_southern_algeria",
-        "land_french_sudan",
-        "land_niger",
-        "land_chad",
-        "land_cyrenaica",
-        "land_western_egypt",
-        "land_nubia",
-        "land_usr_southern_belorussia",
-        "land_usr_western_ukraine",
-        "land_pol_east_poland"
-      ],
-      "field": "passable",
-      "current": null,
-      "proposed": "Author map-relative passability per crossing, preserving the distinction between physical adjacency and legal ground traversal. Do not delete all touching territories or set entire mixed zones impassable.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1650,
-            2700,
-            4550,
-            3800
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_north_africa.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            3210,
-            850,
-            4170,
-            1780
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_poland.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Shaded Sahara/Pripet areas cover parts of multiple named territories. Shortest within-two-zones route must be checked for each candidate border; rail lines across Pripet require explicit source/rules reconciliation, not automatic assumption."
-    },
-    {
-      "id": "EA-365",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Spain original nationality versus civil-war setup",
-      "node_ids": [
-        "land_esp_madrid",
-        "land_esp_galicia_and_leon",
-        "land_esp_basque_country",
-        "land_esp_catalonia",
-        "land_esp_western_andalucia",
-        "land_esp_eastern_andalucia",
-        "land_esp_balearic_islands",
-        "land_spanish_morocco"
-      ],
-      "field": "original_owner/current_owner",
-      "current": {
-        "land_esp_madrid": "Nationalist Spain",
-        "land_esp_galicia_and_leon": "Spain",
-        "land_esp_basque_country": "Spain",
-        "land_esp_catalonia": "Spain",
-        "land_esp_western_andalucia": "Spain",
-        "land_esp_eastern_andalucia": "Republican Spain",
-        "land_esp_balearic_islands": "Republican Spain",
-        "land_spanish_morocco": "Spain"
-      },
-      "proposed": "Use a consistent static Spanish identity and dated Nationalist/Republican setup allocation; verify setup sheet before changing faction ownership.",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1700,
-            400,
-            2800,
-            3000
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Current mix of Spain, Nationalist Spain and Republican Spain is inconsistent. Printed flags and the 1936 civil-war setup are not interchangeable with national identity."
-    },
-    {
-      "id": "EA-366",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Karelia river-table wording",
-      "node_ids": [
-        "land_usr_karelia"
-      ],
-      "field": "river_crossing",
-      "current": null,
-      "proposed": {
-        "incoming_true_from": [
-          "Northern Russia",
-          "Western Russia",
-          "Leningrad"
-        ],
-        "reverse_edges": "verify map"
-      },
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            3775,
-            350,
-            5230,
-            1600
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-        },
-        {
-          "source": "game_content/rules/GW1936_Terrain_Glossary_v1.pdf",
-          "printed_page": 11
-        }
-      ],
-      "confidence": "medium",
-      "notes": "Glossary says River Border with, whereas most rows say from. Trace both sides of each river; do not mechanically set both directions."
-    },
-    {
-      "id": "AP-049",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Southern Iran–Punjab printed rail gap",
-      "node_ids": [
-        "land_iran_southern_iran",
-        "land_india_punjab"
-      ],
-      "field": "railway_connection",
-      "current": true,
-      "proposed": "Likely false; verify high-resolution endpoints and whether special rule joins them.",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4850, 2150, 6650, 3700); docs/map_audits/full_world/evidence/ap_india.png"
-      ],
-      "confidence": "medium",
-      "notes": "Iranian line stops west of frontier and Punjab line begins inland east of it. No continuous crossing is visible.",
-      "uncertainty_kind": "source_interpretation_or_junction"
-    },
-    {
-      "id": "AP-083",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "South China/India/Himalayan impassable boundary treatment",
-      "node_ids": [
-        "land_china_sinkiang",
-        "land_tibet",
-        "land_kashmir",
-        "land_nepal",
-        "land_india_bengal"
-      ],
-      "field": "passable/border_terrain",
-      "current": "Existing true defaults or incomplete endpoint edges",
-      "proposed": {
-        "confirmed_existing_impassable_pairs": [
-          [
-            "land_kashmir",
-            "land_tibet"
-          ],
-          [
-            "land_nepal",
-            "land_tibet"
-          ],
-          [
-            "land_india_bengal",
-            "land_tibet"
-          ],
-          [
-            "land_india_bengal",
-            "land_china_sikang"
-          ],
-          [
-            "land_india_bengal",
-            "land_china_yunnan"
-          ]
-        ],
-        "new_physical_impassable_contact": [
-          "land_usr_turkmenistan",
-          "land_china_sinkiang"
-        ],
-        "uncertainty": "Whether to encode physical contacts hidden inside the broad impassable mountain band as geography-only edges or use a barrier-area layer. Kashmir/Sinkiang and Afghanistan/Sinkiang contact interpretation should not create passable moves."
-      },
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4850, 2150, 6650, 3700); docs/map_audits/full_world/evidence/ap_india.png",
-        "docs/map_audits/full_world/evidence/ap_central_asia.png",
-        "game_content/maps/gw36map.png rect (5500, 2030, 6120, 2480); docs/map_audits/full_world/evidence/ap_turkestan_himalaya.png",
-        "game_content/maps/gw36map.png rect (5740, 2300, 6320, 2800); docs/map_audits/full_world/evidence/ap_nepal_kashmir.png"
-      ],
-      "confidence": "medium",
-      "notes": "The native second pass checks every stored Himalayan pair. Confirmed passable:false borders remain geographically present. The residual uncertainty is representation of the broad black barrier area and its hidden political contact lines, not an uninspected stored edge.",
-      "uncertainty_kind": "source_interpretation_or_junction"
-    },
-    {
-      "id": "AP-084",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Kobdo–Novosibirsk tiny border and Tannu Tuva state identity",
-      "node_ids": [
-        "land_mongolia_kobdo",
-        "land_usr_novosibirsk",
-        "land_mongolia_tannu_tuva"
-      ],
-      "field": "neighbors/original_owner",
-      "current": "Kobdo–Novosibirsk present; Tannu Tuva owned by Mongolia",
-      "proposed": "Confirm the narrow boundary junction and distinguish printed Tannu Tuva roundel from Mongolia setup affiliation.",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4300, 1200, 6400, 2500); docs/map_audits/full_world/evidence/ap_central_asia.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png",
-        "game_content/maps/gw36map.png rect (6040, 1330, 6500, 1680); docs/map_audits/full_world/evidence/ap_kobdo_junction.png",
-        "game_content/maps/gw36map.png rect (6250, 1300, 6890, 2040); docs/map_audits/full_world/evidence/ap_mongolia_north_edges.png"
-      ],
-      "confidence": "medium",
-      "notes": "Fresh native crop still leaves Kobdo–Novosibirsk tiny city-arc contact visually ambiguous. Tannu Tuva has a distinct red outer/blue inner emblem roundel, unlike Mongolia's white circle with upright emblem; original political identity versus player/home-country affiliation needs source reconciliation.",
-      "uncertainty_kind": "source_interpretation_or_junction"
-    },
-    {
-      "id": "AP-085",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Glossary/map ambiguity: Vyatka self-reference and omitted Yugria",
-      "node_ids": [
-        "land_usr_vyatka",
-        "land_usr_yugria"
-      ],
-      "field": "river_crossing",
-      "current": "Missing nodes; glossary says Vyatka river border from Vyatka",
-      "proposed": "Preserve raw citation; resolve which neighboring approach was intended by map trace or official errata.",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4250, 0, 6250, 1500); docs/map_audits/full_world/evidence/ap_siberia_west.png",
-        "Terrain Glossary p12."
-      ],
-      "confidence": "high",
-      "notes": "Do not turn the apparent glossary typo into a self-loop or silently substitute Yugria.",
-      "uncertainty_kind": "source_error"
-    },
-    {
-      "id": "AP-086",
-      "category": "uncertain",
-      "severity": "moderate",
-      "subject": "Represent river transport separately from combat river crossings",
-      "node_ids": [
-        "land_aus_new_south_wales",
-        "land_aus_northern_territory",
-        "land_aus_queensland",
-        "land_aus_south_australia",
-        "land_aus_tasmania",
-        "land_aus_western_australia",
-        "land_india_benares",
-        "land_india_bengal",
-        "land_india_calcutta",
-        "land_india_ceylon",
-        "land_india_delhi",
-        "land_india_maharashtra",
-        "land_india_punjab",
-        "land_india_southern_india",
-        "land_nz_north_island",
-        "land_nz_south_island",
-        "land_usr_amur",
-        "land_usr_angara",
-        "land_usr_buryatia",
-        "land_usr_chita",
-        "land_usr_crimea",
-        "land_usr_donets_kuban",
-        "land_usr_eastern_kazakhstan",
-        "land_usr_eastern_ukraine",
-        "land_usr_gorky",
-        "land_usr_irkutsk",
-        "land_usr_kalmytskaya",
-        "land_usr_kaluga_oblast",
-        "land_usr_kamchatka",
-        "land_usr_karelia",
-        "land_usr_kiev",
-        "land_usr_kola",
-        "land_usr_leningrad",
-        "land_usr_magadan",
-        "land_usr_moscow",
-        "land_usr_north_caucasia",
-        "land_usr_north_sakhalin",
-        "land_usr_northern_belorussia",
-        "land_usr_northern_russia",
-        "land_usr_novosibirsk",
-        "land_usr_orel_kursk",
-        "land_usr_primorsky_krai",
-        "land_usr_saratov",
-        "land_usr_smolensk",
-        "land_usr_south_sakhalin",
-        "land_usr_southern_belorussia",
-        "land_usr_southern_ukraine",
-        "land_usr_southern_yakutia",
-        "land_usr_stalingrad",
-        "land_usr_stalino",
-        "land_usr_taurida",
-        "land_usr_transcaucasia",
-        "land_usr_tula_lipetsk",
-        "land_usr_turkestan",
-        "land_usr_vanavara",
-        "land_usr_western_russia",
-        "land_usr_western_ukraine",
-        "land_usr_yakutsk",
-        "land_usr_yaroslavl"
-      ],
-      "field": "has_river/river_crossing and named river network",
-      "current": "Many defaults; many uniform rail=true flags",
-      "proposed": "Use the complete physical, railway/gauge and directional glossary ledgers. Model named river transport as a continuous network with banks and route permissions; a combat river-crossing requirement is not sufficient to infer that network.",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4250, 0, 6250, 1500); docs/map_audits/full_world/evidence/ap_siberia_west.png",
-        "docs/map_audits/full_world/evidence/ap_siberia_east.png; docs/map_audits/full_world/evidence/ap_india.png; docs/map_audits/full_world/evidence/ap_australia.png"
-      ],
-      "confidence": "high",
-      "notes": "All 310 stored physical pairs and 64 proposed land/narrow pairs touching 36 new land tiles have now been source-checked for the relevant physical and railway/gauge questions. The remaining river transport item is a schema/representation decision, not a deferred physical-neighbor or railway review. Under §13.2.8 p98, any printed border-crossing railway gives whole-zone rail coverage; individual port spurs are not prerequisites.",
-      "uncertainty_kind": "schema_representation"
-    },
-    {
-      "id": "AP-092",
-      "category": "uncertain",
-      "severity": "moderate",
-      "subject": "Unlabeled USA roundel inside P27 has no identified land outline",
-      "node_ids": [
-        "sea_p27"
-      ],
-      "field": "printed symbol interpretation",
-      "current": null,
-      "proposed": "Retain the crop/provenance and resolve the symbol; do not invent a named island or ownership of the sea zone.",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (8260,2240,8630,2510); docs/map_audits/full_world/evidence/ap_p27_roundel.png"
-      ],
-      "confidence": "high",
-      "uncertainty_kind": "source_unexplained_symbol",
-      "notes": "The USA roundel is clear, but no island outline, name, IPP or facility accompanies it. The terrain glossary does not supply a matching named tile. This is a real source ambiguity, distinct from an edge we have not yet traced."
-    },
-    {
-      "id": "AP-093",
-      "category": "uncertain",
-      "severity": "moderate",
-      "subject": "Manchurian printed original identity is different from Japan control",
-      "node_ids": [
-        "land_manchuria_northern",
-        "land_manchuria_western",
-        "land_manchuria_eastern",
-        "land_manchuria_rehe"
-      ],
-      "field": "original_owner versus controller",
-      "current": "original_owner and current_owner both Japan",
-      "proposed": "Preserve the Manchukuo printed roundel as original national identity; represent Japanese control separately according to rules/setup rather than silently replacing one field.",
-      "evidence": [
-        "docs/map_audits/full_world/evidence/ap_east_asia.png; Rulebook §0.2 Home Country table includes Manchukuo roundels separately."
-      ],
-      "confidence": "high",
-      "uncertainty_kind": "schema_semantics_not_source_illegibility",
-      "notes": "Roundels are legible. Remaining question is the intended schema meaning of original_owner and scenario controller, not uncertainty about which symbol is printed. Coordinate with global identity/setup proposal."
-    },
-    {
       "id": "AP-094",
       "category": "uncertain",
       "severity": "moderate",
@@ -40393,108 +39120,14 @@
         "land_pitcairn_island"
       ],
       "field": "original_owner",
-      "current": "Existing Fiji/New Hebrides United Kingdom; added remote islands proposed FEC from terrain-table grouping",
-      "proposed": "Retain printed roundel and resolve Great Britain versus FEC player allocation using national setup; do not treat a terrain-table section heading as sufficient political state.",
+      "current": "Fiji and New Hebrides retain United Kingdom. The other four islands have no assigned owner.",
+      "proposed": "Resolve starting possession together. The terrain glossary groups all six under FEC but the board shows blue colonial badges.",
       "evidence": [
         "docs/map_audits/full_world/evidence/ap_pacific_south.png; game_content/rules/GW1936_Terrain_Glossary_v1.pdf p3 groups these under FEC."
       ],
       "confidence": "high",
       "uncertainty_kind": "cross_source_classification",
-      "notes": "This is an allocation/model decision needing source reconciliation. Zero-IPP islands still matter to control, basing, home country and capture rules."
-    },
-    {
-      "id": "AP-095",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "Philippine major-port owner and Manila convoy endpoint land node",
-      "node_ids": [
-        "land_luzon_and_the_visayas",
-        "land_mindanao",
-        "sea_p50"
-      ],
-      "field": "physical_facility_owner/convoy_endpoint",
-      "current": "P50 western Philippine major-port symbol; earlier draft forced it into Luzon/Visayas",
-      "proposed": {
-        "id": "facility_philippines_p50_major_port_unassigned",
-        "type": "major_port",
-        "sea_accesses": [
-          "sea_p50"
-        ],
-        "candidate_land_ids": [
-          "land_luzon_and_the_visayas",
-          "land_mindanao"
-        ],
-        "evidence": [
-          {
-            "source": "game_content/maps/gw36map.png",
-            "rectangle": [
-              6810,
-              2730,
-              7500,
-              3390
-            ],
-            "crop": "docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-          }
-        ],
-        "notes": "The blue-square plain-anchor major port is definitely in P50. Raster island-group ownership is unresolved between Luzon/Visayas and Mindanao; do not silently assign it to either or count it twice.",
-        "convoy": "Manila Line endpoint uses this physical facility; its sea path is independently verified."
-      },
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png",
-        "data/convoy_register.json; root WG-031/CV-14"
-      ],
-      "confidence": "high",
-      "notes": "Fresh 2026-10-06 review confirms major_port type and P50 access but retains island-group ownership uncertainty. The naval ledger records one unassigned physical facility with two candidate land nodes, never one duplicate in each territory. No dockyard symbol is present.",
-      "uncertainty_kind": "source_island_group_assignment",
-      "naval_reaudit": "data/naval_reaudit_asia_pacific.json",
-      "naval_review_date": "2026-10-06"
-    },
-    {
-      "id": "AP-098",
-      "category": "uncertain",
-      "severity": "major",
-      "subject": "P42–P50 open-water contact at the Philippine island-group divide",
-      "node_ids": [
-        "sea_p42",
-        "sea_p50"
-      ],
-      "field": "sea_neighbors",
-      "current": "Stored reciprocal pair",
-      "proposed": {
-        "retain_pending_source_clarification": true,
-        "confirmed_matrix_excludes_this_pair": true
-      },
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ],
-      "confidence": "medium",
-      "notes": "Native inspection resolves the neighboring P41, P42, P50 and P51 polygons but does not expose a finite P42/P50 open-water segment distinct from island outlines and the implicit Luzon/Visayas–Mindanao grouping. This is one of two unresolved stored physical pairs, with Kobdo–Novosibirsk.",
-      "uncertainty_kind": "source_island_group_junction"
-    },
-    {
-      "id": "AP-099",
-      "category": "uncertain",
-      "severity": "moderate",
-      "subject": "Direct Saratov–Ural railway connection at the dense Volga junction",
-      "node_ids": [
-        "land_usr_saratov",
-        "land_usr_ural"
-      ],
-      "field": "railway_connection/gauge_change",
-      "current": "Ural node absent; the newly proposed physical land border is real",
-      "proposed": {
-        "railway_connection": null,
-        "gauge_change": null,
-        "nearby_track_gauge": "broad",
-        "physical_adjacency": "confirmed"
-      },
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4910,1160,5220,1460); docs/map_audits/full_world/evidence/ea_sov_new_rail_volga.png",
-        "data/europe_soviet_new_edge_rail_review.json; merged data/asia_pacific_new_edge_rail_review.json"
-      ],
-      "confidence": "medium",
-      "uncertainty_kind": "source_overprinted_rail_junction",
-      "notes": "The original artwork superimposes the Saratov/Gorky/Ural/Orenburg political boundaries, Volga tributaries and railway junction. Saratov-to-Ural direct passage versus an intervening short Gorky or Orenburg segment cannot be assigned confidently at native resolution. Nearby tracks have yellow broad-gauge checkers, but the direct edge remains unresolved. This is one source ambiguity among 64 reviewed new-node border rail cases, not uninspected work. Ural whole-zone railway coverage is independently established by its other confirmed rail borders."
+      "notes": "See docs/questions.md for the choice. Earlier assignments do not establish a ruling."
     }
   ],
   "findings": {
@@ -40619,8 +39252,8 @@
       "reason": "Add source-traced Soviet Arctic Line"
     },
     "WG-031": {
-      "status": "deferred_uncertain",
-      "reason": "Resolve Manila Line Philippine land endpoint"
+      "status": "implemented",
+      "reason": "The printed Manila Line runs from San Francisco to the P50 major port of Luzon and the Visayas (USA setup p9), through P51. Its shared loss cap is 3 IPP."
     },
     "WG-032": {
       "status": "implemented",

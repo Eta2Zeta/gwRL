@@ -268,7 +268,7 @@ Included Formosa and Mongolia retain their source national
 identity; Chinese home-country membership alone does not transfer ownership or
 give permission to attack. Setup/political interpretation must be resolved where
 needed, rather than answered by expanding the map or inventing an outside turn.
-Tannu Tuva is not included and its political ambiguity is deferred.
+Tannu Tuva is outside the campaign.
 
 ## 3. Recorded rule decisions
 
@@ -317,11 +317,8 @@ Tannu Tuva is not included and its political ambiguity is deferred.
    insufficient. The separate **income bonus** requires Soviet Home Country.
    Both abilities are inactive in this USSR-excluded campaign; Mongolia's
    identity and USSR-slot turn do not create Soviet possession.
-6. **Map/political uncertainties:** Kobdo-Novosibirsk, southern Sinkiang/Himalayan contacts,
-   Sinkiang-to-Eastern Kazakhstan's river penalty, and Tannu Tuva identity remain
-   unresolved in the source map. Excluded external edges are cut away, not
-   certified by copying. Tannu Tuva is explicitly excluded; defer its national
-   identity/home-country/controller interpretation to a future expanded profile.
+6. **Map scope.** The [world review](../map_audits/full_world/uncertain.md)
+   covers the external borders. The campaign excludes them and Tannu Tuva.
 7. **Rail damage:** all drawn tracks on the chosen border are affected.
    Targeted-side ownership, repair responsibility and terrain caps follow the
    reconciled sources and RCL-019, without named railroad segments.

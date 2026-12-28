@@ -2,14 +2,14 @@
   "_meta": {
     "schema_version": 1,
     "description": "Reviewed static geographic features authored for world map schema 2; executable build does not read audit reports.",
-    "review_date": "2026-10-07",
+    "review_date": "2026-12-28",
     "sources": [
       {
         "path": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
         "sha256": "240d04e5bb9d20928f375ce115836c360ad614fc6215da8b901d7a1806eef11d"
       },
       {
-        "path": "game_content/maps/gw36map.png",
+        "path": "game_content/maps/gw36map_full.png",
         "sha256": "f0e4c34846470eec355db4ccaf6e98d5c0876e9e67abc3eac2cd85a64562f3ba"
       },
       {
@@ -19,14 +19,14 @@
       {
         "path": "docs/map_audits/full_world/data/convoy_register.json",
         "sha256": "ba7f341a1dca3b5549a8f1d5595ae628108f129e7884b6bd1ce73c44e443f9f7"
+      },
+      {
+        "path": "game_content/rules/GW36 - NRS - USA v4.3.pdf",
+        "sha256": "614a467fd7fce1d78451e508cacf7d555fd738bb874dcf24290f15733259ffe5"
       }
     ],
-    "excluded_findings": [
-      "WG-031",
-      "AP-086",
-      "AP-095"
-    ],
-    "uncertainties": "Unreviewed rail-region membership and artillery-intersected access paths are not populated."
+    "excluded_findings": [],
+    "uncertainties": "Unassigned rail regions, untraced river branches and naval paths across narrow crossings remain open."
   },
   "convoy_lines": [
     {
@@ -527,6 +527,51 @@
       "evidence": [
         "game_content/scenarios/japan_china_1936/convoy_audit.json"
       ]
+    },
+    {
+      "id": "convoy_manila_line",
+      "printed_name": "Manila Line",
+      "beneficiary_nation_id": "usa",
+      "maximum_ipp_loss": 3,
+      "loss_cap_status": "numeric_cap_printed",
+      "sea_zone_ids": [
+        "sea_p25",
+        "sea_p24",
+        "sea_p29",
+        "sea_p37",
+        "sea_p36",
+        "sea_p35",
+        "sea_p45",
+        "sea_p43",
+        "sea_p42",
+        "sea_p51",
+        "sea_p50"
+      ],
+      "endpoints": [
+        {
+          "kind": "land",
+          "node_id": "land_usa_san_francisco"
+        },
+        {
+          "kind": "land",
+          "node_id": "land_luzon_and_the_visayas"
+        }
+      ],
+      "rule_id": "convoy_raiding",
+      "review_status": "source_verified",
+      "finding_ids": [
+        "WG-031",
+        "AP-095"
+      ],
+      "evidence": [
+        "docs/map_audits/full_world/evidence/root_convoy_manila_sf.jpg",
+        "docs/map_audits/full_world/evidence/root_convoy_western_pacific.jpg",
+        "docs/map_audits/full_world/evidence/root_pacific_east.jpg",
+        "docs/map_audits/full_world/evidence/root_convoy_manila_35_45_43.jpg",
+        "docs/map_audits/full_world/evidence/root_convoy_far_east.jpg",
+        "docs/map_audits/full_world/evidence/root_convoy_manila_west_end.jpg",
+        "game_content/rules/GW36 - NRS - USA v4.3.pdf p9"
+      ]
     }
   ],
   "passages": [
@@ -890,6 +935,30 @@
       "finding_ids": [
         "WG-018"
       ]
+    },
+    {
+      "land_ids": [
+        "land_gbr_northern_ireland",
+        "land_gbr_northern_england"
+      ],
+      "blocking_sea_ids": [
+        "sea_a17"
+      ],
+      "finding_ids": [
+        "EA-516"
+      ]
+    },
+    {
+      "land_ids": [
+        "land_gbr_northern_ireland",
+        "land_gbr_scotland"
+      ],
+      "blocking_sea_ids": [
+        "sea_a17"
+      ],
+      "finding_ids": [
+        "EA-516"
+      ]
     }
   ],
   "coast_restrictions": [
@@ -997,8 +1066,8 @@
     }
   ],
   "deferred_schema_fields": {
-    "rail_region_membership": "The rulebook capacity table names seven regions but audited territory memberships are not complete. Do not infer from current control.",
+    "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
     "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced.",
-    "river_routes": "Deferred with AP-086. A combat river crossing is not a navigable river network."
+    "river_routes": "Only independently traced river links support transport. Separate waterways in one land zone do not establish a continuous channel."
   }
 }
