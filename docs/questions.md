@@ -627,16 +627,18 @@ ordered as they are now, the land zone first
 
 ### Q-042: Who starts with the six British Pacific islands?
 
-The [world map](map_audits/full_world/uncertain.md) assigns Fiji and New
-Hebrides to the United Kingdom. Solomon, Gilbert, Line and Pitcairn have no
-owner. The blue colonial badges resemble Britain's other colonies. The
-Terrain Glossary p3 lists all six under Far East Command (FEC). Neither
-national setup sheet names a starting garrison there.
+The [world map](../game_content/maps/gw36_manual_map.json) assigns Fiji and
+New Hebrides to the United Kingdom and leaves Solomon, Gilbert, Line and
+Pitcairn unassigned. All six are worth zero IPP and outside the campaign.
 
-**Recommendation.** Use FEC for all six because the glossary names them
-together. Choosing Great Britain instead follows the badge colors. This
-determines the original possessor for liberation (RB §§0.2 pp5, 7 and
-10.10.1 p73). All six are worth zero IPP and outside the campaign.
+Fiji and Bermuda both have dark blue badges. The case for Great Britain
+rests on that resemblance. RB §1.3 p10 gives no color key. The Terrain
+Glossary lists Bermuda under Great Britain (p6) and all six Pacific islands
+under Far East Command (p3). Neither setup lists units on the six islands
+(Great Britain p4, FEC p6).
+
+**Recommendation.** Follow the glossary and use FEC for all six. This decides
+who gets them back on liberation (RB §§0.2 p7, 10.10.1 p73).
 
 ### Q-043: Which rail capacity applies in Australia?
 
