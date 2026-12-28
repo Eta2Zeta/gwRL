@@ -1,16 +1,14 @@
 # Annotated rules reader
 
-Open [index.html](index.html) directly in a browser. The reader contains the main
-v4.3 rulebook and all 13 local national sheets. All reader text, styles, scripts,
-and three image-only setup pages are embedded in the generated HTML. Original
-PDFs and Discord messages are links; neither is loaded to display the reader.
+Open [index.html](index.html) directly in a browser. It holds the main v4.3
+rulebook, all 13 local national sheets and, beside the rules they concern, the
+entries of the [clarification register](../clarifications.md) as colored notes.
+Text, styles, scripts and three image-only setup pages are embedded in the
+generated HTML. Original PDFs and Discord messages are links; neither is loaded
+to display the reader. The banner says which discussion has been read, and
+edition caveats stand beside the affected sources.
 
-Source inclusion is separate from discussion review. The visible coverage banner
-states the review window; it does not imply that all rules, channels, or later
-messages have been reviewed. Current local source editions can postdate that
-window. Such edition caveats remain visible beside the affected sources.
-
-Regenerate after updating reviewed annotations:
+Build it again after a change of the register or of a note:
 
 ```sh
 python3 tools/build_rules_html.py \
@@ -18,6 +16,8 @@ python3 tools/build_rules_html.py \
   --annotations game_content/rules/html/annotations.json \
   --strict
 ```
+
+`tests/test_documentation.py` fails while the reader is older than either.
 
 `source_index.json` retains extracted paragraphs, headings, tables and page
 references. National-sheet column layouts remain searchable fixed-width text;
@@ -28,41 +28,34 @@ the repository's image-ignore policy is unchanged. Table transcriptions keep
 blank merged cells and link to the original PDF layout. The original documents
 remain authoritative for figures and exact layout.
 
-Annotations are a separate JSON document:
+`annotations.json` holds one note for each register entry: the answer in short
+and the rule sections it stands beside.
 
 ```json
 {
-  "pilot": {
-    "date_label": "26 Aug–26 Sep 2025",
+  "schema_version": 2,
+  "review": {
+    "date_label": "26 August 2025–27 December 2026",
     "coverage_note": "Describe exactly what was reviewed and any gaps."
   },
   "annotations": [
     {
-      "id": "stable-discussion-id",
-      "category": "clarification",
-      "title": "Short finding",
-      "body": "Source-backed explanation, separate from the original rule.",
-      "section_ids": ["rb-4-9"],
+      "id": "RCL-013",
+      "body": "The answer to the entry's question.",
+      "section_ids": ["rb-10-6-2"],
       "quote": "Optional exact rule phrase for paragraph placement",
-      "block_ids": [],
-      "discord_url": "https://discord.com/channels/...",
-      "date": "2025-09-01",
-      "author": "Source author",
-      "authority": "Developer / moderator / community / question",
-      "authority_detail": "Optional evidence or limitation on that authority"
+      "block_ids": []
     }
   ]
 }
 ```
 
-The categories carry the status labels of the
-[register](../clarifications.md#status-and-source-conventions): `clarification` is
-Developer answered (blue), `fix` is Fix in v4.4 (green), `unresolved` is Open
-(amber), `players` is Players answered (purple) and `project` is Adopted (gray).
-The reader holds 92 notes: 19 from the earlier register, marked as such, and 73
-from the later readings of the channel (RCL-025 to RCL-097), the first audit
-having found none. Their stable RCL IDs are visible and searchable. Repeated placement beside relevant rules does not create new
-issues: the reader reports both placements and unique notes.
+A note's title, status, question and source, with its links to the Discord
+messages, come from the register's headings and
+[index](../clarifications.md#issue-index), so they are changed there. The status
+gives the color: Developer answered blue, Fix in v4.4 green, Open amber, Players
+answered purple, Adopted gray. A note can stand beside several rules; the reader
+reports both placements and unique notes.
 
 `--strict` rejects unmatched section anchors. An annotation
 with a matching block ID or rule quote appears immediately after that block;
@@ -70,6 +63,5 @@ otherwise it appears at the end of the referenced rule. HTML in source text or
 annotation bodies is escaped.
 
 Reader assets are maintained in `tools/rules_reader_template.html`,
-`tools/rules_reader.css`, and `tools/rules_reader.js`. Source PDFs, the existing
-clarification register, engine profiles, and the archived records are
-not changed by this generator.
+`tools/rules_reader.css`, and `tools/rules_reader.js`. The generator changes
+none of the documents it reads.

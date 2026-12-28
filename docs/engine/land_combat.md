@@ -206,7 +206,11 @@ power of the Allies, it names one zone for its Surprise Attack
 there.
 
 **Strategic Rockets** in a battle neither fire nor take hits. If enemy land
-units survive in the zone, the rockets are destroyed.
+units survive in the zone, the rockets are destroyed. A rocket that moves alone
+into an empty enemy zone captures it. By the developers' ruling
+[RCL-105](../../game_content/rules/clarifications.md#rcl-105-a-strategic-rocket-alone-in-an-enemy-land-zone)
+it may not; the engine does not follow it yet
+([Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 ## 6. Finished battles
 

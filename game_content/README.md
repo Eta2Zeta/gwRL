@@ -11,15 +11,14 @@ the conclusion of every unclear rule.
 ## Rule sources and discussion review
 
 The [annotated HTML rules reader](rules/html/index.html) combines the main
-rulebook and all 13 national sheets with the register's entries as notes, each
-under its status. The
-[pilot audit](rules/discord_audits/2025-08-26_2025-09-26/README.md) covers all
-1,129 visible discussion messages from 26 August through 26 September 2025.
-It found no new genuine rule gaps; later readings of the channel, to
-18 December 2026, added RCL-025 to RCL-097. The active
-[clarification register](rules/clarifications.md) excludes questions already
-answered by the sources; their earlier records remain in
-[archived source checks](rules/source_answered_questions.md).
+rulebook and all 13 national sheets with the entries of the
+[clarification register](rules/clarifications.md) as notes, each under its
+status. The register covers the whole `v4_3-general-discussion` channel of the
+game's Discord server, from 26 August 2025 to 27 December 2026, and links every
+answer taken from it. Questions that the sources answer are in the
+[archived source checks](rules/source_answered_questions.md) instead. The first
+month has an
+[audit record of its own](rules/discord_audits/2025-08-26_2025-09-26/README.md).
 
 ## Shared catalog
 

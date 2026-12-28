@@ -1,1554 +1,869 @@
 {
-  "schema_version": 1,
-  "pilot": {
-    "title": "Discord rules reviews",
-    "date_label": "26 August 2025–18 December 2026",
-    "start_date": "2025-08-26",
-    "end_date": "2026-12-18",
-    "timezone": "America/Chicago",
-    "channel": "v4_3-general-discussion",
-    "coverage_note": "The audit of 23 October 2026 reviewed all 1,129 messages from 26 August to 26 September 2025 and found no new rule issue under its standard. The user’s reading of the channel to 30 September 2025 added RCL-025 to RCL-031. A reading of the rest, to the channel’s last message on 18 December 2026, 5:28 AM, noted 404 questions. Those that the v4.3 PDFs leave open are RCL-032 to RCL-097: the developers’ answers, the questions nobody has settled, and the players’ answers, which are no rulings. The notes from the earlier register show their own dates and authority.",
-    "audit_url": "../discord_audits/2025-08-26_2025-09-26/README.md"
+  "schema_version": 2,
+  "review": {
+    "date_label": "26 August 2025–27 December 2026",
+    "coverage_note": "Each note is an entry of the project’s register of rule clarifications, which covers the whole v4_3-general-discussion channel of the game’s Discord server, 10,651 messages. A question that the rulebook or a national sheet answers has no note. Global War ’36 Enthusiast, the editor of v4.3, and The Warden, who leads the game’s design, hold the channel’s Developer role; what other members say is no ruling. The links to messages open for members of the server."
   },
   "annotations": [
     {
       "id": "RCL-001",
-      "category": "fix",
-      "title": "Airborne sequence: one combined Fighter/AAA step",
-      "body": "In the developer’s posted v4.4 correction, both sides’ Fighters and AAA resolve in step 4, once. Step 5 moves surviving transports to a suitable landing spot. Airborne infantry and its transporting aircraft remain linked as one casualty through steps 3 and 4; destroyed cargo does not land or attack. This correction is applied to this project at the user’s request.",
+      "body": "In step 4, together with both sides’ Fighters; each AAA fires once. Step 5 only moves the surviving transporting aircraft to a suitable landing spot. Through steps 3 and 4 Airborne Infantry and the aircraft that carries it are one casualty; destroyed cargo does not land or attack. This project applies the correction.",
       "section_ids": [
         "rb-10-6-1"
-      ],
-      "date": "2026-10-06",
-      "authority": "Developer correction posted for v4.4",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-001-aaa-in-the-airborne-assault-sequence",
-      "reference_label": "Rule register",
-      "author": "Global War ’36 Enthusiast",
-      "discord_url": "https://discord.com/channels/876158750870863964/1409991574292795392/1557027622016516186",
-      "authority_detail": "Rule image inspected directly in Discord. It is explicitly a v4.4 correction, applied here; the baseline PDF remains v4.3."
+      ]
     },
     {
       "id": "RCL-003",
-      "category": "clarification",
-      "title": "Foreign-invasion alignment: the whole warlord aligns",
-      "body": "The entire warlord aligns: one alignment roll per whole warlord decides all its remaining territories and forces. Determine neighboring factions across the whole warlord. Beiping/Hopeh and Kwangtung/Hainan each remain one warlord. This settles the table’s “For each land zone” wording in favour of the whole-warlord description above it.",
+      "body": "As a whole: one roll for each warlord decides all its remaining land zones and units, and its neighboring factions are counted across all its land. Beiping and Hopeh are one warlord, and so are Kwangtung and Hainan. The table’s words “For each land zone” give way to the description above it. The user reports this answer from the developers; in the channel only a player gave it.",
       "section_ids": [
         "rb-4-9"
-      ],
-      "date": "2026-11-22",
-      "authority": "Developer clarification reported by user",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-003-whole-warlord-alignment-after-foreign-invasion",
-      "reference_label": "Rule register",
-      "authority_detail": "Reported by the user on 22 November 2026; the user had adopted the same reading on 5 October 2026. Retains the source table’s automatic outcomes; does not turn individual provinces into separate warlords."
+      ]
     },
     {
       "id": "RCL-004",
-      "category": "fix",
-      "title": "CCP purchases: railroad wording, not a generic supply path",
-      "body": "Use the undamaged railroad connection from CCP-possessed land to Soviet-possessed land required by Comintern Brothers, including its placement restriction. A sea-only or river-only supply path does not unlock these Artillery/AAA purchases. The user reports that the developers fixed the inconsistent purchase-note wording for the next version.",
+      "body": "The undamaged railroad from CCP-possessed to Soviet-possessed land that the ability asks for, with its placement restriction. A Supply Path by sea or river alone does not allow these Artillery and AAA purchases. The purchase notes, which say supply path, are to be corrected.",
       "section_ids": [
         "rb-15-2",
         "gw36_nrs_ccp_v4_3-p003",
         "gw36_nrs_ccp_v4_3-p004"
-      ],
-      "date": "2026-10-17",
-      "authority": "Developer fix reported by user",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-004-ccp-comintern-brothers-rail-versus-supply",
-      "reference_label": "Rule register",
-      "authority_detail": "Reported developer resolution; a subsequently published replacement sheet has not been verified here."
+      ]
     },
     {
       "id": "RCL-005",
-      "category": "clarification",
-      "title": "Enemy presence preventing a blockade",
-      "body": "Only enemy Surface Warships prevent a blockade under the enemy-presence condition. Enemy submarines alone do not prevent an otherwise qualifying surface fleet from blockading. Retain all fleet-size, alliance and sea-access requirements.",
+      "body": "Only Surface Warships, as RB 9.4.6 says; the summary in RB 13.1.6, which names any enemy units, does not widen it. Enemy submarines alone do not prevent a blockade. The conditions on fleet size, Alliance and sea access stay. The user reports this answer from the developers; the channel does not show it.",
       "section_ids": [
         "rb-9-4-6",
         "rb-13-1-6"
-      ],
-      "date": "2026-10-18",
-      "authority": "Developer clarification reported by user",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-005-what-prevents-a-blockade",
-      "reference_label": "Rule register",
-      "authority_detail": "Resolves the broader naval-summary wording against the detailed blockade rule; direct message link was not supplied with the report."
+      ]
     },
     {
       "id": "RCL-009",
-      "category": "project",
-      "title": "Japanese border-clash targets",
-      "body": "Project ruling: treat Japan’s reference-sheet target list as exhaustive. Japan may target Soviet units in Chita, Amur and Primorsky Krai; Soviet possession elsewhere does not expand that list. Keep the ordinary border-clash eligibility, one-round and no-conquest restrictions.",
+      "body": "Only Chita, Amur and Primorsky Krai, the list on Japan’s sheet. Soviet possession of other land, such as Mongolia’s, adds nothing to it. The eligible units, the single round and the ban on conquest stay as printed.",
       "section_ids": [
         "rb-10-5-2",
         "gw36_nrs_japan_v4_3-p001"
-      ],
-      "date": "2026-10-21",
-      "authority": "User-adopted source choice",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-009-japan-soviet-border-clash-geography",
-      "reference_label": "Rule register",
-      "authority_detail": "This choice reconciles the general geography with Japan’s national list; it does not add USSR attack origins."
+      ]
     },
     {
       "id": "RCL-010",
-      "category": "project",
-      "title": "Dadao lend-lease destination",
-      "body": "Project ruling pending developer clarification: Japanese lend-lease may be delivered to any Dadao-possessed land within Chinese Home Country, subject to all ordinary supply-route, timing, blockade and item limits. This supplies a destination for the explicit aid permission when Dadao has no original Home Country; it does not redefine Dadao’s Home Country for other rules.",
+      "body": "In any land zone that Dadao possesses in Chinese Home Country. The supply route, timing, blockade and item limits stay as printed, and Dadao gets no Home Country for any other rule. No developer has answered.",
       "section_ids": [
         "rb-12-4",
         "rb-15-4",
         "gw36_nrs_japan_v4_3-p004"
-      ],
-      "date": "2026-10-22",
-      "authority": "User-adopted campaign interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease",
-      "reference_label": "Rule register",
-      "authority_detail": "Genuine missing delivery destination; no developer ruling has been reported."
+      ]
     },
     {
       "id": "RCL-012",
-      "category": "clarification",
-      "title": "Chinese Truce: attacker and defender",
-      "body": "When CCP or KMT breaks the Truce on its own turn, that active faction attacks. When a third party triggers evolution and automatic termination, the possessor of each shared land zone defends and the other Chinese faction attacks.",
+      "body": "The faction whose turn it is attacks. When a third nation’s turn ends the truce, the possessor of each shared land zone defends and the other faction attacks. Low Morale applies in both cases, in the second by the user’s ruling: attacking regular Infantry and Cavalry of a KMT that is no Major Power are eliminated on a roll of 10+, without a roll beforehand. Defending units are exempt.\n\nIn v4.4 a faction that still has land units in the zone takes it, a victorious defender too; as written only an attacker does.",
       "section_ids": [
         "rb-6-6"
-      ],
-      "date": "2026-10-22",
-      "authority": "Developer clarification in Discord",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-012-chinese-truce-combat-and-retreat",
-      "reference_label": "Rule register",
-      "authority_detail": "The Warden, who holds the channel’s Developer role, gave the third-party roles on 22 October 2026, 8:19 PM (America/Chicago). Ordinary own-turn roles also follow the rulebook and the separately linked June discussion in the register. v4.4 is to give the land zone to the surviving faction, a victorious defender included."
-    },
-    {
-      "id": "RCL-012-morale",
-      "category": "project",
-      "title": "Chinese Truce: Low Morale after automatic termination",
-      "body": "Project ruling: use the same normal-attack-roll 10+ elimination for eligible attacking minor-KMT regular Infantry/Cavalry in shared zones after voluntary or automatic termination. There is no additional preliminary roll. Defending KMT and Major-Power KMT remain exempt.",
-      "section_ids": [
-        "rb-6-6"
-      ],
-      "date": "2026-10-22",
-      "authority": "User clarification",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-012-chinese-truce-combat-and-retreat",
-      "reference_label": "Rule register",
-      "authority_detail": "The automatic-termination Low Morale extension is the user’s choice, separately identified from the developer’s attacker/defender clarification."
+      ]
     },
     {
       "id": "RCL-013",
-      "category": "project",
-      "title": "Advanced Artillery city bombardment conditions",
-      "body": "Project ruling: city bombardment uses attrition’s starting-adjacency and no-movement conditions. The gun remains in its original zone and fires at a city adjacent since the Player Turn began. City bombardment still deals 1D6 strategic damage; it does not use attrition’s hit-at-2 attack against units.",
+      "body": "Yes: the city must have been adjacent since the Player Turn began, and the artillery does not move that turn. It still deals 1D6 strategic damage, not attrition’s hit at 2. v4.4 adds these conditions; v4.3 does not print them.",
       "section_ids": [
         "rb-10-6-2",
         "rb-13-1-3"
-      ],
-      "date": "2026-10-22",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-013-applying-attrition-restrictions-to-artillery-city-bombing",
-      "reference_label": "Rule register",
-      "authority_detail": "Ordinary attrition’s own restrictions are already explicit. This note concerns their extension to city bombardment only."
+      ]
     },
     {
       "id": "RCL-014",
-      "category": "clarification",
-      "title": "Port evacuation into a third party’s enemy fleet",
-      "body": "When damaged-port evacuation forces combat with an enemy fleet, the evacuating fleet defends and the fleet already at sea attacks, even during a third nation's turn. This developer clarification replaces the earlier provisional project ruling.",
+      "body": "The fleet already at sea attacks and the leaving ships defend, in a third nation’s turn too. In the developer’s example German bombing drives Commonwealth ships out of port into an Italian fleet. The project applies the same roles when three Alliances are involved.",
       "section_ids": [
         "rb-11-5"
-      ],
-      "date": "2026-10-23",
-      "authority": "Developer clarification in Discord",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-014-third-party-combat-after-damaged-port-evacuation",
-      "reference_label": "Rule register",
-      "authority_detail": "Message of The Warden, 23 October 2026, 12:59 PM (America/Chicago), first supplied by the user as a screenshot; no link is recorded. The example has Commonwealth ships defending against Italian ships during German bombing. The campaign applies the same roles to three-alliance cases; that exact example was not in the message.",
-      "author": "The Warden"
+      ]
     },
     {
       "id": "RCL-015",
-      "category": "project",
-      "title": "Required neutral relocation without a Friendly destination",
-      "body": "Provisional project ruling: eliminate nonparticipating neutral units required to relocate after conquest only when no Friendly relocation destination exists. Where a destination exists, retain the printed nearest-Friendly-land rule regardless of distance.",
+      "body": "They are eliminated, with any units they carry. While some Friendly-possessed land zone exists they move to the nearest one, however far, as printed. This is the user’s ruling for now; no developer has answered.",
       "section_ids": [
         "rb-0-3"
-      ],
-      "date": "2026-10-23",
-      "authority": "User-adopted provisional interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination",
-      "reference_label": "Rule register",
-      "authority_detail": "The user adopted the proposed no-destination consequence for now on 23 October 2026. The source permits neutral co-occupants but does not specify this elimination consequence; developer clarification is still pending."
+      ]
     },
     {
       "id": "RCL-016",
-      "category": "clarification",
-      "title": "Low Morale with no legal retreat",
-      "body": "Developer clarification: an attacking minor-KMT regular Infantry or Cavalry unit that rolls 10+ but cannot retreat to the zone it attacked from, such as one landed in an amphibious assault, is eliminated. A unit that can retreat to its attack origin still does so.",
+      "body": "It is eliminated. A unit that can retreat to the land zone it attacked from still does so. The user reports this answer from the developers; in the channel only a Commander and the Tournament Moderator gave it.",
       "section_ids": [
         "rb-15-7",
         "rb-10-8-3",
         "gw36_nrs_kmt_v4_3-p003"
-      ],
-      "date": "2026-11-21",
-      "authority": "Developer clarification reported by user",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-016-kmt-low-morale-with-no-legal-retreat",
-      "reference_label": "Rule register",
-      "authority_detail": "The user reported on 21 November 2026 that the developers clarified the rule this way; no message link was supplied. The user had adopted the same ruling on 2 November 2026: the source does not say what happens when the Low Morale retreat is impossible, and the ruling followed the city and tundra/ice rules, which eliminate attackers that must retreat but cannot."
+      ]
     },
     {
       "id": "RCL-017",
-      "category": "project",
-      "title": "A patrol plane's second chance against ships it let pass",
-      "body": "Project ruling, revised: a patrol plane that lets ships without attacking aircraft pass shares its sea zone with them. It takes no part in their screening battle or the battle where their route ends, and it does not stop their amphibious assaults. They may still attack it anew in Combat Movement; it then chooses again by the patrol rule, before any scramble, and once it has fought it stops their amphibious assault if it survives.",
+      "body": "Yes, if the ships attack it anew in Combat Movement; it then chooses again by the patrol rule, before any scramble. A patrol aircraft that lets ships pass shares its sea zone with them (RB 0.3): it takes no part in their screening battle or in the battle where their route ends, and it does not stop their amphibious assault. If it has fought and survives, it does stop that assault.",
       "section_ids": [
         "rb-0-3",
         "rb-9-3-1",
         "rb-9-4",
         "rb-10-8-1"
-      ],
-      "date": "2026-11-04",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-017-a-patrol-planes-second-chance-against-ships-it-let-pass",
-      "reference_label": "Rule register",
-      "authority_detail": "The user first adopted the one-decision reading on 4 November 2026, after the question was found in random-play seed 9487, and reversed it the same day. RB 0.3 lists a declined patrol among the ways units at war share a sea zone, which lasts until one power makes a new combat move against the other units there; RB 9.4.2 and 10.8.1 exempt an aircraft on MAP which declined combat."
+      ]
     },
     {
       "id": "RCL-018",
-      "category": "project",
-      "title": "Amphibious assault from an uncleared sea zone",
-      "body": "Project ruling: if Enemy surface ships or aircraft remain in the assault's sea zone after its naval combat, such as ships scrambled into it, or its transports retreat, the amphibious assault is called off and its land units stay aboard for the rest of the turn. The assault still goes ahead with any cargo whose transports remain in the cleared sea zone.",
+      "body": "If Enemy Surface Ships or aircraft remain in the sea zone after its naval combat, such as ships that scrambled into it, the assault is called off and its land units stay aboard for the rest of the turn. A transport that retreats takes only its own cargo out of the assault.",
       "section_ids": [
         "rb-10-8-1",
         "rb-10-4",
         "rb-10-8-3"
-      ],
-      "date": "2026-11-03",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-018-an-amphibious-assault-whose-sea-zone-is-not-cleared",
-      "reference_label": "Rule register",
-      "authority_detail": "The user adopted this on 3 November 2026. RB 10.8.1 requires those units to be eliminated first and lets defenders scramble, but does not say what happens when they survive; found as a self-play dead end on 2 November 2026."
+      ]
     },
     {
       "id": "RCL-019",
-      "category": "project",
-      "title": "One railroad per border, damaged and repaired by side",
-      "body": "Project ruling: a border has at most one railroad, so building one is not offered where a railroad, damaged or not, already exists or is under construction. Each side of the border holds its own damage, up to 1 in normal terrain and 2 in difficult terrain; a railroad damaged on either side cannot be used, and the nation possessing a damaged side's zone repairs that side at 1 IPP per point.",
+      "body": "A border has at most one railroad, so none can be built where one exists, damaged or not, or is under construction; that is the user’s ruling. Each side of the border takes its own damage, up to 1 in normal terrain and 2 in difficult terrain. Damage on either side closes the railroad, and the nation that possesses that side’s land zone repairs it at 1 IPP a point.",
       "section_ids": [
         "rb-13-2-8",
         "rb-10-6-2"
-      ],
-      "date": "2026-11-04",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-019-one-railroad-per-border-damaged-and-repaired-by-side",
-      "reference_label": "Rule register",
-      "authority_detail": "The user confirmed the per-side damage and repair on 3 November 2026; on 4 November 2026 the user confirmed 2 damage per side in difficult terrain and adopted one railroad per border as an equivalence ruling: bombing damages every railroad on a border together (RB 10.6.2), and repairing both sides at their maximum costs the building price, or 3 IPP against 4 where the two sides differ in terrain (RCL-076)."
+      ]
     },
     {
       "id": "RCL-020",
-      "category": "project",
-      "title": "A patrol plane attacked in its own sea zone",
-      "body": "Project ruling: when ships already in its sea zone attack a patrol plane, it chooses by the patrol rule, not the carrier rule. It may stay out unless the Attacker has aircraft with an attack value present, and staying out costs it nothing. It chooses before any scramble: if it stays out and nothing else of its side defends, there is no battle and nothing to scramble into. A plane that stays out has declined combat again and does not count against their screening or amphibious assault. Nothing scrambles into the single round it fights against entering units during Combat Movement.",
+      "body": "As a patrol, before any scramble. It may stay out unless the Attacker has aircraft with an attack value present, and staying out costs it nothing. If it stays out and nothing else of its side defends, there is no battle to scramble into. Nothing scrambles into the single round it fights against units that enter its sea zone in Combat Movement.",
       "section_ids": [
         "rb-9-3-1",
         "rb-10-4",
         "rb-10-7"
-      ],
-      "date": "2026-11-04",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-020-a-patrol-plane-attacked-in-its-own-sea-zone",
-      "reference_label": "Rule register",
-      "authority_detail": "The user adopted this on 4 November 2026. The rulebook gives a patrol plane's choice only for ships entering its zone, and the naval combat sequence puts scrambles before the choice of aircraft on carriers; the engine had given patrol planes that carrier choice."
+      ]
     },
     {
       "id": "RCL-022",
-      "category": "clarification",
-      "title": "An attack on land that was Chinese at the start",
-      "body": "Developer clarification reported by the user: an attack by a nation that is not Chinese on a land zone that was originally a warlord's, the CCP's or the KMT's declares war on all of China whoever holds the zone now, or if nobody does; a zone the Dadao Government holds is the one exception. The attack puts the attacker at war with the KMT, the CCP and every warlord not yet aligned, except a nation of its own alliance, and any nation that is not Chinese may make it, Mongolia too. So Mongolia's attack puts it at war with the KMT and those warlords, never with the CCP, and in the full game an attack by a nation of the Allies never puts it at war with the KMT. Read here: Mongolia still attacks only a zone whose holder it is already at war with, or one nobody holds (4.5).",
+      "body": "Yes, whoever holds the land zone and if nobody does, unless the Dadao Government holds it. The attacker is then at war with the KMT, the CCP and every warlord not yet Aligned, except a nation of its own Alliance: an attack by Mongolia brings no war with the CCP, and one by a nation of the Allies none with the KMT. As read here, Mongolia may still attack only a land zone whose possessor it is at war with, or one that nobody holds (RB 4.5).\n\nThe user reports this answer from the developers; in the channel a developer took v4.3 to keep Mongolia out of China.",
       "section_ids": [
         "rb-4-9",
         "rb-4-5",
         "rb-5-1",
         "rb-14-3"
-      ],
-      "date": "2026-11-22",
-      "authority": "Developer clarification reported by user",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-022-an-attack-on-land-that-was-chinese-at-the-start",
-      "reference_label": "Rule register",
-      "authority_detail": "The user reported the developers' answer on 22 November 2026, answering the project's questions Q-001 and Q-002. It replaces the user's reading of 19 November 2026, under which rules 4.5 and 5.1 forbade the attack to Mongolia."
+      ]
     },
     {
       "id": "RCL-023",
-      "category": "project",
-      "title": "A land battle that no unit can end",
-      "body": "Project ruling: when no unit of either side could roll a die in the next combat round, the battle could never end by fighting, and the attacker retreats as its only action. Its units that may retreat go back as in any retreat; its units with nowhere to go, those that came from the sea or by air drop and land units with no Friendly zone to go back to, are eliminated, and the defender keeps the zone. A retreat by choice that leaves only units that came from the sea or by air drop eliminates them at once when no unit of either side could roll in the next round. Every other battle keeps the printed rules: such units stay and fight on while some unit can still roll.",
+      "body": "The attacker must retreat. Its units with nowhere to go, those that came from the sea or by air drop and those with no Friendly land zone to go back to, are eliminated, and the defender keeps the land zone. The same holds when a retreat by choice leaves only such units and nobody could roll in the next round. Every other battle keeps the printed rules.",
       "section_ids": [
         "rb-10-5",
         "rb-10-3",
         "rb-10-8-3",
         "rb-1-7-7"
-      ],
-      "date": "2026-11-22",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-023-a-land-battle-that-no-unit-can-end",
-      "reference_label": "Rule register",
-      "authority_detail": "The user adopted this on 22 November 2026, answering the project's question Q-014: \"Let's say the player is allowed to retreat as an action and if the unit has nowhere to go that unit dies.\" The rulebook repeats the combat rounds until the battle is over and gives a printed end for attackers that must retreat and cannot only in a city, after three rounds, and on tundra or ice, after one (1.7.7, 1.7.5)."
+      ]
     },
     {
       "id": "RCL-024",
-      "category": "project",
-      "title": "Two attacks on one land zone by a controlled Minor Power and its controller",
-      "body": "Project ruling: of the nations that share a Player Turn, a controlled Minor Power and its Controlling Major Power, only the first to attack a land zone may attack it in that turn. The other may not attack it overland or across a strait, from the sea, by air drop, with aircraft, by blitzing or by an attrition attack, and an aircraft supports only a battle of its own nation. The first may add attacks of its own, and the zone is open to both again in their next Player Turn. An attack counts from the moment it is made or declared, even if its battle is lost or its assault is called off; strategic bombing and rocket attacks on facilities, cities or railroads are not attacks on the zone.",
+      "body": "No, only the first of the two to attack it, by any means: overland, across a strait, from the sea, by air drop, with aircraft, by blitzing or by attrition. The first may add attacks of its own, and an aircraft supports only a battle of its own nation. Strategic bombing and rocket attacks do not count as attacks on the land zone here. The developer ruled so for Germany and Vichy, the user for Japan and Dadao.",
       "section_ids": [
         "rb-7-1",
         "rb-10-1"
-      ],
-      "date": "2026-11-24",
-      "authority": "User-adopted interpretation",
-      "scope": "prior_register_outside_pilot",
-      "reference_url": "../clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller",
-      "reference_label": "Rule register",
-      "authority_detail": "The user adopted this on 24 November 2026, answering the project's question Q-019: \"Go with A for Q19\". The rulebook says that controlled Minor Powers \"may not attack together\" with their controller (7.1) and, where it lets two nations attack together, means units of both against one land zone (10.10; Operation Overlord, USA sheet). Found when a training game stopped after Japan and Dadao had both attacked Manchuria-Rehe in one turn. On 11 January 2026 Global War ’36 Enthusiast, a developer, was against letting Germany and Vichy attack one target separately."
+      ]
     },
     {
       "id": "RCL-025",
-      "category": "clarification",
-      "title": "The USA’s 2D12 for a Japanese attack on an Originally neutral nation",
-      "body": "Developer clarification: the 2D12 is charged once for each Originally neutral nation Japan attacks, for all its land zones, in whichever turns they are attacked. The example under the table already shows that alignment does not end original neutrality and that two land zones attacked in one turn count once.",
+      "body": "Once for each nation, for all its land zones, in whichever turns they are attacked: “(each time)” changes to “(each nation)”. As written, attacking the same nation in a later turn costs another 2D12. Alignment does not end a nation’s original neutrality, as the example under the table shows.",
       "section_ids": [
         "gw36_nrs_usa_v4_3-p002"
-      ],
-      "discord_url": "https://discord.com/channels/876158750870863964/1409991574292795392/1416037863660851302",
-      "date": "2025-09-12",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 12 September 2025, 7:28 AM (America/Chicago): “We only want to charge 2D12 for all the land zones”. After asking Morten, the developer wrote on 15 October 2025, 7:32 AM, that “(each time)” changes to “(each nation)”.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-025-the-usas-2d12-when-japan-attacks-an-originally-neutral-nation",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-026",
-      "category": "clarification",
-      "title": "Naval supply of the Commonwealth constituents",
-      "body": "Developer clarification: Great Britain’s, FEC’s and ANZAC’s ships each trace naval supply from their own Home Country, though the three act as one nation; an FEC path may still be refreshed at British Naval Facilities. Ships of two constituents in one sea zone can therefore differ in supply.",
+      "body": "From their own, though the three nations act as one. An FEC path may still be refreshed at British Naval Facilities. Ships of two of them in one sea zone can therefore differ in supply.",
       "section_ids": [
         "rb-7-1",
         "rb-9-4-1"
-      ],
-      "discord_url": "https://discord.com/channels/876158750870863964/1409991574292795392/1416045640831602751",
-      "date": "2025-09-12",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 12 September 2025, 7:59 AM (America/Chicago), after the Tournament Moderator’s answer at 7:29 AM; the example of two constituents in one sea zone followed on 13 September, 9:17 AM.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-026-naval-supply-of-the-commonwealth-constituents",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-027",
-      "category": "fix",
-      "title": "Monroe Doctrine: income-determined movement restrictions",
-      "body": "Developer fix reported for v4.4: RB 5.5’s wording holds, so the USA’s attacks under the Monroe Doctrine ignore its income-determined movement restrictions; v4.4 is expected to give RB 15.8 and the USA sheet the same words. Taking Commonwealth land back from the Comintern this way follows the China rule of RB 10.10.1: the conquering units must be able to move to a Friendly land zone or naval transport in the following Non-combat Movement Phase.",
+      "body": "Yes: RB 5.5 lifts the income-determined movement restrictions, and v4.4 is to give RB 15.8 and the USA sheet the same words. When the USA takes Commonwealth land back from the Comintern this way, its units must be able to leave it in the next Non-combat Movement Phase, as for China in RB 10.10.1.",
       "section_ids": [
         "rb-5-5",
         "rb-15-8",
         "gw36_nrs_usa_v4_3-p005"
-      ],
-      "date": "2025-09-30",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 30 September 2025, 5:53 AM and 6:07 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-027-monroe-doctrine-and-income-determined-movement-restrictions",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-028",
-      "category": "clarification",
-      "title": "No Stage III before July 1939 through Call to Arms or Winter War",
-      "body": "Developer clarification: the July 1939 limit of RB 8.2 holds for Call to Arms and Winter War, although special abilities otherwise supersede normal rules in conflict (RB p102). Whether an advance the limit blocks is lost or waits was not answered.",
+      "body": "No. The limit of RB 8.2 holds for both, although special abilities otherwise supersede the normal rules. Whether an advance that the limit blocks is lost or waits is not settled; players hold it lost.",
       "section_ids": [
         "rb-8-2",
         "rb-15-5",
         "rb-3-3"
-      ],
-      "discord_url": "https://discord.com/channels/876158750870863964/1409991574292795392/1418287561465532610",
-      "date": "2025-09-18",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 18 September 2025, 12:28 PM (America/Chicago); at 5:30 PM the developer posted Morten’s answer of 1 February 2025: “No”, “RAW”, “Important for balance”.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-028-call-to-arms-winter-war-and-the-july-1939-limit-on-stage-iii",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-029",
-      "category": "unresolved",
-      "title": "The USA’s income when Japan declares war on Free France",
-      "body": "Unresolved: Japan’s sheet gives the USA +2D12 when Japan declares war on Free France; the USA’s sheet, whose rows for Japan were rewritten for v4.3, has no such row. The developer answered on 14 October 2025 with a picture that the reading of the channel could not show.",
+      "body": "Yes, once. The developer showed the USA’s table as it is meant, with this row.",
       "section_ids": [
         "gw36_nrs_japan_v4_3-p002",
         "gw36_nrs_usa_v4_3-p002"
-      ],
-      "discord_url": "https://discord.com/channels/876158750870863964/1409991574292795392/1418689398408482918",
-      "date": "2025-09-19",
-      "author": "MadManDan",
-      "authority": "Question to the developer; the answer is a picture not seen",
-      "authority_detail": "MadManDan holds the Commander role. Message of 19 September 2025, 3:05 PM (America/Chicago). Global War ’36 Enthusiast, a developer, 14 October 2025, 4:10 PM: “This is what is intended:”, with the picture.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-029-the-usas-income-when-japan-declares-war-on-free-france",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-030",
-      "category": "clarification",
-      "title": "Airborne assault: a +1 bonus, not an attack of 3",
-      "body": "Developer correction: the asterisked note above, that air-assaulting Airborne Infantry attack at “3”, is wrong, and the national sheets are right. In an airborne assault Airborne Infantry gain +1 attack on the first round, a bonus, so pairing them with artillery does not raise the attack above 3 (RB 0.5). Only Elite Airborne Infantry paired with artillery attack at 4.",
+      "body": "A bonus of +1, as the national sheets say; the note that it attacks at “3” is wrong. A unit claims only its highest bonus (RB 0.5), so pairing it with artillery does not raise that attack above 3. Only Elite Airborne Infantry paired with artillery attack at 4.",
       "section_ids": [
         "rb-13-1-1"
-      ],
-      "date": "2025-09-30",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 30 September 2025, 12:27 PM (America/Chicago), after checking with Morten; read in the Discord app, no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-030-airborne-infantry-attack-in-the-first-round-of-an-airborne-assault",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-031",
-      "category": "fix",
-      "title": "Port attacks from the sea zone or the facility’s land zone",
-      "body": "Developer fix reported for v4.4: as intended, attacking aircraft may reach either a sea zone next to the facility or the land zone that holds it; v4.3 as written requires the sea zone. All Fighters in the facility’s land zone may defend; for other defending Fighters the developer said the port is treated as in strategic bombing of that facility.",
+      "body": "Either is enough, as intended; v4.3 as written needs the sea zone. Fighters in the facility’s land zone may always defend. Fighters of other zones must be able to scramble to the sea zone, not to the land zone (see RCL-092).",
       "section_ids": [
         "rb-10-6-4"
-      ],
-      "date": "2025-09-30",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 30 September 2025, 6:46 AM, pinned at 6:54 AM, and 10:24 and 10:34 PM (America/Chicago); read in the Discord app, no link is recorded. On 1 October 2025 the developer called the clause on scrambling in step 1 of RB 10.6.4 tangled and in need of rework. The players’ answer on who may scramble is RCL-092.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-031-where-aircraft-must-reach-for-a-port-attack",
-      "scope_label": "Discord v4.3 channel, Aug–Sep 2025"
+      ]
     },
     {
       "id": "RCL-032",
-      "category": "clarification",
-      "title": "Ships leaving a damaged port and the aircraft attacking it",
-      "body": "Developer clarification: the combat aftermath follows each combat, so the order the attacker chooses decides. If the port attack is resolved first, its aircraft have flown home. If the strategic bombing is resolved first, the attacker chooses for each aircraft waiting for the port attack whether it fights the leaving ships or makes the port attack. The leaving ships are fought at all only if the attacker has a Surface Warship in that sea zone. Whether units that have already fought this turn fight them is not settled.",
+      "body": "Only those that the attacker chooses, and only if the strategic bombing is resolved first; when the port attack comes first, its aircraft have already flown home. The leaving ships are fought at all only if the attacker has a Surface Warship in that sea zone. Whether units that have already fought this turn fight them is not settled.",
       "section_ids": [
         "rb-11-5",
         "rb-10-6-4"
-      ],
-      "date": "2025-11-18",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 17 November 2025, 6:52 PM, and 18 November, 7:22 and 8:37 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-032-ships-leaving-a-damaged-port-and-the-aircraft-attacking-it",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-033",
-      "category": "fix",
-      "title": "Escorts do not count towards a blockade",
-      "body": "Developer fix reported for v4.4: ships designated as escorts may not be used to blockade. v4.3 as written counts them.",
+      "body": "No, as intended, and v4.4 will say so. v4.3 as written counts them.",
       "section_ids": [
         "rb-9-4-5",
         "rb-9-4-6"
-      ],
-      "date": "2025-10-30",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 30 October 2025, 10:31 PM (America/Chicago), with Morten’s ruling and a picture of the v4.4 text, read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-033-escorts-and-the-blockade",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-034",
-      "category": "fix",
-      "title": "One China when the CCP holds no land",
-      "body": "Developer fix reported for v4.4: the CCP scores One China only if it still possesses at least one land zone when the KMT loses its last Chinese Home Country land zone. v4.3 as written sets that condition only for the bonus units.",
+      "body": "No, as intended: it must still possess a land zone when the KMT loses its last one in Chinese Home Country. v4.3 as written sets that condition only for the bonus units.",
       "section_ids": [
         "rb-3-3",
         "gw36_nrs_ccp_v4_3-p002"
-      ],
-      "date": "2026-02-21",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 21 February 2026, 12:35 AM (America/Chicago), giving Morten’s answer, read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-034-one-china-when-the-ccp-holds-no-land",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-035",
-      "category": "clarification",
-      "title": "Where a lend-lease delivery starts",
-      "body": "Developer clarification: a lent unit that needs a factory or a shipyard is first placed at one under RB 12.1, and its delivery starts in that land zone. Militia, Militia upgrades and bases need no factory and start in Home Country.",
+      "body": "At the factory or shipyard where it is first placed under RB 12.1. Militia, Militia upgrades and bases need no factory and start in Home Country.",
       "section_ids": [
         "rb-12-4"
-      ],
-      "date": "2026-02-23",
-      "author": "Global War ’36 Enthusiast; The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Both hold the channel’s Developer role. Messages of 23 February 2026, 3:34 PM and 6:20 to 6:45 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-035-where-a-lend-lease-delivery-starts",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-036",
-      "category": "fix",
-      "title": "US aircraft on Maritime Air Patrol and Allied convoys",
-      "body": "Developer fix reported for v4.4: from 35 IPP on, each US aircraft on Maritime Air Patrol within 3 sea zones of the USA’s Home Country gives an Allied convoy the +2 of RB 10.9, although the USA is at peace. Below 35 IPP none does.",
+      "body": "Yes, from 35 IPP on: each one within 3 sea zones of the USA’s Home Country gives an Allied convoy the +2 of RB 10.9. The USA sheet names only ships; v4.4 is to say so for aircraft.",
       "section_ids": [
         "gw36_nrs_usa_v4_3-p002",
         "rb-10-9"
-      ],
-      "date": "2026-03-09",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 8 March 2026, 5:55 PM, and 9 March, 7:17 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-036-us-aircraft-on-maritime-air-patrol-and-allied-convoys",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-037",
-      "category": "clarification",
-      "title": "Interdicting the Supply Path of diplomacy",
-      "body": "Developer clarification: a hit on the Supply Path of a diplomacy roll cancels the roll. The 1 IPP a turn from stage 2 can be interdicted in the same way.",
+      "body": "It cancels the diplomacy roll. The 1 IPP a turn from stage 2 can be interdicted in the same way.",
       "section_ids": [
         "rb-8-8",
         "rb-12-5"
-      ],
-      "date": "2026-03-09",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Message of 9 March 2026, 10:20 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-037-interdicting-the-supply-path-of-diplomacy",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-038",
-      "category": "clarification",
-      "title": "Straits and canals captured this turn",
-      "body": "Developer clarification: in the turn a nation captures the controlling land zone, it may sail through a strait and trace a Supply Path through it. A canal may carry a Supply Path in that turn but no movement.",
+      "body": "A strait may be sailed through, and a Supply Path traced through it. A canal may carry a Supply Path but no movement.",
       "section_ids": [
         "rb-1-8",
         "rb-1-11"
-      ],
-      "date": "2026-03-10",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Message of 10 March 2026, 10:56 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-038-straits-and-canals-captured-this-turn",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-039",
-      "category": "clarification",
-      "title": "Strategic Rail Movement across impassable terrain",
-      "body": "Developer clarification: units may use a railroad printed across impassable terrain while it exists. Once destroyed, it cannot be rebuilt there.",
+      "body": "Yes, by Strategic Rail Movement, while it exists. Once destroyed it cannot be rebuilt there.",
       "section_ids": [
         "rb-11-2",
         "rb-1-7"
-      ],
-      "date": "2026-03-20",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Message of 20 March 2026, 11:42 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-040",
-      "category": "clarification",
-      "title": "Strategic bombing of Chinese land",
-      "body": "Developer clarification: strategic bombing of a facility or a city attacks its land zone, so bombing land that was originally a warlord’s, the CCP’s or the KMT’s is a declaration of war on all of China, and the warlords align. Whether a port attack counts is not settled.",
+      "body": "Yes: facilities and cities are in land zones, so bombing them attacks the land zone, and the warlords Align. Whether a port attack counts is not settled.",
       "section_ids": [
         "rb-4-9",
         "rb-10-6-2"
-      ],
-      "date": "2026-04-01",
-      "author": "Global War ’36 Enthusiast; The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Both hold the channel’s Developer role. Messages of 1 April 2026, 2:15 PM and 5:34 to 6:14 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-040-strategic-bombing-of-chinese-land",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-041",
-      "category": "clarification",
-      "title": "Keeping some aircraft grounded",
-      "body": "Developer clarification: the defender chooses how many of the aircraft take part in a battle and which ones, as in scrambling.",
+      "body": "Yes. The defender chooses how many take part in a battle and which ones, as in scrambling.",
       "section_ids": [
         "rb-10-5",
         "rb-10-7"
-      ],
-      "date": "2026-05-15",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 15 May 2026, 4:28 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-041-keeping-some-aircraft-grounded",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-042",
-      "category": "clarification",
-      "title": "Rivers in a Supply Path",
-      "body": "Developer clarification: the Enemy that closes a river’s bank is the enemy of the nation that traces the path, whoever owns the land zones along it. A river on a land zone’s border supplies that land zone.",
+      "body": "The enemy of the nation that traces the path, whoever owns the land zones along it. And yes, a river on a land zone’s border supplies that land zone.",
       "section_ids": [
         "rb-1-11"
-      ],
-      "date": "2026-07-31",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 25 May 2026, 10:57 PM, and 31 July 2026, 6:29 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-042-rivers-in-a-supply-path",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-043",
-      "category": "clarification",
-      "title": "Naval Supply of a ship that becomes an escort where it is",
-      "body": "Developer clarification: designating a ship as an escort counts as moving, so its Naval Supply is determined then, before it is an escort, and it cannot protect its own Supply Path from interdiction.",
+      "body": "Yes. The designation counts as moving, so the path is traced before the ship is an escort, and the ship cannot protect its own path from interdiction.",
       "section_ids": [
         "rb-9-4-5"
-      ],
-      "date": "2026-06-02",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 2 June 2026, 3:55 AM (America/Chicago), after asking Morten, read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-043-naval-supply-of-a-ship-that-becomes-an-escort-where-it-is",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-044",
-      "category": "clarification",
-      "title": "Impero Italiano: joining the leg between Airbases to other legs",
-      "body": "Developer clarification: legs by land, air and sea may be joined, but once the path has come back to land from sea zones, by ship or by air, it cannot cross sea zones again. Legs between Airbases that cross only land zones may follow one another. Improved Logistics makes the 5 zones 6.",
+      "body": "Legs by land, air and sea may be joined, but a path that has come back to land from sea zones cannot cross sea zones again. Legs between Airbases that cross only land zones may follow one another. Improved Logistics makes the 5 zones 6.",
       "section_ids": [
         "gw36_nrs_italy_v4_3-p002",
         "rb-1-11"
-      ],
-      "date": "2026-07-28",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 4 July 2026, 4:25 and 11:27 AM and 1:08 PM, and 28 July, 5:59 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-044-the-supply-path-between-italian-airbases",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-045",
-      "category": "clarification",
-      "title": "Land aligned in the Production Phase",
-      "body": "Developer clarification: a land zone that aligns in the Production Phase is not possessed since the beginning of that Player Turn, so no facility can be built there until the next one. Aircraft may land there in the same turn.",
+      "body": "No, so no facility can be built there until the next Player Turn. Aircraft may land there in the same turn.",
       "section_ids": [
         "rb-12-1",
         "rb-4-7"
-      ],
-      "date": "2026-07-20",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 20 July 2026, 7:13 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-045-land-aligned-in-the-production-phase",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-046",
-      "category": "clarification",
-      "title": "Militia of the attacking faction when the Chinese Truce ends",
-      "body": "Developer clarification: the attacking faction’s Militia in a shared land zone are in the battle. They roll no dice and may be taken as casualties.",
+      "body": "They are in the battle, roll no dice and may be taken as casualties. The Warden, also a developer, had leaned to leaving them out.",
       "section_ids": [
         "rb-6-6",
         "rb-13-1-1"
-      ],
-      "date": "2026-07-24",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 24 July 2026, 9:47 PM (America/Chicago), read in the Discord app; no link is recorded. The Warden, also a developer, had leaned to leaving them out and still questioned it at 10:24 PM.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-046-militia-of-the-faction-that-attacks-when-the-chinese-truce-ends",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-047",
-      "category": "clarification",
-      "title": "A land zone captured before its declared bombing",
-      "body": "Developer clarification: if the attacker captures a land zone before its declared strategic bombing of a facility there is resolved, the bombing is called off, and a Strategic Rocket stays unfired. An attacker who wants the damage resolves the bombing first.",
+      "body": "It is called off, and a Strategic Rocket stays unfired. An attacker who wants the damage resolves the bombing first.",
       "section_ids": [
         "rb-10-6-2",
         "rb-10-10"
-      ],
-      "date": "2026-09-04",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 4 September 2026, 7:18 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-047-a-land-zone-captured-before-its-declared-bombing",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-048",
-      "category": "clarification",
-      "title": "Blitzkrieg and the city penalty",
-      "body": "Developer clarification: attacking vehicle-class units escape the -2 attack penalty in cities only in the second sequence of movement and combat.",
+      "body": "No, only in the second: there attacking vehicle-class units do not suffer the -2 in cities.",
       "section_ids": [
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p003"
-      ],
-      "date": "2026-10-05",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Messages of 5 October 2026, 8:19 AM and 1:00 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-048-blitzkrieg-and-the-city-penalty",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-049",
-      "category": "unresolved",
-      "title": "Units that cannot leave a land zone they must give back",
-      "body": "Unresolved: the rules do not say what happens to units that take a land zone which must be returned to a nation they are not Aligned with, when they have no way out, such as KMT airborne infantry that take Hong Kong from Japan. The Warden would eliminate them, like aircraft without a landing spot.",
+      "body": "Not settled. An example is KMT Airborne Infantry that take Hong Kong from Japan and have no way out. The Warden, a developer, would eliminate them, like aircraft without a landing spot, but says that the rules do not specify it.",
       "section_ids": [
         "rb-10-10-1",
         "rb-0-3"
-      ],
-      "date": "2026-10-05",
-      "author": "The Warden",
-      "authority": "Question to the developers, unsettled",
-      "authority_detail": "The Warden holds the channel’s Developer role. Message of 5 October 2026, 11:59 PM (America/Chicago), read in the Discord app; no link is recorded. The message adds that “this is not specified in the rules”.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-049-units-that-cannot-leave-a-land-zone-they-must-give-back",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-050",
-      "category": "unresolved",
-      "title": "Raiding submarines: the pack bonus and the order of the rolls",
-      "body": "Unresolved: the rules do not say when the +1 of Advanced Submarines for more than one raiding submarine is counted, nor whether all convoy rolls come before the defensive rolls. The Warden prefers the bonus counted at the start, then all convoy rolls, then the defensive rolls, and announced a clarification for v4.4 without its text.",
+      "body": "As v4.4 is to say: the +1 of Advanced Submarines is counted at the start for all of them, then come all convoy rolls, then all defensive rolls, and the attacker chooses which submarines are lost. v4.3 can also be read raid by raid.",
       "section_ids": [
         "rb-10-9"
-      ],
-      "date": "2026-10-09",
-      "author": "The Warden",
-      "authority": "Question to the developers, unsettled",
-      "authority_detail": "The Warden holds the channel’s Developer role. Message of 9 October 2026, 11:10 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-050-raiding-submarines-the-pack-bonus-and-the-order-of-the-rolls",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-051",
-      "category": "unresolved",
-      "title": "A lent Militia upgrade when sender and receiver share a turn",
-      "body": "Unresolved: as written, a lent Militia upgrade waits for the receiver’s next Place Units Phase, which is in the next Player Turn even when sender and receiver share turns, as Japan and the Dadao Government do. The Warden holds immediate use to be the intent and would clarify it in the next rules update.",
+      "body": "Yes, as intended, for instance between Japan and the Dadao Government. As written it waits for the receiver’s next Place Units Phase, which is in the next Player Turn.",
       "section_ids": [
         "rb-12-4"
-      ],
-      "date": "2026-10-11",
-      "author": "The Warden",
-      "authority": "Question to the developers, unsettled",
-      "authority_detail": "The Warden holds the channel’s Developer role. Messages of 11 October 2026, 2:05, 2:11 and 2:15 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-051-a-lent-militia-upgrade-when-sender-and-receiver-share-a-turn",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-052",
-      "category": "fix",
-      "title": "Ships in port that provide Militia",
-      "body": "Developer fix reported for the next version: the defender may decline the Militia that a ship in port provides, for instance to keep the ship free to scramble. v4.3 as written leaves no choice. A ship that has scrambled provides none.",
+      "body": "The defender may decline it, as intended, for instance to keep the ship free to scramble; v4.3 as written leaves no choice. A ship that has scrambled gives none.",
       "section_ids": [
         "rb-11-5"
-      ],
-      "date": "2026-10-18",
-      "author": "The Warden; Global War ’36 Enthusiast",
-      "authority": "Developer fix reported for the next version",
-      "authority_detail": "Both hold the channel’s Developer role. Messages of 18 October 2026, 4:19, 5:31 and 5:45 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-052-ships-in-port-that-provide-militia",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-053",
-      "category": "clarification",
-      "title": "How often a Supply Path may be interdicted",
-      "body": "Developer clarification: a unit may interdict every Supply Path traced through its sea zone, each on its own. Naval Supply is rolled once for a sea zone, together with the Naval Facilities next to it. If that path is interdicted, no second path may be traced to the same sea zone in that phase, but a facility next to it may still be supplied another way, such as by rail. Each phase is judged on its own.",
+      "body": "Every one traced through its sea zone, each on its own. Naval Supply is rolled once for a sea zone, together with the Naval Facilities next to it. If that path is interdicted, no second one may be traced to the same sea zone in that phase, but a facility next to it may still be supplied another way, such as by rail. Each phase is judged on its own.",
       "section_ids": [
         "rb-12-5",
         "rb-9-4-1"
-      ],
-      "date": "2026-12-18",
-      "author": "The Warden; Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Both hold the channel’s Developer role. Messages of 1 December 2025, 5:40 PM; 30 October 2026, 8:36 PM; 6 December, 10:39 AM; and 18 December, 5:28 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-053-how-often-a-supply-path-may-be-interdicted",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-054",
-      "category": "clarification",
-      "title": "Neutral Minor Powers defending a shared sea zone",
-      "body": "Developer clarification: by intent, neutral Minor Powers at war with the attacker defend a shared sea zone together with the other nations at war with it. The text names only members of Alliances.",
+      "body": "Yes, by intent. The text names only members of Alliances.",
       "section_ids": [
         "rb-0-3"
-      ],
-      "date": "2026-11-08",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 8 November 2026, 11:53 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-054-neutral-minor-powers-defending-a-shared-sea-zone",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-055",
-      "category": "clarification",
-      "title": "What a defending submarine can hit",
-      "body": "Developer clarification: a submarine attacked by aircraft on Maritime Air Patrol and their paired Destroyers may hit any of the attacker’s ships in the sea zone, also by Target Selection. The attacker cannot hold ships back as a continuing force, since submarines are not screened.",
+      "body": "Any of the attacker’s ships in the sea zone, also by Target Selection. The attacker cannot hold ships back as a continuing force, since submarines are not screened.",
       "section_ids": [
         "rb-10-7"
-      ],
-      "date": "2026-12-04",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 4 December 2026, 7:23 AM (America/Chicago), which withdrew the answer of the evening before, read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-055-what-a-defending-submarine-can-hit",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-056",
-      "category": "clarification",
-      "title": "Who receives ships captured in port",
-      "body": "Developer clarification: ships captured in port go to the nation that possesses the land zone when they are rolled for, not to the nation that took it. If Free France takes Malta, the zone returns to Great Britain, and so do the captured ships.",
+      "body": "The nation that possesses the land zone when they are rolled for. If Free France takes Malta, the zone returns to Great Britain, and so do the captured ships.",
       "section_ids": [
         "rb-12-6"
-      ],
-      "date": "2026-12-06",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Messages of 6 December 2026, 7:59 and 8:04 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-056-who-receives-ships-captured-in-port",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-057",
-      "category": "clarification",
-      "title": "The sea zone of shore bombardment",
-      "body": "Developer clarification: ships may bombard in support of an amphibious assault from any sea zone that borders the assaulted land zone. A Coastal Artillery fires only at ships in a sea zone it borders, one shot for each ship and three at most.",
+      "body": "From any that borders the assaulted land zone. A Coastal Artillery fires only at ships in a sea zone it borders, one shot for each ship and three at most.",
       "section_ids": [
         "rb-10-8-2",
         "rb-13-2-7"
-      ],
-      "date": "2026-12-13",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Messages of 13 December 2026, 1:21 and 1:40 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-057-the-sea-zone-of-shore-bombardment",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-058",
-      "category": "clarification",
-      "title": "A Japanese Destroyer that takes a Marine aboard",
-      "body": "Developer clarification: a Destroyer may not sail its full movement, then take a Marine aboard and assault from the same sea zone; the -1 movement binds it when it loads on the way as well. It may carry Marines in Non-combat Movement, picked up on the way, with a movement of 2 instead of 3 before bonuses.",
+      "body": "No to the first: the -1 movement binds a Destroyer that loads on the way as well. Yes to the second: it may pick up the Marine on the way, with a movement of 2 instead of 3 before bonuses.",
       "section_ids": [
         "gw36_nrs_japan_v4_3-p004",
         "rb-15-4"
-      ],
-      "date": "2026-12-16",
-      "author": "The Warden",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "The Warden holds the channel’s Developer role. Messages of 23 June 2026, 4:31 PM, and 16 December 2026, 4:48 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-058-a-japanese-destroyer-that-takes-a-marine-aboard",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-059",
-      "category": "clarification",
-      "title": "Recalling a diplomat",
-      "body": "Developer clarification: recalling a diplomat loses all stages reached with that nation. A damaged Major Factory gives no roll, but the relationships already reached stay, with their benefits.",
+      "body": "Yes, all of them. A damaged Major Factory gives no roll, but the stages already reached stay, with their benefits.",
       "section_ids": [
         "rb-8-8"
-      ],
-      "date": "2025-10-11",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 11 October 2025, 3:42 PM (America/Chicago), read in the Discord app; no link is recorded. The developer meant to ask Morten about the recall; no answer of Morten’s is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-059-recalling-a-diplomat",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-060",
-      "category": "clarification",
-      "title": "A fleet attacked by a nation at peace as it enters a sea zone",
-      "body": "Developer clarification: the fleet may not leave a screening force and sail on with the rest. All the ships that entered are in the battle and stay there for that turn. If only submarines declare war, they fight one combat round and the fleet may sail on.",
+      "body": "No. All the ships that entered are in the battle and stay there for that turn. If only submarines declare war, they fight one combat round and the fleet may sail on.",
       "section_ids": [
         "rb-9-1",
         "rb-9-4-2"
-      ],
-      "date": "2025-10-12",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 11 October 2025, 3:37 to 4:22 PM, and 12 October, 2:39 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-060-a-fleet-attacked-by-a-nation-at-peace-as-it-enters-a-sea-zone",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-061",
-      "category": "clarification",
-      "title": "Surprise Attack and a transport that lands in two zones",
-      "body": "Developer clarification: a Naval Transport that used the +1 movement of the Surprise Attack may also land in another land zone next to its sea zone, if it lands at least one unit in the zone of the Surprise Attack.",
+      "body": "Yes, in one next to its sea zone, if it lands at least one unit in the zone of the Surprise Attack.",
       "section_ids": [
         "gw36_nrs_japan_v4_3-p004",
         "rb-15-4"
-      ],
-      "date": "2025-10-15",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 15 October 2025, 5:24 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-061-surprise-attack-and-a-transport-that-lands-in-two-zones",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-062",
-      "category": "clarification",
-      "title": "Which nations diplomacy may target",
-      "body": "Developer clarification: diplomacy may target a neutral Minor Power that another nation controls, and Nationalist or Republican Spain after its civil war, but not the Minor Powers in the Alliance table of RB 4.3. v4.4 is to let only nations of the controlling Alliance conduct diplomacy with a controlled nation.",
+      "body": "Yes to both in v4.3 as written, but not the Minor Powers in the Alliance table of RB 4.3. v4.4 is to let only nations of the controlling Alliance conduct diplomacy with a controlled nation.",
       "section_ids": [
         "rb-8-8",
         "rb-4-3"
-      ],
-      "date": "2025-12-01",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 29 October 2025, 4:29 AM, after asking Morten, and 1 December, 8:24 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-062-which-nations-diplomacy-may-target",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-063",
-      "category": "clarification",
-      "title": "When artillery pairs are counted",
-      "body": "Developer clarification: pairs are counted again each combat round. A unit lost to a first strike is gone at once, and its pair with it. A unit chosen by Target Selection still counts in that round, as it still fires.",
+      "body": "For a combat round: they are counted again in each. A unit lost to a first strike is gone at once, which ends its pair. A unit chosen by Target Selection still counts in that round, as it still fires.",
       "section_ids": [
         "rb-13-1-3",
         "rb-10-2"
-      ],
-      "date": "2025-11-01",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 1 November 2025, 6:44 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-063-when-artillery-pairs-are-counted",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-064",
-      "category": "clarification",
-      "title": "Interdiction by a unit that is itself attacked",
-      "body": "Developer clarification, to be printed in v4.4: from the moment an attack on it is declared, a submarine or an aircraft on Maritime Air Patrol cannot interdict for the rest of the Combat Movement Phase. Whether this holds for a raiding Battlecruiser is not settled.",
+      "body": "No, not from the moment an attack on it is declared until the end of the Combat Movement Phase. v4.4 adds this to RB 12.5; v4.3 does not print it. For a raiding Battlecruiser it is not settled.",
       "section_ids": [
         "rb-12-5",
         "rb-9-4-1"
-      ],
-      "date": "2026-12-04",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 7 November 2025, 3:37 to 3:44 PM, and 4 December 2026, 6:02 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-064-interdiction-by-a-unit-that-is-itself-attacked",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-065",
-      "category": "clarification",
-      "title": "An airborne assault that starts a war with a Minor Power",
-      "body": "Developer clarification: an airborne assault is a land unit combat movement, by which war on a Minor Power may be declared.",
+      "body": "Yes. It is a land unit combat movement, by which war on a Minor Power may be declared.",
       "section_ids": [
         "rb-5-1",
         "rb-10-6-1"
-      ],
-      "date": "2025-11-11",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 11 November 2025, 10:29 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-065-an-airborne-assault-that-starts-a-war-with-a-minor-power",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-066",
-      "category": "clarification",
-      "title": "Strategic Naval Movement without Naval Supply",
-      "body": "Developer clarification: Naval Transports out of Naval Supply may use Strategic Naval Movement with the usual -1 movement, so up to 3 sea zones. The Supply Path meant is the one from the starting Naval Facility to the last.",
+      "body": "Yes, with the usual -1 movement, so up to 3 sea zones. The Supply Path meant is the one from the starting Naval Facility to the last.",
       "section_ids": [
         "rb-11-4-2",
         "rb-9-4-1"
-      ],
-      "date": "2025-11-12",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 12 November 2025, 5:25 AM, which Morten confirmed (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-066-strategic-naval-movement-without-naval-supply",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-067",
-      "category": "fix",
-      "title": "France’s objective A World Power and Paris",
-      "body": "Developer fix reported for v4.4: the objective is meant to require that France possess Paris, and the point that a liberated France can lose is lost with Paris. v4.3 as written does not say so.",
+      "body": "Yes, as intended: France must possess Paris, and the point that a liberated France can lose is lost with Paris. v4.3 as written does not say so.",
       "section_ids": [
         "rb-3-3",
         "gw36_nrs_france_v4_3-p003"
-      ],
-      "date": "2025-11-21",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 21 November 2025, 10:33 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-067-frances-objective-a-world-power-and-paris",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-068",
-      "category": "clarification",
-      "title": "Lend-lease to the British Commonwealth",
-      "body": "Developer clarification: the British Commonwealth is three Major Powers, Great Britain, FEC and ANZAC. The register reads this to mean that Lend-lease goes to the Home Country of the one named.",
+      "body": "Great Britain, FEC or ANZAC, whichever is named: the developer counts them as three Major Powers. That the delivery then goes to that one’s Home Country is the register’s reading.",
       "section_ids": [
         "rb-8-7",
         "rb-4-1"
-      ],
-      "date": "2025-11-23",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 23 November 2025, 9:47 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-068-lend-lease-to-the-british-commonwealth",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-069",
-      "category": "clarification",
-      "title": "The Fortification of a nation that has surrendered",
-      "body": "Developer clarification: it still makes its two first strikes at the units that enter. The land zone must be captured in a Combat Movement, as any empty one.",
+      "body": "Yes, its two first strikes at the units that enter. The land zone must be captured in a Combat Movement, as any empty one.",
       "section_ids": [
         "rb-13-2-6",
         "rb-5-7"
-      ],
-      "date": "2025-12-05",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 2 December 2025, 3:56 AM, and 5 December, 5:23 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-069-the-fortification-of-a-nation-that-has-surrendered",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-070",
-      "category": "clarification",
-      "title": "Vichy units and the second sequence of Blitzkrieg",
-      "body": "Developer clarification: if France surrenders in the second sequence of Blitzkrieg, Vichy’s units do not move in the Non-combat Movement that ends it. The second sequence is for German land and air units only.",
+      "body": "No, not in the Non-combat Movement that ends it. The second sequence is for German land and air units only.",
       "section_ids": [
         "rb-4-11-2",
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p003"
-      ],
-      "date": "2025-12-13",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 13 December 2025, 3:30 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-070-vichy-units-and-the-second-sequence-of-blitzkrieg",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-071",
-      "category": "clarification",
-      "title": "A landing spot beyond the attacked zone",
-      "body": "Developer clarification: an aircraft may plan to fly on over the zone it attacks to a landing spot beyond, even when an Enemy Fighter is there. An Enemy Fighter in another zone on the way that has not been cleared does block it.",
+      "body": "Yes. An Enemy Fighter in another zone on the way that has not been cleared does block it.",
       "section_ids": [
         "rb-9-3"
-      ],
-      "date": "2025-12-19",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 18 December 2025, 10:36 PM, and 19 December, 5:58 to 6:32 AM (America/Chicago), read in the Discord app; no link is recorded. They corrected a message of 18 December, 10:31 PM.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-071-a-landing-spot-beyond-the-attacked-zone",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-072",
-      "category": "fix",
-      "title": "Lend-lease for a nation that no longer exists",
-      "body": "Developer fix reported for v4.4: it goes back in the next Production Phase to the nation that built it, which places it in the Place Units Phase of that turn. v4.3 as written lets it wait on the build queue.",
+      "body": "As intended, it goes back in the next Production Phase to the nation that built it, which places it in the Place Units Phase of that turn. v4.3 as written lets it wait on the build queue.",
       "section_ids": [
         "rb-12-4"
-      ],
-      "date": "2025-12-24",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 23 December 2025, 9:56 PM, and 24 December, 8:02 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-072-lend-lease-for-a-nation-that-no-longer-exists",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-073",
-      "category": "fix",
-      "title": "Repairing a bombed city",
-      "body": "Developer fix reported for v4.4: the loss of IPP value follows the damage the city has now, so a repair brings the value back. v4.3 as written destroys the IPP value for good.",
+      "body": "Yes, as intended: the loss follows the damage the city has now. v4.3 as written destroys the IPP value for good.",
       "section_ids": [
         "rb-10-6-2",
         "rb-8-6"
-      ],
-      "date": "2026-01-02",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer fix reported for v4.4",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 2 January 2026, 9:56 AM, after asking Morten (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-073-repairing-a-bombed-city",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-074",
-      "category": "clarification",
-      "title": "Target Selection in an amphibious assault",
-      "body": "Developer clarification: the order that amphibious units are lost before other land units does not bind Target Selection. It may pick any attacking unit of its class, but of the amphibious units only those already ashore.",
+      "body": "No. It may pick any attacking unit of its class, but of the amphibious units only those already ashore.",
       "section_ids": [
         "rb-10-8-3",
         "rb-10-2"
-      ],
-      "date": "2026-01-15",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Message of 15 January 2026, 8:33 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-074-target-selection-in-an-amphibious-assault",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-075",
-      "category": "clarification",
-      "title": "Diplomacy of the British Commonwealth",
-      "body": "Developer clarification: as for technology, Great Britain rolls, with the Major Factories of all three nations. The Supply Path to the target nation starts in Great Britain’s Home Country. The line on the ANZAC and FEC sheets that forbids them diplomacy is left over from v4.2.",
+      "body": "As for technology, Great Britain rolls, with the Major Factories of all three nations. The Supply Path to the target nation starts in Great Britain’s Home Country. The line on the ANZAC and FEC sheets that forbids them diplomacy is left over from v4.2.",
       "section_ids": [
         "rb-8-8",
         "gw36_nrs_anzac_v4_3-p001",
         "gw36_nrs_fec_v4_3-p001"
-      ],
-      "date": "2026-01-25",
-      "author": "Global War ’36 Enthusiast; Morten",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 24 January 2026, 3:44 and 3:51 PM, and 25 January, 6:38 AM, after asking Morten (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-075-diplomacy-of-the-british-commonwealth",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-076",
-      "category": "clarification",
-      "title": "The terrain of a bombed railroad",
-      "body": "Developer clarification: the terrain on the bombed side of the border, where the damage is marked, sets the maximum damage and so the cost of the repair. The other side’s terrain counts only for the price of building the railroad.",
+      "body": "The bombed side’s, where the damage is marked, and so it sets the cost of the repair too. The other side’s terrain counts only for the price of building the railroad.",
       "section_ids": [
         "rb-10-6-2",
         "rb-13-2-8"
-      ],
-      "date": "2026-08-14",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Developer clarification in Discord",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 14 August 2026, 9:51 AM to 1:45 PM (America/Chicago), read in the Discord app; no link is recorded. The developer agrees that the text is not clear.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-076-the-terrain-of-a-bombed-railroad",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-077",
-      "category": "unresolved",
-      "title": "The Militia limit and Decentralized Production",
-      "body": "Unresolved: the rules do not say whether Decentralized Production lets the KMT and the CCP place more than 1 Militia in a turn in a Chinese land zone that was not Originally theirs. Global War ’36 Enthusiast leaned to yes, then doubted it.",
+      "body": "Not settled: the rules do not say whether Decentralized Production lifts the limit of 1 Militia. Global War ’36 Enthusiast, a developer, leaned to yes, then doubted it.",
       "section_ids": [
         "rb-12-1",
         "gw36_nrs_kmt_v4_3-p003",
         "gw36_nrs_ccp_v4_3-p003"
-      ],
-      "date": "2025-10-23",
-      "author": "Global War ’36 Enthusiast",
-      "authority": "Question to the developers, unsettled",
-      "authority_detail": "Global War ’36 Enthusiast holds the channel’s Developer role; RB p4 credits GW ’36 Enthusiast as the editor of v4.3. Messages of 23 October 2025, 7:08 and 7:46 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-077-the-militia-limit-and-decentralized-production",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-078",
-      "category": "unresolved",
-      "title": "Submarines that choose to fight when their sea zone is attacked",
-      "body": "Unresolved: the rules do not say whether such submarines “initiated the combat”. If they did, they may no longer take casualties only from patrol aircraft and Destroyers paired with them. Captain Napalm says that they did not; MadManDan, The Veteran and Shadow10ac say that they did.",
+      "body": "Not settled. If they do, they may no longer take casualties only from patrol aircraft and Destroyers paired with them. Captain Napalm says that they do not; MadManDan, The Veteran and Shadow10ac say that they do.",
       "section_ids": [
         "rb-10-7"
-      ],
-      "date": "2026-03-03",
-      "author": "Captain Napalm; MadManDan",
-      "authority": "Players disagree, no developer’s answer",
-      "authority_detail": "MadManDan holds the Commander role; the others are members. Messages of 2 March 2026, 10:31 PM, and 3 March, 12:43 and 12:52 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-078-submarines-that-choose-to-fight-when-their-sea-zone-is-attacked",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-079",
-      "category": "unresolved",
-      "title": "An attrition attack on a Minor Power at peace",
-      "body": "Unresolved: war on a Minor Power is declared only by a land unit combat movement, and the rules do not say whether an attrition attack, in which nothing moves, is one. Captain Napalm says no, Hyaw says yes.",
+      "body": "Not settled: war is declared only by a land unit combat movement, and in an attrition attack nothing moves. Captain Napalm and Davvyk Lysander say no, Hyaw says yes.",
       "section_ids": [
         "rb-5-1",
         "rb-10-5-3"
-      ],
-      "date": "2025-11-18",
-      "author": "Captain Napalm; Hyaw",
-      "authority": "Players disagree, no developer’s answer",
-      "authority_detail": "Both are members. Messages of 18 November 2025, 6:40 and 8:54 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-079-an-attrition-attack-on-a-minor-power-at-peace",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-080",
-      "category": "unresolved",
-      "title": "Screening a sea zone that holds both ships and Fighters",
-      "body": "Unresolved: RB 9.4.2 has one set of rules for sea zones and one for Enemy Fighters, and does not say which holds in a sea zone with both.",
+      "body": "Each for its own units: ships and the units they land go on by the rules for sea zones, aircraft by those for Enemy Fighters. An airborne assault may not follow a screening force. What must have been eliminated before ships and aircraft go on together is not settled.",
       "section_ids": [
         "rb-9-4-2"
-      ],
-      "date": "2026-06-10",
-      "author": "Captain Napalm",
-      "authority": "Question without an answer",
-      "authority_detail": "Captain Napalm is a member. Message of 10 June 2026, 10:56 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-081",
-      "category": "unresolved",
-      "title": "Strategic bombing in the turn after Operation Barbarossa",
-      "body": "Unresolved: the USSR may then attack only one German-possessed land zone, and the rules do not say whether strategic bombing counts. Silk answered no, then maybe. The Warden said that bombing strikes a facility, not a land zone; for war with China it later counted as an attack on the land zone (RCL-040).",
+      "body": "Not settled. Silk answered no, then maybe. The Warden, a developer, said that bombing strikes a facility, not a land zone, but that a clarification would not hurt; for war with China bombing later counted as an attack on the land zone (RCL-040).",
       "section_ids": [
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p004"
-      ],
-      "date": "2025-11-10",
-      "author": "The Warden; Silk",
-      "authority": "Question to the developers, unsettled",
-      "authority_detail": "The Warden holds the channel’s Developer role; Silk is the Tournament Moderator. Messages of 10 November 2025, 1:24 to 1:32 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-081-strategic-bombing-in-the-turn-after-operation-barbarossa",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-082",
-      "category": "unresolved",
-      "title": "Interdiction by Free France at peace",
-      "body": "Unresolved: a nation at peace may interdict only At Full Production or in a civil war with the receiver, and Free France has no income steps to climb. The Veteran counts it as At Full Production; Silk and MadManDan do not.",
+      "body": "Not settled: Free France has no income steps to climb. The Veteran says yes; Silk, MadManDan and Davvyk Lysander say no.",
       "section_ids": [
         "rb-12-5"
-      ],
-      "date": "2026-09-30",
-      "author": "The Veteran; Silk; MadManDan",
-      "authority": "Players disagree, no developer’s answer",
-      "authority_detail": "The Veteran is a member, Silk the Tournament Moderator, MadManDan a Commander. Messages of 30 September 2026, 8:38, 9:33 and 11:39 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-082-interdiction-by-free-france-at-peace",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-083",
-      "category": "unresolved",
-      "title": "The two Major Ports in Istanbul",
-      "body": "Unresolved: a city may contain only one major Naval Facility, but the map prints two Major Ports in Istanbul.",
+      "body": "Not settled: a city may contain only one major Naval Facility, but the map prints two. Nobody answered.",
       "section_ids": [
         "rb-13-2"
-      ],
-      "date": "2025-12-22",
-      "author": "Shadow10ac",
-      "authority": "Question without an answer",
-      "authority_detail": "Shadow10ac is a member. Message of 22 December 2025 (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-083-the-two-major-ports-in-istanbul",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-084",
-      "category": "unresolved",
-      "title": "The USA’s income when the Chinese declared war on Japan first",
-      "body": "Unresolved: the USA gains 5 IPP when Japan declares war on China. The rules do not say whether it does when the KMT and the CCP declared war on Japan first and every warlord has aligned. HybridHunter775 says no, Shadow10ac says yes.",
+      "body": "Not settled, for the case that the KMT and the CCP declared war on Japan and every warlord has Aligned. HybridHunter775 says no, Shadow10ac says yes.",
       "section_ids": [
         "gw36_nrs_usa_v4_3-p002",
         "rb-4-9"
-      ],
-      "date": "2026-02-05",
-      "author": "Memelord; Shadow10ac",
-      "authority": "Players disagree, no developer’s answer",
-      "authority_detail": "All three are members. Messages of 5 February 2026, 6:57 and 8:39 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-084-the-usas-income-when-the-chinese-declared-war-on-japan-first",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-085",
-      "category": "unresolved",
-      "title": "Vichy and Free French ships in a British port",
-      "body": "Unresolved: Vichy may attack Free French land zones, and Free French ships at sea beside other Allies. The rules do not say whether its aircraft may attack Free French ships in a British port, such as Gibraltar.",
+      "body": "Not settled: Vichy may attack Free French land zones, and Free French ships at sea beside other Allies, but the rules do not name ships in a British port such as Gibraltar. Nobody answered.",
       "section_ids": [
         "rb-4-11-4"
-      ],
-      "date": "2025-11-02",
-      "author": "Adalwolf",
-      "authority": "Question without an answer",
-      "authority_detail": "Adalwolf is a member. Message of 2 November 2025, 10:30 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-085-vichy-and-free-french-ships-in-a-british-port",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-086",
-      "category": "players",
-      "title": "How often an escort rolls against interdiction",
-      "body": "Answered by players: once, however many units interdict. RB 9.4.5 gives each escorting ship one defensive roll; RB 12.5 gives it one against each interdicting submarine and aircraft on MAP.",
+      "body": "Once, as RB 9.4.5 says, however many units interdict. RB 12.5 gives it a roll against each.",
       "section_ids": [
         "rb-12-5",
         "rb-9-4-5"
-      ],
-      "date": "2025-10-11",
-      "author": "The Veteran; Captain Napalm",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Both are members. Messages of 10 October 2025, 9:44 PM, and 11 October, 3:34 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-086-how-often-an-escort-rolls-against-interdiction",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-087",
-      "category": "players",
-      "title": "Alignment after a common war ends",
-      "body": "Answered by players: nations that are Aligned stay so when the war that Aligned them ends.",
+      "body": "Yes, Alignment is permanent.",
       "section_ids": [
         "rb-4-6"
-      ],
-      "date": "2025-10-20",
-      "author": "Shadow10ac; MadManDan",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Shadow10ac is a member, MadManDan a Commander. Message of 20 October 2025, 1:23 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-087-alignment-after-a-common-war-ends",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-088",
-      "category": "players",
-      "title": "When a nation that does not surrender is eliminated",
-      "body": "Answered by players: when it has neither land zones nor units. If Denmark is taken and its ship remains, Denmark is not eliminated.",
+      "body": "No, only when it has neither land zones nor units. If Denmark is taken and its ship remains, Denmark is not eliminated.",
       "section_ids": [
         "rb-5-7"
-      ],
-      "date": "2026-02-15",
-      "author": "Captain Napalm; MadManDan",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Captain Napalm is a member, MadManDan a Commander. Messages of 15 February 2026, 2:16 AM, and 23 November 2026 (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-088-when-a-nation-that-does-not-surrender-is-eliminated",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-089",
-      "category": "players",
-      "title": "Bulgaria, Hungary and Romania when the USSR attacks one",
-      "body": "Answered by players: only the nation attacked Aligns with Germany.",
+      "body": "No, only the one attacked.",
       "section_ids": [
         "rb-4-7"
-      ],
-      "date": "2026-03-02",
-      "author": "MadManDan; The Veteran",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "MadManDan is a Commander, The Veteran a member. Messages of 2 March 2026, 6:02 and 6:05 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-089-bulgaria-hungary-and-romania-when-the-ussr-attacks-one",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-090",
-      "category": "players",
-      "title": "Allied ships in French ports when Paris is captured",
-      "body": "Answered by players: nothing happens to them then. They are rolled for when the land zone they are in is captured.",
+      "body": "Nothing then. They are rolled for when the land zone they are in is captured (RB 12.6).",
       "section_ids": [
         "rb-4-11-2",
         "rb-12-6"
-      ],
-      "date": "2026-05-02",
-      "author": "MadManDan; Captain Napalm",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "MadManDan is a Commander, Captain Napalm a member. Messages of 2 May 2026, 12:50 and 2:58 AM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-090-allied-ships-in-french-ports-when-paris-is-captured",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-091",
-      "category": "players",
-      "title": "I Want You! and Militia upgrades",
-      "body": "Answered by players: upgrading Militia to Infantry does not cost 1 IPP less. Apaullo Leonhardt disagreed.",
+      "body": "No: upgrading a unit is not the same as buying one.",
       "section_ids": [
         "gw36_nrs_usa_v4_3-p005",
         "rb-15-8",
         "rb-8-4"
-      ],
-      "date": "2026-05-18",
-      "author": "The Veteran; Silk",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "The Veteran and Apaullo Leonhardt are members, Silk is the Tournament Moderator. Messages of 18 May 2026, 12:10 and 5:39 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-091-i-want-you-and-militia-upgrades",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-092",
-      "category": "players",
-      "title": "Scrambling against a port attack from the land zone",
-      "body": "Answered by players: Fighters from zones next to the sea zone may scramble only when the port attack is made from the sea zone. Fighters already in the port’s land zone may always defend.",
+      "body": "No, only when it is attacked from the sea zone. Fighters already in the port’s land zone may always defend.",
       "section_ids": [
         "rb-10-6-4"
-      ],
-      "date": "2026-06-17",
-      "author": "Silk",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Silk is the Tournament Moderator. Message of 17 June 2026, 1:14 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-092-scrambling-against-a-port-attack-from-the-land-zone",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-093",
-      "category": "players",
-      "title": "A Capital Ship damaged while it passes a narrow crossing",
-      "body": "Answered by players: it loses 1 movement at once, on that same move.",
+      "body": "Yes, at once.",
       "section_ids": [
         "rb-13-2-7",
         "rb-13-1-6"
-      ],
-      "date": "2026-08-05",
-      "author": "Silk",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Silk is the Tournament Moderator. Message of 5 August 2026, 8:38 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-093-a-capital-ship-damaged-while-it-passes-a-narrow-crossing",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-094",
-      "category": "players",
-      "title": "The Burma Road in the turn Burma is taken",
-      "body": "Answered by players: it is not open in the turn the Allies take Burma, as a port taken that turn could not be used. Shadow10ac reads the text the other way, but thinks this is the intent.",
+      "body": "No, as a port taken that turn could not be used either. Shadow10ac reads the text the other way, but thinks that this is the intent.",
       "section_ids": [
         "rb-1-12",
         "rb-1-11"
-      ],
-      "date": "2026-10-04",
-      "author": "Silk; Shadow10ac",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Silk is the Tournament Moderator, Shadow10ac a member. Messages of 4 October 2026, 9:29 and 9:45 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-094-the-burma-road-in-the-turn-burma-is-taken",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-095",
-      "category": "players",
-      "title": "Operation Barbarossa in a turn with Blitzkrieg",
-      "body": "Answered by players: its bonuses hold only in the first of Blitzkrieg’s two sequences of combat.",
+      "body": "No, only in the first.",
       "section_ids": [
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p004",
         "gw36_nrs_germany_v4_3_iron_cross_version-p003"
-      ],
-      "date": "2026-10-05",
-      "author": "Captain Napalm; Silk",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Captain Napalm is a member, Silk the Tournament Moderator. Messages of 8 November 2025, 5:48 PM, and 5 October 2026, 5:30 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-095-operation-barbarossa-in-a-turn-with-blitzkrieg",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-096",
-      "category": "players",
-      "title": "Carrier aircraft flying home from a Surprise Attack",
-      "body": "Answered by players: an aircraft that took part in the Surprise Attack keeps the +1 movement for the whole Player Turn, so for its flight home too.",
+      "body": "Yes, for the whole Player Turn, if it took part in the Surprise Attack.",
       "section_ids": [
         "gw36_nrs_japan_v4_3-p004",
         "rb-15-4"
-      ],
-      "date": "2026-11-02",
-      "author": "Shadow10ac",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Shadow10ac is a member. Message of 2 November 2026, 2:04 PM (America/Chicago), read in the Discord app; no link is recorded.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-096-carrier-aircraft-flying-home-from-a-surprise-attack",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
     },
     {
       "id": "RCL-097",
-      "category": "players",
-      "title": "Big Blue Fleet when neither side has a Capital Ship",
-      "body": "Answered by players: the objective is not met. The USA needs at least one undamaged Capital Ship in the Pacific.",
+      "body": "No. The USA needs at least one undamaged Capital Ship there, and so does Japan for its Kidō Butai.",
       "section_ids": [
         "rb-3-3"
-      ],
-      "date": "2025-11-27",
-      "author": "Silk",
-      "authority": "Players’ answer, no developer’s ruling",
-      "authority_detail": "Silk is the Tournament Moderator. Message of 27 November 2025 (America/Chicago), read in the Discord app; no link is recorded. The players’ own list of intended readings, posted by The Veteran on 22 June 2026, says the same.",
-      "reference_label": "Rule register",
-      "reference_url": "../clarifications.md#rcl-097-big-blue-fleet-when-neither-side-has-a-capital-ship",
-      "scope_label": "Discord v4.3 channel, Oct 2025–Dec 2026"
+      ]
+    },
+    {
+      "id": "RCL-098",
+      "body": "No. Through diplomacy ships go in port only without cargo, and v4.4 will say so in RB 8.8. v4.3 says it only of Spain.",
+      "section_ids": [
+        "rb-8-8",
+        "rb-11-5"
+      ]
+    },
+    {
+      "id": "RCL-099",
+      "body": "No, as intended: each approach is blockaded by itself, so Nanking can be closed from P32 and open from P14. v4.3 as written lets the delivery through; v4.4 is to close that gap.",
+      "section_ids": [
+        "rb-9-4-6",
+        "rb-12-4"
+      ]
+    },
+    {
+      "id": "RCL-100",
+      "body": "No, only when the land zone has been captured. Bombing damages a facility; “destroyed” in RB 10.4 refers to a Heavy Fleet Carrier with Radar. Ships that return to a damaged port stay there until it is repaired.",
+      "section_ids": [
+        "rb-10-4",
+        "rb-11-5"
+      ]
+    },
+    {
+      "id": "RCL-101",
+      "body": "No: the “remaining nations” are those not yet Aligned after the surrender of France. The exception is Romania, if the Molotov-Ribbentrop Pact is signed and the USSR has annexed Bessarabia.",
+      "section_ids": [
+        "rb-4-7"
+      ]
+    },
+    {
+      "id": "RCL-102",
+      "body": "Yes, like every Fortification, except at an airborne assault by a nation with Airborne Doctrine. The words “land units” on France’s sheet are left over from an earlier version and are to be corrected.",
+      "section_ids": [
+        "rb-13-2-6",
+        "gw36_nrs_france_v4_3-p001"
+      ]
+    },
+    {
+      "id": "RCL-103",
+      "body": "Yes. The row is missing on France’s sheet.",
+      "section_ids": [
+        "gw36_nrs_france_v4_3-p002",
+        "gw36_nrs_japan_v4_3-p002"
+      ]
+    },
+    {
+      "id": "RCL-104",
+      "body": "They must be able to leave, but need not. Aircraft of the battle that brings the evolution may not land there, as aircraft land before possession changes. Aircraft of a later battle, and those that move only in the Non-combat Movement Phase, may land on land that the faction has held since the turn began.",
+      "section_ids": [
+        "rb-10-10-1",
+        "rb-14-3-1"
+      ]
+    },
+    {
+      "id": "RCL-105",
+      "body": "No. It may move into a land zone together with other units in Combat Movement but captures nothing.",
+      "section_ids": [
+        "rb-10-10",
+        "rb-8-2-1"
+      ]
+    },
+    {
+      "id": "RCL-106",
+      "body": "No, at 3: a city is not a facility.",
+      "section_ids": [
+        "rb-1-7-7",
+        "rb-10-6-2"
+      ]
+    },
+    {
+      "id": "RCL-107",
+      "body": "Their owner does.",
+      "section_ids": [
+        "rb-9-3-1"
+      ]
+    },
+    {
+      "id": "RCL-108",
+      "body": "No. RB 8.3.1, which speaks of factories, holds for shipyards too: a unit needs its place when it is bought, and is placed in that turn. Only units in an earlier stage of construction and Lend-lease that could not be delivered wait.",
+      "section_ids": [
+        "rb-8-3-1",
+        "rb-12-1"
+      ]
+    },
+    {
+      "id": "RCL-109",
+      "body": "Two. The attacker says which bombers and which escorts go to which facility, and each intercepting Fighter joins one of the attacks. Two bombers on one facility make one attack.",
+      "section_ids": [
+        "rb-10-6-2",
+        "rb-10-6-3"
+      ]
+    },
+    {
+      "id": "RCL-110",
+      "body": "No, and they are placed at once, at an undamaged factory in supply. Units that an objective gives each Player Turn are placed in the Place Units Phase and do use capacity.",
+      "section_ids": [
+        "rb-3-3",
+        "gw36_nrs_usa_v4_3-p004",
+        "gw36_nrs_ussr_v4_3_1-p004"
+      ]
+    },
+    {
+      "id": "RCL-111",
+      "body": "No: the base belongs to that nation. The case asked about was German submarines at a base of the Spanish Nationalists during the Spanish Civil War.",
+      "section_ids": [
+        "rb-10-6-4",
+        "rb-14-1"
+      ]
+    },
+    {
+      "id": "RCL-112",
+      "body": "Not settled. Captain Napalm says that it must be cleared, MadManDan that as worded it takes no part, Davvyk Lysander that it fights along, The Veteran that it fires at the aircraft as they enter the sea zone. Global War ’36 Enthusiast, a developer, agreed only that the rule is not intuitive.",
+      "section_ids": [
+        "rb-10-6-4",
+        "rb-9-3"
+      ]
+    },
+    {
+      "id": "RCL-113",
+      "body": "60 is meant for the ten Victory Cities of RB 3.2, 45 for all others. As written in v4.3, and still in v4.4, 60 is for the Capitals of Major Powers, so a Chinese city takes 60 once it is the Capital of a Major Power.",
+      "section_ids": [
+        "rb-3-2",
+        "rb-10-6-2"
+      ]
+    },
+    {
+      "id": "RCL-114",
+      "body": "At once, says The Warden, when Japan is at war with both China and a Major Power. RB 4.7 prints the end of the Japanese Combat Phase, which the answer does not mention. The user has not chosen for this project yet.",
+      "section_ids": [
+        "rb-4-7",
+        "rb-15-4",
+        "gw36_nrs_japan_v4_3-p004"
+      ]
+    },
+    {
+      "id": "RCL-115",
+      "body": "No, as intended, and v4.4 is to say so; v4.3 as written does not forbid it. Carriers that move to give attacking aircraft a landing spot are to stay an exception, whose wording is not settled.",
+      "section_ids": [
+        "rb-9-1",
+        "rb-9-2"
+      ]
     }
   ]
 }

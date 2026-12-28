@@ -131,7 +131,11 @@ range of ships depend on it.
   reached on the way renews the range once.
 - **Blockade.** Three enemy surface warships in a sea zone, with no surface
   warship of the facility's side there, blockade it (RCL-005). A facility is
-  closed only when every sea zone it opens onto is blockaded.
+  closed only when every sea zone it opens onto is blockaded. In v4.4 each of
+  these sea zones is to be closed by itself, for a nation at peace with the
+  blockader too
+  ([RCL-099](../../game_content/rules/clarifications.md#rcl-099-a-naval-facility-blockaded-from-one-of-its-two-sea-zones),
+  [Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 Asking whether a zone is in supply moves nothing and uses up no capacity.
 

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Build the offline rules reader from source indexes and reviewed annotations.
+"""Build the offline rules reader from source indexes, reviewed annotations and the clarifications register.
 
 Example:
   python3 tools/build_rules_html.py --sources source_index.json national_index.json \
       --annotations game_content/rules/html/annotations.json
 
-Input indexes have sources and sections arrays. Text is always escaped; source
-PDFs remain the authority for figures, merged table cells, and original layout.
+Input indexes have sources and sections arrays. An annotation holds the answer to
+a register entry's question and the rule sections it belongs to; the title, status,
+question and source come from the register. Text is always escaped; source PDFs
+remain the authority for figures, merged table cells, and original layout.
 The output embeds its styles, script, and text: no server or network is needed.
 """
 from __future__ import annotations
@@ -19,11 +21,11 @@ import json
 import os
 import re
 from collections import defaultdict
-from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+REGISTER = ROOT / "game_content/rules/clarifications.md"
 CATEGORIES = {
     "clarification": ("Developer answered", "i"),
     "fix": ("Fix in v4.4", "✓"),
@@ -103,25 +105,29 @@ def load_indexes(paths):
     return sources, sections
 
 
-def annotation_html(note, instance):
-    category = note["category"]
+def register_entries():
+    """The title, status, question and source of each entry of the register, by its ID, and the register's date."""
+    text = REGISTER.read_text(encoding="utf-8").replace("'", "’")
+    titles = dict(re.findall(r"^## (RCL-\d{3}): (.+)$", text, re.MULTILINE))
+    rows = re.findall(r"^\| \[(RCL-\d{3})\]\((#[^)]+)\) \| ([^|]+) \| ([^|]+) \| [^|]+ \| ([^|]+) \|$", text, re.MULTILINE)
+    categories = {label: key for key, (label, _) in CATEGORIES.items()}
+    entries = {issue: {"title": titles[issue], "anchor": anchor, "category": categories[status], "question": question,
+                       "source": source.replace("GWE", "Global War ’36 Enthusiast")}
+               for issue, anchor, status, question, source in rows}
+    return entries, re.search(r"^Updated: (.+)\.$", text, re.MULTILINE)[1]
+
+
+def annotation_html(note, entry, instance, output):
+    category = entry["category"]
     label, icon = CATEGORIES[category]
-    paragraphs = "".join(f"<p>{esc(p)}</p>" for p in str(note.get("body", "")).split("\n\n") if p.strip())
-    metadata = [note.get("date"), note.get("author"), note.get("authority")]
-    metadata = " · ".join(esc(part) for part in metadata if part)
-    authority_detail = f'<p class="authority-detail">{esc(note["authority_detail"])}</p>' if note.get("authority_detail") else ""
-    discord_url = note.get("discord_url", "")
-    url = discord_url or note.get("reference_url", "")
-    link_label = "Discord message" if discord_url else note.get("reference_label", "Reference")
-    source = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(link_label)} <span aria-hidden="true">↗</span></a>' if url else '<span class="missing-source">Source reference pending</span>'
-    quotation = f'<blockquote>{esc(note["discussion_quote"])}</blockquote>' if note.get("discussion_quote") else ""
-    scope_labels = {"prior_register_outside_pilot": "Earlier register", "pilot": "Pilot review"}
-    scope = note.get("scope_label", scope_labels.get(note.get("scope"), ""))
-    scope_html = f'<div class="annotation-scope">{esc(scope)}</div>' if scope else ""
+    outside = 'target="_blank" rel="noopener noreferrer"'
+    title, source = (text[0].upper() + text[1:] for text in (entry["title"], entry["source"]))
+    source = re.sub(r"\[([^\]]+)\]\((https://[^)]+)\)", rf'<a href="\2" {outside}>\1 <span aria-hidden="true">↗</span></a>', esc(source))
+    paragraphs = "".join(f"<p>{esc(p)}</p>" for p in note["body"].split("\n\n"))
     return f'''<aside class="annotation {category}" id="note-{esc(note['id'])}-{instance}" data-category="{category}" data-note-id="{esc(note['id'])}" aria-label="{label}: {esc(note['id'])}">
-      <div class="annotation-kicker"><span class="note-symbol" aria-hidden="true">{icon}</span>{label}<span class="annotation-id">{esc(note.get("rcl_id", note["id"]))}</span></div>{scope_html}
-      <h3>{esc(note.get('title', label))}</h3>{paragraphs}{quotation}
-      <footer><span>{metadata}</span>{source}</footer>{authority_detail}</aside>'''
+      <div class="annotation-kicker"><span class="note-symbol" aria-hidden="true">{icon}</span>{label}<span class="annotation-id">{esc(note["id"])}</span></div>
+      <h3>{esc(title)}</h3><p class="annotation-question">{esc(entry["question"])}</p>{paragraphs}
+      <footer><span>{source}</span><a href="{file_link(REGISTER, output)}{esc(entry["anchor"])}" {outside}>Register entry <span aria-hidden="true">↗</span></a></footer></aside>'''
 
 
 def block_html(block, source, output):
@@ -174,15 +180,16 @@ def block_html(block, source, output):
 
 
 def render(sources, sections, annotation_data, output):
-    pilot = annotation_data.get("pilot", {})
-    notes = annotation_data.get("annotations", [])
+    review = annotation_data["review"]
+    notes = annotation_data["annotations"]
+    entries, updated = register_entries()
+    without_entry = sorted({note["id"] for note in notes} ^ set(entries))
+    if without_entry:
+        raise ValueError("Every register entry needs one note and every note an entry: " + ", ".join(without_entry))
     known_sections = {s["id"] for s in sections}
     by_section = defaultdict(list)
     unplaced = []
-    for i, note in enumerate(notes, 1):
-        note.setdefault("id", f"discussion-{i:03}")
-        if note.get("category") not in CATEGORIES:
-            raise ValueError(f"Unknown annotation category: {note.get('category')}")
+    for note in notes:
         targets = note.get("section_ids", [note["section_id"]] if note.get("section_id") else [])
         if not targets and note.get("anchor", {}).get("section_id"):
             targets = [note["anchor"]["section_id"]]
@@ -195,7 +202,7 @@ def render(sources, sections, annotation_data, output):
     for section in sections:
         grouped[section["source_id"]].append(section)
     toc, articles, source_options = [], [], []
-    counts = {key: sum(n["category"] == key for n in notes) for key in CATEGORIES}
+    counts = {key: sum(entry["category"] == key for entry in entries.values()) for key in CATEGORIES}
     for source_id, source in sources.items():
         source_options.append(f'<option value="{esc(source_id)}">{esc(source["title"])}</option>')
         links = []
@@ -216,11 +223,11 @@ def render(sources, sections, annotation_data, output):
                     quotation = note.get("quote", note.get("anchor", {}).get("quote", ""))
                     if (block.get("id") and block["id"] in block_ids) or (quotation and clean(quotation).casefold() in clean(block.get("text", "")).casefold()):
                         matched.append(note)
-                        body.append(annotation_html(note, esc(section["id"])))
+                        body.append(annotation_html(note, entries[note["id"]], esc(section["id"]), output))
                 remaining = [n for n in remaining if n not in matched]
             if remaining:
                 body.append('<div class="related-notes"><span class="related-label">Discussion attached to this rule</span>')
-                body.extend(annotation_html(note, esc(section["id"])) for note in remaining)
+                body.extend(annotation_html(note, entries[note["id"]], esc(section["id"]), output) for note in remaining)
                 body.append('</div>')
             layout = section.get("layout_text", section.get("raw_layout", ""))
             if isinstance(layout, dict):
@@ -237,21 +244,18 @@ def render(sources, sections, annotation_data, output):
               <div class="rule-body">{''.join(body)}</div></article>''')
         toc.append(f'<details class="toc-document"{" open" if source_id == next(iter(sources)) else ""}><summary>{esc(source["title"])}<small>{len(links)} sections</small></summary><nav aria-label="{esc(source["title"])}">{"".join(links)}</nav></details>')
     if unplaced:
-        articles.append('<article class="rule-section unplaced" id="unplaced-discussions" data-source="" data-note-count="' + str(len(unplaced)) + '"><header class="section-header"><h2>Discussions awaiting a rule anchor</h2><p>These reviewed messages are retained here until their source section is identified.</p></header>' + ''.join(annotation_html(n, 'unplaced') for n in unplaced) + '</article>')
-    coverage = pilot.get("coverage_note", "Discord review covers the pilot window only. The full source text below does not imply that every rule or later discussion has been reviewed.")
-    window = pilot.get("date_label", "26 Aug–26 Sep 2025")
+        articles.append('<article class="rule-section unplaced" id="unplaced-discussions" data-source="" data-note-count="' + str(len(unplaced)) + '"><header class="section-header"><h2>Discussions awaiting a rule anchor</h2><p>These reviewed messages are retained here until their source section is identified.</p></header>' + ''.join(annotation_html(n, entries[n["id"]], 'unplaced', output) for n in unplaced) + '</article>')
     sources_summary = "".join(f'<li><div><a href="{file_link(s["file_path"], output)}">{esc(s["title"])}</a>' + (f'<small class="source-caveat">{esc(s["historical_scope_note"])}</small>' if s.get("historical_scope_note") else "") + f'<span>{esc(s.get("version", ""))} · {esc(s.get("pages", ""))} PDF pages</span></div></li>' for s in sources.values())
     context = {
         "CSS": (ROOT / "tools/rules_reader.css").read_text(), "JS": (ROOT / "tools/rules_reader.js").read_text(),
         "TOC": "".join(toc), "ARTICLES": "".join(articles), "OPTIONS": "".join(source_options),
-        "COVERAGE": esc(coverage), "WINDOW": esc(window), "SOURCE_COUNT": str(len(sources)),
+        "COVERAGE": esc(review["coverage_note"]), "WINDOW": esc(review["date_label"]), "SOURCE_COUNT": str(len(sources)),
         "SECTION_COUNT": str(len(sections)), "NOTE_COUNT": str(len(notes)), "SOURCES": sources_summary,
         "CLARIFICATIONS": str(counts["clarification"]), "FIXES": str(counts["fix"]), "UNRESOLVED": str(counts["unresolved"]),
         "PLAYERS": str(counts["players"]),
         "PROJECT_LEGEND": '<span class="legend-item project"><b>◇</b>Adopted <small>Settled by the user for this project</small></span>' if counts["project"] else "",
         "PROJECT_FILTER": f'<button class="category-filter project" data-category="project" aria-pressed="true">Adopted <span>{counts["project"]}</span></button>' if counts["project"] else "",
-        "PILOT_METRICS": f'<p class="pilot-metrics"><strong>{esc(pilot["reviewed_messages"])}</strong> messages reviewed <span>·</span> <strong>{esc(pilot.get("new_findings", 0))}</strong> new rule issues in this pilot</p>' if "reviewed_messages" in pilot else "",
-        "BUILD_DATE": date.today().isoformat(), "UNPLACED": str(len(unplaced)),
+        "UPDATED": esc(updated), "UNPLACED": str(len(unplaced)),
     }
     template = (ROOT / "tools/rules_reader_template.html").read_text()
     for key, value in context.items():
@@ -262,22 +266,19 @@ def render(sources, sections, annotation_data, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, nargs="+", required=True)
-    parser.add_argument("--annotations", type=Path)
+    parser.add_argument("--annotations", type=Path, default=ROOT / "game_content/rules/html/annotations.json")
     parser.add_argument("--output", type=Path, default=ROOT / "game_content/rules/html/index.html")
     parser.add_argument("--strict", action="store_true", help="Fail if any annotation cannot be placed")
     args = parser.parse_args()
     sources, sections = load_indexes(args.sources)
-    annotation_file = args.annotations or ROOT / "game_content/rules/html/annotations.json"
-    annotations = json.loads(annotation_file.read_text()) if annotation_file.exists() else {"annotations": []}
-    if args.annotations and not annotation_file.exists():
-        raise SystemExit(f"Annotation file does not exist: {annotation_file}")
+    annotations = json.loads(args.annotations.read_text())
     output = args.output.resolve()
     text, unplaced = render(sources, sections, annotations, output)
     if unplaced and args.strict:
         raise SystemExit("Unmatched annotations: " + ", ".join(n["id"] for n in unplaced))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(text)
-    print(f"Built {output}: {len(sources)} sources, {len(sections)} sections, {len(annotations.get('annotations', []))} annotations, {len(unplaced)} awaiting anchors")
+    print(f"Built {output}: {len(sources)} sources, {len(sections)} sections, {len(annotations['annotations'])} annotations, {len(unplaced)} awaiting anchors")
 
 
 if __name__ == "__main__":

@@ -181,7 +181,10 @@ says where such a gift may be delivered.
 | `economy_lease_place` | Place Units | The receiver places what it was given |
 
 A giver names one gift per receiver per turn. A gift that cannot be delivered
-waits in the queue.
+waits in the queue. A militia upgrade that Japan lends to Dadao waits until their
+next turn; in v4.4 it is to be usable at once
+([RCL-051](../../game_content/rules/clarifications.md#rcl-051-a-lent-militia-upgrade-when-sender-and-receiver-share-a-turn),
+[Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 ## 8. What the tests cover and what random play shows
 

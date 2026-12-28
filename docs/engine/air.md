@@ -108,13 +108,18 @@ infantry, which fights the land battle and cannot retreat (RCL-001).
    chooses its casualties (`air_choose_casualty`).
 4. **Damage.** Each bomber that got through rolls a six-sided die.
 5. **Anti-aircraft fire.** The target's own guns then fire at the bombers, on
-   twelve-sided dice.
+   twelve-sided dice. They hit at 3, or at 2 if the attacker has Heavy Strategic
+   Bombers (`aaThreshold` in `src/air.cpp`; rulebook 8.2.1, page 49). By the
+   developers' ruling
+   [RCL-106](../../game_content/rules/clarifications.md#rcl-106-heavy-strategic-bombers-and-a-citys-anti-aircraft-artillery)
+   a city's guns stay at 3; the engine does not follow it yet
+   ([Q-037](../questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now)).
 
 | Target | Effect of the damage |
 | --- | --- |
 | A facility | Damage on the facility, up to its limit; a damaged factory produces less or nothing |
 | A project under construction | Every three points undo one paid stage ([economy](economy.md#5-repairs)) |
-| A city | City damage; every 20 points remove one IPP of the zone's IPP value for good |
+| A city | City damage; every 20 points remove one IPP of the zone's IPP value for good, and 45 destroy the city, or 60 if it is the Capital of a Major Power ([RCL-113](../../game_content/rules/clarifications.md#rcl-113-which-cities-take-60-damage-before-they-are-destroyed)) |
 | A railroad | Damage on one side of one border; the attacker picks the border (`air_choose_rail_border`) |
 
 A raid can also cost the defender a technology in progress; the attacker
