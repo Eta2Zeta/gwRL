@@ -174,11 +174,7 @@ class PositionEvaluator:
     """Priors and values that depend only on the position, as frozen weights do."""
     version = "position-hash-v1"
 
-    def __init__(self):
-        self.requests = 0
-
     def evaluate(self, env, actions):
-        self.requests += 1
         digest = hashlib.sha256(env.planning_key().encode()).digest()
         return Evaluation([1 + digest[index % 32] for index in range(len(actions))],
                           tuple(float(byte) for byte in digest[:3]))
@@ -582,18 +578,22 @@ class NativePlayActionTests(unittest.TestCase):
         evaluator = PositionEvaluator()
         result = VectorMCTS(evaluator, MctsConfig(simulations=24, max_depth=8, seed=31)).search(env, add_root_noise=True)
         nodes, reached, stack, played = [], set(), [result.root], 0
+        decisions = 0
         while stack:
             node = stack.pop()
             if node.state_key not in reached:
                 reached.add(node.state_key)
+                # Forced moves still list actions. Declaration offers use the scheduler's list.
+                if node.expanded and node.edges and node.kind != "declaration_offer":
+                    decisions += 1
                 nodes.append((node.state_key, node.visits, tuple(node.value_sum)))
                 played += sum(1 for edge in node.edges if edge.successors)
                 stack.extend(successor for edge in node.edges for successor in edge.successors.values())
                 stack.extend(node.chance_successors.values())
         return ([action_key(action) for action in result.actions], result.visit_counts, result.values,
-                result.action_values, sorted(nodes)), evaluator.requests, played
+                result.action_values, sorted(nodes)), decisions, played
 
-    def test_searches_stay_bit_identical_and_list_only_evaluated_positions(self):
+    def test_searches_stay_bit_identical_and_list_actions_once_per_engine_decision(self):
         listed = CampaignAdapter.apply_action
         def full_check(env, action):
             listed(env, ScheduledAction(action.id, action.kind, action.player))
@@ -606,13 +606,13 @@ class NativePlayActionTests(unittest.TestCase):
             with self.subTest(kind=position.decision_kind()):
                 direct_env, full_env = self.counted(position), self.counted(position)
                 state = position.serialize()
-                direct, evaluations, played = self.searched(direct_env)
+                direct, decisions, played = self.searched(direct_env)
                 with patch.object(CampaignAdapter, "apply_action", full_check):
                     full, _, _ = self.searched(full_env)
                 self.assertEqual(direct, full)
                 self.assertEqual(sum(direct[1]), 24)
                 self.assertEqual(direct_env.serialize(), state)
-                self.assertLessEqual(direct_env.raw.calls["legal_actions"], evaluations)
+                self.assertEqual(direct_env.raw.calls["legal_actions"], decisions)
                 self.assertEqual(direct_env.raw.calls["apply_action"], full_env.raw.calls["apply_action"])
                 # The tree saves its positions: a move is played once, when it
                 # first leads somewhere, never again on the way to a later leaf.
