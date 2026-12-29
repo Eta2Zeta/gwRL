@@ -42,6 +42,17 @@ def pair_key(a, b):
     return tuple(sorted((a, b)))
 
 
+def derive_water_passability(src, dst, connection, review):
+    """A confirmed coast or sea border gives physical access, subject to the move's rules."""
+    if connection["passable"] is not None:
+        return
+    if f"edges/{src}/{dst}/passable" in review["field_reviews"]:
+        return
+    pair = review["physical_pairs"].get("|".join(pair_key(src, dst)))
+    if pair and pair["status"] == "confirmed":
+        connection["passable"] = True
+
+
 def apply_authoring(document):
     nodes = document["nodes"]
     sources = {}
@@ -174,6 +185,7 @@ def apply_authoring(document):
             if node["type"] == "land" and nodes[dst]["type"] == "sea" and e.get("railway_connection"):
                 review["legacy_coast_rail_spurs"].append({"land_id": src, "sea_id": dst})
             if node["type"] == "sea" or nodes[dst]["type"] == "sea":
+                derive_water_passability(src, dst, e, review)
                 e["railway_connection"] = False
             if node["type"] == "land" and nodes[dst]["type"] == "sea":
                 e["border_terrain"] = "coast"
@@ -210,6 +222,10 @@ def apply_authoring(document):
         "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
+        "passable": {
+            "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
+            "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76",
+        },
         'gauge_change':{'rule':'Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.','finding_ids':['WG-015'],'source':'Rulebook 1.6 p10'},
         'printed_rail_coverage':{'rule':'A land-border railway establishes whole-zone coverage. Legacy coast spurs confer no rail access.','source':'Rulebook 13.2.8 p98','finding_ids':['AM-229']},
         'sea_identity':{'rule':'Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.','finding_ids':['WG-013'],'source':'Rulebook 1.2 p10'},

@@ -30,6 +30,7 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 
 | Finding | Map result and deciding evidence |
 |---|---|
+| EA-544 | A3 and A5 share an ordinary sea border. Crossing it costs one movement point (RB §0.4 p9). The builder [derives physical access](implementation.md#water-access) from that confirmed border. |
 | EA-652 | Cape Town has a minor dockyard on A54. Its circled anchor matches the legend. Both minor facilities have the range used in the supply example (RB pp16, 94–95). |
 | AP-095, WG-031 | The US setup p9 puts surface ships in port at Luzon and the Visayas on P50. This locates the major port and the Manila Line endpoint. Mindanao has neither. The submarine base is separate. |
 | AP-098 | Keep P42–P50. A sea border runs across water near (7132,3169)–(7145,3182). The convoy still bends through P51. |
@@ -51,10 +52,7 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 
 These checks belong to the map audit. Codex checks the board, rules and
 [campaign records](../../../game_content/rules/gw36_movement_v43.json) before
-filling a gap. The owner has no decision to make here. For example,
-[EA-544](../../../game_content/maps/gw36_manual_map_review.json) confirms A3
-and A5 share a border. The [world map](../../../game_content/maps/gw36_manual_map.json)
-leaves `passable` blank, so the remaining check is whether ships can cross it.
+filling a gap. The owner has no decision to make here.
 
 - **Combat.** Check `border_terrain` and `river_crossing` separately for each
   approach by land or sea. Some blank terrain fields have a partial
@@ -67,8 +65,8 @@ leaves `passable` blank, so the remaining check is whether ships can cross it.
   a blank `has_river`. Trace [channels and banks](../../../game_content/maps/authoring/river_routes.json)
   on known links, including the Sudan–Chad junction. The [movement engine](../../engine/movement.md#4-railroads)
   can still join separate channels in Angara even though the map distinguishes them.
-- **Water access.** Check passability on coasts and sea borders, and whether
-  ships must cross a narrow crossing to reach a port or another sea.
+- **Naval paths.** Check whether ships must cross a printed narrow-crossing
+  line to reach a port or another sea.
   [Two campaign crossings](../../rules/naval_geography.md) have documented bypasses.
 - **Land zones.** Check blank city flags and airfields marked `legacy_unreviewed`.
   The [Japan audit](../japan_and_nearby_seas.md#japanese-tiles) already records

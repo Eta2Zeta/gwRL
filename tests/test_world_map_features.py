@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 
 from tools import world_map_features as features
+from tools import world_map_authoring as authoring
 from tools import build_theatre_scenario as theatre
 from tools import build_nation_home_country_json as home
 
@@ -49,6 +50,22 @@ def fixture():
 
 
 class WorldMapFeatureTests(unittest.TestCase):
+    def test_water_access_requires_confirmation_and_respects_explicit_fields(self):
+        review = {"field_reviews": {}, "physical_pairs": {"s1|s2": {"status": "uncertain"}}}
+        connection = {"passable": None}
+        authoring.derive_water_passability("s2", "s1", connection, review)
+        self.assertIsNone(connection["passable"])
+        review["physical_pairs"]["s1|s2"]["status"] = "confirmed"
+        review["field_reviews"]["edges/s2/s1/passable"] = {"status": "unknown"}
+        authoring.derive_water_passability("s2", "s1", connection, review)
+        self.assertIsNone(connection["passable"])
+        review["field_reviews"].clear()
+        authoring.derive_water_passability("s2", "s1", connection, review)
+        self.assertIs(connection["passable"], True)
+        connection["passable"] = False
+        authoring.derive_water_passability("s2", "s1", connection, review)
+        self.assertIs(connection["passable"], False)
+
     def test_convoy_has_one_shared_limit_and_requires_complete_path(self):
         document = fixture()
         features.validate_features(document)

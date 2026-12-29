@@ -37,6 +37,12 @@ An order can only go forward: a ship added stays added. The interface for
 people can also take a ship out again or cancel the order
 (`naval_force_remove`, `naval_cancel_move`); training does not offer those.
 
+An ordinary sea border costs one movement point (RB §0.4 p9). In
+`src/naval_movement.cpp`, `validateNavalRoute` checks each step with
+`adjacent` and `passage`. The [world map](../map_audits/full_world/implementation.md#water-access)
+records physical access. No named canal or strait is in this campaign
+([R013](../rules/core_rules_ledger.md)).
+
 How far a ship sails depends on its type, its damage and whether it is in
 [supply](movement.md#5-supply) (`validateNavalRoute`). As with flights, no
 route is offered that would leave an aircraft in the air without a landing

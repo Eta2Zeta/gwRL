@@ -19,9 +19,21 @@ uses a closed selection of these zones and connections.
 Use the [review](uncertain.md) for the decisions and remaining gaps. In the
 [field records](../../../game_content/maps/gw36_manual_map_review.json), look
 up a pair by its two sorted IDs joined with `|` or a direction by
-`edges/<from>/<to>/<field>`. A confirmed border establishes contact only.
-Unknown gauges, river segments and regional assignments stay unverified.
-Inherited values can lack evidence even when populated.
+`edges/<from>/<to>/<field>`. The `derived_fields` section explains values
+calculated from other records. Inherited values can lack evidence even when populated.
+
+## Water access
+
+Once a sea border or coast is confirmed, `derive_water_passability` in
+[the map builder](../../../tools/world_map_authoring.py) sets `passable` to
+`true` unless the field was explicitly supplied. A3–A5 is one ordinary
+step (RB §0.4 p9). At a coast, the same flag establishes contact for loading
+or unloading (RB §§9.4.3 p58, 11.4.1 p76).
+
+The [rules for specific passages and coasts](../../../game_content/rules/map_geography_rules.json)
+still apply. Suez can close to enemies (RB §1.8 p15). P64 touches Queensland
+but the reef bars amphibious assault (RB §1.14 p17). The Northern Sea Route
+stays outside ordinary adjacency (RB §1.13 p17).
 
 ## Rebuilding
 

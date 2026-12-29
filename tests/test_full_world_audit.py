@@ -222,9 +222,26 @@ class FullWorldAuditTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in review["deferred_findings"]], ["AP-094"])
         self.assertEqual(review["findings"]["AP-086"]["status"], "partially_implemented")
         for (a, b), edge in self.edges.items():
+            self.assertIsInstance(edge["passable"], bool, (a, b))
             if a.startswith("land_") and b.startswith("land_"):
-                self.assertIsInstance(edge["passable"], bool, (a, b))
                 self.assertIsInstance(edge["railway_connection"], bool, (a, b))
+
+    def test_water_borders_keep_transit_and_landing_rules_separate(self):
+        for a, b in (("sea_a3", "sea_a5"), ("sea_a5", "sea_a3")):
+            self.assertIs(self.edge(a, b)["passable"], True)
+            self.assertNotIn("passage_ids", self.edge(a, b))
+        for a, b in (("sea_m8", "sea_i5"), ("sea_i5", "sea_m8")):
+            self.assertIs(self.edge(a, b)["passable"], True)
+            self.assertEqual(self.edge(a, b)["passage_ids"], ["canal_suez"])
+        for a, b in (("sea_a9", "sea_p1"), ("sea_a9", "sea_a14")):
+            self.assertNotIn((a, b), self.edges)
+            self.assertNotIn((b, a), self.edges)
+        coast = self.edge("sea_a44", "land_french_morocco")
+        self.assertIs(coast["passable"], True)
+        self.assertEqual(coast["naval_facilities"], [])
+        reef = self.edge("sea_p64", "land_aus_queensland")
+        self.assertIs(reef["passable"], True)
+        self.assertIs(reef["amphibious_assault_allowed"], False)
 
     def test_map_seam_and_short_borders(self):
         for source, target in (

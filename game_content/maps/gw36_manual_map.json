@@ -465,7 +465,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -1960,7 +1960,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -4851,7 +4851,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -4959,7 +4959,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -4993,7 +4993,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -7373,7 +7373,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -7809,7 +7809,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -9331,7 +9331,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -9348,7 +9348,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -9455,7 +9455,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -9558,7 +9558,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -9883,7 +9883,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -10028,7 +10028,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -10619,7 +10619,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -10740,7 +10740,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -11459,7 +11459,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -12508,7 +12508,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -12525,7 +12525,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -12646,7 +12646,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -12792,7 +12792,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -13415,7 +13415,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -14437,7 +14437,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -14707,7 +14707,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -15074,7 +15074,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -15169,7 +15169,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -15186,7 +15186,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -15300,7 +15300,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -16908,7 +16908,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -17161,7 +17161,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -17283,7 +17283,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -17527,7 +17527,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -17544,7 +17544,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -18262,7 +18262,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -18279,7 +18279,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -19437,7 +19437,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -19979,7 +19979,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -20198,7 +20198,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -20215,7 +20215,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -20541,7 +20541,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -20711,7 +20711,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -20745,7 +20745,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -22140,7 +22140,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -22208,7 +22208,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -22351,7 +22351,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -22557,7 +22557,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -22574,7 +22574,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -23042,7 +23042,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -23253,7 +23253,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -24005,7 +24005,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -24022,7 +24022,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -24118,7 +24118,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -24531,7 +24531,7 @@
       "neighbors": [
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -25926,7 +25926,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -26171,7 +26171,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -32170,7 +32170,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -32449,7 +32449,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -36797,7 +36797,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -36814,7 +36814,7 @@
         },
         {
           "border_terrain": "coast",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37322,7 +37322,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37342,7 +37342,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37392,7 +37392,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37434,7 +37434,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37488,7 +37488,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37505,7 +37505,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37622,7 +37622,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37639,7 +37639,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37694,7 +37694,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37751,7 +37751,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37805,7 +37805,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37973,7 +37973,7 @@
         },
         {
           "border_terrain": "marsh",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -37990,7 +37990,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -38049,7 +38049,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -38359,7 +38359,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -39370,7 +39370,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -39404,7 +39404,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -40107,7 +40107,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -40296,7 +40296,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -41795,7 +41795,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42600,7 +42600,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42638,7 +42638,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42676,7 +42676,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42693,7 +42693,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42782,7 +42782,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42941,7 +42941,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42958,7 +42958,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -42975,7 +42975,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43273,7 +43273,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43290,7 +43290,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43307,7 +43307,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43324,7 +43324,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43606,7 +43606,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43623,7 +43623,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43640,7 +43640,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43657,7 +43657,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43674,7 +43674,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43691,7 +43691,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43708,7 +43708,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43725,7 +43725,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -43897,7 +43897,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": true,
           "railway_connection": false,
@@ -44019,7 +44019,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44208,7 +44208,7 @@
         },
         {
           "border_terrain": "desert",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44330,7 +44330,7 @@
         },
         {
           "border_terrain": "desert",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44381,7 +44381,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44476,7 +44476,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44493,7 +44493,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44510,7 +44510,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44544,7 +44544,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44615,7 +44615,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44649,7 +44649,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44698,7 +44698,7 @@
       "neighbors": [
         {
           "border_terrain": "tundra",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44759,7 +44759,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44776,7 +44776,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44847,7 +44847,7 @@
         },
         {
           "border_terrain": "tundra",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44935,7 +44935,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44969,7 +44969,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -44986,7 +44986,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45003,7 +45003,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45041,7 +45041,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45058,7 +45058,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45075,7 +45075,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45789,7 +45789,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45827,7 +45827,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45844,7 +45844,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -45861,7 +45861,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46015,7 +46015,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46032,7 +46032,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46049,7 +46049,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46185,7 +46185,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46202,7 +46202,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46219,7 +46219,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46345,7 +46345,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46362,7 +46362,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46396,7 +46396,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46430,7 +46430,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -46691,7 +46691,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47066,7 +47066,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47104,7 +47104,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47138,7 +47138,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47289,7 +47289,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47325,7 +47325,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": true,
           "railway_connection": false,
@@ -47519,7 +47519,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47557,7 +47557,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47713,7 +47713,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47747,7 +47747,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -47973,7 +47973,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48007,7 +48007,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48040,7 +48040,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48057,7 +48057,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48196,7 +48196,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48213,7 +48213,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48267,7 +48267,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48366,7 +48366,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48399,7 +48399,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48437,7 +48437,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48454,7 +48454,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48471,7 +48471,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48488,7 +48488,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48505,7 +48505,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48522,7 +48522,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48539,7 +48539,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48556,7 +48556,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48589,7 +48589,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48606,7 +48606,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48686,7 +48686,7 @@
         },
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48726,7 +48726,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48746,7 +48746,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48763,7 +48763,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48780,7 +48780,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48813,7 +48813,7 @@
       "neighbors": [
         {
           "border_terrain": null,
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48914,7 +48914,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48934,7 +48934,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48951,7 +48951,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48968,7 +48968,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -48985,7 +48985,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -49081,7 +49081,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,
@@ -49098,7 +49098,7 @@
         },
         {
           "border_terrain": "sea",
-          "passable": null,
+          "passable": true,
           "has_river": null,
           "river_crossing": null,
           "railway_connection": false,

@@ -178703,6 +178703,10 @@
     "facility_town_minor_port": "facility_cape_town_minor_dockyard"
   },
   "derived_fields": {
+    "passable": {
+      "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
+      "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76"
+    },
     "gauge_change": {
       "rule": "Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.",
       "finding_ids": [
