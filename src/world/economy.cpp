@@ -16,7 +16,7 @@ bool noRaider(const State& s,const Id& who) {
             for (const auto& [id,u] : s.units)
                 if (u.zone==z && s.nations.at(n).atWarWith.contains(u.owner) &&
                     (u.gameFlags.value(mark::raider) || u.commitments.contains(mark::raider) ||
-                     s.world.contains("raid:"+id))) return false;
+                     text(s,"raid:"+id)==zoneName(s,z))) return false;
         }
     }
     return true;

@@ -53,6 +53,8 @@ bool allies(const State&,NationId,NationId);
 bool sharesTurn(const State&,NationId,NationId);
 bool diplomacyAccess(const State&,NationId,NationId);
 bool protectedZone(const State&,ZoneId);
+bool escorting(const UnitState&);
+bool raidCommitted(const State&,const UnitState&);
 bool mayPass(const State&,NationId,ZoneId,ZoneId,const UnitState*,bool);
 bool sphere(const State&,ZoneId);
 void tookLand(State&,ZoneId,std::optional<NationId>,NationId,PossessionCause);

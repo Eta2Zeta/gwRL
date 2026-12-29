@@ -70,6 +70,22 @@ engine with these world-specific decisions.
   the fleet and territory rolls, Vichy, Free France, liberation and capital
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73).
 
+## Convoys
+
+[Commerce](../../../src/world/commerce.cpp) uses the printed lines and
+endpoints (RB §§1.5 p10, 9.4.5 pp59–60, 10.9 pp71–72). Assign escorts
+or declare raids in Combat Movement. Resolve each sea zone in Combat.
+The raider allocates losses across its chosen lines, up to their remaining
+limits and the cash on hand. The wolfpack bonus uses the starting group.
+All raids precede defensive rolls. An escort fires once, ASW once per
+raiding submarine (RB p46, RCL-050). US patrols protect Allied lines
+from 35 IPP (RCL-036).
+
+The Soviet Arctic line has no printed loss number. `arctic` defaults to
+its income effect only (USSR p3). The alternative allows uncapped raids.
+`escort_blockade` excludes escorts from the three ships making a
+blockade (RCL-033). The printed v4.3 option includes them.
+
 ## Victory
 
 [Scoring](../../../src/world/victory.cpp) separates qualifying for a bonus

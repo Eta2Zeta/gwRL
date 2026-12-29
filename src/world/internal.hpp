@@ -118,4 +118,15 @@ bool victoryRoll(State&,const Id&,int);
 void awardActions(const State&,std::vector<Action>&);
 bool awardChoice(State&,const Action&);
 void grantAwards(State&);
+bool technology(const State&,NationId,const Id&);
+bool onPatrol(const State&,const UnitState&,bool carrier=false);
+bool submerged(const UnitState&);
+bool boundToBattle(const State&,const Id&);
+bool mayEscort(const State&,const UnitState&);
+void commerceActions(const State&,std::vector<Action>&);
+bool commerceAction(State&,const Action&);
+bool commerceRoll(State&,const Id&,const V&,const std::vector<int>&);
+bool rangingRaids(const State&);
+void clearRaids(State&);
+void updateRaiders(State&);
 } // namespace game::campaign::world

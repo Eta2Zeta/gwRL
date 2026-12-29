@@ -209,6 +209,7 @@ std::vector<Id> shoreCandidates(const State &s, const BattleState &b) {
         u.type, u.damage, catalogContext(s, u.owner, u.zone));
     if (u.owner == b.attacker && u.zone == water && stats.bombardment &&
         !unavailable(u) && !u.commitments.contains(mark::naval_combat) &&
+        (!s.isWorld() || (!world::escorting(u) && !world::raidCommitted(s,u))) &&
         !u.commitments.contains(mark::shore_bombardment) &&
         std::find(selected.begin(), selected.end(), id) == selected.end())
       out.push_back(id);
@@ -422,6 +423,7 @@ void rollShore(State &s, BattleState &b) {
   s.chance = std::move(request);
 }
 bool canBerth(const State &s, const UnitState &u, const Id &facility) {
+  if (s.isWorld() && world::escorting(u)) return false;
   if (!ship(s, u) || u.carriedBy || !berth(u).empty() || unavailable(u))
     return false;
   for (const auto &[id, other] : s.units)

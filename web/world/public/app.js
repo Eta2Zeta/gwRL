@@ -118,6 +118,8 @@ function newGame(l) {
         details("Other table choices",el("p","muted","These choices apply to this save only. They leave the printed map and training scenario unchanged."),
             el("div","fields",
                 ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
+                ruling("arctic","Soviet Arctic line",{bonus:"Income bonus only",uncapped:"Allow raids without a line cap"},"bonus"),
+                ruling("escort_blockade","Does an escort count toward a blockade?",{exclude:"No · clarification",include:"Yes · printed rule"},"exclude"),
                 ruling("panama","Rail built in Panama",{north_america:"North America",south_america:"South America"}),
                 ruling("island_rail","Rail built in the East Indies or New Guinea",{asia:"Asia",none:"No strategic rail"}))),
         start,error);
@@ -179,6 +181,8 @@ function settingsView(config){
     const s=config.settings;
     return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
         line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Soviet Arctic line",s.arctic==="bonus"?"Bonus only":"Uncapped"),
+        line("Escorts count toward blockade",s.escort_blockade==="include"?"Yes":"No"),
         line("Panama",pretty(s.panama)),line("Island rail",pretty(s.island_rail)),
         ...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
 }
@@ -502,7 +506,7 @@ function zonePane(){
     empty(pane,heading);
     const stacks=new Map();
     for(const [id,u]of Object.entries(snap.units))if(u.zone===k) {
-        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,JSON.stringify(u.cargo||[])].join("|");
+        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,u.escort,u.raider,u.patrol,u.submerged,!!snap.world["raid_order:"+id],JSON.stringify(u.cargo||[])].join("|");
         if(!stacks.has(group))stacks.set(group,{u,ids:[]});
         stacks.get(group).ids.push(id);
     }
@@ -512,6 +516,8 @@ function zonePane(){
         const port=snap.facilities[u.port];
         const stats=meta.units[u.type]?.stats?.[u.damage||0];
         const detail=[nationName(u.owner),"Move "+u.move,stats?"A "+(stats.attack??"–")+" / D "+(stats.defense??"–"):"",
+            u.escort?"Escort":"",u.raider?"Raider":"",u.patrol?"Maritime air patrol":"",u.submerged?"Submerged":"",
+            snap.world["raid_order:"+ids[0]]?"Raiding convoy":"",
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+piece(port.type):""].filter(Boolean).join(" · ");
@@ -528,7 +534,11 @@ function zonePane(){
     if(convoys.length)pane.append(el("h3","","Convoys"));
     for(const r of convoys) {
         const row=button(r.name||pretty(r.id.replace(/^convoy_/,"")),()=>board.preview(r.zones),"order");
-        row.append(small(r.cap===null?"No printed cap":r.cap+" IPP"));pane.append(row);
+        const owner=r.owner==="britain"?"great_britain":r.owner;
+        const closed=r.endpoints.some(z=>snap.land[z]&&snap.nations[owner].enemies.includes(snap.land[z].owner));
+        const limit=r.cap===null?(record.config.settings.arctic==="bonus"?"Bonus only":"No printed cap"):
+            (snap.world["convoy_loss:"+r.id]||0)+" of "+r.cap+" IPP lost";
+        row.append(small(nationName(owner)+" · "+(closed?"Closed":limit)));pane.append(row);
     }
     const links=t.neighbors.map(([other,open,track,river,cross,terrain,narrow,canal,gauge,landing])=>{
         const rail=Object.values(snap.railroads).find(ends=>Object.hasOwn(ends,k)&&Object.hasOwn(ends,other));
@@ -615,8 +625,16 @@ function logPane(){
             for (const roll of r.events) {
                 box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
                     ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
+                if (roll.raids) for(const [i,raid] of roll.raids.entries()){
+                    const a=roll.faces[2*i][0],d=roll.faces[2*i+1][0];
+                    box.append(small(zone(roll.sea)+" · "+a+" + "+raid.attack+" vs "+d+" + "+raid.defense+
+                        " · up to "+Math.max(0,a+raid.attack-d-raid.defense)+" IPP"));
+                }
+                if (roll.shots) for(const [i,shot] of roll.shots.entries())
+                    box.append(small((shot.escort?"Escort":"ASW")+" · "+roll.faces[i][0]+" vs "+shot.target+
+                        (roll.faces[i][0]<=shot.target?" · hit":" · miss")));
             }
-            const path=r.action.params.path;
+            const path=r.action.params.path || r.action.params.request?.path;
             if(path?.length)box.append(button("Show route",()=>{board.center(path[0]);board.preview(path);},"quiet"));
             pane.append(box);
         }
@@ -671,7 +689,7 @@ function controls(){
         el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
         el("p","","Select a zone to inspect its pieces and borders. Select a stack to filter the legal orders. Hover over a route for a preview. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
-        el("p","","The host rolls the dice automatically. Log shows moves and results. Each accepted order is saved on the host’s computer."),
+        el("p","","The engine rolls the dice automatically. Log shows moves and results. Each accepted order is saved on the host’s computer."),
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
 }
 

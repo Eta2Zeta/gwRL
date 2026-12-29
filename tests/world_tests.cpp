@@ -104,6 +104,88 @@ void moveClock(State& s,int r,int turn,Phase phase=Phase::Production) {
     s.captureTurnStart();
 }
 
+Id addUnit(State& s,const Id& who,const Id& type,const Id& where,const Id& prefix) {
+    putPieces(s,nationNumber(s,who),zoneNumber(s,where),V(O{{type,num(1)}}),prefix);
+    for(auto& [id,u]:s.units) if (id.starts_with(prefix+"_")) {
+        u.turnFlags.clear();
+        u.movementRemaining=u.movementAllowance;
+        return id;
+    }
+    throw std::runtime_error("Missing test piece "+prefix);
+}
+
+void conflict(State& s,const Id& a,const Id& b) {
+    const auto n=nationNumber(s,a),m=nationNumber(s,b);
+    s.nations.at(n).atWarWith.insert(m);
+    s.nations.at(m).atWarWith.insert(n);
+}
+bool offered(const Engine& e,const Id& kind,const Id& id="") {
+    for (const auto& a:*e.legalActionMenu()) if (a.kind==kind &&
+        (id.empty() || (a.parameters.find("unit") && a.parameters.require("unit").asString()==id))) return true;
+    return false;
+}
+void convoyRaids(State s) {
+    conflict(s,"germany","great_britain");
+    const auto gb=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany");
+    const Id atlantic="convoy_atlantic_line",africa="convoy_west_african_line";
+    const Id a=addUnit(s,"germany","advanced_submarine","sea_a44","alpha");
+    const Id b=addUnit(s,"germany","submarine","sea_a44","bravo");
+    const Id c=addUnit(s,"great_britain","destroyer","sea_a44","charlie");
+    s.nations.at(ger).technologyStages[technologyNumber(s,"advanced_submarines")]=4;
+    s.nations.at(gb).treasury=19;
+    moveClock(s,1,4,Phase::CombatMovement);
+    Engine own(s,worldRules(),41);
+    play(own,"world_escort","great_britain",{{"unit",c}});
+    check(escorting(own.state().units.at(c)) && !offered(own,"naval_start_move",c),"Escort moved again");
+    auto s2=own.state();
+    play(own,"world_end_escort","great_britain",{{"unit",c}});
+    check(!offered(own,"naval_start_move",c),"Cancelling escort reset movement");
+    moveClock(s2,2,0,Phase::CombatMovement);
+    Engine e(s2,worldRules(),5);
+    play(e,"world_convoy_raid","germany",{{"unit",a},{"lines",A{atlantic,africa}}});
+    check(!offered(e,"naval_start_move",a),"Committed raider could sail");
+    play(e,"world_cancel_convoy_raid","germany",{{"unit",a}});
+    play(e,"world_convoy_raid","germany",{{"unit",a},{"lines",A{atlantic,africa}}});
+    play(e,"world_convoy_raid","germany",{{"unit",b},{"lines",A{atlantic}}});
+    play(e,"end_phase");
+    check(!offered(e,"end_phase"),"Skipped unresolved raid");
+    e.setDiceTapeForTesting({6,1,6,1,4});
+    play(e,"world_resolve_convoy");
+    check(e.state().chance && e.state().chance->dice.size()==4,"Expected two D6 rolls per raider");
+    e.resolveChance();
+    auto next=Engine::restore(s.definition,worldRules(),e.serialize());
+    check(matching(*next.legalActionMenu(),"world_allocate_convoy_loss").parameters.require("remaining").asInt()==9,
+          "Wolfpack or escort modifier lost");
+    play(next,"world_allocate_convoy_loss","germany",{{"line",africa},{"loss",num(3)}});
+    check(next.state().nations.at(gb).treasury==10 && get(next.state(),"convoy_loss:"+atlantic)==6,
+          "Shared convoy cap or bank loss wrong");
+    check(next.state().chance && next.state().chance->dice.size()==1 && next.state().units.contains(b),
+          "Escort fired too soon or per raider");
+    next.resolveChance();
+    play(next,"world_raid_casualty","germany",{{"unit",b}});
+    check(next.state().units.contains(a) && !next.state().units.contains(b),"Wrong raider removed");
+    play(next,"end_phase");
+    play(next,"end_phase");
+    play(next,"end_phase");
+    check(!get(next.state(),"convoy_loss:"+atlantic),"Loss tracker not cleared");
+    s2.territories.at(zoneNumber(s,"land_gbr_southern_england")).possessor=ger;
+    Engine closed(s2,worldRules(),5);
+    for (const auto& action:closed.legalActions())
+        if (action.kind=="world_convoy_raid") for (const auto& line:action.parameters.require("lines").asArray())
+            check(line.asString()!=atlantic,"An enemy held endpoint left a convoy open");
+    s2.nations.at(gb).technologyStages[knownTechnologies(s2).anti_submarine_warfare]=4;
+    Engine asw(s2,worldRules(),2);
+    play(asw,"world_convoy_raid","germany",{{"unit",b},{"lines",A{africa}}});
+    play(asw,"end_phase");
+    play(asw,"world_resolve_convoy");
+    asw.setDiceTapeForTesting({1,6,2,12});
+    asw.resolveChance();
+    check(asw.state().chance && asw.state().chance->dice.size()==2,"Missing ASW shot");
+    asw.resolveChance();
+    check(!asw.state().units.contains(b) && asw.state().nations.at(gb).treasury==19,
+          "Failed raid escaped the ASW roll");
+}
+
 void accountsAndResearch(State s) {
     check(evaluateIncome(s,nationNumber(s,"ussr")).total==4,"Soviet peacetime income");
     check(evaluateIncome(s,nationNumber(s,"japan")).total==19,"Japan starts with oil trade");
@@ -300,6 +382,7 @@ int main() {
         setupAndRestore(s);
         choices(s);
         accountsAndResearch(s);
+        convoyRaids(s);
         politicsAndControl(s);
         frenchSurrender(s);
         treatyAndVictory(s);

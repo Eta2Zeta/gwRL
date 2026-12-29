@@ -38,6 +38,7 @@ const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_rive
 function group(a,meta) {
     const k=a.kind;
     if(a.interrupt || k.includes("pact") || k.includes("diplom") || k.includes("politics_"))return "Diplomacy";
+    if(k.includes("convoy")||k.includes("raid_casualty")||k.startsWith("world_")&&k.includes("escort"))return "Convoys";
     if(k.includes("research")||k.includes("technology"))return "Research";
     if(k.startsWith("economy_lease"))return "Lend-lease";
     if(k.includes("recruit")||k.includes("influence"))return "Recruitment";
@@ -76,7 +77,8 @@ function objectNames(meta,state,value) {
 export function describe(meta,state,action) {
     const a=action,p=a.params,k=a.kind;
     const fmt=v=>objectNames(meta,state,v);
-    const path=Array.isArray(p.path)?p.path.filter(id=>meta.zones[id]):[];
+    const trace=p.path || p.request?.path;
+    const path=Array.isArray(trace)?trace.filter(id=>meta.zones[id]):[];
     const subject=state.units[p.unit]||state.units[p.cargo]||state.units[p.transport];
     const fac=state.facilities[p.facility],project=state.construction[p.project];
     const type=a.type||p.type||subject?.type||project?.type;
@@ -102,6 +104,18 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k==="naval_route"){
+        const {units,strategic,destination_facility}=p.request;
+        const fleet=units.map(id=>what(meta,state.units[id]?.type)).join(", ");
+        title=(strategic?"Strategic move":"Sail")+" to "+fmt(end);
+        detail.push(fleet,fmt(path));
+        if(destination_facility)detail.push(fmt(destination_facility));
+    }else if(k==="world_convoy_raid"){
+        title="Raid with "+what(meta,type)+" · "+fmt(p.sea);
+        detail.push(p.lines.map(id=>pretty(id.replace(/^convoy_/,""))).join(" + "));
+    }else if(k==="world_allocate_convoy_loss"){
+        title="Charge "+p.loss+" IPP to "+pretty(p.line.replace(/^convoy_/,""));
+        detail.push(fmt(p.sea)+" · "+p.remaining+" IPP to allocate");
     }else if(k==="movement_route"){
         title=what(meta,type)+" → "+fmt(end);
         detail.push((tactics[p.mode]||"Move")+" from "+fmt(start));

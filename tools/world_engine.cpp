@@ -50,6 +50,10 @@ V snapshot(const Engine& e) {
         O row{{"owner",nationName(s,u.owner)},{"zone",zoneName(s,u.zone)},{"type",unitTypeName(s,u.type)},
               {"move",num(u.movementRemaining.value_or(0))}};
         if(u.damage) row["damage"]=num(u.damage);
+        if(escorting(u)) row["escort"]=true;
+        if(u.gameFlags.value(mark::raider)) row["raider"]=true;
+        if(u.gameFlags.value(mark::on_map)) row["patrol"]=true;
+        if(u.turnFlags.value(mark::submerged)) row["submerged"]=true;
         if(u.carriedBy) row["aboard"]=*u.carriedBy;
         if(auto berth=u.gameFlags.argumentAfter(mark::in_port)) row["port"]=*berth;
         if(!u.cargo.empty()){ A list; for(const auto& item:u.cargo) list.emplace_back(item);row["cargo"]=list; }
@@ -130,10 +134,19 @@ void settle(Engine& e,A& events) {
         if (s.terminal) return;
         if (s.chance) {
             auto request=*s.chance;
+            V raid;
+            if (request.purpose=="world_convoy" || request.purpose=="world_convoy_defense")
+                raid=pendingPolitical(s,request.continuation);
             e.resolveChance();
             const auto& event=e.state().history[e.state().history.size()-1];
-            events.emplace_back(O{{"kind","roll"},{"purpose",request.purpose},{"nation",request.nation},
-                                  {"faces",event.payload.require("outcome").require("faces")}});
+            O details{{"kind","roll"},{"purpose",request.purpose},{"nation",request.nation},
+                      {"faces",event.payload.require("outcome").require("faces")}};
+            if (!raid.isNull()) {
+                details["sea"]=raid.require("sea");
+                if (request.purpose=="world_convoy") details["raids"]=raid.require("raids");
+                else details["shots"]=raid.require("shots");
+            }
+            events.emplace_back(std::move(details));
         } else if (s.clock.incomeCollected && s.decisions.empty()) {
             auto m=e.legalActionMenu();
             if (m->size()!=1 || m->front().kind!="end_phase") throw std::runtime_error("Missing turn handoff");

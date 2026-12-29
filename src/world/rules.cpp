@@ -61,6 +61,7 @@ public:
 
     void beginTurn(State& s) const override {
         base->beginTurn(s);
+        updateRaiders(s);
         for (const auto& who:accounts(s)) if (who!=slot(s)) {
             Account as(s,who);
             beginEconomyTurn(s);
@@ -86,6 +87,7 @@ public:
                 }
             }
         }
+        commerceActions(s,out);
         if (s.battles.empty()) {
             relationActions(s,out,false);
             awardActions(s,out);
@@ -103,6 +105,7 @@ public:
 
     bool phaseComplete(const State& s) const override {
         if (s.clock.incomeCollected) return true;
+        if (s.clock.phase==Phase::Combat && rangingRaids(s)) return false;
         if (active(s,s.currentNation()) && !base->phaseComplete(s)) return false;
         const auto phase=s.clock.phase;
         if (phase==Phase::Production || phase==Phase::PlaceUnits) {
@@ -117,7 +120,8 @@ public:
 
     void apply(State& s,const Action& a) const override {
         if (a.kind.starts_with("world_")) {
-            if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+            if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
+                !commerceAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
             return;
         }
         if (a.kind.starts_with("economy_")) {
@@ -154,7 +158,7 @@ public:
             }
             const Id name=req.purpose.substr(6);
             if (!victoryRoll(s,name,faces.front()) &&
-                !relationRoll(s,name,data,faces))
+                !relationRoll(s,name,data,faces) && !commerceRoll(s,name,data,faces))
                 throw std::runtime_error("Unknown world roll: "+req.purpose);
             return;
         }
@@ -172,6 +176,7 @@ public:
 
     void finishTurn(State& s) const override {
         base->finishTurn(s);
+        clearRaids(s);
         diplomacyIncome(s);
         collect(s);
         if (slot(s)=="usa") endCalendar(s);

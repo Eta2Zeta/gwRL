@@ -840,8 +840,11 @@ std::vector<ZoneId> navalFacilitySeaZones(const State &s, const Id &id) {
 namespace {
 bool blockadedNow(const State &s, NationId nation, ZoneId sea) {
   std::map<Id, int> count;
+  auto counts = [&](const UnitState& u) {
+    return !s.isWorld() || !world::escorting(u) || world::option(s,"escort_blockade").asString()=="include";
+  };
   for (const auto &[id, u] : s.units)
-    if (u.zone == sea && unitClass(s, u, knownUnitClasses(s).surface_warship) &&
+    if (u.zone == sea && counts(u) && unitClass(s, u, knownUnitClasses(s).surface_warship) &&
         s.nations.at(u.owner).alliance)
       ++count[*s.nations.at(u.owner).alliance];
   for (const auto &[alliance, n] : count)
@@ -849,7 +852,7 @@ bool blockadedNow(const State &s, NationId nation, ZoneId sea) {
       bool enemy = false, opposed = false;
       for (const auto &[id, u] : s.units)
         if (u.zone == sea && unitClass(s, u, knownUnitClasses(s).surface_warship) &&
-            s.nations.at(u.owner).alliance == alliance)
+            counts(u) && s.nations.at(u.owner).alliance == alliance)
           enemy |= hostile(s, nation, u.owner);
       if (!enemy)
         continue;
@@ -858,7 +861,7 @@ bool blockadedNow(const State &s, NationId nation, ZoneId sea) {
             s.nations.at(u.owner).alliance != alliance) {
           for (const auto &[oid, other] : s.units)
             if (other.zone == sea && unitClass(s, other, knownUnitClasses(s).surface_warship) &&
-                s.nations.at(other.owner).alliance == alliance &&
+                counts(other) && s.nations.at(other.owner).alliance == alliance &&
                 hostile(s, other.owner, u.owner))
               opposed = true;
         }

@@ -174,6 +174,9 @@ bool available(const State &s, const UnitState &u, bool combat) {
       (!marked(u.turnFlags, mark::naval_screening_continuing) ||
        u.commitments.contains(mark::naval_combat)))
     return false;
+  if (s.isWorld() && (world::escorting(u) || world::raidCommitted(s,u) ||
+                      s.world.contains("escort_move:" + u.id)))
+    return false;
   if (waitingOnScreening(s, u.id))
     return false;
   for (const auto &[id, b] : s.battles)
