@@ -142,4 +142,10 @@ bool supplyIncome(State&);
 bool supplySurvived(const State&,const Id& key);
 SupplyRoute diplomacyRoute(const State&,NationId,NationId);
 bool airAidAction(State&,const Action&);
+void operationMenu(const State&,std::vector<Action>&);
+bool operationAction(State&,const Action&);
+void operationPlayed(State&,const Action&);
+void operationsBegin(State&);
+void operationsEnd(State&);
+void afterSequence(State&);
 } // namespace game::campaign::world

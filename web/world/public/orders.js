@@ -22,6 +22,8 @@ const words={
     world_offer_pact:"Offer pact",world_diplomacy:"Send a diplomat",world_accept_pact:"Accept pact",
     world_decline_pact:"Decline pact",world_break_pact:"Break pact",world_research:"Bonus research",
     world_call_to_arms:"Call to Arms",world_advance_technology:"Advance technology",world_place_award:"Place award",
+    world_blitzkrieg:"Blitzkrieg",world_barbarossa:"Operation Barbarossa",world_scorch_rail:"Destroy railroad",
+    world_scorch_facility:"Destroy facility",world_border_clash:"Border clash",
     land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
     land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
@@ -107,6 +109,16 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k==="world_blitzkrieg"){
+        detail.push("Second sequence for German land and air units. Save strategic rail for that sequence.");
+    }else if(k==="world_barbarossa"){
+        detail.push("Germany +1 attack and USSR −1 defense. The Soviet reply is limited to one German land zone.");
+    }else if(k==="world_border_clash"){
+        title="Clash at "+fmt(p.zone);
+        detail.push(fmt(p.unit),"One round · no capture or declaration");
+    }else if(k==="world_scorch_facility"||k==="world_scorch_rail"){
+        title="Scorched Earth · "+(p.facility?fmt(p.facility):fmt(path));
+        detail.push("Destroy permanently");
     }else if(k==="world_red_aid"){
         title="International Red Aid · "+fmt(p.zone);
         detail.push("Militia upgrade · "+fmt(path));

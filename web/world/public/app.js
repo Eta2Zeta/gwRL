@@ -120,6 +120,9 @@ function newGame(l) {
                 ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
                 ruling("danish","Soviet and German ships in the neutral Danish Straits",{warships:"Warships only",western:"Allow transports too"},"warships"),
                 ruling("approaches","Lend-lease through a partially blockaded port",{separate:"Check each entrance",joint:"Check the whole port"},"separate"),
+                ruling("barbarossa_bombing","Does bombing count toward the Soviet reply limit?",{exclude:"No · land attacks only",include:"Yes"},"exclude"),
+                ruling("barbarossa_blitz","Barbarossa bonus during Blitzkrieg",{first:"First sequence only",both:"Both sequences"},"first"),
+                ruling("rhine_clash","German–French border clashes",{pact:"Pact and attack on Poland",poland:"Attack on Poland alone"},"pact"),
                 ruling("free_french_interdiction","Free France may interdict at peace",{no:"No",yes:"Yes"},"no"),
                 ruling("attacked_raider","Attacked raiding battlecruiser",{eligible:"May still interdict",blocked:"Cannot interdict"},"eligible"),
                 ruling("escort_fire","Escort fire against interdiction",{once:"Once per escort",each:"Once per interdicting unit"},"once"),
@@ -187,6 +190,9 @@ function settingsView(config){
     const s=config.settings;
     return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
         line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Soviet reply after Barbarossa",s.barbarossa_bombing==="exclude"?"Land attacks":"Includes bombing"),
+        line("Barbarossa bonus",s.barbarossa_blitz==="first"?"First sequence":"Both sequences"),
+        line("Rhine clash",s.rhine_clash==="pact"?"Pact and Poland":"Poland only"),
         line("Free France may interdict at peace",pretty(s.free_french_interdiction)),
         line("Attacked battlecruiser",s.attacked_raider==="eligible"?"May interdict":"Cannot interdict"),
         line("Escort fire",s.escort_fire==="once"?"Once per escort":"Per attacker"),
@@ -319,7 +325,9 @@ function render() {
         return item;
     }));
     const head=snap.terminal?pretty(snap.score.winner)+" wins":snap.prompt?pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
-    const status=snap.terminal?"Game over":(yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor);
+    const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
+        " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
+    const status=snap.terminal?"Game over":(yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
     const instruction=snap.terminal?"Final scores are recorded.":snap.prompt?
         (yourTurn?"Choose how to resolve this decision.":"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
@@ -447,7 +455,8 @@ function confirmOrder(order,all=[order]) {
     board.preview(order.route);
     const phase=a.kind==="end_phase";
     const title=phase?(snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
-    const irreversible=phase||a.kind.includes("declare_war")||a.kind.includes("break_pact");
+    const irreversible=phase||a.kind.includes("declare_war")||a.kind.includes("break_pact")||
+        a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa";
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
         "You won’t be able to return to this phase."):order.note;
     let chosen=order;

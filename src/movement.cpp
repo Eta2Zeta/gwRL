@@ -613,8 +613,13 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       if (!friendly && i + 1 < r.path.size())
         return fail("Enemy land ends ordinary movement; resolve combat before "
                     "blitzing");
-      if (!friendly && u.type == knownUnitTypes(s).militia)
-        return fail("Militia cannot attack");
+      if (!friendly && u.type == knownUnitTypes(s).militia &&
+          (!s.isWorld() || !world::militiaAttack(s,u.owner,b)))
+        return fail("Militia need a land partner in Soviet Home Country");
+      if (s.isWorld() && r.combat && isNation(s,u.owner,"ussr") && !world::germanTargetAllowed(s,b))
+        return fail("Soviet counterattack already committed");
+      if (s.isWorld() && i+1<r.path.size() && world::secondSequence(s) &&
+          !enterableThisTurn(s,u.owner,b)) return fail("Blitzkrieg cannot transit a fresh conquest");
       if (!friendly && r.combat && landAttackedByPartner(s, u.owner, b))
         return fail(partnerAttackedLand);
       if (!r.combat && !enterableThisTurn(s, u.owner, b))
@@ -622,8 +627,11 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       const auto approach = borderApproach(s, a, b);
       auto all = approach.nodeTerrain;
       all.insert(approach.borderTerrain.begin(), approach.borderTerrain.end());
+      const bool dak=s.isWorld() && world::africaCorps(s,r.unit);
+      if (dak) all.erase("desert");
       if (r.mode == MovementMode::Blitz) {
-        const auto originTerrain = terrains(node(s, a).find("terrain"));
+        auto originTerrain = terrains(node(s, a).find("terrain"));
+        if (dak) originTerrain.erase("desert");
         if (restrictedTerrain(all) || restrictedTerrain(originTerrain) ||
             truth(node(s, a), "is_city") ||
             opposingFortification(s, u.owner, a, b))

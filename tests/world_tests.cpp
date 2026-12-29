@@ -4,6 +4,7 @@
 #include "game/economy.hpp"
 #include "game/movement.hpp"
 #include "game/naval.hpp"
+#include "game/land_combat.hpp"
 #include "game/politics.hpp"
 #include <algorithm>
 #include <iostream>
@@ -201,6 +202,144 @@ void passages(State s) {
     Engine submarineCanal(s,worldRules(),8);
     play(submarineCanal,"world_special_sailing","ussr",{{"unit",baltic},{"destination","sea_a9"}});
     check(submarineCanal.state().units.at(baltic).movementRemaining==0,"Baltic shortcut left movement");
+}
+
+void drain(Engine& game,int limit=120) {
+    for (int i=0;i<limit;++i) {
+        if (game.state().chance) {game.resolveChance(); continue;}
+        if (game.state().decisions.empty() && game.state().battles.empty()) return;
+        const auto menu=game.legalActions();
+        check(!menu.empty(),"Battle stalled");
+        if (!game.state().decisions.empty()) game.step(menu.front());
+        else {
+            bool moved=false;
+            for (const auto& a:menu) if (a.parameters.find("battle") &&
+                (a.kind.ends_with("battle") || a.kind.starts_with("land_progress"))) {
+                game.step(a);moved=true;break;
+            }
+            check(moved,"Missing battle progress");
+        }
+    }
+    throw std::runtime_error("Battle did not settle before limit");
+}
+
+void nationalOperations(State s) {
+    const auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france"),su=nationNumber(s,"ussr");
+    const auto origin=zoneNumber(s,"land_ger_bavaria"),target=zoneNumber(s,"land_fra_alsace_lorraine");
+    moveClock(s,4,0,Phase::CombatMovement);
+    s.world["poland_attacked"]=num(1);
+    s.world["signed:molotov"]=num(1);
+    Engine clashGame(s,worldRules(),1);
+    const Id one=matching(*clashGame.legalActionMenu(),"world_border_clash","germany",
+        {{"zone","land_fra_alsace_lorraine"}}).parameters.require("unit").asString();
+    play(clashGame,"world_border_clash","germany",{{"unit",one}});
+    const auto two=matching(*clashGame.legalActionMenu(),"world_border_clash","germany",
+        {{"zone","land_fra_alsace_lorraine"}}).parameters.require("unit").asString();
+    play(clashGame,"world_border_clash","germany",{{"unit",two}});
+    const auto& b=clashGame.state().battles.begin()->second;
+    check(clashGame.state().units.at(one).zone==origin && clash(clashGame.state(),b),"Clash moved troops");
+    const auto infantry=*std::find_if(b.defenders.begin(),b.defenders.end(),[&](const auto& id) {
+        return s.units.at(id).type==knownUnitTypes(s).infantry;
+    });
+    check(landCombatStats(clashGame.state(),b,infantry,false,1).threshold==7 &&
+          landCombatStats(clashGame.state(),b,infantry,false,2).threshold==4,"Maginot infantry modifier");
+    play(clashGame,"end_phase");
+    auto miss=clashGame.clone();
+    miss.setDiceTapeForTesting(std::vector<int>(24,12));
+    drain(miss);
+    play(miss,"end_phase");
+    check(miss.state().units.at(one).zone==origin && !offered(miss,"movement_route",one) &&
+        miss.state().territories.at(target).possessor==france,"Clash led to movement or capture");
+    play(clashGame,"land_begin_battle");
+    const auto& pending=clashGame.state();
+    check(pending.chance && pending.chance->dice.size()==2,"Maginot first strike");
+    clashGame.setDiceTapeForTesting({6,7});
+    clashGame.resolveChance();
+    play(clashGame,"land_take_casualty");
+    play(clashGame,"land_take_casualty");
+    drain(clashGame);
+    check(!clashGame.state().units.contains(one) && !clashGame.state().units.contains(two) &&
+        !clashGame.state().nations.at(germany).atWarWith.contains(france),"Clash casualties or declaration");
+
+    auto east=s;
+    moveClock(east,4,3,Phase::CombatMovement);
+    Engine khalkhin(east,worldRules(),4);
+    play(khalkhin,"world_border_clash","japan",{{"zone","land_usr_chita"}});
+    play(khalkhin,"end_phase");
+    khalkhin.setDiceTapeForTesting(std::vector<int>(24,12));
+    drain(khalkhin);
+    check(!khalkhin.state().nations.at(su).atWarWith.contains(nationNumber(s,"japan")),"Clash began general war");
+    east.world["pact:nonaggression"]=num(1);
+    check(!offered(Engine(east,worldRules(),1),"world_border_clash"),"Pact allowed border clash");
+
+    Engine blitz(s,worldRules(),2);
+    interrupt(blitz,"politics_declare_war","germany",{{"target","ussr"}});
+    drain(blitz);
+    play(blitz,"world_barbarossa");
+    play(blitz,"world_blitzkrieg");
+    const auto first=blitz.state();
+    auto fighting=first;
+    const auto moscow=zoneNumber(s,"land_usr_moscow");
+    const auto armor=addUnit(fighting,"germany","medium_armor","land_usr_moscow","testArmor");
+    const auto russian=addUnit(fighting,"ussr","infantry","land_usr_moscow","testInfantry");
+    BattleState battle;
+    battle.zone=moscow;battle.attacker=germany;battle.defender=su;
+    battle.attackers={armor};battle.defenders={russian};
+    battle.data=O{{"origins",O{{armor,"land_usr_kaluga_oblast"}}}};
+    const int attack=catalogStats(fighting,fighting.units.at(armor).type,0,germany,moscow).attack.value();
+    check(landCombatStats(fighting,battle,armor,true,1).threshold==attack-1 &&
+          landCombatStats(fighting,battle,russian,false,2).threshold==4,
+          "First sequence should have Barbarossa and city penalty");
+    fighting.world["sequence_two"]=num(5);
+    check(landCombatStats(fighting,battle,armor,true,1).threshold==attack-1 &&
+          landCombatStats(fighting,battle,armor,true,2).threshold==attack &&
+          landCombatStats(fighting,battle,russian,false,2).threshold==5,
+          "Second sequence must retain the river penalty but waive the city penalty");
+    play(blitz,"end_phase");
+    play(blitz,"end_phase");
+    for (const auto& a:blitz.legalActions()) if (a.kind=="movement_route")
+        check(a.parameters.require("mode").asString()=="ordinary","Strategic move during first sequence");
+    play(blitz,"end_phase");
+    check(blitz.state().clock.phase==Phase::CombatMovement && secondSequence(blitz.state()) &&
+        blitz.state().clock.playerTurnSerial==s.clock.playerTurnSerial && !offered(blitz,"naval_start_move") &&
+        !offered(blitz,"world_blitzkrieg"),"Incorrect Blitzkrieg replay");
+    auto saved=Engine::restore(s.definition,worldRules(),blitz.serialize());
+    play(saved,"end_phase");play(saved,"end_phase");play(saved,"end_phase");
+    check(saved.state().clock.phase==Phase::PlaceUnits &&
+          saved.state().nations.at(germany).treasury==first.nations.at(germany).treasury,
+          "Second sequence duplicated income or created a third");
+    moveClock(s,10,0,Phase::CombatMovement);
+    check(!offered(Engine(s,worldRules(),1),"world_blitzkrieg"),"Blitzkrieg after June 1941");
+}
+
+void sovietDefense(State s) {
+    const auto su=nationNumber(s,"ussr"),germany=nationNumber(s,"germany");
+    conflict(s,"ussr","germany");
+    s.world["income:ussr"]=num(46);
+    const auto a=zoneNumber(s,"land_usr_western_ukraine"),b=zoneNumber(s,"land_usr_eastern_ukraine");
+    const auto c=zoneNumber(s,"land_usr_southern_ukraine");
+    s.territories.at(b).possessor=s.territories.at(c).possessor=germany;
+    const auto soldier=addUnit(s,"ussr","infantry","land_usr_western_ukraine","rifleman");
+    const auto militia=addUnit(s,"ussr","militia","land_usr_western_ukraine","volunteer");
+    const auto other=addUnit(s,"ussr","militia","land_usr_western_ukraine","secondvolunteer");
+    moveClock(s,8,2,Phase::CombatMovement);
+    s.world["soviet_limit"]=num(9);
+    Engine game(s,worldRules(),41);
+    check(!validateRoute(s,{militia,{a,b},MovementMode::Ordinary,true}).allowed,"Lone militia attacked");
+    play(game,"movement_route","ussr",{{"unit",soldier},{"path",A{"land_usr_western_ukraine","land_usr_eastern_ukraine"}}});
+    check(!germanTargetAllowed(game.state(),c),"Two counterattack zones");
+    play(game,"movement_route","ussr",{{"unit",militia},{"path",A{"land_usr_western_ukraine","land_usr_eastern_ukraine"}}});
+    check(!validateRoute(game.state(),{other,{a,b},MovementMode::Ordinary,true}).allowed,"Militia shared a partner");
+    const auto& battle=game.state().battles.begin()->second;
+    check(landCombatStats(game.state(),battle,militia,true,2).threshold==1,"Soviet militia attack value");
+    moveClock(s,9,2,Phase::Combat);
+    Engine earth(s,worldRules(),3);
+    const auto action=matching(*earth.legalActionMenu(),"world_scorch_rail");
+    earth.step(action);
+    check(!earth.state().rails.contains(action.parameters.require("rail").asString()),"Scorched rail remained");
+    const auto factory=matching(*earth.legalActionMenu(),"world_scorch_facility","ussr",{{"zone","land_usr_kiev"}});
+    earth.step(factory);
+    check(!earth.state().facilities.contains(factory.parameters.require("facility").asString()),"Scorched facility remained");
 }
 
 void americanWaters(State s) {
@@ -733,6 +872,8 @@ int main() {
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);
+        nationalOperations(s);
+        sovietDefense(s);
         politicsAndControl(s);
         frenchSurrender(s);
         treatyAndVictory(s);

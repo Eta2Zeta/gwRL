@@ -280,8 +280,6 @@ bool successionRoll(State& s,const Id& kind,const V& context,const std::vector<i
 }
 
 void endEvents(State& s) {
-    const auto id=slot(s);
-    if (id=="france" && (war(s,id,"germany")||war(s,id,"italy"))) increment(s,"france_war_turns");
     for (const auto& who:accounts(s)) {
         const auto n=nation(s,who);
         std::vector<Id> required;

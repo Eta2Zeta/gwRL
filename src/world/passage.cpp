@@ -22,6 +22,8 @@ bool hostile(const State& s,NationId a,NationId b) {
 }
 bool permit(const State& s,NationId n,NationId holder,const Id& passage) {
     if (n==holder) return true;
+    if (isNation(s,n,"germany") && isNation(s,holder,"ussr") && treaty(s,"molotov") &&
+        passage=="canal_baltic_white_sea") return true;
     const auto grantor=controller(s,holder);
     if (hostile(s,n,holder) || hostile(s,n,grantor)) return false;
     return n==grantor || politicallyFriendly(s,n,holder) ||
@@ -227,7 +229,7 @@ bool specialSailing(const State& s,const UnitState& u,ZoneId to) {
             !militiaCanLandFrom(s,{u.id},{to})) return false;
     if ((from=="sea_a9" && dest=="sea_p1") || (from=="sea_p1" && dest=="sea_a9"))
         return !done(s,"north:"+slot(s)) && (actor=="ussr" || (!war(s,"ussr",actor) &&
-               get(s,"transit:route_northern_sea:ussr:"+actor)));
+               (get(s,"transit:route_northern_sea:ussr:"+actor) || (actor=="germany" && treaty(s,"molotov")))));
     return ((from=="sea_a9" && dest=="sea_a14") || (from=="sea_a14" && dest=="sea_a9")) &&
         s.clock.phase==Phase::NonCombatMovement && unitClass(s,u,knownUnitClasses(s).submarine) &&
         !done(s,"baltic:"+slot(s)) && balticOpen(s,u.owner,false);

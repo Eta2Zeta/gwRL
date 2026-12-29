@@ -1,4 +1,5 @@
 #include "game/air.hpp"
+#include "game/world.hpp"
 #include "game/campaign.hpp"
 #include "game/catalog.hpp"
 #include "game/naval.hpp"
@@ -616,7 +617,10 @@ void Engine::endPhase() {
         case Phase::Production: state_.clock.phase = Phase::CombatMovement; return;
         case Phase::CombatMovement: state_.clock.phase = Phase::Combat; return;
         case Phase::Combat: state_.clock.phase = Phase::NonCombatMovement; return;
-        case Phase::NonCombatMovement: state_.clock.phase = Phase::PlaceUnits; return;
+        case Phase::NonCombatMovement:
+            state_.clock.phase = state_.isWorld() && world::repeatMovement(state_) ?
+                Phase::CombatMovement : Phase::PlaceUnits;
+            return;
         case Phase::PlaceUnits: break;
     }
     if (!state_.clock.incomeCollected) {

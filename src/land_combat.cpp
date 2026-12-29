@@ -108,7 +108,7 @@ bool operational(const State &s, const BattleState &b, const Id &id) {
     if (!s.units.contains(id))
         return false;
     const auto &u = s.units.at(id);
-    if (u.zone != b.zone && !(marked(b.flags, mark::attrition) &&
+    if (u.zone != b.zone && !((marked(b.flags, mark::attrition) || world::clash(s,b)) &&
                               std::find(b.attackers.begin(), b.attackers.end(), id) != b.attackers.end()))
         return false;
     auto used = u.turnFlags.find(mark::air_battle_turn);
@@ -171,6 +171,13 @@ std::vector<Id> protectedAttackers(const State &s, const BattleState &b, const F
             out.push_back(id);
     return out;
 }
+bool maginotApproach(const State& s,const BattleState& b,const Id& unit) {
+    if (!s.isWorld() || !s.units.contains(unit) || !ground(s,s.units.at(unit))) return false;
+    for (const auto& [id,f]:s.facilities)
+        if (f.zone==b.zone && world::maginot(s,f) && fortBorder(s,f,approach(s,b,unit))) return true;
+    return false;
+}
+
 bool fortActive(const State &s, const BattleState &b) {
     if (marked(b.flags, mark::ignore_fortification))
         return false;
@@ -316,6 +323,8 @@ std::vector<Id> eligibleHits(const State &s, const BattleState &b, const V &hit)
         v.erase(std::remove_if(v.begin(),v.end(),[&](const Id &id){
             return !doubleAmphibiousCasualty(s,b,id);
         }),v.end());
+    if (const auto* extra=hit.find("maginot_extra");extra && extra->asBool())
+        std::erase_if(v,[&](const Id& id){return !maginotApproach(s,b,id);});
     if (side && marked(b.flags,mark::amphibious_assault)) {
         const bool assaulting=std::any_of(v.begin(),v.end(),[&](const Id &id){
             return ground(s,s.units.at(id)) && amphibious(s.units.at(id));
@@ -632,6 +641,7 @@ A unitShots(State &s, BattleState &b, const Id &which, int round) {
                 std::vector<Id> eligible;
                 for (const auto &[fid, f] : s.facilities)
                     if (f.zone == b.zone) {
+                        if (s.isWorld() && *stats.threshold==baseline+3 && !world::maginot(s,f)) continue;
                         auto p = protectedAttackers(s, b, f);
                         eligible.insert(eligible.end(), p.begin(), p.end());
                     }
@@ -682,7 +692,8 @@ void shoot(State &s, BattleState &b, const Id &which) {
                 if (doctrine)
                     continue;
                 for (int n = 0; n < 2; ++n)
-                    addShot(shots, id, nationName(s, b.defender), true, 5, 0, {}, {{"eligible", ids(eligible)}});
+                    addShot(shots, id, nationName(s, b.defender), true, world::maginot(s,f)?6:5,
+                            0, {}, {{"eligible", ids(eligible)}});
                 for (const auto &unit : eligible)
                     if (s.units.contains(unit))
                         s.units.at(unit).turnFlags[mark::crossed_enemy_fortification] = 1;
@@ -696,6 +707,11 @@ void shoot(State &s, BattleState &b, const Id &which) {
 void finishPostBattle(State &s, BattleState &b) {
     if (s.chance || !s.decisions.empty())
         return;
+    if (world::clash(s,b)) {
+        b.flags[mark::finished]=1;
+        b.stage="finished";
+        return;
+    }
     if (string(b, "result") == "attacker_wins" && !marked(b.flags, mark::blitz_pairing_done)) {
         const auto armor = blitzEligible(s, b);
         auto pairs = object(b, "blitz_pairs");
@@ -742,6 +758,7 @@ void finishBattle(State &s, BattleState &b, const Id &result) {
     if (result=="attacker_wins" && integer(b,"round",1)==1 && marked(b.flags,mark::amphibious_assault))
         releaseAmphibiousReserves(s,b.id);
     put(b, "result", V(result));
+    if (world::clash(s,b)) { finishPostBattle(s,b);return; }
     b.stage = "post_capture";
     const auto alive = living(s, b, true);
     if (result == "attacker_wins" && !marked(b.flags, mark::capture_done)) {
@@ -975,6 +992,7 @@ void advance(State &s, BattleState &b) {
         pruneUnits(s, b);
         if (integer(b, "round", 1) == 1 && marked(b.flags, mark::amphibious_assault))
             releaseAmphibiousReserves(s, b.id);
+        if (world::clash(s,b)) { finishBattle(s,b,"clash_complete");return; }
         if (marked(b.flags, mark::attrition)) {
             finishBattle(s, b, "attrition_complete");
             return;
@@ -1058,6 +1076,11 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
     LandCombatStats result;
     result.threshold = attacking ? base.attack : base.defense;
     result.dice = attacking ? base.attackDice : base.defenseDice;
+    if (s.isWorld() && attacking && u.type==knownUnitTypes(s).militia &&
+        isNation(s,u.owner,"ussr") && nationFaction(s,u.owner).homeZones.contains(b.zone)) {
+        result.threshold=1;
+        result.dice=1;
+    }
     if (has(s, u, knownUnitClasses(s).anti_aircraft_artillery_class)) {
         result.threshold = std::nullopt;
         result.dice = 0;
@@ -1080,6 +1103,11 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
     if (!result.threshold)
         return result;
     int positive = 0, negative = 0, extra = 0;
+    if (s.isWorld() && world::barbarossa(s) && isNation(s,b.attacker,"germany") &&
+        isNation(s,b.defender,"ussr") && !world::clash(s,b)) {
+        if (attacking && u.owner==b.attacker) ++extra;
+        if (!attacking && u.owner==b.defender) --extra;
+    }
     auto bonus = [&](int n) {
         if (n > 0)
             positive = std::max(positive, n);
@@ -1106,7 +1134,7 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
             if (!attacking && mountain)
                 bonus(1);
         }
-        if (t.contains("desert")) {
+        if (t.contains("desert") && !(s.isWorld() && world::africaCorps(s,id))) {
             if (attacking && u.type != knownUnitTypes(s).foreign_legion)
                 bonus(-1);
             if (attacking && u.type == knownUnitTypes(s).foreign_legion)
@@ -1126,7 +1154,8 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
         if (!attacking && surrounded && !marked(u.turnFlags, mark::scrambled))
             bonus(-1);
         if (!surrounded) {
-            if (attacking && has(s, u, knownUnitClasses(s).vehicle_class))
+            if (attacking && has(s, u, knownUnitClasses(s).vehicle_class) &&
+                !(s.isWorld() && isNation(s,u.owner,"germany") && world::secondSequence(s)))
                 bonus(-2);
             if (!attacking && has(s, u, knownUnitClasses(s).infantry_class)) {
                 bonus(1);
@@ -1135,8 +1164,11 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
             }
         }
     }
-    if (!attacking && round == 1 && has(s, u, knownUnitClasses(s).infantry_class) && fortActive(s, b))
+    if (!attacking && round == 1 && has(s, u, knownUnitClasses(s).infantry_class) && fortActive(s, b)) {
         bonus(2);
+        if (s.isWorld()) for (const auto& [fid,f]:s.facilities)
+            if (f.zone==b.zone && world::maginot(s,f) && !protectedAttackers(s,b,f).empty()) bonus(3);
+    }
     if (!attacking && u.owner == knownNations(s).japan && has(s, u, knownUnitClasses(s).infantry_class) &&
         nationFaction(s, u.owner).homeZones.contains(b.zone))
         extra += 1;
@@ -1171,7 +1203,7 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
     // A bombing mission against the zone is a combat of its own, resolved before
     // or after this one as the attacker chooses (RB 9.1, page 54; 10.1, page 61).
     for (auto &[id, b] : s.battles)
-        if (b.zone == zone && b.attacker == attacker && !marked(b.flags, mark::attrition) &&
+        if (b.zone == zone && b.attacker == attacker && !world::clash(s,b) && !marked(b.flags, mark::attrition) &&
             !marked(b.flags, mark::air_mission) && !marked(b.flags, mark::naval_battle) &&
             !marked(b.flags, mark::amphibious_preparation) && !marked(b.flags, mark::finished)) {
             auto o = object(b, "origins");
@@ -1297,6 +1329,11 @@ void beginLandBattle(State &s, const Id &id) {
         advance(s, b);
         return;
     }
+    if (world::clash(s,b)) {
+        setStage(b,"awaiting_air_defence");
+        advance(s,b);
+        return;
+    }
     preparePortLandDefence(s, id);
     if (b.attacker == knownNations(s).japan && marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, b.zone))) &&
         !marked(s.nations.at(nationNumber(s, "japan")).turnFlags, mark::surprise_attack_used)) {
@@ -1328,10 +1365,11 @@ std::vector<Id> blitzEligible(const State &s, const BattleState &b) {
     auto t = terrain(node(s, b.zone).find("terrain"));
     for (const auto &x :
          {"mountain", "mountains", "desert", "jungle", "marsh", "tundra", "ice", "tundra/ice"})
-        if (t.contains(x))
+        if (t.contains(x) && !(s.isWorld() && Id(x)=="desert"))
             return out;
     for (const auto &id : living(s, b, true)) {
         const auto &u = s.units.at(id);
+        if (s.isWorld() && t.contains("desert") && !world::africaCorps(s,id)) continue;
         if (!u.movementRemaining || *u.movementRemaining < 1 ||
             marked(u.turnFlags, mark::crossed_enemy_fortification) || airborne(u) || amphibious(u))
             continue;
@@ -1499,8 +1537,10 @@ void LandCombatRules::apply(State &s, const Action &a) const {
         const auto &currentHit=hits.at(static_cast<std::size_t>(hitIndex));
         const bool extraHit=currentHit.find("amphibious_extra") &&
                             currentHit.require("amphibious_extra").asBool();
-        const bool doubleLoss=currentHit.require("victim_attacker").asBool() && !extraHit &&
-                              doubleAmphibiousCasualty(s,b,unit);
+        const bool original=currentHit.require("victim_attacker").asBool() && !extraHit &&
+                            !currentHit.find("maginot_extra");
+        const bool line=original && maginotApproach(s,b,unit);
+        const bool doubleLoss=original && (line || doubleAmphibiousCasualty(s,b,unit));
         if (!targeted && std::find(b.defenders.begin(), b.defenders.end(), unit) != b.defenders.end()) {
             bool other = false;
             for (const auto &d : living(s, b, false))
@@ -1525,7 +1565,7 @@ void LandCombatRules::apply(State &s, const Action &a) const {
         if (doubleLoss) {
             auto extra=currentHit.asObject();
             extra["targeted"]=V(false); extra["target_classes"]=V(A{});
-            extra["amphibious_extra"]=V(true);
+            extra[line?"maginot_extra":"amphibious_extra"]=V(true);
             hits.insert(hits.begin()+hitIndex+1,V(std::move(extra)));
             put(b,"hits",V(std::move(hits)));
         }

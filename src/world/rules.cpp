@@ -63,6 +63,7 @@ public:
         base->beginTurn(s);
         updateRaiders(s);
         resetSupply(s);
+        operationsBegin(s);
         for (const auto& who:accounts(s)) if (who!=slot(s)) {
             Account as(s,who);
             beginEconomyTurn(s);
@@ -94,6 +95,7 @@ public:
             relationActions(s,out,false);
             awardActions(s,out);
         }
+        operationMenu(s,out);
         return out;
     }
 
@@ -126,7 +128,9 @@ public:
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
                 !commerceAction(s,a) && !passageAction(s,a) &&
-                !shipmentAction(s,a) && !airAidAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a))
+                throw std::runtime_error("Unknown world action: "+a.kind);
+            operationPlayed(s,a);
             return;
         }
         if (a.kind.starts_with("economy_")) {
@@ -150,6 +154,7 @@ public:
             economicEvent(s,a,start,finish);
             afterEconomy(s,a);
         } else base->apply(s,a);
+        operationPlayed(s,a);
     }
 
     void applyChance(State& s,const ChanceRequest& req,const ChanceOutcome& outcome) const override {
@@ -180,12 +185,15 @@ public:
             monroeEnd(s);
         if (s.clock.phase==Phase::NonCombatMovement) reviewWall(s);
         if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
+            afterSequence(s);
+        if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
             afterCombat(s);
     }
 
     void finishTurn(State& s) const override {
         base->finishTurn(s);
         clearRaids(s);
+        operationsEnd(s);
         diplomacyIncome(s);
         collect(s);
         if (slot(s)=="usa") endCalendar(s);

@@ -664,7 +664,8 @@ void State::validate(std::size_t historyFrom) const {
         require(isWorld() && !world.empty(), "World state disagrees with scenario");
         require(clock.nationIndex >= 0 && size_t(clock.nationIndex) < definition->turnOrder.size(),
                 "Invalid world cursor");
-        require(!world.contains("account"), "An account selector cannot persist between actions");
+        require(!world.contains("account") && !world.contains("med_factory_probe") && !world.contains("release_shipment"),
+                "Transient world access cannot persist between actions");
         for (const auto& [key, value] : world) validateJsonNumbers(value);
     }
     const auto& nodes=definition->geography.require("nodes").asObject();

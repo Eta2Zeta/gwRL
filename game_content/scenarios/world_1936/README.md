@@ -73,6 +73,29 @@ engine with these world-specific decisions.
 See [naval passage](../../../docs/rules/naval_geography.md#world-game)
 for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
 
+## Land operations
+
+[National operations](../../../src/world/operations.cpp) use the
+[land combat engine](../../../src/land_combat.cpp).
+
+- Select **Blitzkrieg** before July 1941 in Combat Movement. The second
+  sequence resets German land and air movement, permits strategic rail
+  and removes the vehicle city penalty (RB §15.1 p102, RCL-048, 070).
+  **Barbarossa** applies to the first sequence by default. The Soviet
+  reply is limited to one German land zone, with strategic bombing
+  excluded. Both interpretations are configurable (Germany p4,
+  RCL-081, 095).
+- A **Border clash** lasts one round without movement or capture. Japan
+  and the USSR require the named borders and no non-aggression pact.
+  The German–French border requires the Polish attack and, by default,
+  a signed Molotov–Ribbentrop Pact (RB §§6.4 p41, 10.5.2 pp64–65,
+  Germany and France p1, RCL-009). The Maginot Line applies only on
+  its original approach (RB §13.2.6 p97, RCL-102).
+- For a Soviet militia attack, send another land unit into the same
+  homeland battle first. Scorched Earth removes a facility or rail
+  border in Combat. Clear berthed ships before destroying a port
+  (USSR pp5–6, RB §§13.2.8 p98 and 15.3 p104).
+
 ## Convoys
 
 [Commerce](../../../src/world/commerce.cpp) uses the printed lines and

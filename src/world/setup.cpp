@@ -23,7 +23,9 @@ O settings(const O& input, const V& setup) {
              {"arctic","bonus"}, {"escort_blockade","exclude"},
              {"danish","warships"}, {"approaches","separate"},
              {"free_french_interdiction","no"}, {"attacked_raider","eligible"},
-             {"escort_fire","once"}, {"interdiction","sender"}};
+             {"escort_fire","once"}, {"interdiction","sender"},
+             {"barbarossa_bombing","exclude"}, {"barbarossa_blitz","first"},
+             {"rhine_clash","pact"}};
     const std::map<Id,std::set<Id>> choices{
         {"islands",{"fec","great_britain"}}, {"australia",{"asia","separate","none"}},
         {"rivers",{"transfer","continuous"}}, {"panama",{"north_america","south_america"}},
@@ -31,7 +33,8 @@ O settings(const O& input, const V& setup) {
         {"escort_blockade",{"exclude","include"}}, {"danish",{"warships","western"}},
         {"approaches",{"separate","joint"}}, {"free_french_interdiction",{"no","yes"}},
         {"attacked_raider",{"eligible","blocked"}}, {"escort_fire",{"once","each"}},
-        {"interdiction",{"sender","alliance"}}};
+        {"interdiction",{"sender","alliance"}}, {"barbarossa_bombing",{"exclude","include"}},
+        {"barbarossa_blitz",{"first","both"}}, {"rhine_clash",{"pact","poland"}}};
     for (const auto& zone : setup.require("islands_pending_ruling").asArray())
         values[zone.asString()] = "fec";
     for (const auto& [key,v] : input) {

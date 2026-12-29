@@ -209,6 +209,10 @@ void onDeclaration(State& s,NationId actor,NationId target) {
     const auto& other=s.nations.at(target);
     s.world["aggression:"+a]=num(1);
     s.world["declared:"+a+":"+b]=num(round(s));
+    if (a=="germany" && b=="ussr" && !get(s,"barbarossa_used")) {
+        const bool now=slot(s)=="germany" && (s.clock.phase==Phase::Production || s.clock.phase==Phase::CombatMovement);
+        s.world["barbarossa_due"]=num(s.completedTurns.at(actor)+(now ? 1 : slot(s)=="germany" ? 2 : 1));
+    }
     if (side(s,actor,"comintern") && other.alliance=="allies") s.world["comintern_attacked_allies"]=num(1);
     if (commonwealth(b)) for (auto c:{"great_britain","fec","anzac"}) pairWar(s,actor,nation(s,c));
     if (commonwealth(a)) for (auto c:{"great_britain","fec","anzac"}) pairWar(s,nation(s,c),target);
