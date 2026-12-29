@@ -1,4 +1,5 @@
 #include "game/naval.hpp"
+#include "game/world.hpp"
 #include "game/air.hpp"
 #include "game/catalog.hpp"
 #include "game/politics.hpp"
@@ -670,7 +671,10 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
         const bool inPort = string(b, "context") == "port_attack" && b.data.find("facility") &&
             s.facilities.contains(string(b, "facility")) && s.units.contains(id) &&
             s.units.at(id).zone == s.facilities.at(string(b, "facility")).zone;
-        require(s.units.contains(id) && (s.units.at(id).zone == zone || inPort) && hostile(s, attacker, s.units.at(id).owner),
+        const bool monroe=s.isWorld() && context=="monroe" && s.units.contains(id) &&
+            world::usMonroeTarget(s,attacker,zone) && s.nations.at(s.units.at(id).owner).alliance=="comintern";
+        require(s.units.contains(id) && (s.units.at(id).zone == zone || inPort) &&
+                (monroe || hostile(s, attacker, s.units.at(id).owner)),
                 "Invalid naval defender");
         if (!b.defender.valid()) b.defender = s.units.at(id).owner;
     }
@@ -799,6 +803,8 @@ bool applyNavalCombatAction(State& s, const Action& a) {
             for (const auto& cargo : u.cargo) s.units.at(cargo).zone = b.zone;
             u.commitments.insert(MarkKey(mark::naval_scramble_origin, facility)); u.turnFlags[mark::naval_combat_turn] = static_cast<int>(s.clock.playerTurnSerial + 1);
             b.defenders.push_back(unit);
+            if (s.isWorld() && world::shoreGuns(s,{unit},f.zone,b.zone,facility,{{"task","scramble"}}))
+                return true;
         }
         advance(s, b); return true;
     }

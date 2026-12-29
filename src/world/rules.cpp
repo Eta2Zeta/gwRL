@@ -88,6 +88,7 @@ public:
             }
         }
         commerceActions(s,out);
+        passageActions(s,out,false);
         if (s.battles.empty()) {
             relationActions(s,out,false);
             awardActions(s,out);
@@ -100,6 +101,7 @@ public:
             s.flags.value(mark::strategic_naval_movement_in_progress)) return {};
         auto out=base->interrupts(s);
         relationActions(s,out,true);
+        passageActions(s,out,true);
         return out;
     }
 
@@ -121,7 +123,7 @@ public:
     void apply(State& s,const Action& a) const override {
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
-                !commerceAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+                !commerceAction(s,a) && !passageAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
             return;
         }
         if (a.kind.starts_with("economy_")) {
@@ -158,7 +160,8 @@ public:
             }
             const Id name=req.purpose.substr(6);
             if (!victoryRoll(s,name,faces.front()) &&
-                !relationRoll(s,name,data,faces) && !commerceRoll(s,name,data,faces))
+                !relationRoll(s,name,data,faces) && !commerceRoll(s,name,data,faces) &&
+                !passageRoll(s,name,data,faces))
                 throw std::runtime_error("Unknown world roll: "+req.purpose);
             return;
         }
@@ -169,6 +172,8 @@ public:
     void finishPhase(State& s) const override {
         if (s.clock.incomeCollected) return;
         base->finishPhase(s);
+        if (s.clock.phase==Phase::CombatMovement || s.clock.phase==Phase::NonCombatMovement)
+            monroeEnd(s);
         if (s.clock.phase==Phase::NonCombatMovement) reviewWall(s);
         if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
             afterCombat(s);

@@ -1,4 +1,5 @@
 #include "game/air.hpp"
+#include "game/world.hpp"
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
 #include "game/land_combat.hpp"
@@ -194,7 +195,8 @@ std::map<ZoneId, std::vector<ZoneId>> flightPaths(const State &s, const Id &id, 
                 const auto owner = s.territories.at(to).possessor;
                 access = owner && (friendly(s, u.owner, *owner) || hostile(s, u.owner, *owner));
             }
-            if (paths.contains(to) || !access)
+            if (paths.contains(to) || !access ||
+                (s.isWorld() && !rocketRange && !world::mayFlyOver(s,u.owner,z,to)))
                 continue;
             auto path = p;
             path.push_back(to);
@@ -689,7 +691,8 @@ FlightResult validateFlight(const State &s, const Id &id, const std::vector<Zone
     for (std::size_t i = 1; i < path.size(); ++i) {
         if (!adjacent(s, path[i - 1], path[i]))
             return {false, "Nonadjacent flight", cost};
-        if (!aircraftFlightAccess(s, u.owner, path[i], combat))
+        if (!aircraftFlightAccess(s, u.owner, path[i], combat) ||
+            (s.isWorld() && !world::mayFlyOver(s,u.owner,path[i-1],path[i])))
             return {false, "Overflight permission denied", cost};
         if (enemyFighter(s, u.owner, path[i]) && !(attackDestination && i + 1 == path.size()))
             return {false, "Enemy fighters block overflight", cost};

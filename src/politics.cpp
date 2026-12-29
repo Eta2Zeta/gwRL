@@ -673,6 +673,10 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
     if(defender&&s.politics.chineseTruce&&((attacker== knownNations(s).ccp&&*defender== knownNations(s).kmt)||(attacker== knownNations(s).kmt&&*defender== knownNations(s).ccp)))
         throw std::runtime_error("Chinese Truce prevents attacking the other faction");
     noteLandAttack(s,attacker,zone);
+    if (s.isWorld()) {
+        world::checkAmericanAttack(s,attacker,zone);
+        if (world::usMonroeTarget(s,attacker,zone)) return;
+    }
     const bool invasion=invadesChina(s,attacker,zone);
     // Whether this attack starts a war with the KMT or the CCP: by invading
     // China, it starts one with each of them that is not of the attacker's

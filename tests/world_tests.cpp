@@ -3,6 +3,7 @@
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
 #include "game/movement.hpp"
+#include "game/naval.hpp"
 #include "game/politics.hpp"
 #include <algorithm>
 #include <iostream>
@@ -124,6 +125,121 @@ bool offered(const Engine& e,const Id& kind,const Id& id="") {
         (id.empty() || (a.parameters.find("unit") && a.parameters.require("unit").asString()==id))) return true;
     return false;
 }
+void sail(Engine& e,const Id& ship,const A& path) {
+    play(e,"naval_start_move","",{{"unit",ship}});
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(path))) {
+        e.step(a);
+        return;
+    }
+    throw std::runtime_error("No sailing from "+ship+" via "+canonicalJson(V(path)));
+}
+
+void passages(State s) {
+    auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
+    const auto uk=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany"),su=nationNumber(s,"ussr");
+    const Id ship=addUnit(s,"germany","destroyer","sea_a44","forced");
+    const Id sub=addUnit(s,"germany","submarine","sea_a44","silent");
+    const Id cap=addUnit(s,"germany","battleship","sea_a44","capital");
+    const auto& u=s.units.at(ship);
+    const auto& submarine=s.units.at(sub);
+    const auto& battleship=s.units.at(cap);
+    moveClock(s,2,0,Phase::CombatMovement);
+    check(mayPass(s,ger,z("a44"),z("m2"),&u,false),"Gibraltar closed at peace");
+    check(!mayPass(s,uk,z("a10"),z("a12"),&u,false) && mayPass(s,uk,z("a10"),z("a12"),&submarine,false),
+          "Danish neutrality ignored");
+    check(!mayPass(s,ger,z("m7"),z("m10"),&battleship,false) && mayPass(s,ger,z("m7"),z("m10"),&u,false),
+          "Neutral Turkey did not distinguish battleships");
+    check(!mayPass(s,ger,z("a18"),z("a24"),&u,false),"Neutral access to St. Lawrence without consent");
+    auto negotiation=s;
+    moveClock(negotiation,2,0);
+    Engine asks(negotiation,worldRules(),5);
+    play(asks,"world_request_passage","germany",{{"passage","canal_st_lawrence"}});
+    play(asks,"world_grant_passage","great_britain");
+    check(mayPass(asks.state(),ger,z("a18"),z("a24"),&u,false),"Canal access not recorded");
+    interrupt(asks,"world_revoke_passage","great_britain");
+    check(!mayPass(asks.state(),ger,z("a18"),z("a24"),&u,false),"Access survived revocation");
+    conflict(s,"germany","great_britain");
+    check(!mayPass(s,ger,z("m8"),z("i5"),&submarine,false),"Submarine used a closed canal");
+    check(!mayPass(s,ger,z("m7"),z("m10"),&u,false),"Belligerent passed neutral Turkey");
+    check(!mayPass(s,ger,z("a44"),z("m2"),nullptr,false) &&
+          !mayPass(s,ger,z("a44"),z("m2"),&u,true),"Supply or strategic crossing forced Gibraltar");
+    check(mayPass(s,ger,z("a44"),z("m2"),&u,false),"Could not force closed strait");
+    for (const auto& [id,unit]:s.units) if(unit.zone==z("m2") || unit.zone==z("a44")) {
+        if (unit.owner!=ger) s.units.at(id).zone=s.units.at(id).turnOrigin=z("a35");
+    }
+    Engine gate(s,worldRules(),42);
+    gate.setDiceTapeForTesting({8,3});
+    sail(gate,ship,{"sea_a44","sea_m2"});
+    check(gate.state().chance && gate.state().chance->purpose=="world_force_strait","No strait defense");
+    gate.resolveChance();
+    check(gate.state().decisions.back().nation=="great_britain","Coastal battery decision routed incorrectly");
+    auto saved=Engine::restore(s.definition,worldRules(),gate.serialize());
+    play(saved,"world_coastal_fire","great_britain");
+    saved.resolveChance();
+    check(!saved.state().units.contains(ship) && saved.state().battles.empty(),"Sunk ship continued route");
+    sail(saved,sub,{"sea_a44","sea_m2"});
+    check(saved.state().units.at(sub).zone==z("m2") && !saved.state().chance &&
+          saved.state().decisions.empty(),"Guns shot at a submarine");
+    auto captured=s;
+    captured.territories.at(zoneNumber(s,"land_lower_egypt")).possessor=ger;
+    check(!mayPass(captured,ger,z("i5"),z("m8"),&u,false) &&
+          mayPass(captured,ger,z("i5"),z("m8"),nullptr,false),"Same-turn canal restriction on supply");
+    check(!mayLand(s,z("p72"),zoneNumber(s,"land_aus_queensland")),"Assault crossed Great Barrier Reef");
+    conflict(s,"ussr","germany");
+    check(!mayPass(s,su,z("m10"),z("m7"),nullptr,false) &&
+          mayPass(s,su,z("m10"),z("m7"),nullptr,false,nationNumber(s,"spanish_republicans")),
+          "Soviet aid exception leaked to ordinary supply");
+    const auto polar=addUnit(s,"ussr","submarine","sea_a9","north");
+    const auto polar2=addUnit(s,"ussr","submarine","sea_a9","north2");
+    moveClock(s,2,2,Phase::NonCombatMovement);
+    Engine e(s,worldRules(),7);
+    play(e,"world_special_sailing","ussr",{{"unit",polar},{"destination","sea_p1"}});
+    check(e.state().units.at(polar).zone==z("p1") && !offered(e,"naval_start_move",polar) &&
+          !specialSailing(e.state(),e.state().units.at(polar2),z("p1")),"Northern route capacity or cost");
+    const auto baltic=addUnit(s,"ussr","submarine","sea_a14","baltic");
+    Engine submarineCanal(s,worldRules(),8);
+    play(submarineCanal,"world_special_sailing","ussr",{{"unit",baltic},{"destination","sea_a9"}});
+    check(submarineCanal.state().units.at(baltic).movementRemaining==0,"Baltic shortcut left movement");
+}
+
+void americanWaters(State s) {
+    auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
+    const auto usa=nationNumber(s,"usa");
+    moveClock(s,2,8,Phase::CombatMovement);
+    const auto ship=addUnit(s,"usa","destroyer","sea_a40","duty");
+    NavalRouteRequest panama{{ship},{z("a40"),z("p76")},true};
+    check(!validateNavalRoute(s,panama).allowed,"US navy moved below 35");
+    auto coastal=s;
+    const auto soviet=addUnit(coastal,"ussr","destroyer","sea_p76","monroe");
+    Engine doctrine(coastal,worldRules(),37);
+    sail(doctrine,ship,{"sea_a40","sea_p76"});
+    const auto& skirmish=doctrine.state();
+    check(skirmish.battles.size()==1 &&
+          skirmish.battles.begin()->second.defenders==std::vector<Id>{soviet} &&
+          !skirmish.nations.at(usa).atWarWith.contains(nationNumber(s,"ussr")) &&
+          income(skirmish,"usa")==6,"Monroe defense was treated as a declaration");
+    play(doctrine,"end_phase");
+    play(doctrine,"naval_begin_battle");
+    s.world["income:usa"]=num(35);
+    check(!validateNavalRoute(s,panama).allowed,"Peacetime Panama access");
+    auto duty=s;
+    const auto guard=addUnit(duty,"usa","destroyer","sea_a25","guard");
+    Engine protecting(duty,worldRules(),27);
+    sail(protecting,guard,{"sea_a25","sea_a18","sea_a19"});
+    check(escorting(protecting.state().units.at(guard)),"Peacetime convoy duty was not enforced");
+    s.world["income:usa"]=num(63);
+    check(validateNavalRoute(s,panama).allowed,"USA at wartime income cannot use Panama");
+    s.world["income:usa"]=num(6);
+    moveClock(s,2,0,Phase::CombatMovement);
+    const auto ship2=addUnit(s,"germany","destroyer","sea_a43","outside");
+    Engine e(s,worldRules(),42);
+    sail(e,ship2,{"sea_a43","sea_a42"});
+    play(e,"end_phase");
+    check(income(e.state(),"usa")==63 && e.state().nations.at(usa).atWarWith.contains(nationNumber(s,"germany")),
+          "Monroe marker did not trigger war");
+}
+
 void convoyRaids(State s) {
     conflict(s,"germany","great_britain");
     const auto gb=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany");
@@ -383,6 +499,8 @@ int main() {
         choices(s);
         accountsAndResearch(s);
         convoyRaids(s);
+        passages(s);
+        americanWaters(s);
         politicsAndControl(s);
         frenchSurrender(s);
         treatyAndVictory(s);

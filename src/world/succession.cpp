@@ -184,6 +184,7 @@ void capitalChoices(State& s) {
 void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,PossessionCause cause) {
     const auto& name=zoneName(s,z);
     const auto& who=nationName(s,recipient);
+    closePassages(s,z);
     if (name=="land_gbr_london" && !side(s,recipient,"allies")) {
         if (once(s,"london_usa")) raise(s,"usa",25);
         if (who=="germany" && once(s,"london_ussr")) schedule(s,"ussr",1);

@@ -118,6 +118,8 @@ function newGame(l) {
         details("Other table choices",el("p","muted","These choices apply to this save only. They leave the printed map and training scenario unchanged."),
             el("div","fields",
                 ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
+                ruling("danish","Soviet and German ships in the neutral Danish Straits",{warships:"Warships only",western:"Allow transports too"},"warships"),
+                ruling("approaches","Lend-lease through a partially blockaded port",{separate:"Check each entrance",joint:"Check the whole port"},"separate"),
                 ruling("arctic","Soviet Arctic line",{bonus:"Income bonus only",uncapped:"Allow raids without a line cap"},"bonus"),
                 ruling("escort_blockade","Does an escort count toward a blockade?",{exclude:"No · clarification",include:"Yes · printed rule"},"exclude"),
                 ruling("panama","Rail built in Panama",{north_america:"North America",south_america:"South America"}),
@@ -181,6 +183,8 @@ function settingsView(config){
     const s=config.settings;
     return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
         line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Neutral Danish Straits",s.danish==="warships"?"Warships only":"Transports too"),
+        line("Lend-lease blockade",s.approaches==="separate"?"By entrance":"By port"),
         line("Soviet Arctic line",s.arctic==="bonus"?"Bonus only":"Uncapped"),
         line("Escorts count toward blockade",s.escort_blockade==="include"?"Yes":"No"),
         line("Panama",pretty(s.panama)),line("Island rail",pretty(s.island_rail)),
@@ -524,6 +528,7 @@ function zonePane(){
         empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)));
         pane.append(row);
     }
+    if (meta.monroe.includes(k))pane.append(el("div","note","Monroe Doctrine · Axis surface ships ending movement here trigger war with the USA."));
     const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && (meta.accesses[id]||f.borders||[]).includes(k)));
     if(fs.length)pane.append(el("h3","","Facilities"));
     for(const [id,f]of fs){

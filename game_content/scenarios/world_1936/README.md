@@ -70,6 +70,9 @@ engine with these world-specific decisions.
   the fleet and territory rolls, Vichy, Free France, liberation and capital
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73).
 
+See [naval passage](../../../docs/rules/naval_geography.md#world-game)
+for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
+
 ## Convoys
 
 [Commerce](../../../src/world/commerce.cpp) uses the printed lines and

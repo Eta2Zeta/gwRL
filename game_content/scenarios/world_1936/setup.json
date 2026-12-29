@@ -5,6 +5,7 @@
   "shared_turns": {
     "great_britain": ["great_britain", "fec", "anzac"]
   },
+  "monroe_seas": ["sea_a1", "sea_a15", "sea_a18", "sea_a19", "sea_a25", "sea_a26", "sea_a27", "sea_a30", "sea_a31", "sea_a32", "sea_a33", "sea_a34", "sea_a36", "sea_a37", "sea_a38", "sea_a40", "sea_a41", "sea_a42", "sea_p5", "sea_p6", "sea_p11", "sea_p12", "sea_p13", "sea_p23", "sea_p24", "sea_p25", "sea_p29", "sea_p30", "sea_p31", "sea_p39", "sea_p40", "sea_p76"],
   "starting_wars": [
     ["ccp", "kmt"],
     ["spanish_nationalists", "spanish_republicans"],

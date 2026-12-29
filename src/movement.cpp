@@ -288,6 +288,7 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
     return false;
   // The holder must be an enemy already, or one this attack may declare war
   // on; a controlled minor power may declare war on nobody (RB 4.5).
+  if (s.isWorld() && world::usMonroeTarget(s,nation,zone)) return true;
   if (owner && !hostile(s, nation, *owner) &&
       ((controlledBy(s, nation, s.currentNation()) &&
           !(s.isWorld() && world::commonwealth(s,nation))) ||
@@ -1050,6 +1051,8 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
       if (sea.sea == destination)
         return {true, sea.path, port.facilities};
       for (const auto &id : facilitiesOnto(sea.sea)) {
+        if (s.isWorld() && recipient && s.facilities.at(id).zone==destination &&
+            world::option(s,"approaches").asString()=="separate" && seaBlockaded(s,*recipient,sea.sea)) continue;
         if (id == port.facility)
           continue;
         const auto &f = s.facilities.at(id);
@@ -1075,12 +1078,25 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
           ports.push_back({id, sea.path, std::move(facilities)});
         }
       }
+      if (s.isWorld() && recipient && zoneName(s,destination)=="land_usr_leningrad" &&
+          zoneName(s,sea.sea)=="sea_a9" && world::balticDelivery(s,nation)) {
+        for (const auto& [fid,f]:s.facilities) {
+          if (f.zone!=destination || !usable(fid)) continue;
+          auto path=sea.path;
+          auto facilities=port.facilities;
+          path.push_back(destination);
+          facilities.push_back(fid);
+          return {true,path,facilities};
+        }
+      }
+      const bool condor=s.isWorld() && isNation(s,recipient,"spanish_nationalists") && isNation(s,nation,"germany");
       if (sea.distance >=
-          navalRange(s, origin) +
+          navalRange(s, origin) + int(condor) +
               (hasTechnology(s, nation, knownTechnologies(s).improved_logistics) ? 1 : 0))
         continue;
       for (const auto next : mapNeighbors(s, sea.sea)) {
-        if (s.territories.contains(next) ||
+        if (s.territories.contains(next) || visitedSeas.contains(next) ||
+            (s.isWorld() && !world::mayPass(s,nation,sea.sea,next,nullptr,false,recipient)) ||
             seaBlockaded(s, nation, next) || !visitedSeas.insert(next).second)
           continue;
         auto path = sea.path;

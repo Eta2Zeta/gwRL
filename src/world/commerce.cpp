@@ -1,7 +1,6 @@
 #include "internal.hpp"
 #include "game/naval.hpp"
 
-#include <deque>
 #include <limits>
 
 namespace game::campaign::world {
@@ -34,24 +33,6 @@ bool boundToBattle(const State& s,const Id& id) {
     return false;
 }
 namespace {
-bool inAtlanticRange(const State& s,ZoneId start,NationId n) {
-    if (!zoneName(s,start).starts_with("sea_a")) return false;
-    NumberSet<ZoneId> visited;
-    std::deque<std::pair<ZoneId,int>> queue{{start,1}};
-    while (!queue.empty()) {
-        auto [here,d]=queue.front();
-        queue.pop_front();
-        if (visited.contains(here)) continue;
-        visited.insert(here);
-        for (const auto next:mapNeighbors(s,here)) {
-            if (s.territories.contains(next)) {
-                if (home(s,n,next)) return true;
-            } else if (d<3 && zoneName(s,next).starts_with("sea_a")) queue.emplace_back(next,d+1);
-        }
-    }
-    return false;
-}
-
 const A& routes(const State& s) { return s.definition->geography.require("convoy_lines").asArray(); }
 const V& convoy(const State& s,const Id& id) {
     for (const auto& r:routes(s)) if (r.require("id").asString()==id) return r;
@@ -264,7 +245,7 @@ bool mayEscort(const State& s,const UnitState& u) {
         u.gameFlags.value(mark::naval_raider)) return false;
     if (!u.cargo.empty() && !unitClass(s,u,knownUnitClasses(s).carrier)) return false;
     if (nationName(s,u.owner)!="usa" || income(s,"usa")>=63) return true;
-    if (income(s,"usa")<35 || !inAtlanticRange(s,u.zone,u.owner)) return false;
+    if (income(s,"usa")<35 || !monroeSea(s,u.zone) || !zoneName(s,u.zone).starts_with("sea_a")) return false;
     for (const auto& r:routes(s))
         if (crosses(r,zoneName(s,u.zone)) && side(s,nation(s,beneficiary(r)),"allies")) return true;
     return false;
@@ -329,6 +310,15 @@ void commerceActions(const State& s,std::vector<Action>& out) {
     });
 }
 
+void assignEscort(State& s,const Id& ship) {
+    auto& u=s.units.at(ship);
+    if (!mayEscort(s,u)) throw std::runtime_error("Cannot escort here");
+    u.gameFlags[mark::escort]=1;
+    u.commitments.insert(mark::combat_move);
+    u.movementRemaining=0;
+    s.world["escort_move:"+u.id]=num(1);
+}
+
 bool commerceAction(State& s,const Action& a) {
     if (a.kind=="world_engage_escorts" || a.kind=="world_ignore_escorts") {
         auto& b=s.battles.at(field(a,"battle"));
@@ -344,11 +334,7 @@ bool commerceAction(State& s,const Action& a) {
         }
         b.defender=s.units.at(b.defenders.front()).owner;
     } else if (a.kind=="world_escort") {
-        auto& u=s.units.at(field(a,"unit"));
-        u.gameFlags[mark::escort]=1;
-        u.commitments.insert(mark::combat_move);
-        u.movementRemaining=0;
-        s.world["escort_move:"+u.id]=num(1);
+        assignEscort(s,field(a,"unit"));
     } else if (a.kind=="world_end_escort") {
         auto& u=s.units.at(field(a,"unit"));
         u.gameFlags.erase(mark::escort);

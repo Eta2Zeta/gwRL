@@ -175,7 +175,8 @@ bool available(const State &s, const UnitState &u, bool combat) {
        u.commitments.contains(mark::naval_combat)))
     return false;
   if (s.isWorld() && (world::escorting(u) || world::raidCommitted(s,u) ||
-                      s.world.contains("escort_move:" + u.id)))
+                      s.world.contains("escort_move:" + u.id) ||
+                      world::get(s,"sailed:"+u.id)==static_cast<int>(s.clock.playerTurnSerial+1)))
     return false;
   if (waitingOnScreening(s, u.id))
     return false;
@@ -364,6 +365,7 @@ bool passage(const State &s, const UnitState &u, ZoneId from, ZoneId to,
   const auto *e = mapEdge(s, from, to);
   if (!e)
     return false;
+  if (s.isWorld() && !world::mayPass(s,u.owner,from,to,&u,strategic)) return false;
   if (auto p = e->find("closed"); p && p->isBool() && p->asBool()) {
     auto kind = e->find("canal_or_strait");
     return !strategic && has(s, u, knownUnitClasses(s).submarine) && kind && kind->isString() &&
@@ -419,6 +421,8 @@ bool peaceEntryWindow(State &s, BattleState &b, ZoneId zone) {
   const auto r = readRequest(s, b.data.require("request"));
   if (!r.combat || r.strategic)
     return false;
+  if (s.isWorld() && world::usMonroeTarget(s,b.attacker,zone) && zone==r.path.back() &&
+      !atWarWithMajor(s,b.attacker)) return false;
   const auto processed = b.data.find("entry_processed")
                              ? readIds(b.data.require("entry_processed"))
                              : std::vector<Id>{};
@@ -579,6 +583,23 @@ void encounter(State &s, const Id &id) {
   if (b.data.find("waiting_ports")) {
     if (peaceEntryWindow(s, b, b.zone))
       return;
+    if (s.isWorld()) {
+      auto checked=b.data.find("coastal_ports") ? b.data.require("coastal_ports").asObject() : O{};
+      const auto waiting=b.data.require("waiting_ports").asObject();
+      for (const auto& [facilityId,v]:waiting) {
+        const auto facility=v.asString();
+        if (checked.contains(facility)) continue;
+        std::vector<Id> leaving;
+        for (const auto& id:r.units)
+          if (port(s.units.at(id))==facility) leaving.push_back(id);
+        checked[facility]=true;
+        const auto plan=b.id;
+        const auto water=b.zone;
+        put(b,"coastal_ports",V(checked));
+        if (world::shoreGuns(s,leaving,s.facilities.at(facility).zone,water,facility,{{"task","sortie"},{"plan",plan}}))
+          return;
+      }
+    }
     // Enemy surface warships off the port stop surface ships, which must
     // screen to leave; submarines pass them, as everywhere on a route.
     auto opposing = blockers(s, n, b.zone);
@@ -621,6 +642,17 @@ void encounter(State &s, const Id &id) {
   }
   const auto cursor = b.data.require("cursor").asInt();
   const bool onward = cursor + 1 < static_cast<int>(r.path.size());
+  if (s.isWorld() && !onward && r.combat && world::usMonroeTarget(s,n,b.zone) &&
+      !atWarWithMajor(s,n)) {
+    std::vector<Id> opponents;
+    for (const auto& [target,u]:s.units)
+      if (u.zone==b.zone && !u.carriedBy && s.nations.at(u.owner).alliance=="comintern" && !submerged(s,u))
+        opponents.push_back(target);
+    if (!opponents.empty()) {
+      beginBattleFromPlan(s,id,r.units,opponents,"monroe");
+      return;
+    }
+  }
   const auto opposing = barring(s, n, b.zone, r.units, declined, onward);
   // Ships whose route ends beside a Fighter on patrol that fought them may not
   // sail on later this phase, since they did not screen: their move ends here
@@ -707,6 +739,14 @@ void continueRoute(State &s, const Id &id) {
   }
   const int cursor = b.data.require("cursor").asInt();
   if (cursor + 1 >= static_cast<int>(r.path.size())) {
+    if (s.isWorld() && isNation(s,b.attacker,"usa") && world::income(s,"usa")<63) {
+      bool coast=false;
+      for (const auto next:mapNeighbors(s,b.zone))
+        if (s.territories.contains(next) && s.territories.at(next).possessor==b.attacker) coast=true;
+      if (!coast) for (const auto& ship:r.units) {
+        world::assignEscort(s,ship);
+      }
+    }
     if (r.strategic && r.destinationFacility)
       for (const auto &ship : r.units) {
         auto &u = s.units.at(ship);
@@ -721,22 +761,35 @@ void continueRoute(State &s, const Id &id) {
   const auto next = r.path[static_cast<std::size_t>(cursor + 1)];
   if (peaceEntryWindow(s, b, next))
     return;
+  if (s.isWorld() && !r.strategic && !b.data.find("special")) {
+    // A hit on a Capital Ship immediately reduces its remaining reach.
+    std::erase_if(r.units,[&](const Id& unit) {
+      auto& u=s.units.at(unit);
+      return spent(s,u)>=allowance(s,u,r.combat,r.path.back());
+    });
+    if (r.units.empty()) { erasePlan(s,id); return; }
+    if (r.units.size()!=b.data.require("request").require("units").asArray().size())
+      put(b,"request",requestJson(s,r));
+  }
   moveTo(s, r.units, next, r.strategic ? 0 : 1, r.combat);
   b.zone = next;
   put(b, "cursor", number(cursor + 1));
   put(b, "declined", V(A{}));
   put(b, "entry_processed", V(A{}));
   b.flags.erase(mark::slip_attempted);
+  if (b.data.find("special")) endVoyage(s,r.units);
+  if (s.isWorld() && world::shoreGuns(s,r.units,r.path.at(cursor),next,"",{{"task","route"},{"plan",id}}))
+    return;
   if (r.strategic) {
     if (!strategicPickup(s, b))
       continueRoute(s, id);
   } else
     encounter(s, id);
 }
-void execute(State &s, const NavalRouteRequest &r) {
+void execute(State &s, const NavalRouteRequest &r,bool special=false) {
   const auto valid = [&] {
     const PositionScope scope(s);  // The check only reads the position.
-    return validateNavalRoute(s, r);
+    return special ? RouteResult{true} : validateNavalRoute(s, r);
   }();
   require(valid.allowed, valid.reason);
   const auto n = s.units.at(r.units.front()).owner;
@@ -767,6 +820,7 @@ void execute(State &s, const NavalRouteRequest &r) {
   b.data = V(O{{"request", requestJson(s, r)},
                {"cursor", number(0)},
                {"declined", V(A{})}});
+  if (special) put(b,"special",V(true));
   if (blockedSortie)
     put(b, "waiting_ports", V(std::move(waitingPorts)));
   const auto id = b.id;
@@ -910,6 +964,9 @@ bool visitNavalRoutes(const State &s, const std::vector<Id> &selected,
             // final-position constraint cannot prune the route's extensions.
             if (landingBlocked)
               *landingBlocked = true;
+          } else if (valid.reason=="US income or destination") {
+            if (static_cast<int>(path.size())>allowance(s,s.units.at(selected.front()),r.combat,path.back(),start))
+              return false;
           } else if (valid.reason != militiaStranded) {
             // Militia may likewise reach their Home Country's coast further on.
             return false;
@@ -1100,6 +1157,27 @@ void routeChoices(State &s, BattleState &b) {
 }
 } // namespace
 
+void world::startSpecialSailing(State& s,const Id& ship,ZoneId destination) {
+  const auto& u=s.units.at(ship);
+  require(world::specialSailing(s,u,destination),"Special transit is unavailable");
+  const NavalRouteRequest route{{ship},{u.zone,destination},s.clock.phase==Phase::CombatMovement,false};
+  execute(s,route,true);
+  s.world["sailed:"+ship]=world::num(static_cast<int>(s.clock.playerTurnSerial+1));
+}
+
+void world::resumeTransit(State& s,const Id& plan,bool sortie) {
+  if (!s.battles.contains(plan)) return;
+  auto& b=s.battles.at(plan);
+  if (sortie) {encounter(s,plan);return;}
+  auto r=readRequest(s,b.data.require("request"));
+  r.units=live(s,r.units);
+  if (r.units.empty()) {erasePlan(s,plan);return;}
+  put(b,"request",requestJson(s,r));
+  if (r.strategic) {
+    if (!strategicPickup(s,b)) continueRoute(s,plan);
+  } else encounter(s,plan);
+}
+
 bool militiaAllowedIn(const State &s, const UnitState &unit, ZoneId zone) {
   if (unit.type != knownUnitTypes(s).militia)
     return true;
@@ -1287,11 +1365,21 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     return fail("Wrong naval movement phase");
   if (r.strategic && r.combat)
     return fail("Strategic naval movement is noncombat");
+  if (s.isWorld() && isNation(s,n,"usa") && world::income(s,"usa")<63) {
+    bool panama=false;
+    for (std::size_t i=1;i<r.path.size();++i)
+      if ((isZone(s,r.path[i]) && isZone(s,r.path[i-1])) &&
+          ((zoneName(s,r.path[i])=="sea_a40" && zoneName(s,r.path[i-1])=="sea_p76") ||
+           (zoneName(s,r.path[i])=="sea_p76" && zoneName(s,r.path[i-1])=="sea_a40"))) panama=true;
+    for (const auto& id:r.units)
+      if (!s.units.contains(id) || !isZone(s,r.path.back()) || !world::usShipMove(s,s.units.at(id),r.path.back(),panama))
+        return fail("US income or destination");
+  }
   for (const auto &z : r.path)
     if (!sea(s, z))
       return fail("Naval path must remain in retained sea zones");
   for (const auto &z : r.path)
-    if (!chineseMovementAllowed(s, n, z))
+    if (!chineseMovementAllowed(s, n, z) || (s.isWorld() && !world::canEnter(s,n,z,r.combat)))
       return fail("Unevolved CCP and KMT stay next to Chinese Home Country");
   for (std::size_t i = 1; i < r.path.size(); ++i)
     if (!adjacent(s, r.path[i - 1], r.path[i]))
@@ -1545,7 +1633,8 @@ NumberSet<ZoneId> navalEndZones(const State &s, const Id &ship) {
         const bool entered = steps > 0 || inPort;
         if (entered &&
             steps <= allowance(s, u, combat, zone, start) - spent(s, u) &&
-            !unfriendly(zone, combat))
+            !unfriendly(zone, combat) &&
+            (!s.isWorld() || world::usShipMove(s,u,zone,false)))
           out.insert(zone);
         if (steps >= reach || (entered && unfriendly(zone, false)))
           continue;
@@ -1593,13 +1682,19 @@ std::vector<Action> navalMovementActions(const State &s) {
     return out;
   const bool combat = s.clock.phase != Phase::NonCombatMovement;
   for (const auto &[id, u] : s.units) {
-    if (available(s, u, combat))
+    const bool ready=available(s, u, combat) && (!s.isWorld() || !isNation(s,u.owner,"usa") ||
+        world::income(s,"usa")>=35 ||
+        (combat && std::any_of(s.units.begin(),s.units.end(),[&](const auto& other) {
+           return s.nations.at(other.second.owner).alliance=="comintern" &&
+                  !s.territories.contains(other.second.zone) && world::americanCoast(s,other.second.zone);
+        })));
+    if (ready)
       out.push_back(action(s, u.owner, "naval_start_move", {{"unit", V(id)}}));
-    if (u.type == knownUnitTypes(s).battlecruiser && available(s, u, combat) &&
+    if (u.type == knownUnitTypes(s).battlecruiser && ready &&
         s.clock.phase == Phase::CombatMovement &&
         !(marked(u.gameFlags, mark::skeleton_crew) ||
           u.gameFlags.contains(mark::skeleton_crew_until_own_turn))) {
-      if (!raider(u) && !escort(u))
+      if (!raider(u) && !escort(u) && (!s.isWorld() || !isNation(s,u.owner,"usa") || world::income(s,"usa")>=63))
         out.push_back(
             action(s, u.owner, "naval_designate_raider", {{"unit", V(id)}}));
       if (raider(u) && u.route.empty())

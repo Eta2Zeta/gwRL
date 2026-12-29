@@ -38,6 +38,13 @@ class WorldSetupTests(unittest.TestCase):
             a, b = board["positions"][z]
             self.assertLess((x-a)**2 + (y-b)**2, 75**2, z)
 
+    def test_monroe_markers_are_unique_seas(self):
+        ids = self.setup["monroe_seas"]
+        self.assertEqual(len(set(ids)), 32)
+        self.assertEqual(len(ids), len(set(ids)))
+        for zone in ids:
+            self.assertEqual(self.map["nodes"][zone]["type"], "sea")
+
     def test_original_possession_and_accounts(self):
         totals = Counter()
         for key, node in self.map["nodes"].items():

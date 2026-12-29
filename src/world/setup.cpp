@@ -20,12 +20,14 @@ std::string bytes(const std::filesystem::path& path) {
 O settings(const O& input, const V& setup) {
     O values{{"islands","fec"}, {"australia","asia"}, {"rivers","transfer"},
              {"panama","north_america"}, {"island_rail","asia"},
-             {"arctic","bonus"}, {"escort_blockade","exclude"}};
+             {"arctic","bonus"}, {"escort_blockade","exclude"},
+             {"danish","warships"}, {"approaches","separate"}};
     const std::map<Id,std::set<Id>> choices{
         {"islands",{"fec","great_britain"}}, {"australia",{"asia","separate","none"}},
         {"rivers",{"transfer","continuous"}}, {"panama",{"north_america","south_america"}},
         {"island_rail",{"asia","none"}}, {"arctic",{"bonus","uncapped"}},
-        {"escort_blockade",{"exclude","include"}}};
+        {"escort_blockade",{"exclude","include"}}, {"danish",{"warships","western"}},
+        {"approaches",{"separate","joint"}}};
     for (const auto& zone : setup.require("islands_pending_ruling").asArray())
         values[zone.asString()] = "fec";
     for (const auto& [key,v] : input) {

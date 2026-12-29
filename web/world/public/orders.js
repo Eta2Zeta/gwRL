@@ -38,6 +38,7 @@ const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_rive
 function group(a,meta) {
     const k=a.kind;
     if(a.interrupt || k.includes("pact") || k.includes("diplom") || k.includes("politics_"))return "Diplomacy";
+    if(k.includes("passage")||k==="world_special_sailing")return "Canals and straits";
     if(k.includes("convoy")||k.includes("raid_casualty")||k.startsWith("world_")&&k.includes("escort"))return "Convoys";
     if(k.includes("research")||k.includes("technology"))return "Research";
     if(k.startsWith("economy_lease"))return "Lend-lease";
@@ -104,6 +105,13 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k==="world_special_sailing"){
+        title=pretty(p.passage.replace(/^route_/,""))+" · "+fmt(end);
+        detail.push(fmt(p.unit),"Uses all movement");
+    }else if(k==="world_coastal_fire"){
+        title="Fire on "+fmt(p.unit);
+        detail.push(fmt(p.facility),p.shots_left+" shots left");
+        cost="≤ 3 / 12";
     }else if(k==="naval_route"){
         const {units,strategic,destination_facility}=p.request;
         const fleet=units.map(id=>what(meta,state.units[id]?.type)).join(", ");

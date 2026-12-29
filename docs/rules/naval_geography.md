@@ -22,6 +22,33 @@ The trace treats water between islands as open. It assumes no precise
 position within a sea. A minor facility can be behind a line even though
 it cannot take surface ships in port (RB §§11.5, 13.2.3–5).
 
+## World game
+
+[Passage](../../src/world/passage.cpp) checks each sea border, who
+holds it, permission and the type of ship. Use **Request passage** in
+Production. Permission lasts until revoked or the owner changes.
+Submarines can use closed straits. Combat moves of surface ships can
+force them with a separate defense roll at 3 per ship. The defender then
+chooses coastal targets. Each battery shares its three shots with shore
+defense (RB §§1.8–1.9 pp14–16, 13.2.7 p98, RCL-093).
+
+A newly taken canal carries supply immediately and ships next turn.
+A strait allows both immediately (RCL-038). Host choices cover German
+and Soviet transports while Denmark is neutral and the two entrances to
+a partially blockaded port (RCL-099). Defaults limit those nations to
+warships and test each entrance. The Baltic–White Sea Canal and Northern
+Sea Route each allow one full move per player turn (RB §§1.8 p15, 1.13
+p17). The reef prevents assaults on Queensland from P64, P71 and P72
+(RB §1.14 p17).
+
+[The scenario](../../game_content/scenarios/world_1936/setup.json)
+records the printed Monroe symbols. An Axis major power attacking
+American land or ending surface movement in a marked sea brings the
+USA into the war. US ships normally need 35 IPP to move and 63 to
+use Panama. A defense against the Comintern under the Monroe Doctrine
+can cross Panama earlier without declaring war (RB §5.5 pp37–38,
+USA pp2,5, RCL-027).
+
 ## Japan–China campaign
 
 Both retained crossings allow a bypass at the same movement cost.
@@ -33,6 +60,5 @@ Both retained crossings allow a bypass at the same movement cost.
   another border connects P15 and P16. Both P16 facilities lie south of the line.
 
 The [campaign profile](../../game_content/rules/gw36_naval_v43.json)
-therefore has an empty `mandatory_coastal_passages` list. The world
-records supply geography only. The campaign handles [amphibious assault
+therefore has an empty `mandatory_coastal_passages` list. The campaign handles [amphibious assault
 fire](../engine/naval.md) separately.

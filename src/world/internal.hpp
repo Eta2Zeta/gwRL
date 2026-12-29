@@ -129,4 +129,8 @@ bool commerceRoll(State&,const Id&,const V&,const std::vector<int>&);
 bool rangingRaids(const State&);
 void clearRaids(State&);
 void updateRaiders(State&);
+void passageActions(const State&,std::vector<Action>&,bool interrupts);
+bool passageAction(State&,const Action&);
+bool passageRoll(State&,const Id&,const V&,const std::vector<int>&);
+void closePassages(State&,ZoneId);
 } // namespace game::campaign::world

@@ -423,7 +423,7 @@ void rollShore(State &s, BattleState &b) {
   s.chance = std::move(request);
 }
 bool canBerth(const State &s, const UnitState &u, const Id &facility) {
-  if (s.isWorld() && world::escorting(u)) return false;
+  if (s.isWorld() && (world::escorting(u) || (isNation(s,u.owner,"usa") && world::income(s,"usa")<35))) return false;
   if (!ship(s, u) || u.carriedBy || !berth(u).empty() || unavailable(u))
     return false;
   for (const auto &[id, other] : s.units)
@@ -616,6 +616,9 @@ bool berthKeepsLandings(const State &s, const Id &id, const Id &facility) {
 }
 } // namespace
 
+void world::enterPort(State& s,const Id& ship,const Id& port,bool unload) {
+  berthShip(s,ship,port,unload);
+}
 std::vector<Action> navalOperationActions(const State &s) {
   std::vector<Action> out;
   if (s.chance || !s.decisions.empty())
@@ -726,6 +729,7 @@ std::vector<Action> navalOperationActions(const State &s) {
           if (!s.territories.contains(land) ||
               !s.territories.at(land).possessor ||
               !hostile(s, u.owner, *s.territories.at(land).possessor) ||
+              (s.isWorld() && (!world::mayLand(s,u.zone,land) || !world::canEnter(s,u.owner,land,true))) ||
               !chineseMovementAllowed(s, u.owner, land) ||
               landAttackedByPartner(s, u.owner, land))
             continue;
@@ -970,6 +974,8 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     require(berthKeepsLandings(s, id, f), "Entering port leaves aircraft without a landing");
     require(militiaCanLandFrom(s, {id}, {s.facilities.at(f).zone}),
             "Entering port leaves militia unable to land in their Home Country");
+    if (s.isWorld() && world::shoreGuns(s,{id},s.units.at(id).zone,s.facilities.at(f).zone,f,
+        {{"task","port"},{"unit",id},{"facility",f},{"unload",a.parameters.require("unload")}})) return true;
     berthShip(s, id, f, a.parameters.require("unload").asBool());
     return true;
   }

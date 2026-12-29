@@ -40,6 +40,7 @@ ext_modules = [
             "src/campaign_objective.cpp",
             "src/campaign_runtime.cpp",
             "src/world/setup.cpp",
+            "src/world/passage.cpp",
             "src/world/commerce.cpp",
             "src/world/victory.cpp",
             "src/world/succession.cpp",
