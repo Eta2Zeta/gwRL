@@ -633,6 +633,12 @@ that turn? The Commonwealth shares rail capacity (ANZAC p1). Rulebook §11.2
 p74 allows one unit per player turn in Asia. Its table has no Australia row
 and its map leaves Australia unlabeled.
 
+In a [discussion of Hawaii](https://discord.com/channels/876158750870863964/1409991574292795392/1418693125169483816),
+Shadow10ac, a player, distinguished the [Terrain Glossary’s Asia-Pacific](https://discord.com/channels/876158750870863964/1409991574292795392/1418693568557486222)
+from the [rail region Asia](https://discord.com/channels/876158750870863964/1409991574292795392/1418693857910198333).
+The [Discord review through 27 December 2026](../game_content/rules/clarifications.md#discord-discussion-reviews)
+turned up no developer ruling on Australia's rail capacity.
+
 **Recommendation.** Count mainland Australia under Asia. Then the India move
 uses the shared allowance. Improved Logistics raises it to two units (RB p49).
 Giving Australia its own allowance would permit both moves from the start
