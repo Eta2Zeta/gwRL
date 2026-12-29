@@ -3,16 +3,16 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "96c92e965a3c8c2b2595824e128f124ce344347f284f559b194ee7768a169b39",
+    "game_content/maps/authoring/global_review.json": "3d135df38d60eeff5c38e9f049319c89e02fe6073353065b6ac65746cfb06a7b",
     "game_content/maps/authoring/americas_atlantic.json": "279e43d3eb6822db0de2d69e7364100e482d8de9897238c03284622db641da49",
     "game_content/maps/authoring/europe_africa_middle_east.json": "d0e09f721eb2df042f0ee608d716d616a1f26d170684fc7d09296baadff4d670",
-    "game_content/maps/authoring/asia_pacific.json": "730f820114368bc13a5c06004fd75acffdd11129639baf557134e575d14ad24e",
+    "game_content/maps/authoring/asia_pacific.json": "dddb49961d48f7c6b9be5749aa4d603f08ed4db1270a480a6e0f9aa25ba82f1b",
     "game_content/maps/authoring/adopted_directional_values.json": "8e6232d071d7320a0bc225b0952e776a09916853896bd9cceb90b60e5a74b0c0",
     "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
     "game_content/maps/authoring/river_routes.json": "bb6eb922d8108495869d58fd193348fb32da0c3acafc55fff774a651558b2b03",
-    "game_content/maps/authoring/approaches.json": "57b216a69e2c8ec696ca50e0ec3556d903ac4389605f8b26b0a1890e5dc1f3a9",
+    "game_content/maps/authoring/approaches.json": "0982431be259ee44694999120d96cadc4c98fb09df3d6790631c072e6d2d11f0",
     "game_content/maps/authoring/land_marks.json": "f965a20a52c92d4747018987cb38714bd87b29560663506743a88da8d789c1cd",
-    "game_content/maps/authoring/naval_facilities.json": "651dcf028900c03dac6efbb021f76c61d4f95b4823162b3c93973d599c771850"
+    "game_content/maps/authoring/naval_facilities.json": "222152461ab4969a83c55d3f44c5d369351802bf7a00824a58757b75525745aa"
   },
   "legacy_field_policy": "Unlisted fields retained from the checkpoint are unreviewed, not source-certified. Unknown new fields are null. An adjacency review certifies no directional attributes.",
   "physical_pairs": {
@@ -31431,6 +31431,24 @@
         }
       ]
     },
+    "land_usr_kalmytskaya|sea_m12": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4764,
+            1680,
+            5192,
+            2087
+          ],
+          "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
+        }
+      ]
+    },
     "land_azores|sea_a39": {
       "status": "confirmed",
       "finding_ids": [
@@ -48645,6 +48663,24 @@
         }
       ]
     },
+    "land_gbr_southern_england|sea_a6": {
+      "status": "confirmed",
+      "finding_ids": [
+        "EA-563",
+        "WG-046"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2100,
+            845,
+            2800,
+            1450
+          ]
+        }
+      ]
+    },
     "land_gibraltar|sea_a44": {
       "status": "confirmed",
       "finding_ids": [
@@ -48695,24 +48731,6 @@
             2000,
             2850,
             2800
-          ]
-        }
-      ]
-    },
-    "land_usr_kalmytskaya|sea_m12": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-619"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
           ]
         }
       ]
@@ -63422,6 +63440,44 @@
             3041
           ],
           "note": "Syria adjoins Southern Iraq from the Iraqi river junction near (4692,2807) southwest to the Transjordan border near (4620,2910). No track crosses this segment."
+        }
+      ]
+    },
+    "edges/land_usr_kalmytskaya/sea_m12/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4764,
+            1680,
+            5192,
+            2087
+          ],
+          "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
+        }
+      ]
+    },
+    "edges/sea_m12/land_usr_kalmytskaya/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4764,
+            1680,
+            5192,
+            2087
+          ],
+          "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
         }
       ]
     },
@@ -113966,18 +114022,11 @@
       "finding_ids": [
         "AP-069"
       ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
+      "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            7180,
-            3890,
-            7850,
-            4230
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ap_naval_australia_north.png"
-        }
+        "game_content/maps/gw36map.png rect (6100, 3750, 8650, 4888); docs/map_audits/full_world/evidence/ap_australia.png",
+        "game_content/maps/gw36map.png rect (7180, 3890, 7850, 4230); docs/map_audits/full_world/evidence/ap_naval_australia_north.png",
+        "game_content/maps/gw36map.png rect (7660, 4250, 8110, 4700); docs/map_audits/full_world/evidence/ap_naval_sydney_nsw.png"
       ]
     },
     "edges/sea_p63/land_aus_queensland/passable": {
@@ -113985,42 +114034,49 @@
       "finding_ids": [
         "AP-069"
       ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
+      "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            7180,
-            3890,
-            7850,
-            4230
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ap_naval_australia_north.png"
-        }
+        "game_content/maps/gw36map.png rect (6100, 3750, 8650, 4888); docs/map_audits/full_world/evidence/ap_australia.png",
+        "game_content/maps/gw36map.png rect (7180, 3890, 7850, 4230); docs/map_audits/full_world/evidence/ap_naval_australia_north.png",
+        "game_content/maps/gw36map.png rect (7660, 4250, 8110, 4700); docs/map_audits/full_world/evidence/ap_naval_sydney_nsw.png"
       ]
     },
     "edges/land_aus_queensland/sea_p64/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "AP-069"
+        "AP-069",
+        "WG-046"
       ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
+      "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
-        "game_content/maps/gw36map.png rect (6100, 3750, 8650, 4888); docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (7180, 3890, 7850, 4230); docs/map_audits/full_world/evidence/ap_naval_australia_north.png",
-        "game_content/maps/gw36map.png rect (7660, 4250, 8110, 4700); docs/map_audits/full_world/evidence/ap_naval_sydney_nsw.png"
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7470,
+            3660,
+            8090,
+            4420
+          ]
+        }
       ]
     },
     "edges/sea_p64/land_aus_queensland/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "AP-069"
+        "AP-069",
+        "WG-046"
       ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
+      "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
-        "game_content/maps/gw36map.png rect (6100, 3750, 8650, 4888); docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (7180, 3890, 7850, 4230); docs/map_audits/full_world/evidence/ap_naval_australia_north.png",
-        "game_content/maps/gw36map.png rect (7660, 4250, 8110, 4700); docs/map_audits/full_world/evidence/ap_naval_sydney_nsw.png"
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7470,
+            3660,
+            8090,
+            4420
+          ]
+        }
       ]
     },
     "edges/land_aus_queensland/sea_p71/passable": {
@@ -115266,23 +115322,39 @@
     "edges/land_usr_western_kazakhstan/sea_m12/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "AP-004"
+        "EA-619",
+        "WG-046"
       ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
+      "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
-        "game_content/maps/gw36map.png rect (4300, 1200, 6400, 2500); docs/map_audits/full_world/evidence/ap_central_asia.png",
-        "Terrain Glossary pp11–12 (Yugria omitted from glossary; map supports normal roundel terrain)."
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4700,
+            1440,
+            5480,
+            2180
+          ]
+        }
       ]
     },
     "edges/sea_m12/land_usr_western_kazakhstan/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "AP-004"
+        "EA-619",
+        "WG-046"
       ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
+      "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
-        "game_content/maps/gw36map.png rect (4300, 1200, 6400, 2500); docs/map_audits/full_world/evidence/ap_central_asia.png",
-        "Terrain Glossary pp11–12 (Yugria omitted from glossary; map supports normal roundel terrain)."
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4700,
+            1440,
+            5480,
+            2180
+          ]
+        }
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_turkestan/passable": {
@@ -128965,21 +129037,59 @@
         }
       ]
     },
-    "edges/land_gbr_southern_england/sea_a23/passable": {
+    "edges/land_gbr_southern_england/sea_a6/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-563"
+        "EA-563",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            1690,
-            680,
-            2720,
-            1770
+            2100,
+            845,
+            2800,
+            1450
+          ]
+        }
+      ]
+    },
+    "edges/sea_a6/land_gbr_southern_england/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "EA-563",
+        "WG-046"
+      ],
+      "source": "game_content/maps/authoring/naval_facilities.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2100,
+            845,
+            2800,
+            1450
+          ]
+        }
+      ]
+    },
+    "edges/land_gbr_southern_england/sea_a23/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "EA-563",
+        "WG-046"
+      ],
+      "source": "game_content/maps/authoring/naval_facilities.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2100,
+            845,
+            2800,
+            1450
           ]
         }
       ]
@@ -128987,18 +129097,18 @@
     "edges/sea_a23/land_gbr_southern_england/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-563"
+        "EA-563",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            1690,
-            680,
-            2720,
-            1770
+            2100,
+            845,
+            2800,
+            1450
           ]
         }
       ]
@@ -131138,38 +131248,44 @@
     "edges/land_tur_istanbul/sea_m10/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-621"
+        "EA-621",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3850,
-            2050,
-            5580,
-            2980
+            3890,
+            1960,
+            4520,
+            2570
           ]
+        },
+        {
+          "source": "https://discord.com/channels/876158750870863964/1409991574292795392/1444808578501181582"
         }
       ]
     },
     "edges/sea_m10/land_tur_istanbul/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-621"
+        "EA-621",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3850,
-            2050,
-            5580,
-            2980
+            3890,
+            1960,
+            4520,
+            2570
           ]
+        },
+        {
+          "source": "https://discord.com/channels/876158750870863964/1409991574292795392/1444808578501181582"
         }
       ]
     },
@@ -131254,19 +131370,18 @@
     "edges/land_usr_donets_kuban/sea_m11/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-315",
-        "EA-617"
+        "EA-618",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
+            4310,
+            1540,
+            5000,
+            2150
           ]
         }
       ]
@@ -131274,57 +131389,18 @@
     "edges/sea_m11/land_usr_donets_kuban/passable": {
       "status": "confirmed",
       "finding_ids": [
-        "EA-315",
-        "EA-617"
+        "EA-618",
+        "WG-046"
       ],
       "source": "game_content/maps/authoring/naval_facilities.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ]
-        }
-      ]
-    },
-    "edges/land_usr_kalmytskaya/sea_m12/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-619"
-      ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ]
-        }
-      ]
-    },
-    "edges/sea_m12/land_usr_kalmytskaya/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-619"
-      ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
+            4310,
+            1540,
+            5000,
+            2150
           ]
         }
       ]
@@ -131403,44 +131479,6 @@
             430,
             4300,
             1130
-          ]
-        }
-      ]
-    },
-    "edges/land_usr_north_caucasia/sea_m11/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-618"
-      ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ]
-        }
-      ]
-    },
-    "edges/sea_m11/land_usr_north_caucasia/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-618"
-      ],
-      "source": "game_content/maps/authoring/naval_facilities.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
           ]
         }
       ]
@@ -151755,103 +151793,115 @@
     },
     "edges/land_usr_kalmytskaya/land_usr_western_kazakhstan/railway_connection": {
       "status": "confirmed",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_kalmytskaya/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_kalmytskaya/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_kalmytskaya/railway_connection": {
       "status": "confirmed",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_kalmytskaya/source_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_kalmytskaya/target_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
@@ -156363,103 +156413,115 @@
     },
     "edges/land_usr_stalingrad/land_usr_western_kazakhstan/railway_connection": {
       "status": "confirmed",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_stalingrad/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_stalingrad/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_stalingrad/railway_connection": {
       "status": "confirmed",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_stalingrad/source_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_stalingrad/target_rail_gauge": {
-      "status": "not_applicable",
-      "finding_ids": [],
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-046"
+      ],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ]
     },
@@ -194743,7 +194805,7 @@
     },
     "WG-026": {
       "status": "implemented",
-      "reason": "Add source-traced Lend Lease to Britain Line"
+      "reason": "The New York–Rio de Janeiro Line runs from the New York shipyard to the Rio de Janeiro port."
     },
     "WG-027": {
       "status": "implemented",
@@ -194755,7 +194817,7 @@
     },
     "WG-029": {
       "status": "implemented",
-      "reason": "Add source-traced Liguria-Tripoli Line"
+      "reason": "The Napoli–Tripoli Line begins at the shipyard in Lazio."
     },
     "WG-030": {
       "status": "implemented",
@@ -194816,6 +194878,14 @@
     "WG-045": {
       "status": "implemented",
       "reason": "RB §0.2 p5 assigns the South African Union to Great Britain, as it does Canada and Egypt. The printed South African roundel is distinct. Use the neutral setup name for Abyssinia."
+    },
+    "WG-046": {
+      "status": "implemented",
+      "reason": "Locate each naval symbol once. Apply the divider at the symbol, including shared accesses, and follow territory boundaries to the coast."
+    },
+    "WG-047": {
+      "status": "implemented",
+      "reason": "The US convoy in A24 connects the ports of Midwest and Great Lakes. One Soviet line in M12 runs to an arc north of the separate unmarked Baku–Turkmenistan dashes."
     },
     "AM-001": {
       "status": "implemented",
@@ -204537,6 +204607,8 @@
     "facility_usa_the_carolinas_seaplane_base_map_2": "facility_usa_the_carolinas_seaplane_base",
     "facility_usa_washington_dc_major_shipyard_map_1": "facility_usa_washington_dc_major_shipyard",
     "facility_venezuela_major_port_map_1": "facility_venezuela_major_port",
-    "facility_town_minor_port": "facility_cape_town_minor_dockyard"
+    "facility_town_minor_port": "facility_cape_town_minor_dockyard",
+    "facility_kalmytskaya_minor_port": "facility_western_kazakhstan_minor_port",
+    "facility_north_caucasia_seaplane_base": "facility_donets_kuban_seaplane_base"
   }
 }

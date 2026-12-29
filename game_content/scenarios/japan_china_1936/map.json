@@ -27,7 +27,7 @@
       "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
       "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
       "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-      "geographic_features_source_sha256": "72944abceb9cb9274227a4358ea7f874fff945c86e7293d8cf4b8ffd51212e6b",
+      "geographic_features_source_sha256": "67f87928606341944893899af33d27c9a8a69d23a22cbe9c8b61750b63977185",
       "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
       "feature_uncertainties": {
         "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
@@ -468,6 +468,14 @@
       },
       {
         "layer": "convoy_lines",
+        "id": "convoy_caspian_line",
+        "excluded_node_ids": [
+          "land_usr_western_kazakhstan",
+          "sea_m12"
+        ]
+      },
+      {
+        "layer": "convoy_lines",
         "id": "convoy_east_african_line",
         "excluded_node_ids": [
           "sea_a54",
@@ -505,6 +513,15 @@
       },
       {
         "layer": "convoy_lines",
+        "id": "convoy_great_lakes_line",
+        "excluded_node_ids": [
+          "land_usa_great_lakes",
+          "land_usa_midwest",
+          "sea_a24"
+        ]
+      },
+      {
+        "layer": "convoy_lines",
         "id": "convoy_indian_ocean_line",
         "excluded_node_ids": [
           "sea_i12",
@@ -512,32 +529,6 @@
           "sea_i5",
           "sea_i7",
           "sea_p50"
-        ]
-      },
-      {
-        "layer": "convoy_lines",
-        "id": "convoy_lend_lease_to_britain_line",
-        "excluded_node_ids": [
-          "land_brazil_rio_de_janeiro",
-          "land_usa_new_york",
-          "sea_a25",
-          "sea_a30",
-          "sea_a37",
-          "sea_a41",
-          "sea_a42",
-          "sea_a45",
-          "sea_a47"
-        ]
-      },
-      {
-        "layer": "convoy_lines",
-        "id": "convoy_liguria_tripoli_line",
-        "excluded_node_ids": [
-          "land_ita_lazio",
-          "land_tripoli",
-          "sea_m2",
-          "sea_m3",
-          "sea_m4"
         ]
       },
       {
@@ -567,6 +558,32 @@
           "sea_m2",
           "sea_m4",
           "sea_m8"
+        ]
+      },
+      {
+        "layer": "convoy_lines",
+        "id": "convoy_napoli_tripoli_line",
+        "excluded_node_ids": [
+          "land_ita_lazio",
+          "land_tripoli",
+          "sea_m2",
+          "sea_m3",
+          "sea_m4"
+        ]
+      },
+      {
+        "layer": "convoy_lines",
+        "id": "convoy_new_york_rio_de_janeiro_line",
+        "excluded_node_ids": [
+          "land_brazil_rio_de_janeiro",
+          "land_usa_new_york",
+          "sea_a25",
+          "sea_a30",
+          "sea_a37",
+          "sea_a41",
+          "sea_a42",
+          "sea_a45",
+          "sea_a47"
         ]
       },
       {
@@ -973,6 +990,13 @@
       },
       {
         "layer": "facilities",
+        "id": "facility_donets_kuban_seaplane_base",
+        "excluded_node_ids": [
+          "land_usr_donets_kuban"
+        ]
+      },
+      {
+        "layer": "facilities",
         "id": "facility_eastern_andalucia_minor_shipyard",
         "excluded_node_ids": [
           "land_esp_eastern_andalucia"
@@ -1246,13 +1270,6 @@
       },
       {
         "layer": "facilities",
-        "id": "facility_kalmytskaya_minor_port",
-        "excluded_node_ids": [
-          "land_usr_kalmytskaya"
-        ]
-      },
-      {
-        "layer": "facilities",
         "id": "facility_karadeniz_minor_port",
         "excluded_node_ids": [
           "land_tur_karadeniz"
@@ -1508,13 +1525,6 @@
         "id": "facility_norrland_minor_port",
         "excluded_node_ids": [
           "land_swe_norrland"
-        ]
-      },
-      {
-        "layer": "facilities",
-        "id": "facility_north_caucasia_seaplane_base",
-        "excluded_node_ids": [
-          "land_usr_north_caucasia"
         ]
       },
       {
@@ -2212,6 +2222,13 @@
       },
       {
         "layer": "facilities",
+        "id": "facility_western_kazakhstan_minor_port",
+        "excluded_node_ids": [
+          "land_usr_western_kazakhstan"
+        ]
+      },
+      {
+        "layer": "facilities",
         "id": "facility_western_yugoslavia_major_port",
         "excluded_node_ids": [
           "land_yug_western_yugoslavia"
@@ -2532,7 +2549,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "0ec126029a784e3b9f50ceb74f8d61523647691714d74485799e2819ce7f38cf",
+    "source_map_sha256": "eb9617c66e6881258507825b02c85e9f18407403f1878dc71f4f3bdc66b42a78",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },

@@ -10,7 +10,7 @@ It does not read the historical audit reports or require local image files.
 | `americas_atlantic.json`, `europe_africa_middle_east.json`, `asia_pacific.json` | Reviewed node and edge operations, field-specific evidence and finding dispositions. |
 | `global_review.json` | Final physical deletions, global findings and deferred alternatives. |
 | `land_marks.json` | Printed city boundaries, income labels, airfields, victory cities and starting capital references. |
-| `naval_facilities.json` | Rechecked physical facility instances and accesses, including explicit empty or partial inventories. |
+| `naval_facilities.json` | One center per printed naval symbol, with all sea accesses and explicit empty inventories. |
 | `geographic_features.json` | Convoys, passages, exceptional routes, crossing blockers and coast restrictions. |
 | `rail_regions.json` | Territory assignments from the map in rulebook §11.2 p74. Omitted territories remain unassigned. |
 | `river_routes.json` | Traced waterways and bank dependencies. Regional files also record channels on their existing links. |

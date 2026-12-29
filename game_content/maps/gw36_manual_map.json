@@ -22,7 +22,7 @@
     "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
     "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
     "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-    "geographic_features_source_sha256": "72944abceb9cb9274227a4358ea7f874fff945c86e7293d8cf4b8ffd51212e6b",
+    "geographic_features_source_sha256": "67f87928606341944893899af33d27c9a8a69d23a22cbe9c8b61750b63977185",
     "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
     "feature_uncertainties": {
       "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
@@ -1033,13 +1033,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "minor_port"
-          ],
-          "naval_facility_ids": [
-            "facility_queensland_minor_port"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -1054,9 +1050,13 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
+          "naval_facilities": [
+            "minor_port"
+          ],
+          "naval_facility_ids": [
+            "facility_queensland_minor_port"
+          ],
+          "port_or_dock_connection": true,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -11708,6 +11708,27 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [
+            "seaplane_base"
+          ],
+          "naval_facility_ids": [
+            "facility_southern_england_seaplane_base_east"
+          ],
+          "port_or_dock_connection": true,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a6"
         }
       ],
       "printed_rail_coverage": true,
@@ -26509,10 +26530,12 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port"
+            "major_port",
+            "minor_shipyard"
           ],
           "naval_facility_ids": [
-            "facility_istanbul_major_port_black_sea"
+            "facility_istanbul_major_port_black_sea",
+            "facility_istanbul_minor_shipyard"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -26529,12 +26552,10 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port",
-            "minor_shipyard"
+            "major_port"
           ],
           "naval_facility_ids": [
-            "facility_istanbul_major_port_aegean",
-            "facility_istanbul_minor_shipyard"
+            "facility_istanbul_major_port_aegean"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -30490,10 +30511,12 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port"
+            "major_port",
+            "seaplane_base"
           ],
           "naval_facility_ids": [
-            "facility_donets_kuban_major_port"
+            "facility_donets_kuban_major_port",
+            "facility_donets_kuban_seaplane_base"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -31305,7 +31328,7 @@
           "passable": true,
           "has_river": false,
           "river_crossing": true,
-          "railway_connection": false,
+          "railway_connection": true,
           "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
@@ -31313,8 +31336,8 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
+          "source_rail_gauge": "broad",
+          "target_rail_gauge": "broad",
           "neighbor_id": "land_usr_western_kazakhstan"
         },
         {
@@ -31324,13 +31347,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "minor_port"
-          ],
-          "naval_facility_ids": [
-            "facility_kalmytskaya_minor_port"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -32416,13 +32435,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "seaplane_base"
-          ],
-          "naval_facility_ids": [
-            "facility_north_caucasia_seaplane_base"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -34313,7 +34328,7 @@
           "passable": true,
           "has_river": true,
           "river_crossing": false,
-          "railway_connection": false,
+          "railway_connection": true,
           "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
@@ -34321,8 +34336,8 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
+          "source_rail_gauge": "broad",
+          "target_rail_gauge": "broad",
           "neighbor_id": "land_usr_western_kazakhstan",
           "river_channel_id": "saratov"
         }
@@ -35504,7 +35519,7 @@
           "passable": true,
           "has_river": false,
           "river_crossing": false,
-          "railway_connection": false,
+          "railway_connection": true,
           "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
@@ -35512,8 +35527,8 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
+          "source_rail_gauge": "broad",
+          "target_rail_gauge": "broad",
           "neighbor_id": "land_usr_kalmytskaya"
         },
         {
@@ -35555,7 +35570,7 @@
           "passable": true,
           "has_river": true,
           "river_crossing": true,
-          "railway_connection": false,
+          "railway_connection": true,
           "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
@@ -35563,8 +35578,8 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
+          "source_rail_gauge": "broad",
+          "target_rail_gauge": "broad",
           "neighbor_id": "land_usr_stalingrad",
           "river_channel_id": "saratov"
         },
@@ -35609,9 +35624,13 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
+          "naval_facilities": [
+            "minor_port"
+          ],
+          "naval_facility_ids": [
+            "facility_western_kazakhstan_minor_port"
+          ],
+          "port_or_dock_connection": true,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -35621,7 +35640,7 @@
         }
       ],
       "id": "land_usr_western_kazakhstan",
-      "printed_rail_coverage": false,
+      "printed_rail_coverage": true,
       "naval_facility_inventory_status": "confirmed"
     },
     "land_usr_western_russia": {
@@ -44723,6 +44742,27 @@
           "target_rail_gauge": null
         },
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [
+            "seaplane_base"
+          ],
+          "naval_facility_ids": [
+            "facility_southern_england_seaplane_base_east"
+          ],
+          "port_or_dock_connection": true,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_gbr_southern_england"
+        },
+        {
           "border_terrain": "mountain",
           "passable": true,
           "has_river": false,
@@ -47508,10 +47548,12 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port"
+            "major_port",
+            "minor_shipyard"
           ],
           "naval_facility_ids": [
-            "facility_istanbul_major_port_black_sea"
+            "facility_istanbul_major_port_black_sea",
+            "facility_istanbul_minor_shipyard"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -47661,10 +47703,12 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port"
+            "major_port",
+            "seaplane_base"
           ],
           "naval_facility_ids": [
-            "facility_donets_kuban_major_port"
+            "facility_donets_kuban_major_port",
+            "facility_donets_kuban_seaplane_base"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -47682,13 +47726,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "seaplane_base"
-          ],
-          "naval_facility_ids": [
-            "facility_north_caucasia_seaplane_base"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -47811,13 +47851,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "minor_port"
-          ],
-          "naval_facility_ids": [
-            "facility_kalmytskaya_minor_port"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -47894,9 +47930,13 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
+          "naval_facilities": [
+            "minor_port"
+          ],
+          "naval_facility_ids": [
+            "facility_western_kazakhstan_minor_port"
+          ],
+          "port_or_dock_connection": true,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -48984,12 +49024,10 @@
           "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [
-            "major_port",
-            "minor_shipyard"
+            "major_port"
           ],
           "naval_facility_ids": [
-            "facility_istanbul_major_port_aegean",
-            "facility_istanbul_minor_shipyard"
+            "facility_istanbul_major_port_aegean"
           ],
           "port_or_dock_connection": true,
           "canal_or_strait": null,
@@ -57596,13 +57634,9 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [
-            "minor_port"
-          ],
-          "naval_facility_ids": [
-            "facility_queensland_minor_port"
-          ],
-          "port_or_dock_connection": true,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -57758,9 +57792,13 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
+          "naval_facilities": [
+            "minor_port"
+          ],
+          "naval_facility_ids": [
+            "facility_queensland_minor_port"
+          ],
+          "port_or_dock_connection": true,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
@@ -61266,6 +61304,31 @@
         "EA-617"
       ]
     },
+    "facility_donets_kuban_seaplane_base": {
+      "id": "facility_donets_kuban_seaplane_base",
+      "type": "seaplane_base",
+      "sea_accesses": [
+        "sea_m11"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4310,
+            1540,
+            5000,
+            2150
+          ]
+        }
+      ],
+      "notes": "The seaplane symbol sits immediately east of the Crimea crossing, west of the North-Caucasia boundary where it reaches the coast.",
+      "land_id": "land_usr_donets_kuban",
+      "review_status": "confirmed",
+      "finding_ids": [
+        "EA-618",
+        "WG-046"
+      ]
+    },
     "facility_eastern_andalucia_minor_shipyard": {
       "id": "facility_eastern_andalucia_minor_shipyard",
       "type": "minor_shipyard",
@@ -62179,25 +62242,28 @@
       "id": "facility_istanbul_minor_shipyard",
       "type": "minor_shipyard",
       "sea_accesses": [
-        "sea_m7"
+        "sea_m10"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            3850,
-            2050,
-            5580,
-            2980
+            3890,
+            1960,
+            4520,
+            2570
           ]
+        },
+        {
+          "source": "https://discord.com/channels/876158750870863964/1409991574292795392/1444808578501181582"
         }
       ],
-      "notes": "Printed symbol; facility identity is independent of sea-access edges.",
+      "notes": "The shipyard lies east of the sea divider at x4177. The developer confirms that M10 blockades the shipyard.",
       "land_id": "land_tur_istanbul",
       "review_status": "confirmed",
       "finding_ids": [
-        "EA-621"
+        "EA-621",
+        "WG-046"
       ]
     },
     "facility_ita_northern_italy_airfield": {
@@ -62345,31 +62411,6 @@
       "review_status": "confirmed",
       "finding_ids": [
         "AP-068"
-      ]
-    },
-    "facility_kalmytskaya_minor_port": {
-      "id": "facility_kalmytskaya_minor_port",
-      "type": "minor_port",
-      "sea_accesses": [
-        "sea_m12"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ]
-        }
-      ],
-      "notes": "Printed symbol; facility identity is independent of sea-access edges.",
-      "land_id": "land_usr_kalmytskaya",
-      "review_status": "confirmed",
-      "finding_ids": [
-        "EA-619"
       ]
     },
     "facility_karadeniz_minor_port": {
@@ -63470,31 +63511,6 @@
         "EA-580"
       ]
     },
-    "facility_north_caucasia_seaplane_base": {
-      "id": "facility_north_caucasia_seaplane_base",
-      "type": "seaplane_base",
-      "sea_accesses": [
-        "sea_m11"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ]
-        }
-      ],
-      "notes": "Printed symbol; facility identity is independent of sea-access edges.",
-      "land_id": "land_usr_north_caucasia",
-      "review_status": "confirmed",
-      "finding_ids": [
-        "EA-618"
-      ]
-    },
     "facility_north_island_major_port": {
       "id": "facility_north_island_major_port",
       "type": "major_port",
@@ -64083,25 +64099,25 @@
       "id": "facility_queensland_minor_port",
       "type": "minor_port",
       "sea_accesses": [
-        "sea_p63"
+        "sea_p64"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            7180,
-            3890,
-            7850,
-            4230
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ap_naval_australia_north.png"
+            7470,
+            3660,
+            8090,
+            4420
+          ]
         }
       ],
-      "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
+      "notes": "The P63\u2013P64 divider ends at the tip of Cape York. The anchor is on its eastern shore inside P64. The reef landing restriction is separate.",
       "land_id": "land_aus_queensland",
       "review_status": "confirmed",
       "finding_ids": [
-        "AP-069"
+        "AP-069",
+        "WG-046"
       ]
     },
     "facility_rehe_major_port": {
@@ -64585,25 +64601,26 @@
       "id": "facility_southern_england_seaplane_base_east",
       "type": "seaplane_base",
       "sea_accesses": [
+        "sea_a6",
         "sea_a23"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            1690,
-            680,
-            2720,
-            1770
+            2100,
+            845,
+            2800,
+            1450
           ]
         }
       ],
-      "notes": "Printed symbol; facility identity is independent of sea-access edges.",
+      "notes": "The A6\u2013A23 divider at y1041 meets the green seaplane symbol. Southern England reaches the coast north of the divider. One base has both accesses (RB \u00a713.2.2 p93).",
       "land_id": "land_gbr_southern_england",
       "review_status": "confirmed",
       "finding_ids": [
-        "EA-563"
+        "EA-563",
+        "WG-046"
       ]
     },
     "facility_southern_england_seaplane_base_west": {
@@ -66186,6 +66203,31 @@
         "EA-575"
       ]
     },
+    "facility_western_kazakhstan_minor_port": {
+      "id": "facility_western_kazakhstan_minor_port",
+      "type": "minor_port",
+      "sea_accesses": [
+        "sea_m12"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4700,
+            1440,
+            5480,
+            2180
+          ]
+        }
+      ],
+      "notes": "The port is east of both the Kalmytskaya boundary and the two delta arms, on the Western Kazakhstan shore. The two tracks end at this anchor.",
+      "land_id": "land_usr_western_kazakhstan",
+      "review_status": "confirmed",
+      "finding_ids": [
+        "EA-619",
+        "WG-046"
+      ]
+    },
     "facility_western_yugoslavia_major_port": {
       "id": "facility_western_yugoslavia_major_port",
       "type": "major_port",
@@ -66506,8 +66548,8 @@
       ]
     },
     {
-      "id": "convoy_lend_lease_to_britain_line",
-      "printed_name": "Lend Lease to Britain Line",
+      "id": "convoy_new_york_rio_de_janeiro_line",
+      "printed_name": "New York - Rio de Janeiro Line",
       "beneficiary_nation_id": "usa",
       "maximum_ipp_loss": 3,
       "loss_cap_status": "numeric_cap_printed",
@@ -66538,7 +66580,17 @@
       "evidence": [
         "docs/map_audits/full_world/evidence/root_convoy_north_atlantic_start.jpg",
         "docs/map_audits/full_world/evidence/root_convoy_caribbean.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_brazil.jpg"
+        "docs/map_audits/full_world/evidence/root_convoy_brazil.jpg",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            817,
+            2380,
+            1181,
+            3092
+          ],
+          "note": "Printed label on the dashed line."
+        }
       ]
     },
     {
@@ -66605,8 +66657,8 @@
       ]
     },
     {
-      "id": "convoy_liguria_tripoli_line",
-      "printed_name": "Liguria-Tripoli Line",
+      "id": "convoy_napoli_tripoli_line",
+      "printed_name": "Napoli - Tripoli Line",
       "beneficiary_nation_id": "italy",
       "maximum_ipp_loss": 1,
       "loss_cap_status": "numeric_cap_printed",
@@ -66632,7 +66684,17 @@
       ],
       "evidence": [
         "docs/map_audits/full_world/evidence/root_convoy_italy_detail.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_med.jpg"
+        "docs/map_audits/full_world/evidence/root_convoy_med.jpg",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2860,
+            2220,
+            3350,
+            3180
+          ],
+          "note": "Printed label on the dashed line."
+        }
       ]
     },
     {
@@ -66806,6 +66868,80 @@
         "docs/map_audits/full_world/evidence/root_convoy_far_east.jpg",
         "docs/map_audits/full_world/evidence/root_convoy_manila_west_end.jpg",
         "game_content/rules/GW36 - NRS - USA v4.3.pdf p9"
+      ]
+    },
+    {
+      "id": "convoy_great_lakes_line",
+      "printed_name": null,
+      "beneficiary_nation_id": "usa",
+      "maximum_ipp_loss": 2,
+      "loss_cap_status": "numeric_cap_printed",
+      "sea_zone_ids": [
+        "sea_a24"
+      ],
+      "endpoints": [
+        {
+          "kind": "land",
+          "node_id": "land_usa_midwest"
+        },
+        {
+          "kind": "land",
+          "node_id": "land_usa_great_lakes"
+        }
+      ],
+      "rule_id": "convoy_raiding",
+      "review_status": "source_verified",
+      "finding_ids": [
+        "WG-047"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            112,
+            1235,
+            724,
+            1821
+          ],
+          "note": "Unnamed. The line runs from the Midwest minor port to the Great Lakes minor port through the lake narrows. The US roundel carries a blue 2."
+        }
+      ]
+    },
+    {
+      "id": "convoy_caspian_line",
+      "printed_name": "Caspian Line",
+      "beneficiary_nation_id": "ussr",
+      "maximum_ipp_loss": 1,
+      "loss_cap_status": "numeric_cap_printed",
+      "sea_zone_ids": [
+        "sea_m12"
+      ],
+      "endpoints": [
+        {
+          "kind": "land",
+          "node_id": "land_usr_western_kazakhstan"
+        },
+        {
+          "kind": "sea",
+          "node_id": "sea_m12"
+        }
+      ],
+      "rule_id": "convoy_raiding",
+      "review_status": "source_verified",
+      "finding_ids": [
+        "WG-047"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4730,
+            1430,
+            5470,
+            2375
+          ],
+          "note": "From the minor port in Western Kazakhstan to the arc at (5106,2099). The separate dashes between the Baku and Turkmenistan ports have no roundel or cap and do not continue this convoy (RB \u00a71.5 p10)."
+        }
       ]
     }
   ],

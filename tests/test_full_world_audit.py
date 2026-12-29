@@ -110,6 +110,33 @@ class FullWorldAuditTests(unittest.TestCase):
                                       self.naval_facilities(a))
         self.assertIs(self.edge("land_mindanao", "sea_p50")["port_or_dock_connection"], False)
 
+    def test_naval_symbols_match_physical_facilities(self):
+        data = json.loads((ROOT / "game_content/maps/authoring/naval_facilities.json").read_text())
+        marks = [f for row in data["territories"] for f in row["facilities"]]
+        self.assertEqual(len({tuple(f["center"]) for f in marks}), 209)
+        self.assertCountEqual([f["id"] for f in marks],
+                              [k for k, f in self.document["facilities"].items() if f["type"] in NAVAL_TYPES])
+        for f in marks:
+            x, y = f["center"]
+            self.assertTrue(any(left <= x < right and top <= y < bottom
+                                for e in f["evidence"] if "rectangle" in e
+                                for left, top, right, bottom in [e["rectangle"]]), f["id"])
+        for key, land, seas in (
+            ("queensland_minor_port", "aus_queensland", ["sea_p64"]),
+            ("istanbul_minor_shipyard", "tur_istanbul", ["sea_m10"]),
+            ("southern_england_seaplane_base_east", "gbr_southern_england", ["sea_a6", "sea_a23"]),
+            ("donets_kuban_seaplane_base", "usr_donets_kuban", ["sea_m11"]),
+            ("western_kazakhstan_minor_port", "usr_western_kazakhstan", ["sea_m12"]),
+        ):
+            record = self.document["facilities"]["facility_" + key]
+            self.assertEqual(record["land_id"], "land_" + land)
+            self.assertCountEqual(record["sea_accesses"], seas)
+        self.assertEqual(self.edge("land_usr_kalmytskaya", "sea_m12")["naval_facility_ids"], [])
+        for a in ("land_usr_kalmytskaya", "land_usr_stalingrad"):
+            track = self.edge(a, "land_usr_western_kazakhstan")
+            self.assertTrue(track["railway_connection"])
+            self.assertEqual((track["source_rail_gauge"], track["target_rail_gauge"]), ("broad", "broad"))
+
     def test_facility_access_is_independent_of_other_coasts(self):
         # Iceland touches A3 and A4, but its anchor lies only on the A3 shore.
         self.edge("land_iceland", "sea_a3")

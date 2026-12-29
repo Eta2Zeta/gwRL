@@ -8,7 +8,7 @@
       "game_content/maps/gw36_manual_map.json",
       "game_content/rules/Global War 1936 v4.3 Rulebook.pdf"
     ],
-    "source_map_sha256": "0ec126029a784e3b9f50ceb74f8d61523647691714d74485799e2819ce7f38cf",
+    "source_map_sha256": "eb9617c66e6881258507825b02c85e9f18407403f1878dc71f4f3bdc66b42a78",
     "membership_basis": "Rules geography and printed original identity, never current control or graph reachability."
   },
   "non_listed_nation_rule": "Non-listed nations: all originally possessed land zones except offshore territories.",

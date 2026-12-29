@@ -2,7 +2,7 @@
   "_meta": {
     "schema_version": 1,
     "description": "Reviewed static geographic features authored for world map schema 2; executable build does not read audit reports.",
-    "review_date": "2026-12-28",
+    "review_date": "2026-12-29",
     "sources": [
       {
         "path": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
@@ -271,8 +271,8 @@
       ]
     },
     {
-      "id": "convoy_lend_lease_to_britain_line",
-      "printed_name": "Lend Lease to Britain Line",
+      "id": "convoy_new_york_rio_de_janeiro_line",
+      "printed_name": "New York - Rio de Janeiro Line",
       "beneficiary_nation_id": "usa",
       "maximum_ipp_loss": 3,
       "loss_cap_status": "numeric_cap_printed",
@@ -303,7 +303,17 @@
       "evidence": [
         "docs/map_audits/full_world/evidence/root_convoy_north_atlantic_start.jpg",
         "docs/map_audits/full_world/evidence/root_convoy_caribbean.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_brazil.jpg"
+        "docs/map_audits/full_world/evidence/root_convoy_brazil.jpg",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            817,
+            2380,
+            1181,
+            3092
+          ],
+          "note": "Printed label on the dashed line."
+        }
       ]
     },
     {
@@ -370,8 +380,8 @@
       ]
     },
     {
-      "id": "convoy_liguria_tripoli_line",
-      "printed_name": "Liguria-Tripoli Line",
+      "id": "convoy_napoli_tripoli_line",
+      "printed_name": "Napoli - Tripoli Line",
       "beneficiary_nation_id": "italy",
       "maximum_ipp_loss": 1,
       "loss_cap_status": "numeric_cap_printed",
@@ -397,7 +407,17 @@
       ],
       "evidence": [
         "docs/map_audits/full_world/evidence/root_convoy_italy_detail.jpg",
-        "docs/map_audits/full_world/evidence/root_convoy_med.jpg"
+        "docs/map_audits/full_world/evidence/root_convoy_med.jpg",
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2860,
+            2220,
+            3350,
+            3180
+          ],
+          "note": "Printed label on the dashed line."
+        }
       ]
     },
     {
@@ -571,6 +591,80 @@
         "docs/map_audits/full_world/evidence/root_convoy_far_east.jpg",
         "docs/map_audits/full_world/evidence/root_convoy_manila_west_end.jpg",
         "game_content/rules/GW36 - NRS - USA v4.3.pdf p9"
+      ]
+    },
+    {
+      "id": "convoy_great_lakes_line",
+      "printed_name": null,
+      "beneficiary_nation_id": "usa",
+      "maximum_ipp_loss": 2,
+      "loss_cap_status": "numeric_cap_printed",
+      "sea_zone_ids": [
+        "sea_a24"
+      ],
+      "endpoints": [
+        {
+          "kind": "land",
+          "node_id": "land_usa_midwest"
+        },
+        {
+          "kind": "land",
+          "node_id": "land_usa_great_lakes"
+        }
+      ],
+      "rule_id": "convoy_raiding",
+      "review_status": "source_verified",
+      "finding_ids": [
+        "WG-047"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            112,
+            1235,
+            724,
+            1821
+          ],
+          "note": "Unnamed. The line runs from the Midwest minor port to the Great Lakes minor port through the lake narrows. The US roundel carries a blue 2."
+        }
+      ]
+    },
+    {
+      "id": "convoy_caspian_line",
+      "printed_name": "Caspian Line",
+      "beneficiary_nation_id": "ussr",
+      "maximum_ipp_loss": 1,
+      "loss_cap_status": "numeric_cap_printed",
+      "sea_zone_ids": [
+        "sea_m12"
+      ],
+      "endpoints": [
+        {
+          "kind": "land",
+          "node_id": "land_usr_western_kazakhstan"
+        },
+        {
+          "kind": "sea",
+          "node_id": "sea_m12"
+        }
+      ],
+      "rule_id": "convoy_raiding",
+      "review_status": "source_verified",
+      "finding_ids": [
+        "WG-047"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4730,
+            1430,
+            5470,
+            2375
+          ],
+          "note": "From the minor port in Western Kazakhstan to the arc at (5106,2099). The separate dashes between the Baku and Turkmenistan ports have no roundel or cap and do not continue this convoy (RB §1.5 p10)."
+        }
       ]
     }
   ],

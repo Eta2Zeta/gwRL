@@ -725,7 +725,7 @@
     "land_gbr_southern_england": {
       "glossary_page": 7,
       "terrain": "normal",
-      "origins": ["land_gbr_london", "land_gbr_northern_england", "sea_a17", "sea_a21", "sea_a22", "sea_a23"]
+      "origins": ["land_gbr_london", "land_gbr_northern_england", "sea_a17", "sea_a21", "sea_a22", "sea_a23", "sea_a6"]
     },
     "land_ger_bavaria": {
       "glossary_page": 7,

@@ -43,7 +43,7 @@ closed-campaign Dadao controller ruling. The
 - `gw36map_double.png` places two copies side by side for inspecting map-edge connections.
 
 The world map now uses schema 2 with **539 nodes**, a canonical physical-facility
-registry, 16 convoy lines, passages, exceptional routes, crossing records
+registry, 18 convoy lines, passages, exceptional routes, crossing records
 and coast restrictions. Reviewed edits live in `maps/authoring/`; the generated
 `gw36_manual_map_review.json` preserves sources and deferred decisions. See
 [implementation status](../docs/map_audits/full_world/implementation.md). Board

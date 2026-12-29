@@ -4861,6 +4861,31 @@
           "note": "Use the printed country name. French control does not transfer original possession."
         }
       ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_usr_kalmytskaya",
+      "target_id": "sea_m12",
+      "reciprocal": true,
+      "values": {
+        "passable": true
+      },
+      "finding_ids": [
+        "WG-046"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4764,
+            1680,
+            5192,
+            2087
+          ],
+          "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
+        }
+      ]
     }
   ],
   "physical_reviews": [
@@ -39478,7 +39503,7 @@
     },
     "WG-026": {
       "status": "implemented",
-      "reason": "Add source-traced Lend Lease to Britain Line"
+      "reason": "The New York–Rio de Janeiro Line runs from the New York shipyard to the Rio de Janeiro port."
     },
     "WG-027": {
       "status": "implemented",
@@ -39490,7 +39515,7 @@
     },
     "WG-029": {
       "status": "implemented",
-      "reason": "Add source-traced Liguria-Tripoli Line"
+      "reason": "The Napoli–Tripoli Line begins at the shipyard in Lazio."
     },
     "WG-030": {
       "status": "implemented",
@@ -39551,6 +39576,14 @@
     "WG-045": {
       "status": "implemented",
       "reason": "RB §0.2 p5 assigns the South African Union to Great Britain, as it does Canada and Egypt. The printed South African roundel is distinct. Use the neutral setup name for Abyssinia."
+    },
+    "WG-046": {
+      "status": "implemented",
+      "reason": "Locate each naval symbol once. Apply the divider at the symbol, including shared accesses, and follow territory boundaries to the coast."
+    },
+    "WG-047": {
+      "status": "implemented",
+      "reason": "The US convoy in A24 connects the ports of Midwest and Great Lakes. One Soviet line in M12 runs to an arc north of the separate unmarked Baku–Turkmenistan dashes."
     }
   },
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24"

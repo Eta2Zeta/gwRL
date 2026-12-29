@@ -16577,17 +16577,19 @@
     },
     {
       "op": "set_edge",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4950,1760) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ],
       "source_id": "land_usr_kalmytskaya",
@@ -16595,9 +16597,9 @@
       "reciprocal": true,
       "phase": 50,
       "values": {
-        "railway_connection": false,
-        "source_rail_gauge": null,
-        "target_rail_gauge": null
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
       }
     },
     {
@@ -17543,17 +17545,19 @@
     },
     {
       "op": "set_edge",
-      "finding_ids": [],
+      "finding_ids": [
+        "WG-046"
+      ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            4900,
-            1240,
-            6080,
-            2480
+            4710,
+            1440,
+            5360,
+            2160
           ],
-          "crop": "docs/map_audits/full_world/evidence/ea_sov_new_rail_kazakh.png"
+          "note": "The track crosses the boundary near (4980,1698) on the way to the northern Caspian port. Both ends show yellow checks."
         }
       ],
       "source_id": "land_usr_stalingrad",
@@ -17561,9 +17565,9 @@
       "reciprocal": true,
       "phase": 50,
       "values": {
-        "railway_connection": false,
-        "source_rail_gauge": null,
-        "target_rail_gauge": null
+        "railway_connection": true,
+        "source_rail_gauge": "broad",
+        "target_rail_gauge": "broad"
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "review_date": "2026-12-28",
+  "review_date": "2026-12-29",
   "description": "Printed naval facilities and sea accesses. Individual evidence supplements the original roster.",
   "source": "docs/map_audits/full_world/data/naval_facility_reaudit.json",
   "source_sha256": "e8bac635b3691d320a5a99d4d927030cde446a9d80d63f389b4cf12cf5cd0dc6",
@@ -143,7 +143,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-160"
-          ]
+          ],
+          "center": [1218, 3355]
         },
         {
           "id": "facility_brazil_caatinga_seaplane_base",
@@ -168,7 +169,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-160"
-          ]
+          ],
+          "center": [1268, 3277]
         }
       ],
       "review_status": "confirmed",
@@ -264,7 +266,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-161"
-          ]
+          ],
+          "center": [997, 3615]
         }
       ],
       "review_status": "confirmed",
@@ -330,7 +333,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-164"
-          ]
+          ],
+          "center": [656, 3941]
         }
       ],
       "review_status": "confirmed",
@@ -440,7 +444,8 @@
           "notes": "Plain white anchor on blue square on the Vancouver Island/western shore; no dockyard ring. Distinct from the white crane farther southeast.",
           "land_id": "land_can_british_columbia",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [9550, 1290]
         },
         {
           "id": "facility_can_british_columbia_minor_shipyard",
@@ -463,7 +468,8 @@
           "notes": "Blue crane on white square at the southeastern British Columbia shore, north of the US border; distinct from the major-port anchor.",
           "land_id": "land_can_british_columbia",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [9628, 1322]
         }
       ],
       "review_status": "confirmed",
@@ -665,7 +671,8 @@
           "notes": "Plain white anchor on blue square on southern Nova Scotia, east/north of the A18/A25 boundary origin.",
           "land_id": "land_can_nova_scotia",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [1050, 1550]
         },
         {
           "id": "facility_can_nova_scotia_minor_shipyard",
@@ -688,7 +695,8 @@
           "notes": "Blue crane on white square farther northeast on the same Nova Scotia coast; separate icon from the port.",
           "land_id": "land_can_nova_scotia",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [1105, 1521]
         }
       ],
       "review_status": "confirmed",
@@ -750,7 +758,8 @@
           "notes": "Blue plain anchor on white square, east of the Manitoba/Ontario land boundary on Hudson Bay; the rail ends at it.",
           "land_id": "land_can_ontario",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [399, 964]
         }
       ],
       "review_status": "confirmed",
@@ -840,7 +849,8 @@
           "notes": "Separate blue plain anchor on white square on the east side of Hudson Bay/James Bay.",
           "land_id": "land_can_quebec",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [612, 1084]
         },
         {
           "id": "facility_can_quebec_major_port",
@@ -863,7 +873,8 @@
           "notes": "Plain white anchor on blue square on Quebec north shore of the St. Lawrence, east of the Ottawa city circle.",
           "land_id": "land_can_quebec",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [961, 1287]
         },
         {
           "id": "facility_can_quebec_minor_shipyard",
@@ -886,7 +897,8 @@
           "notes": "Blue crane on white square on northeastern Quebec shore, west of Labrador; physically distinct from the St. Lawrence port.",
           "land_id": "land_can_quebec",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [1175, 1257]
         }
       ],
       "review_status": "confirmed",
@@ -1063,7 +1075,8 @@
           "finding_ids": [
             "AM-151",
             "AM-152"
-          ]
+          ],
+          "center": [470, 3532]
         },
         {
           "id": "facility_chile_major_port",
@@ -1089,7 +1102,8 @@
           "finding_ids": [
             "AM-151",
             "AM-152"
-          ]
+          ],
+          "center": [328, 4080]
         }
       ],
       "review_status": "confirmed",
@@ -1156,7 +1170,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-148"
-          ]
+          ],
+          "center": [446, 2810]
         }
       ],
       "review_status": "confirmed",
@@ -1212,7 +1227,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-157"
-          ]
+          ],
+          "center": [454, 2459]
         }
       ],
       "review_status": "confirmed",
@@ -1286,7 +1302,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-149"
-          ]
+          ],
+          "center": [322, 3019]
         }
       ],
       "review_status": "confirmed",
@@ -1398,7 +1415,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-156"
-          ]
+          ],
+          "center": [905, 2958]
         }
       ],
       "review_status": "confirmed",
@@ -1500,7 +1518,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-154"
-          ]
+          ],
+          "center": [793, 2904]
         }
       ],
       "review_status": "confirmed",
@@ -1574,7 +1593,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-243"
-          ]
+          ],
+          "center": [1889, 437]
         }
       ],
       "review_status": "confirmed",
@@ -1676,7 +1696,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-146"
-          ]
+          ],
+          "center": [217, 2512]
         }
       ],
       "review_status": "confirmed",
@@ -1781,7 +1802,8 @@
           "finding_ids": [
             "AM-147",
             "AM-172"
-          ]
+          ],
+          "center": [384, 2821]
         }
       ],
       "review_status": "confirmed",
@@ -1866,7 +1888,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-165"
-          ]
+          ],
+          "center": [546, 4036]
         }
       ],
       "review_status": "confirmed",
@@ -1922,7 +1945,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-150"
-          ]
+          ],
+          "center": [354, 3273]
         },
         {
           "id": "facility_peru_major_port",
@@ -1947,7 +1971,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-150"
-          ]
+          ],
+          "center": [421, 3384]
         }
       ],
       "review_status": "confirmed",
@@ -2003,7 +2028,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-158"
-          ]
+          ],
+          "center": [828, 2589]
         }
       ],
       "review_status": "confirmed",
@@ -2143,7 +2169,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-163"
-          ]
+          ],
+          "center": [770, 3856]
         }
       ],
       "review_status": "confirmed",
@@ -2289,7 +2316,8 @@
           "notes": "Plain blue anchor on white square on the eastern lake shore west of The Northeast land boundary. Retain in Great Lakes; it is not a Northeast facility.",
           "land_id": "land_usa_great_lakes",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [509, 1688]
         }
       ],
       "review_status": "confirmed",
@@ -2427,7 +2455,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-134"
-          ]
+          ],
+          "center": [246, 1439]
         }
       ],
       "review_status": "confirmed",
@@ -2483,7 +2512,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-139"
-          ]
+          ],
+          "center": [866, 1588]
         }
       ],
       "review_status": "confirmed",
@@ -2549,7 +2579,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-144"
-          ]
+          ],
+          "center": [376, 2167]
         }
       ],
       "review_status": "confirmed",
@@ -2616,7 +2647,8 @@
           "finding_ids": [
             "AM-140",
             "AM-168"
-          ]
+          ],
+          "center": [760, 1745]
         }
       ],
       "review_status": "confirmed",
@@ -2684,7 +2716,8 @@
           "finding_ids": [
             "AM-136",
             "AM-166"
-          ]
+          ],
+          "center": [9630, 1500]
         }
       ],
       "review_status": "confirmed",
@@ -2752,7 +2785,8 @@
           "finding_ids": [
             "AM-137",
             "AM-167"
-          ]
+          ],
+          "center": [9641, 1825]
         }
       ],
       "review_status": "confirmed",
@@ -2827,7 +2861,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-143"
-          ]
+          ],
+          "center": [502, 2238]
         }
       ],
       "review_status": "confirmed",
@@ -2893,7 +2928,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-138"
-          ]
+          ],
+          "center": [9781, 2059]
         },
         {
           "id": "facility_usa_southwest_united_states_seaplane_base",
@@ -2918,7 +2954,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-138"
-          ]
+          ],
+          "center": [9760, 2021]
         }
       ],
       "review_status": "confirmed",
@@ -2992,7 +3029,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-145"
-          ]
+          ],
+          "center": [174, 2197]
         },
         {
           "id": "facility_usa_texas_major_port",
@@ -3017,7 +3055,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-145"
-          ]
+          ],
+          "center": [114, 2239]
         },
         {
           "id": "facility_usa_texas_seaplane_base",
@@ -3042,7 +3081,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-145"
-          ]
+          ],
+          "center": [88, 2275]
         }
       ],
       "review_status": "confirmed",
@@ -3108,7 +3148,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-142"
-          ]
+          ],
+          "center": [687, 1975]
         },
         {
           "id": "facility_usa_the_carolinas_seaplane_base",
@@ -3133,7 +3174,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-142"
-          ]
+          ],
+          "center": [712, 1928]
         }
       ],
       "review_status": "confirmed",
@@ -3248,7 +3290,8 @@
           "finding_ids": [
             "AM-141",
             "AM-169"
-          ]
+          ],
+          "center": [716, 1845]
         }
       ],
       "review_status": "confirmed",
@@ -3343,7 +3386,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AM-153"
-          ]
+          ],
+          "center": [634, 2832]
         }
       ],
       "review_status": "confirmed",
@@ -3408,7 +3452,8 @@
           "finding_ids": [
             "EA-324",
             "EA-630"
-          ]
+          ],
+          "center": [5151, 3656]
         }
       ],
       "review_status": "confirmed",
@@ -3455,7 +3500,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-605"
-          ]
+          ],
+          "center": [3559, 2281]
         }
       ],
       "review_status": "confirmed",
@@ -3521,7 +3567,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-648"
-          ]
+          ],
+          "center": [1774, 4250]
         }
       ],
       "review_status": "confirmed",
@@ -3603,7 +3650,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-657"
-          ]
+          ],
+          "center": [5018, 3831]
         }
       ],
       "review_status": "confirmed",
@@ -3649,7 +3697,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-611"
-          ]
+          ],
+          "center": [4159, 2106]
         }
       ],
       "review_status": "confirmed",
@@ -3695,7 +3744,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-647"
-          ]
+          ],
+          "center": [3099, 4180]
         }
       ],
       "review_status": "confirmed",
@@ -3776,7 +3826,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-652"
-          ]
+          ],
+          "center": [3546, 4765]
         }
       ],
       "review_status": "confirmed",
@@ -3841,7 +3892,8 @@
           "finding_ids": [
             "EA-299",
             "EA-610"
-          ]
+          ],
+          "center": [4375, 2722]
         }
       ],
       "review_status": "confirmed",
@@ -3906,7 +3958,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-645"
-          ]
+          ],
+          "center": [2692, 3963]
         }
       ],
       "review_status": "confirmed",
@@ -3952,7 +4005,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-578"
-          ]
+          ],
+          "center": [3014, 788]
         },
         {
           "id": "facility_denmark_minor_shipyard",
@@ -3977,7 +4031,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-578"
-          ]
+          ],
+          "center": [3029, 1000]
         }
       ],
       "review_status": "confirmed",
@@ -4023,7 +4078,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-659"
-          ]
+          ],
+          "center": [4764, 3740]
         }
       ],
       "review_status": "confirmed",
@@ -4107,7 +4163,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-593"
-          ]
+          ],
+          "center": [2590, 2291]
         }
       ],
       "review_status": "confirmed",
@@ -4153,7 +4210,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-594"
-          ]
+          ],
+          "center": [2474, 2599]
         }
       ],
       "review_status": "confirmed",
@@ -4199,7 +4257,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-591"
-          ]
+          ],
+          "center": [1903, 2036]
         },
         {
           "id": "facility_galicia_and_leon_major_shipyard",
@@ -4224,7 +4283,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-591"
-          ]
+          ],
+          "center": [1807, 2112]
         }
       ],
       "review_status": "confirmed",
@@ -4270,7 +4330,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-595"
-          ]
+          ],
+          "center": [2047, 2642]
         }
       ],
       "review_status": "confirmed",
@@ -4317,7 +4378,8 @@
           "finding_ids": [
             "EA-420",
             "EA-586"
-          ]
+          ],
+          "center": [3799, 693]
         }
       ],
       "review_status": "confirmed",
@@ -4365,7 +4427,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-585"
-          ]
+          ],
+          "center": [3672, 609]
         }
       ],
       "review_status": "confirmed",
@@ -4430,7 +4493,8 @@
           "finding_ids": [
             "EA-418",
             "EA-584"
-          ]
+          ],
+          "center": [3810, 448]
         }
       ],
       "review_status": "confirmed",
@@ -4497,7 +4561,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-569"
-          ]
+          ],
+          "center": [2331, 1936]
         },
         {
           "id": "facility_aquitaine_seaplane_base",
@@ -4522,7 +4587,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-569"
-          ]
+          ],
+          "center": [2313, 1788]
         }
       ],
       "review_status": "confirmed",
@@ -4590,7 +4656,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-567"
-          ]
+          ],
+          "center": [2077, 1588]
         },
         {
           "id": "facility_normandy_major_shipyard_north",
@@ -4615,7 +4682,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-567"
-          ]
+          ],
+          "center": [2384, 1489]
         }
       ],
       "review_status": "confirmed",
@@ -4661,7 +4729,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-568"
-          ]
+          ],
+          "center": [2503, 1398]
         }
       ],
       "review_status": "confirmed",
@@ -4707,7 +4776,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-570"
-          ]
+          ],
+          "center": [2658, 2129]
         }
       ],
       "review_status": "confirmed",
@@ -4792,7 +4862,8 @@
           "finding_ids": [
             "EA-333",
             "EA-658"
-          ]
+          ],
+          "center": [4826, 3799]
         }
       ],
       "review_status": "confirmed",
@@ -4840,7 +4911,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-564"
-          ]
+          ],
+          "center": [2474, 1339]
         }
       ],
       "review_status": "confirmed",
@@ -4886,7 +4958,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-562"
-          ]
+          ],
+          "center": [2341, 954]
         },
         {
           "id": "facility_northern_england_major_shipyard_west",
@@ -4911,7 +4984,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-562"
-          ]
+          ],
+          "center": [2214, 1041]
         }
       ],
       "review_status": "confirmed",
@@ -4957,7 +5031,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-565"
-          ]
+          ],
+          "center": [2081, 1069]
         }
       ],
       "review_status": "confirmed",
@@ -5004,7 +5079,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-561"
-          ]
+          ],
+          "center": [2261, 656]
         },
         {
           "id": "facility_scotland_major_shipyard_west",
@@ -5029,7 +5105,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-561"
-          ]
+          ],
+          "center": [2158, 817]
         },
         {
           "id": "facility_scotland_major_shipyard_east",
@@ -5054,7 +5131,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-561"
-          ]
+          ],
+          "center": [2304, 831]
         }
       ],
       "review_status": "confirmed",
@@ -5100,7 +5178,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-563"
-          ]
+          ],
+          "center": [2145, 1162]
         },
         {
           "id": "facility_southern_england_major_shipyard_southwest",
@@ -5125,7 +5204,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-563"
-          ]
+          ],
+          "center": [2059, 1395]
         },
         {
           "id": "facility_southern_england_major_shipyard_south",
@@ -5150,7 +5230,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-563"
-          ]
+          ],
+          "center": [2229, 1372]
         },
         {
           "id": "facility_southern_england_seaplane_base_west",
@@ -5175,32 +5256,35 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-563"
-          ]
+          ],
+          "center": [2197, 1122]
         },
         {
           "id": "facility_southern_england_seaplane_base_east",
           "type": "seaplane_base",
           "sea_accesses": [
+            "sea_a6",
             "sea_a23"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/ea_round2_britain_channels.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                1690,
-                680,
-                2720,
-                1770
+                2100,
+                845,
+                2800,
+                1450
               ]
             }
           ],
-          "notes": "Printed symbol; facility identity is independent of sea-access edges.",
+          "notes": "The A6–A23 divider at y1041 meets the green seaplane symbol. Southern England reaches the coast north of the divider. One base has both accesses (RB §13.2.2 p93).",
           "land_id": "land_gbr_southern_england",
           "review_status": "confirmed",
           "finding_ids": [
-            "EA-563"
-          ]
+            "EA-563",
+            "WG-046"
+          ],
+          "center": [2405, 1048]
         }
       ],
       "review_status": "confirmed",
@@ -5214,10 +5298,21 @@
             2720,
             1770
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2100,
+            845,
+            2800,
+            1450
+          ],
+          "note": "The A6–A23 divider at y1041 meets the green seaplane symbol. Southern England reaches the coast north of the divider. One base has both accesses (RB §13.2.2 p93)."
         }
       ],
       "finding_ids": [
-        "EA-563"
+        "EA-563",
+        "WG-046"
       ]
     },
     {
@@ -5246,7 +5341,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-576"
-          ]
+          ],
+          "center": [3148, 1047]
         }
       ],
       "review_status": "confirmed",
@@ -5292,7 +5388,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-577"
-          ]
+          ],
+          "center": [3583, 1004]
         }
       ],
       "review_status": "confirmed",
@@ -5338,7 +5435,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-575"
-          ]
+          ],
+          "center": [2917, 1110]
         },
         {
           "id": "facility_western_germany_major_shipyard_east",
@@ -5363,7 +5461,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-575"
-          ]
+          ],
+          "center": [3059, 1058]
         },
         {
           "id": "facility_western_germany_seaplane_base",
@@ -5388,7 +5487,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-575"
-          ]
+          ],
+          "center": [2854, 1113]
         },
         {
           "id": "facility_western_germany_submarine_base",
@@ -5413,7 +5513,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-575"
-          ]
+          ],
+          "center": [2935, 1038]
         }
       ],
       "review_status": "confirmed",
@@ -5460,7 +5561,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-597"
-          ]
+          ],
+          "center": [2208, 2761]
         }
       ],
       "review_status": "confirmed",
@@ -5506,7 +5608,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-644"
-          ]
+          ],
+          "center": [2507, 3993]
         }
       ],
       "review_status": "confirmed",
@@ -5591,7 +5694,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-608"
-          ]
+          ],
+          "center": [3712, 2718]
         }
       ],
       "review_status": "confirmed",
@@ -5637,7 +5741,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-607"
-          ]
+          ],
+          "center": [3880, 2487]
         }
       ],
       "review_status": "confirmed",
@@ -5721,7 +5826,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-625"
-          ]
+          ],
+          "center": [5344, 3201]
         }
       ],
       "review_status": "confirmed",
@@ -5767,7 +5873,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-566"
-          ]
+          ],
+          "center": [2017, 1186]
         }
       ],
       "review_status": "confirmed",
@@ -5814,7 +5921,8 @@
           "finding_ids": [
             "EA-308",
             "EA-600"
-          ]
+          ],
+          "center": [3251, 2355]
         }
       ],
       "review_status": "confirmed",
@@ -5863,7 +5971,8 @@
             "EA-304",
             "EA-305",
             "EA-598"
-          ]
+          ],
+          "center": [2908, 2075]
         },
         {
           "id": "facility_northern_italy_major_shipyard_east",
@@ -5890,7 +5999,8 @@
             "EA-304",
             "EA-305",
             "EA-598"
-          ]
+          ],
+          "center": [3148, 1977]
         }
       ],
       "review_status": "confirmed",
@@ -5938,7 +6048,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-609"
-          ]
+          ],
+          "center": [4124, 2714]
         }
       ],
       "review_status": "confirmed",
@@ -5986,7 +6097,8 @@
             "EA-306",
             "EA-307",
             "EA-599"
-          ]
+          ],
+          "center": [3100, 2234]
         },
         {
           "id": "facility_rome_minor_shipyard",
@@ -6013,7 +6125,8 @@
             "EA-306",
             "EA-307",
             "EA-599"
-          ]
+          ],
+          "center": [3217, 2139]
         }
       ],
       "review_status": "confirmed",
@@ -6083,7 +6196,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-602"
-          ]
+          ],
+          "center": [3194, 2570]
         }
       ],
       "review_status": "confirmed",
@@ -6130,7 +6244,8 @@
           "finding_ids": [
             "EA-309",
             "EA-601"
-          ]
+          ],
+          "center": [3306, 2423]
         }
       ],
       "review_status": "confirmed",
@@ -6179,7 +6294,8 @@
             "EA-334",
             "EA-335",
             "EA-656"
-          ]
+          ],
+          "center": [4854, 4087]
         }
       ],
       "review_status": "confirmed",
@@ -6227,7 +6343,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-643"
-          ]
+          ],
+          "center": [2351, 3990]
         }
       ],
       "review_status": "confirmed",
@@ -6274,7 +6391,8 @@
           "finding_ids": [
             "EA-321",
             "EA-627"
-          ]
+          ],
+          "center": [4941, 3119]
         }
       ],
       "review_status": "confirmed",
@@ -6323,7 +6441,8 @@
             "EA-421",
             "EA-422",
             "EA-587"
-          ]
+          ],
+          "center": [3672, 820]
         }
       ],
       "review_status": "confirmed",
@@ -6411,7 +6530,8 @@
             "EA-329",
             "EA-330",
             "EA-632"
-          ]
+          ],
+          "center": [4420, 3169]
         },
         {
           "id": "facility_lower_egypt_major_port",
@@ -6438,7 +6558,8 @@
             "EA-329",
             "EA-330",
             "EA-632"
-          ]
+          ],
+          "center": [4468, 3313]
         }
       ],
       "review_status": "confirmed",
@@ -6489,7 +6610,8 @@
             "EA-340",
             "EA-341",
             "EA-660"
-          ]
+          ],
+          "center": [4968, 4342]
         }
       ],
       "review_status": "confirmed",
@@ -6538,7 +6660,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-603"
-          ]
+          ],
+          "center": [3416, 3006]
         }
       ],
       "review_status": "confirmed",
@@ -6603,7 +6726,8 @@
           "finding_ids": [
             "EA-342",
             "EA-661"
-          ]
+          ],
+          "center": [5209, 4502]
         }
       ],
       "review_status": "confirmed",
@@ -6650,7 +6774,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-573"
-          ]
+          ],
+          "center": [2588, 1331]
         }
       ],
       "review_status": "confirmed",
@@ -6696,7 +6821,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-574"
-          ]
+          ],
+          "center": [2645, 1286]
         }
       ],
       "review_status": "confirmed",
@@ -6742,7 +6868,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-646"
-          ]
+          ],
+          "center": [2977, 4005]
         }
       ],
       "review_status": "confirmed",
@@ -6788,7 +6915,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-583"
-          ]
+          ],
+          "center": [3628, 130]
         }
       ],
       "review_status": "confirmed",
@@ -6836,7 +6964,8 @@
             "EA-412",
             "EA-413",
             "EA-581"
-          ]
+          ],
+          "center": [2738, 577]
         },
         {
           "id": "facility_southern_norway_minor_shipyard",
@@ -6863,7 +6992,8 @@
             "EA-412",
             "EA-413",
             "EA-581"
-          ]
+          ],
+          "center": [2774, 725]
         }
       ],
       "review_status": "confirmed",
@@ -6933,7 +7063,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-639"
-          ]
+          ],
+          "center": [2659, 2870]
         }
       ],
       "review_status": "confirmed",
@@ -7021,7 +7152,8 @@
           "finding_ids": [
             "EA-424",
             "EA-588"
-          ]
+          ],
+          "center": [3494, 1006]
         }
       ],
       "review_status": "confirmed",
@@ -7068,7 +7200,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-596"
-          ]
+          ],
+          "center": [1878, 2572]
         }
       ],
       "review_status": "confirmed",
@@ -7231,7 +7364,8 @@
           "finding_ids": [
             "EA-311",
             "EA-612"
-          ]
+          ],
+          "center": [4192, 2003]
         }
       ],
       "review_status": "confirmed",
@@ -7278,7 +7412,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-649"
-          ]
+          ],
+          "center": [2619, 4407]
         }
       ],
       "review_status": "confirmed",
@@ -7361,7 +7496,8 @@
           "finding_ids": [
             "EA-343",
             "EA-662"
-          ]
+          ],
+          "center": [5199, 4186]
         }
       ],
       "review_status": "confirmed",
@@ -7408,7 +7544,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-642"
-          ]
+          ],
+          "center": [2021, 3941]
         }
       ],
       "review_status": "confirmed",
@@ -7455,7 +7592,8 @@
           "finding_ids": [
             "EA-338",
             "EA-653"
-          ]
+          ],
+          "center": [4091, 4723]
         }
       ],
       "review_status": "confirmed",
@@ -7542,7 +7680,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-640"
-          ]
+          ],
+          "center": [2187, 2870]
         }
       ],
       "review_status": "confirmed",
@@ -7607,7 +7746,8 @@
           "finding_ids": [
             "EA-417",
             "EA-579"
-          ]
+          ],
+          "center": [3135, 825]
         }
       ],
       "review_status": "confirmed",
@@ -7655,7 +7795,8 @@
           "finding_ids": [
             "EA-416",
             "EA-580"
-          ]
+          ],
+          "center": [3504, 490]
         }
       ],
       "review_status": "confirmed",
@@ -7703,7 +7844,8 @@
           "finding_ids": [
             "EA-319",
             "EA-624"
-          ]
+          ],
+          "center": [4559, 2615]
         }
       ],
       "review_status": "confirmed",
@@ -7751,7 +7893,8 @@
           "finding_ids": [
             "EA-336",
             "EA-655"
-          ]
+          ],
+          "center": [4608, 4238]
         }
       ],
       "review_status": "confirmed",
@@ -7800,7 +7943,8 @@
           "finding_ids": [
             "EA-327",
             "EA-635"
-          ]
+          ],
+          "center": [3908, 3138]
         }
       ],
       "review_status": "confirmed",
@@ -7848,7 +7992,8 @@
           "finding_ids": [
             "EA-320",
             "EA-631"
-          ]
+          ],
+          "center": [4503, 3021]
         }
       ],
       "review_status": "confirmed",
@@ -7896,7 +8041,8 @@
           "finding_ids": [
             "EA-325",
             "EA-637"
-          ]
+          ],
+          "center": [3289, 3122]
         }
       ],
       "review_status": "confirmed",
@@ -7944,7 +8090,8 @@
           "finding_ids": [
             "EA-326",
             "EA-636"
-          ]
+          ],
+          "center": [3576, 3190]
         }
       ],
       "review_status": "confirmed",
@@ -7991,7 +8138,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-638"
-          ]
+          ],
+          "center": [3111, 2944]
         }
       ],
       "review_status": "confirmed",
@@ -8038,7 +8186,8 @@
           "finding_ids": [
             "EA-318",
             "EA-623"
-          ]
+          ],
+          "center": [4320, 2552]
         }
       ],
       "review_status": "confirmed",
@@ -8103,7 +8252,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-621"
-          ]
+          ],
+          "center": [4060, 2362]
         },
         {
           "id": "facility_istanbul_major_port_black_sea",
@@ -8128,32 +8278,37 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-621"
-          ]
+          ],
+          "center": [4282, 2198]
         },
         {
           "id": "facility_istanbul_minor_shipyard",
           "type": "minor_shipyard",
           "sea_accesses": [
-            "sea_m7"
+            "sea_m10"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3850,
-                2050,
-                5580,
-                2980
+                3890,
+                1960,
+                4520,
+                2570
               ]
+            },
+            {
+              "source": "https://discord.com/channels/876158750870863964/1409991574292795392/1444808578501181582"
             }
           ],
-          "notes": "Printed symbol; facility identity is independent of sea-access edges.",
+          "notes": "The shipyard lies east of the sea divider at x4177. The developer confirms that M10 blockades the shipyard.",
           "land_id": "land_tur_istanbul",
           "review_status": "confirmed",
           "finding_ids": [
-            "EA-621"
-          ]
+            "EA-621",
+            "WG-046"
+          ],
+          "center": [4206, 2280]
         }
       ],
       "review_status": "confirmed",
@@ -8167,10 +8322,21 @@
             5580,
             2980
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3890,
+            1960,
+            4520,
+            2570
+          ],
+          "note": "The shipyard lies east of the sea divider at x4177. The developer confirms that M10 blockades the shipyard."
         }
       ],
       "finding_ids": [
-        "EA-621"
+        "EA-621",
+        "WG-046"
       ]
     },
     {
@@ -8199,7 +8365,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-622"
-          ]
+          ],
+          "center": [4546, 2103]
         }
       ],
       "review_status": "confirmed",
@@ -8267,7 +8434,8 @@
           "finding_ids": [
             "EA-314",
             "EA-616"
-          ]
+          ],
+          "center": [4483, 1937]
         }
       ],
       "review_status": "confirmed",
@@ -8315,7 +8483,34 @@
           "finding_ids": [
             "EA-315",
             "EA-617"
-          ]
+          ],
+          "center": [4632, 1767]
+        },
+        {
+          "id": "facility_donets_kuban_seaplane_base",
+          "type": "seaplane_base",
+          "sea_accesses": [
+            "sea_m11"
+          ],
+          "evidence": [
+            {
+              "source": "game_content/maps/gw36map_full.png",
+              "rectangle": [
+                4310,
+                1540,
+                5000,
+                2150
+              ]
+            }
+          ],
+          "notes": "The seaplane symbol sits immediately east of the Crimea crossing, west of the North-Caucasia boundary where it reaches the coast.",
+          "land_id": "land_usr_donets_kuban",
+          "review_status": "confirmed",
+          "finding_ids": [
+            "EA-618",
+            "WG-046"
+          ],
+          "center": [4599, 1934]
         }
       ],
       "review_status": "confirmed",
@@ -8329,42 +8524,27 @@
             5380,
             2300
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4310,
+            1540,
+            5000,
+            2150
+          ],
+          "note": "The seaplane symbol sits immediately east of the Crimea crossing, west of the North-Caucasia boundary where it reaches the coast."
         }
       ],
       "finding_ids": [
         "EA-315",
-        "EA-617"
+        "EA-617",
+        "WG-046"
       ]
     },
     {
       "land_id": "land_usr_kalmytskaya",
-      "facilities": [
-        {
-          "id": "facility_kalmytskaya_minor_port",
-          "type": "minor_port",
-          "sea_accesses": [
-            "sea_m12"
-          ],
-          "evidence": [
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ]
-            }
-          ],
-          "notes": "Printed symbol; facility identity is independent of sea-access edges.",
-          "land_id": "land_usr_kalmytskaya",
-          "review_status": "confirmed",
-          "finding_ids": [
-            "EA-619"
-          ]
-        }
-      ],
+      "facilities": [],
       "review_status": "confirmed",
       "evidence": [
         {
@@ -8376,10 +8556,21 @@
             5380,
             2300
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4700,
+            1440,
+            5480,
+            2180
+          ],
+          "note": "The port is east of both the Kalmytskaya boundary and the two delta arms, on the Western Kazakhstan shore. The two tracks end at this anchor."
         }
       ],
       "finding_ids": [
-        "EA-619"
+        "EA-619",
+        "WG-046"
       ]
     },
     {
@@ -8408,7 +8599,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "EA-590"
-          ]
+          ],
+          "center": [4518, 461]
         }
       ],
       "review_status": "confirmed",
@@ -8455,7 +8647,8 @@
           "finding_ids": [
             "EA-425",
             "EA-589"
-          ]
+          ],
+          "center": [4049, 664]
         }
       ],
       "review_status": "confirmed",
@@ -8478,33 +8671,7 @@
     },
     {
       "land_id": "land_usr_north_caucasia",
-      "facilities": [
-        {
-          "id": "facility_north_caucasia_seaplane_base",
-          "type": "seaplane_base",
-          "sea_accesses": [
-            "sea_m11"
-          ],
-          "evidence": [
-            {
-              "source": "game_content/maps/gw36map.png",
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png",
-              "rectangle": [
-                3980,
-                1375,
-                5380,
-                2300
-              ]
-            }
-          ],
-          "notes": "Printed symbol; facility identity is independent of sea-access edges.",
-          "land_id": "land_usr_north_caucasia",
-          "review_status": "confirmed",
-          "finding_ids": [
-            "EA-618"
-          ]
-        }
-      ],
+      "facilities": [],
       "review_status": "confirmed",
       "evidence": [
         {
@@ -8516,10 +8683,21 @@
             5380,
             2300
           ]
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4310,
+            1540,
+            5000,
+            2150
+          ],
+          "note": "The seaplane symbol sits immediately east of the Crimea crossing, west of the North-Caucasia boundary where it reaches the coast."
         }
       ],
       "finding_ids": [
-        "EA-618"
+        "EA-618",
+        "WG-046"
       ]
     },
     {
@@ -8567,7 +8745,8 @@
           "finding_ids": [
             "EA-312",
             "EA-614"
-          ]
+          ],
+          "center": [4280, 1832]
         }
       ],
       "review_status": "confirmed",
@@ -8615,7 +8794,8 @@
           "finding_ids": [
             "EA-313",
             "EA-615"
-          ]
+          ],
+          "center": [4365, 1854]
         }
       ],
       "review_status": "confirmed",
@@ -8663,7 +8843,8 @@
           "finding_ids": [
             "EA-316",
             "EA-620"
-          ]
+          ],
+          "center": [4745, 2060]
         },
         {
           "id": "facility_transcaucasia_minor_port_caspian",
@@ -8689,7 +8870,8 @@
           "finding_ids": [
             "EA-316",
             "EA-620"
-          ]
+          ],
+          "center": [5079, 2137]
         }
       ],
       "review_status": "confirmed",
@@ -8737,7 +8919,8 @@
           "finding_ids": [
             "EA-328",
             "EA-634"
-          ]
+          ],
+          "center": [4018, 3159]
         }
       ],
       "review_status": "confirmed",
@@ -8803,7 +8986,8 @@
           "finding_ids": [
             "EA-310",
             "EA-604"
-          ]
+          ],
+          "center": [3317, 2101]
         },
         {
           "id": "facility_western_yugoslavia_minor_shipyard",
@@ -8829,7 +9013,8 @@
           "finding_ids": [
             "EA-310",
             "EA-604"
-          ]
+          ],
+          "center": [3360, 2137]
         }
       ],
       "review_status": "confirmed",
@@ -8902,7 +9087,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_annam_tonkin",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6667, 2926]
         }
       ],
       "review_status": "confirmed",
@@ -8947,7 +9133,8 @@
           "finding_ids": [
             "AP-036",
             "AP-069"
-          ]
+          ],
+          "center": [8039, 4428]
         }
       ],
       "review_status": "confirmed",
@@ -8994,7 +9181,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-069"
-          ]
+          ],
+          "center": [7631, 3967]
         }
       ],
       "review_status": "confirmed",
@@ -9021,26 +9209,27 @@
           "id": "facility_queensland_minor_port",
           "type": "minor_port",
           "sea_accesses": [
-            "sea_p63"
+            "sea_p64"
           ],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                7180,
-                3890,
-                7850,
-                4230
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ap_naval_australia_north.png"
+                7470,
+                3660,
+                8090,
+                4420
+              ]
             }
           ],
-          "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
+          "notes": "The P63–P64 divider ends at the tip of Cape York. The anchor is on its eastern shore inside P64. The reef landing restriction is separate.",
           "land_id": "land_aus_queensland",
           "review_status": "confirmed",
           "finding_ids": [
-            "AP-069"
-          ]
+            "AP-069",
+            "WG-046"
+          ],
+          "center": [7834, 4016]
         }
       ],
       "review_status": "confirmed",
@@ -9064,10 +9253,21 @@
             4888
           ],
           "crop": "docs/map_audits/full_world/evidence/ap_australia.png"
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            7470,
+            3660,
+            8090,
+            4420
+          ],
+          "note": "The P63–P64 divider ends at the tip of Cape York. The anchor is on its eastern shore inside P64. The reef landing restriction is separate."
         }
       ],
       "finding_ids": [
-        "AP-069"
+        "AP-069",
+        "WG-046"
       ]
     },
     {
@@ -9096,7 +9296,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-069"
-          ]
+          ],
+          "center": [7678, 4543]
         }
       ],
       "review_status": "confirmed",
@@ -9152,7 +9353,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-036"
-          ]
+          ],
+          "center": [7886, 4621]
         }
       ],
       "review_status": "confirmed",
@@ -9260,7 +9462,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-068"
-          ]
+          ],
+          "center": [6946, 3539]
         },
         {
           "id": "facility_borneo_seaplane_base",
@@ -9285,7 +9488,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-068"
-          ]
+          ],
+          "center": [6989, 3411]
         }
       ],
       "review_status": "confirmed",
@@ -9329,7 +9533,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_british_malaya",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6656, 3375]
         }
       ],
       "review_status": "confirmed",
@@ -9391,7 +9596,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_burma",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6442, 3027]
         }
       ],
       "review_status": "confirmed",
@@ -9463,7 +9669,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_china_beiping",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6963, 2144]
         }
       ],
       "review_status": "confirmed",
@@ -9552,7 +9759,8 @@
           "notes": "One physical blue-square anchor is located on the P14/P32 sea seam. Preserve the adopted shared ID across both access edges; do not duplicate it.",
           "land_id": "land_china_nanking",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7030, 2526]
         }
       ],
       "review_status": "confirmed",
@@ -9594,7 +9802,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_china_shantung",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7014, 2272]
         },
         {
           "id": "facility_shantung_minor_dockyard",
@@ -9617,7 +9826,8 @@
           "notes": "White-square circular-anchor dockyard is distinct from the plain-anchor major port farther south.",
           "land_id": "land_china_shantung",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7042, 2218]
         }
       ],
       "review_status": "confirmed",
@@ -9659,7 +9869,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_cochinchina",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6731, 3166]
         }
       ],
       "review_status": "confirmed",
@@ -9769,7 +9980,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_formosa",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7028, 2812]
         }
       ],
       "review_status": "confirmed",
@@ -9847,7 +10059,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_guam",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7713, 3128]
         }
       ],
       "review_status": "confirmed",
@@ -9907,7 +10120,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_hong_kong",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6863, 2865]
         }
       ],
       "review_status": "confirmed",
@@ -9969,7 +10183,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [6214, 2918]
         },
         {
           "id": "facility_calcutta_major_port",
@@ -9994,7 +10209,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [6173, 2995]
         }
       ],
       "review_status": "confirmed",
@@ -10040,7 +10256,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [6156, 3370]
         }
       ],
       "review_status": "confirmed",
@@ -10086,7 +10303,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [5575, 2968]
         },
         {
           "id": "facility_maharashtra_major_port",
@@ -10111,7 +10329,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [5683, 3016]
         },
         {
           "id": "facility_maharashtra_major_dockyard",
@@ -10146,7 +10365,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [5789, 3079]
         }
       ],
       "review_status": "confirmed",
@@ -10202,7 +10422,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-052"
-          ]
+          ],
+          "center": [6099, 3209]
         }
       ],
       "review_status": "confirmed",
@@ -10286,7 +10507,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-102"
-          ]
+          ],
+          "center": [7920, 3103]
         }
       ],
       "review_status": "confirmed",
@@ -10340,7 +10562,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_hokkaido",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7679, 1841]
         }
       ],
       "review_status": "confirmed",
@@ -10382,7 +10605,8 @@
           "notes": "Blue-square crane on the northwest Honshu coast. Distinct from the southern crane on the same P15 coast.",
           "land_id": "land_jap_honshu",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7578, 2190]
         },
         {
           "id": "facility_honshu_south_major_shipyard",
@@ -10405,7 +10629,8 @@
           "notes": "Second blue-square crane at southern Honshu; do not deduplicate by type and sea zone.",
           "land_id": "land_jap_honshu",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7528, 2412]
         },
         {
           "id": "facility_honshu_major_port",
@@ -10428,7 +10653,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_honshu",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7781, 2014]
         }
       ],
       "review_status": "confirmed",
@@ -10498,7 +10724,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_kyushu",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7336, 2406]
         },
         {
           "id": "facility_kyushu_major_shipyard",
@@ -10521,7 +10748,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_kyushu",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7280, 2499]
         }
       ],
       "review_status": "confirmed",
@@ -10563,7 +10791,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_mariana_islands",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7775, 3048]
         }
       ],
       "review_status": "confirmed",
@@ -10607,7 +10836,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-075"
-          ]
+          ],
+          "center": [8801, 3031]
         }
       ],
       "review_status": "confirmed",
@@ -10651,7 +10881,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_okinawa",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7261, 2793]
         },
         {
           "id": "facility_okinawa_seaplane_base",
@@ -10674,7 +10905,8 @@
           "notes": "Green seaplane silhouette is a naval base; the slanted airfield symbol is different.",
           "land_id": "land_jap_okinawa",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7359, 2695]
         }
       ],
       "review_status": "confirmed",
@@ -10716,7 +10948,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_jap_tokyo",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7755, 2291]
         }
       ],
       "review_status": "confirmed",
@@ -10778,7 +11011,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-068"
-          ]
+          ],
+          "center": [6923, 3724]
         }
       ],
       "review_status": "confirmed",
@@ -10832,7 +11066,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_korea",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7143, 2256]
         }
       ],
       "review_status": "confirmed",
@@ -10884,7 +11119,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_kwangtung",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [6731, 2879]
         }
       ],
       "review_status": "confirmed",
@@ -10985,7 +11221,8 @@
           "finding_ids": [
             "AP-066",
             "AP-103"
-          ]
+          ],
+          "center": [7006, 3080]
         },
         {
           "id": "facility_luzon_and_the_visayas_major_port",
@@ -11022,7 +11259,8 @@
           "finding_ids": [
             "AP-095",
             "WG-031"
-          ]
+          ],
+          "center": [7076, 3164]
         }
       ],
       "review_status": "confirmed",
@@ -11104,7 +11342,8 @@
           "notes": "Printed symbol class and its side of the political/coastal boundary independently checked in the native source.",
           "land_id": "land_manchuria_rehe",
           "review_status": "confirmed",
-          "finding_ids": []
+          "finding_ids": [],
+          "center": [7016, 2159]
         }
       ],
       "review_status": "confirmed",
@@ -11174,7 +11413,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-068"
-          ]
+          ],
+          "center": [8019, 3544]
         }
       ],
       "review_status": "confirmed",
@@ -11220,7 +11460,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-073"
-          ]
+          ],
+          "center": [8381, 4264]
         }
       ],
       "review_status": "confirmed",
@@ -11316,7 +11557,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-073"
-          ]
+          ],
+          "center": [8393, 4551]
         }
       ],
       "review_status": "confirmed",
@@ -11493,7 +11735,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-068"
-          ]
+          ],
+          "center": [6620, 3476]
         }
       ],
       "review_status": "confirmed",
@@ -11587,7 +11830,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-075"
-          ]
+          ],
+          "center": [9108, 2245]
         }
       ],
       "review_status": "confirmed",
@@ -11633,7 +11877,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-075"
-          ]
+          ],
+          "center": [8720, 2055]
         },
         {
           "id": "facility_midway_submarine_base",
@@ -11658,7 +11903,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-075"
-          ]
+          ],
+          "center": [8794, 2063]
         }
       ],
       "review_status": "confirmed",
@@ -11844,7 +12090,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-091"
-          ]
+          ],
+          "center": [4370, 202]
         },
         {
           "id": "facility_kola_major_port",
@@ -11869,7 +12116,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-091"
-          ]
+          ],
+          "center": [4462, 220]
         }
       ],
       "review_status": "confirmed",
@@ -11974,7 +12222,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-060"
-          ]
+          ],
+          "center": [7511, 1522]
         },
         {
           "id": "facility_primorsky_krai_major_port",
@@ -12009,7 +12258,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-060"
-          ]
+          ],
+          "center": [7297, 1977]
         }
       ],
       "review_status": "confirmed",
@@ -12113,7 +12363,8 @@
           "review_status": "confirmed",
           "finding_ids": [
             "AP-006"
-          ]
+          ],
+          "center": [5174, 2118]
         }
       ],
       "review_status": "confirmed",
@@ -12163,7 +12414,34 @@
     },
     {
       "land_id": "land_usr_western_kazakhstan",
-      "facilities": [],
+      "facilities": [
+        {
+          "id": "facility_western_kazakhstan_minor_port",
+          "type": "minor_port",
+          "sea_accesses": [
+            "sea_m12"
+          ],
+          "evidence": [
+            {
+              "source": "game_content/maps/gw36map_full.png",
+              "rectangle": [
+                4700,
+                1440,
+                5480,
+                2180
+              ]
+            }
+          ],
+          "notes": "The port is east of both the Kalmytskaya boundary and the two delta arms, on the Western Kazakhstan shore. The two tracks end at this anchor.",
+          "land_id": "land_usr_western_kazakhstan",
+          "review_status": "confirmed",
+          "finding_ids": [
+            "EA-619",
+            "WG-046"
+          ],
+          "center": [5033, 1772]
+        }
+      ],
       "review_status": "confirmed",
       "evidence": [
         {
@@ -12175,9 +12453,21 @@
             2800
           ],
           "crop": "docs/map_audits/full_world/evidence/ap_kazakh_graph.png"
+        },
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4700,
+            1440,
+            5480,
+            2180
+          ],
+          "note": "The port is east of both the Kalmytskaya boundary and the two delta arms, on the Western Kazakhstan shore. The two tracks end at this anchor."
         }
       ],
-      "finding_ids": []
+      "finding_ids": [
+        "WG-046"
+      ]
     },
     {
       "land_id": "land_usr_yugria",
@@ -12262,6 +12552,13 @@
     "facility_usa_the_carolinas_seaplane_base_map_2": "facility_usa_the_carolinas_seaplane_base",
     "facility_usa_washington_dc_major_shipyard_map_1": "facility_usa_washington_dc_major_shipyard",
     "facility_venezuela_major_port_map_1": "facility_venezuela_major_port",
-    "facility_town_minor_port": "facility_cape_town_minor_dockyard"
+    "facility_town_minor_port": "facility_cape_town_minor_dockyard",
+    "facility_kalmytskaya_minor_port": "facility_western_kazakhstan_minor_port",
+    "facility_north_caucasia_seaplane_base": "facility_donets_kuban_seaplane_base"
+  },
+  "symbol_source": {
+    "path": "game_content/maps/gw36map_full.png",
+    "sha256": "f0e4c34846470eec355db4ccaf6e98d5c0876e9e67abc3eac2cd85a64562f3ba",
+    "coordinates": "Center [x, y] in pixels from the upper left. A shared facility has one center."
   }
 }

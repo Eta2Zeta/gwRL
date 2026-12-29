@@ -217,9 +217,20 @@ class WorldMapFeatureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 features.rail_geography(nodes, list(regions), regions)
 
+    def test_convoys_wholly_within_one_sea(self):
+        lines = json.loads(features.FEATURE_SOURCE.read_text())["convoy_lines"]
+        self.assertEqual(len(lines), 18)
+        self.assertCountEqual([
+            (row["sea_zone_ids"][0], row["beneficiary_nation_id"], row["maximum_ipp_loss"],
+             [e["node_id"] for e in row["endpoints"]])
+            for row in lines if len(row["sea_zone_ids"]) == 1
+        ], [
+            ("sea_a24", "usa", 2, ["land_usa_midwest", "land_usa_great_lakes"]),
+            ("sea_m12", "ussr", 1, ["land_usr_western_kazakhstan", "sea_m12"]),
+        ])
+
     def test_manila_line_follows_the_printed_bend(self):
         lines = json.loads(features.FEATURE_SOURCE.read_text())["convoy_lines"]
-        self.assertEqual(len(lines), 16)
         line, = [row for row in lines if row["printed_name"] == "Manila Line"]
         self.assertEqual(line["beneficiary_nation_id"], "usa")
         self.assertEqual(line["maximum_ipp_loss"], 3)

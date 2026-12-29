@@ -389,15 +389,15 @@
   "sources": {
     "theatre_map": {
       "path": "game_content/scenarios/japan_china_1936/map.json",
-      "sha256": "6c22634bb0f3b2282b58c94908888a9b780aca07b8ad44d7bfbed17433991646"
+      "sha256": "dbbbc5c05122b82a1553d17b569b336b182c52a873357754cce5c9c0a164828e"
     },
     "japan_setup": {
       "path": "game_content/scenarios/japan_china_1936/japan_setup.json",
-      "sha256": "80c713f53cfb89f2b0e3938c5a945adf328ab70712773daac69568bd73e19539"
+      "sha256": "e7f70493eb7ac5c16434f8b0e50d07031e0b453d67a30db147175c6e275853aa"
     },
     "china_setup": {
       "path": "game_content/scenarios/japan_china_1936/china_minor_setup.json",
-      "sha256": "b462b54431b27caac38e301d8111245d11f48c422be4fc2eef257e58e4c2e2ba"
+      "sha256": "ad983a6c9ad4aabde7bc72dc930338a07c62b703cd0e21cdafc860ec0159bea7"
     }
   }
 }

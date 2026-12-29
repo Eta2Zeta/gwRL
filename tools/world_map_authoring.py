@@ -418,6 +418,7 @@ def apply_facilities(document, review):
     data = load("naval_facilities")
     nodes = document["nodes"]
     registry = {}
+    centers = set()
     reviewed_lands = {r["land_id"] for r in data["territories"]}
     for src,node in nodes.items():
         for e in node["neighbors"]:
@@ -436,7 +437,13 @@ def apply_facilities(document, review):
             pairs=[("airfield",f"facility_{land.removeprefix('land_')}_airfield")]
         n["node_facilities"],n["node_facility_ids"]=[t for t,i in pairs],[i for t,i in pairs]
         for facility in row["facilities"]:
-            f=deepcopy(facility)
+            f = deepcopy(facility)
+            center = tuple(f.pop("center"))
+            if (len(center) != 2 or any(type(v) is not int or not 0 <= v < size
+                                        for v, size in zip(center, (9900, 4888)))
+                    or center in centers or f["land_id"] != land):
+                raise ValueError(f"Invalid or repeated naval symbol for {land}: {center}")
+            centers.add(center)
             if f["id"] in registry:
                 raise ValueError(f"Physical facility ID collision: {f['id']}")
             registry[f["id"]]=f

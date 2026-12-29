@@ -1,7 +1,7 @@
 # World map
 
 The [world graph](../../../game_content/maps/gw36_manual_map.json) has 381 land
-zones, 158 sea zones and 1,411 reciprocal connections. Every land border
+zones, 158 sea zones and 1,412 reciprocal connections. Every land border
 records passability and rail presence. The [approach table](../../../game_content/maps/authoring/approaches.json)
 covers every land and sea origin by destination (Terrain Glossary pp2–12).
 [River routes](../../../game_content/maps/authoring/river_routes.json) follow
@@ -17,8 +17,9 @@ cities follow RB §3.2 p20. `is_capital` refers to the initial capitals named
 on national sheets p1. `current_owner` starts from the original nation.
 A scenario supplies actual possession and relocated capitals.
 
-The facility registry identifies 209 naval facilities and 36 airfields. A
-facility can serve several coasts. The graph also records 16 convoy lines,
+The [naval inventory](../../../game_content/maps/authoring/naval_facilities.json)
+locates 209 symbols. A facility can serve several coasts. The graph also
+records 18 convoy lines,
 25 narrow crossings with capacity and blocking seas, eight passages, four
 exceptional routes and the Queensland landing restrictions. The
 [Japan–China campaign](../../../game_content/scenarios/japan_china_1936/README.md)
