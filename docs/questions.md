@@ -638,11 +638,13 @@ holds it, Britain pays instead (RB §§12.1 p79, 13.1.1 p83). Liberation
 returns Fiji to its original owner unless that nation surrendered
 (RB §10.10.1 p73).
 
-**Recommendation.** Use FEC for all six, as the Terrain Glossary lists them
-(p3). The [Blue Ensign](https://www.gutenberg.org/files/46370/46370-h/46370-h.htm#:~:text=ships%20in%20the%20public%20service%20of%20a%20colony)
-identified colonial government vessels. [Fiji and Hong Kong](https://www.flaginstitute.org/wp-content/uploads/2021/02/Badges-of-the-British-Commonwealth.pdf)
-both used it in 1936 (FJ5 p47, HK4 p50). The board shows Fiji in blue and
-Hong Kong in red. RB §1.3 p10 gives no color key.
+**Recommendation.** Use FEC for all six, following the Terrain Glossary p3.
+[Britain governed Fiji](https://www.auckland.ac.nz/assets/library/cultural-collections/documents/guide-to-the-western-pacifc-archive.pdf#page=4)
+in 1936. The [Far East military headquarters](https://www.thegazette.co.uk/London/issue/38183/supplement/535/data.pdf)
+began operating in 1940. British rule alone cannot settle the game assignment.
+Hong Kong starts with FEC units (FEC p6). [Both colonies](https://www.flaginstitute.org/wp-content/uploads/2021/02/Badges-of-the-British-Commonwealth.pdf)
+used Blue Ensigns (FJ5 p47, HK4 p50), though the board shows Fiji in blue
+and Hong Kong in red. RB §1.3 p10 gives no color key.
 
 ### Q-043: Which rail capacity applies in Australia?
 
