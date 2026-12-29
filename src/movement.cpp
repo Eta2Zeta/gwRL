@@ -288,7 +288,7 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
     return false;
   // The holder must be an enemy already, or one this attack may declare war
   // on; a controlled minor power may declare war on nobody (RB 4.5).
-  if (s.isWorld() && world::usMonroeTarget(s,nation,zone)) return true;
+  if (s.isWorld() && world::limitedAttack(s,nation,zone)) return true;
   if (owner && !hostile(s, nation, *owner) &&
       ((controlledBy(s, nation, s.currentNation()) &&
           !(s.isWorld() && world::commonwealth(s,nation))) ||

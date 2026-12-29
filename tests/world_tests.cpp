@@ -342,6 +342,96 @@ void sovietDefense(State s) {
     check(!earth.state().facilities.contains(factory.parameters.require("facility").asString()),"Scorched facility remained");
 }
 
+void expeditionTests(State s) {
+    const auto ger=nationNumber(s,"germany"),it=nationNumber(s,"italy");
+    auto start=Engine::start(s,worldRules(),123);
+    const auto order=matching(start.legalActions(),"world_form_condor");
+    const auto pilot=order.parameters.require("unit").asString();
+    const auto initial=s.units.size();
+    start.step(order);
+    check(!start.state().units.contains(pilot) && start.state().nations.at(ger).treasury==15 &&
+        !offered(start,"world_form_condor"),"Condor Legion duplicated the fighter or payment");
+    play(start,"economy_finish_research");
+    for(int i=0;i<4;++i) play(start,"end_phase");
+    play(start,"world_send_expedition","germany",{{"zone","land_esp_galicia_and_leon"}});
+    check(start.state().units.size()==initial &&
+        start.state().units.at(pilot).owner==nationNumber(s,"spanish_nationalists"),"Legion did not change sides");
+    auto following=start.state();
+    moveClock(following,0,2,Phase::PlaceUnits);
+    Engine recruit(following,worldRules(),2);
+    recruit.setDiceTapeForTesting({12,12});
+    for(int i=0;i<2;++i){
+        play(recruit,"recruitment_roll","ussr",{{"beneficiary","spanish_republicans"}});
+        recruit.resolveChance();
+    }
+    for (const auto& a:recruit.legalActions()) if (a.kind=="recruitment_roll")
+        check(a.parameters.require("beneficiary").asString()!="spanish_republicans","Unlimited Condor bonus");
+    following.world["spain"]="spanish_nationalists";
+    following.units.at(pilot).turnFlags.clear();
+    moveClock(following,1,0,Phase::NonCombatMovement);
+    Engine recall(following,worldRules(),2);
+    play(recall,"world_recall_expedition","germany",{{"unit",pilot},{"zone","land_ger_berlin"}});
+    check(recall.state().units.at(pilot).owner==ger && recall.state().nations.at(ger).treasury==15,
+        "Recalled Condor Legion did not reach Germany for free");
+
+    auto africa=s;
+    conflict(africa,"germany","great_britain");
+    conflict(africa,"italy","great_britain");
+    const auto austria=zoneNumber(s,"land_aut_austria");
+    africa.territories.at(austria).possessor=ger;
+    addUnit(africa,"germany","light_armor","land_ger_berlin","extraTank");
+    moveClock(africa,2,0);
+    Engine dak(africa,worldRules(),4);
+    int count=0;
+    while(offered(dak,"world_form_dak") && count++<9) play(dak,"world_form_dak");
+    check(get(dak.state(),"dak_total")==7 && dak.state().nations.at(ger).treasury==15,"DAK force mix or maximum price");
+    auto delivery=dak.state();
+    moveClock(delivery,2,0,Phase::PlaceUnits);
+    Engine route(delivery,worldRules(),3);
+    const auto first=matching(route.legalActions(),"world_send_expedition","germany",{{"corps","dak"}});
+    const auto id=first.parameters.require("unit").asString();
+    route.step(first);
+    if (offered(route,"world_supply_route")) play(route,"world_supply_route");
+    while (offered(route,"world_allow_delivery")) play(route,"world_allow_delivery");
+    if (route.state().chance) {
+        route.setDiceTapeForTesting(std::vector<int>(40,12));
+        while(route.state().chance) route.resolveChance();
+    }
+    check(route.state().units.contains(id) && africaCorps(route.state(),id) &&
+          originalNation(s,route.state().units.at(id).zone)==it,"DAK transfer failed");
+    auto killed=route.state();
+    const auto type=killed.units.at(id).type;
+    removePoliticalUnits(killed,{id});
+    worldRules()->settle(killed);
+    const auto replace=addUnit(killed,"germany",unitTypeName(s,type),"land_ger_berlin","replacement");
+    moveClock(killed,3,0);
+    Engine replacement(killed,worldRules(),3);
+    play(replacement,"world_replace_dak","germany",{{"unit",replace}});
+    check(replacement.state().nations.at(ger).treasury==14,"DAK replacement not debited");
+}
+
+void limitedWars(State s) {
+    const auto ussr=nationNumber(s,"ussr"),gb=nationNumber(s,"great_britain"),fr=nationNumber(s,"france");
+    const auto z=zoneNumber(s,"land_pol_east_poland");
+    incorporateNation(s,nationNumber(s,"poland"),gb);
+    s.world["income:ussr"]=num(19);
+    moveClock(s,6,2,Phase::CombatMovement);
+    check(sphere(s,z) && !sphere(s,zoneNumber(s,"land_china_sinkiang")) &&
+          !sphere(s,zoneNumber(s,"land_mongolia_kobdo")),"Soviet sphere includes Chinese or Mongolian zones");
+    Engine game(s,worldRules(),9);
+    play(game,"movement_route","ussr",{{"path",A{"land_usr_western_ukraine","land_pol_east_poland"}}});
+    check(!game.state().nations.at(ussr).atWarWith.contains(gb) && !game.state().battles.begin()->second.defenders.empty(),
+          "Soviet exception started a global war or suppressed defense");
+    const auto east=zoneNumber(s,"land_abyssinia");
+    s.territories.at(east).possessor=nationNumber(s,"italy");
+    s.world["abyssinia_victor"]="italy";
+    addUnit(s,"france","infantry","land_french_somaliland","african");
+    moveClock(s,6,5,Phase::CombatMovement);
+    Engine local(s,worldRules(),12);
+    play(local,"movement_route","france",{{"path",A{"land_french_somaliland","land_abyssinia"}}});
+    check(!local.state().nations.at(fr).atWarWith.contains(nationNumber(s,"italy")),"Local conflict escalated");
+}
+
 void americanWaters(State s) {
     auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
     const auto usa=nationNumber(s,"usa");
@@ -905,6 +995,8 @@ int main() {
         supplyTests(s);
         logisticalExceptions(s);
         strategicFleet(s);
+        expeditionTests(s);
+        limitedWars(s);
         jointDefense(s);
         lendLeaseTests(s);
         passages(s);

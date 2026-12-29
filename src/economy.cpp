@@ -137,7 +137,8 @@ int capacity(const State &s, NationId nation, const Id &facility, bool repair) {
     if (!owner || (!repair && *owner != nation))
         return 0;
     if (s.isWorld() && world::get(s,"supply:factory:"+nationName(s,nation)+":"+facility)<0) return 0;
-    if (repair && *owner != nation && !politicallyFriendly(s, nation, *owner))
+    if (repair && *owner != nation && !politicallyFriendly(s, nation, *owner) &&
+        !(s.isWorld() && world::spanishPort(s,nation,*owner)))
         return 0;
     if (!heldSinceTurnStart(s, nation, f.zone, repair) || flag(f.flags, mark::placed_this_turn) ||
         flag(f.flags, mark::moved_this_turn))

@@ -675,7 +675,7 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
     noteLandAttack(s,attacker,zone);
     if (s.isWorld()) {
         world::checkAmericanAttack(s,attacker,zone);
-        if (world::usMonroeTarget(s,attacker,zone)) return;
+        if (world::limitedAttack(s,attacker,zone)) return;
     }
     const bool invasion=invadesChina(s,attacker,zone);
     // Whether this attack starts a war with the KMT or the CCP: by invading

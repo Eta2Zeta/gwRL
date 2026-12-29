@@ -113,6 +113,17 @@ export function describe(meta,state,action) {
         const proposed=state.units[p.proposed];
         title=k.includes("dispute")?"Dispute casualty":"Accept casualty";
         detail.push(power(meta,proposed?.owner)+" · "+fmt(p.proposed));
+    }else if(k==="world_form_condor"){
+        title="Form Condor Legion";
+        detail.push(fmt(p.unit),"Set aside for Spain · one extra Republican recruitment roll");
+    }else if(k==="world_form_dak"||k==="world_replace_dak"){
+        title=(k==="world_form_dak"?"Form Afrika Korps":"Replace Afrika Korps loss")+" · "+what(meta,type);
+        detail.push(fmt(p.unit),"Set aside for transfer");
+    }else if(k==="world_send_expedition"||k==="world_recall_expedition"){
+        const which=p.corps==="dak"?"Afrika Korps":"Condor Legion";
+        title=(k==="world_send_expedition"?"Send ":"Recall ")+which+" · "+what(meta,type);
+        detail.push(fmt(p.zone));
+        if(path.length)detail.push(fmt(path));
     }else if(k==="world_blitzkrieg"){
         detail.push("Second sequence for German land and air units. Save strategic rail for that sequence.");
     }else if(k==="world_barbarossa"){

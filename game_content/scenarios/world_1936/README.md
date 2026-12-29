@@ -96,6 +96,19 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   border in Combat. Clear berthed ships before destroying a port
   (USSR pp5–6, RB §§13.2.8 p98 and 15.3 p104).
 
+[German expeditions](../../../src/world/expeditions.cpp) transfer an
+existing fighter to Nationalist Spain or a limited force to Italian
+North Africa. Choose the pieces in Production, then dispatch them during
+placement. Each Afrika Korps delivery can be interdicted separately.
+Recall uses Noncombat Movement (Germany p4, RB §§15.1 pp102–103).
+
+[Relations](../../../src/world/relations.cpp) allows local fighting in
+the Soviet sphere and after the Abyssinian campaign without a general
+declaration (RB §§4.8 p30 and 14.2 pp100–101). Dadao joins Japan
+immediately once both war conditions hold. Lent militia upgrades can
+be used on a shared turn. Hosts can select the printed later timing for
+each (RCL-051, 114).
+
 ## Convoys
 
 [Commerce](../../../src/world/commerce.cpp) uses the printed lines and

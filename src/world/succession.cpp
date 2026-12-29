@@ -194,8 +194,12 @@ void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,P
         cause==PossessionCause::Capture) schedule(s,"ussr",1);
     if (isNation(s,old,"ussr") && originalNation(s,z)==*old)
         s.world["income:ussr"]=num(std::max(0,get(s,"income:ussr")-mapNode(s,z).require("ipp_value").asInt()));
-    if (name=="land_fin_viipuri_province" && who=="ussr" && get(s,"signed:molotov") && !get(s,"signed:moscow"))
-        s.world["winter_choice"]=num(1);
+    if (name=="land_fin_viipuri_province" && who=="ussr" && get(s,"signed:molotov") && !get(s,"signed:moscow")) {
+        bool other=false;
+        for (auto place:originalLand(s,nation(s,"finland")))
+            if (place!=z && s.territories.at(place).possessor==recipient) other=true;
+        if (!other) s.world["winter_choice"]=num(1);
+    }
     if (name=="land_esp_madrid" && !spanishWar(s) && !spanish(who) &&
         !side(s,recipient,text(s,"spain")=="spanish_nationalists"?"axis":"comintern")) s.world["madrid_lost"]=num(1);
 }

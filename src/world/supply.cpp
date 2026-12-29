@@ -110,6 +110,10 @@ void deliver(State& s,const V& request,bool lost) {
            {"lost",lost},{"path",request.require("path")},{"order",num(get(s,"sequence"))}};
     if (type=="diplomatic_income") return;
     const auto a=actionFromJson(request.require("order"));
+    if (type=="special" && lost) {
+        if (!expeditionAction(s,a,true)) throw std::runtime_error("Unknown expedition");
+        return;
+    }
     if (type=="naval" && a.kind=="naval_route") {
         const auto& r=a.parameters.require("request");
         NavalRouteRequest proposed;
@@ -452,6 +456,10 @@ bool beforeShipment(State& s,const Action& a) {
         if (get(s,key)) return false;
         return send(s,"naval",nationName(s,n),"",supplyRoute(s,n,start),key,&a);
     }
+    SupplyRoute route;
+    Id receiver;
+    if (expeditionRoute(s,a,route,receiver))
+        return send(s,"special",a.nation,receiver,route,"",&a);
     return false;
 }
 

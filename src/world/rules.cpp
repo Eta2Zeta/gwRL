@@ -94,6 +94,7 @@ public:
         if (s.battles.empty()) {
             relationActions(s,out,false);
             awardActions(s,out);
+            expeditionActions(s,out);
         }
         operationMenu(s,out);
         return out;
@@ -111,6 +112,7 @@ public:
     bool phaseComplete(const State& s) const override {
         if (s.clock.incomeCollected) return true;
         if (s.clock.phase==Phase::Combat && rangingRaids(s)) return false;
+        if (s.clock.phase==Phase::PlaceUnits && mandatoryExpedition(s)) return false;
         if (active(s,s.currentNation()) && !base->phaseComplete(s)) return false;
         const auto phase=s.clock.phase;
         if (phase==Phase::Production || phase==Phase::PlaceUnits) {
@@ -128,7 +130,7 @@ public:
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
                 !commerceAction(s,a) && !passageAction(s,a) &&
-                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a))
+                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a) && !expeditionAction(s,a))
                 throw std::runtime_error("Unknown world action: "+a.kind);
             operationPlayed(s,a);
             return;
@@ -206,6 +208,7 @@ public:
         if (!s.chance && s.decisions.empty()) settleEvents(s);
         base->settle(s);
         if (!s.chance && s.decisions.empty() && s.battles.empty()) {
+            reviewExpeditions(s);
             updateGoals(s);
             grantAwards(s);
             checkVictory(s);

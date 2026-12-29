@@ -228,8 +228,8 @@ int allowanceBeforeSurprise(const State &s, const UnitState &u, ZoneId routeStar
     if (!type || f.damage || marked(f.flags, mark::placed_this_turn))
       continue;
     const auto owner = s.territories.at(f.zone).possessor;
-    if (!owner || !politicallyFriendly(s, u.owner, *owner))
-      continue;
+    if (!owner || (!politicallyFriendly(s, u.owner, *owner) &&
+                   !(s.isWorld() && world::spanishPort(s,u.owner,*owner)))) continue;
     const auto access = navalFacilitySeaZones(s, id);
     if (std::find(access.begin(), access.end(), start) != access.end() &&
         inSupply(s, u.owner, f.zone) && (!interdicted ||

@@ -360,8 +360,10 @@ bool applyLendLeaseAction(State &s, const Action &a) {
             p.flags[MarkKey(mark::lease_sender, a.nation)] = 1;
             const auto controller = controllerTurn(s, recipient);
             p.flags[MarkKey(mark::lease_wait_controller, nationName(s, controller))] = 1;
+            const bool now=s.isWorld() && value(p.flags,mark::lease_militia_upgrade) &&
+                world::option(s,"shared_aid").asString()=="now";
             p.flags[mark::lease_available_after_turns] =
-                s.completedTurns.at(controller) + (controller == sender ? 1 : 0);
+                s.completedTurns.at(controller) + (controller == sender && !now ? 1 : 0);
         } else {
             UnitState u;
             u.id = unique(s, "lease_unit");

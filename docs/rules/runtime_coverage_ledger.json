@@ -8,15 +8,15 @@
     "src/campaign_runtime.cpp": "271deaa852a5b47554855465b750f7e58e32a2b6473fb7a1cfd975780e42d44e",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "ba4a183bb4e773eb82fab80532f6e3a961ac451c44391233092deca597c57f62",
-    "src/economy.cpp": "e3906bd7635a9497257ad51ed332eb0ed4e0ed0d7b429242b4e5ae9d869a5b61",
-    "src/economy_lendlease.cpp": "d10050559f3fdd62dd1500433265a6d5ddd3e09c1111befac2b26b9ee7be3454",
-    "src/land_combat.cpp": "77708a9059ca922c54bbfa33bffea675b89cc86ce0ab48a70bd5fd7e3ecf3248",
-    "src/movement.cpp": "887997846da23dce2e7040c1555b5bd74462b3681385de618de5458081e5dc62",
+    "src/economy.cpp": "960899a117bba71f756bab2e215428a07d7b46efcaadd64f6b93ad8b32f87ba8",
+    "src/economy_lendlease.cpp": "777b831ad15b9716bf2aaa8b827829d6ba7852a6ca83e430d3fa627cacba469f",
+    "src/land_combat.cpp": "6a879d589c38ce62f94fb7c23eef623582a5503a52b9101ff25820cfe2279c38",
+    "src/movement.cpp": "62dcd03d5580f1e0b386388b9b35573be8cb09673df77070ae0ca382aeb0fd0b",
     "src/naval_combat.cpp": "9cd66e1bbd29eb630e6976d3d9db6aacb3ac14a50f5a1adac3fcb1e42aa11a24",
-    "src/naval_movement.cpp": "bdf1f00d195fa194841311002e734055604cd413ad9d1f20e7a79d1d0b940d96",
-    "src/naval_operations.cpp": "cb3b6f248c5f33bb6bcdf069ad4ccc871d534514062453c5fd2f4a165ccb1880",
-    "src/politics.cpp": "2482f916e2ac46e46f6952da91a8365399988c4276c3bea677d57156060ea207",
-    "src/politics_influence.cpp": "39559a59f7958737835336bc51bb403dc3e3977b478eaecb6d520e9f34c224b6",
+    "src/naval_movement.cpp": "fdc0a571c0bd13ea8e98659e3de67946e6cd91e4ae8f0a89a71cbc5562202f12",
+    "src/naval_operations.cpp": "4769ea4188956aa794d254bb141d8839a2f256013eaf0f04a01db6dd64e2dc3c",
+    "src/politics.cpp": "b55ef9520b67c0ec80b55e132f156cb303d4116d7e5d1e3acad144b49a2de8ee",
+    "src/politics_influence.cpp": "abd0575113bfdf4ee1c477ef078085749ca6bc7475b4ba83d0d408be510968ae",
     "src/politics_warlords.cpp": "ad77f9a0a1905187c32c08e05f39467f0752c3a3a6831b916120d2afc0a7d9fb",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
     "tests/air_logistics_tests.cpp": "774247565026cdd6ea6dc7e91d07196e0198190aa90533d3b3e42ae3b82d84a8",
@@ -201,7 +201,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         },
         {
           "file": "src/naval_combat.cpp",
@@ -738,7 +738,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 225
+          "line": 226
         }
       ],
       "fixtures": [
@@ -779,7 +779,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -1868,7 +1868,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         }
       ],
       "fixtures": [
@@ -2076,12 +2076,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 522
+          "line": 523
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1104
+          "line": 1105
         }
       ],
       "fixtures": [
@@ -2135,12 +2135,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 522
+          "line": 523
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1104
+          "line": 1105
         }
       ],
       "fixtures": [
@@ -2204,7 +2204,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1268
+          "line": 1267
         }
       ],
       "fixtures": [
@@ -2344,7 +2344,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 519
+          "line": 520
         },
         {
           "file": "src/catalog.cpp",
@@ -2404,7 +2404,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/air.cpp",
@@ -2452,7 +2452,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -2532,12 +2532,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -2888,12 +2888,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::actions",
-          "line": 1072
+          "line": 1073
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         }
       ],
       "fixtures": [
@@ -2960,7 +2960,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "damageConstruction",
-          "line": 554
+          "line": 555
         },
         {
           "file": "src/politics.cpp",
@@ -2993,12 +2993,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1011
+          "line": 1012
         }
       ],
       "fixtures": [
@@ -3036,12 +3036,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1011
+          "line": 1012
         }
       ],
       "fixtures": [
@@ -3090,12 +3090,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1011
+          "line": 1012
         }
       ],
       "fixtures": [
@@ -3434,7 +3434,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -3660,7 +3660,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         }
       ],
       "fixtures": [
@@ -3821,12 +3821,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1397
+          "line": 1396
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         },
         {
           "file": "src/air.cpp",
@@ -3885,7 +3885,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         },
         {
           "file": "src/naval_combat.cpp",
@@ -3944,7 +3944,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         }
       ],
       "fixtures": [
@@ -3996,7 +3996,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landRetreatOrigins",
-          "line": 1346
+          "line": 1345
         },
         {
           "file": "src/land_combat.cpp",
@@ -4112,12 +4112,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1397
+          "line": 1396
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         },
         {
           "file": "src/land_combat.cpp",
@@ -4202,7 +4202,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "blitzEligible",
-          "line": 1358
+          "line": 1357
         },
         {
           "file": "src/movement.cpp",
@@ -4281,7 +4281,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1268
+          "line": 1267
         },
         {
           "file": "src/air.cpp",
@@ -4326,7 +4326,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -4365,7 +4365,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -4616,7 +4616,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         },
         {
           "file": "src/naval_combat.cpp",
@@ -4669,7 +4669,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         }
       ],
       "fixtures": [
@@ -4777,12 +4777,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -4834,12 +4834,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -4899,7 +4899,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         },
         {
           "file": "src/politics.cpp",
@@ -5248,12 +5248,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1185
+          "line": 1187
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 802
+          "line": 804
         }
       ],
       "fixtures": [
@@ -5317,7 +5317,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1153
+          "line": 1155
         }
       ],
       "fixtures": [
@@ -5342,12 +5342,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 519
+          "line": 520
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         }
       ],
       "fixtures": [
@@ -5391,7 +5391,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         }
       ],
       "fixtures": [
@@ -5427,12 +5427,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1011
+          "line": 1012
         }
       ],
       "fixtures": [
@@ -5564,12 +5564,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1180
+          "line": 1182
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1017
+          "line": 1019
         }
       ],
       "fixtures": [
@@ -5595,12 +5595,12 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 235
+          "line": 242
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 283
+          "line": 290
         }
       ],
       "fixtures": [
@@ -5647,12 +5647,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "evaluateIncome",
-          "line": 459
+          "line": 460
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::finishTurn",
-          "line": 1121
+          "line": 1122
         },
         {
           "file": "src/campaign_runtime.cpp",
@@ -5874,7 +5874,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         }
       ],
       "fixtures": [
@@ -6054,7 +6054,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -6108,7 +6108,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 519
+          "line": 520
         },
         {
           "file": "src/movement.cpp",
@@ -6198,7 +6198,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 519
+          "line": 520
         }
       ],
       "fixtures": [
@@ -6327,7 +6327,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 519
+          "line": 520
         },
         {
           "file": "src/movement.cpp",
@@ -6417,7 +6417,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1310
+          "line": 1309
         }
       ],
       "fixtures": [
@@ -6452,7 +6452,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1017
+          "line": 1019
         }
       ],
       "fixtures": [
@@ -6478,12 +6478,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         },
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 225
+          "line": 226
         },
         {
           "file": "src/movement.cpp",
@@ -6678,17 +6678,17 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 235
+          "line": 242
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceAction",
-          "line": 255
+          "line": 262
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 283
+          "line": 290
         }
       ],
       "fixtures": [
@@ -6791,17 +6791,17 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 235
+          "line": 242
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceAction",
-          "line": 255
+          "line": 262
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 283
+          "line": 290
         }
       ],
       "fixtures": [
@@ -6998,12 +6998,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1631
+          "line": 1630
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1098
+          "line": 1099
         }
       ],
       "fixtures": [

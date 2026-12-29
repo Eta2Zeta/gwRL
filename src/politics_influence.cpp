@@ -1,4 +1,5 @@
 #include "game/politics.hpp"
+#include "game/world.hpp"
 #include "game/catalog.hpp"
 
 #include <algorithm>
@@ -117,7 +118,11 @@ bool controlledRecruitment(const State& state, NationId minor) {
 
 bool recruitmentAvailable(const State& state, NationId minor) {
     const auto& nation = state.nations.at(minor);
-    if (flagged(nation.turnFlags, mark::recruitment_attempted)) return false;
+    if (state.isWorld() && ((isNation(state,minor,"finland") && world::get(state,"pact:moscow")) ||
+        isNation(state,minor,"free_france"))) return false;
+    const bool extra=state.isWorld() && isNation(state,minor,"spanish_republicans") &&
+        world::get(state,"condor_recruit")==state.clock.roundIndex+1 && !state.world.contains("spain");
+    if (nation.turnFlags.value(mark::recruitment_attempted)>=1+int(extra)) return false;
     if (minor == knownNations(state).ccp) return state.currentNation() == minor && nation.powerStatus == "minor";
     return controlledRecruitment(state, minor);
 }
@@ -125,7 +130,9 @@ bool recruitmentAvailable(const State& state, NationId minor) {
 int recruitmentThreshold(const State& state, NationId minor) {
     int count = 0;
     for (const auto& zone : possessedLand(state, minor))
-        if (minor == knownNations(state).ccp || !offshore(state, zone) ||
+        if (state.isWorld() && isNation(state,minor,"vichy")) {
+            if (nationFaction(state,minor).homeZones.contains(zone)) ++count;
+        } else if (minor == knownNations(state).ccp || !offshore(state, zone) ||
             (state.isWorld() && nationName(state,minor).starts_with("spanish_") &&
              !state.world.contains("spain"))) ++count;
     return count;
@@ -273,7 +280,7 @@ bool applyInfluenceAction(State& state, const Action& action) {
     } else {
         const auto minorName = action.parameters.require("beneficiary").asString();
         const auto minor = nationNumber(state, minorName);
-        state.nations.at(minor).turnFlags[mark::recruitment_attempted] = 1;
+        ++state.nations.at(minor).turnFlags[mark::recruitment_attempted];
         requestPoliticalRoll(state, minor, "recruitment_roll", 12,
             V(O{{"beneficiary", V(minorName)}, {"threshold", number(recruitmentThreshold(state, minor))}}));
     }

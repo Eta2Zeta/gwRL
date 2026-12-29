@@ -120,6 +120,8 @@ function newGame(l) {
                 ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
                 ruling("danish","Soviet and German ships in the neutral Danish Straits",{warships:"Warships only",western:"Allow transports too"},"warships"),
                 ruling("approaches","Lend-lease through a partially blockaded port",{separate:"Check each entrance",joint:"Check the whole port"},"separate"),
+                ruling("dadao_timing","Dadao alignment when Japan fights China and a major power",{immediate:"Immediately",end:"End of Japanese combat"},"immediate"),
+                ruling("shared_aid","Lent militia upgrade on a shared turn",{now:"Use this turn",next:"Wait until next turn"},"now"),
                 ruling("barbarossa_bombing","Does bombing count toward the Soviet reply limit?",{exclude:"No · land attacks only",include:"Yes"},"exclude"),
                 ruling("barbarossa_blitz","Barbarossa bonus during Blitzkrieg",{first:"First sequence only",both:"Both sequences"},"first"),
                 ruling("rhine_clash","German–French border clashes",{pact:"Pact and attack on Poland",poland:"Attack on Poland alone"},"pact"),
@@ -190,6 +192,8 @@ function settingsView(config){
     const s=config.settings;
     return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
         line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Dadao alignment",s.dadao_timing==="immediate"?"Immediate":"End of combat"),
+        line("Shared militia upgrade",s.shared_aid==="now"?"This turn":"Next turn"),
         line("Soviet reply after Barbarossa",s.barbarossa_bombing==="exclude"?"Land attacks":"Includes bombing"),
         line("Barbarossa bonus",s.barbarossa_blitz==="first"?"First sequence":"Both sequences"),
         line("Rhine clash",s.rhine_clash==="pact"?"Pact and Poland":"Poland only"),
@@ -456,7 +460,8 @@ function confirmOrder(order,all=[order]) {
     const phase=a.kind==="end_phase";
     const title=phase?(snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
     const irreversible=phase||a.kind.includes("declare_war")||a.kind.includes("break_pact")||
-        a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa";
+        a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa"||
+        a.kind==="world_form_condor"||a.kind==="world_form_dak";
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
         "You won’t be able to return to this phase."):order.note;
     let chosen=order;
@@ -582,6 +587,8 @@ function showPower(k){
     const tech=Object.entries(country.technology);
     const units=Object.values(snap.units).filter(u=>u.owner===k);
     const orders=Object.entries(snap.construction).filter(([,r])=>r.owner===k);
+    if(k==="germany") for(const [id,data] of Object.entries(snap.world))
+        if(id.startsWith("expedition:"))orders.push([id,{...data,position:1,remaining:[],site:data.from,paid:0}]);
     const linkList=el("div","tokens",...held.map(z=>button(zone(z),()=>{closeDialog();inspect(z);})));
     const textList=list=>list.length?list.map(nationName).join(", "):"None";
     explain(nationName(k),

@@ -436,7 +436,9 @@ bool canBerth(const State &s, const UnitState &u, const Id &facility) {
   const auto &f = s.facilities.at(facility);
   if (f.damage || !s.territories.at(f.zone).possessor) return false;
   const auto possessor=*s.territories.at(f.zone).possessor;
-  if (!friendly(s,u.owner,possessor)) {
+  if (s.isWorld() && world::spanishPort(s,u.owner,possessor)) {
+    if (!u.cargo.empty() && unitClass(s,u,knownUnitClasses(s).naval_transport)) return false;
+  } else if (!friendly(s,u.owner,possessor)) {
     if (!s.isWorld() || !world::diplomacyAccess(s,u.owner,possessor) || !inSupply(s,u.owner,f.zone))
       return false;
     for (const auto& [id,other]:s.units)

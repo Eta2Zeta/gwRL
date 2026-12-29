@@ -1248,8 +1248,7 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
     for (const auto &[id, u] : s.units)
         if (u.zone == zone && !u.carriedBy && (ground(s, u) || aircraft(s, u)) &&
             std::find(units.begin(), units.end(), id) == units.end() &&
-            (opposing(s, attacker, u.owner) || (s.isWorld() && world::usMonroeTarget(s,attacker,zone) &&
-                s.nations.at(u.owner).alliance=="comintern")))
+            (opposing(s, attacker, u.owner) || (s.isWorld() && world::localDefender(s,attacker,u.owner,zone))))
             b.defenders.push_back(id);
     if (b.defender == attacker && !b.defenders.empty())
         b.defender = s.units.at(b.defenders.front()).owner;
