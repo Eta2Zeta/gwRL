@@ -1,0 +1,645 @@
+{
+  "scenario_id": "world_1936",
+  "calendar_start": "1936-07",
+  "turn_order": ["germany", "ccp", "ussr", "japan", "great_britain", "france", "italy", "kmt", "usa"],
+  "shared_turns": {
+    "great_britain": ["great_britain", "fec", "anzac"]
+  },
+  "starting_wars": [
+    ["ccp", "kmt"],
+    ["spanish_nationalists", "spanish_republicans"],
+    ["italy", "abyssinia"]
+  ],
+  "participants": {
+    "germany": {"name": "Germany", "alliance": "axis", "starting_ipp": 20, "full_production": 20, "power": "major", "capital": "land_ger_berlin", "source": "germany"},
+    "ccp": {"name": "CCP", "alliance": "comintern", "starting_ipp": 2, "full_production": 2, "power": "minor", "source": "ccp"},
+    "ussr": {"name": "USSR", "alliance": "comintern", "starting_ipp": 4, "full_production": 46, "power": "major", "capital": "land_usr_moscow", "source": "ussr"},
+    "japan": {"name": "Japan", "alliance": "axis", "starting_ipp": 16, "full_production": 16, "power": "major", "capital": "land_jap_tokyo", "source": "japan"},
+    "great_britain": {"name": "Great Britain", "alliance": "allies", "starting_ipp": 11, "full_production": 25, "power": "major", "capital": "land_gbr_london", "source": "great_britain"},
+    "fec": {"name": "FEC", "alliance": "allies", "starting_ipp": 5, "full_production": 14, "power": "major", "capital": "land_india_calcutta", "source": "fec"},
+    "anzac": {"name": "ANZAC", "alliance": "allies", "starting_ipp": 3, "full_production": 7, "power": "major", "capital": "land_aus_sydney", "source": "anzac"},
+    "france": {"name": "France", "alliance": "allies", "starting_ipp": 6, "full_production": 18, "power": "major", "capital": "land_fra_paris", "source": "france"},
+    "italy": {"name": "Italy", "alliance": "axis", "starting_ipp": 10, "full_production": 10, "power": "major", "capital": "land_ita_rome", "source": "italy"},
+    "kmt": {"name": "KMT", "alliance": "allies", "starting_ipp": 6, "full_production": 6, "power": "minor", "source": "kmt"},
+    "usa": {"name": "USA", "alliance": "allies", "starting_ipp": 6, "full_production": 63, "power": "major", "capital": "land_usa_washington_dc", "source": "usa"},
+    "abyssinia": {"name": "Abyssinia", "alliance": "allies", "controller": "france", "source": "neutrals"},
+    "afghanistan": {"name": "Afghanistan", "source": "neutrals"},
+    "albania": {"name": "Albania"},
+    "argentina": {"name": "Argentina", "source": "neutrals"},
+    "austria": {"name": "Austria", "source": "neutrals"},
+    "belgium": {"name": "Belgium", "source": "neutrals"},
+    "bolivia": {"name": "Bolivia", "source": "neutrals"},
+    "brazil": {"name": "Brazil", "source": "neutrals"},
+    "bulgaria": {"name": "Bulgaria", "source": "neutrals"},
+    "central_america": {"name": "Central America", "source": "neutrals"},
+    "chile": {"name": "Chile", "source": "neutrals"},
+    "colombia": {"name": "Colombia", "source": "neutrals"},
+    "cuba": {"name": "Cuba"},
+    "czechoslovakia": {"name": "Czechoslovakia", "source": "neutrals"},
+    "dadao": {"name": "Dadao Government", "alliance": "axis", "controller": "japan", "reserve": true},
+    "denmark": {"name": "Denmark", "source": "neutrals"},
+    "dominican_republic": {"name": "Dominican Republic"},
+    "ecuador": {"name": "Ecuador"},
+    "estonia": {"name": "Estonia", "source": "neutrals"},
+    "finland": {"name": "Finland", "source": "neutrals"},
+    "free_france": {"name": "Free France", "alliance": "allies", "reserve": true, "source": "free_france"},
+    "greece": {"name": "Greece", "source": "neutrals"},
+    "haiti": {"name": "Haiti"},
+    "hungary": {"name": "Hungary", "source": "neutrals"},
+    "iran": {"name": "Iran", "source": "neutrals"},
+    "iraq": {"name": "Iraq", "source": "neutrals"},
+    "ireland": {"name": "Ireland", "source": "neutrals"},
+    "latvia": {"name": "Latvia", "source": "neutrals"},
+    "liberia": {"name": "Liberia", "source": "neutrals"},
+    "lithuania": {"name": "Lithuania", "source": "neutrals"},
+    "mexico": {"name": "Mexico", "source": "neutrals"},
+    "mongolia": {"name": "Mongolia", "alliance": "comintern", "controller": "ussr", "source": "neutrals"},
+    "nepal": {"name": "Nepal", "source": "neutrals"},
+    "netherlands": {"name": "Netherlands", "source": "neutrals"},
+    "norway": {"name": "Norway", "source": "neutrals"},
+    "oman": {"name": "Oman"},
+    "paraguay": {"name": "Paraguay"},
+    "peru": {"name": "Peru", "source": "neutrals"},
+    "poland": {"name": "Poland", "source": "neutrals"},
+    "portugal": {"name": "Portugal", "source": "neutrals"},
+    "romania": {"name": "Romania", "source": "neutrals"},
+    "saudi_arabia": {"name": "Saudi Arabia", "source": "neutrals"},
+    "siam": {"name": "Siam", "alliance": "axis", "controller": "japan", "source": "neutrals"},
+    "spanish_nationalists": {"name": "Spanish Nationalists", "alliance": "axis", "controller": "germany", "source": "neutrals", "setup_page": 2},
+    "spanish_republicans": {"name": "Spanish Republicans", "alliance": "comintern", "controller": "ussr", "source": "neutrals", "setup_page": 2},
+    "sweden": {"name": "Sweden", "source": "neutrals"},
+    "switzerland": {"name": "Switzerland", "source": "neutrals"},
+    "tannu_tuva": {"name": "Tannu Tuva"},
+    "turkey": {"name": "Turkey", "source": "neutrals"},
+    "uruguay": {"name": "Uruguay"},
+    "venezuela": {"name": "Venezuela", "source": "neutrals"},
+    "vichy": {"name": "Vichy France", "alliance": "axis", "controller": "germany", "reserve": true, "source": "vichy"},
+    "warlord_beiping_hopeh": {"name": "Zhili Clique", "power": "warlord", "source": "kmt"},
+    "warlord_kwangtung_hainan": {"name": "Guangxi Clique", "power": "warlord", "source": "kmt"},
+    "warlord_sikang": {"name": "Szechwan Clique", "power": "warlord", "source": "kmt"},
+    "warlord_sinkiang": {"name": "Sinkiang Clique", "power": "warlord", "source": "kmt"},
+    "warlord_suiyuan": {"name": "Mengjiang", "power": "warlord", "source": "kmt"},
+    "warlord_tibet": {"name": "Tibet", "power": "warlord", "source": "kmt"},
+    "warlord_tsinghai": {"name": "Ma Clique", "power": "warlord", "source": "kmt"},
+    "warlord_yunnan": {"name": "Yunnan Clique", "power": "warlord", "source": "kmt"},
+    "yemen": {"name": "Yemen", "source": "neutrals"},
+    "yugoslavia": {"name": "Yugoslavia", "source": "neutrals"}
+  },
+  "map_owners": {
+    "ANZAC": "anzac",
+    "Abyssinia": "abyssinia",
+    "Afghanistan": "afghanistan",
+    "Albania": "albania",
+    "Argentina": "argentina",
+    "Austria": "austria",
+    "Belgium": "belgium",
+    "Bolivia": "bolivia",
+    "Brazil": "brazil",
+    "Bulgaria": "bulgaria",
+    "CCP": "ccp",
+    "Central America": "central_america",
+    "Chile": "chile",
+    "Colombia": "colombia",
+    "Cuba": "cuba",
+    "Czechoslovakia": "czechoslovakia",
+    "Denmark": "denmark",
+    "Dominican Republic": "dominican_republic",
+    "Ecuador": "ecuador",
+    "Estonia": "estonia",
+    "FEC": "fec",
+    "Finland": "finland",
+    "France": "france",
+    "Germany": "germany",
+    "Greece": "greece",
+    "Guangxi Clique": "warlord_kwangtung_hainan",
+    "Haiti": "haiti",
+    "Hungary": "hungary",
+    "Iran": "iran",
+    "Iraq": "iraq",
+    "Ireland": "ireland",
+    "Italy": "italy",
+    "Japan": "japan",
+    "KMT": "kmt",
+    "Latvia": "latvia",
+    "Liberia": "liberia",
+    "Lithuania": "lithuania",
+    "Ma Clique": "warlord_tsinghai",
+    "Mengjiang": "warlord_suiyuan",
+    "Mexico": "mexico",
+    "Mongolia": "mongolia",
+    "Nepal": "nepal",
+    "Netherlands": "netherlands",
+    "Norway": "norway",
+    "Oman": "oman",
+    "Paraguay": "paraguay",
+    "Peru": "peru",
+    "Poland": "poland",
+    "Portugal": "portugal",
+    "Romania": "romania",
+    "Saudi Arabia": "saudi_arabia",
+    "Siam": "siam",
+    "Sinkiang Clique": "warlord_sinkiang",
+    "Soviet Union": "ussr",
+    "Spanish Nationalists": "spanish_nationalists",
+    "Spanish Republicans": "spanish_republicans",
+    "Sweden": "sweden",
+    "Switzerland": "switzerland",
+    "Szechwan Clique": "warlord_sikang",
+    "Tannu Tuva": "tannu_tuva",
+    "Tibet": "warlord_tibet",
+    "Turkey": "turkey",
+    "United Kingdom": "great_britain",
+    "United States": "usa",
+    "Uruguay": "uruguay",
+    "Venezuela": "venezuela",
+    "Yemen": "yemen",
+    "Yugoslavia": "yugoslavia",
+    "Yunnan Clique": "warlord_yunnan",
+    "Zhili Clique": "warlord_beiping_hopeh"
+  },
+  "islands_pending_ruling": ["land_fiji", "land_new_hebrides", "land_solomon_islands", "land_gilbert_islands", "land_line_islands", "land_pitcairn_island"],
+  "deployments": {
+    "germany": {
+      "land_ger_konigsberg": {"infantry": 2, "fortification": 1},
+      "land_ger_eastern_germany": {"militia": 1, "infantry": 2, "medium_factory": 1},
+      "sea_a12": {"naval_transport": 1, "torpedo_boat_destroyer": 1, "coastal_defense_ship": 1, "coastal_submarine": 1},
+      "land_ger_berlin": {"infantry": 2, "cavalry": 1, "artillery": 1, "light_armor": 1, "anti_aircraft_artillery": 1, "fighter": 1, "tactical_bomber": 1, "major_factory": 1},
+      "land_ger_western_germany": {"infantry": 2, "artillery": 1, "fighter": 1, "medium_bomber": 1, "seaplane": 1, "major_factory": 1},
+      "sea_a11": {"torpedo_boat_destroyer": 1, "destroyer": 1, "battlecruiser": 1, "submarine": 1},
+      "land_ger_bavaria": {"infantry": 1, "mountain_infantry": 1, "air_transport": 1, "major_factory": 1}
+    },
+    "italy": {
+      "land_ita_northern_italy": {"militia": 1, "infantry": 2, "mountain_infantry": 1, "fighter": 1, "tactical_bomber": 1, "major_factory": 1},
+      "land_ita_rome": {"militia": 1, "infantry": 1, "seaplane": 1},
+      "land_ita_lazio": {"militia": 1},
+      "land_ita_southern_italy": {"militia": 1},
+      "sea_m6": {"torpedo_boat_destroyer": 1, "destroyer": 2, "heavy_cruiser": 1, "battleship": 1, "coastal_submarine": 3},
+      "land_ita_sicily": {"mountain_infantry": 1},
+      "land_tripolitania": {"infantry": 1},
+      "land_tripoli": {"militia": 1},
+      "land_cyrenaica": {"infantry": 1, "motorized_infantry": 1},
+      "land_tobruk": {"militia": 1, "fortification": 1},
+      "land_eritrea": {"infantry": 2, "fighter": 1},
+      "land_italian_somaliland": {"infantry": 1, "cavalry": 1},
+      "sea_m2": {"submarine": 1},
+      "sea_i5": {"destroyer": 1, "light_cruiser": 1}
+    },
+    "france": {
+      "land_fra_picardy": {"infantry": 1},
+      "land_fra_normandy": {"infantry": 1},
+      "land_fra_paris": {"infantry": 1, "artillery": 1, "fighter": 1, "medium_bomber": 1, "major_factory": 1},
+      "land_fra_alsace_lorraine": {"infantry": 3, "motorized_infantry": 1, "fortification": 1},
+      "land_fra_southern_france": {"militia": 1, "infantry": 1, "motorized_infantry": 1, "mountain_infantry": 1},
+      "sea_m1": {"torpedo_boat_destroyer": 1, "destroyer": 1, "light_cruiser": 1, "submarine": 2},
+      "land_fra_aquitaine": {"infantry": 1},
+      "sea_a29": {"destroyer": 2, "battleship": 2},
+      "land_northern_algeria": {"foreign_legion": 1},
+      "sea_m2": {"naval_transport": 1, "submarine": 1},
+      "land_syria": {"militia": 1},
+      "land_cochinchina": {"infantry": 1},
+      "sea_p50": {"naval_transport": 1}
+    },
+    "anzac": {
+      "land_aus_queensland": {"militia": 1},
+      "land_aus_sydney": {"militia": 1, "motorized_infantry": 1, "artillery": 1, "minor_factory": 1},
+      "sea_p72": {"naval_transport": 1, "destroyer": 1, "light_cruiser": 1},
+      "land_nz_north_island": {"militia": 1},
+      "land_nz_south_island": {"militia": 1}
+    },
+    "great_britain": {
+      "land_can_ottawa": {"militia": 1, "major_factory": 1},
+      "sea_a18": {"naval_transport": 1, "torpedo_boat_destroyer": 1},
+      "land_gbr_scotland": {"mountain_infantry": 1},
+      "sea_a6": {"destroyer": 1, "light_cruiser": 1, "heavy_cruiser": 2, "battleship": 1},
+      "land_gbr_northern_england": {"militia": 1, "medium_bomber": 1, "minor_factory": 1},
+      "sea_a17": {"destroyer": 1},
+      "land_gbr_southern_england": {"militia": 2, "seaplane": 1},
+      "land_gbr_london": {"infantry": 1, "fighter": 1, "air_transport": 1, "major_factory": 1},
+      "sea_a23": {"coastal_defense_ship": 1, "heavy_cruiser": 1, "battlecruiser": 1},
+      "sea_a21": {"naval_transport": 1, "torpedo_boat_destroyer": 1, "destroyer": 1},
+      "land_gibraltar": {"militia": 1, "coastal_artillery": 1, "fortification": 1},
+      "sea_m2": {"destroyer": 1, "light_cruiser": 1, "submarine": 1},
+      "land_malta": {"militia": 1},
+      "land_lower_egypt": {"militia": 1, "tactical_bomber": 1},
+      "sea_m8": {"destroyer": 1, "heavy_cruiser": 1, "battleship": 1, "light_carrier": 1},
+      "land_western_egypt": {"militia": 1},
+      "land_transjordan": {"infantry": 1},
+      "land_british_somaliland": {"militia": 1},
+      "land_south_africa": {"militia": 1},
+      "land_cape_town": {"minor_factory": 1}
+    },
+    "fec": {
+      "land_india_delhi": {"militia": 1, "infantry": 1},
+      "sea_i6": {"naval_transport": 1},
+      "land_india_southern_india": {"militia": 1},
+      "land_india_calcutta": {"infantry": 1, "minor_factory": 1},
+      "sea_i11": {"naval_transport": 1, "destroyer": 1, "heavy_cruiser": 1, "battleship": 1},
+      "land_india_ceylon": {"militia": 1},
+      "land_burma": {"gurkha": 1},
+      "land_hong_kong": {"infantry": 1},
+      "sea_p41": {"fighter": 1, "coastal_submarine": 1, "light_carrier": 1},
+      "land_british_malaya": {"militia": 1, "coastal_artillery": 1, "fortification": 1},
+      "sea_p50": {"destroyer": 1},
+      "land_sarawak": {"militia": 1}
+    },
+    "ussr": {
+      "land_usr_primorsky_krai": {"infantry": 1, "coastal_artillery": 1},
+      "sea_p7": {"torpedo_boat_destroyer": 1, "submarine": 1},
+      "land_usr_amur": {"infantry": 1},
+      "land_usr_yakutsk": {"infantry": 1},
+      "land_usr_chita": {"militia": 1, "motorized_infantry": 1},
+      "land_usr_novosibirsk": {"infantry": 1, "cavalry": 1, "minor_factory": 1},
+      "land_usr_central_kazakhstan": {"motorized_infantry": 1},
+      "land_usr_western_kazakhstan": {"infantry": 1},
+      "land_usr_turkmenistan": {"infantry": 1},
+      "sea_m12": {"torpedo_boat_destroyer": 1},
+      "land_usr_donets_kuban": {"seaplane": 1},
+      "land_usr_north_caucasia": {"infantry": 1, "cavalry": 1},
+      "land_usr_transcaucasia": {"infantry": 1},
+      "land_usr_saratov": {"infantry": 1},
+      "land_usr_stalingrad": {"infantry": 1, "motorized_infantry": 1, "medium_factory": 1},
+      "land_usr_crimea": {"infantry": 1, "coastal_artillery": 1, "fortification": 1},
+      "sea_m11": {"destroyer": 1, "heavy_cruiser": 1, "coastal_submarine": 1},
+      "land_usr_eastern_ukraine": {"infantry": 1, "motorized_infantry": 1},
+      "land_usr_southern_ukraine": {"infantry": 1},
+      "land_usr_kiev": {"infantry": 1, "light_armor": 1, "minor_factory": 1},
+      "land_usr_western_ukraine": {"infantry": 1},
+      "land_usr_southern_belorussia": {"infantry": 1},
+      "land_usr_smolensk": {"infantry": 1, "light_armor": 1, "minor_factory": 1},
+      "land_usr_orel_kursk": {"infantry": 1, "motorized_infantry": 1, "fighter": 1, "major_factory": 1},
+      "land_usr_moscow": {"infantry": 1, "air_transport": 1, "fighter": 1, "tactical_bomber": 1, "major_factory": 1},
+      "land_usr_gorky": {"infantry": 1},
+      "land_usr_western_russia": {"infantry": 1, "cavalry": 1},
+      "land_usr_leningrad": {"militia": 1, "major_factory": 1, "coastal_artillery": 1, "fortification": 1},
+      "sea_a14": {"destroyer": 1, "light_cruiser": 1, "submarine": 2},
+      "land_usr_karelia": {"infantry": 1},
+      "land_usr_northern_russia": {"infantry": 1}
+    },
+    "usa": {
+      "land_usa_new_england": {"minor_factory": 1},
+      "land_usa_new_york": {"militia": 1, "infantry": 1, "artillery": 1, "major_factory": 1},
+      "sea_a25": {"naval_transport": 1, "destroyer": 3},
+      "land_usa_the_northeast": {"major_factory": 1},
+      "land_usa_washington_dc": {"militia": 1, "infantry": 1, "fighter": 1, "tactical_bomber": 1, "medium_factory": 1},
+      "sea_a30": {"naval_transport": 1, "destroyer": 1, "light_cruiser": 1, "heavy_cruiser": 1, "battleship": 2, "fleet_carrier": 1, "coastal_submarine": 2},
+      "land_usa_the_carolinas": {"seaplane": 1},
+      "land_usa_heartlands": {"minor_factory": 1},
+      "land_usa_chicago": {"militia": 1, "major_factory": 1},
+      "land_usa_great_lakes": {"major_factory": 1},
+      "land_usa_new_orleans": {"infantry": 1},
+      "land_usa_southeastern_united_states": {"medium_bomber": 1},
+      "land_usa_texas": {"minor_factory": 1},
+      "sea_a36": {"naval_transport": 1, "destroyer": 1, "light_cruiser": 1},
+      "land_panama": {"militia": 1, "coastal_artillery": 1},
+      "land_usa_pacific_northwest": {"tactical_bomber": 1, "minor_factory": 1},
+      "land_usa_southwest_united_states": {"light_armor": 1, "medium_factory": 1},
+      "land_usa_san_francisco": {"militia": 1, "infantry": 1, "medium_factory": 1},
+      "sea_p25": {"naval_transport": 1, "destroyer": 1, "coastal_submarine": 2},
+      "land_usa_hawaii": {"militia": 1, "infantry": 1, "anti_aircraft_artillery": 1},
+      "sea_p29": {"naval_transport": 1, "destroyer": 2, "heavy_cruiser": 1, "battleship": 2},
+      "land_luzon_and_the_visayas": {"militia": 1},
+      "sea_p50": {"naval_transport": 1, "destroyer": 1},
+      "land_mindanao": {"militia": 1}
+    },
+    "japan": {
+      "land_usr_south_sakhalin": {"militia": 1},
+      "land_jap_hokkaido": {"infantry": 1},
+      "land_jap_honshu": {"motorized_infantry": 1},
+      "land_jap_tokyo": {"infantry": 1, "fighter": 1, "tactical_bomber": 2, "major_factory": 1},
+      "land_jap_kyushu": {"infantry": 1, "medium_factory": 1},
+      "land_manchuria_northern": {"militia": 1, "mountain_infantry": 1},
+      "land_manchuria_eastern": {"militia": 1, "infantry": 2, "cavalry": 1},
+      "land_korea": {"infantry": 1},
+      "sea_p14": {"light_cruiser": 1, "heavy_cruiser": 1, "coastal_submarine": 1},
+      "land_manchuria_rehe": {"militia": 1, "infantry": 2, "minor_factory": 1},
+      "land_jap_okinawa": {"militia": 1, "seaplane": 1},
+      "land_formosa": {"militia": 1, "fighter": 1},
+      "sea_p32": {"naval_transport": 1, "destroyer": 1},
+      "land_jap_bonin": {"militia": 1},
+      "land_jap_volcanic_islands": {"militia": 1},
+      "land_palau": {"militia": 1},
+      "land_jap_caroline_islands": {"militia": 1},
+      "sea_p46": {"heavy_cruiser": 1, "submarine": 1},
+      "land_jap_marshall_islands": {"militia": 1},
+      "sea_p15": {"fighter": 2, "tactical_bomber": 1, "naval_transport": 3, "torpedo_boat_destroyer": 1, "destroyer": 2, "light_cruiser": 1, "heavy_cruiser": 1, "battlecruiser": 1, "battleship": 2, "submarine": 2, "light_carrier": 1, "fleet_carrier": 1},
+      "sea_p16": {"naval_transport": 1, "torpedo_boat_destroyer": 1, "heavy_cruiser": 1, "coastal_submarine": 1}
+    },
+    "kmt": {
+      "land_china_szechwan": {"militia": 1, "infantry": 1},
+      "land_china_shantung": {"infantry": 2},
+      "land_china_kweichow": {"militia": 2},
+      "land_china_hunan": {"infantry": 2},
+      "land_china_nanking": {"infantry": 4}
+    },
+    "ccp": {
+      "land_china_shensi": {"militia": 2, "mountain_infantry": 2, "cavalry": 1}
+    },
+    "warlord_sinkiang": {
+      "land_china_sinkiang": {"infantry": 2}
+    },
+    "warlord_tsinghai": {
+      "land_china_tsinghai": {"militia": 2, "infantry": 1, "cavalry": 1}
+    },
+    "warlord_tibet": {
+      "land_tibet": {"mountain_infantry": 1, "cavalry": 1}
+    },
+    "warlord_suiyuan": {
+      "land_china_suiyuan": {"militia": 2, "infantry": 2, "cavalry": 1}
+    },
+    "warlord_beiping_hopeh": {
+      "land_china_beiping": {"infantry": 3},
+      "land_china_hopeh": {"militia": 1}
+    },
+    "warlord_sikang": {
+      "land_china_sikang": {"militia": 1, "infantry": 2}
+    },
+    "warlord_yunnan": {
+      "land_china_yunnan": {"militia": 4, "infantry": 2}
+    },
+    "warlord_kwangtung_hainan": {
+      "land_kwangtung": {"militia": 4, "infantry": 2}
+    },
+    "argentina": {
+      "land_patagonia": {"militia": 1},
+      "land_buenos_aires": {"infantry": 1, "fighter": 1},
+      "sea_a49": {"destroyer": 1, "coastal_defense_ship": 1}
+    },
+    "chile": {
+      "land_chile": {"infantry": 1},
+      "sea_p78": {"torpedo_boat_destroyer": 1, "coastal_defense_ship": 1}
+    },
+    "brazil": {
+      "land_brazil_caatinga": {"artillery": 1, "seaplane": 1},
+      "sea_a45": {"naval_transport": 1},
+      "land_brazil_rio_de_janeiro": {"militia": 1, "infantry": 1, "minor_factory": 1},
+      "sea_a47": {"torpedo_boat_destroyer": 1, "coastal_defense_ship": 1}
+    },
+    "bolivia": {
+      "land_bolivia": {"militia": 2}
+    },
+    "colombia": {
+      "land_colombia": {"militia": 1}
+    },
+    "peru": {
+      "land_peru": {"infantry": 1},
+      "sea_p77": {"torpedo_boat_destroyer": 1}
+    },
+    "venezuela": {
+      "land_venezuela": {"militia": 1}
+    },
+    "central_america": {
+      "land_central_america": {"infantry": 1}
+    },
+    "mexico": {
+      "land_mex_eastern_mexico": {"infantry": 1, "cavalry": 1, "fighter": 1},
+      "sea_a36": {"destroyer": 1}
+    },
+    "ireland": {
+      "land_ireland": {"militia": 1}
+    },
+    "belgium": {
+      "land_neu_belgium": {"infantry": 4},
+      "land_belgian_congo": {"militia": 1}
+    },
+    "netherlands": {
+      "land_neu_netherlands": {"militia": 1, "infantry": 3},
+      "sea_a23": {"torpedo_boat_destroyer": 1, "coastal_defense_ship": 1},
+      "land_java": {"militia": 2, "infantry": 2},
+      "sea_p61": {"destroyer": 1, "submarine": 1},
+      "land_borneo": {"militia": 1, "seaplane": 1},
+      "sea_p59": {"naval_transport": 1, "coastal_submarine": 1},
+      "land_sumatra": {"militia": 1}
+    },
+    "denmark": {
+      "land_denmark": {"militia": 1},
+      "sea_a11": {"coastal_defense_ship": 1}
+    },
+    "norway": {
+      "land_nor_southern_norway": {"infantry": 1, "coastal_artillery": 1},
+      "sea_a10": {"torpedo_boat_destroyer": 1, "coastal_defense_ship": 1},
+      "land_nor_trondelag": {"militia": 1},
+      "land_nor_northern_norway": {"militia": 1}
+    },
+    "sweden": {
+      "land_swe_norrland": {"infantry": 3, "minor_factory": 1},
+      "sea_a13": {"torpedo_boat_destroyer": 1, "coastal_defense_ship": 2, "coastal_submarine": 1},
+      "land_swe_gotaland": {"infantry": 1}
+    },
+    "finland": {
+      "land_fin_lapland": {"infantry": 1},
+      "land_fin_southern_finland": {"infantry": 1},
+      "land_fin_helsinki": {"militia": 1, "infantry": 1, "artillery": 1},
+      "sea_a14": {"coastal_defense_ship": 1},
+      "land_fin_viipuri_province": {"infantry": 3, "fortification": 1}
+    },
+    "estonia": {
+      "land_estonia": {"militia": 1}
+    },
+    "latvia": {
+      "land_latvia": {"militia": 1}
+    },
+    "lithuania": {
+      "land_lithuania": {"militia": 1}
+    },
+    "poland": {
+      "land_pol_west_poland": {"infantry": 3, "cavalry": 1},
+      "sea_a12": {"torpedo_boat_destroyer": 1},
+      "land_pol_warsaw": {"militia": 2, "infantry": 2, "cavalry": 1, "fighter": 1, "minor_factory": 1},
+      "land_pol_dolnoslaskie": {"infantry": 2},
+      "land_pol_lubelskie": {"militia": 2},
+      "land_pol_east_poland": {"militia": 1, "infantry": 1}
+    },
+    "czechoslovakia": {
+      "land_cze_bohemia": {"light_armor": 1, "minor_factory": 1},
+      "land_cze_slovakia": {"infantry": 2, "fighter": 1}
+    },
+    "portugal": {
+      "land_portugal": {"militia": 1},
+      "sea_a35": {"torpedo_boat_destroyer": 1},
+      "land_portuguese_east_africa": {"militia": 1}
+    },
+    "switzerland": {
+      "land_switzerland": {"militia": 1, "mountain_infantry": 3}
+    },
+    "austria": {
+      "land_aut_austria": {"infantry": 2}
+    },
+    "yugoslavia": {
+      "land_yug_western_yugoslavia": {"militia": 1, "infantry": 2, "cavalry": 1},
+      "sea_m5": {"torpedo_boat_destroyer": 1},
+      "land_yug_eastern_yugoslavia": {"militia": 1, "infantry": 1, "cavalry": 1}
+    },
+    "bulgaria": {
+      "land_bulgaria": {"infantry": 2, "cavalry": 1}
+    },
+    "hungary": {
+      "land_hun_hungary": {"infantry": 2, "fighter": 1}
+    },
+    "romania": {
+      "land_rom_central_romania": {"infantry": 4, "motorized_infantry": 1, "cavalry": 1, "fighter": 1, "minor_factory": 1},
+      "sea_m10": {"torpedo_boat_destroyer": 1, "destroyer": 1},
+      "land_rom_bessarabia": {"infantry": 1}
+    },
+    "greece": {
+      "land_gre_thessaly": {"mountain_infantry": 2},
+      "sea_m7": {"heavy_cruiser": 1},
+      "land_gre_macedonia": {"militia": 1},
+      "land_gre_peloponnese": {"infantry": 1},
+      "land_gre_crete": {"militia": 1}
+    },
+    "turkey": {
+      "land_tur_istanbul": {"infantry": 3, "minor_factory": 1, "fortification": 1, "coastal_artillery": 1},
+      "sea_m7": {"destroyer": 1},
+      "land_tur_karadeniz": {"militia": 1},
+      "land_tur_ankara": {"infantry": 1, "cavalry": 1, "artillery": 1},
+      "land_tur_akdeniz": {"militia": 1},
+      "land_tur_eastern_anatolia": {"militia": 1}
+    },
+    "iraq": {
+      "land_northern_iraq": {"infantry": 1},
+      "land_southern_iraq": {"militia": 1}
+    },
+    "iran": {
+      "land_iran_southern_iran": {"militia": 1, "infantry": 2}
+    },
+    "saudi_arabia": {
+      "land_saudi_arabia": {"militia": 1}
+    },
+    "yemen": {
+      "land_yemen": {"militia": 1}
+    },
+    "abyssinia": {
+      "land_abyssinia": {"militia": 2}
+    },
+    "liberia": {
+      "land_liberia": {"militia": 1}
+    },
+    "afghanistan": {
+      "land_afghanistan": {"militia": 2, "mountain_infantry": 1}
+    },
+    "nepal": {
+      "land_nepal": {"militia": 1}
+    },
+    "mongolia": {
+      "land_mongolia_central_mongolia": {"cavalry": 1},
+      "land_mongolia_kerulen": {"militia": 1}
+    },
+    "siam": {
+      "land_siam": {"militia": 1},
+      "sea_p50": {"torpedo_boat_destroyer": 1, "destroyer": 1}
+    },
+    "spanish_nationalists": {
+      "land_esp_galicia_and_leon": {"infantry": 1, "cavalry": 1, "artillery": 1, "fighter": 1},
+      "land_esp_western_andalucia": {"infantry": 1},
+      "sea_a44": {"naval_transport": 1, "heavy_cruiser": 1},
+      "land_esp_balearic_islands": {"militia": 1},
+      "land_spanish_morocco": {"infantry": 1, "artillery": 1}
+    },
+    "spanish_republicans": {
+      "land_esp_madrid": {"infantry": 2, "fighter": 1, "medium_bomber": 1, "minor_factory": 1},
+      "land_esp_catalonia": {"infantry": 1},
+      "sea_m1": {"coastal_submarine": 1, "destroyer": 1, "heavy_cruiser": 1},
+      "land_esp_eastern_andalucia": {"infantry": 1, "cavalry": 1},
+      "land_esp_basque_country": {"infantry": 1},
+      "land_canary_islands": {"militia": 1},
+      "land_rio_de_oro": {"militia": 1}
+    }
+  },
+  "ship_queues": [
+    {"nation": "germany", "type": "submarine", "position": 1, "count": 1},
+    {"nation": "germany", "type": "battleship", "position": 3, "count": 1},
+    {"nation": "italy", "type": "destroyer", "position": 1, "count": 1},
+    {"nation": "italy", "type": "heavy_cruiser", "position": 2, "count": 1},
+    {"nation": "france", "type": "submarine", "position": 1, "count": 1},
+    {"nation": "france", "type": "heavy_cruiser", "position": 2, "count": 1},
+    {"nation": "france", "type": "battleship", "position": 3, "count": 1},
+    {"nation": "great_britain", "type": "destroyer", "position": 1, "count": 1},
+    {"nation": "great_britain", "type": "submarine", "position": 1, "count": 1},
+    {"nation": "great_britain", "type": "heavy_cruiser", "position": 2, "count": 1},
+    {"nation": "great_britain", "type": "light_carrier", "position": 2, "count": 1},
+    {"nation": "ussr", "type": "destroyer", "position": 1, "count": 1},
+    {"nation": "ussr", "type": "submarine", "position": 1, "count": 1},
+    {"nation": "usa", "type": "heavy_cruiser", "position": 2, "count": 1},
+    {"nation": "usa", "type": "fleet_carrier", "position": 3, "count": 1},
+    {"nation": "japan", "type": "heavy_cruiser", "position": 2, "count": 1},
+    {"nation": "japan", "type": "fleet_carrier", "position": 3, "count": 1}
+  ],
+  "reinforcements": {
+    "war_with_usa": {
+      "japan": {
+        "queue_1": {"light_carrier": 1},
+        "queue_2": {"light_carrier": 2}
+      }
+    },
+    "vichy_formation": {
+      "land_fra_southern_france": {"infantry": 3, "artillery": 1, "fighter": 1}
+    }
+  },
+  "coastal_artillery_facing": {"land_usr_primorsky_krai": "sea_p7", "land_nor_southern_norway": "sea_a10", "land_usr_leningrad": "sea_a14"},
+  "fortification_facing": {"land_fin_viipuri_province": "land_usr_leningrad", "land_fra_alsace_lorraine": "land_ger_bavaria"},
+  "in_port": {
+    "sea_a25": {
+      "facility": "facility_usa_new_york_major_shipyard",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 3}
+    },
+    "sea_a30": {
+      "facility": "facility_usa_washington_dc_major_shipyard",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 1, "light_cruiser": 1, "heavy_cruiser": 1, "battleship": 2, "fleet_carrier": 1}
+    },
+    "sea_a36": {
+      "facility": "facility_usa_texas_major_port",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 1, "light_cruiser": 1}
+    },
+    "sea_p25": {
+      "facility": "facility_usa_san_francisco_major_shipyard",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 1}
+    },
+    "sea_p29": {
+      "facility": "facility_hawaii_major_dockyard",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 2, "heavy_cruiser": 1, "battleship": 2}
+    },
+    "sea_p50": {
+      "facility": "facility_luzon_and_the_visayas_major_port",
+      "nation": "usa",
+      "ships": {"naval_transport": 1, "destroyer": 1}
+    }
+  },
+  "carrier_aircraft": {
+    "sea_p15": {
+      "fleet_carrier": ["fighter", "tactical_bomber"],
+      "light_carrier": ["fighter"]
+    },
+    "sea_p41": {
+      "light_carrier": ["fighter"]
+    }
+  },
+  "sources": {
+    "germany": {"path": "game_content/rules/GW36 - NRS - Germany v4.3 Iron Cross Version.pdf", "sha256": "58c2b2731d138267f27483f435ef28bf91d3c715fa237d61e04629717927c3e9", "setup_page": 8},
+    "italy": {"path": "game_content/rules/GW36 - NRS - Italy v4.3.pdf", "sha256": "5d5e22edbeb3853c51def0a574730a893cac98db2bbc35ab153f50c2171530f0", "setup_page": 6},
+    "usa": {"path": "game_content/rules/GW36 - NRS - USA v4.3.pdf", "sha256": "614a467fd7fce1d78451e508cacf7d555fd738bb874dcf24290f15733259ffe5", "setup_page": 9},
+    "ussr": {"path": "game_content/rules/GW36 - NRS - USSR v4.3.1.pdf", "sha256": "ec9eb64c3e0589386e36d704f6a4de12387171c3d6461a7f2bb1e520092c655b", "setup_page": 10},
+    "japan": {"path": "game_content/rules/GW36 - NRS - Japan v4.3.pdf", "sha256": "832ca2e38968fd469bdf33dd2b415cd36b236d0f314ce7615137e489949935fa", "setup_page": 9},
+    "great_britain": {"path": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf", "sha256": "5d8f9e424498ef550b2aade377c7642f09d91e892d93d13ed11f01977cd93a54", "setup_page": 4},
+    "france": {"path": "game_content/rules/GW36 - NRS - France v4.3.pdf", "sha256": "ea0f9874326bcadad4e016eaf87466ae9064288a1035cecb9c7a67c874bb13c9", "setup_page": 7},
+    "anzac": {"path": "game_content/rules/GW36 - NRS - ANZAC v4.3.pdf", "sha256": "6b3b6a12e1fc76b4b6f8fb9de68174afa3b57744a0e20032b29b0f2449e4fe3d", "setup_page": 5},
+    "fec": {"path": "game_content/rules/GW36 - NRS - FEC v4.3.pdf", "sha256": "ce4a7fbe4712a0b389de0f87a4144db8c33ef3ee9f0081c608d8af738c790b37", "setup_page": 6},
+    "kmt": {"path": "game_content/rules/GW36 - NRS - KMT v4.3.pdf", "sha256": "0124074a7ba0fa80a8fa418f31e0b48f896d4e6c6de66fe3befd0ceeb9a278a6", "setup_page": 7},
+    "ccp": {"path": "game_content/rules/GW36 - NRS - CCP v4.3.pdf", "sha256": "fb5840a2c838b2532964c73c2878909181226af87cd58d67ba196663ae1c932c", "setup_page": 7},
+    "neutrals": {"path": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf", "sha256": "9d8b6382dfcd68e5d91ab48f2d81fef0bb61090dc951300bc19bea93f1a12512", "setup_page": 1, "vichy_page": 1},
+    "free_france": {"path": "game_content/rules/GW36 - NRS - Free France v4.3.pdf", "sha256": "0019b7504fefe1a2d1098adf155af787eade2096f365a5aef834b3f5e6d50343"},
+    "vichy": {"path": "game_content/rules/GW36 - NRS - Vichy v4.3.pdf", "sha256": "deb92ebe67c1098951bc9d89bd52a299d75ed5c00a02f4de9e268843868df4da"},
+    "rules": {"path": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf", "sha256": "240d04e5bb9d20928f375ce115836c360ad614fc6215da8b901d7a1806eef11d"}
+  },
+  "offshore_territories": ["land_angola", "land_azores", "land_belgian_congo", "land_borneo", "land_canary_islands", "land_cape_verde", "land_celebes", "land_dutch_new_guinea", "land_easter_island", "land_esp_balearic_islands", "land_faroe_islands", "land_galapagos", "land_gre_crete", "land_greenland", "land_hainan", "land_iceland", "land_ifni", "land_java", "land_lesser_sunda_islands", "land_maluku_islands", "land_netherlands_antilles", "land_portuguese_east_africa", "land_portuguese_guinea", "land_rio_de_oro", "land_sao_tome_and_principe", "land_spanish_morocco", "land_suriname", "land_svalbard", "land_timor"],
+  "seats": {
+    "3": {"germany": 1, "ccp": 2, "ussr": 2, "japan": 1, "great_britain": 3, "fec": 3, "anzac": 3, "france": 3, "italy": 1, "kmt": 3, "usa": 3},
+    "4": {"germany": 1, "ccp": 2, "ussr": 2, "japan": 4, "great_britain": 3, "fec": 3, "anzac": 3, "france": 3, "italy": 1, "kmt": 3, "usa": 3},
+    "5": {"germany": 1, "ccp": 2, "ussr": 2, "japan": 4, "great_britain": 3, "fec": 3, "anzac": 3, "france": 3, "italy": 1, "kmt": 5, "usa": 5},
+    "6": {"germany": 1, "ccp": 2, "ussr": 2, "japan": 4, "great_britain": 3, "fec": 3, "anzac": 3, "france": 3, "italy": 6, "kmt": 5, "usa": 5}
+  }
+}

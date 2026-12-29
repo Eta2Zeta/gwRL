@@ -189,6 +189,9 @@ presence remains a single boolean per border.
 
 ## Scenarios
 
+- [World, July 1936](scenarios/world_1936/README.md) records the opening
+  position on the full board, including neutral forces and the build queues.
+
 - `japan_china_1936/` is the campaign scenario: a closed 37-node map projection
   (31 land, 6 sea; Tannu Tuva and Hong Kong excluded), the source-audited official
   setup with theatre-adjusted accounts and approved decisions (99 deployed
