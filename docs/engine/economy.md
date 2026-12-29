@@ -98,8 +98,10 @@ as one. The printed price is then no longer offered, since it would buy the
 same thing for more.
 
 **A facility is bought for a place.** The purchase names the zone, and for a
-port, a base or a railroad the border or sea zone it serves. A railroad joins
-two land zones:
+port, a base or a railroad the border or sea zone it serves. Rail construction
+requires a passable land border. A dotted crossing such as Honshu–Hokkaido
+allows certain units to cross the sea but cannot carry rail (RB §§1.9 p16,
+13.2.8 p98, `siteLegal` in `src/economy.cpp`).
 
 - **Inside one's own land** it is simply bought.
 - **Across the border into another nation's land** the nation asks first

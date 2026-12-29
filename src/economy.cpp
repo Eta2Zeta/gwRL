@@ -96,11 +96,8 @@ std::vector<ZoneId> neighbors(const State &s, ZoneId zone, bool landOnly = false
 const V *edge(const State &s, ZoneId from, ZoneId to) {
     return mapEdge(s, from, to);
 }
-bool harshRail(const State &s, ZoneId from, ZoneId to) {
-    const auto *e = edge(s, from, to);
-    if (!e)
-        return false;
-    const auto *t = e->find("border_terrain");
+bool harshRail(const V &link) {
+    const auto *t = link.find("border_terrain");
     if (!t || t->isNull())
         return false;
     const std::set<Id> harsh{"desert", "jungle", "marsh", "mountain", "tundra", "tundra_ice"};
@@ -217,8 +214,8 @@ int militiaAllowance(const State &s, NationId nation, ZoneId zone) {
     }
     return std::max(0, left);
 }
-bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optional<ZoneId> border = {},
-               const std::optional<Id> &exclude = {}, bool foreignRequest = false) {
+bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optional<ZoneId> border = std::nullopt,
+               const std::optional<Id> &exclude = std::nullopt, bool foreignRequest = false) {
     // A build chart row names its nation; a nation the scenario lacks owns no site.
     const auto rowNation = findNation(s, r.nation);
     if (!rowNation || !ownsHeld(s, *rowNation, zone))
@@ -271,6 +268,11 @@ bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optiona
     if (r.type == knownFacilityTypes(s).railroad) {
         if (!border || !s.territories.contains(*border) || !passableLandBorder(s, zone, *border))
             return false;
+        // RB §§1.9, 13.2.8. Building track requires a shared land border.
+        const auto *link = edge(s, zone, *border);
+        const auto *crossing = link ? link->find("narrow_crossing") : nullptr;
+        if (!link || (crossing && crossing->asBool()))
+            return false;
         const auto owner = s.territories.at(*border).possessor;
         if (!owner)
             return false;
@@ -291,7 +293,7 @@ bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optiona
                 ((p.site == site && flag(p.flags, MarkKey(mark::border, *borderName))) ||
                  (p.site == *borderName && flag(p.flags, MarkKey(mark::border, site)))))
                 return false;
-        if (harshRail(s, zone, *border) != r.placement.contains("railroad_route_cost_4"))
+        if (harshRail(*link) != r.placement.contains("railroad_route_cost_4"))
             return false;
     }
     return true;

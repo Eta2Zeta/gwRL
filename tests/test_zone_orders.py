@@ -27,7 +27,8 @@ def named(env, kind):
 class ZoneOrderTests(unittest.TestCase):
     def test_every_attack_by_single_orders_is_reached(self):
         found = collections.Counter()
-        check_zone_orders.check(5, 2, found, share=0.08, rounds=5)
+        # Sample enough positions to include multi-zone attacks after legal menus change.
+        check_zone_orders.check(5, 2, found, share=0.20, rounds=5)
         self.assertGreater(found["positions"], 5)
         self.assertGreater(found["attacks on several zones"], 0)
 

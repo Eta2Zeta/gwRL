@@ -8,10 +8,10 @@
     "src/campaign_runtime.cpp": "05699310359ed357298b7590dd68eea5876a23236217694eb525b9ac18eb7c98",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "31300d35fa95af67c13b7d61909c5dc6d84c35d34094036feb3f811f534697e4",
-    "src/economy.cpp": "1e67f1044592a63393237be5fe79462e0cde70e068055d99518bf32cd0cb1d93",
+    "src/economy.cpp": "1f5048c079b4d250eb049b3dece60b194f7542d9baab38f1e9b37b7493f97d87",
     "src/economy_lendlease.cpp": "072712e5c80734056353b7aa3f3af9c450a92aa21f9a7481b97c58f5ffddf15a",
     "src/land_combat.cpp": "9e2007648c254ad8c59e823393e72d46faa79b79d5d865b91c3db061f091e392",
-    "src/movement.cpp": "104d0fbaf541998e3fa1f245cbf5c72f03f04320732c8b1e26300baef4d777d8",
+    "src/movement.cpp": "fca63d78bf41c0244d69c90c591abc9b799c58680b70e62590fc0be45aa9e9c7",
     "src/naval_combat.cpp": "febf83872c98152c43500d76596a551f78b52be3076d74a3b126336ab84b4bfb",
     "src/naval_movement.cpp": "0962bcdced6a36708a7cd80212ddeafbf2d3f42166cb0dd7e196c6bf0873543f",
     "src/naval_operations.cpp": "8f82ad2713f04f46e682235465fadac825bb3a1274e4d9cc8e0cbed3e52ff9db",
@@ -28,10 +28,10 @@
     "tests/campaign_setup_tests.cpp": "0212e799b0c4fdcedd75e0bf20eb3ed7683f47a31c69ebd564e2e4ec02c78eb6",
     "tests/campaign_state_tests.cpp": "2c5369e239f0c402d62a5b54494e74a8f64ac2eb7a962db0551ea5222101590e",
     "tests/catalog_tests.cpp": "b53e20f93661f1c3f75ee8e93400ca4fc9c14c20a8ee07eb8e31c4fe394b2dbc",
-    "tests/economy_tests.cpp": "83f4f653f6b65e36e2204afc18ceb25a5e214584097dc0e8440fdc02d9b7687c",
+    "tests/economy_tests.cpp": "617d4067d592514e8833832bfb06c8e99fb8b5ac864ea0e9cf2521eca8ad0aba",
     "tests/land_combat_tests.cpp": "1a5d04c4e3310592d24621019164d7875e546ac46d6afbe8434591d26a130983",
     "tests/land_truce_tests.cpp": "9334c5b5525931adbc2cafead57741621ebbce7f57907607ecfea2876af0cc52",
-    "tests/movement_tests.cpp": "d5f1d499ed2520dc952f2c2e97787ec70777ddf949faa40b8072e1d8ddc82810",
+    "tests/movement_tests.cpp": "55da3585339edf992963d8b82595c40b33cfa17801d4f92ffd2c6c33d2a2adcc",
     "tests/naval_combat_tests.cpp": "93eb5e2c31d0d1591b722677d56fb9cb847cfc1cbfaa3d7a7ef559611b3a15d7",
     "tests/naval_movement_tests.cpp": "8357a517295e8e477767a8518c1df73e9115e02cc8ffacae089302bbcbaef247",
     "tests/naval_operations_tests.cpp": "707895ccb87f506b3b32656811b984eb25a00529f127d2afcd6afae64defbb18",
@@ -138,7 +138,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "landAccess",
-          "line": 273
+          "line": 276
         },
         {
           "file": "src/politics.cpp",
@@ -280,7 +280,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         },
         {
           "file": "src/air.cpp",
@@ -328,12 +328,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 356
+          "line": 359
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -362,7 +362,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "riverBanksAndImpassableRoads",
-          "line": 346,
+          "line": 367,
           "behavior_assertions": [
             "Enemy river bank did not cut supply",
             "Enemy bank allowed strategic river move",
@@ -456,12 +456,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 356
+          "line": 359
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -490,7 +490,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "riverBanksAndImpassableRoads",
-          "line": 346,
+          "line": 367,
           "behavior_assertions": [
             "Enemy river bank did not cut supply",
             "Enemy bank allowed strategic river move",
@@ -510,7 +510,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         },
         {
           "file": "src/land_combat.cpp",
@@ -566,12 +566,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 356
+          "line": 359
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -600,7 +600,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "riverBanksAndImpassableRoads",
-          "line": 346,
+          "line": 367,
           "behavior_assertions": [
             "Enemy river bank did not cut supply",
             "Enemy bank allowed strategic river move",
@@ -666,12 +666,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 356
+          "line": 359
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -700,7 +700,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "riverBanksAndImpassableRoads",
-          "line": 346,
+          "line": 367,
           "behavior_assertions": [
             "Enemy river bank did not cut supply",
             "Enemy bank allowed strategic river move",
@@ -733,18 +733,33 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
+        },
+        {
+          "file": "src/economy.cpp",
+          "symbol": "siteLegal",
+          "line": 217
         }
       ],
       "fixtures": [
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "narrowCrossings",
-          "line": 439,
+          "line": 460,
           "behavior_assertions": [
             "Narrow crossing treated as ordinary land edge",
             "Crossing capacity or full-move cost missing",
             "Enemy ship did not close narrow crossing"
+          ]
+        },
+        {
+          "file": "tests/economy_tests.cpp",
+          "symbol": "noRailAcrossWater",
+          "line": 490,
+          "behavior_assertions": [
+            "No railroad across the Honshu-Hokkaido narrow crossing",
+            "Reject a railroad order spanning the sea",
+            "A narrow crossing cannot request railroad permission"
           ]
         }
       ]
@@ -799,19 +814,19 @@
         {
           "file": "src/movement.cpp",
           "symbol": "supplyRoute",
-          "line": 1021
+          "line": 1026
         },
         {
           "file": "src/movement.cpp",
           "symbol": "inSupply",
-          "line": 1037
+          "line": 1042
         }
       ],
       "fixtures": [
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "seaRangeRefreshAndSharedPorts",
-          "line": 370,
+          "line": 391,
           "behavior_assertions": [
             "Minor port exceeded range two",
             "Improved Logistics did not extend supply by one",
@@ -824,7 +839,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "noSecondSeaLeg",
-          "line": 400,
+          "line": 421,
           "behavior_assertions": [
             "Land route after landfall missing",
             "Supply returned to sea after landfall"
@@ -833,7 +848,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "blockadeSurfaceOnly",
-          "line": 413,
+          "line": 434,
           "behavior_assertions": [
             "Enemy submarine incorrectly prevented surface blockade",
             "One access incorrectly blockaded shared facility",
@@ -2061,12 +2076,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 498
+          "line": 500
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1073
+          "line": 1075
         }
       ],
       "fixtures": [
@@ -2120,12 +2135,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 498
+          "line": 500
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1073
+          "line": 1075
         }
       ],
       "fixtures": [
@@ -2179,7 +2194,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "blitzPairValid",
-          "line": 436
+          "line": 439
         },
         {
           "file": "src/land_combat.cpp",
@@ -2329,7 +2344,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 495
+          "line": 497
         },
         {
           "file": "src/catalog.cpp",
@@ -2389,7 +2404,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "src/air.cpp",
@@ -2736,12 +2751,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateFactoryRailRoute",
-          "line": 689
+          "line": 694
         },
         {
           "file": "src/naval_movement.cpp",
@@ -2753,7 +2768,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "factoryRelocation",
-          "line": 661,
+          "line": 682,
           "behavior_assertions": [
             "Factory moved without Improved Logistics",
             "Eligible damaged factory could not relocate",
@@ -2873,12 +2888,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::actions",
-          "line": 1041
+          "line": 1043
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         }
       ],
       "fixtures": [
@@ -2945,7 +2960,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "damageConstruction",
-          "line": 528
+          "line": 530
         },
         {
           "file": "src/politics.cpp",
@@ -2978,19 +2993,19 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 980
+          "line": 982
         }
       ],
       "fixtures": [
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "replacementUpgradeAndEliteLease",
-          "line": 724,
+          "line": 753,
           "behavior_assertions": [
             "Purchased upgrade can select another surviving suitable unit",
             "Explicit RB47 EliteAirborne lend-lease exception downgrades for receiver without doctrine"
@@ -3021,12 +3036,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 980
+          "line": 982
         }
       ],
       "fixtures": [
@@ -3057,7 +3072,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "replacementUpgradeAndEliteLease",
-          "line": 724,
+          "line": 753,
           "behavior_assertions": [
             "Purchased upgrade can select another surviving suitable unit",
             "Explicit RB47 EliteAirborne lend-lease exception downgrades for receiver without doctrine"
@@ -3075,12 +3090,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 980
+          "line": 982
         }
       ],
       "fixtures": [
@@ -3134,7 +3149,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1025
+          "line": 1030
         }
       ],
       "fixtures": [
@@ -3153,7 +3168,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "leaseCredits",
-          "line": 548,
+          "line": 577,
           "behavior_assertions": [
             "Recipient upgrade waits until next recipient placement phase",
             "Dadao upgrade available in next Japan-controlled placement slot",
@@ -3165,7 +3180,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "replacementUpgradeAndEliteLease",
-          "line": 724,
+          "line": 753,
           "behavior_assertions": [
             "Purchased upgrade can select another surviving suitable unit",
             "Explicit RB47 EliteAirborne lend-lease exception downgrades for receiver without doctrine"
@@ -3174,7 +3189,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "lendLeaseDestinationException",
-          "line": 884,
+          "line": 905,
           "behavior_assertions": [
             "Ordinary supply gained neutral recipient facility permission",
             "Lend-lease final-recipient facility exception missing",
@@ -3262,7 +3277,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -3747,19 +3762,19 @@
         {
           "file": "src/movement.cpp",
           "symbol": "seaBlockaded",
-          "line": 818
+          "line": 823
         },
         {
           "file": "src/movement.cpp",
           "symbol": "facilityBlockaded",
-          "line": 824
+          "line": 829
         }
       ],
       "fixtures": [
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "blockadeSurfaceOnly",
-          "line": 413,
+          "line": 434,
           "behavior_assertions": [
             "Enemy submarine incorrectly prevented surface blockade",
             "One access incorrectly blockaded shared facility",
@@ -3771,7 +3786,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "seaRangeRefreshAndSharedPorts",
-          "line": 370,
+          "line": 391,
           "behavior_assertions": [
             "Minor port exceeded range two",
             "Improved Logistics did not extend supply by one",
@@ -4192,12 +4207,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "blitzPairValid",
-          "line": 436
+          "line": 439
         },
         {
           "file": "src/movement.cpp",
           "symbol": "friendlyLand",
-          "line": 451
+          "line": 454
         }
       ],
       "fixtures": [
@@ -4216,7 +4231,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "pairedBlitz",
-          "line": 641,
+          "line": 662,
           "behavior_assertions": [
             "Companion blitzed independently before armor",
             "Paired support could not follow armor approach"
@@ -4941,7 +4956,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "giftWithdrawalRequiresExecutableSharedLoading",
-          "line": 547,
+          "line": 568,
           "behavior_assertions": [
             "Gift's printed noncombat exception did not allow boarding a fresh transport",
             "Transport already unloaded this turn falsely proved Chinese gift withdrawal",
@@ -4954,7 +4969,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "pendingGiftsShareTheSameTransportCapacity",
-          "line": 583,
+          "line": 604,
           "behavior_assertions": [
             "Two Chinese gifts double-booked the same physical transport slots",
             "Mandatory gift loading was hidden",
@@ -5001,7 +5016,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -5045,7 +5060,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         }
       ],
       "fixtures": [
@@ -5068,7 +5083,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "riverBanksAndImpassableRoads",
-          "line": 346,
+          "line": 367,
           "behavior_assertions": [
             "Enemy river bank did not cut supply",
             "Enemy bank allowed strategic river move",
@@ -5327,12 +5342,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 495
+          "line": 497
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         }
       ],
       "fixtures": [
@@ -5376,7 +5391,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         }
       ],
       "fixtures": [
@@ -5412,12 +5427,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 980
+          "line": 982
         }
       ],
       "fixtures": [
@@ -5448,7 +5463,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "replacementUpgradeAndEliteLease",
-          "line": 724,
+          "line": 753,
           "behavior_assertions": [
             "Purchased upgrade can select another surviving suitable unit",
             "Explicit RB47 EliteAirborne lend-lease exception downgrades for receiver without doctrine"
@@ -5476,7 +5491,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1025
+          "line": 1030
         }
       ],
       "fixtures": [
@@ -5495,7 +5510,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "leaseCredits",
-          "line": 548,
+          "line": 577,
           "behavior_assertions": [
             "Recipient upgrade waits until next recipient placement phase",
             "Dadao upgrade available in next Japan-controlled placement slot",
@@ -5507,7 +5522,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "replacementUpgradeAndEliteLease",
-          "line": 724,
+          "line": 753,
           "behavior_assertions": [
             "Purchased upgrade can select another surviving suitable unit",
             "Explicit RB47 EliteAirborne lend-lease exception downgrades for receiver without doctrine"
@@ -5516,7 +5531,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "lendLeaseDestinationException",
-          "line": 884,
+          "line": 905,
           "behavior_assertions": [
             "Ordinary supply gained neutral recipient facility permission",
             "Lend-lease final-recipient facility exception missing",
@@ -5632,12 +5647,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "evaluateIncome",
-          "line": 436
+          "line": 438
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::finishTurn",
-          "line": 1090
+          "line": 1092
         },
         {
           "file": "src/campaign_runtime.cpp",
@@ -5665,7 +5680,7 @@
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "accountingReplay",
-          "line": 600,
+          "line": 629,
           "behavior_assertions": [
             "Economy checkpoint includes paid queues/cash",
             "Economy action replay exact",
@@ -5759,7 +5774,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 631
+          "line": 636
         },
         {
           "file": "src/land_combat.cpp",
@@ -5771,7 +5786,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "pairedTowingMovesWithoutChangingCatalogStats",
-          "line": 715,
+          "line": 736,
           "behavior_assertions": [
             "Two-zone towing failed to move/exhaust both partners",
             "Towing incorrectly used transport cargo",
@@ -5781,7 +5796,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "combatTowingRegistersBothApproachesAndReplays",
-          "line": 789,
+          "line": 810,
           "behavior_assertions": [
             "Combat tow did not register one combined attack",
             "Towed contingent lost actual approach origins",
@@ -6093,12 +6108,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 495
+          "line": 497
         },
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 830
+          "line": 835
         }
       ],
       "fixtures": [
@@ -6116,7 +6131,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "seaRangeRefreshAndSharedPorts",
-          "line": 370,
+          "line": 391,
           "behavior_assertions": [
             "Minor port exceeded range two",
             "Improved Logistics did not extend supply by one",
@@ -6183,7 +6198,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 495
+          "line": 497
         }
       ],
       "fixtures": [
@@ -6246,7 +6261,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 830
+          "line": 835
         }
       ],
       "fixtures": [
@@ -6312,12 +6327,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 495
+          "line": 497
         },
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 830
+          "line": 835
         }
       ],
       "fixtures": [
@@ -6335,7 +6350,7 @@
         {
           "file": "tests/movement_tests.cpp",
           "symbol": "seaRangeRefreshAndSharedPorts",
-          "line": 370,
+          "line": 391,
           "behavior_assertions": [
             "Minor port exceeded range two",
             "Improved Logistics did not extend supply by one",
@@ -6463,15 +6478,30 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
+        },
+        {
+          "file": "src/economy.cpp",
+          "symbol": "siteLegal",
+          "line": 217
         },
         {
           "file": "src/movement.cpp",
           "symbol": "railUndamaged",
-          "line": 378
+          "line": 381
         }
       ],
       "fixtures": [
+        {
+          "file": "tests/economy_tests.cpp",
+          "symbol": "noRailAcrossWater",
+          "line": 490,
+          "behavior_assertions": [
+            "No railroad across the Honshu-Hokkaido narrow crossing",
+            "Reject a railroad order spanning the sea",
+            "A narrow crossing cannot request railroad permission"
+          ]
+        },
         {
           "file": "tests/economy_tests.cpp",
           "symbol": "foreignRailConsent",
@@ -6973,7 +7003,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1067
+          "line": 1069
         }
       ],
       "fixtures": [

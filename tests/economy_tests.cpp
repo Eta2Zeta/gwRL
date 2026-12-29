@@ -487,6 +487,35 @@ bool railroadOffered(const State &s, const Id &a, const Id &b) {
                 (zone->asString() == b && border->asString() == a));
     });
 }
+void noRailAcrossWater() {
+    auto s = fixture();
+    s.construction.clear();
+    s.nations.at(nationNumber(s, "japan")).treasury = 100;
+    finishResearch(s);
+    const Id honshu = "land_jap_honshu", hokkaido = "land_jap_hokkaido";
+    check(!railroadOffered(s, honshu, hokkaido), "No railroad across the Honshu-Hokkaido narrow crossing");
+
+    auto purchase = pick(s, "economy_purchase", [&](const Action &a) {
+        return s.definition->catalog->row(a.parameters.require("row").asString()).type == facilityTypeNumber(s, "railroad");
+    });
+    auto params = purchase.parameters.asObject();
+    params["zone"] = honshu;
+    params["border"] = hokkaido;
+    purchase.parameters = V(std::move(params));
+    purchase.id = purchase.kind + ":" + contentDigest(canonicalJson(purchase.parameters));
+    rejects([&] { applyEconomyAction(s, purchase); }, "Reject a railroad order spanning the sea");
+
+    // A different possessor cannot make a sea crossing a land border by consenting.
+    ensureDadao(s);
+    s.territories.at(zoneNumber(s, hokkaido)).possessor = nationNumber(s, "dadao");
+    turn(s, "japan");
+    finishResearch(s);
+    check(!offers(s, "economy_request_rail", [&](const Action &a) {
+              return a.parameters.require("zone").asString() == honshu &&
+                     a.parameters.require("border").asString() == hokkaido;
+          }), "A narrow crossing cannot request railroad permission");
+}
+
 void oneRailroadPerBorder() {
     auto s = fixture();
     s.construction.clear();
@@ -768,8 +797,8 @@ int main() {
         int count = 0;
         for (const auto &test : {income, stagedQueues, productionRepair, decentralizedAndMilitia, research,
                                  constructionAndCapture, cityAndRailRepair, ladaoLease, sharedShipyardRepair,
-                                 upgradesDiscountsAndCaps, foreignRailConsent, oneRailroadPerBorder, leaseCredits,
-                                 accountingReplay,
+                                 upgradesDiscountsAndCaps, foreignRailConsent, noRailAcrossWater, oneRailroadPerBorder,
+                                 leaseCredits, accountingReplay,
                                  replacementUpgradeAndEliteLease, upgradesKeepCargo, upgradesWaitAtSea}) {
             test();
             ++count;
