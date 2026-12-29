@@ -309,7 +309,6 @@ def apply_authoring(document):
     review["authoring_sources"][approach_source] = hashlib.sha256(approaches.read_bytes()).hexdigest()
     apply_approaches(nodes, load("approaches")["by_destination"], review["field_reviews"])
     resolve_river_routes(nodes, load("river_routes")["coverage"], review["field_reviews"])
-    apply_facilities(document, review)
     document["_meta"].update({
         "schema_version": 2,
         "description": "World geography generated from the legacy transcription and reconciled, source-backed authoring records.",
@@ -321,9 +320,9 @@ def apply_authoring(document):
             "Special routes and geographic rule references do not implement runtime permissions, combat or scenario setup.",
         ],
         "authoring_directory": "game_content/maps/authoring",
-        "unknown_values": "null means not source-reviewed; false means an authored negative or a retained legacy value whose review status is in the sidecar.",
+        "unknown_values": "A null owner on land awaits RCL-116. Sea ownership and IPP, absent passages and gauges off rail are inapplicable. See the rail geography for region status.",
         "field_review_file": "gw36_manual_map_review.json",
-        "current_owner_semantics": "Legacy setup hint only; original_owner is static identity. Neither current_owner nor is_capital is runtime state.",
+        "current_owner_semantics": "Original owner is the starting game nation. Current owner and national-sheet capitals are setup hints. Possession and relocation belong to the scenario.",
         "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
@@ -348,8 +347,71 @@ def apply_authoring(document):
         'sea_identity':{'rule':'Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.','finding_ids':['WG-013'],'source':'Rulebook 1.2 p10'},
         'naval_facility_arrays':{'rule':'Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial.'},
     }
+    apply_land_marks(document, review)
+    apply_facilities(document, review)
     document["nodes"] = dict(sorted(nodes.items()))
     return review
+
+
+def apply_land_marks(document, review):
+    """Project the reviewed symbol inventories onto the exact roster they cover."""
+    path = AUTHORING / "land_marks.json"
+    source = path.relative_to(ROOT).as_posix()
+    review["authoring_sources"][source] = hashlib.sha256(path.read_bytes()).hexdigest()
+    data = load("land_marks")
+    lands = {k: t for k, t in document["nodes"].items() if t["type"] == "land"}
+    digest = hashlib.sha256(("\n".join(sorted(lands)) + "\n").encode()).hexdigest()
+    if digest != data["reviewed_land_zones_sha256"]:
+        raise ValueError("Land zones changed. Check the board inventories before updating coverage.")
+    for key in ("city_views", "airfields", "ipp_labels", "starting_capitals", "victory_cities"):
+        if set(data[key]) - lands.keys():
+            raise ValueError(f"Unknown land in {key}")
+    reviews = review["field_reviews"]
+    for land, node in lands.items():
+        prefix = f"nodes/{land}/"
+        if node["ipp_value"] != data["ipp_labels"].get(land, [0, 0, 0])[2]:
+            raise ValueError(f"Printed IPP disagrees in {land}")
+        if prefix + "current_owner" not in reviews:
+            node["current_owner"] = node["original_owner"]
+        for field, roster in (("is_city", "city_views"), ("is_capital", "starting_capitals"),
+                              ("is_victory_city", "victory_cities")):
+            value = land in data[roster]
+            if prefix + field in reviews and node[field] != value:
+                raise ValueError(f"Conflicting {field} in {land}")
+            node[field] = value
+        if ("airfield" in node["node_facilities"]) != (land in data["airfields"]):
+            raise ValueError(f"Printed airfield disagrees in {land}")
+        if land in data["airfields"] and prefix + "node_facilities" not in reviews:
+            reviews[prefix + "node_facilities"] = {
+                "status": "confirmed", "source": source,
+                "evidence": [{"source": data["sources"]["map"]["path"], "center": data["airfields"][land]}],
+            }
+    review["derived_fields"]["land_marks"] = {
+        "source": source,
+        "rule": "Use the printed income, airfield and city rosters. Victory cities follow RB §3.2 p20. Starting capital hints follow national sheets p1. Current owner defaults to original possession (RB §0.2 p7).",
+    }
+
+
+def classify_unused_fields(document, review):
+    """Distinguish an inapplicable field from an unsettled value in the final graph."""
+    nodes = document["nodes"]
+    for path, info in review["field_reviews"].items():
+        if info["status"] != "unknown":
+            continue
+        parts = path.split("/")
+        if parts[0] == "nodes":
+            node = nodes[parts[1]]
+            if parts[-1] == "ipp_value" and node["type"] == "sea":
+                info["status"] = "not_applicable"
+            elif parts[-1] == "node_facility_ids" and node["node_facility_ids"]:
+                info["status"] = "derived"
+        else:
+            _, src, dst, field = parts
+            link = edge(nodes, src, dst)
+            if field in ("source_rail_gauge", "target_rail_gauge") and link["railway_connection"] is False:
+                info["status"] = "not_applicable"
+            elif field == "canal_or_strait" and not link.get("passage_ids"):
+                info["status"] = "not_applicable"
 
 
 def apply_facilities(document, review):

@@ -20,9 +20,9 @@
       ],
       "schema_version": 2,
       "authoring_directory": "game_content/maps/authoring",
-      "unknown_values": "null means not source-reviewed; false means an authored negative or a retained legacy value whose review status is in the sidecar.",
+      "unknown_values": "A null owner on land awaits RCL-116. Sea ownership and IPP, absent passages and gauges off rail are inapplicable. See the rail geography for region status.",
       "field_review_file": "gw36_manual_map_review.json",
-      "current_owner_semantics": "Legacy setup hint only; original_owner is static identity. Neither current_owner nor is_capital is runtime state.",
+      "current_owner_semantics": "Original owner is the starting game nation. Current owner and national-sheet capitals are setup hints. Possession and relocation belong to the scenario.",
       "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
       "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
       "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
@@ -2532,7 +2532,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "3e31ff6c83a4d9f115d57515f6514df7bf2aa314fa63e4efe2580e39ac2aa716",
+    "source_map_sha256": "0ec126029a784e3b9f50ceb74f8d61523647691714d74485799e2819ce7f38cf",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -6163,8 +6163,20 @@
       "land_id": "land_jap_honshu",
       "type": "airfield",
       "sea_accesses": [],
-      "review_status": "legacy_unreviewed",
-      "source_review": null
+      "review_status": "confirmed",
+      "source_review": {
+        "status": "confirmed",
+        "source": "game_content/maps/authoring/land_marks.json",
+        "evidence": [
+          {
+            "source": "game_content/maps/gw36map_full.png",
+            "center": [
+              7645,
+              2314
+            ]
+          }
+        ]
+      }
     },
     "facility_honshu_major_port": {
       "id": "facility_honshu_major_port",
@@ -6240,8 +6252,20 @@
       "land_id": "land_korea",
       "type": "airfield",
       "sea_accesses": [],
-      "review_status": "legacy_unreviewed",
-      "source_review": null
+      "review_status": "confirmed",
+      "source_review": {
+        "status": "confirmed",
+        "source": "game_content/maps/authoring/land_marks.json",
+        "evidence": [
+          {
+            "source": "game_content/maps/gw36map_full.png",
+            "center": [
+              7165,
+              2079
+            ]
+          }
+        ]
+      }
     },
     "facility_kyushu_major_port": {
       "id": "facility_kyushu_major_port",
@@ -6478,8 +6502,20 @@
       "land_id": "land_jap_tokyo",
       "type": "airfield",
       "sea_accesses": [],
-      "review_status": "legacy_unreviewed",
-      "source_review": null
+      "review_status": "confirmed",
+      "source_review": {
+        "status": "confirmed",
+        "source": "game_content/maps/authoring/land_marks.json",
+        "evidence": [
+          {
+            "source": "game_content/maps/gw36map_full.png",
+            "center": [
+              7676,
+              2257
+            ]
+          }
+        ]
+      }
     },
     "facility_tokyo_major_shipyard": {
       "id": "facility_tokyo_major_shipyard",

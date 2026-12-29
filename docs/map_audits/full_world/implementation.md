@@ -9,6 +9,14 @@ traced channels. Combat crossings are separate (RB §1.7.6 p12).
 The [Pripet railway](../../engine/movement.md#4-railroads) crosses impassable
 terrain only while intact.
 
+The [land inventory](../../../game_content/maps/authoring/land_marks.json)
+locates the income labels, airfields and 35 circular or semicircular city zones.
+[Gibraltar counts](https://discord.com/channels/876158750870863964/1409991574292795392/1429807292542615672).
+A settlement dot alone has no city effect (RB §1.7.7 p13). The 10 victory
+cities follow RB §3.2 p20. `is_capital` refers to the initial capitals named
+on national sheets p1. `current_owner` starts from the original nation.
+A scenario supplies actual possession and relocated capitals.
+
 The facility registry identifies 209 naval facilities and 36 airfields. A
 facility can serve several coasts. The graph also records 16 convoy lines,
 25 narrow crossings with capacity and blocking seas, eight passages, four

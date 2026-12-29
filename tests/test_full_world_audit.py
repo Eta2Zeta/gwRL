@@ -415,6 +415,41 @@ class FullWorldAuditTests(unittest.TestCase):
                 todo.update(links[zone] - reached)
             self.assertEqual(reached, set(links), name)
 
+    def test_land_symbols_are_complete_and_independent(self):
+        for key, node in self.nodes.items():
+            if node["type"] != "land":
+                continue
+            for flag in ("is_city", "is_capital", "is_victory_city"):
+                self.assertIsInstance(node[flag], bool, key)
+            self.assertEqual(node["current_owner"], node["original_owner"], key)
+        for city in ("land_fin_helsinki", "land_ger_konigsberg", "land_gibraltar", "land_tobruk",
+                     "land_tripoli", "land_usr_smolensk", "land_tur_ankara", "land_cape_town"):
+            self.assertIs(self.nodes[city]["is_city"], True, city)
+        self.assertFalse(self.nodes["land_usr_primorsky_krai"]["is_city"])
+        self.assertTrue(self.nodes["land_india_calcutta"]["is_capital"])
+        self.assertFalse(self.nodes["land_china_nanking"]["is_capital"])
+        self.assertTrue(self.nodes["land_china_nanking"]["is_victory_city"])
+        self.assertFalse(self.nodes["land_tur_istanbul"]["is_capital"])
+        self.assertFalse(self.nodes["land_tur_ankara"]["is_capital"])
+        self.assertEqual(self.nodes["land_usr_south_sakhalin"]["current_owner"], "Japan")
+        for facility in self.document["facilities"].values():
+            self.assertEqual(facility["review_status"], "confirmed", facility["id"])
+
+    def test_original_production_matches_the_national_sheets(self):
+        # RB §0.2 pp5–6 and the national sheets p1. Income at peace differs.
+        for nation, total in (("United Kingdom", 25), ("FEC", 14), ("ANZAC", 7),
+                              ("Soviet Union", 46), ("Germany", 20), ("Japan", 16),
+                              ("France", 18), ("Italy", 10), ("United States", 63)):
+            value = sum(t["ipp_value"] for t in self.nodes.values() if t["original_owner"] == nation)
+            self.assertEqual(value, total, nation)
+        for land in ("land_cape_town", "land_south_africa", "land_southwest_africa", "land_bechuanaland"):
+            self.assertEqual(self.nodes[land]["original_owner"], "United Kingdom")
+        self.assertEqual(self.nodes["land_abyssinia"]["original_owner"], "Abyssinia")
+        review = json.loads((ROOT / "game_content/maps/gw36_manual_map_review.json").read_text())
+        self.assertEqual({k for k, v in review["field_reviews"].items() if v["status"] == "unknown"},
+                         {f"nodes/land_{k}/original_owner" for k in
+                          ("pitcairn_island", "solomon_islands", "line_islands", "gilbert_islands")})
+
     def test_printed_original_nations(self):
         for zone, owner in (("land_esp_madrid", "Spanish Republicans"),
                             ("land_esp_balearic_islands", "Spanish Nationalists"),

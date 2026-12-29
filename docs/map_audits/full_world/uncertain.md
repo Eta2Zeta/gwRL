@@ -41,6 +41,7 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 | AM-229 | Only a rail crossing a land border establishes zone coverage (RB §13.2.8 p98). The review file retains earlier shore spur claims. |
 | AM-176, AP-086 | The Mississippi runs through Midwest, Heartlands and Texas, outside the Chicago and New Orleans circles. Transport follows traced channels. Combat uses the direction of approach ([RCL-042](../../../game_content/rules/clarifications.md#rcl-042-rivers-in-a-supply-path), RB §1.7.6 p12). |
 | EA-554, WG-044 | The Nile arm meets Chad only at (3768,3781). Oubangui-Chari’s stream begins separately. Syria and Southern Iraq share a border southwest of Baghdad. River access there uses both Iraqi banks ([routes](../../../game_content/maps/authoring/river_routes.json)). |
+| WG-045 | South African Union zones belong to Great Britain (RB §0.2 p5, Great Britain sheet pp1, 4). French control of Abyssinia leaves its original possession intact (France sheet p1, neutral setup p1). |
 | EA-363 | The board shows no direct rail from Peloponnese to Thessaly, Ivory Coast to French Sudan, or Bechuanaland to Cape Town. Both Northern Ireland crossings lie in A17 and each carries two units. |
 | EA-364 | The Sahara and Pripet Marshes block specific borders. The printed Southern Belorussia–Western Ukraine railway works while intact ([RCL-039](../../../game_content/rules/clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain)). |
 | EA-365 | Use the 1936 Spanish Nationalist and Republican roundels. Madrid is Republican and the Balearics Nationalist (RB §0.2 p7, neutral setup p2). |
@@ -60,6 +61,3 @@ filling a gap. The owner has no decision to make here.
 - **Naval paths.** Check whether ships must cross a printed narrow-crossing
   line to reach a port or another sea.
   [Two campaign crossings](../../rules/naval_geography.md) have documented bypasses.
-- **Land zones.** Check blank city flags and airfields marked `legacy_unreviewed`.
-  The [Japan audit](../japan_and_nearby_seas.md#japanese-tiles) already records
-  the airfields in Tokyo and Honshu.

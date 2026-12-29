@@ -4715,6 +4715,152 @@
           "note": "Syria adjoins Southern Iraq from the Iraqi river junction near (4692,2807) southwest to the Transjordan border near (4620,2910). No track crosses this segment."
         }
       ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_bechuanaland",
+      "values": {
+        "original_owner": "United Kingdom"
+      },
+      "finding_ids": [
+        "WG-045"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_cape_town",
+      "values": {
+        "original_owner": "United Kingdom"
+      },
+      "finding_ids": [
+        "WG-045"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_south_africa",
+      "values": {
+        "original_owner": "United Kingdom"
+      },
+      "finding_ids": [
+        "WG-045"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_southwest_africa",
+      "values": {
+        "original_owner": "United Kingdom"
+      },
+      "finding_ids": [
+        "WG-045"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "op": "set_node",
+      "phase": 20,
+      "node_id": "land_abyssinia",
+      "values": {
+        "original_owner": "Abyssinia"
+      },
+      "finding_ids": [
+        "WG-045"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "pdf_page": 1
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - France v4.3.pdf",
+          "pdf_page": 1,
+          "note": "Use the printed country name. French control does not transfer original possession."
+        }
+      ]
     }
   ],
   "physical_reviews": [
@@ -39401,6 +39547,10 @@
     "WG-044": {
       "status": "implemented",
       "reason": "The southwestern Syrian border reaches Southern Iraq below the northern bank at Baghdad."
+    },
+    "WG-045": {
+      "status": "implemented",
+      "reason": "RB §0.2 p5 assigns the South African Union to Great Britain, as it does Canada and Egypt. The printed South African roundel is distinct. Use the neutral setup name for Abyssinia."
     }
   },
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24"

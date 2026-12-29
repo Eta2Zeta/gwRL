@@ -2043,15 +2043,16 @@ def build():
 
     # Apply reviewed facts, then derive gauge transitions from printed gauges.
     try:
-        from tools.world_map_authoring import apply_authoring, validate_world
+        from tools.world_map_authoring import apply_authoring, classify_unused_fields, validate_world
         from tools.world_map_features import apply_features
     except ModuleNotFoundError:  # Direct execution from the tools directory.
-        from world_map_authoring import apply_authoring, validate_world
+        from world_map_authoring import apply_authoring, classify_unused_fields, validate_world
         from world_map_features import apply_features
     doc["nodes"] = nodes
     review = apply_authoring(doc)
     apply_features(doc)
     validate_world(doc)
+    classify_unused_fields(doc, review)
 
     # Deterministic node ordering
     doc["nodes"] = {k: doc["nodes"][k] for k in sorted(doc["nodes"])}

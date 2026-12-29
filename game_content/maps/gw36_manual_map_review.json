@@ -3,7 +3,7 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "972fac5a655df71ae18af99bd321fdaeac059f25d0be90574f24e947124c34d4",
+    "game_content/maps/authoring/global_review.json": "96c92e965a3c8c2b2595824e128f124ce344347f284f559b194ee7768a169b39",
     "game_content/maps/authoring/americas_atlantic.json": "279e43d3eb6822db0de2d69e7364100e482d8de9897238c03284622db641da49",
     "game_content/maps/authoring/europe_africa_middle_east.json": "d0e09f721eb2df042f0ee608d716d616a1f26d170684fc7d09296baadff4d670",
     "game_content/maps/authoring/asia_pacific.json": "730f820114368bc13a5c06004fd75acffdd11129639baf557134e575d14ad24e",
@@ -11,6 +11,7 @@
     "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
     "game_content/maps/authoring/river_routes.json": "bb6eb922d8108495869d58fd193348fb32da0c3acafc55fff774a651558b2b03",
     "game_content/maps/authoring/approaches.json": "57b216a69e2c8ec696ca50e0ec3556d903ac4389605f8b26b0a1890e5dc1f3a9",
+    "game_content/maps/authoring/land_marks.json": "f965a20a52c92d4747018987cb38714bd87b29560663506743a88da8d789c1cd",
     "game_content/maps/authoring/naval_facilities.json": "651dcf028900c03dac6efbb021f76c61d4f95b4823162b3c93973d599c771850"
   },
   "legacy_field_policy": "Unlisted fields retained from the checkpoint are unreviewed, not source-certified. Unknown new fields are null. An adjacency review certifies no directional attributes.",
@@ -48749,7 +48750,7 @@
       ]
     },
     "nodes/sea_a5/ipp_value": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "WG-032"
       ],
@@ -48789,7 +48790,7 @@
       ]
     },
     "nodes/sea_a8/ipp_value": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "WG-033"
       ],
@@ -48832,7 +48833,7 @@
       ]
     },
     "nodes/sea_a9/ipp_value": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "WG-034"
       ],
@@ -57038,7 +57039,7 @@
       ]
     },
     "nodes/land_aus_sydney/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-036"
       ],
@@ -57904,6 +57905,132 @@
       "evidence": [
         "game_content/maps/gw36map.png rect (7900, 1000, 9900, 2850); docs/map_audits/full_world/evidence/ap_pacific_north.png",
         "docs/map_audits/full_world/evidence/ap_pacific_south.png; docs/map_audits/full_world/evidence/ap_australia.png; docs/map_audits/full_world/evidence/ap_siberia_east.png"
+      ]
+    },
+    "nodes/land_bechuanaland/original_owner": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-045"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    "nodes/land_cape_town/original_owner": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-045"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    "nodes/land_south_africa/original_owner": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-045"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    "nodes/land_southwest_africa/original_owner": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-045"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3100,
+            4290,
+            4520,
+            4860
+          ],
+          "note": "The Union roundel belongs to Great Britain for play. Great Britain’s sheet includes the South Africa militia and Cape Town factory."
+        },
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
+          "pdf_page": 5
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - Great Britain v4.3.1.pdf",
+          "pdf_page": 4
+        }
+      ]
+    },
+    "nodes/land_abyssinia/original_owner": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-045"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/rules/Global War 1936 v4.3 Neutrals setup chart.pdf",
+          "pdf_page": 1
+        },
+        {
+          "source": "game_content/rules/GW36 - NRS - France v4.3.pdf",
+          "pdf_page": 1,
+          "note": "Use the printed country name. French control does not transfer original possession."
+        }
       ]
     },
     "nodes/land_bahamas/terrain": {
@@ -62726,7 +62853,7 @@
       ]
     },
     "nodes/land_india_maharashtra/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-052"
       ],
@@ -62752,7 +62879,7 @@
       ]
     },
     "nodes/land_india_ceylon/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-052"
       ],
@@ -62777,7 +62904,7 @@
       ]
     },
     "nodes/land_usr_primorsky_krai/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-060"
       ],
@@ -62826,7 +62953,7 @@
       ]
     },
     "nodes/land_sumatra/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-068"
       ],
@@ -62852,7 +62979,7 @@
       ]
     },
     "nodes/land_jap_marshall_islands/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-075"
       ],
@@ -62874,7 +63001,7 @@
       ]
     },
     "nodes/land_usa_hawaii/node_facility_ids": {
-      "status": "unknown",
+      "status": "derived",
       "finding_ids": [
         "AP-075"
       ],
@@ -107368,7 +107495,7 @@
       ]
     },
     "edges/sea_a11/sea_a23/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-396"
       ],
@@ -107406,7 +107533,7 @@
       ]
     },
     "edges/sea_a23/sea_a11/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-396"
       ],
@@ -107444,7 +107571,7 @@
       ]
     },
     "edges/sea_a12/sea_a14/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-395"
       ],
@@ -107482,7 +107609,7 @@
       ]
     },
     "edges/sea_a14/sea_a12/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-395"
       ],
@@ -107710,7 +107837,7 @@
       ]
     },
     "edges/sea_a6/sea_a10/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-390"
       ],
@@ -107748,7 +107875,7 @@
       ]
     },
     "edges/sea_a10/sea_a6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-390"
       ],
@@ -107786,7 +107913,7 @@
       ]
     },
     "edges/sea_a6/sea_a11/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-391"
       ],
@@ -107824,7 +107951,7 @@
       ]
     },
     "edges/sea_a11/sea_a6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-391"
       ],
@@ -107862,7 +107989,7 @@
       ]
     },
     "edges/sea_a6/sea_a23/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-392"
       ],
@@ -107900,7 +108027,7 @@
       ]
     },
     "edges/sea_a23/sea_a6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-392"
       ],
@@ -107919,7 +108046,7 @@
       ]
     },
     "edges/sea_a6/sea_a5/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-389"
       ],
@@ -107938,7 +108065,7 @@
       ]
     },
     "edges/sea_a5/sea_a6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-389"
       ],
@@ -107957,7 +108084,7 @@
       ]
     },
     "edges/sea_a7/sea_a5/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-393"
       ],
@@ -107976,7 +108103,7 @@
       ]
     },
     "edges/sea_a5/sea_a7/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-393"
       ],
@@ -108242,7 +108369,7 @@
       ]
     },
     "edges/sea_m1/sea_m3/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-231"
       ],
@@ -108280,7 +108407,7 @@
       ]
     },
     "edges/sea_m3/sea_m1/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-231"
       ],
@@ -108394,7 +108521,7 @@
       ]
     },
     "edges/sea_m3/sea_m6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-233"
       ],
@@ -108432,7 +108559,7 @@
       ]
     },
     "edges/sea_m6/sea_m3/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-233"
       ],
@@ -108470,7 +108597,7 @@
       ]
     },
     "edges/sea_m4/sea_m6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-234"
       ],
@@ -108508,7 +108635,7 @@
       ]
     },
     "edges/sea_m6/sea_m4/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-234"
       ],
@@ -108546,7 +108673,7 @@
       ]
     },
     "edges/sea_m4/sea_m8/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-235"
       ],
@@ -108584,7 +108711,7 @@
       ]
     },
     "edges/sea_m8/sea_m4/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-235"
       ],
@@ -108622,7 +108749,7 @@
       ]
     },
     "edges/sea_m5/sea_m6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-236"
       ],
@@ -108660,7 +108787,7 @@
       ]
     },
     "edges/sea_m6/sea_m5/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-236"
       ],
@@ -108698,7 +108825,7 @@
       ]
     },
     "edges/sea_m6/sea_m7/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-237"
       ],
@@ -108736,7 +108863,7 @@
       ]
     },
     "edges/sea_m7/sea_m6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-237"
       ],
@@ -108774,7 +108901,7 @@
       ]
     },
     "edges/sea_m6/sea_m8/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-238"
       ],
@@ -108812,7 +108939,7 @@
       ]
     },
     "edges/sea_m8/sea_m6/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-238"
       ],
@@ -108926,7 +109053,7 @@
       ]
     },
     "edges/sea_m7/sea_m8/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-239"
       ],
@@ -108964,7 +109091,7 @@
       ]
     },
     "edges/sea_m8/sea_m7/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-239"
       ],
@@ -109002,7 +109129,7 @@
       ]
     },
     "edges/sea_m7/sea_m9/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-240"
       ],
@@ -109040,7 +109167,7 @@
       ]
     },
     "edges/sea_m9/sea_m7/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-240"
       ],
@@ -109154,7 +109281,7 @@
       ]
     },
     "edges/sea_m8/sea_m9/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-242"
       ],
@@ -109192,7 +109319,7 @@
       ]
     },
     "edges/sea_m9/sea_m8/canal_or_strait": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "EA-242"
       ],
@@ -126960,7 +127087,7 @@
       ]
     },
     "edges/land_china_sinkiang/land_usr_turkmenistan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "AP-083"
       ],
@@ -126981,7 +127108,7 @@
       ]
     },
     "edges/land_china_sinkiang/land_usr_turkmenistan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "AP-083"
       ],
@@ -127044,7 +127171,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_china_sinkiang/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "AP-083"
       ],
@@ -127065,7 +127192,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_china_sinkiang/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [
         "AP-083"
       ],
@@ -146836,7 +146963,7 @@
       ]
     },
     "edges/land_afghanistan/land_usr_turkmenistan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -146853,7 +146980,7 @@
       ]
     },
     "edges/land_afghanistan/land_usr_turkmenistan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -146887,7 +147014,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_afghanistan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -146904,7 +147031,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_afghanistan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147040,7 +147167,7 @@
       ]
     },
     "edges/land_iran_northern_iran/land_usr_turkmenistan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147057,7 +147184,7 @@
       ]
     },
     "edges/land_iran_northern_iran/land_usr_turkmenistan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147091,7 +147218,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_iran_northern_iran/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147108,7 +147235,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_iran_northern_iran/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147125,7 +147252,7 @@
       ]
     },
     "edges/land_java/land_lesser_sunda_islands/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147142,7 +147269,7 @@
       ]
     },
     "edges/land_java/land_lesser_sunda_islands/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147159,7 +147286,7 @@
       ]
     },
     "edges/land_lesser_sunda_islands/land_java/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147176,7 +147303,7 @@
       ]
     },
     "edges/land_lesser_sunda_islands/land_java/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147210,7 +147337,7 @@
       ]
     },
     "edges/land_lesser_sunda_islands/land_timor/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147227,7 +147354,7 @@
       ]
     },
     "edges/land_lesser_sunda_islands/land_timor/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147261,7 +147388,7 @@
       ]
     },
     "edges/land_timor/land_lesser_sunda_islands/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147278,7 +147405,7 @@
       ]
     },
     "edges/land_timor/land_lesser_sunda_islands/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147322,7 +147449,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_eastern_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147349,7 +147476,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_eastern_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147403,7 +147530,7 @@
       ]
     },
     "edges/land_usr_eastern_kazakhstan/land_usr_central_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147430,7 +147557,7 @@
       ]
     },
     "edges/land_usr_eastern_kazakhstan/land_usr_central_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147622,7 +147749,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_tobolsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147649,7 +147776,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_tobolsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147703,7 +147830,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_central_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147730,7 +147857,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_central_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147936,7 +148063,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147953,7 +148080,7 @@
       ]
     },
     "edges/land_usr_central_kazakhstan/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -147987,7 +148114,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_central_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148004,7 +148131,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_central_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148048,7 +148175,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_eastern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148075,7 +148202,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_eastern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148129,7 +148256,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_chukotka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148156,7 +148283,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_chukotka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148210,7 +148337,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_kamchatka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148237,7 +148364,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_kamchatka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148291,7 +148418,7 @@
       ]
     },
     "edges/land_usr_kamchatka/land_usr_chukotka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148318,7 +148445,7 @@
       ]
     },
     "edges/land_usr_kamchatka/land_usr_chukotka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148372,7 +148499,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_magadan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148399,7 +148526,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_magadan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148453,7 +148580,7 @@
       ]
     },
     "edges/land_usr_magadan/land_usr_chukotka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148480,7 +148607,7 @@
       ]
     },
     "edges/land_usr_magadan/land_usr_chukotka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148534,7 +148661,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_yakutsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148561,7 +148688,7 @@
       ]
     },
     "edges/land_usr_chukotka/land_usr_yakutsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148615,7 +148742,7 @@
       ]
     },
     "edges/land_usr_yakutsk/land_usr_chukotka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148642,7 +148769,7 @@
       ]
     },
     "edges/land_usr_yakutsk/land_usr_chukotka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148706,7 +148833,7 @@
       ]
     },
     "edges/land_usr_eastern_kazakhstan/land_usr_tobolsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148743,7 +148870,7 @@
       ]
     },
     "edges/land_usr_eastern_kazakhstan/land_usr_tobolsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148817,7 +148944,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_eastern_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148854,7 +148981,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_eastern_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148918,7 +149045,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_northern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148945,7 +149072,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_northern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -148999,7 +149126,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_eastern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149026,7 +149153,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_eastern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149080,7 +149207,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_southern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149107,7 +149234,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_southern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149161,7 +149288,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_eastern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149188,7 +149315,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_eastern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149242,7 +149369,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_yakutsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149269,7 +149396,7 @@
       ]
     },
     "edges/land_usr_eastern_yakutia/land_usr_yakutsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149323,7 +149450,7 @@
       ]
     },
     "edges/land_usr_yakutsk/land_usr_eastern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149350,7 +149477,7 @@
       ]
     },
     "edges/land_usr_yakutsk/land_usr_eastern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149424,7 +149551,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_lower_tunguska/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149471,7 +149598,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_lower_tunguska/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149565,7 +149692,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149612,7 +149739,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149706,7 +149833,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_northern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149753,7 +149880,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_northern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149847,7 +149974,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149894,7 +150021,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -149988,7 +150115,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_samoyedia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150035,7 +150162,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_samoyedia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150129,7 +150256,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150176,7 +150303,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150270,7 +150397,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_stalino/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150317,7 +150444,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_stalino/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150411,7 +150538,7 @@
       ]
     },
     "edges/land_usr_stalino/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150458,7 +150585,7 @@
       ]
     },
     "edges/land_usr_stalino/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150552,7 +150679,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_vanavara/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150599,7 +150726,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_vanavara/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150693,7 +150820,7 @@
       ]
     },
     "edges/land_usr_vanavara/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150740,7 +150867,7 @@
       ]
     },
     "edges/land_usr_vanavara/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150834,7 +150961,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_western_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150881,7 +151008,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_western_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -150975,7 +151102,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151022,7 +151149,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151116,7 +151243,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151163,7 +151290,7 @@
       ]
     },
     "edges/land_usr_evenkiland/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151257,7 +151384,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_evenkiland/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151304,7 +151431,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_evenkiland/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151644,7 +151771,7 @@
       ]
     },
     "edges/land_usr_kalmytskaya/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151661,7 +151788,7 @@
       ]
     },
     "edges/land_usr_kalmytskaya/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151695,7 +151822,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_kalmytskaya/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151712,7 +151839,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_kalmytskaya/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151776,7 +151903,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_samoyedia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151823,7 +151950,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_samoyedia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151917,7 +152044,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_lower_tunguska/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -151964,7 +152091,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_lower_tunguska/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152048,7 +152175,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_sibir/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152085,7 +152212,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_sibir/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152159,7 +152286,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_lower_tunguska/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152196,7 +152323,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_lower_tunguska/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152280,7 +152407,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152327,7 +152454,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152421,7 +152548,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_lower_tunguska/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152468,7 +152595,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_lower_tunguska/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152562,7 +152689,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_yugria/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152609,7 +152736,7 @@
       ]
     },
     "edges/land_usr_lower_tunguska/land_usr_yugria/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152703,7 +152830,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_lower_tunguska/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152750,7 +152877,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_lower_tunguska/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152814,7 +152941,7 @@
       ]
     },
     "edges/land_usr_northern_russia/land_usr_zuryenia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152831,7 +152958,7 @@
       ]
     },
     "edges/land_usr_northern_russia/land_usr_zuryenia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152865,7 +152992,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_northern_russia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152882,7 +153009,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_northern_russia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152946,7 +153073,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_southern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -152993,7 +153120,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_southern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153087,7 +153214,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_northern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153134,7 +153261,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_northern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153228,7 +153355,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_western_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153275,7 +153402,7 @@
       ]
     },
     "edges/land_usr_northern_yakutia/land_usr_western_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153369,7 +153496,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_northern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153416,7 +153543,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_northern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153722,7 +153849,7 @@
       ]
     },
     "edges/land_usr_novosibirsk/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153759,7 +153886,7 @@
       ]
     },
     "edges/land_usr_novosibirsk/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153833,7 +153960,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_novosibirsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -153870,7 +153997,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_novosibirsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154476,7 +154603,7 @@
       ]
     },
     "edges/land_usr_orenburg/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154493,7 +154620,7 @@
       ]
     },
     "edges/land_usr_orenburg/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154527,7 +154654,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_orenburg/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154544,7 +154671,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_orenburg/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154608,7 +154735,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_yugria/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154655,7 +154782,7 @@
       ]
     },
     "edges/land_usr_samoyedia/land_usr_yugria/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154749,7 +154876,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_samoyedia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154796,7 +154923,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_samoyedia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154926,7 +155053,7 @@
       ]
     },
     "edges/land_usr_saratov/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154943,7 +155070,7 @@
       ]
     },
     "edges/land_usr_saratov/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154977,7 +155104,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_saratov/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -154994,7 +155121,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_saratov/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155546,7 +155673,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155583,7 +155710,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155657,7 +155784,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_sibir/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155694,7 +155821,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_sibir/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155768,7 +155895,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_yugria/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155805,7 +155932,7 @@
       ]
     },
     "edges/land_usr_sibir/land_usr_yugria/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155879,7 +156006,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_sibir/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -155916,7 +156043,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_sibir/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156000,7 +156127,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_western_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156047,7 +156174,7 @@
       ]
     },
     "edges/land_usr_southern_yakutia/land_usr_western_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156141,7 +156268,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_southern_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156188,7 +156315,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_southern_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156252,7 +156379,7 @@
       ]
     },
     "edges/land_usr_stalingrad/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156269,7 +156396,7 @@
       ]
     },
     "edges/land_usr_stalingrad/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156303,7 +156430,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_stalingrad/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156320,7 +156447,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_stalingrad/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156384,7 +156511,7 @@
       ]
     },
     "edges/land_usr_stalino/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156431,7 +156558,7 @@
       ]
     },
     "edges/land_usr_stalino/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156525,7 +156652,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_stalino/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156572,7 +156699,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_stalino/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156656,7 +156783,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_yenisei/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156693,7 +156820,7 @@
       ]
     },
     "edges/land_usr_tobolsk/land_usr_yenisei/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156767,7 +156894,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_tobolsk/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156804,7 +156931,7 @@
       ]
     },
     "edges/land_usr_yenisei/land_usr_tobolsk/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156960,7 +157087,7 @@
       ]
     },
     "edges/land_usr_turkestan/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -156977,7 +157104,7 @@
       ]
     },
     "edges/land_usr_turkestan/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157011,7 +157138,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_turkestan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157028,7 +157155,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_turkestan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157062,7 +157189,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_usr_western_kazakhstan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157079,7 +157206,7 @@
       ]
     },
     "edges/land_usr_turkmenistan/land_usr_western_kazakhstan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157113,7 +157240,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_turkmenistan/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157130,7 +157257,7 @@
       ]
     },
     "edges/land_usr_western_kazakhstan/land_usr_turkmenistan/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157470,7 +157597,7 @@
       ]
     },
     "edges/land_usr_vanavara/land_usr_western_yakutia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157517,7 +157644,7 @@
       ]
     },
     "edges/land_usr_vanavara/land_usr_western_yakutia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157611,7 +157738,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_vanavara/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157658,7 +157785,7 @@
       ]
     },
     "edges/land_usr_western_yakutia/land_usr_vanavara/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157722,7 +157849,7 @@
       ]
     },
     "edges/land_usr_vyatka/land_usr_yugria/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157739,7 +157866,7 @@
       ]
     },
     "edges/land_usr_vyatka/land_usr_yugria/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157773,7 +157900,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_vyatka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157790,7 +157917,7 @@
       ]
     },
     "edges/land_usr_yugria/land_usr_vyatka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157824,7 +157951,7 @@
       ]
     },
     "edges/land_usr_vyatka/land_usr_zuryenia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157841,7 +157968,7 @@
       ]
     },
     "edges/land_usr_vyatka/land_usr_zuryenia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157875,7 +158002,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_vyatka/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157892,7 +158019,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_vyatka/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157926,7 +158053,7 @@
       ]
     },
     "edges/land_usr_yaroslavl/land_usr_zuryenia/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157943,7 +158070,7 @@
       ]
     },
     "edges/land_usr_yaroslavl/land_usr_zuryenia/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157977,7 +158104,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_yaroslavl/source_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -157994,7 +158121,7 @@
       ]
     },
     "edges/land_usr_zuryenia/land_usr_yaroslavl/target_rail_gauge": {
-      "status": "unknown",
+      "status": "not_applicable",
       "finding_ids": [],
       "source": "game_content/maps/authoring/asia_pacific.json",
       "evidence": [
@@ -194433,6 +194560,84 @@
         "docs/map_audits/full_world/evidence/ap_sov_west_graph.png. Rulebook §1.7 p11.",
         "The path to Yugria's roundel crosses no river inside Yugria."
       ]
+    },
+    "nodes/land_esp_catalonia/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            2366,
+            2265
+          ]
+        }
+      ]
+    },
+    "nodes/land_jap_tokyo/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            7676,
+            2257
+          ]
+        }
+      ]
+    },
+    "nodes/land_jap_honshu/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            7645,
+            2314
+          ]
+        }
+      ]
+    },
+    "nodes/land_korea/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            7165,
+            2079
+          ]
+        }
+      ]
+    },
+    "nodes/land_hong_kong/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            6790,
+            2855
+          ]
+        }
+      ]
+    },
+    "nodes/land_jap_caroline_islands/node_facilities": {
+      "status": "confirmed",
+      "source": "game_content/maps/authoring/land_marks.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "center": [
+            8113,
+            3175
+          ]
+        }
+      ]
     }
   },
   "findings": {
@@ -194607,6 +194812,10 @@
     "WG-044": {
       "status": "implemented",
       "reason": "The southwestern Syrian border reaches Southern Iraq below the northern bank at Baghdad."
+    },
+    "WG-045": {
+      "status": "implemented",
+      "reason": "RB §0.2 p5 assigns the South African Union to Great Britain, as it does Canada and Egypt. The printed South African roundel is distinct. Use the neutral setup name for Abyssinia."
     },
     "AM-001": {
       "status": "implemented",
@@ -204236,6 +204445,52 @@
       "sea_id": "sea_p41"
     }
   ],
+  "derived_fields": {
+    "has_river": {
+      "source": "game_content/maps/authoring/river_routes.json",
+      "rule": "True only for a traced land waterway. The coverage record fixes the reviewed border set. A combat crossing alone cannot create a route."
+    },
+    "border_terrain": {
+      "source": "game_content/maps/authoring/approaches.json",
+      "rule": "Use the destination row for each reviewed origin. Combine entry terrain with additional approach effects. Earlier border_terrain_contains readings are preserved as evidence. Sea destinations use coast or sea."
+    },
+    "river_crossing": {
+      "source": "game_content/maps/authoring/approaches.json",
+      "rule": "Only a listed origin crosses a river on approach to the destination roundel. Sea destinations have no land combat approach. Passability is independent."
+    },
+    "passable": {
+      "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
+      "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76"
+    },
+    "gauge_change": {
+      "rule": "Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.",
+      "finding_ids": [
+        "WG-015"
+      ],
+      "source": "Rulebook 1.6 p10"
+    },
+    "printed_rail_coverage": {
+      "rule": "A land-border railway covers the zone. With all land borders known, no rail means false. A shore spur alone gives no coverage.",
+      "source": "Rulebook 13.2.8 p98",
+      "finding_ids": [
+        "AM-229"
+      ]
+    },
+    "sea_identity": {
+      "rule": "Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.",
+      "finding_ids": [
+        "WG-013"
+      ],
+      "source": "Rulebook 1.2 p10"
+    },
+    "naval_facility_arrays": {
+      "rule": "Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial."
+    },
+    "land_marks": {
+      "source": "game_content/maps/authoring/land_marks.json",
+      "rule": "Use the printed income, airfield and city rosters. Victory cities follow RB §3.2 p20. Starting capital hints follow national sheets p1. Current owner defaults to original possession (RB §0.2 p7)."
+    }
+  },
   "unresolved_facilities": [],
   "facility_id_migrations": {
     "facility_brazil_caatinga_minor_port_map_1": "facility_brazil_caatinga_minor_port",
@@ -204283,47 +204538,5 @@
     "facility_usa_washington_dc_major_shipyard_map_1": "facility_usa_washington_dc_major_shipyard",
     "facility_venezuela_major_port_map_1": "facility_venezuela_major_port",
     "facility_town_minor_port": "facility_cape_town_minor_dockyard"
-  },
-  "derived_fields": {
-    "has_river": {
-      "source": "game_content/maps/authoring/river_routes.json",
-      "rule": "True only for a traced land waterway. The coverage record fixes the reviewed border set. A combat crossing alone cannot create a route."
-    },
-    "border_terrain": {
-      "source": "game_content/maps/authoring/approaches.json",
-      "rule": "Use the destination row for each reviewed origin. Combine entry terrain with additional approach effects. Earlier border_terrain_contains readings are preserved as evidence. Sea destinations use coast or sea."
-    },
-    "river_crossing": {
-      "source": "game_content/maps/authoring/approaches.json",
-      "rule": "Only a listed origin crosses a river on approach to the destination roundel. Sea destinations have no land combat approach. Passability is independent."
-    },
-    "passable": {
-      "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
-      "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76"
-    },
-    "gauge_change": {
-      "rule": "Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.",
-      "finding_ids": [
-        "WG-015"
-      ],
-      "source": "Rulebook 1.6 p10"
-    },
-    "printed_rail_coverage": {
-      "rule": "A land-border railway covers the zone. With all land borders known, no rail means false. A shore spur alone gives no coverage.",
-      "source": "Rulebook 13.2.8 p98",
-      "finding_ids": [
-        "AM-229"
-      ]
-    },
-    "sea_identity": {
-      "rule": "Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.",
-      "finding_ids": [
-        "WG-013"
-      ],
-      "source": "Rulebook 1.2 p10"
-    },
-    "naval_facility_arrays": {
-      "rule": "Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial."
-    }
   }
 }
