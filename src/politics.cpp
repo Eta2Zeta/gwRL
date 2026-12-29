@@ -188,8 +188,34 @@ void commitDeclaration(State& s,NationId actor,NationId target) {
     }
     refreshPoliticalState(s);
 }
-void queueDeclarationPriority(State& s,NationId actor,NationId target) {
+void queueDeclarationPriority(State& s,NationId actor,NationId target,std::size_t start=0) {
     const auto active=s.currentNation();
+    if (s.isWorld()) {
+        // RB 5.1 gives priority to all allies. In a split alliance each
+        // country must answer for itself, starting with the active nation.
+        std::vector<NationId> order{active};
+        for (const auto& [n,country]:s.nations)
+            if (n!=active && country.player && country.alliance && country.alliance==s.nations.at(active).alliance)
+                order.push_back(n);
+        if (!mayDeclareWar(s,actor,target).allowed) return;
+        for (std::size_t i=start;i<order.size();++i) {
+            const auto n=order[i];
+            std::vector<Action> answers;
+            for (const auto& [enemy,e]:s.nations)
+                if (mayDeclareWar(s,n,enemy).allowed)
+                    answers.push_back(politicalAction(s,n,"politics_priority_declare",
+                        V(O{{"declaring_nation",nationName(s,n)},{"target",nationName(s,enemy)}})));
+            if (answers.empty()) continue;
+            answers.push_back(politicalAction(s,n,"politics_priority_decline",
+                V(O{{"actor",nationName(s,actor)},{"target",nationName(s,target)}})));
+            queuePoliticalDecision(s,n,"politics_declaration_priority",std::move(answers),
+                V(O{{"actor",nationName(s,actor)},{"target",nationName(s,target)},
+                    {"next",world::num(static_cast<int>(i+1))}}));
+            return;
+        }
+        declareWar(s,actor,target,DeclarationMode::MajorPowerDeclaration);
+        return;
+    }
     std::vector<Action> options;
     for(const auto& [nation,n]:s.nations) {
         if(nation!=active&&(!n.alliance||n.alliance!=s.nations.at(active).alliance))continue;
@@ -748,6 +774,7 @@ void PoliticsRules::apply(State& s,const Action& a) const {
         const auto actor=nationNumber(s,context.require("actor").asString()),target=nationNumber(s,context.require("target").asString());
         if(!s.nations.at(actor).atWarWith.contains(target)) {
             if(a.kind=="politics_priority_declare")queueDeclarationPriority(s,actor,target);
+            else if (s.isWorld()) queueDeclarationPriority(s,actor,target,context.require("next").asInt());
             else declareWar(s,actor,target,DeclarationMode::MajorPowerDeclaration);
         }
         return;

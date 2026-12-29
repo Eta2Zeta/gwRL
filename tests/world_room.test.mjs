@@ -120,6 +120,25 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     await move(1,"economy_finish_research");
     assert.equal(room.revision,4);
     assert.equal(room.journal().length,3);
+    // The CCP can declare war on Japan while Germany is playing. Each Axis
+    // seat has its own priority window, even though all three share a side.
+    const interrupt=room.state(2).offers.find(a=>a.kind==="politics_declare_war" &&
+        a.nation==="ccp" && a.params.target==="japan");
+    assert(interrupt);
+    await room.select(keys[2],{revision:room.revision,index:interrupt.index});
+    const answers=new Set();
+    while(room.state(0).snapshot.prompt==="politics_declaration_priority"){
+        const {actingSeat,snapshot}=room.state(0);
+        assert(!answers.has(actingSeat));
+        answers.add(actingSeat);
+        for(const a of room.state(actingSeat).offers) {
+            assert.equal(a.nation,snapshot.actor);
+            if(a.kind==="politics_priority_declare")assert.equal(a.params.declaring_nation,snapshot.actor);
+        }
+        await move(actingSeat,"politics_priority_decline");
+    }
+    assert.deepEqual([...answers].sort(),[1,4,6]);
+    assert(room.state(4).snapshot.nations.japan.enemies.includes("ccp"));
 });
 
 test("All six seats reach the end roll and reopen the final score", {

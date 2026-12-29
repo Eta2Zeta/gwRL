@@ -53,6 +53,8 @@ to see its orders. The map wraps east to west. Hover over an order to preview
 its route. Select it to see the details, then confirm. The panel names the
 next player to act, including defenders, even when the turn belongs to someone
 else. Eligible players can interrupt with declarations and treaty offers.
+If a different alliance declares war, each eligible nation in the active
+alliance gets a separate chance to declare first (RB §5.1 p35).
 The engine rolls the dice on the host’s Mac. **Log** records the orders and results. **Score**
 shows victory cities and each objective.
 
