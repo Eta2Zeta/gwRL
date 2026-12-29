@@ -51,7 +51,7 @@
     "land_angola": {
       "glossary_page": 10,
       "terrain": "normal",
-      "origins": ["land_belgian_congo", "land_rhodesia", "land_southwest_africa"]
+      "origins": ["land_belgian_congo", "land_rhodesia", "land_southwest_africa", "sea_a51", "sea_a53"]
     },
     "land_annam_tonkin": {
       "glossary_page": 3,
@@ -200,7 +200,7 @@
     "land_british_malaya": {
       "glossary_page": 3,
       "terrain": ["mountain", "jungle"],
-      "origins": ["land_siam", "land_sumatra", "sea_i12", "sea_p50"]
+      "origins": ["land_siam", "land_sumatra", "sea_i11", "sea_i12", "sea_p50"]
     },
     "land_british_somaliland": {
       "glossary_page": 9,
@@ -461,7 +461,7 @@
     "land_colombia": {
       "glossary_page": 6,
       "terrain": "normal",
-      "origins": ["land_brazil_amazon_jungle", "land_ecuador", "land_panama", "land_venezuela", "sea_a40", "sea_p76"],
+      "origins": ["land_brazil_amazon_jungle", "land_ecuador", "land_panama", "land_venezuela", "sea_a40", "sea_a41", "sea_p76"],
       "additional_terrain_from": {
         "mountain": ["land_panama", "sea_a40", "sea_p76"]
       }
@@ -541,7 +541,7 @@
     "land_esp_basque_country": {
       "glossary_page": 7,
       "terrain": "mountain",
-      "origins": ["land_esp_catalonia", "land_esp_galicia_and_leon", "land_esp_madrid", "land_fra_aquitaine", "sea_a28"]
+      "origins": ["land_esp_catalonia", "land_esp_galicia_and_leon", "land_esp_madrid", "land_fra_aquitaine", "sea_a28", "sea_a29"]
     },
     "land_esp_catalonia": {
       "glossary_page": 7,
@@ -675,7 +675,7 @@
     "land_french_morocco": {
       "glossary_page": 9,
       "terrain": "mountain",
-      "origins": ["land_ifni", "land_northern_algeria", "land_rio_de_oro", "land_spanish_morocco", "land_western_algeria", "sea_a44"]
+      "origins": ["land_ifni", "land_northern_algeria", "land_rio_de_oro", "land_spanish_morocco", "land_western_algeria", "sea_a44", "sea_m2"]
     },
     "land_french_somaliland": {
       "glossary_page": 9,
@@ -776,7 +776,7 @@
     "land_gre_crete": {
       "glossary_page": 8,
       "terrain": "mountain",
-      "origins": ["sea_m7", "sea_m8"]
+      "origins": ["sea_m4", "sea_m7", "sea_m8"]
     },
     "land_gre_macedonia": {
       "glossary_page": 8,
@@ -866,7 +866,7 @@
     "land_india_bengal": {
       "glossary_page": 3,
       "terrain": "jungle",
-      "origins": ["land_burma", "land_china_sikang", "land_china_yunnan", "land_india_benares", "land_india_calcutta", "land_nepal", "land_tibet"],
+      "origins": ["land_burma", "land_china_sikang", "land_china_yunnan", "land_india_benares", "land_india_calcutta", "land_nepal", "land_tibet", "sea_i11"],
       "entry_overrides": {
         "land_china_sikang": "mountain",
         "land_china_yunnan": "mountain",
@@ -955,12 +955,12 @@
     "land_ita_sardinia": {
       "glossary_page": 7,
       "terrain": "mountain",
-      "origins": ["land_fra_corsica", "sea_m1", "sea_m3"]
+      "origins": ["land_fra_corsica", "sea_m1", "sea_m2", "sea_m3"]
     },
     "land_ita_sicily": {
       "glossary_page": 7,
       "terrain": "mountain",
-      "origins": ["land_ita_southern_italy", "sea_m3", "sea_m4", "sea_m6"]
+      "origins": ["land_ita_southern_italy", "sea_m2", "sea_m3", "sea_m4", "sea_m6"]
     },
     "land_ita_southern_italy": {
       "glossary_page": 7,
@@ -1043,7 +1043,7 @@
     "land_java": {
       "glossary_page": 4,
       "terrain": ["mountain", "jungle"],
-      "origins": ["land_lesser_sunda_islands", "land_sumatra", "sea_i13", "sea_p59", "sea_p60", "sea_p61"]
+      "origins": ["land_lesser_sunda_islands", "land_sumatra", "sea_i13", "sea_p59", "sea_p61"]
     },
     "land_kashmir": {
       "glossary_page": 3,
@@ -1073,7 +1073,7 @@
     "land_latvia": {
       "glossary_page": 8,
       "terrain": "normal",
-      "origins": ["land_estonia", "land_lithuania", "land_pol_podlachia", "land_usr_northern_belorussia", "sea_a12", "sea_a14"]
+      "origins": ["land_estonia", "land_lithuania", "land_pol_podlachia", "land_usr_northern_belorussia", "sea_a14"]
     },
     "land_leeward_islands": {
       "glossary_page": 6,
@@ -1088,7 +1088,7 @@
     "land_liberia": {
       "glossary_page": 10,
       "terrain": "normal",
-      "origins": ["land_french_guinea", "land_ivory_coast", "land_sierra_leone", "sea_a48"]
+      "origins": ["land_french_guinea", "land_ivory_coast", "land_sierra_leone", "sea_a48", "sea_a51"]
     },
     "land_line_islands": {
       "glossary_page": 3,
@@ -1415,7 +1415,7 @@
     "land_portugal": {
       "glossary_page": 8,
       "terrain": "normal",
-      "origins": ["land_esp_galicia_and_leon", "land_esp_western_andalucia", "sea_a35"]
+      "origins": ["land_esp_galicia_and_leon", "land_esp_western_andalucia", "sea_a35", "sea_a44"]
     },
     "land_portuguese_east_africa": {
       "glossary_page": 10,
@@ -1595,7 +1595,7 @@
     "land_syria": {
       "glossary_page": 9,
       "terrain": "desert",
-      "origins": ["land_northern_iraq", "land_southern_iraq", "land_transjordan", "land_tur_eastern_anatolia", "sea_m9"],
+      "origins": ["land_northern_iraq", "land_southern_iraq", "land_transjordan", "land_tur_eastern_anatolia", "sea_m8", "sea_m9"],
       "river_from": ["land_northern_iraq", "land_tur_eastern_anatolia"]
     },
     "land_tanganyika": {
@@ -1621,7 +1621,7 @@
     "land_transjordan": {
       "glossary_page": 9,
       "terrain": "desert",
-      "origins": ["land_lower_egypt", "land_saudi_arabia", "land_southern_iraq", "land_syria", "sea_m8"]
+      "origins": ["land_lower_egypt", "land_saudi_arabia", "land_southern_iraq", "land_syria", "sea_i5", "sea_m8"]
     },
     "land_trinidad": {
       "glossary_page": 6,
@@ -1671,7 +1671,7 @@
     "land_tur_karadeniz": {
       "glossary_page": 10,
       "terrain": "mountain",
-      "origins": ["land_tur_ankara", "land_tur_eastern_anatolia", "land_tur_istanbul", "sea_m11"]
+      "origins": ["land_tur_ankara", "land_tur_eastern_anatolia", "land_tur_istanbul", "sea_m10", "sea_m11"]
     },
     "land_upper_egypt": {
       "glossary_page": 9,
@@ -1711,7 +1711,7 @@
     "land_usa_chicago": {
       "glossary_page": 5,
       "terrain": "normal",
-      "origins": ["land_usa_appalachia", "land_usa_great_lakes", "land_usa_heartlands", "land_usa_midwest"]
+      "origins": ["land_usa_appalachia", "land_usa_great_lakes", "land_usa_heartlands", "land_usa_midwest", "sea_a24"]
     },
     "land_usa_great_lakes": {
       "glossary_page": 5,
@@ -2114,7 +2114,7 @@
     "land_usr_southern_ukraine": {
       "glossary_page": 11,
       "terrain": "normal",
-      "origins": ["land_rom_bessarabia", "land_usr_eastern_ukraine", "land_usr_kiev", "land_usr_taurida", "land_usr_western_ukraine", "sea_m10"]
+      "origins": ["land_rom_bessarabia", "land_usr_eastern_ukraine", "land_usr_kiev", "land_usr_taurida", "land_usr_western_ukraine", "sea_m10", "sea_m11"]
     },
     "land_usr_southern_yakutia": {
       "glossary_page": 12,
@@ -2265,7 +2265,7 @@
     "land_venezuela": {
       "glossary_page": 6,
       "terrain": "normal",
-      "origins": ["land_brazil_amazon_jungle", "land_colombia", "land_guyana", "sea_a40", "sea_a41"]
+      "origins": ["land_brazil_amazon_jungle", "land_colombia", "land_guyana", "sea_a41"]
     },
     "land_western_algeria": {
       "glossary_page": 9,

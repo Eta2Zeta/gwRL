@@ -1,7 +1,7 @@
 # World map
 
 The [world graph](../../../game_content/maps/gw36_manual_map.json) has 381 land
-zones, 158 sea zones and 1,412 reciprocal connections. Every land border
+zones, 158 sea zones and 1,428 reciprocal connections. Every land border
 records passability and rail presence. The [approach table](../../../game_content/maps/authoring/approaches.json)
 covers every land and sea origin by destination (Terrain Glossary pp2–12).
 [River routes](../../../game_content/maps/authoring/river_routes.json) follow

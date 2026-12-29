@@ -4886,6 +4886,599 @@
           "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
         }
       ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "sea_a17",
+      "target_id": "sea_a21",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1590,
+            865,
+            2370,
+            1630
+          ],
+          "note": "The horizontal border south of Ireland continues east of the A20 divider at x1886 to Southern England."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "sea_a21",
+      "target_id": "sea_a22",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "sea_a21",
+      "target_id": "sea_a29",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "sea_a22",
+      "target_id": "sea_a29",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_esp_basque_country",
+      "target_id": "sea_a29",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1770,
+            1890,
+            2430,
+            2300
+          ],
+          "note": "The Basque shore crosses the A28–A29 divider at x2131 and continues east to Aquitaine."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_portugal",
+      "target_id": "sea_a44",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1570,
+            2350,
+            2230,
+            2810
+          ],
+          "note": "The A35 divider meets the southwest corner of Portugal. Its south shore faces A44."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_latvia",
+      "target_id": "sea_a12",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3280,
+            540,
+            3890,
+            1090
+          ],
+          "note": "The curved A14 divider meets the Latvia–Lithuania boundary at (3652,904). Latvia touches A12 only at that point."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_colombia",
+      "target_id": "sea_a41",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            334,
+            2430,
+            910,
+            3020
+          ],
+          "note": "The divider ends on the Colombian peninsula near (537,2782). Both shores of the inlet to the east face A41. Venezuela begins inside it."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_venezuela",
+      "target_id": "sea_a40",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            334,
+            2430,
+            910,
+            3020
+          ],
+          "note": "The divider ends on the Colombian peninsula near (537,2782). Both shores of the inlet to the east face A41. Venezuela begins inside it."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_liberia",
+      "target_id": "sea_a51",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1630,
+            3630,
+            2460,
+            4220
+          ],
+          "note": "The A48 divider meets the coast at x2203. Liberia continues east to the Ivory Coast border near x2240."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_angola",
+      "target_id": "sea_a51",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2750,
+            3900,
+            3600,
+            4610
+          ],
+          "note": "The divider meets Angola at (3256,4310), south of the Belgian Congo boundary. Both sides have a shoreline with no anchor."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_angola",
+      "target_id": "sea_a53",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2750,
+            3900,
+            3600,
+            4610
+          ],
+          "note": "The divider meets Angola at (3256,4310), south of the Belgian Congo boundary. Both sides have a shoreline with no anchor."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_french_morocco",
+      "target_id": "sea_m2",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2095,
+            2650,
+            2650,
+            3080
+          ],
+          "note": "The blue coastal strip between the eastern tip of Spanish Morocco and the Algerian boundary faces M2. It has no anchor."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_ita_sardinia",
+      "target_id": "sea_m2",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2665,
+            2150,
+            3324,
+            2950
+          ],
+          "note": "The M1–M2 divider and M2–M3 divider end separately on Sardinia. M2 also reaches the western tip of Sicily, west of the M4 divider."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_ita_sicily",
+      "target_id": "sea_m2",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2665,
+            2150,
+            3324,
+            2950
+          ],
+          "note": "The M1–M2 divider and M2–M3 divider end separately on Sardinia. M2 also reaches the western tip of Sicily, west of the M4 divider."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "sea_m4",
+      "target_id": "sea_m7",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_gre_crete",
+      "target_id": "sea_m4",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "sea_m6",
+      "target_id": "sea_m8",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_syria",
+      "target_id": "sea_m8",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4110,
+            2440,
+            4710,
+            3140
+          ],
+          "note": "The M8–M9 line ends on the Syrian coast well north of Transjordan."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_tur_karadeniz",
+      "target_id": "sea_m10",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4090,
+            1850,
+            4660,
+            2490
+          ],
+          "note": "Karadeniz reaches the shore near x4311. The M10–M11 divider is farther east at x4363."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_usr_southern_ukraine",
+      "target_id": "sea_m11",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4040,
+            1470,
+            4610,
+            2010
+          ],
+          "note": "The north bank of the inlet east of x4313 is Southern Ukraine up to the Dnieper mouth. Its port stays in M10."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_transjordan",
+      "target_id": "sea_i5",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4330,
+            2970,
+            4730,
+            3550
+          ],
+          "note": "The head of the narrow eastern arm of I5 reaches the short Transjordan shore between Lower Egypt and Saudi Arabia."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_india_bengal",
+      "target_id": "sea_i11",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5960,
+            2450,
+            6630,
+            3130
+          ],
+          "note": "Bengal reaches the bay east of the Calcutta delta and west of the border with Burma."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_british_malaya",
+      "target_id": "sea_i11",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6190,
+            2910,
+            6770,
+            3480
+          ],
+          "note": "The Siam–Malaya border runs diagonally across the isthmus just north of the I11–I12 divider at y3181. The northern tip of Malaya faces I11."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_usa_chicago",
+      "target_id": "sea_a24",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            160,
+            1290,
+            607,
+            1885
+          ],
+          "note": "The Chicago city arc meets both sides of Lake Michigan near y1655. The southern end of the lake is inside the arc. No port is printed there."
+        }
+      ],
+      "values": {}
+    },
+    {
+      "op": "remove_edge",
+      "phase": 30,
+      "source_id": "land_java",
+      "target_id": "sea_p60",
+      "reciprocal": true,
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6590,
+            3480,
+            7280,
+            3940
+          ],
+          "note": "The eastern tip of Java ends near x6974, west of the P59–P60 divider at x6993. The dotted line crosses P60. The island itself does not reach it."
+        }
+      ]
     }
   ],
   "physical_reviews": [
@@ -39584,6 +40177,10 @@
     "WG-047": {
       "status": "implemented",
       "reason": "The US convoy in A24 connects the ports of Midwest and Great Lakes. One Soviet line in M12 runs to an arc north of the separate unmarked Baku–Turkmenistan dashes."
+    },
+    "WG-048": {
+      "status": "implemented",
+      "reason": "Trace the printed sea dividers to their endpoints. A border needs a segment of open water or shoreline. An intervening cape can separate seas even when their dividers line up."
     }
   },
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24"

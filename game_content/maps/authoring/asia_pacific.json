@@ -3289,25 +3289,6 @@
         "game_content/maps/gw36map.png rect (6060, 3480, 7530, 4410); docs/map_audits/full_world/evidence/ap_java_indian_grid.png"
       ],
       "source_id": "land_java",
-      "target_id": "sea_p60",
-      "reciprocal": true,
-      "phase": 40,
-      "values": {
-        "passable": true
-      }
-    },
-    {
-      "op": "set_edge",
-      "finding_ids": [
-        "AP-067"
-      ],
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6680, 3230, 7080, 3510); docs/map_audits/full_world/evidence/ap_sarawak_junction.png",
-        "game_content/maps/gw36map.png rect (6060, 3480, 7530, 4410); docs/map_audits/full_world/evidence/ap_java_indian_grid.png"
-      ],
-      "source_id": "land_java",
       "target_id": "sea_p61",
       "reciprocal": true,
       "phase": 40,
@@ -21331,7 +21312,7 @@
     },
     "AP-067": {
       "status": "implemented",
-      "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
+      "reason": "The coast trace includes P50 on northwest Borneo. P60 reaches the Java crossing but ends offshore. See WG-048."
     },
     "AP-068": {
       "status": "implemented",

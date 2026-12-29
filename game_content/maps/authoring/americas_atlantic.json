@@ -8825,31 +8825,6 @@
       ],
       "phase": 40,
       "source_id": "land_venezuela",
-      "target_id": "sea_a40",
-      "reciprocal": true
-    },
-    {
-      "op": "set_edge",
-      "values": {
-        "passable": true
-      },
-      "finding_ids": [
-        "AM-120"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ],
-      "phase": 40,
-      "source_id": "land_venezuela",
       "target_id": "sea_a41",
       "reciprocal": true
     },
@@ -10114,92 +10089,6 @@
       "phase": 40,
       "source_id": "sea_a21",
       "target_id": "sea_a28",
-      "reciprocal": true
-    },
-    {
-      "op": "set_edge",
-      "values": {
-        "border_terrain": "sea",
-        "passable": true
-      },
-      "finding_ids": [
-        "AM-203"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ],
-      "phase": 40,
-      "source_id": "sea_a22",
-      "target_id": "sea_a29",
       "reciprocal": true
     },
     {
@@ -20090,31 +19979,6 @@
       ],
       "phase": 50,
       "source_id": "land_venezuela",
-      "target_id": "sea_a40",
-      "reciprocal": false
-    },
-    {
-      "op": "set_edge",
-      "values": {
-        "border_terrain": "coast"
-      },
-      "finding_ids": [
-        "AM-120"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ],
-      "phase": 50,
-      "source_id": "land_venezuela",
       "target_id": "sea_a41",
       "reciprocal": false
     },
@@ -23822,7 +23686,7 @@
     },
     "AM-120": {
       "status": "implemented",
-      "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
+      "reason": "Venezuela faces A41. The A40 border ends on Colombia. See WG-048."
     },
     "AM-121": {
       "status": "implemented",
@@ -24154,7 +24018,7 @@
     },
     "AM-203": {
       "status": "implemented",
-      "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
+      "reason": "Atlantic sea borders include A21 beside A17, A22 and A29. Normandy separates A22 from A29. See WG-048."
     },
     "AM-204": {
       "status": "implemented",

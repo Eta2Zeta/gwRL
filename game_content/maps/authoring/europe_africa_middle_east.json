@@ -9674,29 +9674,6 @@
       "op": "set_edge",
       "phase": 40,
       "source_id": "land_latvia",
-      "target_id": "sea_a12",
-      "reciprocal": true,
-      "values": {},
-      "finding_ids": [
-        "EA-405"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2100,
-            0,
-            4570,
-            1550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
-      "source_id": "land_latvia",
       "target_id": "sea_a14",
       "reciprocal": true,
       "values": {},
@@ -15107,32 +15084,6 @@
     {
       "op": "set_edge",
       "phase": 40,
-      "source_id": "sea_m6",
-      "target_id": "sea_m8",
-      "reciprocal": true,
-      "values": {
-        "border_terrain": "sea",
-        "canal_or_strait": null
-      },
-      "finding_ids": [
-        "EA-238"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 40,
       "source_id": "sea_m7",
       "target_id": "sea_m10",
       "reciprocal": true,
@@ -17922,31 +17873,6 @@
             3910
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    {
-      "op": "set_edge",
-      "phase": 50,
-      "source_id": "land_latvia",
-      "target_id": "sea_a12",
-      "reciprocal": false,
-      "values": {
-        "border_terrain": "coast"
-      },
-      "finding_ids": [
-        "EA-405"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2100,
-            0,
-            4570,
-            1550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
         }
       ]
     },
@@ -25144,8 +25070,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-238": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "M4 and M7 share the short segment west of Crete. M6 and M8 are separated. See WG-048."
     },
     "EA-239": {
       "status": "implemented",
@@ -25813,7 +25739,7 @@
     },
     "EA-405": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Latvia faces A14 alone. The A12 divider reaches the Lithuanian border. See WG-048."
     },
     "EA-406": {
       "status": "implemented",

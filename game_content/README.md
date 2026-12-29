@@ -84,8 +84,8 @@ Keewatin** and **Alberta-Saskatchewan ↔ Manitoba**. Both ends of the
 Alberta–Manitoba line show white checks. Its continuity is inferred because
 the two map margins are offset. The whole-world pass confirms
 Alberta–Upper Midwest. Manitoba and Upper Midwest meet only at a corner.
-Ordinary Ottawa sea adjacency remains unresolved. Alaska, Southeast Alaska,
-New England and P1 now have their reviewed world connections.
+Ottawa touches the St. Lawrence canal. The numbered waters of A24 end
+west of its city arc and A18 opens east of it (RB §1.8 pp14–15).
 
 The strip below Ottawa belongs to Quebec: the railway runs **Ottawa ↔ Quebec ↔
 Nova Scotia**, with another branch **Quebec ↔ New England**. There is no direct
@@ -176,9 +176,6 @@ allowed with distinct IDs. Reviewed direct narrow crossings now name their
 blocking seas in `narrow_crossing_sea_zones`; the existing `narrow_crossings`
 field stores printed unit capacity, not a count of crossing lines. Railroad
 presence remains a single boolean per border.
-
-The global map now has 407 nodes. P18/P26 are new P16 boundary endpoints, not
-fully audited sea zones. Existing outside-region warnings still apply.
 
 ## Rule sources
 

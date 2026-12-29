@@ -272,6 +272,28 @@ class FullWorldAuditTests(unittest.TestCase):
         self.assertIs(reef["passable"], True)
         self.assertIs(reef["amphibious_assault_allowed"], False)
 
+    def test_sea_dividers_stop_at_shorelines(self):
+        for a, b in (("a17", "a21"), ("a21", "a22"), ("a21", "a29"), ("m4", "m7")):
+            for source, target in ((a, b), (b, a)):
+                self.assertIs(self.edge("sea_" + source, "sea_" + target)["passable"], True)
+        for a, b in (("a22", "a29"), ("m6", "m8")):
+            self.assertNotIn(("sea_" + a, "sea_" + b), self.edges)
+        for land, seas in (
+            ("angola", {"a51", "a53"}), ("liberia", {"a48", "a51"}),
+            ("usa_chicago", {"a24"}), ("can_ottawa", set()),
+            ("esp_basque_country", {"a28", "a29"}), ("portugal", {"a35", "a44"}),
+            ("colombia", {"a40", "a41", "p76"}), ("venezuela", {"a41"}), ("latvia", {"a14"}),
+            ("french_morocco", {"a44", "m2"}), ("ita_sardinia", {"m1", "m2", "m3"}),
+            ("ita_sicily", {"m2", "m3", "m4", "m6"}), ("gre_crete", {"m4", "m7", "m8"}),
+            ("syria", {"m8", "m9"}), ("transjordan", {"m8", "i5"}),
+            ("tur_karadeniz", {"m10", "m11"}), ("usr_southern_ukraine", {"m10", "m11"}),
+            ("india_bengal", {"i11"}), ("british_malaya", {"i11", "i12", "p50"}),
+            ("java", {"i13", "p59", "p61"}),
+        ):
+            with self.subTest(land=land):
+                self.assertEqual({b[4:] for a, b in self.edges if a == "land_" + land
+                                  and b.startswith("sea_")}, seas)
+
     def test_map_seam_and_short_borders(self):
         for source, target in (
             ("land_can_alberta_saskatchewan", "land_can_manitoba"),

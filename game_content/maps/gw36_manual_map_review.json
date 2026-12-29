@@ -3,14 +3,14 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "3d135df38d60eeff5c38e9f049319c89e02fe6073353065b6ac65746cfb06a7b",
-    "game_content/maps/authoring/americas_atlantic.json": "279e43d3eb6822db0de2d69e7364100e482d8de9897238c03284622db641da49",
-    "game_content/maps/authoring/europe_africa_middle_east.json": "d0e09f721eb2df042f0ee608d716d616a1f26d170684fc7d09296baadff4d670",
-    "game_content/maps/authoring/asia_pacific.json": "dddb49961d48f7c6b9be5749aa4d603f08ed4db1270a480a6e0f9aa25ba82f1b",
+    "game_content/maps/authoring/global_review.json": "ce3d93f25711ef7a04859dd45b2291bf39ddb9dede95da32ac75f50e92d3c52b",
+    "game_content/maps/authoring/americas_atlantic.json": "db2c656a4219d5219b1e914b04ee7017e48f0b3fc47522fad60b9cd4d2023f9e",
+    "game_content/maps/authoring/europe_africa_middle_east.json": "cdbf6a8b2cd7cf583d6230ff50c67dc44bd79b81d647c40cf57a9fe1b7a161bf",
+    "game_content/maps/authoring/asia_pacific.json": "1d382cca445011f92052af4467955297faec724f94287aedbba9c9ac28d44428",
     "game_content/maps/authoring/adopted_directional_values.json": "8e6232d071d7320a0bc225b0952e776a09916853896bd9cceb90b60e5a74b0c0",
     "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
     "game_content/maps/authoring/river_routes.json": "bb6eb922d8108495869d58fd193348fb32da0c3acafc55fff774a651558b2b03",
-    "game_content/maps/authoring/approaches.json": "0982431be259ee44694999120d96cadc4c98fb09df3d6790631c072e6d2d11f0",
+    "game_content/maps/authoring/approaches.json": "67621cf0f158e994f48798467b2178dd5a317492b3f66a69b7698d964f0b0b52",
     "game_content/maps/authoring/land_marks.json": "f965a20a52c92d4747018987cb38714bd87b29560663506743a88da8d789c1cd",
     "game_content/maps/authoring/naval_facilities.json": "222152461ab4969a83c55d3f44c5d369351802bf7a00824a58757b75525745aa"
   },
@@ -31277,6 +31277,96 @@
         }
       ]
     },
+    "sea_a22|sea_a29": {
+      "status": "proposed_delete",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ]
+    },
+    "land_latvia|sea_a12": {
+      "status": "proposed_delete",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3280,
+            540,
+            3890,
+            1090
+          ],
+          "note": "The curved A14 divider meets the Latvia–Lithuania boundary at (3652,904). Latvia touches A12 only at that point."
+        }
+      ]
+    },
+    "land_venezuela|sea_a40": {
+      "status": "proposed_delete",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            334,
+            2430,
+            910,
+            3020
+          ],
+          "note": "The divider ends on the Colombian peninsula near (537,2782). Both shores of the inlet to the east face A41. Venezuela begins inside it."
+        }
+      ]
+    },
+    "sea_m6|sea_m8": {
+      "status": "proposed_delete",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ]
+    },
+    "land_java|sea_p60": {
+      "status": "proposed_delete",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6590,
+            3480,
+            7280,
+            3940
+          ],
+          "note": "The eastern tip of Java ends near x6974, west of the P59–P60 divider at x6993. The dotted line crosses P60. The island itself does not reach it."
+        }
+      ]
+    },
     "land_fra_picardy|land_ger_bavaria": {
       "status": "proposed_delete",
       "finding_ids": [
@@ -31446,6 +31536,384 @@
             2087
           ],
           "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
+        }
+      ]
+    },
+    "sea_a17|sea_a21": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1590,
+            865,
+            2370,
+            1630
+          ],
+          "note": "The horizontal border south of Ireland continues east of the A20 divider at x1886 to Southern England."
+        }
+      ]
+    },
+    "sea_a21|sea_a22": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ]
+    },
+    "sea_a21|sea_a29": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1840,
+            1240,
+            2510,
+            1850
+          ],
+          "note": "West of the x2131 divider is A21. Normandy separates its two water segments. A22 lies north of the peninsula and A29 south."
+        }
+      ]
+    },
+    "land_esp_basque_country|sea_a29": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1770,
+            1890,
+            2430,
+            2300
+          ],
+          "note": "The Basque shore crosses the A28–A29 divider at x2131 and continues east to Aquitaine."
+        }
+      ]
+    },
+    "land_portugal|sea_a44": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1570,
+            2350,
+            2230,
+            2810
+          ],
+          "note": "The A35 divider meets the southwest corner of Portugal. Its south shore faces A44."
+        }
+      ]
+    },
+    "land_colombia|sea_a41": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            334,
+            2430,
+            910,
+            3020
+          ],
+          "note": "The divider ends on the Colombian peninsula near (537,2782). Both shores of the inlet to the east face A41. Venezuela begins inside it."
+        }
+      ]
+    },
+    "land_liberia|sea_a51": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            1630,
+            3630,
+            2460,
+            4220
+          ],
+          "note": "The A48 divider meets the coast at x2203. Liberia continues east to the Ivory Coast border near x2240."
+        }
+      ]
+    },
+    "land_angola|sea_a51": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2750,
+            3900,
+            3600,
+            4610
+          ],
+          "note": "The divider meets Angola at (3256,4310), south of the Belgian Congo boundary. Both sides have a shoreline with no anchor."
+        }
+      ]
+    },
+    "land_angola|sea_a53": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2750,
+            3900,
+            3600,
+            4610
+          ],
+          "note": "The divider meets Angola at (3256,4310), south of the Belgian Congo boundary. Both sides have a shoreline with no anchor."
+        }
+      ]
+    },
+    "land_french_morocco|sea_m2": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2095,
+            2650,
+            2650,
+            3080
+          ],
+          "note": "The blue coastal strip between the eastern tip of Spanish Morocco and the Algerian boundary faces M2. It has no anchor."
+        }
+      ]
+    },
+    "land_ita_sardinia|sea_m2": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2665,
+            2150,
+            3324,
+            2950
+          ],
+          "note": "The M1–M2 divider and M2–M3 divider end separately on Sardinia. M2 also reaches the western tip of Sicily, west of the M4 divider."
+        }
+      ]
+    },
+    "land_ita_sicily|sea_m2": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2665,
+            2150,
+            3324,
+            2950
+          ],
+          "note": "The M1–M2 divider and M2–M3 divider end separately on Sardinia. M2 also reaches the western tip of Sicily, west of the M4 divider."
+        }
+      ]
+    },
+    "sea_m4|sea_m7": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ]
+    },
+    "land_gre_crete|sea_m4": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2370,
+            4320,
+            3180
+          ],
+          "note": "M4 lies west of the vertical divider below Crete. It reaches western Crete and shares a horizontal border with M7 east of x3713. M8 is farther east."
+        }
+      ]
+    },
+    "land_syria|sea_m8": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4110,
+            2440,
+            4710,
+            3140
+          ],
+          "note": "The M8–M9 line ends on the Syrian coast well north of Transjordan."
+        }
+      ]
+    },
+    "land_tur_karadeniz|sea_m10": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4090,
+            1850,
+            4660,
+            2490
+          ],
+          "note": "Karadeniz reaches the shore near x4311. The M10–M11 divider is farther east at x4363."
+        }
+      ]
+    },
+    "land_usr_southern_ukraine|sea_m11": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4040,
+            1470,
+            4610,
+            2010
+          ],
+          "note": "The north bank of the inlet east of x4313 is Southern Ukraine up to the Dnieper mouth. Its port stays in M10."
+        }
+      ]
+    },
+    "land_transjordan|sea_i5": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4330,
+            2970,
+            4730,
+            3550
+          ],
+          "note": "The head of the narrow eastern arm of I5 reaches the short Transjordan shore between Lower Egypt and Saudi Arabia."
+        }
+      ]
+    },
+    "land_india_bengal|sea_i11": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5960,
+            2450,
+            6630,
+            3130
+          ],
+          "note": "Bengal reaches the bay east of the Calcutta delta and west of the border with Burma."
+        }
+      ]
+    },
+    "land_british_malaya|sea_i11": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6190,
+            2910,
+            6770,
+            3480
+          ],
+          "note": "The Siam–Malaya border runs diagonally across the isthmus just north of the I11–I12 divider at y3181. The northern tip of Malaya faces I11."
+        }
+      ]
+    },
+    "land_usa_chicago|sea_a24": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-048"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            160,
+            1290,
+            607,
+            1885
+          ],
+          "note": "The Chicago city arc meets both sides of Lake Michigan near y1655. The southern end of the lake is inside the arc. No port is printed there."
         }
       ]
     },
@@ -33575,24 +34043,6 @@
         }
       ]
     },
-    "land_venezuela|sea_a40": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-120"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ]
-    },
     "land_venezuela|sea_a41": {
       "status": "confirmed",
       "finding_ids": [
@@ -34686,84 +35136,6 @@
       ]
     },
     "sea_a21|sea_a28": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-203"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ]
-    },
-    "sea_a22|sea_a29": {
       "status": "confirmed",
       "finding_ids": [
         "AM-203"
@@ -42552,24 +42924,6 @@
         }
       ]
     },
-    "land_latvia|sea_a12": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-405"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2100,
-            0,
-            4570,
-            1550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
-        }
-      ]
-    },
     "land_latvia|sea_a14": {
       "status": "confirmed",
       "finding_ids": [
@@ -45097,24 +45451,6 @@
         }
       ]
     },
-    "sea_m6|sea_m8": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-238"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
     "sea_m10|sea_m7": {
       "status": "confirmed",
       "finding_ids": [
@@ -45808,18 +46144,6 @@
       ]
     },
     "land_java|sea_i13": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-067"
-      ],
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6680, 3230, 7080, 3510); docs/map_audits/full_world/evidence/ap_sarawak_junction.png",
-        "game_content/maps/gw36map.png rect (6060, 3480, 7530, 4410); docs/map_audits/full_world/evidence/ap_java_indian_grid.png"
-      ]
-    },
-    "land_java|sea_p60": {
       "status": "confirmed",
       "finding_ids": [
         "AP-067"
@@ -69115,44 +69439,6 @@
         }
       ]
     },
-    "edges/land_venezuela/sea_a40/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-120"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ]
-    },
-    "edges/sea_a40/land_venezuela/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-120"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ]
-    },
     "edges/land_venezuela/sea_a41/passable": {
       "status": "confirmed",
       "finding_ids": [
@@ -73739,322 +74025,6 @@
       ]
     },
     "edges/sea_a28/sea_a21/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-203"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ]
-    },
-    "edges/sea_a22/sea_a29/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-203"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ]
-    },
-    "edges/sea_a22/sea_a29/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-203"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ]
-    },
-    "edges/sea_a29/sea_a22/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-203"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            0,
-            2250,
-            1450
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_arctic.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            0,
-            2700,
-            2070
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_north.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            1200,
-            1300,
-            2420
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_usa_east.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1080,
-            1700,
-            2500,
-            3400
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_mid.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1300,
-            3250,
-            3300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_south.png"
-        },
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            250,
-            3780,
-            2300,
-            4888
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_atlantic_bottom.png"
-        }
-      ]
-    },
-    "edges/sea_a29/sea_a22/passable": {
       "status": "confirmed",
       "finding_ids": [
         "AM-203"
@@ -108937,82 +108907,6 @@
         }
       ]
     },
-    "edges/sea_m6/sea_m8/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-238"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
-    "edges/sea_m6/sea_m8/canal_or_strait": {
-      "status": "not_applicable",
-      "finding_ids": [
-        "EA-238"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
-    "edges/sea_m8/sea_m6/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-238"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
-    "edges/sea_m8/sea_m6/canal_or_strait": {
-      "status": "not_applicable",
-      "finding_ids": [
-        "EA-238"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
     "edges/sea_m7/sea_m10/border_terrain": {
       "status": "confirmed",
       "finding_ids": [
@@ -113571,32 +113465,6 @@
           ],
           "crop": "docs/map_audits/full_world/evidence/ap_borneo_java.png"
         }
-      ]
-    },
-    "edges/land_java/sea_p60/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-067"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6680, 3230, 7080, 3510); docs/map_audits/full_world/evidence/ap_sarawak_junction.png",
-        "game_content/maps/gw36map.png rect (6060, 3480, 7530, 4410); docs/map_audits/full_world/evidence/ap_java_indian_grid.png"
-      ]
-    },
-    "edges/sea_p60/land_java/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-067"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6680, 3230, 7080, 3510); docs/map_audits/full_world/evidence/ap_sarawak_junction.png",
-        "game_content/maps/gw36map.png rect (6060, 3480, 7530, 4410); docs/map_audits/full_world/evidence/ap_java_indian_grid.png"
       ]
     },
     "edges/land_java/sea_p61/passable": {
@@ -136201,25 +136069,6 @@
         }
       ]
     },
-    "edges/land_venezuela/sea_a40/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-120"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            0,
-            2260,
-            1470,
-            3150
-          ],
-          "crop": "docs/map_audits/full_world/evidence/americas_central.png"
-        }
-      ]
-    },
     "edges/land_venezuela/sea_a41/border_terrain": {
       "status": "confirmed",
       "finding_ids": [
@@ -139854,25 +139703,6 @@
             3910
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    "edges/land_latvia/sea_a12/border_terrain": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-405"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2100,
-            0,
-            4570,
-            1550
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_north_seas.png"
         }
       ]
     },
@@ -194887,6 +194717,10 @@
       "status": "implemented",
       "reason": "The US convoy in A24 connects the ports of Midwest and Great Lakes. One Soviet line in M12 runs to an arc north of the separate unmarked Baku–Turkmenistan dashes."
     },
+    "WG-048": {
+      "status": "implemented",
+      "reason": "Trace the printed sea dividers to their endpoints. A border needs a segment of open water or shoreline. An intervening cape can separate seas even when their dividers line up."
+    },
     "AM-001": {
       "status": "implemented",
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
@@ -195365,7 +195199,7 @@
     },
     "AM-120": {
       "status": "implemented",
-      "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
+      "reason": "Venezuela faces A41. The A40 border ends on Colombia. See WG-048."
     },
     "AM-121": {
       "status": "implemented",
@@ -195697,7 +195531,7 @@
     },
     "AM-203": {
       "status": "implemented",
-      "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
+      "reason": "Atlantic sea borders include A21 beside A17, A22 and A29. Normandy separates A22 from A29. See WG-048."
     },
     "AM-204": {
       "status": "implemented",
@@ -196812,8 +196646,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-238": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "M4 and M7 share the short segment west of Crete. M6 and M8 are separated. See WG-048."
     },
     "EA-239": {
       "status": "implemented",
@@ -197481,7 +197315,7 @@
     },
     "EA-405": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Latvia faces A14 alone. The A12 divider reaches the Lithuanian border. See WG-048."
     },
     "EA-406": {
       "status": "implemented",
@@ -198777,7 +198611,7 @@
     },
     "AP-067": {
       "status": "implemented",
-      "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
+      "reason": "The coast trace includes P50 on northwest Borneo. P60 reaches the Java crossing but ends offshore. See WG-048."
     },
     "AP-068": {
       "status": "implemented",

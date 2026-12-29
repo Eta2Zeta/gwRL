@@ -585,6 +585,40 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a51"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a53"
         }
       ],
       "printed_rail_coverage": true,
@@ -2832,6 +2866,23 @@
           ],
           "unit_capacity": 1,
           "narrow_crossing_id": "crossing_british_malaya__sumatra"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_i11"
         },
         {
           "neighbor_id": "sea_i12",
@@ -7210,6 +7261,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "sea_a41"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "sea_p76"
         }
       ],
@@ -8447,6 +8515,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a29"
         }
       ],
       "printed_rail_coverage": true,
@@ -10835,6 +10920,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_a44"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m2"
         }
       ],
       "printed_rail_coverage": true,
@@ -12606,6 +12708,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "sea_m4"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "sea_m7"
         },
         {
@@ -13772,6 +13891,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_i11"
         }
       ],
       "printed_rail_coverage": true,
@@ -15182,6 +15318,23 @@
           "neighbor_id": "sea_m1"
         },
         {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m2"
+        },
+        {
           "neighbor_id": "sea_m3",
           "border_terrain": "coast",
           "passable": true,
@@ -15237,6 +15390,23 @@
           ],
           "unit_capacity": 2,
           "narrow_crossing_id": "crossing_ita_sicily__ita_southern_italy"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m2"
         },
         {
           "border_terrain": "coast",
@@ -16497,23 +16667,6 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
-          "neighbor_id": "sea_p60"
-        },
-        {
-          "border_terrain": "coast",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
           "neighbor_id": "sea_p61"
         }
       ],
@@ -17008,23 +17161,6 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "sea_a12"
-        },
-        {
-          "border_terrain": "coast",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -17276,6 +17412,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_a48"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a51"
         }
       ],
       "id": "land_liberia",
@@ -22220,6 +22373,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_a35"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a44"
         }
       ],
       "printed_rail_coverage": true,
@@ -25216,6 +25386,23 @@
           "target_rail_gauge": "narrow"
         },
         {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m8"
+        },
+        {
           "neighbor_id": "sea_m9",
           "border_terrain": "coast",
           "passable": true,
@@ -25717,6 +25904,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_i5"
         },
         {
           "border_terrain": "coast",
@@ -26635,6 +26839,23 @@
           "target_rail_gauge": null
         },
         {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m10"
+        },
+        {
           "neighbor_id": "sea_m11",
           "border_terrain": "coast",
           "passable": true,
@@ -27277,6 +27498,23 @@
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow",
           "neighbor_id": "land_usa_midwest"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a24"
         }
       ],
       "printed_rail_coverage": true,
@@ -34150,6 +34388,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_m10"
+        },
+        {
+          "border_terrain": "coast",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m11"
         }
       ],
       "printed_rail_coverage": true,
@@ -36660,23 +36915,6 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "sea_a40"
-        },
-        {
-          "border_terrain": "coast",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
           "naval_facilities": [
             "major_port"
           ],
@@ -37913,23 +38151,6 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
-          "neighbor_id": "land_latvia"
-        },
-        {
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
           "neighbor_id": "land_lithuania"
         },
         {
@@ -38745,6 +38966,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "sea_a21"
+        },
+        {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "sea_a3"
         },
         {
@@ -39379,6 +39617,23 @@
           "target_rail_gauge": null
         },
         {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a17"
+        },
+        {
           "neighbor_id": "sea_a20",
           "border_terrain": "sea",
           "passable": true,
@@ -39410,7 +39665,41 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "sea_a22"
+        },
+        {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "sea_a28"
+        },
+        {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a29"
         }
       ]
     },
@@ -39513,6 +39802,23 @@
           "neighbor_id": "land_gbr_southern_england"
         },
         {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_a21"
+        },
+        {
           "neighbor_id": "sea_a23",
           "border_terrain": "sea",
           "passable": true,
@@ -39528,23 +39834,6 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
-        },
-        {
-          "border_terrain": "sea",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "sea_a29"
         }
       ]
     },
@@ -39729,6 +40018,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usa_chicago"
         },
         {
           "neighbor_id": "land_usa_great_lakes",
@@ -40361,6 +40667,23 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_esp_basque_country"
+        },
+        {
           "border_terrain": "normal",
           "passable": true,
           "has_river": false,
@@ -40415,7 +40738,7 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
-          "neighbor_id": "sea_a22"
+          "neighbor_id": "sea_a21"
         },
         {
           "neighbor_id": "sea_a28",
@@ -42256,23 +42579,6 @@
           "neighbor_id": "land_panama"
         },
         {
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "land_venezuela"
-        },
-        {
           "border_terrain": "sea",
           "passable": true,
           "has_river": false,
@@ -42374,6 +42680,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_brazil_amazon_jungle"
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_colombia"
         },
         {
           "border_terrain": "mountain",
@@ -42974,6 +43297,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ifni"
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_portugal"
         },
         {
           "border_terrain": "desert",
@@ -44180,6 +44520,23 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_angola"
+        },
+        {
           "border_terrain": "jungle",
           "passable": true,
           "has_river": false,
@@ -44279,6 +44636,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ivory_coast"
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_liberia"
         },
         {
           "border_terrain": "normal",
@@ -44469,6 +44843,23 @@
       "node_facilities": [],
       "node_facility_ids": [],
       "neighbors": [
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_angola"
+        },
         {
           "border_terrain": "mountain",
           "passable": true,
@@ -45530,6 +45921,26 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": [
+            "jungle",
+            "mountain"
+          ],
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_british_malaya"
+        },
+        {
           "neighbor_id": "land_burma",
           "border_terrain": "jungle",
           "passable": true,
@@ -45549,6 +45960,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "jungle",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_india_bengal"
         },
         {
           "neighbor_id": "land_india_calcutta",
@@ -46687,6 +47115,23 @@
           "neighbor_id": "land_saudi_arabia"
         },
         {
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_transjordan"
+        },
+        {
           "neighbor_id": "land_upper_egypt",
           "border_terrain": "desert",
           "passable": true,
@@ -47563,6 +48008,23 @@
           "target_rail_gauge": null
         },
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_tur_karadeniz"
+        },
+        {
           "border_terrain": "normal",
           "passable": true,
           "has_river": false,
@@ -47734,6 +48196,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usr_southern_ukraine"
         },
         {
           "neighbor_id": "land_usr_taurida",
@@ -47988,6 +48467,23 @@
           "river_crossing": false,
           "railway_connection": false,
           "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_french_morocco"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
           "naval_facilities": [
             "major_dockyard"
           ],
@@ -48001,6 +48497,40 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gibraltar"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_ita_sardinia"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_ita_sicily"
         },
         {
           "neighbor_id": "land_northern_algeria",
@@ -48385,6 +48915,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "land_gre_crete"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "land_ita_sicily"
         },
         {
@@ -48525,6 +49072,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_m6"
+        },
+        {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "sea_m7"
         },
         {
           "border_terrain": "sea",
@@ -48868,23 +49432,6 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_m7"
-        },
-        {
-          "border_terrain": "sea",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "sea_m8"
         }
       ]
     },
@@ -49072,6 +49619,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "neighbor_id": "sea_m4"
+        },
+        {
+          "border_terrain": "sea",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
           "neighbor_id": "sea_m6"
         },
         {
@@ -49161,6 +49725,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_lower_egypt"
+        },
+        {
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_syria"
         },
         {
           "neighbor_id": "land_tobruk",
@@ -49261,23 +49842,6 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "sea_m4"
-        },
-        {
-          "border_terrain": "sea",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "sea_m6"
         },
         {
           "border_terrain": "sea",
@@ -57128,26 +57692,6 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
-        },
-        {
-          "border_terrain": [
-            "jungle",
-            "mountain"
-          ],
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null,
-          "neighbor_id": "land_java"
         },
         {
           "border_terrain": [
