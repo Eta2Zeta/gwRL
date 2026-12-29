@@ -8,10 +8,10 @@
     "src/campaign_runtime.cpp": "271deaa852a5b47554855465b750f7e58e32a2b6473fb7a1cfd975780e42d44e",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "ba4a183bb4e773eb82fab80532f6e3a961ac451c44391233092deca597c57f62",
-    "src/economy.cpp": "dda730835f22861727de5271d3d279fe27672a90b51772331d717458b0f3e4d4",
-    "src/economy_lendlease.cpp": "777b831ad15b9716bf2aaa8b827829d6ba7852a6ca83e430d3fa627cacba469f",
+    "src/economy.cpp": "d565bcce01c2c7ae9cf7d9f905a6d196322498a13f680051dd979d1f00e18eea",
+    "src/economy_lendlease.cpp": "b830723f3e5434ff3dfd0f95d8a6d2aa6a161cf33ec3bb31ae4a9692edd37777",
     "src/land_combat.cpp": "e47cabd05c14fff40e41521bcfd5dbd63136ad19218389c8037851c9bc133f61",
-    "src/movement.cpp": "62dcd03d5580f1e0b386388b9b35573be8cb09673df77070ae0ca382aeb0fd0b",
+    "src/movement.cpp": "4fe48f7aab0244ab8472734fde8163c818b5c2d1c220fa22184c0e921c4b7419",
     "src/naval_combat.cpp": "816bdf233793e2d7a857af1faeac4b5279ecba720eddfcf2fd65cd115f59b18e",
     "src/naval_movement.cpp": "1b52ec17122ddd174d17c79c72edbe19c9112d46b1a43bf17abe990f9ba7891e",
     "src/naval_operations.cpp": "bfe8f65703020f39c43fea9d42062e66e0bdbc079237577a2693735116c313df",
@@ -738,7 +738,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 228
+          "line": 229
         }
       ],
       "fixtures": [
@@ -814,12 +814,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "supplyRoute",
-          "line": 1216
+          "line": 1227
         },
         {
           "file": "src/movement.cpp",
           "symbol": "inSupply",
-          "line": 1234
+          "line": 1247
         }
       ],
       "fixtures": [
@@ -2076,12 +2076,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 525
+          "line": 541
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1109
+          "line": 1122
         }
       ],
       "fixtures": [
@@ -2135,12 +2135,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 525
+          "line": 541
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1109
+          "line": 1122
         }
       ],
       "fixtures": [
@@ -2344,7 +2344,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 522
+          "line": 538
         },
         {
           "file": "src/catalog.cpp",
@@ -2404,7 +2404,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/air.cpp",
@@ -2888,12 +2888,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::actions",
-          "line": 1077
+          "line": 1090
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         }
       ],
       "fixtures": [
@@ -2960,7 +2960,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "damageConstruction",
-          "line": 557
+          "line": 573
         },
         {
           "file": "src/politics.cpp",
@@ -2993,12 +2993,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1016
+          "line": 1027
         }
       ],
       "fixtures": [
@@ -3036,12 +3036,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1016
+          "line": 1027
         }
       ],
       "fixtures": [
@@ -3090,12 +3090,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1016
+          "line": 1027
         }
       ],
       "fixtures": [
@@ -3139,17 +3139,17 @@
         {
           "file": "src/economy_lendlease.cpp",
           "symbol": "lendLeasePermitted",
-          "line": 155
+          "line": 171
         },
         {
           "file": "src/economy_lendlease.cpp",
           "symbol": "lendLeaseActions",
-          "line": 173
+          "line": 189
         },
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1220
+          "line": 1231
         }
       ],
       "fixtures": [
@@ -5342,12 +5342,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 522
+          "line": 538
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         }
       ],
       "fixtures": [
@@ -5391,7 +5391,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         }
       ],
       "fixtures": [
@@ -5427,12 +5427,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1016
+          "line": 1027
         }
       ],
       "fixtures": [
@@ -5481,17 +5481,17 @@
         {
           "file": "src/economy_lendlease.cpp",
           "symbol": "lendLeasePermitted",
-          "line": 155
+          "line": 171
         },
         {
           "file": "src/economy_lendlease.cpp",
           "symbol": "lendLeaseActions",
-          "line": 173
+          "line": 189
         },
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1220
+          "line": 1231
         }
       ],
       "fixtures": [
@@ -5647,12 +5647,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "evaluateIncome",
-          "line": 462
+          "line": 478
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::finishTurn",
-          "line": 1126
+          "line": 1139
         },
         {
           "file": "src/campaign_runtime.cpp",
@@ -6108,7 +6108,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 522
+          "line": 538
         },
         {
           "file": "src/movement.cpp",
@@ -6198,7 +6198,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 522
+          "line": 538
         }
       ],
       "fixtures": [
@@ -6327,7 +6327,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 522
+          "line": 538
         },
         {
           "file": "src/movement.cpp",
@@ -6478,12 +6478,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         },
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 228
+          "line": 229
         },
         {
           "file": "src/movement.cpp",
@@ -7003,7 +7003,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1103
+          "line": 1116
         }
       ],
       "fixtures": [

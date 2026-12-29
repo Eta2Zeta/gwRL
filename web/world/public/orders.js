@@ -29,6 +29,7 @@ const words={
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
     air_fly:"Fly",air_land_noncombat:"Land",world_capital:"Move capital",economy_lease_declare:"Offer lend-lease",
     world_try_game_end:"Roll for victory",world_defer_game_end:"Wait to roll",recruitment_roll:"Recruit",
+    economy_lease_ship_payment:"Fund Vichy construction",economy_lease_repair:"Fund repairs",
     economy_lease_upgrade:"Lend militia upgrade",economy_lease_deliver:"Deliver lend-lease",
 };
 const types=["world","naval","air","economy","politics","land","movement"];
@@ -216,6 +217,7 @@ export function describe(meta,state,action) {
         }
     }
     if (k==="economy_lease_upgrade")cost="2 IPP";
+    if (k==="economy_lease_repair")cost=(state.facilities[p.target]?.damage??state.land[p.target]?.damage??"?")+" IPP";
     if (p.spend!=null)cost=p.spend+" IPP";
     const label=power(meta,a.nation);
     const route=path.length?path:[start,p.zone,p.border,end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);

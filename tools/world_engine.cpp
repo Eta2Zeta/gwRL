@@ -90,7 +90,15 @@ V snapshot(const Engine& e) {
         A costs; for (int c:b.remainingPayments) costs.push_back(num(c));
         O row{{"owner",nationName(s,b.owner)},{"type",buildTypeName(s,b.type)},{"paid",num(b.paidIpp)},
               {"position",num(b.queuePosition)},{"remaining",costs},{"site",b.site.value_or("")}};
-        if (auto to=b.flags.argumentAfter(mark::lend_to)) row["to"]=*to;
+        if (b.flags.value(mark::lease_militia_upgrade)) row["type"]="militia_upgrade";
+        if (const auto target=b.flags.argumentAfter(mark::lease_repair_target)) {
+            row["type"]="repair_payment";
+            row["site"]=*target;
+        }
+        if (auto to=b.flags.argumentAfter(mark::lend_to)) {
+            row["to"]=*to;
+            if (b.flags.argumentAfter(mark::target)) row["type"]="ship_payment";
+        }
         builds[id]=std::move(row);
     }
     result["world"]=s.world;

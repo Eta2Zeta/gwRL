@@ -180,7 +180,8 @@ int queuedCapacity(const State &s, NationId nation, bool ships, bool capitals = 
         if (p.owner == nation && ready(p) && !p.type.isFacility() && !marker(p.flags, mark::target) &&
             !flag(p.flags, mark::unit_upgrade) && !flag(p.flags, mark::facility_upgrade) && p.type != knownUnitTypes(s).militia &&
             !flag(p.flags, mark::lease_received)) {
-            if (s.isWorld() && world::localPlacement(s,p.type)) continue;
+            if (s.isWorld() && (world::localPlacement(s,p.type) || flag(p.flags,mark::lease_militia_upgrade)))
+                continue;
             const bool ship = naval(s, p.type);
             if (ship != ships || (capitals && !capitalShip(s, p.type)))
                 continue;
@@ -443,6 +444,21 @@ std::vector<Action> placements(const State &s, const BuildProject &p) {
 }
 } // namespace
 
+bool canAdvanceProject(const State& s,const BuildProject& p) {
+    return !ready(p) && !value(p.flags,mark::damage) &&
+        value(p.flags,mark::economy_last_paid_turn)!=serial(s) &&
+        canFactoryBuy(s,p.owner,p.type,p.remainingPayments.size()==1);
+}
+
+void advanceProject(State& s,BuildProject& p) {
+    p.paidIpp+=p.remainingPayments.front();
+    p.remainingPayments.erase(p.remainingPayments.begin());
+    p.queuePosition=std::max(1,static_cast<int>(p.remainingPayments.size())+1);
+    ++p.flags[mark::stages_paid];
+    p.flags[mark::economy_last_paid_turn]=serial(s);
+    if (ready(p)) p.flags[mark::completed]=1;
+}
+
 int effectiveTerritorialIpp(const State &s, ZoneId zone) {
     const auto &flags = s.territories.at(zone).flags;
     return std::max(0, node(s, zone).require("ipp_value").asInt() -
@@ -697,10 +713,12 @@ std::vector<Action> economyActions(const State &s) {
             }
         }
     for (const auto &[id, p] : s.construction)
-        if (p.owner == nation && !ready(p) && !value(p.flags, mark::damage) &&
-            value(p.flags, mark::economy_last_paid_turn) != serial(s) &&
-            p.remainingPayments.front() <= *n.treasury &&
-            canFactoryBuy(s, nation, p.type, p.remainingPayments.size() == 1))
+        if (p.owner==nation && !ready(p) && p.remainingPayments.front()<=*n.treasury &&
+            canAdvanceProject(s,p) && !(s.isWorld() && isNation(s,nation,"vichy") &&
+                std::any_of(s.construction.begin(),s.construction.end(),[&](const auto& entry){
+                    return value(entry.second.flags,MarkKey(mark::lend_to,"vichy")) &&
+                           value(entry.second.flags,MarkKey(mark::target,id));
+                })))
             out.push_back(action(s, "economy_advance", {{"project", V(id)}}));
     for (const auto &[id, f] : s.facilities)
         if (s.territories.at(f.zone).possessor == nation && f.damage > 0 &&
@@ -861,15 +879,8 @@ bool applyEconomyAction(State &s, const Action &a) {
     }
     if (a.kind == "economy_advance") {
         auto &p = s.construction.at(a.parameters.require("project").asString());
-        const int payment = p.remainingPayments.front();
-        debit(s, actor, payment);
-        p.paidIpp += payment;
-        p.remainingPayments.erase(p.remainingPayments.begin());
-        p.queuePosition = std::max(1, static_cast<int>(p.remainingPayments.size()) + 1);
-        ++p.flags[mark::stages_paid];
-        p.flags[mark::economy_last_paid_turn] = serial(s);
-        if (ready(p))
-            p.flags[mark::completed] = 1;
+        debit(s,actor,p.remainingPayments.front());
+        advanceProject(s,p);
         return true;
     }
     if (a.kind == "economy_repair") {
@@ -1045,6 +1056,8 @@ void finishEconomyPlacement(State &s) {
                 t.flags[mark::city_ipp_lost] =
                     std::max(value(t.flags, mark::city_ipp_lost), value(t.flags, mark::city_damage) / 20);
                 t.flags[mark::city_damage] = std::max(0, value(t.flags, mark::city_damage) - job.remainingDamage);
+                if (s.isWorld() && world::option(s,"repair_income").asString()=="restore")
+                    t.flags[mark::city_ipp_lost]=value(t.flags,mark::city_damage)/20;
             }
         } else if (s.construction.contains(job.target)) {
             auto &p = s.construction.at(job.target);

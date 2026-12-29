@@ -50,7 +50,7 @@ bool canPlaceLocal(const State&, NationId, UnitTypeId, ZoneId);
 bool authorizedPurchase(const State&,const BuildChartRow&);
 bool lendLease(const State&,NationId,NationId);
 SupplyRoute traceWorldSupply(const State&,NationId,ZoneId,std::optional<NationId>,bool naval,
-                             const NumberSet<ZoneId>& excluded);
+                             const NumberSet<ZoneId>& excluded,const Id& factory={});
 bool navalSupplyCut(const State&,NationId,ZoneId);
 bool extraAidPort(const State&,NationId,std::optional<NationId>,NationId);
 void refreshSailingOrders(State&,const Id&);

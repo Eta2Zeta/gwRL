@@ -339,7 +339,8 @@ bool send(State& s,const Id& type,const Id& who,const Id& recipient,const Supply
             std::set<Id> names;
             for (auto x:excluded) names.insert(zoneName(s,x));
             if (!tried.insert(names).second) continue;
-            const auto alt=traceWorldSupply(s,actor,initial.zones.back(),subject,naval,excluded);
+            const auto factory=order && order->parameters.find("factory") ? field(*order,"factory"):Id{};
+            const auto alt=traceWorldSupply(s,actor,initial.zones.back(),subject,naval,excluded,factory);
             if (!alt.connected) continue;
             auto risks=dangers(s,actor,recipient,alt);
             if (risks.empty()) {
@@ -413,8 +414,10 @@ bool beforeShipment(State& s,const Action& a) {
     if (a.kind=="economy_lease_deliver") {
         const auto& other=field(a,"recipient");
         const auto& p=s.construction.at(field(a,"project"));
-        const bool naval=p.type.isUnit() && s.definition->catalog->unit(p.type.unit()).classes.contains(knownUnitClasses(s).naval);
-        const auto route=lendLeaseSupplyRoute(s,p.owner,nation(s,other),zone(s,field(a,"zone")),naval);
+        const bool naval=p.type.isUnit() && !p.flags.argumentAfter(mark::target) &&
+            s.definition->catalog->unit(p.type.unit()).classes.contains(knownUnitClasses(s).naval);
+        const auto route=lendLeaseSupplyRoute(s,p.owner,nation(s,other),zone(s,field(a,"zone")),naval,
+            a.parameters.find("factory")?field(a,"factory"):Id{});
         return send(s,"lend_lease",a.nation,other,route,"",&a,naval);
     }
     if (a.kind=="economy_place" || a.kind=="economy_repair") {

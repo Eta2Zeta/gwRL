@@ -54,6 +54,28 @@ void shareTechnology(State& s,NationId researcher) {
     }
 }
 
+void returnUndeliveredAid(State& s) {
+    if (option(s,"returned_aid").asString()=="wait") return;
+    const auto senders=accounts(s);
+    for (auto it=s.construction.begin();it!=s.construction.end();) {
+        auto& p=it->second;
+        auto to=p.flags.argumentAfter(mark::lend_to,"");
+        if (!to || active(s,*to) || std::find(senders.begin(),senders.end(),nationName(s,p.owner))==senders.end()) {
+            ++it;
+            continue;
+        }
+        if (p.flags.value(mark::lease_militia_upgrade) || p.flags.value(mark::lease_repair) ||
+            p.flags.argumentAfter(mark::target)) {
+            auto& cash=s.nations.at(p.owner).treasury;
+            if (cash) *cash+=p.paidIpp;
+            it=s.construction.erase(it);
+        } else {
+            p.flags.erase(MarkKey(mark::lend_to,*to));
+            ++it;
+        }
+    }
+}
+
 class WorldRules final:public Rules {
     std::shared_ptr<const Rules> base=campaignRules();
 public:
@@ -63,6 +85,7 @@ public:
         base->beginTurn(s);
         updateRaiders(s);
         resetSupply(s);
+        returnUndeliveredAid(s);
         operationsBegin(s);
         for (const auto& who:accounts(s)) if (who!=slot(s)) {
             Account as(s,who);

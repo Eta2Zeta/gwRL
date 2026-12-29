@@ -11,6 +11,8 @@ struct IncomeBreakdown {
 };
 
 int effectiveTerritorialIpp(const State &, ZoneId zone);
+bool canAdvanceProject(const State &, const BuildProject &);
+void advanceProject(State &, BuildProject &);
 // Whether upgrading this unit to `type` leaves its transport, if it is aboard
 // one, with cargo it may carry (RB 13.1.5, 13.1.6). An upgrade that would not
 // cannot reach the unit and waits on the build queue (RB 12.3; RCL-021, answered

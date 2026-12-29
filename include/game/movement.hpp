@@ -92,7 +92,7 @@ bool navalFacilityUsable(const State &, NationId nation, const Id &facility,
 SupplyRoute supplyRoute(const State &, NationId nation, ZoneId zone);
 SupplyRoute lendLeaseSupplyRoute(const State &, NationId sender,
                                  NationId recipient, ZoneId zone,
-                                 bool navalUnit = false);
+                                 bool navalUnit = false, const Id& factory = {});
 bool inSupply(const State &, NationId nation, ZoneId zone);
 bool burmaRoadOpen(const State &, bool ledo = false);
 bool ccpSovietRailConnected(const State &, ZoneId zone);

@@ -21,6 +21,8 @@ void check(bool valid, const std::string& explanation) {
 void setupAndRestore(const State& s) {
     check(s.definition->geography.require("nodes").asObject().size()==539 && s.territories.size()==381,
           "World scenario must use the full map");
+    check(nationFaction(s,nationNumber(s,"vichy")).homeZones.size()==2 &&
+          nationFaction(s,nationNumber(s,"free_france")).homeZones.empty(),"Successor Home Countries");
     check(s.nations.size()==70 && s.units.size()==551 && s.facilities.size()==302 && s.rails.size()==274,
           "Starting inventories disagree");
     check(s.construction.size()==17 && s.construction.at("queue_1_germany_battleship").remainingPayments==std::vector<int>{6,6},
@@ -635,6 +637,68 @@ void shipment(State& s,const Id& who,const Id& id,const Id& to="") {
     s.construction.emplace(id,p);
 }
 
+void dispatchFactory(State s) {
+    const auto sender=nationNumber(s,"germany"),to=nationNumber(s,"spanish_nationalists");
+    const auto inland=zoneNumber(s,"land_ger_berlin"),target=zoneNumber(s,"land_esp_galicia_and_leon");
+    const Id factory="setup_germany_land_ger_berlin_major_factory_1";
+    moveClock(s,2,0,Phase::PlaceUnits);
+    beginEconomyTurn(s);
+    shipment(s,"germany","supply_case","spanish_nationalists");
+    s.construction.at("supply_case").flags.erase(mark::lease_militia_upgrade);
+    auto route=lendLeaseSupplyRoute(s,sender,to,target,false,factory);
+    check(route.connected && route.zones.front()==inland,"Lend-lease bypassed its factory");
+    check(!lendLeaseSupplyRoute(s,sender,to,target,false,"absent").connected,"Unknown factory accepted");
+    for (auto z:mapNeighbors(s,inland)) if (s.territories.contains(z))
+        s.territories.at(z).possessor=nationNumber(s,"poland");
+    s.captureTurnStart();
+    check(!lendLeaseSupplyRoute(s,sender,to,target,false,factory).connected,"Stranded factory delivered by sea");
+    for (const auto& a:lendLeaseActions(s))
+        check(!a.parameters.find("factory") || a.parameters.require("factory").asString()!=factory,"Invalid aid order");
+}
+
+void aidRulings(State s,bool alternate) {
+    const auto ger=nationNumber(s,"germany"),to=nationNumber(s,"spanish_nationalists");
+    const auto city=zoneNumber(s,"land_ger_berlin");
+    const int base=effectiveTerritorialIpp(s,city);
+    s.territories.at(city).flags[mark::city_damage]=22;
+    RepairJob job;
+    job.id="repair_berlin";job.target=zoneName(s,city);job.owner=ger;job.remainingDamage=4;
+    s.repairs.emplace(job.id,job);
+    moveClock(s,1,0,Phase::PlaceUnits);
+    finishEconomyPlacement(s);
+    check(effectiveTerritorialIpp(s,city)==base-int(alternate),"City repair income ruling");
+    moveClock(s,2,0);
+    auto& cash=s.nations.at(ger).treasury;
+    cash=20;
+    s.territories.at(zoneNumber(s,"land_esp_madrid")).possessor=to;
+    s.territories.at(zoneNumber(s,"land_esp_madrid")).flags[mark::city_damage]=2;
+    s.nations.at(ger).turnFlags[mark::economy_research_finished]=1;
+    auto actions=lendLeaseActions(s);
+    const auto order=std::find_if(actions.begin(),actions.end(),[](const Action& a){
+        return a.kind=="economy_lease_repair" && a.parameters.require("target").asString()=="land_esp_madrid";
+    });
+    check((order!=actions.end())==alternate,"City repair aid ruling");
+    if (alternate) {
+        applyLendLeaseAction(s,*order);
+        check(*cash==18,"Wrong price for city repair aid");
+        s.clock.phase=Phase::PlaceUnits;
+        applyLendLeaseAction(s,matching(lendLeaseActions(s),"economy_lease_deliver","germany",
+                            {{"recipient","spanish_nationalists"}}));
+        check(s.repairs.size()==1 && s.repairs.begin()->second.target=="land_esp_madrid","Missing repair");
+        s.clock.phase=Phase::Production;
+    }
+    shipment(s,"germany","reserve","spanish_nationalists");
+    s.construction.at("reserve").flags.erase(mark::lease_militia_upgrade);
+    shipment(s,"germany","refund","spanish_nationalists");
+    s.construction.at("refund").paidIpp=2;
+    s.politics.surrendered.insert(to);
+    const int was=*cash;
+    worldRules()->beginTurn(s);
+    check(s.construction.contains("refund")==alternate && *cash==was+2*int(!alternate) &&
+          bool(s.construction.at("reserve").flags.argumentAfter(mark::lend_to))==alternate,
+          "Unclaimed lend-lease stuck or refunded twice");
+}
+
 void logisticalExceptions(State s) {
     const auto it=nationNumber(s,"italy"),gb=nationNumber(s,"great_britain"),usa=nationNumber(s,"usa");
     auto z=[&](const Id& name){return zoneNumber(s,name);};
@@ -1036,6 +1100,34 @@ void frenchSurrender(State s) {
           game.state().territories.at(zoneNumber(s,"land_french_guiana")).possessor==free,"French territorial split");
     play(game,"world_capital","free_france");
     check(game.state().politics.capitals.contains(free),"Free French capital missing");
+    auto loan=game.state();
+    loan.territories.at(zoneNumber(loan,"land_fra_alsace_lorraine")).possessor=germany;
+    moveClock(loan,5,0);
+    beginEconomyTurn(loan);
+    loan.world["account"]="vichy";
+    beginEconomyTurn(loan);
+    loan.world.erase("account");
+    loan.nations.at(germany).turnFlags[mark::economy_research_finished]=1;
+    const auto fund=matching(lendLeaseActions(loan),"economy_lease_ship_payment","germany",{{"recipient","vichy"}});
+    const Id ship=fund.parameters.require("project").asString();
+    const int step=loan.construction.at(ship).queuePosition;
+    applyLendLeaseAction(loan,fund);
+    check(*loan.nations.at(germany).treasury==26-fund.parameters.require("spend").asInt() &&
+          loan.construction.at(ship).queuePosition==step,"German payment priority");
+    loan.clock.phase=Phase::PlaceUnits;
+    applyLendLeaseAction(loan,matching(lendLeaseActions(loan),"economy_lease_deliver","germany",
+        {{"zone","land_fra_southern_france"}}));
+    check(loan.construction.at(ship).queuePosition==step-1 && loan.construction.at(ship).owner==vichy &&
+          !canAdvanceProject(loan,loan.construction.at(ship)),"Vichy ship advanced twice or changed hands");
+    auto supply=game.state();
+    const auto depot=zoneNumber(s,"land_fra_normandy"),adjacent=zoneNumber(s,"land_fra_picardy");
+    supply.politics.capitals[free]=depot;
+    supply.territories.at(depot).possessor=free;
+    supply.territories.at(adjacent).possessor=free;
+    const auto british=nationNumber(s,"great_britain");
+    moveClock(supply,5,4);
+    check(lendLeaseSupplyRoute(supply,british,free,depot).connected &&
+          !lendLeaseSupplyRoute(supply,british,free,adjacent).connected,"Free French capital delivery");
     auto catapult=game.state();
     const auto vessel=addUnit(catapult,"vichy","destroyer","land_fra_southern_france","catapult");
     const auto plane=addUnit(catapult,"great_britain","tactical_bomber","land_gibraltar","gbRaid");
@@ -1124,6 +1216,7 @@ void firstRound(const State& s) {
 
 
 void tableRulings(State s,bool alternate) {
+    aidRulings(s,alternate);
     const auto hk=zoneNumber(s,"land_hong_kong");
     const auto japan=nationNumber(s,"japan"),kmt=nationNumber(s,"kmt");
     const auto germany=nationNumber(s,"germany");
@@ -1240,6 +1333,7 @@ int main() {
         accountsAndResearch(s);
         convoyRaids(s);
         supplyTests(s);
+        dispatchFactory(s);
         logisticalExceptions(s);
         strategicFleet(s);
         combinedOperations(s);

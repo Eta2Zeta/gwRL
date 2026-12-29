@@ -77,7 +77,16 @@ engine with these world-specific decisions.
   on shared turns. A British research attempt counts for all three
   constituents. US and Soviet factory research require 10 and 15 IPP
   respectively (RB §8.2 p45). National placement exceptions follow RB
-  §§1.12 p17 and 13.1 p84. See also [lend-lease](../../../src/economy_lendlease.cpp).
+  §§1.12 p17 and 13.1 p84. Repairing a city normally restores the income
+  lost to its current damage (RCL-073).
+- [Lend-lease](../../../src/economy_lendlease.cpp) starts at the producing
+  factory or shipyard, even on a detour (RCL-035). Free France receives at
+  its capital (sheet p1). Germany can fund one Vichy ship payment in lieu
+  of other aid that turn (RB §4.11 p33, §8.7 p52). The table defaults to
+  facility repairs only (RCL-106). If the recipient ceases to exist,
+  undelivered pieces return to the sender next turn (RCL-072). The table
+  refunds unspent aid payments at the same time. Hosts can keep both in
+  the queue under RB §12.4 p80.
 - [Relations](../../../src/world/relations.cpp) and
   [diplomacy](../../../src/world/diplomacy.cpp) handle declarations, treaties,
   control, alignment and annexations (RB §§4–6 pp26–42, 8.8 p53). A neutral

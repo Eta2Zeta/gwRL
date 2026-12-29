@@ -962,7 +962,7 @@ AirLinks italianSupply(const State& s,NationId n) {
 
 SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
                         std::optional<NationId> recipient, bool navalUnit,
-                        const NumberSet<ZoneId>* excluded=nullptr) {
+                        const NumberSet<ZoneId>* excluded=nullptr,const Id& factory={}) {
   SupplyRoute none;
   if (!nation.valid() || !isZone(s, destination))
     return none;
@@ -1074,10 +1074,21 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
            !facilityBlockaded(s, *recipient, id);
   };
   std::vector<ZoneId> homes;
-  for (const auto home : nationFaction(s, nation).homeZones)
-    if (s.territories.contains(home) &&
-        heldSinceTurnStart(s, nation, home, false))
-      homes.push_back(home);
+  if (s.isWorld() && !factory.empty()) {
+    const auto it=s.facilities.find(factory);
+    if (!recipient || it==s.facilities.end() || !inHome(s,nation,it->second.zone) ||
+        !heldSinceTurnStart(s,nation,it->second.zone,false)) return none;
+    homes.push_back(it->second.zone);
+  } else {
+    for (const auto home : nationFaction(s, nation).homeZones)
+      if (s.territories.contains(home) && heldSinceTurnStart(s, nation, home, false))
+        homes.push_back(home);
+    if (s.isWorld() && s.politics.capitals.contains(nation)) {
+      const auto capital=s.politics.capitals.at(nation);
+      if (inHome(s,nation,capital) && !nationFaction(s,nation).homeZones.contains(capital) &&
+          heldSinceTurnStart(s,nation,capital,false)) homes.push_back(capital);
+    }
+  }
   const auto initial = landPaths(homes);
   if (initial.contains(destination))
     return {true, initial.at(destination), {}};
@@ -1101,7 +1112,7 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   std::deque<PortVisit> ports;
   std::set<Id> visitedPorts;
   for (const auto &[id, f] : s.facilities)
-    if (initial.contains(f.zone) && usable(id)) {
+    if (initial.contains(f.zone) && (!navalUnit || factory.empty() || id==factory) && usable(id)) {
       ports.push_back({id, initial.at(f.zone), {id}});
       visitedPorts.insert(id);
     }
@@ -1210,8 +1221,8 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
 }
 } // namespace
 SupplyRoute world::traceWorldSupply(const State& s,NationId n,ZoneId dest,std::optional<NationId> recipient,
-                                    bool naval,const NumberSet<ZoneId>& excluded) {
-  return traceSupply(s,n,dest,recipient,naval,&excluded);
+                                    bool naval,const NumberSet<ZoneId>& excluded,const Id& factory) {
+  return traceSupply(s,n,dest,recipient,naval,&excluded,factory);
 }
 SupplyRoute supplyRoute(const State &s, NationId nation,
                         ZoneId destination) {
@@ -1219,7 +1230,7 @@ SupplyRoute supplyRoute(const State &s, NationId nation,
 }
 SupplyRoute lendLeaseSupplyRoute(const State &s, NationId sender,
                                  NationId recipient, ZoneId destination,
-                                 bool navalUnit) {
+                                 bool navalUnit, const Id& factory) {
   if (!s.nations.contains(recipient) || !s.territories.contains(destination) ||
       s.territories.at(destination).possessor != recipient)
     return {};
@@ -1227,9 +1238,11 @@ SupplyRoute lendLeaseSupplyRoute(const State &s, NationId sender,
                      chineseHomeCountry(s, destination);
   const bool canada=s.isWorld() && isNation(s,sender,"usa") && isNation(s,recipient,"great_britain") &&
       zoneName(s,destination).starts_with("land_can_") && originalNation(s,destination)==recipient;
-  if (!dadao && !canada && !inHome(s, recipient, destination))
+  const bool freeFrench=s.isWorld() && isNation(s,recipient,"free_france") &&
+      s.politics.capitals.contains(recipient) && s.politics.capitals.at(recipient)==destination;
+  if (!dadao && !canada && !freeFrench && !inHome(s, recipient, destination))
     return {};
-  return traceSupply(s, sender, destination, recipient, navalUnit);
+  return traceSupply(s, sender, destination, recipient, navalUnit,nullptr,factory);
 }
 bool inSupply(const State &s, NationId nation, ZoneId zone) {
   if (auto *facts = positionFacts(s))

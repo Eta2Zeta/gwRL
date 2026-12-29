@@ -281,5 +281,35 @@
       "declaration": "When a new war starts",
       "always": "Each invasion until settled"
     }
+  },
+  "returned_aid": {
+    "group": "Supply",
+    "label": "Undelivered aid when the recipient ceases to exist",
+    "source": "RCL-072",
+    "default": "return",
+    "options": {
+      "return": "Return pieces and refund payments next turn",
+      "wait": "Keep in the queue"
+    }
+  },
+  "city_aid": {
+    "group": "Supply",
+    "label": "Lend-lease to repair a city",
+    "source": "RCL-106",
+    "default": "no",
+    "options": {
+      "no": "Facilities only",
+      "yes": "Include cities"
+    }
+  },
+  "repair_income": {
+    "group": "Production",
+    "label": "Income after repairing a city",
+    "source": "RCL-073",
+    "default": "restore",
+    "options": {
+      "restore": "Use remaining damage",
+      "permanent": "Keep the highest loss"
+    }
   }
 }

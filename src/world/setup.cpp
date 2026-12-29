@@ -171,7 +171,10 @@ State loadWorld(const std::filesystem::path& directory, const json::Value::Objec
         FactionDefinition f;
         f.id=id; f.displayName=spec.require("name").asString(); f.homeCountryKnown=true;
         f.dormant = spec.find("reserve") != nullptr;
-        if (const auto* list = home.require("nations").find(f.displayName))
+        const auto* list=home.require("nations").find(f.displayName);
+        if (!list && (spec.find("starting_ipp") || id=="vichy" || id=="free_france"))
+            throw std::runtime_error("Missing Home Country definition for "+id);
+        if (list)
             for (const auto& z : list->require("home_country_land_zone_ids").asArray()) f.homeCountry.insert(z.asString());
         d.factions.emplace(id,std::move(f));
     }

@@ -74,7 +74,7 @@
     "turkey": {"name": "Turkey", "source": "neutrals"},
     "uruguay": {"name": "Uruguay"},
     "venezuela": {"name": "Venezuela", "source": "neutrals"},
-    "vichy": {"name": "Vichy France", "alliance": "axis", "controller": "germany", "reserve": true, "source": "vichy"},
+    "vichy": {"name": "Vichy", "alliance": "axis", "controller": "germany", "reserve": true, "source": "vichy"},
     "warlord_beiping_hopeh": {"name": "Zhili Clique", "power": "warlord", "source": "kmt"},
     "warlord_kwangtung_hainan": {"name": "Guangxi Clique", "power": "warlord", "source": "kmt"},
     "warlord_sikang": {"name": "Szechwan Clique", "power": "warlord", "source": "kmt"},
