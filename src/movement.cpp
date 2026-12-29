@@ -613,6 +613,16 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       if (!friendly && i + 1 < r.path.size())
         return fail("Enemy land ends ordinary movement; resolve combat before "
                     "blitzing");
+      if (s.isWorld() && !friendly && u.type==knownUnitTypes(s).strategic_rocket) {
+        bool supported=false;
+        for (const auto& [id,battle]:s.battles)
+          if (battle.zone==b && battle.attacker==u.owner && battle.stage=="awaiting_combat_rules" &&
+              !battle.flags.value(mark::attrition))
+            for (const auto& name:battle.attackers)
+              if (s.units.contains(name) && unitClass(s,s.units.at(name),knownUnitClasses(s).land) &&
+                  !unitClass(s,s.units.at(name),knownUnitClasses(s).rocket)) supported=true;
+        if (!supported) return fail("Commit a land unit before sending rockets into enemy territory");
+      }
       if (!friendly && u.type == knownUnitTypes(s).militia &&
           (!s.isWorld() || !world::militiaAttack(s,u.owner,b)))
         return fail("Militia need a land partner in Soviet Home Country");

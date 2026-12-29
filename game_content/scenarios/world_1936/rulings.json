@@ -311,5 +311,25 @@
       "restore": "Use remaining damage",
       "permanent": "Keep the highest loss"
     }
+  },
+  "city_limit": {
+    "group": "Combat",
+    "label": "Cities that withstand 60 damage",
+    "source": "RCL-113",
+    "default": "victory",
+    "options": {
+      "victory": "Ten victory cities",
+      "capital": "Current major capitals"
+    }
+  },
+  "truce_land": {
+    "group": "China",
+    "label": "Possession when a shared zone breaks the truce",
+    "source": "RCL-012",
+    "default": "survivor",
+    "options": {
+      "survivor": "Surviving land force",
+      "attacker": "Only the attacker may capture"
+    }
   }
 }

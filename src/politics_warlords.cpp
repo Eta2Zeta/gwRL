@@ -1,5 +1,6 @@
 #include "game/politics.hpp"
 #include "game/catalog.hpp"
+#include "game/world.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -311,6 +312,23 @@ void terminateChineseTruce(State& state, NationId breaker, bool evolution) {
     queueSharedBattles(state, breaker);
     // The two factions stop being allies now, not at the next political refresh.
     refreshAlliances(state);
+    if (state.isWorld() && world::option(state,"truce_land").asString()=="survivor") {
+        const auto kmt=nationNumber(state,"kmt"),ccp=nationNumber(state,"ccp");
+        NumberMap<ZoneId,NumberSet<NationId>> occupants;
+        for (const auto& [id,u]:state.units) {
+            if ((u.owner!=kmt && u.owner!=ccp) || u.carriedBy || !state.territories.contains(u.zone) ||
+                u.type==knownUnitTypes(state).strategic_rocket ||
+                !state.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(state).land)) continue;
+            occupants[u.zone].insert(u.owner);
+        }
+        for (const auto& [zone,present]:occupants) {
+            auto holder=state.territories.at(zone).possessor;
+            if ((holder!=kmt && holder!=ccp) || present.size()!=1 || present.contains(*holder)) continue;
+            if (std::none_of(state.battles.begin(),state.battles.end(),
+                [&](const auto& entry){return entry.second.zone==zone;}))
+                captureLand(state,*present.begin(),zone,{});
+        }
+    }
 }
 
 } // namespace game::campaign

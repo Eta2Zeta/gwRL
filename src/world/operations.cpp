@@ -36,7 +36,8 @@ bool militiaAttack(const State& s,NationId n,ZoneId z) {
             b.flags.value(mark::attrition)) continue;
         for (const auto& attacker:b.attackers) {
             const auto& u=s.units.at(attacker);
-            if (u.owner==n && unitClass(s,u,knownUnitClasses(s).land))
+            if (u.owner==n && unitClass(s,u,knownUnitClasses(s).land) &&
+                !unitClass(s,u,knownUnitClasses(s).rocket))
                 pairs+=(u.type==knownUnitTypes(s).militia?-1:1);
         }
     }

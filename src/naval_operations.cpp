@@ -751,6 +751,7 @@ std::vector<Action> navalOperationActions(const State &s) {
         if (!s.units.contains(c) || (s.units.at(c).owner != u.owner &&
             !(s.isWorld() && world::alliedLoad(s,u,s.units.at(c)))) ||
             !unitClass(s, s.units.at(c), knownUnitClasses(s).land) || s.units.at(c).type == knownUnitTypes(s).militia ||
+            (s.isWorld() && s.units.at(c).type==knownUnitTypes(s).strategic_rocket) ||
             s.units.at(c).commitments.contains(mark::assault_declared) ||
             u.commitments.contains(mark::unloaded_noncombat))
           continue;
@@ -759,7 +760,9 @@ std::vector<Action> navalOperationActions(const State &s) {
               (!movementController(s,u.owner) && !world::overlord(s,land)) ||
               (!movementController(s,s.units.at(c).owner) && !world::overlord(s,land)) ||
               !s.territories.at(land).possessor ||
-              !hostile(s, u.owner, *s.territories.at(land).possessor) ||
+              (!hostile(s,u.owner,*s.territories.at(land).possessor) &&
+               !(s.isWorld() && !politicallyFriendly(s,u.owner,*s.territories.at(land).possessor) &&
+                 u.owner!=*s.territories.at(land).possessor && landAccess(s,u.owner,land,true))) ||
               (s.isWorld() && (!world::mayLand(s,u.zone,land) || !world::canEnter(s,u.owner,land,true))) ||
               !chineseMovementAllowed(s, u.owner, land) ||
               landAttackedByPartner(s, u.owner, land))

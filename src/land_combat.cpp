@@ -95,7 +95,7 @@ bool amphibious(const UnitState &u) {
     return u.commitments.contains(mark::amphibious_assault) || marked(u.turnFlags, mark::amphibious_assault);
 }
 bool ground(const State &s, const UnitState &u) {
-    return has(s, u, knownUnitClasses(s).land);
+    return has(s,u,knownUnitClasses(s).land) && (!s.isWorld() || u.type!=knownUnitTypes(s).strategic_rocket);
 }
 bool doubleAmphibiousCasualty(const State &s, const BattleState &b, const Id &id) {
     if (integer(b,"round",1)!=1 || !s.units.contains(id)) return false;
@@ -326,7 +326,8 @@ std::vector<Id> eligibleHits(const State &s, const BattleState &b, const V &hit)
         }),v.end());
     if (const auto* extra=hit.find("maginot_extra");extra && extra->asBool())
         std::erase_if(v,[&](const Id& id){return !maginotApproach(s,b,id);});
-    if (side && marked(b.flags,mark::amphibious_assault)) {
+    if (side && marked(b.flags,mark::amphibious_assault) &&
+        !(s.isWorld() && hit.require("targeted").asBool())) {
         const bool assaulting=std::any_of(v.begin(),v.end(),[&](const Id &id){
             return ground(s,s.units.at(id)) && amphibious(s.units.at(id));
         });
@@ -403,6 +404,11 @@ void chooseHit(State &s, BattleState &b) {
         bool targeted = hit.require("targeted").asBool() && !targets.empty();
         if (targeted)
             candidates = std::move(targets);
+        else if (s.isWorld() && hit.require("targeted").asBool() && marked(b.flags,mark::amphibious_assault)) {
+            auto ordinary=hit.asObject();
+            ordinary["targeted"]=false;
+            candidates=eligibleHits(s,b,V(ordinary));
+        }
         const bool victimAttacker = hit.require("victim_attacker").asBool();
         NationId chooser =
             targeted ? nationNumber(s, hit.require("firing_nation").asString()) : (victimAttacker ? b.attacker : b.defender);
@@ -689,8 +695,11 @@ void shoot(State &s, BattleState &b, const Id &which) {
                 bool doctrine = false;
                 if (marked(b.flags, mark::airborne_assault))
                     doctrine = hasTechnology(s, b.attacker, knownTechnologies(s).airborne_doctrine);
-                if (doctrine)
-                    continue;
+                if (doctrine) {
+                    if (!s.isWorld()) continue;
+                    std::erase_if(eligible,[&](const Id& id){return airborne(s.units.at(id));});
+                    if (eligible.empty()) continue;
+                }
                 for (int n = 0; n < 2; ++n)
                     addShot(shots, id, nationName(s, b.defender), true, world::maginot(s,f)?6:5,
                             0, {}, {{"eligible", ids(eligible)}});
@@ -761,6 +770,21 @@ void finishBattle(State &s, BattleState &b, const Id &result) {
     if (world::clash(s,b)) { finishPostBattle(s,b);return; }
     b.stage = "post_capture";
     const auto alive = living(s, b, true);
+    if (s.isWorld() && marked(b.flags,mark::chinese_truce_termination) &&
+        world::option(s,"truce_land").asString()=="survivor" &&
+        s.territories.at(b.zone).possessor!=b.defender) {
+        const auto defenders=living(s,b,false);
+        auto occupies=[&](const Id& id){
+            const auto& u=s.units.at(id);
+            return !u.carriedBy && ground(s,u);
+        };
+        if (std::none_of(alive.begin(),alive.end(),occupies) &&
+            std::any_of(defenders.begin(),defenders.end(),occupies)) {
+            resolveCapturedPorts(s,b.zone,b.defender);
+            captureLand(s,b.defender,b.zone,{});
+            b.flags[mark::capture_done]=1;
+        }
+    }
     if (result == "attacker_wins" && !marked(b.flags, mark::capture_done)) {
         auto grounded = object(b, "grounded");
         for (const auto &[id, x] : grounded)
@@ -1182,7 +1206,8 @@ LandCombatStats landCombatStats(const State &s, const BattleState &b, const Id &
             if (companion.asString() == id && s.units.contains(art))
                 bonus(1);
     if (attacking && round == 1 && airborne(u) &&
-        (u.type == knownUnitTypes(s).airborne_infantry || u.type == knownUnitTypes(s).elite_airborne_infantry))
+        (u.type==knownUnitTypes(s).airborne_infantry ||
+         (!s.isWorld() && u.type==knownUnitTypes(s).elite_airborne_infantry)))
         bonus(1);
     if (attacking && round == 1 && u.type == knownUnitTypes(s).marine && marked(u.turnFlags, mark::from_attack_naval_transport))
         bonus(1);

@@ -104,6 +104,20 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
 [National operations](../../../src/world/operations.cpp) use the
 [land combat engine](../../../src/land_combat.cpp).
 
+- A drop can start a war with a Minor Power (RCL-065). Commit troops
+  before moving Strategic Rockets into enemy land (RCL-105). Aimed hits
+  can select troops arriving by land during a landing (RCL-074). Under
+  Airborne Doctrine, forts can still fire at the ground column. Dropped
+  Elite Airborne attack at 3 before other modifiers (RB §8.2.1 p47).
+- [Bombing](../../../src/air.cpp) Chinese land can start a wider war
+  (RCL-040). Resolve a raid before taking its target or recall it
+  (RCL-047). Damage uses the bombed side of the rail (RCL-076).
+  City guns hit heavy bombers on 3 (RCL-106). By default, the ten
+  victory cities take 60 damage and other cities take 45. Hosts can
+  give 60 to major capitals instead (RCL-113).
+- After the Chinese truce ends, the sole remaining land force takes
+  possession by default. Hosts can restrict this to attackers (RCL-012).
+
 - Select **Blitzkrieg** before July 1941 in Combat Movement. The second
   sequence resets German land and air movement, permits strategic rail
   and removes the vehicle city penalty (RB §15.1 p102, RCL-048, 070).

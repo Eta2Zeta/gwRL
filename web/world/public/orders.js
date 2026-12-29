@@ -27,6 +27,7 @@ const words={
     land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
     land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
+    air_recall_mission:"Call off raid · target unavailable",
     air_fly:"Fly",air_land_noncombat:"Land",world_capital:"Move capital",economy_lease_declare:"Offer lend-lease",
     world_try_game_end:"Roll for victory",world_defer_game_end:"Wait to roll",recruitment_roll:"Recruit",
     economy_lease_ship_payment:"Fund Vichy construction",economy_lease_repair:"Fund repairs",

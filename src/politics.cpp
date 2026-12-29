@@ -583,7 +583,8 @@ void changePossession(State& s,ZoneId zone,NationId recipient,PossessionCause ca
 void captureLand(State& s,NationId attacker,ZoneId zone,const NumberSet<NationId>& withdrawalEligibleRecipients) {
     require(s.nations.contains(attacker),"Unknown land conqueror");
     require(std::any_of(s.units.begin(),s.units.end(),[&](const auto& item){const auto& u=item.second;return (u.owner==attacker || (s.isWorld() && world::jointFront(s,attacker,u.owner,zone))) &&
-        u.zone==zone && !u.carriedBy && s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).land);}),"Land capture requires a surviving attacking land unit");
+        u.zone==zone && !u.carriedBy && s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).land) &&
+        (!s.isWorld() || u.type!=knownUnitTypes(s).strategic_rocket);}),"Land capture requires a surviving attacking land unit");
     std::vector<Id> neutralNonparticipants;const auto previous=s.territories.at(zone).possessor;
     if(previous)for(const auto& [id,u]:s.units)
         if(u.zone==zone&&!u.carriedBy&&u.owner!=attacker&&u.owner!=*previous&&
@@ -671,13 +672,13 @@ void noteLandAttack(State& s,NationId attacker,ZoneId zone) {
     for(const auto& [id,n]:s.nations)shared=shared||(id!=attacker&&movementController(s,id));
     if(shared)s.nations.at(attacker).turnFlags[MarkKey(mark::land_attack,zoneName(s,zone))]=1;
 }
-void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
+static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment) {
     require(s.territories.contains(zone),"Land attack target is not land");
     const auto defender=s.territories.at(zone).possessor;
     require(defender!=attacker,"Cannot attack one's own possession");
     if(defender&&s.politics.chineseTruce&&((attacker== knownNations(s).ccp&&*defender== knownNations(s).kmt)||(attacker== knownNations(s).kmt&&*defender== knownNations(s).ccp)))
         throw std::runtime_error("Chinese Truce prevents attacking the other faction");
-    noteLandAttack(s,attacker,zone);
+    if (!bombardment) noteLandAttack(s,attacker,zone);
     if (s.isWorld()) {
         world::checkAmericanAttack(s,attacker,zone);
         if (world::limitedAttack(s,attacker,zone)) return;
@@ -727,6 +728,15 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
         for(auto& [id,n]:s.nations)if(chinaInvasionTarget(s,attacker,id,n))warPair(s,attacker,id);
     }
 }
+void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
+    recordAttack(s,attacker,zone,false);
+}
+
+void recordBombing(State& s,NationId attacker,ZoneId zone) {
+    // RCL-040 triggers the invasion. RCL-024 still permits a partner to attack the garrison.
+    if (s.isWorld() && invadesChina(s,attacker,zone)) recordAttack(s,attacker,zone,true);
+}
+
 void surrenderNation(State& s,NationId nation,NationId attacker) {
     if(s.politics.surrendered.contains(nation))return;
     require(nation!= knownNations(s).ccp,"CCP never surrenders");

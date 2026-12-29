@@ -5,6 +5,7 @@
 #include "game/movement.hpp"
 #include "game/naval.hpp"
 #include "game/land_combat.hpp"
+#include "game/air.hpp"
 #include "game/politics.hpp"
 #include <algorithm>
 #include <iostream>
@@ -432,6 +433,147 @@ void limitedWars(State s) {
     Engine local(s,worldRules(),12);
     play(local,"movement_route","france",{{"path",A{"land_french_somaliland","land_abyssinia"}}});
     check(!local.state().nations.at(fr).atWarWith.contains(nationNumber(s,"italy")),"Local conflict escalated");
+}
+
+void airRulings(State s,bool alternate) {
+    const auto nanking=zoneNumber(s,"land_china_nanking");
+    applyCityBombDamage(s,nanking,46);
+    check(s.territories.at(nanking).flags.value(mark::city_destroyed)==int(alternate),"Nanking damage limit");
+    const auto hopeh=zoneNumber(s,"land_china_hopeh"),shensi=zoneNumber(s,"land_china_shensi");
+    applyRailBombDamage(s,hopeh,shensi,6);
+    applyRailBombDamage(s,shensi,hopeh,6);
+    const auto& rail=s.rails.at(railroadId(s,hopeh,shensi));
+    check(rail.damageByEndpoint.at(hopeh)==1 && rail.damageByEndpoint.at(shensi)==2,"Reversed rail damage");
+    const auto ccp=nationNumber(s,"ccp"),kmt=nationNumber(s,"kmt");
+    const auto zone=zoneNumber(s,"land_china_hunan");
+    std::set<Id> clear;
+    for (const auto& [id,u]:s.units) if (u.zone==zone) clear.insert(id);
+    removePoliticalUnits(s,clear);
+    s.territories.at(zone).possessor=kmt;
+    addUnit(s,"ccp","infantry","land_china_hunan","truceGuard");
+    addUnit(s,"kmt","infantry","land_china_hunan","truceAttacker");
+    auto abandoned=zoneNumber(s,"land_china_shantung");
+    std::set<Id> withdrawn;
+    for (const auto& [id,u]:s.units) if (u.zone==abandoned) withdrawn.insert(id);
+    removePoliticalUnits(s,withdrawn);
+    s.territories.at(abandoned).possessor=kmt;
+    addUnit(s,"ccp","infantry","land_china_shantung","alone");
+    moveClock(s,3,7,Phase::Combat);
+    s.politics.chineseTruce=true;
+    terminateChineseTruce(s,kmt);
+    check(s.territories.at(abandoned).possessor==(alternate?kmt:ccp),"Withdrawn army retained the shared zone");
+    Engine truce(s,worldRules(),17);
+    truce.setDiceTapeForTesting({12,1,12,1});
+    drain(truce);
+    check(truce.state().territories.at(zone).possessor==(alternate?kmt:ccp),"Truce defender conquest");
+}
+
+void targetedLanding(State s) {
+    const Id z="land_pol_west_poland";
+    const auto marine=addUnit(s,"germany","marine",z,"beach");
+    const auto armor=addUnit(s,"germany","medium_armor",z,"inland");
+    const auto defending=addUnit(s,"poland","tank_destroyer",z,"defense");
+    s.units.at(marine).commitments.insert(mark::amphibious_assault);
+    moveClock(s,4,0,Phase::Combat);
+    conflict(s,"germany","poland");
+    s.nations.at(nationNumber(s,"poland")).player="allies";
+    const auto b=registerLandBattle(s,zoneNumber(s,z),nationNumber(s,"germany"),{marine,armor},
+        {{marine,zoneNumber(s,"sea_a12")},{armor,zoneNumber(s,"land_ger_eastern_germany")}});
+    for (int die:{1,3}) {
+        State hit=s;
+        auto data=hit.battles.at(b).data.asObject();
+        data["shots"]=A{O{{"unit",defending},{"nation","poland"},{"victim_attacker",true},
+            {"target",num(2)},{"threshold",num(4)},{"target_classes",A{"vehicle_class"}}}};
+        data["after_roll"]="retreat";data["rolling_phase"]="defender_fire";
+        hit.battles.at(b).data=V(std::move(data));
+        ChanceRequest request;
+        request.purpose="land_combat_roll";request.continuation=b;request.dice={DieSpec{}};
+        ChanceOutcome outcome;outcome.faces={{die}};
+        LandCombatRules{}.applyChance(hit,request,outcome);
+        check(!hit.decisions.empty(),"No landing casualty");
+        const auto& d=hit.decisions.back();
+        check(d.nation==(die==1?"poland":"germany") && d.options.size()==1 &&
+              d.options.front().parameters.require("unit").asString()==(die==1?armor:marine),
+              "Aimed and ordinary hits followed the same landing priority");
+    }
+}
+
+void worldAirMissions(State s) {
+    const Id base="land_ger_eastern_germany",front="land_pol_west_poland",warsaw="land_pol_warsaw";
+    const auto ger=nationNumber(s,"germany"),pol=nationNumber(s,"poland");
+    const auto aircraft=addUnit(s,"germany","air_transport",base,"plane");
+    const auto para=addUnit(s,"germany","elite_airborne_infantry",base,"elite");
+    moveClock(s,2,0,Phase::CombatMovement);
+    Engine air(s,worldRules(),30);
+    play(air,"air_load","germany",{{"unit",aircraft},{"cargo",para}});
+    check(!validateFlight(air.state(),aircraft,zoneNumbers(s,{base,front,warsaw}),true,true).allowed,
+          "Neutral airspace used as a shortcut");
+    play(air,"air_assault","germany",{{"unit",aircraft},{"path",A{base,front}}});
+    check(air.state().nations.at(ger).atWarWith.contains(pol),"Airborne assault missed the declaration");
+    auto battle=air.state().battles.begin()->second;
+    auto deployed=air.state();
+    deployed.units.at(para).carriedBy.reset();
+    check(landCombatStats(deployed,battle,para,true,1).threshold==3,"Elite airborne bonus counted twice");
+    auto naval=s;
+    const auto ship=addUnit(naval,"germany","naval_transport","sea_a12","transport");
+    const auto army=addUnit(naval,"germany","infantry","sea_a12","cargo");
+    naval.units.at(ship).cargo={army};naval.units.at(army).carriedBy=ship;
+    Engine sea(naval,worldRules(),35);
+    play(sea,"naval_declare_assault","germany",{{"transport",ship},{"cargo",army},{"zone",front}});
+    check(sea.state().nations.at(ger).atWarWith.contains(pol),"Amphibious landing missed declaration");
+
+    const auto r=addUnit(s,"germany","strategic_rocket",base,"testRocket");
+    const auto infantry=addUnit(s,"germany","infantry",base,"testForce");
+    conflict(s,"germany","poland");
+    const auto path=zoneNumbers(s,{base,front});
+    check(!validateRoute(s,{r,path,MovementMode::Ordinary,true}).allowed,"Rocket claimed empty land");
+    Engine force(s,worldRules(),36);
+    play(force,"movement_route","germany",{{"unit",infantry},{"path",A{base,front}}});
+    check(validateRoute(force.state(),{r,path,MovementMode::Ordinary,true}).allowed,"Rocket could not follow troops");
+    Engine launch(s,worldRules(),38);
+    play(launch,"air_rocket_attack","germany",{{"unit",r},{"zone",warsaw},{"kind","city"}});
+    auto after=launch.state();
+    after.territories.at(zoneNumber(s,warsaw)).possessor=ger;
+    after.clock.phase=Phase::Combat;
+    Engine stop(after,worldRules(),39);
+    play(stop,"air_recall_mission");
+    check(!stop.state().chance && stop.state().battles.empty() && stop.state().units.contains(r) &&
+          !stop.state().units.at(r).turnFlags.value(mark::rocket_launched),"Rocket fired after capture");
+
+    auto heavy=addUnit(s,"germany","heavy_strategic_bomber",base,"superBomber");
+    s.nations.at(ger).technologyStages[knownTechnologies(s).heavy_strategic_bombers]=4;
+    std::set<Id> removed;
+    for (const auto& [id,u]:s.units) if (u.owner==pol && isAircraft(s,u)) removed.insert(id);
+    removePoliticalUnits(s,removed);
+    Engine bombing(s,worldRules(),42);
+    play(bombing,"air_bomb","germany",{{"unit",heavy},{"kind","city"},{"target",warsaw}});
+    auto raid=bombing.state();
+    raid.clock.phase=Phase::Combat;
+    Engine fire(raid,worldRules(),43);
+    play(fire,"air_begin_bombing");
+    check(fire.state().chance && fire.state().chance->purpose=="air_bomb_damage","No city damage roll");
+    fire.setDiceTapeForTesting(std::vector<int>(fire.state().chance->dice.size(),1));
+    fire.resolveChance();
+    check(fire.state().chance && fire.state().chance->purpose=="air_facility_aa","Missing city AA");
+    fire.setDiceTapeForTesting({3});
+    fire.resolveChance();
+    drain(fire);
+    check(!fire.state().units.contains(heavy),"City AA missed a heavy bomber on 3");
+    raid.territories.at(zoneNumber(s,warsaw)).possessor=ger;
+    Engine recall(raid,worldRules(),44);
+    play(recall,"air_recall_mission");
+    check(offered(recall,"air_land",heavy),"Captured city did not recall the bomber");
+    play(recall,"air_land","germany",{{"unit",heavy},{"destination",base}});
+    check(recall.state().battles.empty() && !recall.state().chance,"Cancelled raid still active");
+
+    auto japan=s;
+    const auto missile=addUnit(japan,"japan","strategic_rocket","land_china_shantung","missile");
+    conflict(japan,"japan","kmt");
+    moveClock(japan,1,3,Phase::CombatMovement);
+    Engine invasion(japan,worldRules(),46);
+    play(invasion,"air_rocket_attack","japan",{{"unit",missile},{"kind","city"},{"zone","land_china_nanking"}});
+    check(invasion.state().nations.at(nationNumber(s,"japan")).atWarWith.contains(nationNumber(s,"ccp")),
+          "Strategic attack on Chinese land did not trigger the wider war");
 }
 
 void japaneseAttacks(State s) {
@@ -1217,6 +1359,7 @@ void firstRound(const State& s) {
 
 void tableRulings(State s,bool alternate) {
     aidRulings(s,alternate);
+    airRulings(s,alternate);
     const auto hk=zoneNumber(s,"land_hong_kong");
     const auto japan=nationNumber(s,"japan"),kmt=nationNumber(s,"kmt");
     const auto germany=nationNumber(s,"germany");
@@ -1344,6 +1487,8 @@ int main() {
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);
+        targetedLanding(s);
+        worldAirMissions(s);
         japaneseAttacks(s);
         nationalOperations(s);
         sovietDefense(s);

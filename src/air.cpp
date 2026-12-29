@@ -176,6 +176,22 @@ bool enemyFighter(const State &s, NationId nation, ZoneId z) {
             return true;
     return false;
 }
+bool airborneEntry(const State& s,const UnitState& u,ZoneId z) {
+    if (!s.isWorld() || s.clock.phase!=Phase::CombatMovement || u.cargo.empty() ||
+        !s.territories.contains(z) || !chineseMovementAllowed(s,u.owner,z) ||
+        u.commitments.contains(mark::air_screening_continued) ||
+        !(transport(s,u) || has(s,u,knownUnitClasses(s).strategic_bomber))) return false;
+    const auto owner=s.territories.at(z).possessor;
+    return owner && !friendly(s,u.owner,*owner) && !hostile(s,u.owner,*owner) &&
+        s.nations.at(*owner).powerStatus!="major" && landAccess(s,u.owner,z,true) &&
+        !landAttackedByPartner(s,u.owner,z) &&
+        std::all_of(u.cargo.begin(),u.cargo.end(),[&](const auto& id) {
+            const auto& c=s.units.at(id);
+            return c.owner==u.owner && (c.type==knownUnitTypes(s).airborne_infantry ||
+                                       c.type==knownUnitTypes(s).elite_airborne_infantry);
+        });
+}
+
 std::map<ZoneId, std::vector<ZoneId>> flightPaths(const State &s, const Id &id, bool combat, int limit = -1,
                                       bool rocketRange = false) {
     const auto &u = s.units.at(id);
@@ -196,13 +212,13 @@ std::map<ZoneId, std::vector<ZoneId>> flightPaths(const State &s, const Id &id, 
                 const auto owner = s.territories.at(to).possessor;
                 access = owner && (friendly(s, u.owner, *owner) || hostile(s, u.owner, *owner));
             }
-            if (paths.contains(to) || !access ||
+            if (paths.contains(to) || (!access && !(combat && !rocketRange && airborneEntry(s,u,to))) ||
                 (s.isWorld() && !rocketRange && !world::mayFlyOver(s,u.owner,z,to)))
                 continue;
             auto path = p;
             path.push_back(to);
             paths[to] = path;
-            q.push_back(to);
+            if (access) q.push_back(to); // War starts on the drop, never on overflight.
         }
     }
     return paths;
@@ -488,6 +504,7 @@ int damageDice(const State &s, const UnitState &u) {
     return 0;
 }
 int aaThreshold(const State &s, const BattleState &b) {
+    if (s.isWorld() && (str(b,"target_kind")=="city" || marked(b.flags,mark::rocket_mission))) return 3;
     return hasTechnology(s, b.attacker, knownTechnologies(s).heavy_strategic_bombers) ? 2 : 3;
 }
 void continueBombing(State &s, BattleState &b) {
@@ -648,6 +665,14 @@ std::vector<Id> targets(const State &s, ZoneId zone, const Id &kind) {
     }
     return r;
 }
+
+bool recallMission(const State& s,const BattleState& b) {
+    if (!s.isWorld()) return false;
+    const auto owner=s.territories.at(b.zone).possessor;
+    if (!owner || !hostile(s,b.attacker,*owner)) return true;
+    const auto available=targets(s,b.zone,str(b,"target_kind"));
+    return std::find(available.begin(),available.end(),str(b,"target"))==available.end();
+}
 } // namespace
 
 bool isAircraft(const State &s, const UnitState &u) {
@@ -692,7 +717,8 @@ FlightResult validateFlight(const State &s, const Id &id, const std::vector<Zone
     for (std::size_t i = 1; i < path.size(); ++i) {
         if (!adjacent(s, path[i - 1], path[i]))
             return {false, "Nonadjacent flight", cost};
-        if (!aircraftFlightAccess(s, u.owner, path[i], combat) ||
+        const bool drop=combat && attackDestination && i+1==path.size() && airborneEntry(s,u,path[i]);
+        if ((!drop && !aircraftFlightAccess(s, u.owner, path[i], combat)) ||
             (s.isWorld() && !world::mayFlyOver(s,u.owner,path[i-1],path[i])))
             return {false, "Overflight permission denied", cost};
         if (enemyFighter(s, u.owner, path[i]) && !(attackDestination && i + 1 == path.size()))
@@ -1347,9 +1373,12 @@ void applyCityBombDamage(State &s, ZoneId zone, int damage) {
         ledger[turnKey] = static_cast<int>(s.clock.playerTurnSerial + 1);
     }
     int max = 45;
-    for (const auto &[nation, capital] : s.politics.capitals)
-        if (capital == zone && s.nations.at(nation).powerStatus == "major")
-            max = 60;
+    if (s.isWorld() && world::option(s,"city_limit").asString()=="victory") {
+        if (node(s,zone).require("is_victory_city").asBool()) max=60;
+    } else {
+        for (const auto &[nation,capital]:s.politics.capitals)
+            if (capital==zone && s.nations.at(nation).powerStatus=="major") max=60;
+    }
     t.flags[mark::city_damage] = std::min(max, flag(t.flags, mark::city_damage) + damage);
     t.flags[mark::city_ipp_lost] = std::max(flag(t.flags, mark::city_ipp_lost), t.flags[mark::city_damage] / 20);
     if (t.flags[mark::city_damage] == max)
@@ -1360,8 +1389,10 @@ void applyRailBombDamage(State &s, ZoneId zone, ZoneId other, int damage) {
     require(damage >= 0, "Negative railroad damage");
     bool found = false;
     int cap = 1;
-    for (const auto &edge : node(s, zone).require("neighbors").asArray())
-        if (edge.require("neighbor_id").asString() == zoneName(s, other)) {
+    // Border terrain describes entry into the adjacent zone. Read the bombed side.
+    const auto from=s.isWorld()?other:zone, to=s.isWorld()?zone:other;
+    for (const auto &edge : node(s, from).require("neighbors").asArray())
+        if (edge.require("neighbor_id").asString() == zoneName(s, to)) {
             if (const auto *t = edge.find("border_terrain")) {
                 auto harsh = [&](const V &v) {
                     return v.isString() && v.asString() != "normal" && v.asString() != "river";
@@ -1511,7 +1542,8 @@ std::vector<Action> AirRules::actions(const State &s) const {
             return out;
         for (const auto &[id, b] : s.battles)
             if (marked(b.flags, mark::air_mission) && b.stage == "air_declared")
-                out.push_back(action(s, s.currentNation(), "air_begin_bombing", {{"battle", V(id)}}));
+                out.push_back(action(s,s.currentNation(),recallMission(s,b)?"air_recall_mission":"air_begin_bombing",
+                                     {{"battle",V(id)}}));
         for (const auto &[id, u] : s.units)
             if (isAircraft(s, u) && movementController(s, u.owner) && marked(u.turnFlags, mark::blitz_eligible) &&
                 (fighter(s, u) || u.type == knownUnitTypes(s).tactical_bomber) && u.movementRemaining.value_or(0) > 0) {
@@ -1681,6 +1713,10 @@ std::vector<Action> AirRules::actions(const State &s) const {
                         }
                 const auto owner =
                     s.territories.contains(zone) ? s.territories.at(zone).possessor : std::nullopt;
+                if (airborneEntry(s,u,zone) && flightKeepsLanding(s,id,path)) {
+                    out.push_back(action(s,s.currentNation(),"air_assault",{{"unit",id},{"path",zoneIds(s,path)}}));
+                    continue;
+                }
                 if (!owner || !hostile(s, u.owner, *owner) || !flightKeepsLanding(s, id, path))
                     continue;
                 if (bomber(s, u)) {
@@ -1789,6 +1825,7 @@ void AirRules::apply(State &s, const Action &a) const {
         const auto id = p.require("unit").asString();
         const auto zone = zoneNumber(s, p.require("zone").asString());
         auto &u = s.units.at(id);
+        recordBombing(s,u.owner,zone);
         u.commitments.insert(mark::attrition);u.movementRemaining = 0;
         BattleState b;
         b.id = "air_mission_" + std::to_string(++s.flags[mark::air_mission_sequence]);
@@ -1925,6 +1962,8 @@ void AirRules::apply(State &s, const Action &a) const {
         auto id = p.require("unit").asString();
         auto path = zoneNumbers(s, readIds(p.require("path")));
         require(validateFlight(s, id, path, true, true).allowed, "Invalid attack flight");
+        require(a.kind=="air_assault" || !airborneEntry(s,s.units.at(id),path.back()),
+                "Only an airborne assault may enter a neutral target");
         if (a.kind == "air_blitz") {
             require(marked(s.units.at(id).turnFlags, mark::blitz_eligible) &&
                         blitzPairValid(s, s.units.at(id), path.front(), path.back()),
@@ -1943,6 +1982,7 @@ void AirRules::apply(State &s, const Action &a) const {
         u.turnFlags.erase(mark::air_screening_ready);
         if (a.kind == "air_blitz")
             u.turnFlags.erase(mark::blitz_eligible);
+        if (a.kind=="air_bomb") recordBombing(s,u.owner,u.zone);
         u.commitments.insert(mark::air_combat);
         if (a.kind == "air_support" || a.kind == "air_escort") {
             auto &b = s.battles.at(p.require("battle").asString());
@@ -2024,6 +2064,7 @@ void AirRules::apply(State &s, const Action &a) const {
         b.attackers = {id};
         b.stage = "air_declared";
         b.flags[mark::air_mission] = 1;
+        recordBombing(s,u.owner,b.zone);
         b.flags[mark::rocket_mission] = 1;
         put(b, "target_kind", p.require("kind"));
         put(b, "target", p.require("target"));
@@ -2033,8 +2074,24 @@ void AirRules::apply(State &s, const Action &a) const {
     }
     const auto bid = p.require("battle").asString();
     auto &b = s.battles.at(bid);
-    if (a.kind == "air_begin_bombing") {
-        b.stage = "air_resolving";
+    if (a.kind=="air_begin_bombing" || a.kind=="air_recall_mission") {
+        b.stage="air_resolving";
+        if (recallMission(s,b)) {
+            for (const auto& name:b.attackers) if (s.units.contains(name)) {
+                auto& u=s.units.at(name);
+                if (isAircraft(s,u)) stamp(s,u);
+                else {
+                    u.turnFlags.erase(mark::rocket_launched);
+                    u.commitments.erase(mark::combat_move);
+                    u.commitments.erase(mark::attrition);
+                    u.movementRemaining=u.movementAllowance;
+                }
+            }
+            put(b,"air_stage","landing");
+            finishAirCombat(s,bid);
+            return;
+        }
+        if (s.isWorld()) b.defender=*s.territories.at(b.zone).possessor;
         if (b.attacker == knownNations(s).japan &&
             marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, b.zone))) &&
             !marked(s.nations.at(nationNumber(s, "japan")).turnFlags, mark::surprise_attack_used)) {
