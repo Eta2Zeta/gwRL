@@ -27,8 +27,10 @@ and 15 in the campaign.
 
 ## Table choices
 
-`loadWorld` in `src/world/setup.cpp` keeps table choices with the saved game.
-They are provisional interpretations. The printed map stays unchanged.
+[Table rulings](rulings.json) lists each default, alternative and source
+reference. `loadWorld` checks these choices and keeps them with the save.
+Each open entry in the [clarification register](../../rules/clarifications.md)
+has a setting. The printed map stays unchanged.
 
 - `islands` assigns the six colonies to FEC by default (Terrain Glossary p3).
   Choose Great Britain for any subset (RCL-116).
@@ -47,6 +49,21 @@ They are provisional interpretations. The printed map stays unchanged.
 national exceptions. `world::catalog` expands the common rows of the
 [shared catalog](../../catalog/gw36_v43/build_charts.json) at load time.
 The training catalog stays fixed.
+
+The world game treats 7+, 8+ and 9+ as minimum research rolls (RB p45).
+The host can reverse that comparison. The first invasion by a foreign
+major power opens Chinese truce negotiations even when China declared
+war first. The campaign keeps its existing comparison and truce trigger
+(Q-027, Q-028).
+
+Other disputed defaults keep the printed Istanbul ports separate, enforce
+the one-militia limit in non-original Chinese holdings and allow defending
+submarines to refuse ordinary hits. Attrition alone cannot start a war.
+A Japanese declaration triggers the US China bonus. Vichy cannot attack
+Free French ships in another Ally’s port. A patrolling fighter in the
+approach sea takes no part in the port battle. Troops unable to leave a
+compulsorily liberated territory are eliminated (RCL-049, 077–079,
+083–085, 112).
 
 ## National turns
 

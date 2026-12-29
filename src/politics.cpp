@@ -594,6 +594,8 @@ void captureLand(State& s,NationId attacker,ZoneId zone,const NumberSet<NationId
     if (joint) recipient=s.currentNation();
     if(!joint && original!=attacker&&s.nations.at(original).powerStatus=="major"&&s.nations.at(original).alliance==s.nations.at(attacker).alliance&&!s.politics.surrendered.contains(original))recipient=original;
     changePossession(s,zone,recipient,recipient==attacker?PossessionCause::Capture:PossessionCause::Liberation,attacker);
+    if (s.isWorld() && recipient!=attacker && !politicallyFriendly(s,attacker,recipient))
+        world::requireLiberationExit(s,attacker,zone);
     // RB 10.10.1 lets an outside Major Power give conquered Chinese land to a
     // Chinese faction; the CCP and KMT themselves simply keep what they conquer.
     if(recipient==attacker&&attacker!= knownNations(s).ccp&&attacker!= knownNations(s).kmt&&s.nations.at(attacker).powerStatus=="major"&&
@@ -710,8 +712,18 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
         s.world["oil_lost"]=world::num(std::min(3,world::get(s,"oil_lost")+1));
     }
     if(invasion) {
+        if (s.isWorld() && isNation(s,attacker,"japan") && !world::get(s,"japan_china_war") &&
+            (newChinaDeclaration || world::option(s,"china_income").asString()=="attack"))
+            world::japaneseChinaBonus(s);
         s.politics.foreignChinaWarPending=true;s.politics.chinaInvader=attacker;
-        if(newChinaDeclaration)s.politics.pending["truce_foreign_declaration"]=V(true);
+        bool truce=newChinaDeclaration;
+        if (s.isWorld() && s.nations.at(attacker).powerStatus=="major") {
+            const auto& timing=world::option(s,"truce").asString();
+            const auto key="invasion:"+nationName(s,attacker);
+            truce=timing=="first"?!world::get(s,key):timing=="always"||newChinaDeclaration;
+            s.world[key]=world::num(1);
+        }
+        if(truce)s.politics.pending["truce_foreign_declaration"]=V(true);
         for(auto& [id,n]:s.nations)if(chinaInvasionTarget(s,attacker,id,n))warPair(s,attacker,id);
     }
 }

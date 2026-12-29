@@ -10,7 +10,8 @@ Double-click [Host World.command](../../Host%20World.command) in the repository
 and choose local or online. The launcher builds the engine if necessary, opens
 a private host page and keeps this room’s saves on your Mac.
 
-1. Pick two to six seats, assign the nations and review table choices. The
+1. Pick two to six seats, assign the nations and review the
+   [table choices](../../game_content/scenarios/world_1936/rulings.json). The
    printed seat chart starts at three (RB §2.1 p18). Two seats put the Allies
    and Comintern under one player, with separate turns and scores.
 2. Select **Create table and invitations**. In online mode, wait for the

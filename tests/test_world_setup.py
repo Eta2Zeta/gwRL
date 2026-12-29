@@ -38,6 +38,18 @@ class WorldSetupTests(unittest.TestCase):
             a, b = board["positions"][z]
             self.assertLess((x-a)**2 + (y-b)**2, 75**2, z)
 
+    def test_all_unsettled_map_and_game_rulings_have_host_choices(self):
+        choices = read(WORLD / "rulings.json")
+        covered = {v["source"] for v in choices.values()}
+        for entry in choices.values():
+            self.assertIn(entry["default"], entry["options"])
+            self.assertGreaterEqual(len(entry["options"]), 2)
+            self.assertTrue(entry["label"] and entry["group"])
+        register = (CONTENT / "rules/clarifications.md").read_text(encoding="utf-8")
+        for line in register.splitlines():
+            if line.startswith("| [RCL-") and "| Open |" in line:
+                self.assertIn(line.split("]")[0][3:], covered)
+
     def test_monroe_markers_are_unique_seas(self):
         ids = self.setup["monroe_seas"]
         self.assertEqual(len(set(ids)), 32)

@@ -43,7 +43,59 @@ bool militiaAttack(const State& s,NationId n,ZoneId z) {
     return pairs>0;
 }
 
+void requireLiberationExit(State& s,NationId attacker,ZoneId z) {
+    for (const auto& [id,u]:s.units)
+        if (u.owner==attacker && u.zone==z && !u.carriedBy && unitClass(s,u,knownUnitClasses(s).land))
+            s.world["liberation:"+id]=zoneName(s,z);
+}
+
 namespace {
+bool exitOrders(const State& s,std::vector<Action>& out) {
+    if (s.clock.phase!=Phase::NonCombatMovement) return false;
+    std::set<Id> waiting;
+    for (const auto& [key,value]:s.world) if (key.starts_with("liberation:")) {
+        const auto id=key.substr(11);
+        if (s.units.contains(id)) {
+            const auto& u=s.units.at(id);
+            if (!u.carriedBy && value.asString()==zoneName(s,u.zone) && !friendlyLand(s,u.owner,u.zone))
+                waiting.insert(id);
+        }
+    }
+    if (waiting.empty()) return false;
+    out.clear();
+    for (const auto& id:waiting) {
+        const auto& u=s.units.at(id);
+        const auto& actor=nationName(s,u.owner);
+        State view=s.clone();
+        view.units.at(id).turnFlags[mark::must_withdraw_from_chinese_gift]=1;
+        for (auto next:mapNeighbors(s,u.zone)) if (s.territories.contains(next) &&
+            validateRoute(view,{id,{u.zone,next},MovementMode::Ordinary,false}).allowed)
+            out.push_back(choice(s,actor,"leave_liberated",{{"unit",id},{"zone",zoneName(s,next)}}));
+        for (const auto& [ship,v]:s.units)
+            if (unitClass(s,v,knownUnitClasses(s).naval_transport) && navalLoadAllowed(view,ship,id))
+                out.push_back(choice(s,actor,"board_after_liberation",{{"unit",id},{"transport",ship}}));
+    }
+    if (out.empty()) for (const auto& id:waiting) {
+        const auto& u=s.units.at(id);
+        const auto& actor=nationName(s,u.owner);
+        if (option(s,"stranded").asString()=="relocate") {
+            const auto& distance=s.definition->indexedGeography->hopDistances.at(u.zone.index());
+            int nearest=10000;
+            for (const auto& [z,t]:s.territories)
+                if (friendlyLand(s,u.owner,z) && distance.at(z.index())>0)
+                    nearest=std::min(nearest,int(distance.at(z.index())));
+            if (nearest!=10000) {
+                for (const auto& [z,t]:s.territories)
+                    if (friendlyLand(s,u.owner,z) && distance.at(z.index())==nearest)
+                        out.push_back(choice(s,actor,"leave_liberated",{{"unit",id},{"zone",zoneName(s,z)}}));
+                continue;
+            }
+        }
+        out.push_back(choice(s,actor,"stranded_loss",{{"unit",id}}));
+    }
+    return true;
+}
+
 bool clashZone(const State& s,NationId attacker,ZoneId from,ZoneId to) {
     const auto enemy=s.territories.at(to).possessor;
     if (!enemy || s.territories.at(from).possessor!=attacker || *enemy==attacker ||
@@ -190,6 +242,7 @@ std::optional<ZoneId> sovietTarget(const State& s,const Action& a) {
 } // namespace
 
 void operationMenu(const State& s,std::vector<Action>& out) {
+    if (exitOrders(s,out)) return;
     const auto& who=slot(s);
     if (!active(s,s.currentNation()) || s.flags.value(mark::immediate_naval_battles) ||
         s.flags.value(mark::immediate_land_battles)) return;
@@ -221,7 +274,18 @@ void operationMenu(const State& s,std::vector<Action>& out) {
 }
 
 bool operationAction(State& s,const Action& a) {
-    if (a.kind=="world_border_clash") addClash(s,a);
+    if (in(a.kind,{"world_leave_liberated","world_board_after_liberation","world_stranded_loss"})) {
+        const auto& id=field(a,"unit");
+        auto& u=s.units.at(id);
+        s.world.erase("liberation:"+id);
+        if (a.kind=="world_stranded_loss") removePoliticalUnits(s,{id});
+        else {
+            if (a.kind=="world_board_after_liberation") attachCargo(s,field(a,"transport"),id);
+            else u.zone=zone(s,field(a,"zone"));
+            u.route.push_back(u.zone);
+            u.movementRemaining=0;
+        }
+    } else if (a.kind=="world_border_clash") addClash(s,a);
     else if (a.kind=="world_scorch_facility") scorch(s,field(a,"facility"));
     else if (a.kind=="world_scorch_rail") scorch(s,field(a,"rail"));
     else if (a.kind=="world_blitzkrieg") s.world["blitzkrieg"]=num(round(s));
@@ -267,6 +331,8 @@ void afterSequence(State& s) {
 }
 void operationsEnd(State& s) {
     if (slot(s)=="france" && done(s,"france_mobilizing") && atWar(s,"france")) increment(s,"france_war_turns");
-    std::erase_if(s.world,[](const auto& item) { return item.first.starts_with("clashed:"); });
+    std::erase_if(s.world,[](const auto& item) {
+        return item.first.starts_with("clashed:") || item.first.starts_with("liberation:");
+    });
 }
 } // namespace game::campaign::world

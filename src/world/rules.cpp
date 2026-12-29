@@ -115,6 +115,12 @@ public:
         if (s.clock.incomeCollected) return true;
         if (s.clock.phase==Phase::Combat && rangingRaids(s)) return false;
         if (s.clock.phase==Phase::PlaceUnits && mandatoryExpedition(s)) return false;
+        if (s.clock.phase==Phase::NonCombatMovement) {
+            for (const auto& [key,name]:s.world) if (key.starts_with("liberation:") && s.units.contains(key.substr(11))) {
+                const auto& u=s.units.at(key.substr(11));
+                if (!u.carriedBy && name.asString()==zoneName(s,u.zone) && !friendlyLand(s,u.owner,u.zone)) return false;
+            }
+        }
         if (active(s,s.currentNation()) && !base->phaseComplete(s)) return false;
         const auto phase=s.clock.phase;
         if (phase==Phase::Production || phase==Phase::PlaceUnits) {

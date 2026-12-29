@@ -212,7 +212,9 @@ int militiaAllowance(const State &s, NationId nation, ZoneId zone) {
     if (!ownsHeld(s, nation, zone))
         return 0;
     const int limit = std::max(1, effectiveTerritorialIpp(s, zone));
-    int left = std::min(limit, originalNation(s, zone) == nation ? limit : 1) -
+    const bool decentralized=s.isWorld() && world::option(s,"chinese_militia").asString()=="value" &&
+        decentralizedProduction(s,nation) && chineseHomeCountry(s,zone);
+    int left = std::min(limit, originalNation(s, zone) == nation || decentralized ? limit : 1) -
                value(s.nations.at(nation).turnFlags, MarkKey(mark::economy_militia_placed, zoneName(s, zone)));
     if (s.nations.at(nation).powerStatus == "major" && !home(s, nation, zone)) {
         int present = 0;
@@ -988,7 +990,9 @@ bool applyEconomyChance(State &s, const ChanceRequest &request, const ChanceOutc
     auto &n = s.nations.at(researcher);
     auto &stage = n.technologyStages[tech];
     const int face = effectiveResults(request, outcome).at(0);
-    if (face <= s.definition->catalog->technology(tech).thresholds.at(static_cast<std::size_t>(stage))) {
+    const auto threshold=s.definition->catalog->technology(tech).thresholds.at(static_cast<std::size_t>(stage));
+    const bool high=s.isWorld() && world::option(s,"research").asString()=="high";
+    if (high ? face>=threshold : face<=threshold) {
         ++stage;
         if (stage == 4)
             for (auto &[id, u] : s.units)

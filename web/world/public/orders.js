@@ -108,7 +108,7 @@ export function describe(meta,state,action) {
         const level=state.nations[a.nation]?.technology[p.technology]||0;
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
-        if(target)cost="≤ "+target+" / 12";
+        if(target)cost=(state.highResearch?"≥ ":"≤ ")+target+" / 12";
     }else if(k==="world_propose_overlord"){
         title="Operation Overlord · "+fmt(p.zone);
         detail.push("Invite the British Commonwealth to a joint landing");

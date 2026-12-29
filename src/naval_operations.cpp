@@ -152,9 +152,19 @@ bool landingAfter(const State &s, const Id &id, const std::vector<ZoneId> &path)
   return airFlightKeepsLandings(s, id, path);
 }
 std::vector<Id> portDefenders(const State &s, const Id &facility,
-                              NationId owner) {
+                              NationId owner,ZoneId water) {
   std::vector<Id> out;
   const auto &f = s.facilities.at(facility);
+  const auto site=s.territories.at(f.zone).possessor;
+  if (s.isWorld() && isNation(s,owner,"vichy") && !isNation(s,site,"free_france") &&
+      world::option(s,"vichy_ports").asString()=="forbid") return {};
+  if (s.isWorld() && world::option(s,"port_patrol").asString()!="ignore")
+    for (const auto& [id,u]:s.units)
+      if (u.zone==water && hostile(s,owner,u.owner) && unitClass(s,u,knownUnitClasses(s).fighter) &&
+          onMaritimeAirPatrol(s,u)) {
+        if (world::option(s,"port_patrol").asString()=="screen") return {};
+        out.push_back(id);
+      }
   for (const auto &[id, u] : s.units)
     if ((hostile(s, owner, u.owner) || (s.isWorld() && isNation(s,owner,"great_britain") &&
         isNation(s,u.owner,"vichy"))) &&
@@ -719,7 +729,7 @@ std::vector<Action> navalOperationActions(const State &s) {
             if (std::find(accesses.begin(), accesses.end(), zone) ==
                 accesses.end())
               continue;
-            const auto defenders = portDefenders(s, fid, u.owner);
+            const auto defenders = portDefenders(s, fid, u.owner, zone);
             if (std::none_of(
                     defenders.begin(), defenders.end(),
                     [&](const Id &d) { return ship(s, s.units.at(d)); }))
@@ -838,7 +848,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
       const auto facility = a.parameters.require("facility").asString();
       options["facility"] = V(facility);
       options["sea"] = V(waterName);
-      options["defenders"] = ids(portDefenders(s, facility, owner));
+      options["defenders"] = ids(portDefenders(s, facility, owner, water));
     }
     registerNavalBattle(s, water, owner, {id}, {{id, origin}}, V(options));
     return true;
@@ -1099,7 +1109,9 @@ bool applyNavalOperationChance(State &s, const ChanceRequest &r,
       removePoliticalUnits(s, {r.continuation});
     else {
       auto &u = s.units.at(r.continuation);
-      u.owner = nationNumber(s, r.nation);
+      const auto claimant = s.isWorld() && s.territories.contains(u.zone) ?
+          s.territories.at(u.zone).possessor : std::nullopt;
+      u.owner = claimant.value_or(nationNumber(s,r.nation));
       u.gameFlags.erase(MarkKey(mark::captured_port_pending, r.nation));
       if (flag(u.gameFlags, mark::skeleton_crew_until_own_turn) ||
           flag(u.gameFlags, mark::skeleton_crew))

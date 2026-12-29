@@ -18,30 +18,18 @@ std::string bytes(const std::filesystem::path& path) {
     return {std::istreambuf_iterator<char>(in), {}};
 }
 
-O settings(const O& input, const V& setup) {
-    O values{{"islands","fec"}, {"australia","asia"}, {"rivers","transfer"},
-             {"panama","north_america"}, {"island_rail","asia"},
-             {"arctic","bonus"}, {"escort_blockade","exclude"},
-             {"danish","warships"}, {"approaches","separate"},
-             {"free_french_interdiction","no"}, {"attacked_raider","eligible"},
-             {"escort_fire","once"}, {"interdiction","sender"},
-             {"barbarossa_bombing","exclude"}, {"barbarossa_blitz","first"},
-             {"rhine_clash","pact"}, {"dadao_timing","immediate"}, {"shared_aid","now"}};
-    const std::map<Id,std::set<Id>> choices{
-        {"islands",{"fec","great_britain"}}, {"australia",{"asia","separate","none"}},
-        {"rivers",{"transfer","continuous"}}, {"panama",{"north_america","south_america"}},
-        {"island_rail",{"asia","none"}}, {"arctic",{"bonus","uncapped"}},
-        {"escort_blockade",{"exclude","include"}}, {"danish",{"warships","western"}},
-        {"approaches",{"separate","joint"}}, {"free_french_interdiction",{"no","yes"}},
-        {"attacked_raider",{"eligible","blocked"}}, {"escort_fire",{"once","each"}},
-        {"interdiction",{"sender","alliance"}}, {"barbarossa_bombing",{"exclude","include"}},
-        {"barbarossa_blitz",{"first","both"}}, {"rhine_clash",{"pact","poland"}}, {"dadao_timing",{"immediate","end"}},
-        {"shared_aid",{"now","next"}}};
+O settings(const O& input,const V& setup,const V& catalog) {
+    O values;
+    for (const auto& [name,spec]:catalog.asObject()) {
+        const auto& value=spec.require("default");
+        if (!spec.require("options").find(value.asString())) throw std::runtime_error("Missing table default");
+        values[name]=value;
+    }
     for (const auto& zone : setup.require("islands_pending_ruling").asArray())
         values[zone.asString()] = "fec";
     for (const auto& [key,v] : input) {
         if (!values.contains(key) || !v.isString() ||
-            !choices.at(choices.contains(key) ? key : "islands").contains(v.asString()))
+            !catalog.require(catalog.find(key)?key:"islands").require("options").find(v.asString()))
             throw std::runtime_error("Unknown table choice: " + key);
         values[key] = v;
     }
@@ -92,10 +80,13 @@ void berthStartingFleets(State& s) {
 void infrastructure(State& s) {
     for (const auto& [id,source] : s.definition->geography.require("facilities").asObject()) {
         const auto& t = source.require("type").asString();
+        if (id=="facility_istanbul_major_port_black_sea" && option(s,"istanbul").asString()=="one") continue;
         FacilityState f;
         f.id = id;
         f.type = facilityTypeNumber(s,t == "airfield" ? "airbase" : t);
         f.zone = zoneNumber(s,source.require("land_id").asString());
+        if (id=="facility_istanbul_major_port_aegean" && option(s,"istanbul").asString()=="one")
+            f.flags[MarkKey(mark::border,"sea_m10")]=1;
         s.facilities.emplace(id,std::move(f));
     }
     for (const auto& [a,territory] : s.territories)
@@ -162,7 +153,7 @@ State loadWorld(const std::filesystem::path& directory, const json::Value::Objec
     for (const auto& [key,row] : sources.asObject())
         if (contentDigest(bytes(root/row.require("path").asString())) != row.require("sha256").asString())
             throw std::runtime_error("Stale national setup: "+key);
-    const auto choices = settings(input,config);
+    const auto choices=settings(input,config,json::parseFile(directory/"rulings.json"));
     const auto mapData = bytes(root/"game_content/maps/gw36_manual_map.json");
     const auto home = json::parseFile(root/"game_content/maps/gw36_nation_home_country.json");
     if (home.require("_meta").require("source_map_sha256").asString() != contentDigest(mapData))

@@ -945,7 +945,7 @@ void accountsAndResearch(State s) {
     worldRules()->beginTurn(s);
     Engine e(s,worldRules(),14);
     const auto tech="improved_logistics";
-    e.setDiceTapeForTesting({1});
+    e.setDiceTapeForTesting({12});
     play(e,"economy_research","great_britain",{{"technology",tech}});
     e.resolveChance();
     for (auto name:{"great_britain","fec","anzac"}) {
@@ -1123,6 +1123,100 @@ void firstRound(const State& s) {
 }
 
 
+void tableRulings(State s,bool alternate) {
+    const auto hk=zoneNumber(s,"land_hong_kong");
+    const auto japan=nationNumber(s,"japan"),kmt=nationNumber(s,"kmt");
+    const auto germany=nationNumber(s,"germany");
+    check(s.facilities.contains("facility_istanbul_major_port_black_sea")!=alternate,"Istanbul facility count");
+    check(navalFacilitySeaZones(s,"facility_istanbul_major_port_aegean").size()==(alternate?2:1),"Istanbul coasts");
+    conflict(s,"japan","kmt");
+    conflict(s,"japan","ccp");
+    auto pacific=s;
+    moveClock(pacific,2,3,Phase::CombatMovement);
+    recordLandAttack(pacific,japan,zoneNumber(s,"land_china_nanking"));
+    check(income(pacific,"usa")==6+(alternate?5:0),"China declaration bonus");
+    const auto& rules=*s.definition->catalog;
+    for (const Id id:{"radar","improved_logistics","strategic_rockets"}) {
+        const auto tech=technologyNumber(s,id);
+        const auto goal=rules.technology(tech).thresholds[0];
+        for (int die=1;die<=12;++die) {
+            auto attempt=s;
+            ChanceRequest r;
+            r.purpose="economy_research:"+id;r.nation="germany";r.dice={DieSpec{}};
+            ChanceOutcome o;o.faces={{die}};
+            applyEconomyChance(attempt,r,o);
+            check(attempt.nations.at(germany).technologyStages.at(tech)==int(alternate?die<=goal:die>=goal),
+                  "Wrong research threshold "+id);
+        }
+    }
+    auto policy=s;
+    addUnit(policy,"germany","advanced_artillery","land_ger_western_germany","declaration");
+    moveClock(policy,2,0,Phase::CombatMovement);
+    Engine gun(policy,worldRules(),45);
+    if (alternate) {
+        play(gun,"land_declare_attrition","germany",{{"zone","land_neu_belgium"}});
+        check(gun.state().nations.at(germany).atWarWith.contains(nationNumber(s,"belgium")),
+              "Attrition did not declare war");
+    } else check(!offered(gun,"land_declare_attrition"),"Unexpected attrition declaration");
+
+    auto liberation=s;
+    const auto id=addUnit(liberation,"kmt","airborne_infantry","land_hong_kong","glider");
+    liberation.units.at(id).movementRemaining=0;
+    liberation.territories.at(hk).possessor=japan;
+    moveClock(liberation,2,7,Phase::Combat);
+    captureLand(liberation,kmt,hk,{});
+    check(liberation.territories.at(hk).possessor==nationNumber(liberation,"fec"),"No compulsory liberation");
+    liberation.clock.phase=Phase::NonCombatMovement;
+    Engine exit(liberation,worldRules(),17);
+    check(!offered(exit,"end_phase"),"Stranded troops bypassed withdrawal");
+    play(exit,alternate?"world_leave_liberated":"world_stranded_loss");
+    check(exit.state().units.contains(id)==alternate && offered(exit,"end_phase"),"Wrong stranded resolution");
+
+    auto red=s;
+    const auto city=zoneNumber(s,"land_china_nanking");
+    red.territories.at(city).possessor=nationNumber(s,"ccp");
+    shipment(red,"ccp","militiaA");shipment(red,"ccp","militiaB");
+    for (const Id project:{"militiaA","militiaB"})red.construction.at(project).type=knownUnitTypes(s).militia;
+    moveClock(red,2,1,Phase::PlaceUnits);
+    Engine levies(red,worldRules(),26);
+    play(levies,"economy_place","ccp",{{"project","militiaA"},{"zone","land_china_nanking"}});
+    bool second=false;
+    for(const auto& a:levies.legalActions()) if(a.kind=="economy_place" && a.parameters.find("zone") &&
+        a.parameters.require("zone").asString()=="land_china_nanking") second=true;
+    check(second==alternate,"Chinese militia limit");
+    auto contact=s;
+    const auto ship=addUnit(contact,"germany","destroyer","sea_a43","fleet");
+    const auto sub=addUnit(contact,"great_britain","submarine","sea_a43","patrol");
+    conflict(contact,"germany","great_britain");
+    moveClock(contact,2,0,Phase::Combat);
+    registerNavalBattle(contact,zoneNumber(s,"sea_a43"),germany,{ship},{},V(O{{"defenders",A{sub}},{"no_scramble",true}}));
+    Engine submarine(contact,worldRules(),82);
+    play(submarine,"naval_begin_battle");
+    check(offered(submarine,"naval_sub_protected")!=alternate,"Defending submarine protection");
+
+    auto east=s;
+    ensureDadao(east);
+    addUnit(east,"dadao","infantry","land_manchuria_northern","occupation");
+    conflict(east,"japan","usa");
+    moveClock(east,3,3,Phase::CombatMovement);
+    worldRules()->settle(east);
+    check(controlledBy(east,nationNumber(s,"dadao"),japan)==alternate,"Dadao timing");
+}
+
+void variedRulings(const State& s) {
+    tableRulings(s,false);
+    auto table=game::json::parseFile(directory/"rulings.json");
+    O changed;
+    for (const auto& [id,spec]:table.asObject()) {
+        check(option(s,id).asString()==spec.require("default").asString(),"Default drift: "+id);
+        for (const auto& [value,label]:spec.require("options").asObject())
+            if(value!=option(s,id).asString()) changed[id]=value;
+    }
+    auto alternative=loadWorld(directory,changed);
+    for (const auto& [id,v]:changed) check(option(alternative,id).asString()==v.asString(),"Choice lost: "+id);
+    tableRulings(alternative,true);
+}
+
 void choices(const State& s) {
     auto changed=loadWorld(directory,{{"land_fiji","great_britain"},{"australia","separate"},{"rivers","continuous"}});
     check(originalNation(changed,zoneNumber(changed,"land_fiji"))==nationNumber(changed,"great_britain"),
@@ -1142,6 +1236,7 @@ int main() {
         auto s=loadWorld(directory);
         setupAndRestore(s);
         choices(s);
+        variedRulings(s);
         accountsAndResearch(s);
         convoyRaids(s);
         supplyTests(s);

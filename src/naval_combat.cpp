@@ -432,7 +432,8 @@ void prepareSubmarines(State& s, BattleState& b) {
             if (operational(s, b, id) && sub(s, s.units.at(id)) && !object(b, "naval_submarine_choices").contains(id)) {
                 std::vector<Action> options;
                 if (!mapPresent) options.push_back(action(s, s.units.at(id).owner, "naval_sub_decline", {{"battle", V(b.id)}, {"unit", V(id)}}));
-                options.push_back(action(s, s.units.at(id).owner, "naval_sub_protected", {{"battle", V(b.id)}, {"unit", V(id)}}));
+                if (!s.isWorld() || world::option(s,"subs").asString()=="protected" || mapPresent)
+                    options.push_back(action(s, s.units.at(id).owner, "naval_sub_protected", {{"battle", V(b.id)}, {"unit", V(id)}}));
                 options.push_back(action(s, s.units.at(id).owner, "naval_sub_unprotected", {{"battle", V(b.id)}, {"unit", V(id)}}));
                 decision(s, b, s.units.at(id).owner, "naval_submarine_participation", std::move(options)); return;
             }

@@ -1,0 +1,285 @@
+{
+  "islands": {
+    "group": "Map",
+    "label": "Six Pacific colonies",
+    "source": "RCL-116",
+    "default": "fec",
+    "options": {
+      "fec": "Far East Command",
+      "great_britain": "Great Britain"
+    }
+  },
+  "australia": {
+    "group": "Map",
+    "label": "Australian strategic rail",
+    "source": "RCL-117",
+    "default": "asia",
+    "options": {
+      "asia": "Share Asia’s allowance",
+      "separate": "Separate · 1 per turn",
+      "none": "No strategic rail"
+    }
+  },
+  "rivers": {
+    "group": "Map",
+    "label": "River transfers within a zone",
+    "source": "Q-044",
+    "default": "transfer",
+    "options": {
+      "transfer": "Allow transfers",
+      "continuous": "Require one channel"
+    }
+  },
+  "panama": {
+    "group": "Transport",
+    "label": "Rail built in Panama",
+    "source": "RB §11.2 p74",
+    "default": "north_america",
+    "options": {
+      "north_america": "North America",
+      "south_america": "South America"
+    }
+  },
+  "island_rail": {
+    "group": "Transport",
+    "label": "East Indies and New Guinea rail",
+    "source": "RB §11.2 p74",
+    "default": "asia",
+    "options": {
+      "asia": "Asia",
+      "none": "No strategic rail"
+    }
+  },
+  "danish": {
+    "group": "Transport",
+    "label": "Soviet and German ships in neutral Danish Straits",
+    "source": "RB §1.8 p14",
+    "default": "warships",
+    "options": {
+      "warships": "Warships only",
+      "western": "Allow transports too"
+    }
+  },
+  "istanbul": {
+    "group": "Transport",
+    "label": "Major ports in Istanbul",
+    "source": "RCL-083",
+    "default": "printed",
+    "options": {
+      "printed": "Two separate ports",
+      "one": "One port on both seas"
+    }
+  },
+  "approaches": {
+    "group": "Supply",
+    "label": "Lend-lease through partly blockaded ports",
+    "source": "RCL-099",
+    "default": "separate",
+    "options": {
+      "separate": "Check each entrance",
+      "joint": "Check the whole port"
+    }
+  },
+  "shared_aid": {
+    "group": "Supply",
+    "label": "Lent militia upgrade on a shared turn",
+    "source": "RCL-051",
+    "default": "now",
+    "options": {
+      "now": "Use this turn",
+      "next": "Wait for next turn"
+    }
+  },
+  "free_french_interdiction": {
+    "group": "Supply",
+    "label": "Free France can interdict at peace",
+    "source": "RCL-082",
+    "default": "no",
+    "options": {
+      "no": "No",
+      "yes": "Yes"
+    }
+  },
+  "attacked_raider": {
+    "group": "Supply",
+    "label": "Attacked raiding battlecruiser",
+    "source": "RCL-064",
+    "default": "eligible",
+    "options": {
+      "eligible": "May interdict",
+      "blocked": "Cannot interdict"
+    }
+  },
+  "escort_fire": {
+    "group": "Supply",
+    "label": "Escort fire against interdiction",
+    "source": "RCL-086",
+    "default": "once",
+    "options": {
+      "once": "Once per escort",
+      "each": "Once per interdicting unit"
+    }
+  },
+  "interdiction": {
+    "group": "Supply",
+    "label": "Who stops sending aid after interdiction?",
+    "source": "RB §8.7 p52",
+    "default": "sender",
+    "options": {
+      "sender": "The sender",
+      "alliance": "The sender’s alliance"
+    }
+  },
+  "arctic": {
+    "group": "Naval combat",
+    "label": "Soviet Arctic convoy line",
+    "source": "USSR p3",
+    "default": "bonus",
+    "options": {
+      "bonus": "Income bonus only",
+      "uncapped": "Allow uncapped raids"
+    }
+  },
+  "escort_blockade": {
+    "group": "Naval combat",
+    "label": "Escorts count toward a blockade",
+    "source": "RCL-033",
+    "default": "exclude",
+    "options": {
+      "exclude": "No",
+      "include": "Yes"
+    }
+  },
+  "subs": {
+    "group": "Naval combat",
+    "label": "Submarines joining a defense",
+    "source": "RCL-078",
+    "default": "protected",
+    "options": {
+      "protected": "May refuse ordinary hits",
+      "exposed": "Accept ordinary hits"
+    }
+  },
+  "port_patrol": {
+    "group": "Naval combat",
+    "label": "Enemy fighter on a port approach",
+    "source": "RCL-112",
+    "default": "ignore",
+    "options": {
+      "ignore": "Does not participate",
+      "screen": "Clear it first",
+      "fight": "Joins the defense"
+    }
+  },
+  "vichy_ports": {
+    "group": "Naval combat",
+    "label": "Vichy attack on Free French ships in another Ally’s port",
+    "source": "RCL-085",
+    "default": "forbid",
+    "options": {
+      "forbid": "Not allowed",
+      "allow": "Allowed"
+    }
+  },
+  "barbarossa_bombing": {
+    "group": "Land combat",
+    "label": "Soviet one-zone reply after Barbarossa",
+    "source": "RCL-081",
+    "default": "exclude",
+    "options": {
+      "exclude": "Exclude strategic bombing",
+      "include": "Include strategic bombing"
+    }
+  },
+  "barbarossa_blitz": {
+    "group": "Land combat",
+    "label": "Barbarossa during Blitzkrieg",
+    "source": "RCL-095",
+    "default": "first",
+    "options": {
+      "first": "First sequence only",
+      "both": "Both sequences"
+    }
+  },
+  "rhine_clash": {
+    "group": "Land combat",
+    "label": "German–French border clashes",
+    "source": "RB §10.5.2 p65",
+    "default": "pact",
+    "options": {
+      "pact": "Pact and attack on Poland",
+      "poland": "Attack on Poland alone"
+    }
+  },
+  "attrition_dow": {
+    "group": "Land combat",
+    "label": "Attrition opens war on a minor power",
+    "source": "RCL-079",
+    "default": "no",
+    "options": {
+      "no": "No",
+      "yes": "Yes"
+    }
+  },
+  "stranded": {
+    "group": "Land combat",
+    "label": "Stranded troops after compulsory liberation",
+    "source": "RCL-049",
+    "default": "remove",
+    "options": {
+      "remove": "Eliminate",
+      "relocate": "Nearest friendly land"
+    }
+  },
+  "dadao_timing": {
+    "group": "China",
+    "label": "Dadao when Japan fights China and a major power",
+    "source": "RCL-114",
+    "default": "immediate",
+    "options": {
+      "immediate": "Align immediately",
+      "end": "End of Japanese combat"
+    }
+  },
+  "chinese_militia": {
+    "group": "China",
+    "label": "Militia placed outside original Chinese holdings",
+    "source": "RCL-077",
+    "default": "one",
+    "options": {
+      "one": "One per turn",
+      "value": "Use the zone’s IPP limit"
+    }
+  },
+  "china_income": {
+    "group": "China",
+    "label": "US bonus if China declared war first",
+    "source": "RCL-084",
+    "default": "declared",
+    "options": {
+      "declared": "Only a new Japanese declaration",
+      "attack": "First Japanese attack"
+    }
+  },
+  "research": {
+    "group": "Production",
+    "label": "Research succeeds on",
+    "source": "Q-028 · RB p45",
+    "default": "high",
+    "options": {
+      "high": "Chart threshold or higher",
+      "low": "Threshold or lower"
+    }
+  },
+  "truce": {
+    "group": "China",
+    "label": "Offer the Chinese truce",
+    "source": "Q-027",
+    "default": "first",
+    "options": {
+      "first": "First foreign invasion",
+      "declaration": "When a new war starts",
+      "always": "Each invasion until settled"
+    }
+  }
+}

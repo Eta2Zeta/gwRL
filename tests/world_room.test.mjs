@@ -45,7 +45,9 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/start",admin,{count:3,seats:{...distribution(3),fec:1}})).status,400);
     assert.equal((await call(local,"/api/start",admin,{count:3,settings:{unknown:"x"}})).status,400);
     assert.equal((await call(local,"/api/lobby",admin)).data.config,null);
-    const lobby=await call(local,"/api/start",admin,{count:4,settings:{australia:"separate"}});
+    const meta=(await call(local,"/api/meta",admin)).data;
+    const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
+    const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one"}});
     assert.equal(lobby.status,200);
     const invitation=lobby.data.players[0].invite;
     const claim=await call(local,"/api/claim",null,{invite:invitation,name:"Anna"},playerRoute);
@@ -60,7 +62,10 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(view.data.actingSeat,1);
     assert.deepEqual(view.data.snapshot.world.player_seats,distribution(4));
     assert.equal(view.data.config.settings.australia,"separate");
+    assert.equal(view.data.config.settings.istanbul,"one");
+    assert(!view.data.snapshot.facilities.facility_istanbul_major_port_black_sea);
     assert.equal(view.data.snapshot.turn,"germany");
+    assert.equal(view.data.snapshot.highResearch,true);
     assert.equal(view.data.snapshot.nations.germany.cash,20);
     assert.equal(view.data.offers.some(o=>o.nation==="japan"),false);
     assert.equal(view.data.offers.some(o=>o.nation==="germany"),true);

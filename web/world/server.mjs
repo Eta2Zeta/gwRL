@@ -34,7 +34,7 @@ function publicMetadata() {
     const price = k => k.purchase_costs;
     return {
         participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
-        monroe:setup.monroe_seas,
+        monroe:setup.monroe_seas,rulings:read(join(scenario,"rulings.json")),
         seats:setup.seats, mapOwners:setup.map_owners,
         zones:Object.fromEntries(Object.entries(map.nodes).map(([key,node])=>[key,{
             name:node.name,terrain:node.terrain,city:node.is_city,victory:node.is_victory_city,

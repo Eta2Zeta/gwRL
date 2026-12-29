@@ -85,7 +85,7 @@ function login(invite="",message="") {
 }
 
 function newGame(l) {
-    const settings={islands:"fec",australia:"asia",rivers:"transfer",panama:"north_america",island_rail:"asia"};
+    const settings=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
     let slots={},count=3;
     const mapping=el("div","fields");
     const setupSeats=()=>{
@@ -107,32 +107,23 @@ function newGame(l) {
     const ruling=(k,title,cases,def=settings[k])=>label(title,select(cases,def,v=>{
         if (v==="same")delete settings[k];else settings[k]=v;
     },title));
+    const groups=new Map();
+    for(const [id,item] of Object.entries(meta.rulings)){
+        if(!groups.has(item.group))groups.set(item.group,[]);
+        const control=ruling(id,item.label,item.options);
+        control.append(small(item.source));
+        groups.get(item.group).push(control);
+    }
     const start=el("button","primary","Create table and invitations");
     const error=el("small","muted");
     const form=el("form","",
         label("Players",seats),
         details("Assign nations",el("p","muted","The three Commonwealth treasuries share a player. The two-seat layout is a house arrangement."),mapping),
-        el("div","fields",ruling("islands","Six Pacific colonies",{fec:"Far East Command",great_britain:"Great Britain"}),
-            ruling("australia","Australian strategic rail",{asia:"Share Asia’s allowance",separate:"Separate · 1 per turn",none:"No strategic rail"}),
-            ruling("rivers","Changing rivers within a zone",{transfer:"Allowed",continuous:"Require a through channel"})),
-        details("Other table choices",el("p","muted","These choices apply to this save only. They leave the printed map and training scenario unchanged."),
-            el("div","fields",
-                ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
-                ruling("danish","Soviet and German ships in the neutral Danish Straits",{warships:"Warships only",western:"Allow transports too"},"warships"),
-                ruling("approaches","Lend-lease through a partially blockaded port",{separate:"Check each entrance",joint:"Check the whole port"},"separate"),
-                ruling("dadao_timing","Dadao alignment when Japan fights China and a major power",{immediate:"Immediately",end:"End of Japanese combat"},"immediate"),
-                ruling("shared_aid","Lent militia upgrade on a shared turn",{now:"Use this turn",next:"Wait until next turn"},"now"),
-                ruling("barbarossa_bombing","Does bombing count toward the Soviet reply limit?",{exclude:"No · land attacks only",include:"Yes"},"exclude"),
-                ruling("barbarossa_blitz","Barbarossa bonus during Blitzkrieg",{first:"First sequence only",both:"Both sequences"},"first"),
-                ruling("rhine_clash","German–French border clashes",{pact:"Pact and attack on Poland",poland:"Attack on Poland alone"},"pact"),
-                ruling("free_french_interdiction","Free France may interdict at peace",{no:"No",yes:"Yes"},"no"),
-                ruling("attacked_raider","Attacked raiding battlecruiser",{eligible:"May still interdict",blocked:"Cannot interdict"},"eligible"),
-                ruling("escort_fire","Escort fire against interdiction",{once:"Once per escort",each:"Once per interdicting unit"},"once"),
-                ruling("interdiction","Who stops sending aid after an interdiction attempt?",{sender:"The sender",alliance:"The sender’s alliance"},"sender"),
-                ruling("arctic","Soviet Arctic line",{bonus:"Income bonus only",uncapped:"Allow raids without a line cap"},"bonus"),
-                ruling("escort_blockade","Does an escort count toward a blockade?",{exclude:"No · clarification",include:"Yes · printed rule"},"exclude"),
-                ruling("panama","Rail built in Panama",{north_america:"North America",south_america:"South America"}),
-                ruling("island_rail","Rail built in the East Indies or New Guinea",{asia:"Asia",none:"No strategic rail"}))),
+        el("div","fields",...groups.get("Map")),
+        details("Individual island assignments",el("div","fields",
+            ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")))),
+        details("Other table choices",el("p","muted","These apply to this save only. They leave map data and training unchanged."),
+            ...Array.from(groups,([group,controls])=>group==="Map"?null:details(group,el("div","fields",...controls)))),
         start,error);
     form.onsubmit=async ev=>{
         ev.preventDefault();start.disabled=true;error.textContent="Loading the full world…";
@@ -190,23 +181,8 @@ function updateLobby(){
 }
 function settingsView(config){
     const s=config.settings;
-    return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
-        line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
-        line("Dadao alignment",s.dadao_timing==="immediate"?"Immediate":"End of combat"),
-        line("Shared militia upgrade",s.shared_aid==="now"?"This turn":"Next turn"),
-        line("Soviet reply after Barbarossa",s.barbarossa_bombing==="exclude"?"Land attacks":"Includes bombing"),
-        line("Barbarossa bonus",s.barbarossa_blitz==="first"?"First sequence":"Both sequences"),
-        line("Rhine clash",s.rhine_clash==="pact"?"Pact and Poland":"Poland only"),
-        line("Free France may interdict at peace",pretty(s.free_french_interdiction)),
-        line("Attacked battlecruiser",s.attacked_raider==="eligible"?"May interdict":"Cannot interdict"),
-        line("Escort fire",s.escort_fire==="once"?"Once per escort":"Per attacker"),
-        line("Aid embargo",s.interdiction==="sender"?"Sender":"Alliance"),
-        line("Neutral Danish Straits",s.danish==="warships"?"Warships only":"Transports too"),
-        line("Lend-lease blockade",s.approaches==="separate"?"By entrance":"By port"),
-        line("Soviet Arctic line",s.arctic==="bonus"?"Bonus only":"Uncapped"),
-        line("Escorts count toward blockade",s.escort_blockade==="include"?"Yes":"No"),
-        line("Panama",pretty(s.panama)),line("Island rail",pretty(s.island_rail)),
-        ...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
+    return el("div","",...Object.entries(meta.rulings).map(([id,item])=>
+        line(item.label,item.options[s[id]]??"—")),...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
 }
 async function poll(){
     if(polling)return;
@@ -556,10 +532,11 @@ function zonePane(){
     if (snap.world.overlord_target===k && snap.world.overlord_round===snap.round)
         pane.append(el("div","note","Operation Overlord · joint landing"));
     if (meta.monroe.includes(k))pane.append(el("div","note","Monroe Doctrine · Axis surface ships ending movement here trigger war with the USA."));
-    const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && (meta.accesses[id]||f.borders||[]).includes(k)));
+    const facing=(id,f)=>[...new Set([...(meta.accesses[id]||[]),...(f.borders||[])])];
+    const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && facing(id,f).includes(k)));
     if(fs.length)pane.append(el("h3","","Facilities"));
     for(const [id,f]of fs){
-        const desc=[!area?zone(f.zone):"",...(meta.accesses[id]||f.borders||[]).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
+        const desc=[!area?zone(f.zone):"",...facing(id,f).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
         pane.append(el("div","stack",el("span","grow",piece(f.type),desc.length?small(desc.join(" · ")):null)));
     }
     const convoys=meta.convoys.filter(r=>r.zones.includes(k)||r.endpoints.includes(k));

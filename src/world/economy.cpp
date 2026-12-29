@@ -229,6 +229,9 @@ void rearm(State& s) {
     if (now>=193907 && in(id,{"ussr","usa","france","great_britain"})) schedule(s,id,1);
 }
 
+void japaneseChinaBonus(State& s) {
+    if (once(s,"japan_china_war")) raise(s,"usa",5);
+}
 void declarationBonuses(State& s,const Id& a,const Id& b) {
     const bool uk=commonwealth(b), french=b=="france";
     const bool china=b=="kmt" || b=="ccp" || isWarlord(b);
@@ -257,7 +260,7 @@ void declarationBonuses(State& s,const Id& a,const Id& b) {
         if (neutral || china) {
             for (auto id:{"great_britain","fec","anzac"}) raise(s,id,2);
             if (neutral && once(s,"japan_neutral:"+b)) schedule(s,"usa",2);
-            if (china && once(s,"japan_china_war")) raise(s,"usa",5);
+            if (china) japaneseChinaBonus(s);
         }
     }
     if (a=="ussr" && side(s,nation(s,b),"allies")) {

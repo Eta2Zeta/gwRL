@@ -1418,12 +1418,17 @@ std::vector<Action> LandCombatRules::actions(const State &s) const {
     if (s.clock.phase == Phase::CombatMovement) {
         for (const auto &[id, u] : s.units)
             if (movementController(s, u.owner) &&
-                (u.type == knownUnitTypes(s).advanced_artillery || u.type == knownUnitTypes(s).advanced_self_propelled_artillery) &&
+                (u.type == knownUnitTypes(s).advanced_artillery || u.type == knownUnitTypes(s).advanced_self_propelled_artillery ||
+                 (s.isWorld() && u.type==knownUnitTypes(s).katyusha_rocket_artillery)) &&
                 u.route.empty() && !u.commitments.contains(mark::attrition) &&
                 !u.commitments.contains(mark::combat) && s.turnStart.units.contains(id))
                 for (const auto zone : mapNeighbors(s, u.zone)) {
                     if (s.territories.contains(zone) && s.territories.at(zone).possessor &&
-                        opposing(s, u.owner, *s.territories.at(zone).possessor) &&
+                        (opposing(s, u.owner, *s.territories.at(zone).possessor) ||
+                         (s.isWorld() && world::option(s,"attrition_dow").asString()=="yes" &&
+                          s.nations.at(*s.territories.at(zone).possessor).powerStatus=="minor" &&
+                          mayDeclareWar(s,u.owner,*s.territories.at(zone).possessor,DeclarationMode::LandAttack).allowed &&
+                          world::canEnter(s,u.owner,zone,true))) &&
                         passableLandBorder(s, u.zone, zone) && !landAttackedByPartner(s, u.owner, zone))
                         out.push_back(action(s, s.currentNation(), "land_declare_attrition",
                                              {{"unit", V(id)}, {"zone", V(zoneName(s, zone))}}));
@@ -1484,7 +1489,11 @@ void LandCombatRules::apply(State &s, const Action &a) const {
     }
     if (a.kind == "land_declare_attrition") {
         auto id = a.parameters.require("unit").asString();
-        registerAttritionBattle(s, zoneNumber(s, a.parameters.require("zone").asString()), s.units.at(id).owner, {id});
+        const auto z=zoneNumber(s,a.parameters.require("zone").asString());
+        const auto n=s.units.at(id).owner;
+        if (s.isWorld() && s.territories.at(z).possessor && !opposing(s,n,*s.territories.at(z).possessor))
+            recordLandAttack(s,n,z);
+        registerAttritionBattle(s,z,n,{id});
         return;
     }
     const auto id = a.parameters.require("battle").asString();

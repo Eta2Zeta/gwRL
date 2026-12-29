@@ -71,6 +71,8 @@ bool africaCorps(const State&,const Id&);
 bool spanishPort(const State&,NationId,NationId);
 bool limitedAttack(const State&,NationId,ZoneId);
 bool localDefender(const State&,NationId,NationId,ZoneId);
+void japaneseChinaBonus(State&);
+void requireLiberationExit(State&,NationId,ZoneId);
 bool clash(const State&,const BattleState&);
 bool jointFront(const State&,NationId,NationId,ZoneId);
 bool overlord(const State&,ZoneId);
