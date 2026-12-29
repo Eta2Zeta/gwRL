@@ -625,31 +625,11 @@ ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to att
 ordered as they are now, the land zone first
 ([record](archive/records/attack_designs_2026_12_24.md)).
 
-### Q-043: Which rail capacity applies in Australia?
-
-If FEC moves one unit by rail in India, can ANZAC also move a unit by rail
-from [Sydney to New South Wales](map_audits/full_world/evidence/ap_naval_sydney_nsw.png)
-that turn? The Commonwealth shares rail capacity (ANZAC p1). Rulebook §11.2
-p74 allows one unit per player turn in Asia. Its table has no Australia row
-and its map leaves Australia unlabeled.
-
-In a [discussion of Hawaii](https://discord.com/channels/876158750870863964/1409991574292795392/1418693125169483816),
-Shadow10ac, a player, distinguished the [Terrain Glossary’s Asia-Pacific](https://discord.com/channels/876158750870863964/1409991574292795392/1418693568557486222)
-from the [rail region Asia](https://discord.com/channels/876158750870863964/1409991574292795392/1418693857910198333).
-The [Discord review through 27 December 2026](../game_content/rules/clarifications.md#discord-discussion-reviews)
-turned up no developer ruling on Australia's rail capacity.
-
-**Recommendation.** Count mainland Australia under Asia. Then the India move
-uses the shared allowance. Improved Logistics raises it to two units (RB p49).
-Giving Australia its own allowance would permit both moves from the start
-and add an eighth region. The [region list](../game_content/maps/authoring/rail_regions.json)
-leaves Australia unassigned pending a ruling. The campaign excludes it.
-
 ## Open elsewhere
 
-- **To ask the game’s developers.** [Q-042 / RCL-116](../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
-  asks who starts with the six Pacific islands. Queued on 28 December 2026,
-  still unsent.
+- **To ask the game's developers.** Both questions are unsent.
+  - [Q-042 / RCL-116](../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands) — Who starts with the six Pacific islands?
+  - [Q-043 / RCL-117](../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia) — Does a rail move in India use up Australia's allowance too?
 - **Printed rules waiting for the game's developers.** Six can matter in this
   campaign; each entry says what the engine does until they answer: [RCL-010](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease),
   where Japanese lend-lease to Dadao may be delivered; [RCL-015](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination), what happens to

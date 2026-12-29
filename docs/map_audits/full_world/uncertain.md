@@ -1,8 +1,9 @@
 # World map review
 
-Two rulings remain outside the Japan–China campaign.
+Two questions are [queued for the developers](../../questions.md#open-elsewhere).
+Neither affects the Japan–China campaign.
 
-- **For the developers.** [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
+- [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
   covers the six Pacific islands (Q-042, AP-094). The [world map](../../../game_content/maps/gw36_manual_map.json)
   keeps Fiji and New Hebrides with the United Kingdom and leaves the other
   four unassigned. All six yield zero IPP. The nation holding Fiji since the
@@ -12,8 +13,14 @@ Two rulings remain outside the Japan–China campaign.
   [Fiji and Hong Kong](https://www.flaginstitute.org/wp-content/uploads/2021/02/Badges-of-the-British-Commonwealth.pdf)
   both used Blue Ensigns in 1936 (FJ5 p47, HK4 p50). History alone cannot
   identify which game budget pays.
-- **For the project owner.** [Q-043](../../questions.md#q-043-which-rail-capacity-applies-in-australia)
-  covers Australia's rail allowance.
+- [RCL-117](../../../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia)
+  covers Australia's rail region (Q-043). The [Sydney–New South Wales railway](evidence/ap_naval_sydney_nsw.png)
+  is printed. The [region list](../../../game_content/maps/authoring/rail_regions.json)
+  leaves its allowance open. In a [discussion of Hawaii](https://discord.com/channels/876158750870863964/1409991574292795392/1418693125169483816),
+  a player distinguished [Asia-Pacific in the Terrain Glossary](https://discord.com/channels/876158750870863964/1409991574292795392/1418693568557486222)
+  from [Asia in the rail rule](https://discord.com/channels/876158750870863964/1409991574292795392/1418693857910198333).
+  The [Discord review](../../../game_content/rules/clarifications.md#discord-discussion-reviews)
+  found no developer ruling on Australia.
 
 ## What the sources settle
 

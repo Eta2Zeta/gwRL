@@ -873,6 +873,14 @@
         "gw36_nrs_fec_v4_3-p006",
         "gw36_nrs_great_britain_v4_3_1-p004"
       ]
+    },
+    {
+      "id": "RCL-117",
+      "body": "The Commonwealth shares rail capacity. RB 11.2 gives Asia one unit per turn and leaves Australia unlabeled. If FEC uses that move in India, can ANZAC also move a unit by rail from Sydney to New South Wales without Improved Logistics?",
+      "section_ids": [
+        "rb-11-2",
+        "gw36_nrs_anzac_v4_3-p001"
+      ]
     }
   ]
 }

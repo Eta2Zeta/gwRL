@@ -1,6 +1,6 @@
 # GW36 v4.3 rule clarifications and open questions
 
-Updated: 28 December 2026.
+Updated: 29 December 2026.
 
 This is the project's shared register of **unclear official rules**, including
 interpretations adopted after discussion. It is **not publisher-issued errata**.
@@ -162,6 +162,7 @@ GWE is Global War '36 Enthusiast, the editor of v4.3.
 | [RCL-114](#rcl-114-when-the-dadao-government-aligns-with-japan) | Developer answered | Does Dadao Align with Japan at once, or at the end of Japan's Combat Phase? | At once. RB 4.7 prints the end of the phase. | The Warden, [10 Oct 2025](https://discord.com/channels/876158750870863964/1409991574292795392/1426319461035544760) |
 | [RCL-115](#rcl-115-moves-in-the-combat-movement-phase-that-lead-to-no-combat) | Fix in v4.4 | May units move in the Combat Movement Phase when neither combat nor a declaration of war can follow? | No, as intended; v4.3 as written allows it. | GWE, [24 Mar 2026](https://discord.com/channels/876158750870863964/1409991574292795392/1485996503867855132) |
 | [RCL-116](#rcl-116-starting-possession-of-six-pacific-islands) | Open | Does Far East Command (FEC) start with all six Pacific islands listed on p3 of the Terrain Glossary, or does Great Britain start with any of them? | Pending. | queued by the user, 28 Dec 2026. Not yet sent. |
+| [RCL-117](#rcl-117-strategic-rail-movement-in-australia) | Open | Does a strategic rail move in Australia use the Commonwealth's allowance for Asia? | Pending. | queued by the user, 29 Dec 2026. Not yet sent. |
 
 ## Discord discussion reviews
 
@@ -3265,6 +3266,23 @@ p7, §1.3 p10 and §10.10.1 p73. Neither setup lists units on the six islands
 
 The [map review](../../docs/map_audits/full_world/uncertain.md) keeps the
 existing values pending a ruling. The campaign excludes these islands.
+
+## RCL-117: Strategic Rail Movement in Australia
+
+**Status: Open.** Queued by the user, 29 December 2026. Not yet sent to the developers.
+
+**Question:** In v4.3, which rail region covers mainland Australia? Without
+Improved Logistics, if FEC moves one unit by rail in India, can ANZAC also
+move one by rail from Sydney to New South Wales that turn? If Australia has
+a separate allowance, how many units can it move?
+
+**Sources:** RB §11.2 p74 gives Asia one unit per player turn. The table has
+no Australia row and the map leaves Australia unlabeled. [ANZAC p1](<GW36 - NRS - ANZAC v4.3.pdf>)
+says the Commonwealth shares rail capacity. Improved Logistics adds one unit
+per region (RB p49).
+
+The [region list](../maps/authoring/rail_regions.json) leaves Australia
+unassigned. The campaign excludes Australia.
 
 ## Maintenance
 
