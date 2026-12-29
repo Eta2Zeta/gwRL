@@ -2542,7 +2542,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "b8e3388b092cad46faa226e0e320a006f14d0028861ed9d76113f407897356f8",
+    "source_map_sha256": "7a8abc5abff939ee5e4ecf8db391c1bf99add7fb31b7de2639041f07fa56754d",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },

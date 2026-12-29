@@ -23180,31 +23180,6 @@
       "source_id": "land_rio_grande",
       "target_id": "land_brazil_pampas",
       "reciprocal": true
-    },
-    {
-      "op": "set_edge",
-      "values": {
-        "railway_connection": false
-      },
-      "finding_ids": [
-        "AM-176"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map_full.png",
-          "rectangle": [
-            165,
-            1400,
-            685,
-            1832
-          ],
-          "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
-        }
-      ],
-      "phase": 55,
-      "source_id": "land_usa_great_lakes",
-      "target_id": "land_usa_midwest",
-      "reciprocal": true
     }
   ],
   "findings": {

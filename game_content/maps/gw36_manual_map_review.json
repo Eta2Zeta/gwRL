@@ -3,14 +3,14 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "874a7015b2453e230cfeaa6bd8be587884442d14899110b1919e4531c0c4a2de",
-    "game_content/maps/authoring/americas_atlantic.json": "db2c656a4219d5219b1e914b04ee7017e48f0b3fc47522fad60b9cd4d2023f9e",
-    "game_content/maps/authoring/europe_africa_middle_east.json": "4dfd3356af1ac6675580520a379d821e7cd4a26dd6e3d974280c61771a108b58",
+    "game_content/maps/authoring/global_review.json": "0497048d2fc905ee81ad476525bc8e6dae31263f8a237057d6b6f98e797ed0e8",
+    "game_content/maps/authoring/americas_atlantic.json": "fc524625cd5ea342dfdfb49e8528df25a291f3cf2595ca43871e4e42d5d01e7b",
+    "game_content/maps/authoring/europe_africa_middle_east.json": "0ce0cf444518d94a9bc827c62d33db5ec89adbb5f5640cb760842dcb2801fdb8",
     "game_content/maps/authoring/asia_pacific.json": "61cb5a83a8139a796e0ea2546c6bfb785e471f09ad70bc39fcbf55581dbbad01",
     "game_content/maps/authoring/adopted_directional_values.json": "8e6232d071d7320a0bc225b0952e776a09916853896bd9cceb90b60e5a74b0c0",
-    "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
-    "game_content/maps/authoring/river_routes.json": "bb6eb922d8108495869d58fd193348fb32da0c3acafc55fff774a651558b2b03",
-    "game_content/maps/authoring/approaches.json": "67621cf0f158e994f48798467b2178dd5a317492b3f66a69b7698d964f0b0b52",
+    "game_content/maps/authoring/verified_existing_rail_gauges.json": "973d593812cb92509f316a984cf2c9ee9594d3c971aab7767456e1c88bfc1e4e",
+    "game_content/maps/authoring/river_routes.json": "f38b82e561ddfa87a2122b478dc43f76436584965a65a9923002ff09f8a9bcb7",
+    "game_content/maps/authoring/approaches.json": "3cb192db66b937037c64a7ada6429bf6a2321ebf002764784dda9b2e176703a1",
     "game_content/maps/authoring/land_marks.json": "f965a20a52c92d4747018987cb38714bd87b29560663506743a88da8d789c1cd",
     "game_content/maps/authoring/naval_facilities.json": "222152461ab4969a83c55d3f44c5d369351802bf7a00824a58757b75525745aa"
   },
@@ -17458,41 +17458,32 @@
       ]
     },
     "land_oman|land_qatar": {
-      "status": "proposed_delete",
+      "status": "confirmed",
       "source_reviews": [
         {
           "source_id": "land_oman",
           "target_id": "land_qatar",
-          "relation_status": "proposed_delete",
+          "relation_status": "confirmed",
           "checked_fields": [
-            "physical_adjacency"
+            "physical_adjacency",
+            "railway_connection"
           ],
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                4230,
-                2760,
-                5460,
-                3910
+                4740,
+                2900,
+                5545,
+                3630
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                4230,
-                2760,
-                5460,
-                3910
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
+              "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
             }
           ],
-          "notes": "Printed source has no matching direct adjacency; see linked deletion proposal. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368).",
           "finding_ids": [
-            "EA-179"
+            "WG-050"
           ],
           "region": "europe_africa_middle_east"
         }
@@ -19721,28 +19712,20 @@
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3850,
-                2050,
-                5580,
-                2980
+                4150,
+                2080,
+                4810,
+                2830
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3850,
-                2050,
-                5580,
-                2980
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_turkey_iran.png"
+              "note": "The river crosses the Syrian border near x4660. The railway enters Akdeniz to the west."
             }
           ],
-          "notes": "Shared land boundary traced on the printed source. Special crossing classification remains independent. Expected railway_connection=true. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
-          "finding_ids": [],
+          "notes": "The river crosses the Syrian border near x4660. The railway enters Akdeniz to the west.",
+          "finding_ids": [
+            "WG-050"
+          ],
           "region": "europe_africa_middle_east"
         }
       ]
@@ -20064,42 +20047,33 @@
       ]
     },
     "land_tripoli|land_tunisia": {
-      "status": "proposed_delete",
+      "status": "confirmed",
       "source_reviews": [
         {
           "source_id": "land_tripoli",
           "target_id": "land_tunisia",
-          "relation_status": "proposed_delete",
+          "relation_status": "confirmed",
           "checked_fields": [
-            "physical_adjacency"
+            "physical_adjacency",
+            "railway_connection"
           ],
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                1650,
-                2700,
-                4550,
-                3800
+                2780,
+                2790,
+                3530,
+                3400
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_north_africa.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                1650,
-                2700,
-                4550,
-                3800
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_north_africa.png"
+              "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
             }
           ],
-          "notes": "Printed source has no matching direct adjacency; see linked deletion proposal. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border.",
           "finding_ids": [
-            "EA-204",
-            "EA-433"
+            "WG-050",
+            "EA-204"
           ],
           "region": "europe_africa_middle_east"
         }
@@ -21293,36 +21267,32 @@
       ]
     },
     "land_usa_great_lakes|land_usa_midwest": {
-      "status": "confirmed",
+      "status": "proposed_delete",
       "source_reviews": [
         {
           "source_id": "land_usa_great_lakes",
           "target_id": "land_usa_midwest",
-          "relation_status": "confirmed",
+          "relation_status": "proposed_delete",
           "checked_fields": [
             "physical_adjacency",
-            "ordinary_border_vs_narrow_or_canal",
-            "railway_artwork_across_shared_border"
+            "railway_connection"
           ],
-          "uncertain_fields": [
-            "has_river_transport_semantics",
-            "nonenumerated_directional_combat_flags"
-          ],
+          "uncertain_fields": [],
           "evidence": [
             {
               "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                165,
-                1400,
-                685,
-                1832
+                124,
+                1270,
+                636,
+                1920
               ],
-              "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
+              "note": "Lake Michigan separates the two shores until both reach the Chicago arc. No direct land border crosses the lake."
             }
           ],
-          "notes": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle.",
+          "notes": "Lake Michigan separates the two shores until both reach the Chicago arc. No direct land border crosses the lake.",
           "finding_ids": [
-            "AM-176"
+            "WG-050"
           ],
           "region": "americas_atlantic"
         }
@@ -25828,41 +25798,32 @@
       ]
     },
     "land_usr_northern_russia|land_usr_western_russia": {
-      "status": "proposed_delete",
+      "status": "confirmed",
       "source_reviews": [
         {
           "source_id": "land_usr_northern_russia",
           "target_id": "land_usr_western_russia",
-          "relation_status": "proposed_delete",
+          "relation_status": "confirmed",
           "checked_fields": [
-            "physical_adjacency"
+            "physical_adjacency",
+            "railway_connection"
           ],
           "uncertain_fields": [],
           "evidence": [
             {
-              "source": "game_content/maps/gw36map.png",
+              "source": "game_content/maps/gw36map_full.png",
               "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
+                4170,
+                277,
+                5040,
+                1010
               ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
-            },
-            {
-              "source": "game_content/maps/gw36map.png",
-              "rectangle": [
-                3775,
-                350,
-                5230,
-                1600
-              ],
-              "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png"
+              "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
             }
           ],
-          "notes": "Printed source has no matching direct adjacency; see linked deletion proposal. Directional combat terrain and river flags are covered only by the explicitly linked findings/glossary comparison, not by adjacency confirmation.",
+          "notes": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630).",
           "finding_ids": [
-            "EA-436"
+            "WG-050"
           ],
           "region": "europe_africa_middle_east"
         }
@@ -31914,6 +31875,204 @@
             1885
           ],
           "note": "The Chicago city arc meets both sides of Lake Michigan near y1655. The southern end of the lake is inside the arc. No port is printed there."
+        }
+      ]
+    },
+    "land_albania|land_gre_thessaly": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "land_angola|land_bechuanaland": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "land_chad|land_nigeria": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "land_usr_southern_yakutia|land_usr_vanavara": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "land_tur_akdeniz|land_tur_karadeniz": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "land_estonia|land_usr_northern_belorussia": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "land_mex_western_mexico|land_usa_great_plains": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "land_usa_upper_midwest|land_usa_western_united_states": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "land_azerbaijan|land_southern_iraq": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "land_india_maharashtra|land_iran_southern_iran": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "land_syria|land_tur_akdeniz": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The track crosses the Syrian border west of the Eastern Anatolia boundary near (4609,2544). It enters Akdeniz before the junction south of Ankara."
         }
       ]
     },
@@ -63802,6 +63961,1570 @@
             2087
           ],
           "note": "The shoreline between the Volga delta and North-Caucasia is Kalmytskaya. Its contact survives moving the port east to Western Kazakhstan."
+        }
+      ]
+    },
+    "edges/land_albania/land_gre_thessaly/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_albania/land_gre_thessaly/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_albania/land_gre_thessaly/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_gre_thessaly/land_albania/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_gre_thessaly/land_albania/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_gre_thessaly/land_albania/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3400,
+            2140,
+            3890,
+            2610
+          ],
+          "note": "The border runs southwest from the Macedonian junction near (3664,2334) to the Ionian shore."
+        }
+      ]
+    },
+    "edges/land_angola/land_bechuanaland/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_angola/land_bechuanaland/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_angola/land_bechuanaland/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_bechuanaland/land_angola/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_bechuanaland/land_angola/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_bechuanaland/land_angola/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3130,
+            4035,
+            4160,
+            4670
+          ],
+          "note": "Angola extends east of Southwest Africa along the northern edge of Bechuanaland, from x3652 to about x3772."
+        }
+      ]
+    },
+    "edges/land_chad/land_nigeria/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_chad/land_nigeria/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_chad/land_nigeria/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_nigeria/land_chad/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_nigeria/land_chad/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_nigeria/land_chad/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2850,
+            3460,
+            3640,
+            4040
+          ],
+          "note": "Chad and Nigeria meet between Niger and Cameroon near (3297,3750)."
+        }
+      ]
+    },
+    "edges/land_usr_southern_yakutia/land_usr_vanavara/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_usr_southern_yakutia/land_usr_vanavara/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_usr_southern_yakutia/land_usr_vanavara/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_usr_vanavara/land_usr_southern_yakutia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_usr_vanavara/land_usr_southern_yakutia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_usr_vanavara/land_usr_southern_yakutia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6110,
+            180,
+            7180,
+            960
+          ],
+          "note": "A winding border between Western Yakutia and Irkutsk runs from (6658,470) to (6628,655)."
+        }
+      ]
+    },
+    "edges/land_tur_akdeniz/land_tur_karadeniz/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_tur_akdeniz/land_tur_karadeniz/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_tur_akdeniz/land_tur_karadeniz/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_tur_karadeniz/land_tur_akdeniz/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_tur_karadeniz/land_tur_akdeniz/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_tur_karadeniz/land_tur_akdeniz/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3935,
+            2090,
+            4720,
+            2660
+          ],
+          "note": "The border joins the Istanbul and Ankara circles north of the railway."
+        }
+      ]
+    },
+    "edges/land_estonia/land_usr_northern_belorussia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_estonia/land_usr_northern_belorussia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_estonia/land_usr_northern_belorussia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_usr_northern_belorussia/land_estonia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_usr_northern_belorussia/land_estonia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_usr_northern_belorussia/land_estonia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3690,
+            470,
+            4390,
+            991
+          ],
+          "note": "The Leningrad arc ends just north of Latvia. Estonia faces Northern Belorussia near (3994,793), south of the track."
+        }
+      ]
+    },
+    "edges/land_usr_northern_russia/land_usr_western_russia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_usr_northern_russia/land_usr_western_russia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_usr_northern_russia/land_usr_western_russia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_usr_western_russia/land_usr_northern_russia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_usr_western_russia/land_usr_northern_russia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_usr_western_russia/land_usr_northern_russia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4170,
+            277,
+            5040,
+            1010
+          ],
+          "note": "A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
+        }
+      ]
+    },
+    "edges/land_tripoli/land_tunisia/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_tripoli/land_tunisia/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_tripoli/land_tunisia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_tunisia/land_tripoli/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_tunisia/land_tripoli/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_tunisia/land_tripoli/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050",
+        "EA-204"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2780,
+            2790,
+            3530,
+            3400
+          ],
+          "note": "The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
+        }
+      ]
+    },
+    "edges/land_mex_western_mexico/land_usa_great_plains/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_mex_western_mexico/land_usa_great_plains/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_mex_western_mexico/land_usa_great_plains/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_usa_great_plains/land_mex_western_mexico/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_usa_great_plains/land_mex_western_mexico/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_usa_great_plains/land_mex_western_mexico/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9660,
+            1710,
+            9900,
+            2310
+          ],
+          "note": "Great Plains borders Western Mexico east of the Southwest United States line at x9853. The railway enters Southwest United States."
+        }
+      ]
+    },
+    "edges/land_usa_upper_midwest/land_usa_western_united_states/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_usa_upper_midwest/land_usa_western_united_states/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_usa_upper_midwest/land_usa_western_united_states/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_usa_western_united_states/land_usa_upper_midwest/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_usa_western_united_states/land_usa_upper_midwest/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_usa_western_united_states/land_usa_upper_midwest/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9600,
+            1340,
+            9900,
+            1940
+          ],
+          "note": "The Pacific Northwest and Great Plains boundaries are offset by 13 pixels at x9849, leaving a short north–south border."
+        }
+      ]
+    },
+    "edges/land_azerbaijan/land_southern_iraq/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_azerbaijan/land_southern_iraq/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_azerbaijan/land_southern_iraq/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_southern_iraq/land_azerbaijan/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_southern_iraq/land_azerbaijan/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_southern_iraq/land_azerbaijan/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4570,
+            2380,
+            5360,
+            3150
+          ],
+          "note": "The diagonal from (4870,2876) to (4880,2871) separates the Northern Iraq and Southern Iran junctions."
+        }
+      ]
+    },
+    "edges/land_oman/land_qatar/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_oman/land_qatar/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_oman/land_qatar/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_qatar/land_oman/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_qatar/land_oman/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_qatar/land_oman/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4740,
+            2900,
+            5545,
+            3630
+          ],
+          "note": "Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
+        }
+      ]
+    },
+    "edges/land_india_maharashtra/land_iran_southern_iran/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_india_maharashtra/land_iran_southern_iran/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_india_maharashtra/land_iran_southern_iran/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_iran_southern_iran/land_india_maharashtra/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_iran_southern_iran/land_india_maharashtra/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_iran_southern_iran/land_india_maharashtra/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            5160,
+            2450,
+            5980,
+            3340
+          ],
+          "note": "The Iranian border continues south from the Punjab junction near (5452,2890) to I6. The white railway crosses farther north into Punjab."
+        }
+      ]
+    },
+    "edges/land_syria/land_tur_akdeniz/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The track crosses the Syrian border west of the Eastern Anatolia boundary near (4609,2544). It enters Akdeniz before the junction south of Ankara."
+        }
+      ]
+    },
+    "edges/land_syria/land_tur_akdeniz/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The track crosses the Syrian border west of the Eastern Anatolia boundary near (4609,2544). It enters Akdeniz before the junction south of Ankara."
+        }
+      ]
+    },
+    "edges/land_tur_akdeniz/land_syria/passable": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The track crosses the Syrian border west of the Eastern Anatolia boundary near (4609,2544). It enters Akdeniz before the junction south of Ankara."
+        }
+      ]
+    },
+    "edges/land_tur_akdeniz/land_syria/has_river": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-050"
+      ],
+      "source": "game_content/maps/authoring/global_review.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The track crosses the Syrian border west of the Eastern Anatolia boundary near (4609,2544). It enters Akdeniz before the junction south of Ankara."
         }
       ]
     },
@@ -166173,44 +167896,6 @@
         }
       ]
     },
-    "edges/land_usa_great_lakes/land_usa_midwest/railway_connection": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-176"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map_full.png",
-          "rectangle": [
-            165,
-            1400,
-            685,
-            1832
-          ],
-          "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
-        }
-      ]
-    },
-    "edges/land_usa_midwest/land_usa_great_lakes/railway_connection": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AM-176"
-      ],
-      "source": "game_content/maps/authoring/americas_atlantic.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map_full.png",
-          "rectangle": [
-            165,
-            1400,
-            685,
-            1832
-          ],
-          "interpretation": "The shortest track between these two zones enters the Chicago circle. Lake Michigan separates them north of the circle."
-        }
-      ]
-    },
     "edges/land_swe_norrland/land_fin_lapland/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -185167,7 +186852,7 @@
         }
       ]
     },
-    "edges/land_syria/land_tur_eastern_anatolia/railway_connection": {
+    "edges/land_syria/land_tur_akdeniz/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -185186,7 +186871,7 @@
         }
       ]
     },
-    "edges/land_syria/land_tur_eastern_anatolia/source_rail_gauge": {
+    "edges/land_syria/land_tur_akdeniz/source_rail_gauge": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -185205,7 +186890,7 @@
         }
       ]
     },
-    "edges/land_syria/land_tur_eastern_anatolia/target_rail_gauge": {
+    "edges/land_syria/land_tur_akdeniz/target_rail_gauge": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -185224,7 +186909,7 @@
         }
       ]
     },
-    "edges/land_tur_eastern_anatolia/land_syria/railway_connection": {
+    "edges/land_tur_akdeniz/land_syria/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -185243,7 +186928,7 @@
         }
       ]
     },
-    "edges/land_tur_eastern_anatolia/land_syria/source_rail_gauge": {
+    "edges/land_tur_akdeniz/land_syria/source_rail_gauge": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -185262,7 +186947,7 @@
         }
       ]
     },
-    "edges/land_tur_eastern_anatolia/land_syria/target_rail_gauge": {
+    "edges/land_tur_akdeniz/land_syria/target_rail_gauge": {
       "status": "confirmed",
       "finding_ids": [
         "WG-043"
@@ -189518,6 +191203,44 @@
             2250
           ],
           "note": "The two tracks skirting New Orleans reach its arc from Texas and Appalachia."
+        }
+      ]
+    },
+    "edges/land_syria/land_tur_eastern_anatolia/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-043"
+      ],
+      "source": "game_content/maps/authoring/verified_existing_rail_gauges.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The river crosses the Syrian border near x4660. The railway enters Akdeniz to the west."
+        }
+      ]
+    },
+    "edges/land_tur_eastern_anatolia/land_syria/railway_connection": {
+      "status": "confirmed",
+      "finding_ids": [
+        "WG-043"
+      ],
+      "source": "game_content/maps/authoring/verified_existing_rail_gauges.json",
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4150,
+            2080,
+            4810,
+            2830
+          ],
+          "note": "The river crosses the Syrian border near x4660. The railway enters Akdeniz to the west."
         }
       ]
     },
@@ -194167,6 +195890,10 @@
       "status": "implemented",
       "reason": "Trace the 25 printed narrow crossings. Keep land capacity, blocking seas and unavoidable ship paths separate (RB §§1.9, 13.2.7)."
     },
+    "WG-050": {
+      "status": "implemented",
+      "reason": "Follow boundaries through junctions and city arcs. Count a shared segment, exclude corner contacts and trace railways separately."
+    },
     "AM-001": {
       "status": "implemented",
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
@@ -195856,8 +197583,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-179": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
     },
     "EA-180": {
       "status": "implemented",
@@ -195956,8 +197683,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-204": {
-      "status": "superseded",
-      "reason": "Confirmed physical-pair deletion takes precedence over attribute correction."
+      "status": "implemented",
+      "reason": "Tripoli touches Tunisia west of its city circle. No printed railway crosses the border."
     },
     "EA-205": {
       "status": "implemented",
@@ -196872,8 +198599,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-433": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
     },
     "EA-434": {
       "status": "implemented",
@@ -196884,8 +198611,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-436": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
     },
     "EA-437": {
       "status": "implemented",

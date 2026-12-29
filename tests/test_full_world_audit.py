@@ -162,7 +162,7 @@ class FullWorldAuditTests(unittest.TestCase):
             ("land_pol_warsaw", "land_pol_podlachia"),
             ("land_pol_west_poland", "land_pol_podlachia"),
             ("land_gbr_london", "land_gbr_northern_england"),
-            ("land_tunisia", "land_tripoli"),
+            ("land_usa_great_lakes", "land_usa_midwest"),
             ("land_usa_chicago", "land_usa_new_york"),
             ("sea_m11", "sea_m12"),
             ("sea_a36", "sea_p31"),
@@ -184,6 +184,41 @@ class FullWorldAuditTests(unittest.TestCase):
         self.assertEqual(
             self.edge("sea_a40", "sea_p76")["canal_or_strait"], "Panama Canal"
         )
+
+    def test_short_land_borders_at_junctions(self):
+        for a, b in (
+            ("land_albania", "land_gre_thessaly"),
+            ("land_angola", "land_bechuanaland"),
+            ("land_azerbaijan", "land_southern_iraq"),
+            ("land_chad", "land_nigeria"),
+            ("land_estonia", "land_usr_northern_belorussia"),
+            ("land_india_maharashtra", "land_iran_southern_iran"),
+            ("land_mex_western_mexico", "land_usa_great_plains"),
+            ("land_oman", "land_qatar"),
+            ("land_tripoli", "land_tunisia"),
+            ("land_tur_akdeniz", "land_tur_karadeniz"),
+            ("land_usa_upper_midwest", "land_usa_western_united_states"),
+            ("land_usr_northern_russia", "land_usr_western_russia"),
+            ("land_usr_southern_yakutia", "land_usr_vanavara"),
+        ):
+            for source, target in ((a, b), (b, a)):
+                with self.subTest(source=source, target=target):
+                    edge = self.edge(source, target)
+                    self.assertTrue(edge["passable"])
+                    self.assertFalse(edge["railway_connection"])
+                    self.assertFalse(edge["has_river"])
+                    self.assertEqual(edge["river_crossing"], source == "land_azerbaijan")
+
+    def test_syria_rail_and_river_enter_different_zones(self):
+        syria = "land_syria"
+        for other, rail in (("land_tur_akdeniz", True), ("land_tur_eastern_anatolia", False)):
+            for a, b in ((syria, other), (other, syria)):
+                edge = self.edge(a, b)
+                self.assertTrue(edge["passable"])
+                self.assertIs(edge["railway_connection"], rail)
+                self.assertEqual(edge["source_rail_gauge"], "narrow" if rail else None)
+                self.assertEqual(edge.get("river_channel_id"), None if rail else "baghdad")
+                self.assertIs(edge["river_crossing"], not rail)
 
     def test_directed_combat_attributes_are_not_mirrored(self):
         # The adopted Abyssinia approach has additional mountain terrain only
@@ -212,7 +247,6 @@ class FullWorldAuditTests(unittest.TestCase):
             ("land_bechuanaland", "land_cape_town"),
             ("land_usr_karelia", "land_usr_leningrad"),
             ("land_usa_great_plains", "land_usa_texas"),
-            ("land_usa_great_lakes", "land_usa_midwest"),
             ("land_chile", "land_patagonia"),
             ("land_paraguay", "land_brazil_pampas"),
             ("land_usr_gorky", "land_usr_saratov"),

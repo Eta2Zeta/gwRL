@@ -1,11 +1,12 @@
 # World map
 
 The [world graph](../../../game_content/maps/gw36_manual_map.json) has 381 land
-zones, 158 sea zones and 1,428 reciprocal connections. Every land border
-records passability and rail presence. The [approach table](../../../game_content/maps/authoring/approaches.json)
-covers every land and sea origin by destination (Terrain Glossary pp2–12).
-[River routes](../../../game_content/maps/authoring/river_routes.json) follow
-traced channels. Combat crossings are separate (RB §1.7.6 p12).
+zones, 158 sea zones and 1,441 reciprocal connections. These comprise 652
+land pairs, 428 coasts and 361 sea pairs. The land pairs include 274 rail
+links and 89 [river links](../../../game_content/maps/authoring/river_routes.json).
+The [approach table](../../../game_content/maps/authoring/approaches.json)
+records terrain and combat river crossings in each direction of entry
+(Terrain Glossary pp2–12, RB §1.7.6 p12).
 The [Pripet railway](../../engine/movement.md#4-railroads) crosses impassable
 terrain only while intact.
 

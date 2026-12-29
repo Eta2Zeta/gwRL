@@ -408,6 +408,23 @@
           "neighbor_id": "land_gre_macedonia"
         },
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_gre_thessaly"
+        },
+        {
           "neighbor_id": "land_yug_eastern_yugoslavia",
           "border_terrain": "mountain",
           "passable": true,
@@ -532,6 +549,23 @@
       "node_facilities": [],
       "node_facility_ids": [],
       "neighbors": [
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_bechuanaland"
+        },
         {
           "neighbor_id": "land_belgian_congo",
           "border_terrain": "jungle",
@@ -1664,6 +1698,23 @@
           "neighbor_id": "land_northern_iraq"
         },
         {
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": true,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_southern_iraq"
+        },
+        {
           "neighbor_id": "land_tur_eastern_anatolia",
           "border_terrain": "mountain",
           "passable": true,
@@ -1802,6 +1853,23 @@
       "node_facilities": [],
       "node_facility_ids": [],
       "neighbors": [
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_angola"
+        },
         {
           "neighbor_id": "land_cape_town",
           "border_terrain": "normal",
@@ -5331,6 +5399,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_nigeria"
         },
         {
           "neighbor_id": "land_oubangui_chari",
@@ -9175,6 +9260,23 @@
           "target_rail_gauge": "broad"
         },
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usr_northern_belorussia"
+        },
+        {
           "border_terrain": "coast",
           "passable": true,
           "has_river": false,
@@ -12955,6 +13057,23 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_albania"
+        },
+        {
           "neighbor_id": "land_gre_macedonia",
           "border_terrain": "mountain",
           "passable": true,
@@ -14238,6 +14357,23 @@
           "target_rail_gauge": "narrow"
         },
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_iran_southern_iran"
+        },
+        {
           "neighbor_id": "sea_i6",
           "border_terrain": "coast",
           "passable": true,
@@ -14718,6 +14854,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_azerbaijan"
+        },
+        {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_india_maharashtra"
         },
         {
           "neighbor_id": "land_india_punjab",
@@ -18775,6 +18928,23 @@
           "target_rail_gauge": "narrow"
         },
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usa_great_plains"
+        },
+        {
           "neighbor_id": "land_usa_southwest_united_states",
           "border_terrain": "mountain",
           "passable": true,
@@ -20134,6 +20304,23 @@
           "target_rail_gauge": null
         },
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_chad"
+        },
+        {
           "neighbor_id": "land_dahomey",
           "border_terrain": "normal",
           "passable": true,
@@ -21006,6 +21193,23 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_aden"
+        },
+        {
+          "neighbor_id": "land_qatar",
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
         },
         {
           "border_terrain": "coast",
@@ -22614,6 +22818,23 @@
           "neighbor_id": "land_aden"
         },
         {
+          "neighbor_id": "land_oman",
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
+        },
+        {
           "neighbor_id": "land_saudi_arabia",
           "border_terrain": "desert",
           "passable": true,
@@ -24176,6 +24397,23 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_azerbaijan"
+        },
+        {
           "neighbor_id": "land_iran_southern_iran",
           "border_terrain": "mountain",
           "passable": true,
@@ -25358,11 +25596,10 @@
           "target_rail_gauge": "narrow"
         },
         {
-          "neighbor_id": "land_tur_eastern_anatolia",
           "border_terrain": "mountain",
           "passable": true,
-          "has_river": true,
-          "river_crossing": true,
+          "has_river": false,
+          "river_crossing": false,
           "railway_connection": true,
           "gauge_change": false,
           "naval_facilities": [],
@@ -25371,9 +25608,27 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "river_channel_id": "baghdad",
           "source_rail_gauge": "narrow",
-          "target_rail_gauge": "narrow"
+          "target_rail_gauge": "narrow",
+          "neighbor_id": "land_tur_akdeniz"
+        },
+        {
+          "neighbor_id": "land_tur_eastern_anatolia",
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": true,
+          "river_crossing": true,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "river_channel_id": "baghdad",
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
         },
         {
           "border_terrain": "coast",
@@ -26004,6 +26259,23 @@
           "target_rail_gauge": null
         },
         {
+          "neighbor_id": "land_tunisia",
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
+        },
+        {
           "neighbor_id": "sea_m4",
           "border_terrain": "coast",
           "passable": true,
@@ -26221,6 +26493,23 @@
           "neighbor_id": "land_southern_algeria"
         },
         {
+          "neighbor_id": "land_tripoli",
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
+        },
+        {
           "border_terrain": "desert",
           "passable": true,
           "has_river": false,
@@ -26316,6 +26605,23 @@
           ]
         },
         {
+          "border_terrain": "desert",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": true,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow",
+          "neighbor_id": "land_syria"
+        },
+        {
           "neighbor_id": "land_tur_ankara",
           "border_terrain": "mountain",
           "passable": true,
@@ -26365,6 +26671,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_tur_karadeniz"
         },
         {
           "border_terrain": "coast",
@@ -26531,7 +26854,7 @@
           "passable": true,
           "has_river": true,
           "river_crossing": true,
-          "railway_connection": true,
+          "railway_connection": false,
           "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
@@ -26540,8 +26863,8 @@
           "narrow_crossing": false,
           "narrow_crossings": 0,
           "river_channel_id": "baghdad",
-          "source_rail_gauge": "narrow",
-          "target_rail_gauge": "narrow"
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
         },
         {
           "neighbor_id": "land_tur_akdeniz",
@@ -26776,6 +27099,23 @@
       "node_facilities": [],
       "node_facility_ids": [],
       "neighbors": [
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_tur_akdeniz"
+        },
         {
           "neighbor_id": "land_tur_ankara",
           "border_terrain": "mountain",
@@ -27581,23 +27921,6 @@
           "target_rail_gauge": "narrow"
         },
         {
-          "neighbor_id": "land_usa_midwest",
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
-        },
-        {
           "border_terrain": "mountain",
           "passable": true,
           "has_river": false,
@@ -27670,6 +27993,23 @@
       "node_facilities": [],
       "node_facility_ids": [],
       "neighbors": [
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_mex_western_mexico"
+        },
         {
           "border_terrain": "normal",
           "passable": true,
@@ -28082,23 +28422,6 @@
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow",
           "neighbor_id": "land_usa_chicago"
-        },
-        {
-          "neighbor_id": "land_usa_great_lakes",
-          "border_terrain": "normal",
-          "passable": true,
-          "has_river": false,
-          "river_crossing": false,
-          "railway_connection": false,
-          "gauge_change": false,
-          "naval_facilities": [],
-          "naval_facility_ids": [],
-          "port_or_dock_connection": false,
-          "canal_or_strait": null,
-          "narrow_crossing": false,
-          "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
         },
         {
           "neighbor_id": "land_usa_heartlands",
@@ -29473,6 +29796,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usa_western_united_states"
         }
       ],
       "printed_rail_coverage": true,
@@ -29706,6 +30046,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": null,
           "target_rail_gauge": null
+        },
+        {
+          "border_terrain": "mountain",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usa_upper_midwest"
         },
         {
           "neighbor_id": "sea_p25",
@@ -32781,6 +33138,23 @@
       "node_facility_ids": [],
       "neighbors": [
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_estonia"
+        },
+        {
           "neighbor_id": "land_latvia",
           "border_terrain": "normal",
           "passable": true,
@@ -32915,6 +33289,23 @@
           "narrow_crossings": 0,
           "source_rail_gauge": "broad",
           "target_rail_gauge": "broad"
+        },
+        {
+          "neighbor_id": "land_usr_western_russia",
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
         },
         {
           "neighbor_id": "land_usr_yaroslavl",
@@ -34465,6 +34856,23 @@
           "neighbor_id": "land_usr_northern_yakutia"
         },
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usr_vanavara"
+        },
+        {
           "border_terrain": "mountain",
           "passable": true,
           "has_river": false,
@@ -35587,6 +35995,23 @@
           "neighbor_id": "land_usr_novosibirsk"
         },
         {
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null,
+          "neighbor_id": "land_usr_southern_yakutia"
+        },
+        {
           "neighbor_id": "land_usr_stalino",
           "border_terrain": "normal",
           "passable": true,
@@ -35971,6 +36396,23 @@
         },
         {
           "neighbor_id": "land_usr_northern_belorussia",
+          "border_terrain": "normal",
+          "passable": true,
+          "has_river": false,
+          "river_crossing": false,
+          "railway_connection": false,
+          "gauge_change": false,
+          "naval_facilities": [],
+          "naval_facility_ids": [],
+          "port_or_dock_connection": false,
+          "canal_or_strait": null,
+          "narrow_crossing": false,
+          "narrow_crossings": 0,
+          "source_rail_gauge": null,
+          "target_rail_gauge": null
+        },
+        {
+          "neighbor_id": "land_usr_northern_russia",
           "border_terrain": "normal",
           "passable": true,
           "has_river": false,

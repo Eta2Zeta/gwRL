@@ -818,7 +818,7 @@
         ["land_kuwait", "land_southern_iraq"],
         ["land_northern_iraq", "land_southern_iraq"],
         ["land_syria", "land_transjordan"],
-        ["land_syria", "land_tur_eastern_anatolia"],
+        ["land_syria", "land_tur_akdeniz"],
         ["land_tur_akdeniz", "land_tur_ankara"],
         ["land_tur_akdeniz", "land_tur_eastern_anatolia"],
         ["land_tur_akdeniz", "land_tur_istanbul"],
@@ -1114,6 +1114,19 @@
         ["land_usa_new_england", "land_usa_the_northeast"]
       ],
       "note": "The southbound track enters the New York circle before reaching The Northeast."
+    },
+    {
+      "rectangle": [
+        4150,
+        2080,
+        4810,
+        2830
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_syria", "land_tur_eastern_anatolia"]
+      ],
+      "note": "The river crosses the Syrian border near x4660. The railway enters Akdeniz to the west."
     }
   ]
 }

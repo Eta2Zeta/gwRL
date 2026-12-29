@@ -4411,29 +4411,6 @@
       "op": "remove_edge",
       "phase": 30,
       "source_id": "land_qatar",
-      "target_id": "land_oman",
-      "reciprocal": true,
-      "values": {},
-      "finding_ids": [
-        "EA-179"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    {
-      "op": "remove_edge",
-      "phase": 30,
-      "source_id": "land_qatar",
       "target_id": "sea_i7",
       "reciprocal": true,
       "values": {},
@@ -4749,29 +4726,6 @@
             3910
           ],
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    {
-      "op": "remove_edge",
-      "phase": 30,
-      "source_id": "land_tunisia",
-      "target_id": "land_tripoli",
-      "reciprocal": true,
-      "values": {},
-      "finding_ids": [
-        "EA-433"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_sahara.png",
-          "rectangle": [
-            1730,
-            2990,
-            3940,
-            3890
-          ]
         }
       ]
     },
@@ -5139,29 +5093,6 @@
             1375,
             5380,
             2300
-          ]
-        }
-      ]
-    },
-    {
-      "op": "remove_edge",
-      "phase": 30,
-      "source_id": "land_usr_northern_russia",
-      "target_id": "land_usr_western_russia",
-      "reciprocal": true,
-      "values": {},
-      "finding_ids": [
-        "EA-436"
-      ],
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_north.png",
-          "rectangle": [
-            3775,
-            350,
-            5230,
-            1600
           ]
         }
       ]
@@ -24804,8 +24735,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-179": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. Qatar and Oman meet along the line from the gulf coast to the Aden junction near (5237,3368)."
     },
     "EA-180": {
       "status": "implemented",
@@ -24904,8 +24835,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-204": {
-      "status": "superseded",
-      "reason": "Confirmed physical-pair deletion takes precedence over attribute correction."
+      "status": "implemented",
+      "reason": "Tripoli touches Tunisia west of its city circle. No printed railway crosses the border."
     },
     "EA-205": {
       "status": "implemented",
@@ -25820,8 +25751,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-433": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. The Tripoli arc meets Tunisia near (3173,3144), south of the coast. The territory inside the arc reaches the Tunisian border."
     },
     "EA-434": {
       "status": "implemented",
@@ -25832,8 +25763,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-436": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "WG-050. A short bend between Karelia and Yaroslavl runs from (4578,620) to (4605,630)."
     },
     "EA-437": {
       "status": "implemented",
@@ -26742,15 +26673,6 @@
   },
   "deferred_items": [],
   "superseded_attributes": [
-    {
-      "finding_id": "EA-204",
-      "source_id": "land_tunisia",
-      "target_id": "land_tripoli",
-      "values": {
-        "railway_connection": false
-      },
-      "reason": "Confirmed physical-pair deletion takes precedence over attribute correction."
-    },
     {
       "finding_id": "EA-459",
       "source_id": "land_lithuania",

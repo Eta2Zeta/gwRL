@@ -11,7 +11,8 @@ reviews. An old proposal or note can differ from the applied result.
 
 1. Use the 9900 × 4888 board `game_content/maps/gw36map_full.png` for
    printed zones, colors, borders and symbols. Older references call this
-   image `gw36map.png`. A point contact gives no adjacency. Follow the
+   image `gw36map.png`. Gaps between a zone’s neighbors flagged junctions
+   to inspect. Only a visible shared segment counted as a border. Follow the
    [Canadian seam rulings](../../../game_content/README.md#canadian-map-audit)
    where the printed margins do not align.
 2. Check the v4.3 rulebook for the role of each symbol. The Terrain Glossary
