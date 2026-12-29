@@ -627,16 +627,17 @@ ordered as they are now, the land zone first
 
 ### Q-043: Which rail capacity applies in Australia?
 
-Sydney and New South Wales have a printed railway. Rulebook §11.2 p74 gives
-Asia one strategic rail move per player turn and names no region for Australia.
-The ANZAC sheet p1 shares rail capacity across the Commonwealth. The
-[region list](../game_content/maps/authoring/rail_regions.json) leaves
-Australia unassigned pending a ruling. The campaign excludes Australia.
+If FEC moves one unit by rail in India, can ANZAC also move a unit by rail
+from [Sydney to New South Wales](map_audits/full_world/evidence/ap_naval_sydney_nsw.png)
+that turn? The Commonwealth shares rail capacity (ANZAC p1). Rulebook §11.2
+p74 allows one unit per player turn in Asia. Its table has no Australia row
+and its map leaves Australia unlabeled.
 
-**Recommendation.** Count mainland Australian moves against Asia. A Sydney
-move would then use the same allowance as a move in India. Granting Australia
-its own allowance would let the Commonwealth make both moves on the same turn
-without Improved Logistics. That would add a region to the printed table.
+**Recommendation.** Count mainland Australia under Asia. Then the India move
+uses the shared allowance. Improved Logistics raises it to two units (RB p49).
+Giving Australia its own allowance would permit both moves from the start
+and add an eighth region. The [region list](../game_content/maps/authoring/rail_regions.json)
+leaves Australia unassigned pending a ruling. The campaign excludes it.
 
 ## Open elsewhere
 
