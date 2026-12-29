@@ -39127,7 +39127,7 @@
       ],
       "confidence": "high",
       "uncertainty_kind": "cross_source_classification",
-      "notes": "See docs/questions.md for the choice. Earlier assignments do not establish a ruling."
+      "notes": "Pending a developer ruling on RCL-116 in game_content/rules/clarifications.md. Retain existing values until then."
     }
   ],
   "findings": {

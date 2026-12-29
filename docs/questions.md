@@ -625,27 +625,6 @@ ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to att
 ordered as they are now, the land zone first
 ([record](archive/records/attack_designs_2026_12_24.md)).
 
-### Q-042: Who starts with the six British Pacific islands?
-
-The [world map](../game_content/maps/gw36_manual_map.json) assigns Fiji and
-New Hebrides to the United Kingdom and leaves Solomon, Gilbert, Line and
-Pitcairn unassigned. All six are worth zero IPP and outside the campaign.
-
-Great Britain and Far East Command (FEC) move and fight together but have
-separate budgets (RB §§2.4 p18, 7.1 p43). If FEC holds Fiji from the start
-of the turn, FEC can spend 2 IPP to place one Militia there. If Great Britain
-holds it, Britain pays instead (RB §§12.1 p79, 13.1.1 p83). Liberation
-returns Fiji to its original owner unless that nation surrendered
-(RB §10.10.1 p73).
-
-**Recommendation.** Use FEC for all six, following the Terrain Glossary p3.
-[Britain governed Fiji](https://www.auckland.ac.nz/assets/library/cultural-collections/documents/guide-to-the-western-pacifc-archive.pdf#page=4)
-in 1936. The [Far East military headquarters](https://www.thegazette.co.uk/London/issue/38183/supplement/535/data.pdf)
-began operating in 1940. British rule alone cannot settle the game assignment.
-Hong Kong starts with FEC units (FEC p6). [Both colonies](https://www.flaginstitute.org/wp-content/uploads/2021/02/Badges-of-the-British-Commonwealth.pdf)
-used Blue Ensigns (FJ5 p47, HK4 p50), though the board shows Fiji in blue
-and Hong Kong in red. RB §1.3 p10 gives no color key.
-
 ### Q-043: Which rail capacity applies in Australia?
 
 Sydney and New South Wales have a printed railway. Rulebook §11.2 p74 gives
@@ -661,8 +640,9 @@ without Improved Logistics. That would add a region to the printed table.
 
 ## Open elsewhere
 
-These are open too, and stay in the pages that own them:
-
+- **To ask the game’s developers.** [Q-042 / RCL-116](../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
+  asks who starts with the six Pacific islands. Queued on 28 December 2026,
+  still unsent.
 - **Printed rules waiting for the game's developers.** Six can matter in this
   campaign; each entry says what the engine does until they answer: [RCL-010](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease),
   where Japanese lend-lease to Dadao may be delivered; [RCL-015](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination), what happens to

@@ -3,7 +3,7 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "895d598cdc98c26683c64c415a86734136a16257cc82dbc5378288ae4cfbeeca",
+    "game_content/maps/authoring/global_review.json": "ac4cdae6549506469677d38f390763d7b94c61adf7985b92267d020694d1ab0e",
     "game_content/maps/authoring/americas_atlantic.json": "279e43d3eb6822db0de2d69e7364100e482d8de9897238c03284622db641da49",
     "game_content/maps/authoring/europe_africa_middle_east.json": "281e78481376784d4970820afd14e78ec63d4b6007278ce345183cd065e29ddb",
     "game_content/maps/authoring/asia_pacific.json": "cdede2406b9da11bfe867ffe140ce77ed72c0be393e3434d5989d427a4b861e2",
@@ -173097,7 +173097,7 @@
       ],
       "confidence": "high",
       "uncertainty_kind": "cross_source_classification",
-      "notes": "See docs/questions.md for the choice. Earlier assignments do not establish a ruling."
+      "notes": "Pending a developer ruling on RCL-116 in game_content/rules/clarifications.md. Retain existing values until then."
     }
   ],
   "skipped_annotations_on_absent_edges": [

@@ -64,7 +64,7 @@
     {
       "id": "clarifications",
       "path": "game_content/rules/clarifications.md",
-      "sha256": "0e71afd5ac156695d9adb2e43289c6b976399de6ba6b0c939b45c7d8195af788",
+      "sha256": "cb8abe0bece4801d1cd7943edd4a40ee1171b35f8597bba3fcaed20e33726bfd",
       "kind": "project_rule_register"
     },
     {

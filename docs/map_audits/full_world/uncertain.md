@@ -1,9 +1,19 @@
 # World map review
 
-Only two questions need a ruling. Both are outside the Japan–China campaign.
+Two rulings remain outside the Japan–China campaign.
 
-- [Q-042](../../questions.md#q-042-who-starts-with-the-six-british-pacific-islands) covers starting possession of six Pacific islands (AP-094).
-- [Q-043](../../questions.md#q-043-which-rail-capacity-applies-in-australia) covers Australia's rail allowance. This surfaced while tracing the region boundaries.
+- **For the developers.** [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
+  covers the six Pacific islands (Q-042, AP-094). The [world map](../../../game_content/maps/gw36_manual_map.json)
+  keeps Fiji and New Hebrides with the United Kingdom and leaves the other
+  four unassigned. All six yield zero IPP. The nation holding Fiji since the
+  start of its turn can spend 2 IPP to place a Militia there (RB §§12.1 p79,
+  13.1.1 p83). [British administration of Fiji](https://www.auckland.ac.nz/assets/library/cultural-collections/documents/guide-to-the-western-pacifc-archive.pdf#page=4)
+  predates [Far East headquarters](https://www.thegazette.co.uk/London/issue/38183/supplement/535/data.pdf).
+  [Fiji and Hong Kong](https://www.flaginstitute.org/wp-content/uploads/2021/02/Badges-of-the-British-Commonwealth.pdf)
+  both used Blue Ensigns in 1936 (FJ5 p47, HK4 p50). History alone cannot
+  identify which game budget pays.
+- **For the project owner.** [Q-043](../../questions.md#q-043-which-rail-capacity-applies-in-australia)
+  covers Australia's rail allowance.
 
 ## What the sources settle
 

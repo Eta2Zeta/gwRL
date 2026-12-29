@@ -1,6 +1,6 @@
 # GW36 v4.3 rule clarifications and open questions
 
-Updated: 27 December 2026.
+Updated: 28 December 2026.
 
 This is the project's shared register of **unclear official rules**, including
 interpretations adopted after discussion. It is **not publisher-issued errata**.
@@ -47,8 +47,8 @@ checking definitions, examples, cross-references and national exceptions.
 
 ## Issue index
 
-**Source** links the message that settles a question or, while it is open, the
-one that asks it. GWE is Global War '36 Enthusiast, the editor of v4.3.
+**Source** links the question or answer, or names who queued an unsent question.
+GWE is Global War '36 Enthusiast, the editor of v4.3.
 
 | ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Status | Question | Conclusion | Source |
 | --- | --- | --- | --- | --- |
@@ -161,6 +161,7 @@ one that asks it. GWE is Global War '36 Enthusiast, the editor of v4.3.
 | [RCL-113](#rcl-113-which-cities-take-60-damage-before-they-are-destroyed) | Developer answered | Which cities take 60 damage before they are destroyed, and which 45? | 60 for the ten Victory Cities, as intended; v4.3 as written says the Capitals of Major Powers. | GWE, [26 Jul 2026](https://discord.com/channels/876158750870863964/1409991574292795392/1530926050861912115) |
 | [RCL-114](#rcl-114-when-the-dadao-government-aligns-with-japan) | Developer answered | Does Dadao Align with Japan at once, or at the end of Japan's Combat Phase? | At once. RB 4.7 prints the end of the phase. | The Warden, [10 Oct 2025](https://discord.com/channels/876158750870863964/1409991574292795392/1426319461035544760) |
 | [RCL-115](#rcl-115-moves-in-the-combat-movement-phase-that-lead-to-no-combat) | Fix in v4.4 | May units move in the Combat Movement Phase when neither combat nor a declaration of war can follow? | No, as intended; v4.3 as written allows it. | GWE, [24 Mar 2026](https://discord.com/channels/876158750870863964/1409991574292795392/1485996503867855132) |
+| [RCL-116](#rcl-116-starting-possession-of-six-pacific-islands) | Open | Does Far East Command (FEC) start with all six Pacific islands listed on p3 of the Terrain Glossary, or does Great Britain start with any of them? | Pending. | queued by the user, 28 Dec 2026. Not yet sent. |
 
 ## Discord discussion reviews
 
@@ -3247,6 +3248,23 @@ sentence: "Combat movement is used to either perform combat or when a DoW is
 possible" (a declaration of war). The Warden, 28 October, [9:08 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1565185568231661578), the same for
 all units; mixing the two kinds of movement "shouldnt be a problem" where the
 players agree.
+
+## RCL-116: Starting possession of six Pacific islands
+
+**Status: Open.** Queued by the user, 28 December 2026. Not yet sent to the developers.
+
+**Question:** In Global War 1936 v4.3, does Far East Command (FEC) start
+with Fiji, New Hebrides, the Solomon Islands, the Gilbert Islands, the Line
+Islands and Pitcairn Island? If Great Britain starts with any of them, which
+ones? The Terrain Glossary (p3) lists all six under FEC. Their roundels are
+dark blue, while Hong Kong's is red. Does that color difference matter?
+
+**Sources:** [Terrain Glossary p3](GW1936_Terrain_Glossary_v1.pdf), RB §0.2
+p7, §1.3 p10 and §10.10.1 p73. Neither setup lists units on the six islands
+([FEC p6](<GW36 - NRS - FEC v4.3.pdf>), [Great Britain p4](<GW36 - NRS - Great Britain v4.3.1.pdf>)).
+
+The [map review](../../docs/map_audits/full_world/uncertain.md) keeps the
+existing values pending a ruling. The campaign excludes these islands.
 
 ## Maintenance
 
