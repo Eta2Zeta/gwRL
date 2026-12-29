@@ -72,7 +72,10 @@ bool operational(const State& s, const BattleState& b, const Id& id, bool includ
         s.facilities.contains(string(b, "facility")) &&
         u.zone == s.facilities.at(string(b, "facility")).zone &&
         std::find(b.defenders.begin(), b.defenders.end(), id) != b.defenders.end();
-    return (u.zone == b.zone || portDefender) && !object(b, "grounded").contains(id) &&
+    const bool approach=s.isWorld() && string(b,"context")=="port_attack" &&
+        (std::find(b.attackers.begin(),b.attackers.end(),id)!=b.attackers.end() ||
+         (plane(s,u) && onMaritimeAirPatrol(s,u)));
+    return (u.zone == b.zone || portDefender || approach) && !object(b, "grounded").contains(id) &&
            !object(b, "naval_excluded").contains(id) &&
            !marked(u.turnFlags, mark::submerged) && !marked(u.turnFlags, mark::naval_retreated);
 }
@@ -164,6 +167,14 @@ std::vector<Id> targetsFor(const State& s, const BattleState& b, const Id& firin
     const auto& shooter = s.units.at(firing);
     const bool port = string(b, "context") == "port_attack";
     const bool subsInitiated = boolean(b, "submarines_initiated");
+    if (s.isWorld() && victimAttacker && sub(s,shooter) && !port &&
+        std::any_of(candidates.begin(),candidates.end(),[&](const auto& id){return onMap(s,id);})) {
+        for (const auto& [id,u]:s.units) {
+            if (u.zone!=b.zone || u.owner!=b.attacker || u.carriedBy || !has(s,u,knownUnitClasses(s).naval) ||
+                !operational(s,b,id) || std::find(candidates.begin(),candidates.end(),id)!=candidates.end()) continue;
+            candidates.push_back(id);
+        }
+    }
     const auto protectedSubs = object(b, "naval_protected_submarines");
     const auto pairs = object(b, "naval_destroyer_pairs");
     candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [&](const Id& id) {
@@ -252,6 +263,11 @@ void shoot(State& s, BattleState& b, const Id& stage) {
 std::vector<Id> eligibleHit(const State& s, const BattleState& b, const V& hit) {
     auto units = living(s, b, hit.require("victim_attacker").asBool());
     const auto eligible = readIds(hit.require("eligible"));
+    if (s.isWorld() && hit.require("victim_attacker").asBool()) {
+        for (const auto& id:eligible)
+            if (operational(s,b,id) && s.units.at(id).owner==b.attacker &&
+                std::find(units.begin(),units.end(),id)==units.end()) units.push_back(id);
+    }
     units.erase(std::remove_if(units.begin(), units.end(), [&](const Id& id) {
         return std::find(eligible.begin(), eligible.end(), id) == eligible.end();
     }), units.end());
@@ -339,7 +355,7 @@ void queueCarrierLandings(State& s, BattleState& b) {
 }
 void finishBattle(State& s, BattleState& b, const Id& result) {
     put(b, "result", V(result));
-    if (result == "attacker_wins") {
+    if (result=="attacker_wins" && !(s.isWorld() && string(b,"context")=="port_attack")) {
         const auto grounded = object(b, "grounded");
         for (const auto& [id, _] : grounded) if (s.units.contains(id)) removePoliticalUnits(s, {id});
     }
@@ -532,7 +548,8 @@ void prepareShipScrambles(State& s, BattleState& b) {
         for (const auto& [id, u] : s.units) {
             if (!has(s, u, knownUnitClasses(s).naval) || !hostile(s, b.attacker, u.owner) ||
                 !politicallyFriendly(s, b.defender, u.owner) || marked(u.gameFlags, mark::skeleton_crew) || u.gameFlags.contains(mark::skeleton_crew_until_own_turn) ||
-                marked(u.turnFlags, mark::repairing) || object(b, "naval_scramble_choices").contains(id)) continue;
+                marked(u.turnFlags, mark::repairing) || object(b, "naval_scramble_choices").contains(id) ||
+                (s.isWorld() && u.turnFlags.value(mark::naval_combat_turn)==int(s.clock.playerTurnSerial+1))) continue;
             Id facility;
             for (const auto& [key, value] : u.gameFlags)
                 if (value && key.base() == mark::in_port) facility = std::string(key.argument());
@@ -652,7 +669,8 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
     // stops can still bring one to a declared battle, and then it fights apart.
     const bool attackingRaider = hasRaider(s, attackers);
     for (auto& [bid, existing] : s.battles)
-        if (joinsDeclaredBattle(existing, zone, attacker, context) && !attackingRaider && !hasRaider(s, existing.attackers) &&
+        if (joinsDeclaredBattle(existing,s.isWorld() && context=="port_attack"?existing.zone:zone,attacker,context) &&
+            !attackingRaider && !hasRaider(s,existing.attackers) &&
             !evacuation && !existing.data.find("port_evacuation") &&
             (context != "port_attack" || string(existing, "facility") == (options.find("facility") ? options.require("facility").asString() : ""))) {
             auto oldOrigins = object(existing, "origins"); auto entries = array(existing, "naval_entry_origins");
@@ -715,6 +733,21 @@ void beginNavalBattle(State& s, const Id& id) {
     auto& b = s.battles.at(id);
     require(marked(b.flags, mark::naval_battle) && b.stage == "naval_declared" && !s.chance && s.decisions.empty(),
             "Naval battle cannot begin now");
+    if (s.isWorld() && string(b,"context")=="port_attack") {
+        const auto& port=string(b,"facility");
+        std::erase_if(b.defenders,[&](const Id& name){
+            if (!s.units.contains(name)) return true;
+            const auto& u=s.units.at(name);
+            if (plane(s,u)) return u.turnFlags.value(mark::air_battle_turn)==int(s.clock.playerTurnSerial+1);
+            return !u.gameFlags.value(MarkKey(mark::in_port,port)) || u.gameFlags.argumentAfter(mark::captured_port_pending).has_value();
+        });
+        if (std::none_of(b.defenders.begin(),b.defenders.end(),[&](const Id& name){
+            return has(s,s.units.at(name),knownUnitClasses(s).naval);
+        })) {
+            finishBattle(s,b,"port_empty");
+            return;
+        }
+    }
     const ZoneId targetZone = string(b, "context") == "port_attack" && b.data.find("facility") &&
         s.facilities.contains(string(b, "facility")) ? s.facilities.at(string(b, "facility")).zone : b.zone;
     if (b.attacker == knownNations(s).japan && marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, targetZone))) &&

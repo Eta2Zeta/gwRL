@@ -331,5 +331,55 @@
       "survivor": "Surviving land force",
       "attacker": "Only the attacker may capture"
     }
+  },
+  "port_approach": {
+    "group": "Naval combat",
+    "label": "Aircraft range for a port attack",
+    "source": "RCL-031",
+    "default": "either",
+    "options": {
+      "either": "Reach the port’s land or an approach sea",
+      "sea": "Reach an approach sea"
+    }
+  },
+  "port_scramble": {
+    "group": "Naval combat",
+    "label": "Port attack from the land zone",
+    "source": "RCL-092",
+    "default": "local",
+    "options": {
+      "local": "Only fighters at the port",
+      "sea": "Also allow fighters able to scramble to an approach sea"
+    }
+  },
+  "port_crew": {
+    "group": "Naval combat",
+    "label": "Ship crews as temporary militia",
+    "source": "RCL-052",
+    "default": "choice",
+    "options": {
+      "choice": "Ship owner chooses",
+      "always": "Contribute automatically"
+    }
+  },
+  "port_repeat": {
+    "group": "Naval combat",
+    "label": "Ships evacuating into a fleet that already fought",
+    "source": "RCL-032",
+    "default": "once",
+    "options": {
+      "once": "Exclude units that fought",
+      "all": "Include all enemy units"
+    }
+  },
+  "port_china": {
+    "group": "China",
+    "label": "Attacking ships in a Chinese port",
+    "source": "RCL-040",
+    "default": "no",
+    "options": {
+      "no": "Only attack the ships",
+      "war": "Also trigger the wider war"
+    }
   }
 }

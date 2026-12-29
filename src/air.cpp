@@ -369,12 +369,27 @@ void useScramble(State &s, BattleState &b, const Id &id, const Id &source) {
 void continueDefence(State &s, BattleState &b) {
     auto done = object(b, "air_defence_choices");
     const bool surprise = marked(b.flags, mark::japanese_surprise_attack);
+    const bool port=s.isWorld() && str(b,"context")=="port_attack";
+    NumberSet<ZoneId> approaches;
+    if (port) {
+        for (const auto& id:b.attackers)
+            if (s.units.contains(id) && !land(s,s.units.at(id).zone)) approaches.insert(s.units.at(id).zone);
+        if (approaches.empty() && world::option(s,"port_scramble").asString()=="sea")
+            for (auto z:navalFacilitySeaZones(s,str(b,"facility"))) approaches.insert(z);
+    }
     if (!surprise)
         for (const auto &[id, u] : s.units)
             if (hostile(s, b.attacker, u.owner) && friendly(s, u.owner, b.defender) &&
                 (fighter(s, u) || (u.type == knownUnitTypes(s).seaplane && !land(s, b.zone))) &&
                 !done.contains("scramble:" + id)) {
-                auto sources = scrambleSources(s, id, b.zone, false);
+                std::vector<Id> sources;
+                if (port) {
+                    if (!fighter(s,u) || std::find(b.defenders.begin(),b.defenders.end(),id)!=b.defenders.end()) continue;
+                    for (auto approach:approaches) {
+                        sources=scrambleSources(s,id,approach,false);
+                        if (!sources.empty()) break;
+                    }
+                } else sources=scrambleSources(s,id,b.zone,false);
                 if (sources.empty())
                     continue;
                 std::vector<Action> options{

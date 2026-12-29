@@ -219,9 +219,11 @@ std::vector<Id> shoreCandidates(const State &s, const BattleState &b) {
     const auto stats = s.definition->catalog->stats(
         u.type, u.damage, catalogContext(s, u.owner, u.zone));
     if ((u.owner == b.attacker || (s.isWorld() && world::jointFront(s,b.attacker,u.owner,b.zone) &&
-         (movementController(s,u.owner) || world::alliedParticipant(s,u)))) && u.zone == water && stats.bombardment &&
+         (movementController(s,u.owner) || world::alliedParticipant(s,u)))) && stats.bombardment &&
+        (u.zone==water || (s.isWorld() && sea(s,u.zone) && adjacent(s,u.zone,b.zone) &&
+            !occupiedForAssault(s,u.owner,u.zone,{id}))) &&
         !unavailable(u) && !u.commitments.contains(mark::naval_combat) &&
-        (!s.isWorld() || ((!world::overlord(s,b.zone) || movementController(s,u.owner) || world::jointSea(s,water)) &&
+        (!s.isWorld() || ((!world::overlord(s,b.zone) || movementController(s,u.owner) || world::jointSea(s,u.zone)) &&
          !world::escorting(u) && !world::raidCommitted(s,u))) &&
         !u.commitments.contains(mark::shore_bombardment) &&
         std::find(selected.begin(), selected.end(), id) == selected.end())
@@ -273,6 +275,12 @@ void beginAssaultLand(State &s, const Id &id) {
     origins[c] = water;
   }
   eraseBattle(s, id);
+  const auto saveReserves=[&](BattleState& b){
+    if (const auto* prior=b.data.find("amphibious_waiting");s.isWorld() && prior)
+      for (const auto& pending:prior->asArray()) waiting.push_back(pending.asString());
+    put(b,"amphibious_waiting",ids(waiting));
+    put(b,"amphibious_sea",V(waterName));
+  };
   if (!attackers.empty()) {
     const auto battle =
         registerLandBattle(s, prep.zone, prep.attacker, attackers, origins);
@@ -294,14 +302,12 @@ void beginAssaultLand(State &s, const Id &id) {
         s.battles.at(battle).flags[mark::japanese_surprise_attack] = 1;
       }
     }
-    put(s.battles.at(battle), "amphibious_waiting", ids(waiting));
-    put(s.battles.at(battle), "amphibious_sea", V(waterName));
+    saveReserves(s.battles.at(battle));
   } else if (!waiting.empty()) {
     for (auto &[battle, b] : s.battles)
       if (b.zone == prep.zone && b.attacker == prep.attacker &&
           b.stage == "awaiting_combat_rules" && !flag(b.flags, mark::attrition)) {
-        put(b, "amphibious_waiting", ids(waiting));
-        put(b, "amphibious_sea", V(waterName));
+        saveReserves(b);
         b.flags[mark::amphibious_assault] = 1;
         break;
       }
@@ -366,12 +372,16 @@ void rollShore(State &s, BattleState &b) {
     if (u.zone == b.zone && !u.carriedBy && hostile(s, b.attacker, u.owner) &&
         (unitClass(s, u, knownUnitClasses(s).land) || isAircraft(s, u)))
       defenders.push_back(id);
-  bool fort = false;
   const auto water = b.data.require("sea").asString();
-  for (const auto &[id, f] : s.facilities)
-    if (f.zone == b.zone && f.type == knownFacilityTypes(s).fortification && !f.damage &&
-        ((s.isWorld() && world::protectedZone(s,f.zone)) || flag(f.flags, MarkKey(mark::border, water))))
-      fort = true;
+  auto faces=[&](const Id& facility,const FacilityState& f,const Id& shipId) {
+    const auto& coast=s.isWorld()?zoneName(s,s.units.at(shipId).zone):water;
+    if ((s.isWorld() && world::protectedZone(s,f.zone)) || flag(f.flags,MarkKey(mark::border,coast))) return true;
+    if (const auto* metadata=s.definition->geography.find("facilities"))
+      if (const auto* entry=metadata->find(facility))
+        if (const auto* access=entry->find("sea_accesses"))
+          for (const auto& v:access->asArray()) if (v.asString()==coast) return true;
+    return false;
+  };
   std::set<Id> attackingShips;
   for (const auto &v : b.data.require("bombarding").asArray()) {
     const auto id = v.asString();
@@ -385,6 +395,11 @@ void rollShore(State &s, BattleState &b) {
     u.commitments.insert(mark::shore_bombardment);
     u.turnFlags[MarkKey(mark::assault_zone, zoneName(s, b.zone))] = 1;
     attackingShips.insert(id);
+    const bool fort=std::any_of(s.facilities.begin(),s.facilities.end(),[&](const auto& entry){
+      const auto& f=entry.second;
+      return f.zone==b.zone && f.type==knownFacilityTypes(s).fortification && !f.damage &&
+          (s.isWorld()?faces(entry.first,f,id):flag(f.flags,MarkKey(mark::border,water)));
+    });
     for (int n = 0; n < std::max(1, stats.bombardmentDice); ++n)
       shots.emplace_back(
           O{{"threshold", V(static_cast<double>(std::max(
@@ -403,16 +418,9 @@ void rollShore(State &s, BattleState &b) {
   }
   for (auto &[id, f] : s.facilities)
     if (f.zone == b.zone && f.type == knownFacilityTypes(s).coastal_artillery && !f.damage) {
-      bool border =
-          ((s.isWorld() && world::protectedZone(s,f.zone)) || flag(f.flags, MarkKey(mark::border, water)));
-      if (const auto *metadata = s.definition->geography.find("facilities"))
-        if (const auto *entry = metadata->find(id))
-          if (const auto *access = entry->find("sea_accesses"))
-            for (const auto &v : access->asArray())
-              if (v.asString() == water)
-                border = true;
-      if (!border)
-        continue;
+      auto exposed=targets;
+      std::erase_if(exposed,[&](const Id& ship){return !faces(id,f,ship);});
+      if (exposed.empty()) continue;
       const auto turn = static_cast<int>(s.clock.playerTurnSerial + 1);
       if (flag(f.flags, mark::coastal_fire_turn) != turn) {
         f.flags[mark::coastal_fire_turn] = turn;
@@ -421,12 +429,12 @@ void rollShore(State &s, BattleState &b) {
       const int shotsAvailable =
           std::max(0, 3 - flag(f.flags, mark::coastal_shots_used));
       const int count =
-          std::min(shotsAvailable, static_cast<int>(targets.size()));
+          std::min(shotsAvailable, static_cast<int>(exposed.size()));
       f.flags[mark::coastal_shots_used] += count;
       for (int n = 0; n < count; ++n)
         shots.emplace_back(O{{"threshold", V(3.0)},
                              {"owner", V(nationName(s, b.attacker))},
-                             {"eligible", ids(targets)}});
+                             {"eligible", ids(exposed)}});
     }
   put(b, "shore_shots", V(shots));
   b.stage = "amphibious_shore_roll";
@@ -489,11 +497,40 @@ bool canBerth(const State &s, const UnitState &u, const Id &facility) {
       return false;
   return true;
 }
+bool evacuationAttacker(const State& s,const UnitState& u) {
+  if (!s.isWorld()) return true;
+  if (u.carriedBy || flag(u.turnFlags,mark::naval_retreated) || flag(u.turnFlags,mark::submerged)) return false;
+  if (world::option(s,"port_repeat").asString()=="all") return true;
+  const int turn=static_cast<int>(s.clock.playerTurnSerial+1);
+  return flag(u.turnFlags,mark::naval_combat_turn)!=turn && flag(u.turnFlags,mark::air_battle_turn)!=turn;
+}
+
+bool divertPortAircraft(State& s,BattleState& seaBattle) {
+  if (!s.isWorld()) return false;
+  const auto* answers=seaBattle.data.find("diversions");
+  for (const auto& [bid,b]:s.battles) {
+    if (b.stage!="naval_declared" || !b.data.find("context") ||
+        b.data.require("context").asString()!="port_attack") continue;
+    for (const auto& id:b.attackers) {
+      if (!s.units.contains(id) || (answers && answers->find(id))) continue;
+      const auto& u=s.units.at(id);
+      if (u.zone!=seaBattle.zone || !hostile(s,u.owner,seaBattle.defender) || !evacuationAttacker(s,u)) continue;
+      const O params{{"battle",seaBattle.id},{"unit",id},{"port_order",bid},
+                     {"facility",b.data.require("facility")},{"sea",zoneName(s,u.zone)}};
+      decision(s,u.owner,"naval_evacuation_flight",seaBattle.id,{
+          action(s,u.owner,"naval_intercept_evacuation",params),action(s,u.owner,"naval_keep_port_attack",params)});
+      return true;
+    }
+  }
+  return false;
+}
+
 void beginEvacuationCombat(State &s, const Id &facility) {
   for (const auto &id : s.battleOrder) {
-    const auto &b = s.battles.at(id);
+    auto &b = s.battles.at(id);
     const auto *port = b.data.find("port_evacuation");
     if (port && port->asString() == facility && b.stage == "naval_declared") {
+      if (divertPortAircraft(s,b)) return;
       s.flags[mark::immediate_naval_battles] = 1;
       beginNavalBattle(s, id);
       return;
@@ -521,7 +558,7 @@ void commitEvacuation(State &s, const Id &facility, int moved,
         std::any_of(s.units.begin(), s.units.end(), [&](const auto &entry) {
           const auto &u = entry.second;
           return u.zone == water && !u.carriedBy &&
-                 hostile(s, owner, u.owner) &&
+                 hostile(s, owner, u.owner) && evacuationAttacker(s,u) &&
                  unitClass(s, u, knownUnitClasses(s).surface_warship);
         });
     if (!fight)
@@ -529,8 +566,14 @@ void commitEvacuation(State &s, const Id &facility, int moved,
     std::vector<Id> attackers;
     std::map<Id, ZoneId> origins;
     for (const auto &[id, u] : s.units)
-      if (u.zone == water && hostile(s, owner, u.owner) &&
+      if (u.zone == water && hostile(s, owner, u.owner) && evacuationAttacker(s,u) &&
           (ship(s, u) || isAircraft(s, u))) {
+        if (s.isWorld() && isAircraft(s,u) && std::any_of(s.battles.begin(),s.battles.end(),[&](const auto& entry){
+          const auto& raid=entry.second;
+          return raid.stage=="naval_declared" && raid.data.find("context") &&
+                 raid.data.require("context").asString()=="port_attack" &&
+                 std::find(raid.attackers.begin(),raid.attackers.end(),id)!=raid.attackers.end();
+        })) continue;
         attackers.push_back(id);
         if (ship(s, u) && movementController(s, u.owner) &&
             u.commitments.contains(mark::combat_move) && !u.route.empty() &&
@@ -700,6 +743,21 @@ std::vector<Action> navalOperationActions(const State &s) {
           !u.commitments.contains(mark::air_battle) &&
           !flag(u.turnFlags, mark::air_in_flight)) {
         std::optional<std::map<ZoneId, std::vector<ZoneId>>> paths;
+        const bool portPlane=u.type==knownUnitTypes(s).fighter || u.type==knownUnitTypes(s).jet_fighter ||
+            u.type==knownUnitTypes(s).seaplane || u.type==knownUnitTypes(s).tactical_bomber ||
+            u.type==knownUnitTypes(s).medium_bomber;
+        if (s.isWorld() && portPlane && u.cargo.empty() && world::option(s,"port_approach").asString()=="either") {
+          paths=combatPaths(s,id);
+          for (const auto& [fid,f]:s.facilities) {
+            if (!paths->contains(f.zone) || !knownFacilityTypes(s).naval(f.type)) continue;
+            const auto defenders=portDefenders(s,fid,u.owner,f.zone);
+            if (std::none_of(defenders.begin(),defenders.end(),[&](const auto& d){return ship(s,s.units.at(d));})) continue;
+            const auto& path=paths->at(f.zone);
+            if (landingAfter(s,id,path))
+              out.push_back(action(s,s.currentNation(),"naval_port_attack",{{"unit",id},{"facility",fid},
+                  {"zone",zoneName(s,f.zone)},{"path",ids(zoneNames(s,path))}}));
+          }
+        }
         for (const auto zone : names(s).zones.numbers()) {
           if (!sea(s, zone))
             continue;
@@ -720,9 +778,7 @@ std::vector<Action> navalOperationActions(const State &s) {
             out.push_back(action(
                 s, s.currentNation(), "naval_air_attack",
                 {{"unit", V(id)}, {"path", ids(zoneNames(s, path))}, {"sea", V(zoneName(s, zone))}}));
-          if (u.type != knownUnitTypes(s).fighter && u.type != knownUnitTypes(s).jet_fighter &&
-              u.type != knownUnitTypes(s).seaplane && u.type != knownUnitTypes(s).tactical_bomber &&
-              u.type != knownUnitTypes(s).medium_bomber)
+          if (!portPlane)
             continue;
           for (const auto &[fid, f] : s.facilities) {
             const auto accesses = navalFacilitySeaZones(s, fid);
@@ -836,8 +892,9 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     const auto id = a.parameters.require("unit").asString();
     const auto owner = s.units.at(id).owner;
     const auto origin = s.units.at(id).zone;
-    const auto &waterName = a.parameters.require("sea").asString();
-    const auto water = zoneNumber(s, waterName);
+    const bool fromLand=a.parameters.find("zone")!=nullptr;
+    const auto &waterName=a.parameters.require(fromLand?"zone":"sea").asString();
+    const auto water=zoneNumber(s,waterName);
     const auto path = zoneNumbers(s, readIds(a.parameters.require("path")));
     require(airFlightKeepsLandings(s, id, path),
             "Naval air attack has no joint landing plan");
@@ -850,8 +907,13 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     if (a.kind == "naval_port_attack") {
       const auto facility = a.parameters.require("facility").asString();
       options["facility"] = V(facility);
-      options["sea"] = V(waterName);
-      options["defenders"] = ids(portDefenders(s, facility, owner, water));
+      options[fromLand?"zone":"sea"]=V(waterName);
+      options["defenders"]=ids(portDefenders(s,facility,owner,water));
+      if (s.isWorld() && world::option(s,"port_china").asString()=="war") {
+        const auto target=s.facilities.at(facility).zone;
+        const auto held=s.territories.at(target).possessor;
+        if (held && hostile(s,owner,*held)) recordBombing(s,owner,target);
+      }
     }
     registerNavalBattle(s, water, owner, {id}, {{id, origin}}, V(options));
     return true;
@@ -1032,6 +1094,24 @@ bool applyNavalOperationAction(State &s, const Action &a) {
                              {DieSpec{}}};
     return true;
   }
+  if (a.kind=="naval_intercept_evacuation" || a.kind=="naval_keep_port_attack") {
+    release(s,a);
+    const auto& unit=a.parameters.require("unit").asString();
+    auto& encounter=s.battles.at(a.parameters.require("battle").asString());
+    auto answers=encounter.data.find("diversions")?encounter.data.require("diversions").asObject():O{};
+    const bool intercept=a.kind=="naval_intercept_evacuation";
+    answers[unit]=intercept;
+    put(encounter,"diversions",V(std::move(answers)));
+    if (intercept) {
+      const auto& id=a.parameters.require("port_order").asString();
+      auto& ordered=s.battles.at(id);
+      std::erase(ordered.attackers,unit);
+      encounter.attackers.push_back(unit);
+      if (ordered.attackers.empty()) eraseBattle(s,id);
+    }
+    beginEvacuationCombat(s,encounter.data.require("port_evacuation").asString());
+    return true;
+  }
   if (a.kind == "naval_evacuate_port" || a.kind == "naval_decline_evacuation" ||
       a.kind == "naval_finish_evacuation") {
     release(s, a);
@@ -1199,7 +1279,7 @@ void preparePortLandDefence(State &s, const Id &id) {
   auto &b = s.battles.at(id);
   if (flag(b.flags, mark::port_crew_prepared))
     return;
-  b.flags[mark::port_crew_prepared] = 1;
+  const auto choices=b.data.find("port_crews");
   std::vector<UnitState> crews;
   for (const auto &[shipId, u] : s.units)
     if (u.zone == b.zone && !berth(u).empty() &&
@@ -1208,6 +1288,19 @@ void preparePortLandDefence(State &s, const Id &id) {
         (u.type == knownUnitTypes(s).heavy_cruiser || u.type == knownUnitTypes(s).battlecruiser ||
          unitClass(s, u, knownUnitClasses(s).carrier) || u.type == knownUnitTypes(s).battleship ||
          u.type == knownUnitTypes(s).heavy_battleship)) {
+      if (s.isWorld()) {
+        if (flag(u.gameFlags,mark::skeleton_crew) || u.commitments.contains(mark::naval_scrambled)) continue;
+        if (world::option(s,"port_crew").asString()=="choice") {
+          const auto* accept=choices?choices->find(shipId):nullptr;
+          if (!accept) {
+            const O params{{"unit",shipId},{"battle",id},{"zone",zoneName(s,b.zone)}};
+            decision(s,u.owner,"land_port_crew",id,{action(s,u.owner,"land_muster_crew",params),
+                                                     action(s,u.owner,"land_keep_crew",params)});
+            return;
+          }
+          if (!accept->asBool()) continue;
+        }
+      }
       UnitState crew;
       crew.id = "ship_crew_" + b.id + "_" + shipId;
       crew.type = knownUnitTypes(s).militia;
@@ -1217,15 +1310,20 @@ void preparePortLandDefence(State &s, const Id &id) {
       crew.gameFlags[MarkKey(mark::ship_crew, shipId)] = 1;
       crews.push_back(std::move(crew));
     }
+  b.flags[mark::port_crew_prepared]=1;
   for (auto &u : crews) {
+    if (s.isWorld()) {
+      const auto parent=*u.gameFlags.argumentAfter(mark::ship_crew);
+      s.units.at(parent).turnFlags[mark::naval_combat_turn]=static_cast<int>(s.clock.playerTurnSerial+1);
+    }
     b.defenders.push_back(u.id);
     s.units.emplace(u.id, std::move(u));
   }
 }
 void resolveCapturedPorts(State &s, ZoneId landZone, NationId captor) {
   for (auto &[id, u] : s.units)
-    if (u.zone == landZone && !berth(u).empty() && hostile(s, captor, u.owner))
-      u.gameFlags[MarkKey(mark::captured_port_pending, nationName(s, captor))] = 1;
+    if (u.zone==landZone && !berth(u).empty() && hostile(s,captor,u.owner))
+      u.gameFlags[MarkKey(mark::captured_port_pending,s.isWorld()?s.currentNationName():nationName(s,captor))]=1;
 }
 void queueDamagedPortEvacuation(State &s, const Id &facility) {
   evacuationChoice(s, facility, 0);
@@ -1263,7 +1361,7 @@ void releaseAmphibiousReserves(State &s, const Id &battle) {
       u.commitments.insert(mark::combat_move);
       u.movementRemaining = 0;
       b.attackers.push_back(id);
-      origins[id] = V(water);
+      origins[id]=V(s.isWorld()?zoneName(s,s.units.at(transport).zone):water);
     }
   put(b, "origins", V(origins));
   put(b, "amphibious_waiting", V(A{}));

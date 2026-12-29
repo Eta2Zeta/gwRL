@@ -1364,6 +1364,7 @@ void beginLandBattle(State &s, const Id &id) {
         return;
     }
     preparePortLandDefence(s, id);
+    if (!s.decisions.empty()) return;
     if (b.attacker == knownNations(s).japan && marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, b.zone))) &&
         !marked(s.nations.at(nationNumber(s, "japan")).turnFlags, mark::surprise_attack_used)) {
         b.flags[mark::japanese_surprise_attack] = 1;
@@ -1523,6 +1524,14 @@ void LandCombatRules::apply(State &s, const Action &a) const {
     }
     const auto id = a.parameters.require("battle").asString();
     auto &b = s.battles.at(id);
+    if (a.kind=="land_muster_crew" || a.kind=="land_keep_crew") {
+        release(s,a);
+        auto choices=object(b,"port_crews");
+        choices[a.parameters.require("unit").asString()]=a.kind=="land_muster_crew";
+        put(b,"port_crews",V(std::move(choices)));
+        beginLandBattle(s,id);
+        return;
+    }
     if (a.kind == "land_begin_battle") {
         beginLandBattle(s, id);
         return;

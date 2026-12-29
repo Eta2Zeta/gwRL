@@ -468,6 +468,120 @@ void airRulings(State s,bool alternate) {
     check(truce.state().territories.at(zone).possessor==(alternate?kmt:ccp),"Truce defender conquest");
 }
 
+void portScenarios(State s,bool alternate) {
+    const Id beach="land_fra_normandy",from="land_fra_picardy",water="sea_a22";
+    const Id port="facility_normandy_major_shipyard_north";
+    const auto ger=nationNumber(s,"germany");
+    const auto berth=addUnit(s,"france","battleship",beach,"berthed");
+    s.units.at(berth).gameFlags[MarkKey(mark::in_port,port)]=1;
+    conflict(s,"germany","france");
+    s.territories.at(zoneNumber(s,from)).possessor=ger;
+    const auto plane=addUnit(s,"germany","tactical_bomber",from,"harbor");
+    const auto blocker=addUnit(s,"germany","battleship",water,"blocker");
+    moveClock(s,5,0,Phase::CombatMovement);
+    Engine e(s,worldRules(),7);
+    bool fromShore=false;
+    for (const auto& a:*e.legalActionMenu()) if (a.kind=="naval_port_attack" && a.parameters.find("zone") &&
+        a.parameters.require("unit").asString()==plane && a.parameters.require("zone").asString()==beach)
+        fromShore=true;
+    check(fromShore!=alternate,"Port approach setting");
+    if (fromShore) {
+        auto overland=e.clone();
+        play(overland,"naval_port_attack","germany",{{"unit",plane},{"zone",beach},{"facility",port}});
+        auto land=overland.state();
+        land.clock.phase=Phase::Combat;
+        Engine strike(land,worldRules(),29);
+        play(strike,"naval_begin_battle");
+        check(strike.state().chance && strike.state().chance->purpose=="naval_combat_roll",
+              "Port strike from land stalled");
+    }
+    play(e,"naval_port_attack","germany",{{"unit",plane},{"sea",water},{"facility",port}});
+    auto evacuation=e.state();
+    evacuation.clock.phase=Phase::Combat;
+    applyFacilityBombDamage(evacuation,port,1);
+    for (const bool spent:{false,true}) {
+        auto position=evacuation;
+        if (spent) position.units.at(blocker).turnFlags[mark::naval_combat_turn]=int(position.clock.playerTurnSerial+1);
+        Engine leave(position,worldRules(),71);
+        play(leave,"naval_evacuate_port","france",{{"unit",berth}});
+        check(offered(leave,"naval_intercept_evacuation")==(!spent || alternate),"Spent ship forced repeat battle");
+        if (spent && !alternate) {
+            play(leave,"naval_begin_battle");
+            check(!leave.state().chance && offered(leave,"air_land",plane),"Empty port still fought evacuated ships");
+            continue;
+        }
+        auto keep=Engine::restore(s.definition,worldRules(),leave.serialize(false));
+        play(keep,"naval_keep_port_attack","germany");
+        check(keep.state().battles.size()==2 && keep.state().chance &&
+              keep.state().chance->dice.size()==1,"Aircraft fought in both battles");
+        play(leave,"naval_intercept_evacuation","germany");
+        check(leave.state().battles.size()==1 && leave.state().battles.begin()->second.attackers.size()==2 &&
+              leave.state().chance && leave.state().chance->dice.size()==2,"Aircraft not diverted");
+    }
+    auto coast=s;
+    const auto troop=addUnit(coast,"germany","infantry",beach,"invading");
+    coast.clock.phase=Phase::Combat;
+    const auto bid=registerLandBattle(coast,zoneNumber(s,beach),ger,{troop},{{troop,zoneNumber(s,from)}});
+    Engine shore(coast,worldRules(),31);
+    play(shore,"land_begin_battle");
+    if (!alternate) {
+        auto declined=shore.clone();
+        play(declined,"land_keep_crew","france",{{"unit",berth}});
+        check(declined.state().battles.at(bid).defenders.size()==1,"Declined port crew entered the fight");
+        play(shore,"land_muster_crew","france",{{"unit",berth}});
+    }
+    while (offered(shore,"air_decline_scramble")) play(shore,"air_decline_scramble");
+    if (offered(shore,"land_progress_battle")) play(shore,"land_progress_battle");
+    check(shore.state().battles.at(bid).defenders.size()==2 && shore.state().chance,
+          "Crew count "+std::to_string(shore.state().battles.at(bid).defenders.size())+" "+
+              (shore.state().decisions.empty()?shore.state().battles.at(bid).stage:shore.state().decisions.back().kind));
+    auto capture=s;
+    moveClock(capture,4,4,Phase::PlaceUnits);
+    const auto fec=nationNumber(s,"fec"),gb=nationNumber(s,"great_britain");
+    conflict(capture,"fec","france");
+    resolveCapturedPorts(capture,zoneNumber(s,beach),fec);
+    capture.territories.at(zoneNumber(s,beach)).possessor=gb;
+    Engine occupied(capture,worldRules(),10);
+    occupied.setDiceTapeForTesting({11});
+    play(occupied,"naval_roll_capture","great_britain",{{"unit",berth}});
+    occupied.resolveChance();
+    check(occupied.state().units.at(berth).owner==gb &&
+          !occupied.state().units.at(berth).gameFlags.argumentAfter(mark::captured_port_pending),
+          "Captured ship ignored the final land holder");
+}
+
+void coveringFire(State s) {
+    const Id water="sea_a22",other="sea_a21",beach="land_fra_normandy";
+    const auto ship=addUnit(s,"germany","naval_transport",water,"ship");
+    const auto cargo=addUnit(s,"germany","infantry",water,"party");
+    const auto support=addUnit(s,"germany","battleship",other,"fireSupport");
+    s.units.at(ship).cargo={cargo};s.units.at(cargo).carriedBy=ship;
+    FacilityState f;
+    f.type=knownFacilityTypes(s).coastal_artillery;
+    f.zone=zoneNumber(s,beach);
+    for (const auto& where:{water,other}) {
+        f.id="battery_"+where;
+        f.flags.clear();f.flags[MarkKey(mark::border,where)]=1;
+        s.facilities.emplace(f.id,f);
+    }
+    conflict(s,"germany","france");
+    moveClock(s,5,0,Phase::CombatMovement);
+    Engine e(s,worldRules(),7);
+    play(e,"naval_declare_assault","germany",{{"zone",beach},{"cargo",cargo}});
+    play(e,"end_phase");
+    play(e,"naval_begin_assault");
+    play(e,"naval_select_bombardment","germany",{{"unit",support}});
+    play(e,"naval_finish_shore_selection");
+    check(e.state().chance && e.state().chance->purpose=="naval_shore_roll","No coastal defense");
+    const auto& shots=e.state().battles.begin()->second.data.require("shore_shots").asArray();
+    std::set<Id> attacked;
+    for (const auto& shot:shots) if (shot.require("owner").asString()=="germany") {
+        check(shot.require("eligible").asArray().size()==1,"Coastal battery fired at both coasts");
+        attacked.insert(shot.require("eligible").asArray().front().asString());
+    }
+    check(attacked==std::set<Id>{ship,support},"Wrong coastal defense targets");
+}
+
 void targetedLanding(State s) {
     const Id z="land_pol_west_poland";
     const auto marine=addUnit(s,"germany","marine",z,"beach");
@@ -1360,6 +1474,7 @@ void firstRound(const State& s) {
 void tableRulings(State s,bool alternate) {
     aidRulings(s,alternate);
     airRulings(s,alternate);
+    portScenarios(s,alternate);
     const auto hk=zoneNumber(s,"land_hong_kong");
     const auto japan=nationNumber(s,"japan"),kmt=nationNumber(s,"kmt");
     const auto germany=nationNumber(s,"germany");
@@ -1425,6 +1540,18 @@ void tableRulings(State s,bool alternate) {
     const auto sub=addUnit(contact,"great_britain","submarine","sea_a43","patrol");
     conflict(contact,"germany","great_britain");
     moveClock(contact,2,0,Phase::Combat);
+    auto patrol=contact;
+    const auto air=addUnit(patrol,"germany","seaplane","sea_a43","airpatrol");
+    patrol.units.at(air).gameFlags[mark::on_map]=1;
+    patrol.units.at(air).gameFlags[mark::map_range]=1;
+    registerNavalBattle(patrol,zoneNumber(s,"sea_a43"),germany,{air},{},V(O{{"defenders",A{sub}},{"no_scramble",true}}));
+    Engine exposed(patrol,worldRules(),1);
+    exposed.setDiceTapeForTesting({1});
+    play(exposed,"naval_begin_battle");
+    play(exposed,"naval_sub_protected");
+    check(exposed.state().chance && exposed.state().chance->dice.size()==1,"Submarine withheld fire");
+    exposed.resolveChance();
+    check(offered(exposed,"naval_take_casualty",ship),"Submarine could not hit an uncommitted ship");
     registerNavalBattle(contact,zoneNumber(s,"sea_a43"),germany,{ship},{},V(O{{"defenders",A{sub}},{"no_scramble",true}}));
     Engine submarine(contact,worldRules(),82);
     play(submarine,"naval_begin_battle");
@@ -1487,6 +1614,7 @@ int main() {
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);
+        coveringFire(s);
         targetedLanding(s);
         worldAirMissions(s);
         japaneseAttacks(s);

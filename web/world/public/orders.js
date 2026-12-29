@@ -24,8 +24,10 @@ const words={
     world_call_to_arms:"Call to Arms",world_advance_technology:"Advance technology",world_place_award:"Place award",
     world_blitzkrieg:"Blitzkrieg",world_barbarossa:"Operation Barbarossa",world_scorch_rail:"Destroy railroad",
     world_scorch_facility:"Destroy facility",world_border_clash:"Border clash",
+    land_muster_crew:"Defend ashore as militia",land_keep_crew:"Keep crew aboard",
     land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
     land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
+    naval_intercept_evacuation:"Attack evacuating ships",naval_keep_port_attack:"Continue port attack",
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
     air_recall_mission:"Call off raid · target unavailable",
     air_fly:"Fly",air_land_noncombat:"Land",world_capital:"Move capital",economy_lease_declare:"Offer lend-lease",
@@ -211,7 +213,7 @@ export function describe(meta,state,action) {
                 detail.push(what(meta,fac.type));continue;
             }
             if (key==="battle" && !battle)continue;
-            if(key==="row")continue;
+            if(["row","port_order","selected","declined"].includes(key))continue;
             const val=fmt(v);
             if(!val || detail.includes(val))continue;
             detail.push(["zone","target","destination","technology","treaty","beneficiary","battle","recipient","sea","objective"].includes(key)?val:pretty(key)+" "+val);

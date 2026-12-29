@@ -160,6 +160,25 @@ Surviving units keep their national ownership. The USA takes the land
 (USA p5, RB §15.8 p108). On the Commonwealth turn a joint conquest
 goes to Great Britain (RB §10.10 p73, [cooperation.cpp](../../../src/world/cooperation.cpp)).
 
+## Ports and coastal defense
+
+[Port operations](../../../src/naval_operations.cpp) allow aircraft to attack
+from the port’s land zone or an approach sea. Only local fighters defend
+a land approach by default (RCL-031, 092). An attack on ships alone does
+not widen the war in China by default (RCL-040).
+
+If bombing forces ships out, a waiting plane in the encounter sea can
+switch to that battle. The default excludes units that already fought
+(RCL-014, 032). Ship owners may keep crews aboard instead of supplying
+temporary militia. Captured ships go to the final land holder (RCL-052,
+056). The host can change approach, scramble, crew and repeat-combat
+rulings.
+
+Bombard from any adjacent sea. Each coastal battery targets only ships
+on the coast it covers (RB §1.10 p16, RCL-057). A defending submarine
+attacked by patrol aircraft can hit the attacker’s other ships there
+(RCL-055).
+
 ## Japan at sea
 
 [Japan](../../../src/world/japan.cpp) uses the
