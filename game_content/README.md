@@ -159,8 +159,8 @@ Bengal is not part of the FEC's explicit home-country list.
 
 Kobdo and Novosibirsk share a short border. Tannu Tuva has its own roundel
 and falls outside KMT and CCP Home Country (§0.2 p. 6). Turkmenistan and
-Sinkiang have a blocked border. The Sinkiang → Eastern Kazakhstan
-combat river flag remains an **unverified false default**. Annam-Tonkin →
+Sinkiang have a blocked border. Sinkiang → Eastern Kazakhstan crosses a river
+(Terrain Glossary p11, AP-089). The reverse remains unverified. Annam-Tonkin →
 Kwangtung's jungle-plus-mountain entry is an image interpretation, not an
 official published ruling. Tiny corner contacts were not added as neighbors.
 

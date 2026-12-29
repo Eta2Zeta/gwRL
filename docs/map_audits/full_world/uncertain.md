@@ -49,13 +49,25 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 
 ## Source work still open
 
-[River transport](../../../game_content/maps/authoring/river_routes.json)
-is partial. Angara's two channels have separate IDs. The [movement engine](../../engine/movement.md)
-checks links and banks individually. It can still chain disconnected channels.
-The Sudan river reaches the Chad border at a junction. Its continuation is
-unclear, so the existing link has no channel ID. The legacy Alberta–Manitoba rail
-remains in place with unverified gauge because the two track ends do not align.
-The [region list](../../../game_content/maps/authoring/rail_regions.json)
-leaves the divided Panama tile and outlying islands without clear assignments
-blank. A blocking sea alone cannot establish that a ship must cross an
-artillery line ([naval geography](../../rules/naval_geography.md)).
+The [world map](../../../game_content/maps/gw36_manual_map.json) can have
+missing fields even on a confirmed border. A blank means unknown. Check
+the [campaign's movement file](../../../game_content/rules/gw36_movement_v43.json)
+first for gauges and river crossings already reviewed there.
+
+- **Combat.** Check `border_terrain` and `river_crossing` separately for each
+  approach by land or sea. Some blank terrain fields have a partial
+  `border_terrain_contains` note. Separate blocked approaches and the
+  Queensland reef restrictions from possible attacks.
+- **Railways.** Check both sides of each railway with a missing gauge.
+  The [Alberta–Manitoba rail](../../../game_content/README.md#canadian-map-audit)
+  has misaligned track ends. Panama and some islands lack a clear rail region.
+- **River transport.** Establish whether a waterway connects each pair with
+  a blank `has_river`. Trace [channels and banks](../../../game_content/maps/authoring/river_routes.json)
+  on known links, including the Sudan–Chad junction. The [movement engine](../../engine/movement.md#4-railroads)
+  can still join separate channels in Angara even though the map distinguishes them.
+- **Water access.** Check passability on coasts and sea borders, and whether
+  ships must cross a narrow crossing to reach a port or another sea.
+  [Two campaign crossings](../../rules/naval_geography.md) have documented bypasses.
+- **Land zones.** Check blank city flags and airfields marked `legacy_unreviewed`.
+  The [Japan audit](../japan_and_nearby_seas.md#japanese-tiles) already records
+  the airfields in Tokyo and Honshu.
