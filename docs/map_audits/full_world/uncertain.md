@@ -1,7 +1,12 @@
 # World map review
 
 Two questions are [queued for the developers](../../questions.md#open-elsewhere).
-Neither affects the Japan–China campaign.
+Neither affects the Japan–China campaign. All remaining blank rail regions
+are [accounted for](implementation.md#rail-regions).
+
+[Q-044](../../questions.md#q-044-can-a-unit-change-rivers-in-a-land-zone-without-a-rail-link)
+is a separate gameplay decision. The map records the two waterways.
+The engine still allows switching between them in a land zone.
 
 - [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
   covers the six Pacific islands (Q-042, AP-094). The [world map](../../../game_content/maps/gw36_manual_map.json)
@@ -54,11 +59,3 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 | AP-083 | Turkmenistan touches Sinkiang across impassable terrain. Keep the five blocked Himalayan borders. Hidden boundaries confer no passage (RB §1.7 p11). |
 | AP-084 | Kobdo touches Novosibirsk near x=6202, y=1509–1524. Tannu Tuva is separate from Mongolia and outside KMT and CCP Home Country (RB pp6, 29). |
 | AP-092, AP-093 | The unnamed emblem on P27 creates no territory. Japan includes the four Manchukuo roundels (RB §§0.2, 1.1–1.3 pp7, 10). |
-
-## Source work still open
-
-These checks belong to the map audit. Codex checks the board, rules and
-[campaign records](../../../game_content/rules/gw36_movement_v43.json) before
-filling a gap. The owner has no decision to make here.
-
-- **Rail regions.** Panama and some islands lack a clear rail region.

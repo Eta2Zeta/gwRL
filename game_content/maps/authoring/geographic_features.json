@@ -26,7 +26,7 @@
       }
     ],
     "excluded_findings": [],
-    "uncertainties": "See the rail region review for unassigned regions."
+    "uncertainties": "Australia awaits RCL-117. The rail region input separates possible construction sites from printed routes."
   },
   "convoy_lines": [
     {
@@ -1105,7 +1105,7 @@
     }
   ],
   "deferred_schema_fields": {
-    "rail_region_membership": "See rail_regions.json. No region is inferred from possession."
+    "rail_region_membership": "See rail_geography for null memberships. Only mainland Australia has printed routes awaiting a ruling (RCL-117)."
   },
   "narrow_crossing_source": {
     "path": "game_content/maps/gw36map_full.png",

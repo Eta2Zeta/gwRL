@@ -12,7 +12,7 @@ It does not read the historical audit reports or require local image files.
 | `land_marks.json` | Printed city boundaries, income labels, airfields, victory cities and starting capital references. |
 | `naval_facilities.json` | One center per printed naval symbol, with all sea accesses and explicit empty inventories. |
 | `geographic_features.json` | Convoys, passages, exceptional routes, [crossing diamonds and naval paths](../../../docs/rules/naval_geography.md) and coast restrictions. |
-| `rail_regions.json` | Territory assignments from the map in rulebook §11.2 p74. Omitted territories remain unassigned. |
+| `rail_regions.json` | Strategic regions (RB §11.2 p74) and [reasons for omissions](../../../docs/map_audits/full_world/implementation.md#rail-regions). |
 | `river_routes.json` | Traced waterways and bank dependencies. Regional files also record channels on their existing links. |
 | `verified_existing_rail_gauges.json` | Individually verified printed track colors. Construction defaults and owners cannot supply these values. |
 | `approaches.json` | Reviewed origins, terrain and combat river crossings by destination. Board readings cover omitted rows and exceptions. |

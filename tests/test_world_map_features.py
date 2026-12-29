@@ -250,6 +250,31 @@ class WorldMapFeatureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 features.rail_geography(nodes, list(regions), regions)
 
+    def test_rail_region_exceptions_depend_on_real_land_routes(self):
+        nodes = fixture()["nodes"]
+        regions = {"asia": []}
+        r = features.rail_geography(nodes, ["asia"], regions)
+        self.assertEqual(r["unassigned"], {"port": {"status": "not_applicable"}})
+        nodes["a"] = dict(nodes["port"], id="a", name="a", neighbors=[edge("port")])
+        nodes["port"]["neighbors"].append(edge("a"))
+        with self.assertRaisesRegex(ValueError, "Missing rail region review"):
+            features.rail_geography(nodes, ["asia"], regions)
+        exceptions = [{"status": "construction_only", "land_ids": ["port", "a"],
+                       "candidate_region_ids": ["asia"]}]
+        r = features.rail_geography(nodes, ["asia"], regions, exceptions)
+        self.assertIsNone(r["memberships"]["port"])
+        self.assertEqual(r["unassigned"]["a"]["candidate_region_ids"], ["asia"])
+        for field in ("railway_connection", "has_river"):
+            nodes["a"]["neighbors"][0][field] = True
+            with self.assertRaisesRegex(ValueError, "Recheck rail region"):
+                features.rail_geography(nodes, ["asia"], regions, exceptions)
+            nodes["a"]["neighbors"][0][field] = False
+        for invalid in (dict(exceptions[0], candidate_region_ids=["ocean"]),
+                        dict(exceptions[0], land_ids=["s1"]),
+                        dict(exceptions[0], status="awaiting_ruling")):
+            with self.assertRaises(ValueError):
+                features.rail_geography(nodes, ["asia"], regions, [invalid])
+
     def test_convoys_wholly_within_one_sea(self):
         lines = json.loads(features.FEATURE_SOURCE.read_text())["convoy_lines"]
         self.assertEqual(len(lines), 18)

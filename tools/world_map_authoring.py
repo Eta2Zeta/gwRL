@@ -191,7 +191,7 @@ def apply_authoring(document):
         "baseline_commit": "eeb5e90",
         "baseline_map_sha256": global_review["baseline_map_sha256"],
         "authoring_sources": sources,
-        "legacy_field_policy": "Unlisted fields retained from the checkpoint are unreviewed, not source-certified. Unknown new fields are null. An adjacency review certifies no directional attributes.",
+        "legacy_field_policy": "Consult derived_fields and the cited authoring inputs for complete rosters. An earlier review of a pair applies only to the listed fields.",
         "physical_pairs": {"|".join(pair_key(r["source_id"], r["target_id"])): {
             "status": r["relation_status"], "source_reviews": r["regional_source_reviews"]
         } for r in global_review["physical_reviews"]},
@@ -311,21 +311,24 @@ def apply_authoring(document):
     resolve_river_routes(nodes, load("river_routes")["coverage"], review["field_reviews"])
     document["_meta"].update({
         "schema_version": 2,
-        "description": "World geography generated from the legacy transcription and reconciled, source-backed authoring records.",
-        "build": {"method":"reviewed_authoring_operations","coverage":"full_world_with_explicit_unreviewed_fields"},
+        "description": "Static world geography. Scenario files supply setup, control and active rules.",
+        "build": {"method": "reviewed_authoring_operations", "coverage": "full_world"},
         "warnings": [
-            "Physical geography is reviewed within recorded field scopes; legacy attributes are not automatically certified.",
-            "Consult gw36_manual_map_review.json for open findings and unreviewed fields.",
-            "Canada seam rulings and adopted China-theatre directional values remain project decisions; their source status is preserved.",
-            "Special routes and geographic rule references do not implement runtime permissions, combat or scenario setup.",
+            "RCL-116 concerns six Pacific islands. RCL-117 concerns mainland Australian rail capacity.",
+            "The review records adopted Canadian and China campaign readings and inferred connections.",
+            "Physical links and special routes do not grant permission to move or attack.",
         ],
         "authoring_directory": "game_content/maps/authoring",
         "unknown_values": "A null owner on land awaits RCL-116. Sea ownership and IPP, absent passages and gauges off rail are inapplicable. See the rail geography for region status.",
         "field_review_file": "gw36_manual_map_review.json",
-        "current_owner_semantics": "Original owner is the starting game nation. Current owner and national-sheet capitals are setup hints. Possession and relocation belong to the scenario.",
+        "current_owner_semantics": "Current owner defaults to original possession. National sheets identify initial capitals. Scenarios set actual control and relocation.",
         "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
+        "rail_geography": {
+            "source": "game_content/maps/authoring/rail_regions.json",
+            "rule": "An omitted zone with no rail, river or ordinary land border needs no capacity. Other omissions have explicit reasons.",
+        },
         "has_river": {
             "source": "game_content/maps/authoring/river_routes.json",
             "rule": "True only for a traced land waterway. The coverage record fixes the reviewed border set. A combat crossing alone cannot create a route.",
@@ -350,7 +353,7 @@ def apply_authoring(document):
             "source": "game_content/maps/authoring/geographic_features.json",
             "finding_ids": ["WG-049"],
         },
-        'naval_facility_arrays':{'rule':'Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial.'},
+        'naval_facility_arrays':{'rule':'Project the physical facility ID and type onto every sea access. A coast alone creates no facility.'},
     }
     apply_land_marks(document, review)
     apply_facilities(document, review)

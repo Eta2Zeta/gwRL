@@ -362,6 +362,25 @@ class FullWorldAuditTests(unittest.TestCase):
         self.assertEqual(regions["land_usr_ural"], "soviet_union")
         self.assertEqual(regions["land_lower_egypt"], "africa")
 
+    def test_rail_omissions_separate_unused_borders_from_australia(self):
+        rail = self.document["rail_geography"]
+        missing = rail["unassigned"]
+        self.assertEqual(set(missing), {k for k, v in rail["memberships"].items() if v is None})
+        self.assertEqual({k for k, v in missing.items() if v["status"] == "awaiting_ruling"},
+                         {k for k in self.nodes if k.startswith("land_aus_") and k != "land_aus_tasmania"})
+        self.assertEqual(missing["land_panama"]["candidate_region_ids"], ["north_america", "south_america"])
+        self.assertEqual(missing["land_haiti"]["candidate_region_ids"], ["north_america"])
+        self.assertEqual(missing["land_borneo"]["candidate_region_ids"], ["asia"])
+        self.assertEqual(missing["land_aus_tasmania"]["status"], "not_applicable")
+        for land, row in missing.items():
+            if row["status"] == "awaiting_ruling":
+                self.assertEqual(row["ruling_id"], "RCL-117")
+                continue
+            links = [e for e in self.nodes[land]["neighbors"] if e["neighbor_id"].startswith("land_")]
+            self.assertFalse(any(e["railway_connection"] or e["has_river"] for e in links), land)
+            self.assertEqual(any(e["passable"] and not e["narrow_crossing"] for e in links),
+                             row["status"] == "construction_only", land)
+
     def test_terrain_and_directional_rivers(self):
         self.assertEqual(self.nodes["land_greenland"]["terrain"], "tundra")
         self.assertEqual(self.nodes["land_can_baffin_island"]["terrain"], "tundra")

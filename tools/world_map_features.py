@@ -240,8 +240,16 @@ def validate_features(document):
                 raise ValueError(f"{route['id']}: restricted transit was added as an ordinary neighbor")
 
 
-def rail_geography(nodes, region_ids, regions):
-    """Assign named territories only where the map in RB 11.2 p74 puts them."""
+def _rail_review_status(unassigned):
+    if any(row["status"] == "awaiting_ruling" for row in unassigned.values()):
+        return "awaiting_ruling"
+    if any(row["status"] == "construction_only" for row in unassigned.values()):
+        return "construction_only"
+    return "confirmed"
+
+
+def rail_geography(nodes, region_ids, regions, exceptions=()):
+    """Account for every land zone without assigning capacity from possession."""
     if set(regions) != set(region_ids):
         raise ValueError("Rail regions disagree with the capacity table")
     memberships = {key: None for key, node in nodes.items() if node["type"] == "land"}
@@ -251,12 +259,39 @@ def rail_geography(nodes, region_ids, regions):
             if memberships[land] is not None:
                 raise ValueError(f"Duplicate rail region for {land}")
             memberships[land] = region
+    unassigned = {}
+    for row in exceptions:
+        status = row["status"]
+        if status == "construction_only":
+            candidates = row.get("candidate_region_ids")
+            if not candidates or not set(candidates) <= set(region_ids):
+                raise ValueError("Invalid candidate rail region")
+        elif status != "awaiting_ruling" or not row.get("ruling_id"):
+            raise ValueError("Invalid rail region exception")
+        _require_nodes(nodes, row["land_ids"], "land")
+        for land in row["land_ids"]:
+            if memberships[land] or land in unassigned:
+                raise ValueError(f"Duplicate rail region exception for {land}")
+            unassigned[land] = {k: row[k] for k in ("status", "ruling_id", "candidate_region_ids") if k in row}
+    for land, region in memberships.items():
+        if region:
+            continue
+        links = [e for e in nodes[land]["neighbors"] if nodes[e["neighbor_id"]]["type"] == "land"]
+        route = any(e["railway_connection"] or e["has_river"] for e in links)
+        border = any(e["passable"] and not e["narrow_crossing"] for e in links)
+        if land not in unassigned:
+            if route or border:
+                raise ValueError(f"Missing rail region review for {land}")
+            unassigned[land] = {"status": "not_applicable"}
+        elif unassigned[land]["status"] == "construction_only" and (route or not border):
+            raise ValueError(f"Recheck rail region after route change in {land}")
     return {
         "region_ids": region_ids,
-        "membership_review_status": "partial" if None in memberships.values() else "confirmed",
+        "membership_review_status": _rail_review_status(unassigned),
         "memberships": memberships,
+        "unassigned": dict(sorted(unassigned.items())),
         "rule_id": "strategic_rail",
-        "notes": "RB 11.2 p74. Null means no region assigned from the printed figure.",
+        "notes": "RB §11.2 p74. Only memberships supply a region. Unassigned records explain nulls. Candidates are for review if track is built.",
     }
 
 
@@ -331,8 +366,9 @@ def apply_features(document):
         edges[pair]["coast_restriction_ids"] = [restriction["id"]]
 
     region_source = RAIL_SOURCE.read_bytes()
+    rail = json.loads(region_source)
     document["rail_geography"] = rail_geography(
-        nodes, authored["rail_region_ids"], json.loads(region_source)["regions"])
+        nodes, authored["rail_region_ids"], rail["regions"], rail["exceptions"])
     document.setdefault("_meta", {}).update({
         "rail_regions_source": RAIL_SOURCE.relative_to(ROOT).as_posix(),
         "rail_regions_source_sha256": hashlib.sha256(region_source).hexdigest(),
@@ -396,8 +432,8 @@ def project_features(source, included, extracted_nodes):
     if "rail_geography" in source:
         rail = deepcopy(source["rail_geography"])
         rail["memberships"] = {node_id: value for node_id, value in rail.get("memberships", {}).items() if node_id in included}
-        if None not in rail["memberships"].values():
-            rail["membership_review_status"] = "confirmed"
+        rail["unassigned"] = {k: v for k, v in rail.get("unassigned", {}).items() if k in included}
+        rail["membership_review_status"] = _rail_review_status(rail["unassigned"])
         projected["rail_geography"] = rail
     for node_id, node in extracted_nodes.items():
         for edge in node["neighbors"]:

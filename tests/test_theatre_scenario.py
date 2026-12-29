@@ -93,6 +93,10 @@ class TheatreScenarioIntegrationTests(unittest.TestCase):
         self.assertEqual(self.manifest["boundary_policy"], "closed")
         self.assertEqual(self.scenario["_meta"]["boundary_policy"], "closed")
         self.assertEqual(self.scenario["_meta"]["extracted_node_count"], 37)
+        rail = self.scenario["rail_geography"]
+        self.assertEqual(rail["membership_review_status"], "confirmed")
+        self.assertEqual(rail["unassigned"], {})
+        self.assertEqual(set(rail["memberships"].values()), {"asia"})
         self.assertEqual([r["naval_transit_paths"] for r in self.scenario["narrow_crossings"]], [[], []])
         self.assertEqual(
             {node_id for node_id, node in self.scenario["nodes"].items() if node["type"] == "sea"},

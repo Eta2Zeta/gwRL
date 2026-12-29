@@ -364,37 +364,13 @@ def build():
     doc = {
         "_meta": {
             "game": "Global War 1936 v4.3",
-            "description": "LLM-manual map graph built tile-by-tile from divided region images and rulebook terrain/connection semantics.",
             "schema_notes": (
-                "Nodes are land/sea tiles. City status (`is_city`) is separate from terrain. "
-                "Each neighbor entry describes source -> neighbor. `border_terrain` is a string or a list "
-                "of simultaneous first-round terrains, e.g. [\"desert\", \"mountain\"], from the reviewed destination row. "
-                "`has_river` describes a river route; `river_crossing` is a directional combat crossing. "
-                "`naval_facilities` and matching `naval_facility_ids` are paired physical instances. "
-                "Repeated types with distinct IDs are separate facilities; the same ID on two coast edges "
-                "is one shared facility. Intrinsic facilities use `node_facilities` / `node_facility_ids`. "
-                "Reviewed direct land narrow crossings have `narrow_crossing`, printed unit capacity in "
-                "the legacy-named `narrow_crossings`, and `narrow_crossing_sea_zones` for all blocking seas. "
-                "They are constrained crossings under rule 1.9, not unrestricted land adjacency. "
-                "`railway_connection` is a reciprocal boolean regardless of the number of drawn tracks; "
-                "`gauge_change` remains separate. Rule 10.6.2 (p. 67) bombs all railroads on a border together. "
-                "Damage is mutable game state, not encoded by the static rail presence flag."
+                "Each neighbor describes travel from this node to the neighbor. "
+                "Entry terrain and river_crossing are directional. has_river describes a waterway. "
+                "The same facility ID on two coasts represents one structure. "
+                "On a land edge narrow_crossings is the printed unit capacity. "
+                "Blocking seas and ship paths are listed separately in the crossing record."
             ),
-            "build": {
-                "method": "manual_llm_transcription",
-                "coverage": "manual_global_pass_v2",
-            },
-            "warnings": [
-                "This file is manually transcribed from the map image and is intended for iterative RL environment development.",
-                "Some IPP and terrain assignments remain best-effort where small labels were visually ambiguous.",
-                "Canadian map-edge adjacency Mackenzie-Keewatin and Alberta-Saskatchewan-Manitoba is user-approved; the existing Alberta-Manitoba railway remains unverified. Other Canadian seam links and Ottawa ordinary sea adjacency remain unaudited.",
-                "Alaska, Southeast Alaska, New England, and P1 were added as endpoints for the Canadian audit; their remaining non-Canadian connections are not fully transcribed.",
-                "The China theatre audit retains unresolved Kobdo-Novosibirsk adjacency, southern Sinkiang/Himalayan contacts, and Tannu Tuva identity/home-country membership. Sinkiang-to-Eastern Kazakhstan river_crossing remains an unverified false default.",
-                "Bengal and Turkestan were added as endpoints for the China audit; their non-China connections are not fully transcribed. Annam-Tonkin-to-Kwangtung jungle+mountain entry is an image interpretation, not an official edge ruling.",
-                "P18 and P26 were added only as P16 boundary endpoints; their other connections are not audited. South Sakhalin and Kurile node identity/terrain remain unaudited despite their reviewed narrow crossings to Hokkaido.",
-                "On reviewed direct land crossings, narrow_crossings is the printed unit capacity (legacy field name), not a count of crossings. narrow_crossing_sea_zones lists the seas that can block that crossing. Unaudited legacy coast/sea narrow flags are not sufficient movement rules.",
-                "Naval facility type/ID arrays are paired instances, not sets of types: Honshu has two separate major_shipyard IDs on P15. Count shared physical IDs only once across access edges.",
-            ],
         },
         "nodes": {},
     }

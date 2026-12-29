@@ -6,31 +6,30 @@
     "boundary_policy": "closed",
     "source_map_meta": {
       "game": "Global War 1936 v4.3",
-      "description": "World geography generated from the legacy transcription and reconciled, source-backed authoring records.",
-      "schema_notes": "Nodes are land/sea tiles. City status (`is_city`) is separate from terrain. Each neighbor entry describes source -> neighbor. `border_terrain` is a string or a list of simultaneous first-round terrains, e.g. [\"desert\", \"mountain\"], from the reviewed destination row. `has_river` describes a river route; `river_crossing` is a directional combat crossing. `naval_facilities` and matching `naval_facility_ids` are paired physical instances. Repeated types with distinct IDs are separate facilities; the same ID on two coast edges is one shared facility. Intrinsic facilities use `node_facilities` / `node_facility_ids`. Reviewed direct land narrow crossings have `narrow_crossing`, printed unit capacity in the legacy-named `narrow_crossings`, and `narrow_crossing_sea_zones` for all blocking seas. They are constrained crossings under rule 1.9, not unrestricted land adjacency. `railway_connection` is a reciprocal boolean regardless of the number of drawn tracks; `gauge_change` remains separate. Rule 10.6.2 (p. 67) bombs all railroads on a border together. Damage is mutable game state, not encoded by the static rail presence flag.",
+      "schema_notes": "Each neighbor describes travel from this node to the neighbor. Entry terrain and river_crossing are directional. has_river describes a waterway. The same facility ID on two coasts represents one structure. On a land edge narrow_crossings is the printed unit capacity. Blocking seas and ship paths are listed separately in the crossing record.",
+      "schema_version": 2,
+      "description": "Static world geography. Scenario files supply setup, control and active rules.",
       "build": {
         "method": "reviewed_authoring_operations",
-        "coverage": "full_world_with_explicit_unreviewed_fields"
+        "coverage": "full_world"
       },
       "warnings": [
-        "Physical geography is reviewed within recorded field scopes; legacy attributes are not automatically certified.",
-        "Consult gw36_manual_map_review.json for open findings and unreviewed fields.",
-        "Canada seam rulings and adopted China-theatre directional values remain project decisions; their source status is preserved.",
-        "Special routes and geographic rule references do not implement runtime permissions, combat or scenario setup."
+        "RCL-116 concerns six Pacific islands. RCL-117 concerns mainland Australian rail capacity.",
+        "The review records adopted Canadian and China campaign readings and inferred connections.",
+        "Physical links and special routes do not grant permission to move or attack."
       ],
-      "schema_version": 2,
       "authoring_directory": "game_content/maps/authoring",
       "unknown_values": "A null owner on land awaits RCL-116. Sea ownership and IPP, absent passages and gauges off rail are inapplicable. See the rail geography for region status.",
       "field_review_file": "gw36_manual_map_review.json",
-      "current_owner_semantics": "Original owner is the starting game nation. Current owner and national-sheet capitals are setup hints. Possession and relocation belong to the scenario.",
+      "current_owner_semantics": "Current owner defaults to original possession. National sheets identify initial capitals. Scenarios set actual control and relocation.",
       "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
       "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
-      "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
+      "rail_regions_source_sha256": "37e2aa250809c2cdb597aa624c5ddbe7c6fb5ea0d7c9efe4db50d8dbda2df39f",
       "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-      "geographic_features_source_sha256": "5ebe4018e7abb263e016dc716aca34eb2a82e053ea20a4a8b21fd24f4f188d4a",
+      "geographic_features_source_sha256": "a470ec87f409193dcb47a951acd1a1046756666c6c1da679e84211de171d4ed9",
       "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
       "feature_uncertainties": {
-        "rail_region_membership": "See rail_regions.json. No region is inferred from possession."
+        "rail_region_membership": "See rail_geography for null memberships. Only mainland Australia has printed routes awaiting a ruling (RCL-117)."
       }
     },
     "scenario_manifest": {
@@ -2543,7 +2542,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "e8fcd5ab4bfa7cd53c44f62299ecf9b3fba26c787d00395e9bf86d76ae36ad5f",
+    "source_map_sha256": "b8e3388b092cad46faa226e0e320a006f14d0028861ed9d76113f407897356f8",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -6620,7 +6619,8 @@
       "land_mongolia_ulyassutai": "asia",
       "land_tibet": "asia"
     },
+    "unassigned": {},
     "rule_id": "strategic_rail",
-    "notes": "RB 11.2 p74. Null means no region assigned from the printed figure."
+    "notes": "RB §11.2 p74. Only memberships supply a region. Unassigned records explain nulls. Candidates are for review if track is built."
   }
 }

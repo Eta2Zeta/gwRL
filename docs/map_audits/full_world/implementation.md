@@ -26,11 +26,11 @@ uses a closed selection of these zones and connections.
 
 ## Finding the evidence
 
-Use the [review](uncertain.md) for the decisions and remaining gaps. In the
+See the [review](uncertain.md) for rulings and the [method](source_method.md) for sources. In the
 [field records](../../../game_content/maps/gw36_manual_map_review.json), look
 up a pair by its two sorted IDs joined with `|` or a direction by
 `edges/<from>/<to>/<field>`. The `derived_fields` section explains values
-calculated from other records. Inherited values can lack evidence even when populated.
+calculated from the complete inventories.
 
 ## Water access
 
@@ -44,6 +44,22 @@ The [rules for specific passages and coasts](../../../game_content/rules/map_geo
 still apply. Suez can close to enemies (RB §1.8 p15). P64 touches Queensland
 but the reef bars amphibious assault (RB §1.14 p17). The Northern Sea Route
 stays outside ordinary adjacency (RB §1.13 p17).
+
+## Rail regions
+
+`rail_geography.memberships` follows the red boundaries on RB §11.2 p74.
+An ordinary route uses capacity in every region it crosses, including river
+legs. The [region table](../../../game_content/maps/authoring/rail_regions.json)
+and `rail_geography.unassigned` explain every blank.
+
+- **No route possible.** With no railway, river route or ordinary land
+  border, a zone needs no capacity. Narrow crossings cannot carry strategic
+  rail movement (RB §1.9 p16).
+- **Construction only.** Panama, Hispaniola, Borneo, New Guinea and Timor
+  would need a ruling if a railway were built. Candidates are recorded
+  separately. The canal divides Panama inside the tile.
+- **Australia.** [RCL-117](../../../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia)
+  is the only open allowance affecting printed routes.
 
 ## Rebuilding
 

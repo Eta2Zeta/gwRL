@@ -56,6 +56,24 @@
         970,
         5490,
         1190
+      ],
+      "hispaniola": [
+        290,
+        1530,
+        735,
+        2035
+      ],
+      "east_indies_and_new_guinea": [
+        4410,
+        2020,
+        5730,
+        2860
+      ],
+      "australia": [
+        4670,
+        2700,
+        5950,
+        3500
       ]
     }
   },
@@ -370,5 +388,61 @@
       "land_usr_south_sakhalin"
     ]
   },
-  "notes": "Read the red boundaries on the embedded figure. Rectangles use left, top, right and bottom pixels from its upper left. The line separates Turkey from Bulgaria, Egypt from Transjordan and North Sakhalin from South Sakhalin. Tannu Tuva lies in Asia. Omitted zones stay unknown. The canal line splits Panama, Australia has printed rail without a region label, and many islands lack a clear assignment."
+  "notes": "Read the red boundaries on the figure in RB §11.2 p74. Rectangles give left, top, right and bottom pixels from its upper left. Only confirmed memberships grant a region. Without a rail, river or ordinary land border no assignment is needed (RB §§1.9, 13.2.8).",
+  "exceptions": [
+    {
+      "status": "awaiting_ruling",
+      "land_ids": [
+        "land_aus_new_south_wales",
+        "land_aus_northern_territory",
+        "land_aus_queensland",
+        "land_aus_south_australia",
+        "land_aus_sydney",
+        "land_aus_western_australia"
+      ],
+      "ruling_id": "RCL-117",
+      "view": "australia",
+      "note": "Australia has printed rail but no region label or separate row in the capacity table."
+    },
+    {
+      "status": "construction_only",
+      "land_ids": [
+        "land_panama"
+      ],
+      "candidate_region_ids": [
+        "north_america",
+        "south_america"
+      ],
+      "view": "panama_canal",
+      "note": "The red line follows the canal inside Panama. The roundel and Central America are on the North American side. Colombia is on the South American side. There is no printed track or river route across either land border."
+    },
+    {
+      "status": "construction_only",
+      "land_ids": [
+        "land_dominican_republic",
+        "land_haiti"
+      ],
+      "candidate_region_ids": [
+        "north_america"
+      ],
+      "view": "hispaniola",
+      "note": "Hispaniola lies north of the Panama divide. The figure leaves the island unlabeled. The Terrain Glossary p6 groups both zones in the Americas."
+    },
+    {
+      "status": "construction_only",
+      "land_ids": [
+        "land_borneo",
+        "land_sarawak",
+        "land_dutch_new_guinea",
+        "land_new_guinea",
+        "land_lesser_sunda_islands",
+        "land_timor"
+      ],
+      "candidate_region_ids": [
+        "asia"
+      ],
+      "view": "east_indies_and_new_guinea",
+      "note": "Asia is the nearest printed region. The figure leaves the islands unlabeled. Asia-Pacific in the Terrain Glossary pp3–4 does not establish a rail allowance."
+    }
+  ]
 }
