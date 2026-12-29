@@ -503,6 +503,87 @@ void japaneseAttacks(State s) {
     check(kamikazeAvailable(s)==0,"Reset game limit in new round");
 }
 
+void combinedOperations(State s) {
+    auto n=[&](const Id& id){return nationNumber(s,id);};
+    auto z=[&](const Id& id){return zoneNumber(s,id);};
+    const auto uk=n("great_britain"),us=n("usa"),germany=n("germany");
+    const Id normandy="land_fra_normandy",london="land_gbr_london",atlantic="sea_a22";
+    conflict(s,"usa","germany");conflict(s,"great_britain","germany");
+    s.world["income:usa"]=num(63);
+    const auto usShip=addUnit(s,"usa","naval_transport",atlantic,"usShip");
+    const auto ukShip=addUnit(s,"great_britain","naval_transport",atlantic,"ukShip");
+    const auto ukHeavy=addUnit(s,"great_britain","heavy_cruiser",atlantic,"ukGuns");
+    const auto british=addUnit(s,"great_britain","infantry",london,"ukInfantry");
+    const auto american=addUnit(s,"usa","marine",london,"usInfantry");
+    const auto air=addUnit(s,"usa","air_transport",london,"usPlane");
+    const auto para=addUnit(s,"great_britain","airborne_infantry",london,"ukPara");
+    const auto leftBehind=addUnit(s,"great_britain","marine",london,"ukPlaced");
+    s.units.at(leftBehind).turnFlags[mark::placed_this_turn]=1;
+    s.territories.at(z(normandy)).possessor=germany;
+    std::set<Id> old;
+    for(const auto& [id,u]:s.units) if(u.zone==z(normandy))old.insert(id);
+    removePoliticalUnits(s,old);
+    assignSeats(s,setup(s).require("seats").require("6").asObject());
+    moveClock(s,12,8,Phase::CombatMovement);
+    check(!offered(Engine(s,worldRules(),1),"world_propose_overlord"),"Overlord in 1942");
+    moveClock(s,13,8,Phase::CombatMovement);
+    Engine e(s,worldRules(),2);
+    play(e,"world_propose_overlord","usa",{{"zone",normandy}});
+    check(e.state().decisions.back().nation=="great_britain" && !offered(e,"world_join_overlord",leftBehind),
+          "Commonwealth consent or placement restriction missing");
+    auto veto=e.clone();
+    play(veto,"world_decline_overlord","great_britain");
+    check(!veto.state().world.contains("overlord_round"),"Declined plan spent the operation");
+    for (const auto& id:{british,ukShip,ukHeavy,para}) play(e,"world_join_overlord","great_britain",{{"unit",id}});
+    play(e,"world_approve_overlord","great_britain");
+    check(!offered(e,"naval_load",leftBehind),"USA could take an uncommitted British soldier");
+    play(e,"naval_start_move","usa",{{"unit",ukShip}});
+    check(e.state().decisions.back().nation=="usa","Delegated British transport returned the picker to Britain");
+    play(e,"naval_cancel_move","usa");
+    play(e,"naval_load","usa",{{"transport",usShip},{"unit",british}});
+    play(e,"naval_load","usa",{{"transport",ukShip},{"unit",american}});
+    play(e,"naval_declare_assault","usa",{{"transport",usShip},{"cargo",british},{"zone",normandy}});
+    play(e,"naval_declare_assault","usa",{{"transport",ukShip},{"cargo",american},{"zone",normandy}});
+    play(e,"air_load","usa",{{"unit",air},{"cargo",para}});
+    play(e,"air_assault","usa",{{"unit",air}});
+    check(e.state().battles.size()==2,"Joint assault or air task split");
+    auto resumed=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    play(resumed,"end_phase");
+    play(resumed,"naval_begin_assault");
+    play(resumed,"naval_select_bombardment","usa",{{"unit",ukHeavy}});
+    play(resumed,"naval_finish_shore_selection");
+    resumed.setDiceTapeForTesting(std::vector<int>(18,12));
+    drain(resumed);
+    check(resumed.state().territories.at(z(normandy)).possessor==us &&
+          resumed.state().units.at(british).owner==uk && resumed.state().units.at(american).owner==us &&
+          resumed.state().units.at(para).owner==uk,"Overlord ownership or command lost");
+    play(resumed,"end_phase");
+    check(!offered(resumed,"naval_start_move",ukShip),"British transport moved again");
+    auto next=resumed.state();
+    moveClock(next,14,8,Phase::CombatMovement);
+    check(!offered(Engine(next,worldRules(),4),"world_propose_overlord"),"Second Overlord");
+}
+
+void jointCommonwealth(State s) {
+    const auto london=zoneNumber(s,"land_gbr_london"),target=zoneNumber(s,"land_ger_western_germany");
+    const auto a=addUnit(s,"fec","infantry",zoneName(s,target),"indian");
+    const auto b=addUnit(s,"anzac","infantry",zoneName(s,target),"australian");
+    conflict(s,"fec","germany");conflict(s,"anzac","germany");conflict(s,"great_britain","germany");
+    std::set<Id> old;
+    for (const auto& [id,u]:s.units) if (u.zone==target && id!=a && id!=b) old.insert(id);
+    removePoliticalUnits(s,old);
+    moveClock(s,12,4,Phase::Combat);
+    auto battle=registerLandBattle(s,target,nationNumber(s,"fec"),{a},{{a,london}});
+    check(s.battles.at(battle).attacker==nationNumber(s,"fec"),"FEC alone lost command");
+    auto second=registerLandBattle(s,target,nationNumber(s,"anzac"),{b},{{b,london}});
+    check(battle==second && s.battles.at(battle).attackers.size()==2 &&
+          s.battles.at(battle).attacker==nationNumber(s,"great_britain"),"Commonwealth attacks split");
+    Engine capture(s,worldRules(),3);
+    drain(capture);
+    check(capture.state().territories.at(target).possessor==nationNumber(s,"great_britain"),
+          "Joint Commonwealth attack failed to give Britain the land");
+}
+
 void americanWaters(State s) {
     auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
     const auto usa=nationNumber(s,"usa");
@@ -1066,6 +1147,8 @@ int main() {
         supplyTests(s);
         logisticalExceptions(s);
         strategicFleet(s);
+        combinedOperations(s);
+        jointCommonwealth(s);
         expeditionTests(s);
         limitedWars(s);
         jointDefense(s);

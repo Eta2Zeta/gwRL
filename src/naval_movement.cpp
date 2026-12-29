@@ -187,7 +187,8 @@ bool available(const State &s, const UnitState &u, bool combat) {
          std::find(b.defenders.begin(), b.defenders.end(), u.id) !=
              b.defenders.end()))
       return false;
-  if (!has(s, u, knownUnitClasses(s).naval) || !movementController(s, u.owner) || u.carriedBy ||
+  if (!has(s, u, knownUnitClasses(s).naval) ||
+      (!movementController(s,u.owner) && !(s.isWorld() && combat && world::alliedParticipant(s,u))) || u.carriedBy ||
       marked(u.turnFlags, mark::placed_this_turn) ||
       marked(u.turnFlags, mark::repairing) || u.commitments.contains(mark::repair) ||
       (marked(u.gameFlags, mark::skeleton_crew) ||
@@ -843,7 +844,8 @@ bool canLoad(const State &s, const Id &ship, const Id &cargo) {
   const bool giftWithdrawal =
       s.clock.phase == Phase::NonCombatMovement &&
       marked(c.turnFlags, mark::must_withdraw_from_chinese_gift);
-  if (!movementController(s, c.owner) || c.carriedBy || !c.cargo.empty() ||
+  const bool joint=s.isWorld() && s.clock.phase==Phase::CombatMovement && world::alliedLoad(s,t,c);
+  if ((!movementController(s,c.owner) && !joint) || c.carriedBy || !c.cargo.empty() ||
       (!giftWithdrawal &&
        (!c.route.empty() || c.commitments.contains(mark::combat_move) ||
         c.commitments.contains(mark::combat))) ||
@@ -873,7 +875,7 @@ bool canLoad(const State &s, const Id &ship, const Id &cargo) {
         marked(t.turnFlags, mark::naval_screening_continuing) &&
         !t.commitments.contains(mark::naval_combat)))
     return false;
-  if (s.clock.phase != Phase::NonCombatMovement && c.owner != t.owner)
+  if (s.clock.phase != Phase::NonCombatMovement && c.owner != t.owner && !joint)
     return false;
   // Militia start and end each movement phase in their Home Country (RB), and
   // only Noncombat Movement unloads, from their own nation's ships the same turn.
@@ -966,7 +968,7 @@ bool visitNavalRoutes(const State &s, const std::vector<Id> &selected,
             // final-position constraint cannot prune the route's extensions.
             if (landingBlocked)
               *landingBlocked = true;
-          } else if (valid.reason=="US income or destination") {
+          } else if (valid.reason=="US income or destination" || valid.reason=="Overlord requires the selected coast") {
             if (static_cast<int>(path.size())>allowance(s,s.units.at(selected.front()),r.combat,path.back(),start))
               return false;
           } else if (valid.reason != militiaStranded) {
@@ -1144,7 +1146,7 @@ void routeChoices(State &s, BattleState &b) {
             {{"plan", V(b.id)}, {"unit", V(id)}}));
     options.push_back(
         action(s, b.attacker, "naval_cancel_move", {{"plan", V(b.id)}}));
-    if (!selected.empty() && s.clock.phase != Phase::NonCombatMovement &&
+    if (!selected.empty() && s.clock.phase != Phase::NonCombatMovement && movementController(s,b.attacker) &&
         sea(s, b.zone) && anyEnemy(s, b.attacker, b.zone) &&
         !raiderWouldCombine(s, b.zone, b.attacker, selected, "standard") &&
         engagementKeepsLanding(s, selected, b.zone))
@@ -1157,7 +1159,10 @@ void routeChoices(State &s, BattleState &b) {
       return false;
     });
   }
-  decision(s, b, b.attacker, "naval_force_selection", std::move(options));
+  if (s.isWorld() && !selected.empty() && world::alliedParticipant(s,s.units.at(selected.front()))) {
+    for (auto& o:options) o.nation=s.currentNationName();
+    decision(s,b,s.currentNation(),"naval_force_selection",std::move(options));
+  } else decision(s, b, b.attacker, "naval_force_selection", std::move(options));
 }
 } // namespace
 
@@ -1376,6 +1381,8 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     return fail("Wrong naval movement phase");
   if (r.strategic && r.combat)
     return fail("Strategic naval movement is noncombat");
+  if (s.isWorld() && !movementController(s,n) &&
+      (!isZone(s,r.path.back()) || !world::jointSea(s,r.path.back()))) return fail("Overlord requires the selected coast");
   if (s.isWorld() && isNation(s,n,"usa") && world::income(s,"usa")<63) {
     bool panama=false;
     for (std::size_t i=1;i<r.path.size();++i)

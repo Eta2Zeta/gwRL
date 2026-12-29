@@ -582,14 +582,17 @@ void changePossession(State& s,ZoneId zone,NationId recipient,PossessionCause ca
 }
 void captureLand(State& s,NationId attacker,ZoneId zone,const NumberSet<NationId>& withdrawalEligibleRecipients) {
     require(s.nations.contains(attacker),"Unknown land conqueror");
-    require(std::any_of(s.units.begin(),s.units.end(),[&](const auto& item){const auto& u=item.second;return u.owner==attacker&&u.zone==zone&&s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).land);}),"Land capture requires a surviving attacking land unit");
+    require(std::any_of(s.units.begin(),s.units.end(),[&](const auto& item){const auto& u=item.second;return (u.owner==attacker || (s.isWorld() && world::jointFront(s,attacker,u.owner,zone))) &&
+        u.zone==zone && !u.carriedBy && s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).land);}),"Land capture requires a surviving attacking land unit");
     std::vector<Id> neutralNonparticipants;const auto previous=s.territories.at(zone).possessor;
     if(previous)for(const auto& [id,u]:s.units)
         if(u.zone==zone&&!u.carriedBy&&u.owner!=attacker&&u.owner!=*previous&&
             !s.nations.at(attacker).atWarWith.contains(u.owner)&&politicallyFriendly(s,u.owner,*previous)&&
             !s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).naval))neutralNonparticipants.push_back(id);
     const NationId original=originalNation(s,zone);NationId recipient=attacker;
-    if(original!=attacker&&s.nations.at(original).powerStatus=="major"&&s.nations.at(original).alliance==s.nations.at(attacker).alliance&&!s.politics.surrendered.contains(original))recipient=original;
+    const bool joint=s.isWorld() && world::jointConquest(s,attacker,zone);
+    if (joint) recipient=s.currentNation();
+    if(!joint && original!=attacker&&s.nations.at(original).powerStatus=="major"&&s.nations.at(original).alliance==s.nations.at(attacker).alliance&&!s.politics.surrendered.contains(original))recipient=original;
     changePossession(s,zone,recipient,recipient==attacker?PossessionCause::Capture:PossessionCause::Liberation,attacker);
     // RB 10.10.1 lets an outside Major Power give conquered Chinese land to a
     // Chinese faction; the CCP and KMT themselves simply keep what they conquer.
@@ -657,7 +660,7 @@ bool invadesChina(const State& s,NationId attacker,ZoneId zone) {
 bool landAttackedByPartner(const State& s,NationId attacker,ZoneId zone) {
     const MarkKey key(mark::land_attack,zoneName(s,zone));
     for(const auto& [id,n]:s.nations)if(id!=attacker&&marked(n.turnFlags,key)&&
-        !(s.isWorld() && world::sharesTurn(s,attacker,id)))return true;
+        !(s.isWorld() && world::jointFront(s,attacker,id,zone)))return true;
     return false;
 }
 void noteLandAttack(State& s,NationId attacker,ZoneId zone) {

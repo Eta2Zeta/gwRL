@@ -109,6 +109,17 @@ immediately once both war conditions hold. Lent militia upgrades can
 be used on a shared turn. Hosts can select the printed later timing for
 each (RCL-051, 114).
 
+## Joint landings
+
+From January 1943, the US player can propose Operation Overlord in
+Combat Movement. Select one German-held Atlantic coast. Great Britain
+chooses which unmoved Commonwealth units to contribute. Approval spends
+the operation. The US player can use the chosen pieces for the landing.
+Declare the amphibious assault before adding British air support.
+Surviving units keep their national ownership. The USA takes the land
+(USA p5, RB §15.8 p108). On the Commonwealth turn a joint conquest
+goes to Great Britain (RB §10.10 p73, [cooperation.cpp](../../../src/world/cooperation.cpp)).
+
 ## Japan at sea
 
 [Japan](../../../src/world/japan.cpp) uses the

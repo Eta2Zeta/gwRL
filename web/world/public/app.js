@@ -532,7 +532,7 @@ function zonePane(){
     empty(pane,heading);
     const stacks=new Map();
     for(const [id,u]of Object.entries(snap.units))if(u.zone===k) {
-        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,u.escort,u.raider,u.patrol,u.submerged,!!snap.world["raid_order:"+id],JSON.stringify(u.cargo||[])].join("|");
+        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,u.escort,u.raider,u.patrol,u.submerged,!!snap.world["overlord_unit:"+id],!!snap.world["raid_order:"+id],JSON.stringify(u.cargo||[])].join("|");
         if(!stacks.has(group))stacks.set(group,{u,ids:[]});
         stacks.get(group).ids.push(id);
     }
@@ -544,6 +544,7 @@ function zonePane(){
         const detail=[nationName(u.owner),"Move "+u.move,stats?"A "+(stats.attack??"–")+" / D "+(stats.defense??"–"):"",
             u.escort?"Escort":"",u.raider?"Raider":"",u.patrol?"Maritime air patrol":"",u.submerged?"Submerged":"",
             snap.world["raid_order:"+ids[0]]?"Raiding convoy":"",
+            snap.world["overlord_unit:"+ids[0]]?"Operation Overlord":"",
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+piece(port.type):""].filter(Boolean).join(" · ");
@@ -552,6 +553,8 @@ function zonePane(){
     }
     if (snap.kamikaze.range[k])pane.append(el("div","note","Kamikaze range · "+snap.kamikaze.range[k]+
         " of 4 sea zones from Japan · "+snap.kamikaze.remaining+" available"));
+    if (snap.world.overlord_target===k && snap.world.overlord_round===snap.round)
+        pane.append(el("div","note","Operation Overlord · joint landing"));
     if (meta.monroe.includes(k))pane.append(el("div","note","Monroe Doctrine · Axis surface ships ending movement here trigger war with the USA."));
     const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && (meta.accesses[id]||f.borders||[]).includes(k)));
     if(fs.length)pane.append(el("h3","","Facilities"));

@@ -109,6 +109,16 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k==="world_propose_overlord"){
+        title="Operation Overlord · "+fmt(p.zone);
+        detail.push("Invite the British Commonwealth to a joint landing");
+    }else if(k==="world_join_overlord"||k==="world_keep_reserve"){
+        title=(k==="world_join_overlord"?"Commit ":"Withdraw ")+fmt(p.unit);
+        detail.push(fmt(p.zone),p.committed+" units selected");
+    }else if(k==="world_approve_overlord"||k==="world_decline_overlord"){
+        title=k==="world_approve_overlord"?"Approve Operation Overlord":"Decline Operation Overlord";
+        detail.push(fmt(p.zone));
+        if(p.count)detail.push("USA may use the "+p.count+" selected units for this landing");
     }else if(k.includes("kamikaze")){
         title=k==="world_kamikaze"?"Assign kamikaze to "+fmt(p.sea):
             !p.count?"Decline kamikaze defense":"Defend with "+p.count+" kamikaze";

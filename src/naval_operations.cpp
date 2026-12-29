@@ -208,9 +208,11 @@ std::vector<Id> shoreCandidates(const State &s, const BattleState &b) {
   for (const auto &[id, u] : s.units) {
     const auto stats = s.definition->catalog->stats(
         u.type, u.damage, catalogContext(s, u.owner, u.zone));
-    if (u.owner == b.attacker && u.zone == water && stats.bombardment &&
+    if ((u.owner == b.attacker || (s.isWorld() && world::jointFront(s,b.attacker,u.owner,b.zone) &&
+         (movementController(s,u.owner) || world::alliedParticipant(s,u)))) && u.zone == water && stats.bombardment &&
         !unavailable(u) && !u.commitments.contains(mark::naval_combat) &&
-        (!s.isWorld() || (!world::escorting(u) && !world::raidCommitted(s,u))) &&
+        (!s.isWorld() || ((!world::overlord(s,b.zone) || movementController(s,u.owner) || world::jointSea(s,water)) &&
+         !world::escorting(u) && !world::raidCommitted(s,u))) &&
         !u.commitments.contains(mark::shore_bombardment) &&
         std::find(selected.begin(), selected.end(), id) == selected.end())
       out.push_back(id);
@@ -672,7 +674,8 @@ std::vector<Action> navalOperationActions(const State &s) {
         }
     }
     for (const auto &[id, u] : s.units) {
-      if (!movementController(s, u.owner) || unavailable(u))
+      if ((!movementController(s,u.owner) && !(s.isWorld() && s.clock.phase==Phase::CombatMovement &&
+          world::alliedParticipant(s,u))) || unavailable(u))
         continue;
       if (s.clock.phase == Phase::Combat &&
           (!flag(u.turnFlags, mark::naval_screening_continuing) ||
@@ -735,13 +738,16 @@ std::vector<Action> navalOperationActions(const State &s) {
         continue;
       for (const auto &c : u.cargo) {
         // Militia may not be used by the Attacker (RB), from the sea either.
-        if (!s.units.contains(c) || s.units.at(c).owner != u.owner ||
+        if (!s.units.contains(c) || (s.units.at(c).owner != u.owner &&
+            !(s.isWorld() && world::alliedLoad(s,u,s.units.at(c)))) ||
             !unitClass(s, s.units.at(c), knownUnitClasses(s).land) || s.units.at(c).type == knownUnitTypes(s).militia ||
             s.units.at(c).commitments.contains(mark::assault_declared) ||
             u.commitments.contains(mark::unloaded_noncombat))
           continue;
         for (const auto land : mapNeighbors(s, u.zone)) {
           if (!s.territories.contains(land) ||
+              (!movementController(s,u.owner) && !world::overlord(s,land)) ||
+              (!movementController(s,s.units.at(c).owner) && !world::overlord(s,land)) ||
               !s.territories.at(land).possessor ||
               !hostile(s, u.owner, *s.territories.at(land).possessor) ||
               (s.isWorld() && (!world::mayLand(s,u.zone,land) || !world::canEnter(s,u.owner,land,true))) ||
@@ -850,6 +856,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
                c = a.parameters.require("cargo").asString();
     const auto zone = zoneNumber(s, a.parameters.require("zone").asString());
     auto &transport = s.units.at(t);
+    const auto lead=s.isWorld()?world::attackLeader(s,transport.owner,zone):transport.owner;
     require(!waitingOnScreening(s, t),
             "Continuing transport must wait for its screening battle to resolve");
     require(!occupiedForAssault(s, transport.owner, transport.zone, {t}),
@@ -869,14 +876,14 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     BattleState *existing = nullptr;
     for (auto &[id, b] : s.battles)
       if (b.stage == "amphibious_declared" && b.zone == zone &&
-          b.attacker == transport.owner &&
+          (b.attacker == lead || (s.isWorld() && world::jointFront(s,b.attacker,lead,zone))) &&
           b.data.require("sea").asString() == zoneName(s, transport.zone))
         existing = &b;
     if (!existing) {
       BattleState b;
       b.id = "amphibious_" + std::to_string(++s.flags[mark::amphibious_sequence]);
       b.zone = zone;
-      b.attacker = transport.owner;
+      b.attacker = lead;
       b.defender = *s.territories.at(zone).possessor;
       b.stage = "amphibious_declared";
       b.flags[mark::amphibious_preparation] = 1;
@@ -894,7 +901,8 @@ bool applyNavalOperationAction(State &s, const Action &a) {
             "Cargo already declared");
     cargo.emplace_back(c);
     put(*existing, "cargo", V(cargo));
-    recordLandAttack(s, transport.owner, zone);
+    if (s.isWorld()) world::recordCoalition(s,*existing,{c,t});
+    recordLandAttack(s,lead,zone);
     return true;
   }
   if (a.kind == "naval_begin_assault") {

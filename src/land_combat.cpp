@@ -227,7 +227,8 @@ bool pendingAmphibiousPreparation(const State& s, const BattleState& land) {
     return std::any_of(s.battles.begin(), s.battles.end(), [&](const auto& entry) {
         const auto& prep = entry.second;
         return marked(prep.flags, mark::amphibious_preparation) && !assaultCalledOff(s, prep) &&
-               prep.zone == land.zone && prep.attacker == land.attacker;
+               prep.zone == land.zone && (prep.attacker == land.attacker ||
+                   (s.isWorld() && world::jointFront(s,prep.attacker,land.attacker,land.zone)));
     });
 }
 void setStage(BattleState &b, const Id &stage) {
@@ -1194,7 +1195,8 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
     require(s.territories.contains(zone) && s.nations.contains(attacker) && !units.empty(),
             "Invalid land battle registration");
     for (const auto &id : units) {
-        require(s.units.contains(id) && s.units.at(id).owner == attacker,
+        require(s.units.contains(id) && (s.units.at(id).owner == attacker ||
+                (s.isWorld() && world::jointFront(s,attacker,s.units.at(id).owner,zone))),
                 "Controlled minors and separate nations cannot combine attacking forces");
         require(s.units.at(id).zone == zone && origins.contains(id),
                 "Attacker is not at battle zone or lacks its approach origin");
@@ -1202,7 +1204,8 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
     // A bombing mission against the zone is a combat of its own, resolved before
     // or after this one as the attacker chooses (RB 9.1, page 54; 10.1, page 61).
     for (auto &[id, b] : s.battles)
-        if (b.zone == zone && b.attacker == attacker && !world::clash(s,b) && !marked(b.flags, mark::attrition) &&
+        if (b.zone == zone && (b.attacker == attacker || (s.isWorld() && world::jointFront(s,b.attacker,attacker,zone))) &&
+            !world::clash(s,b) && !marked(b.flags, mark::attrition) &&
             !marked(b.flags, mark::air_mission) && !marked(b.flags, mark::naval_battle) &&
             !marked(b.flags, mark::amphibious_preparation) && !marked(b.flags, mark::finished)) {
             auto o = object(b, "origins");
@@ -1219,6 +1222,7 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
             }
             put(b, "origins", V(o));
             put(b, "land_entry_origins", V(std::move(landEntries)));
+            if (s.isWorld()) world::recordCoalition(s,b,units);
             eliminateUnsupportedRockets(s,b);
             return id;
         }
@@ -1237,7 +1241,8 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
     for (const auto &id : units) {
         const auto &u = s.units.at(id);
         require(u.zone == zone, "Attacker is not at battle zone");
-        require(u.owner == attacker, "Separate nations cannot combine attacking forces");
+        require(u.owner == attacker || (s.isWorld() && world::jointFront(s,u.owner,attacker,zone)),
+                "Separate nations cannot combine attacking forces");
         o[id] = V(zoneName(s, origins.at(id)));
         if (ground(s, u) && !airborne(u) && !amphibious(u)) landEntries.emplace_back(zoneName(s, origins.at(id)));
         if (airborne(u))
@@ -1252,6 +1257,7 @@ Id registerLandBattle(State &s, ZoneId zone, NationId attacker, const std::vecto
             b.defenders.push_back(id);
     if (b.defender == attacker && !b.defenders.empty())
         b.defender = s.units.at(b.defenders.front()).owner;
+    if (s.isWorld()) world::recordCoalition(s,b,units);
     put(b, "origins", V(o));
     put(b, "land_entry_origins", V(std::move(landEntries)));
     put(b, "round", num(1));

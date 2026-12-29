@@ -106,7 +106,8 @@ void stamp(State &s, UnitState &u) {
 // turns and are lost by RB 9.3.1 when no landing remains
 // (enforcePatrolLandingAvailability).
 bool ownAirborne(const State &s, const UnitState &u) {
-    return isAircraft(s, u) && movementController(s, u.owner) && !marked(u.turnFlags, mark::scrambled) &&
+    return isAircraft(s, u) && (movementController(s, u.owner) || (s.isWorld() && world::alliedParticipant(s,u))) &&
+           !marked(u.turnFlags, mark::scrambled) &&
            (marked(u.turnFlags, mark::air_in_flight) || marked(u.gameFlags, mark::on_map));
 }
 // Whether landing in this zone changes anything: an aircraft already at rest
@@ -927,7 +928,8 @@ bool solveReachablePlan(const State &s, const LandingPreview *preview, int spare
     std::deque<LandingNeed> needs;
     std::set<Id> airborne;
     for (const auto &[id, u] : s.units) {
-        if (!isAircraft(s, u) || marked(u.turnFlags, mark::scrambled) || !movementController(s, u.owner))
+        if (!isAircraft(s,u) || marked(u.turnFlags,mark::scrambled) ||
+            (!movementController(s,u.owner) && !(s.isWorld() && world::alliedParticipant(s,u))))
             continue;
         const bool onMap = marked(u.gameFlags, mark::on_map) && !previewed(id);
         const bool flying = previewed(id) ? preview->inFlight : marked(u.turnFlags, mark::air_in_flight);
@@ -1383,7 +1385,8 @@ namespace {
 // infantry for an airborne assault in Combat Movement (RB 9.3.2), other cargo
 // in Noncombat Movement (RB 11.3.1).
 bool loadsAt(const State &s, const UnitState &u, ZoneId zone, bool combat, const UnitState &c) {
-    if (c.zone != zone || c.carriedBy || !has(s, c, knownUnitClasses(s).land) || u.owner != c.owner || !c.route.empty() ||
+    if (c.zone != zone || c.carriedBy || !has(s, c, knownUnitClasses(s).land) ||
+        (u.owner!=c.owner && !(s.isWorld() && combat && world::alliedLoad(s,u,c))) || !c.route.empty() ||
         marked(c.turnFlags, mark::placed_this_turn) || marked(c.turnFlags, mark::air_transport_unloaded) ||
         marked(c.turnFlags, mark::naval_unloaded) || c.commitments.contains(mark::transport_unloaded) ||
         c.commitments.contains(mark::attrition) || c.commitments.contains(mark::combat) ||
@@ -1440,7 +1443,8 @@ void landZoneOrders(const State &s, const Id &id, ZoneId zone, const std::vector
     // An attrition attack is Advanced Artillery's alone, apart from any other
     // combat in the zone (RB 10.5.3, page 65).
     const auto own = [&](const BattleState &b) {
-        return b.zone == zone && b.attacker == u.owner && !marked(b.flags, mark::air_mission) &&
+        return b.zone == zone && (b.attacker == u.owner ||
+               (s.isWorld() && world::jointFront(s,b.attacker,u.owner,zone))) && !marked(b.flags, mark::air_mission) &&
                !marked(b.flags, mark::attrition) && !marked(b.flags, mark::finished);
     };
     if (!partnerAttacked && std::none_of(s.battles.begin(), s.battles.end(), [&](const auto &entry) {
@@ -1585,8 +1589,9 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 }
 
     for (const auto &[id, u] : s.units)
-        if (isAircraft(s, u) && movementController(s, u.owner) &&
-            (!u.carriedBy || has(s, s.units.at(*u.carriedBy), knownUnitClasses(s).carrier))) {
+        if (isAircraft(s,u) && (movementController(s,u.owner) || (s.isWorld() && s.clock.phase==Phase::CombatMovement &&
+            world::alliedParticipant(s,u))) &&
+            (!u.carriedBy || has(s,s.units.at(*u.carriedBy),knownUnitClasses(s).carrier))) {
             if (s.clock.phase == Phase::Combat && !marked(u.turnFlags, mark::air_screening_ready)) continue;
             // An aircraft still flying that some loss must include may be given up:
             // attackers and continuing (screening) aircraft too, and in Combat a
@@ -1703,7 +1708,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                     (transport(s, u) || has(s, u, knownUnitClasses(s).strategic_bomber)) &&
                     std::all_of(u.cargo.begin(), u.cargo.end(), [&](const Id &c) {
                         const auto &cargo = s.units.at(c);
-                        return cargo.owner == u.owner &&
+                        return (cargo.owner==u.owner || (s.isWorld() && world::alliedLoad(s,u,cargo))) &&
                                (cargo.type == knownUnitTypes(s).airborne_infantry || cargo.type == knownUnitTypes(s).elite_airborne_infantry);
                     }))
                     out.push_back(action(s, s.currentNation(), "air_assault",
@@ -1927,7 +1932,9 @@ void AirRules::apply(State &s, const Action &a) const {
             require(!friendlyLand(s, s.units.at(id).owner, path.back()), "Cannot blitz into friendly land");
         }
         if (a.kind == "air_support")
-            require(s.battles.at(p.require("battle").asString()).attacker == s.units.at(id).owner, partnerAttackedLand);
+            require(s.battles.at(p.require("battle").asString()).attacker == s.units.at(id).owner ||
+                (s.isWorld() && world::jointFront(s,s.battles.at(p.require("battle").asString()).attacker,
+                  s.units.at(id).owner,path.back())), partnerAttackedLand);
         if (a.kind == "air_ground_attack" || a.kind == "air_blitz" || a.kind == "air_assault")
             require(!landAttackedByPartner(s, s.units.at(id).owner, path.back()), partnerAttackedLand);
         require(flightKeepsLanding(s, id, path), "No joint legal return landing plan");
@@ -1940,6 +1947,12 @@ void AirRules::apply(State &s, const Action &a) const {
         if (a.kind == "air_support" || a.kind == "air_escort") {
             auto &b = s.battles.at(p.require("battle").asString());
             b.attackers.push_back(id);
+            if (s.isWorld() && a.kind=="air_support") {
+                auto origins=object(b,"origins");
+                origins[id]=zoneName(s,path.size()>1?path[path.size()-2]:u.turnOrigin);
+                put(b,"origins",V(origins));
+                world::recordCoalition(s,b,{id});
+            }
             return;
         }
         if (a.kind == "air_ground_attack" || a.kind == "air_blitz") {
@@ -1955,7 +1968,8 @@ void AirRules::apply(State &s, const Action &a) const {
                         cargo.size() <= static_cast<std::size_t>(u.type == knownUnitTypes(s).heavy_air_transport ? 2 : 1),
                     "Invalid airborne capacity");
             for (const auto &c : cargo)
-                require(s.units.at(c).owner == u.owner && (s.units.at(c).type == knownUnitTypes(s).airborne_infantry ||
+                require((s.units.at(c).owner==u.owner || (s.isWorld() && world::alliedLoad(s,u,s.units.at(c)))) &&
+                        (s.units.at(c).type == knownUnitTypes(s).airborne_infantry ||
                                                            s.units.at(c).type == knownUnitTypes(s).elite_airborne_infantry),
                         "Only own airborne infantry can assault");
             u.commitments.insert(mark::airborne_assault);

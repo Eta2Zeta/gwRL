@@ -98,6 +98,7 @@ public:
         }
         japaneseActions(s,out);
         operationMenu(s,out);
+        alliedActions(s,out);
         return out;
     }
 
@@ -131,7 +132,8 @@ public:
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
                 !commerceAction(s,a) && !passageAction(s,a) &&
-                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a) && !expeditionAction(s,a) && !japaneseAction(s,a))
+                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a) &&
+                !expeditionAction(s,a) && !japaneseAction(s,a) && !alliedAction(s,a))
                 throw std::runtime_error("Unknown world action: "+a.kind);
             operationPlayed(s,a);
             return;
@@ -158,6 +160,7 @@ public:
             afterEconomy(s,a);
         } else base->apply(s,a);
         operationPlayed(s,a);
+        finishAlliedOrder(s,a);
     }
 
     void applyChance(State& s,const ChanceRequest& req,const ChanceOutcome& outcome) const override {
@@ -187,16 +190,17 @@ public:
         if (s.clock.phase==Phase::CombatMovement || s.clock.phase==Phase::NonCombatMovement)
             monroeEnd(s);
         if (s.clock.phase==Phase::NonCombatMovement) reviewWall(s);
-        if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
+        if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty()) {
             afterSequence(s);
-        if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
             afterCombat(s);
+        }
     }
 
     void finishTurn(State& s) const override {
         base->finishTurn(s);
         clearRaids(s);
         operationsEnd(s);
+        closeAlliedTurn(s);
         diplomacyIncome(s);
         collect(s);
         if (slot(s)=="usa") endCalendar(s);
