@@ -141,9 +141,9 @@ class JapanMapTests(unittest.TestCase):
                     edge = self.edge(*pair)
                     self.assertTrue(edge["passable"])
                     self.assertTrue(edge["railway_connection"])
-                    # Existing Japanese crossing reviews did not separately
-                    # author both printed gauges. Same owner proves neither.
-                    self.assertIsNone(edge["gauge_change"])
+                    self.assertEqual(edge["source_rail_gauge"], "narrow")
+                    self.assertEqual(edge["target_rail_gauge"], "narrow")
+                    self.assertIs(edge["gauge_change"], False)
                     self.assertEqual(edge["border_terrain"], "mountain")
                     self.assertFalse(edge["narrow_crossing"])
                     self.assertEqual(edge["narrow_crossings"], 0)

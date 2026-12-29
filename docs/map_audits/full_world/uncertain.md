@@ -37,6 +37,7 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 | AM-033, AM-232 | Keep Baffin and classify Greenland as tundra. RB §1.7.5 p12 includes bare ice. The Azores are mountainous (Terrain Glossary p8). |
 | AM-073, AM-235 | Colombia, Ecuador and Peru meet impassable Amazon terrain. Legal approaches into Amazonas, including A41, cross a river (Terrain Glossary p6, RB §1.7 pp11–12). |
 | AM-175, AM-228 | Keep both adopted Canadian borders. Align the US seam by the two railways. Great Plains reaches Heartlands by rail and Texas by land. Upper Midwest also touches Heartlands, even after allowing for the artwork offset. Manitoba touches Upper Midwest at a corner only. |
+| WG-043 | [Printed gauges](../../../game_content/maps/authoring/verified_existing_rail_gauges.json) follow white and yellow track checks (RB §1.6 p10). The [Alberta–Manitoba railway](../../../game_content/README.md#canadian-map-audit) has white checks at both margins. Lubelskie reaches Lithuania and Königsberg. The railway to Southern Belorussia crosses Podlachia. |
 | AM-229 | Only a rail crossing a land border establishes zone coverage (RB §13.2.8 p98). The review file retains earlier shore spur claims. |
 | AM-176, AP-086 | The Mississippi runs through Midwest, Heartlands and Texas, outside the Chicago and New Orleans circles. Transport follows traced channels. Combat uses the direction of approach ([RCL-042](../../../game_content/rules/clarifications.md#rcl-042-rivers-in-a-supply-path), RB §1.7.6 p12). |
 | EA-363 | The board shows no direct rail from Peloponnese to Thessaly, Ivory Coast to French Sudan, or Bechuanaland to Cape Town. Both Northern Ireland crossings lie in A17 and each carries two units. |
@@ -58,9 +59,7 @@ filling a gap. The owner has no decision to make here.
   approach by land or sea. Some blank terrain fields have a partial
   `border_terrain_contains` note. Separate blocked approaches and the
   Queensland reef restrictions from possible attacks.
-- **Railways.** Check both sides of each railway with a missing gauge.
-  The [Alberta–Manitoba rail](../../../game_content/README.md#canadian-map-audit)
-  has misaligned track ends. Panama and some islands lack a clear rail region.
+- **Rail regions.** Panama and some islands lack a clear rail region.
 - **River transport.** Establish whether a waterway connects each pair with
   a blank `has_river`. Trace [channels and banks](../../../game_content/maps/authoring/river_routes.json)
   on known links, including the Sudan–Chad junction. The [movement engine](../../engine/movement.md#4-railroads)

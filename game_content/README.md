@@ -85,8 +85,9 @@ contacts. Canadian territories retain the existing `United Kingdom` owner
 convention. Ottawa has normal ground and `is_city: true`.
 
 The user-approved opposite-edge links are **District of Mackenzie ↔ District of
-Keewatin** and **Alberta-Saskatchewan ↔ Manitoba**. The latter's pre-existing
-railway is retained but **not visually verified**. The whole-world pass confirms
+Keewatin** and **Alberta-Saskatchewan ↔ Manitoba**. Both ends of the
+Alberta–Manitoba line show white checks. Its continuity is inferred because
+the two map margins are offset. The whole-world pass confirms
 Alberta–Upper Midwest. Manitoba and Upper Midwest meet only at a corner.
 Ordinary Ottawa sea adjacency remains unresolved. Alaska, Southeast Alaska,
 New England and P1 now have their reviewed world connections.
@@ -113,9 +114,9 @@ of strategic movement, canal control, or enemy-bank restrictions in the engine.
 `railway_connection` is a boolean on each neighbor entry. Both directions
 agree; two printed tracks across the same border still mean `true`, not two
 separately named connections. There are no `railroads` arrays or `rail_id` fields.
-`gauge_change` is derived only from independently verified gauges on both sides
-of a printed railway; it is unknown where that source review is missing.
-Original ownership cannot determine track gauge. A railway across a land border
+`gauge_change` compares the printed checks at both ends of the track.
+White means narrow gauge and yellow means broad gauge (RB §1.6 p10).
+A railway across a land border
 covers the whole zone (§13.2.8, p. 98). Coasts have no rail connections. The
 review file retains earlier shore spur claims.
 

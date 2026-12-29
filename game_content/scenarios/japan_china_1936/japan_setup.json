@@ -1,7 +1,7 @@
 {
   "map_revalidation": {
     "date": "2026-12-29",
-    "source_map_sha256": "82946671dca681d780f914467abe32b55918b48344a444d4cbf95ee2a80765a0",
+    "source_map_sha256": "f7099318b014adfda4777b3853dd5cf3ef7b569ca9f11a761f72e2674a84e655",
     "scope": "Approved 37-node closed campaign; retained source placements, owner names, income and physical facility references reconciled without altering the world map."
   },
   "schema_version": 1,
@@ -26,7 +26,7 @@
     },
     "global_map": {
       "path": "game_content/maps/gw36_manual_map.json",
-      "sha256": "82946671dca681d780f914467abe32b55918b48344a444d4cbf95ee2a80765a0",
+      "sha256": "f7099318b014adfda4777b3853dd5cf3ef7b569ca9f11a761f72e2674a84e655",
       "role": "Canonical zone and physical map-facility IDs; selected Japanese starting income values."
     }
   },

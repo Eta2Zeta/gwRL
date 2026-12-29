@@ -2533,7 +2533,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "82946671dca681d780f914467abe32b55918b48344a444d4cbf95ee2a80765a0",
+    "source_map_sha256": "f7099318b014adfda4777b3853dd5cf3ef7b569ca9f11a761f72e2674a84e655",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -2559,15 +2559,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_suiyuan",
@@ -2576,15 +2576,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_rehe",
@@ -2593,15 +2593,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p14",
@@ -2649,15 +2649,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_shantung",
@@ -2666,15 +2666,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_shensi",
@@ -2683,15 +2683,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_suiyuan",
@@ -2786,15 +2786,15 @@
           "has_river": true,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_shantung",
@@ -2803,15 +2803,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_szechwan",
@@ -2837,15 +2837,15 @@
           "has_river": true,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p32",
@@ -2968,7 +2968,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_china_nanking": {
       "id": "land_china_nanking",
@@ -2991,15 +2991,15 @@
           "has_river": true,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_shantung",
@@ -3008,15 +3008,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p14",
@@ -3085,15 +3085,15 @@
           "has_river": false,
           "river_crossing": true,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_hunan",
@@ -3102,15 +3102,15 @@
           "has_river": false,
           "river_crossing": true,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_nanking",
@@ -3119,15 +3119,15 @@
           "has_river": false,
           "river_crossing": true,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_szechwan",
@@ -3194,15 +3194,15 @@
           "has_river": false,
           "river_crossing": true,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_suiyuan",
@@ -3358,7 +3358,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_china_sinkiang": {
       "id": "land_china_sinkiang",
@@ -3431,7 +3431,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_china_suiyuan": {
       "id": "land_china_suiyuan",
@@ -3454,15 +3454,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_hopeh",
@@ -3709,7 +3709,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_china_tsinghai": {
       "id": "land_china_tsinghai",
@@ -3868,7 +3868,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_china_yunnan": {
       "id": "land_china_yunnan",
@@ -3991,7 +3991,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null,
+      "printed_rail_coverage": false,
       "naval_facility_inventory_status": "confirmed"
     },
     "land_hainan": {
@@ -4051,7 +4051,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null,
+      "printed_rail_coverage": false,
       "naval_facility_inventory_status": "confirmed"
     },
     "land_jap_hokkaido": {
@@ -4125,7 +4125,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null,
+      "printed_rail_coverage": false,
       "naval_facility_inventory_status": "confirmed"
     },
     "land_jap_honshu": {
@@ -4175,15 +4175,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_jap_tokyo",
@@ -4192,15 +4192,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p15",
@@ -4271,15 +4271,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p15",
@@ -4346,7 +4346,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null,
+      "printed_rail_coverage": false,
       "naval_facility_inventory_status": "confirmed"
     },
     "land_jap_tokyo": {
@@ -4374,15 +4374,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p16",
@@ -4434,16 +4434,16 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "border_terrain_contains": "mountain",
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow",
+          "border_terrain_contains": "mountain"
         },
         {
           "neighbor_id": "land_manchuria_rehe",
@@ -4452,15 +4452,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p14",
@@ -4525,15 +4525,15 @@
           "has_river": true,
           "river_crossing": true,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_kweichow",
@@ -4637,15 +4637,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_northern",
@@ -4672,15 +4672,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_western",
@@ -4689,15 +4689,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         }
       ],
       "printed_rail_coverage": true
@@ -4775,15 +4775,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_china_suiyuan",
@@ -4809,15 +4809,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_eastern",
@@ -4826,15 +4826,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_western",
@@ -4843,15 +4843,15 @@
           "has_river": false,
           "river_crossing": null,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "sea_p14",
@@ -4899,15 +4899,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_manchuria_northern",
@@ -4933,15 +4933,15 @@
           "has_river": false,
           "river_crossing": false,
           "railway_connection": true,
-          "gauge_change": null,
+          "gauge_change": false,
           "naval_facilities": [],
           "naval_facility_ids": [],
           "port_or_dock_connection": false,
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
-          "source_rail_gauge": null,
-          "target_rail_gauge": null
+          "source_rail_gauge": "narrow",
+          "target_rail_gauge": "narrow"
         },
         {
           "neighbor_id": "land_mongolia_kerulen",
@@ -5071,7 +5071,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_mongolia_kerulen": {
       "id": "land_mongolia_kerulen",
@@ -5144,7 +5144,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_mongolia_kobdo": {
       "id": "land_mongolia_kobdo",
@@ -5217,7 +5217,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_mongolia_ulyassutai": {
       "id": "land_mongolia_ulyassutai",
@@ -5310,7 +5310,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "land_tibet": {
       "id": "land_tibet",
@@ -5361,7 +5361,7 @@
           "target_rail_gauge": null
         }
       ],
-      "printed_rail_coverage": null
+      "printed_rail_coverage": false
     },
     "sea_p14": {
       "id": "sea_p14",

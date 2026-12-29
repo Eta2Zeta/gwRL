@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "description": "Individually reviewed printed railway gauge crossings. Values follow check colors at the border, never original ownership or the construction gauge-country list. Reciprocal application swaps source_rail_gauge and target_rail_gauge. Missing pairs stay unreviewed.",
+  "description": "Track colors at land borders (RB §1.6 p10). White checks are narrow and yellow checks are broad. Each group lists the individually traced pairs in its view, in source–target order. The rule for new construction does not classify printed lines.",
   "source_hashes": [
     {
-      "path": "game_content/maps/gw36map.png",
+      "path": "game_content/maps/gw36map_full.png",
       "sha256": "f0e4c34846470eec355db4ccaf6e98d5c0876e9e67abc3eac2cd85a64562f3ba"
     },
     {
@@ -155,7 +155,7 @@
           "interpretation": "White checked artwork is narrow (normal); yellow checked artwork is broad. Colors are read at each crossing, independently of ownership."
         }
       ],
-      "notes": "Actual Finnish/Soviet crossing south of Viipuri has yellow checks on both sides. Topology is the approved EA-482 addition. Viipuri\u2013Karelia is a different border with no railway (EA-458)."
+      "notes": "Actual Finnish/Soviet crossing south of Viipuri has yellow checks on both sides. Topology is the approved EA-482 addition. Viipuri–Karelia is a different border with no railway (EA-458)."
     },
     {
       "op": "set_edge",
@@ -188,7 +188,7 @@
           "interpretation": "White checked artwork is narrow (normal); yellow checked artwork is broad. Colors are read at each crossing, independently of ownership."
         }
       ],
-      "notes": "White checked railway in Northern Manchuria becomes yellow after crossing the western border into Chita. This is the adopted China-audit crossing, not the non-rail Northern Manchuria\u2013Amur border."
+      "notes": "White checked railway in Northern Manchuria becomes yellow after crossing the western border into Chita. This is the adopted China-audit crossing, not the non-rail Northern Manchuria–Amur border."
     },
     {
       "op": "set_edge",
@@ -323,5 +323,797 @@
       "notes": "The southbound coastal track crosses Amur/Primorsky Krai with yellow checks on both sides."
     }
   ],
-  "findings": {}
+  "findings": {
+    "WG-043": {
+      "status": "implemented",
+      "reason": "Trace railway colors and direct border crossings independently. London and Northern England are separated by Southern England. The northern arm of Lubelskie separates West Poland and Podlachia."
+    }
+  },
+  "views": [
+    {
+      "rectangle": [
+        9520,
+        1040,
+        9900,
+        2230
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_can_alberta_saskatchewan", "land_can_british_columbia"],
+        ["land_can_british_columbia", "land_usa_pacific_northwest"],
+        ["land_usa_pacific_northwest", "land_usa_upper_midwest"],
+        ["land_usa_pacific_northwest", "land_usa_western_united_states"],
+        ["land_usa_san_francisco", "land_usa_southwest_united_states"],
+        ["land_usa_san_francisco", "land_usa_western_united_states"],
+        ["land_usa_great_plains", "land_usa_southwest_united_states"],
+        ["land_mex_western_mexico", "land_usa_southwest_united_states"]
+      ]
+    },
+    {
+      "rectangle": [
+        0,
+        890,
+        1290,
+        1830
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_can_manitoba", "land_can_ontario"],
+        ["land_can_nova_scotia", "land_can_quebec"],
+        ["land_can_ontario", "land_can_ottawa"],
+        ["land_can_ontario", "land_usa_great_lakes"],
+        ["land_can_ontario", "land_usa_midwest"],
+        ["land_can_ottawa", "land_can_quebec"],
+        ["land_can_quebec", "land_usa_new_england"]
+      ]
+    },
+    {
+      "rectangle": [
+        0,
+        1350,
+        1000,
+        2420
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_usa_appalachia", "land_usa_heartlands"],
+        ["land_usa_appalachia", "land_usa_new_orleans"],
+        ["land_usa_chicago", "land_usa_great_lakes"],
+        ["land_usa_chicago", "land_usa_heartlands"],
+        ["land_usa_chicago", "land_usa_midwest"],
+        ["land_usa_great_lakes", "land_usa_the_northeast"],
+        ["land_usa_great_lakes", "land_usa_washington_dc"],
+        ["land_usa_heartlands", "land_usa_midwest"],
+        ["land_usa_heartlands", "land_usa_texas"],
+        ["land_usa_new_england", "land_usa_new_york"],
+        ["land_usa_new_orleans", "land_usa_southeastern_united_states"],
+        ["land_usa_new_orleans", "land_usa_texas"],
+        ["land_usa_new_york", "land_usa_the_northeast"],
+        ["land_usa_southeastern_united_states", "land_usa_the_carolinas"],
+        ["land_usa_the_carolinas", "land_usa_washington_dc"],
+        ["land_usa_the_northeast", "land_usa_washington_dc"]
+      ]
+    },
+    {
+      "rectangle": [
+        0,
+        2025,
+        220,
+        2650
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_mex_eastern_mexico", "land_usa_texas"]
+      ]
+    },
+    {
+      "rectangle": [
+        0,
+        2090,
+        169,
+        2660
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_mex_eastern_mexico", "land_mex_western_mexico"]
+      ],
+      "note": "The split Mexican line is white on both map margins.",
+      "other_rectangle": [
+        9670,
+        2030,
+        9900,
+        2410
+      ]
+    },
+    {
+      "rectangle": [
+        9660,
+        940,
+        9900,
+        1350
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_can_alberta_saskatchewan", "land_can_manitoba"]
+      ],
+      "note": "Both track ends are white. Retain the adopted border and legacy rail. The ends at y1275 and y1038 are offset, so the continuity is inferred.",
+      "status": "inferred_from_seam",
+      "other_rectangle": [
+        0,
+        880,
+        355,
+        1340
+      ]
+    },
+    {
+      "rectangle": [
+        310,
+        3260,
+        940,
+        4110
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_bolivia", "land_chile"],
+        ["land_bolivia", "land_peru"],
+        ["land_bolivia", "land_rio_grande"],
+        ["land_buenos_aires", "land_patagonia"],
+        ["land_buenos_aires", "land_rio_grande"],
+        ["land_chile", "land_rio_grande"],
+        ["land_patagonia", "land_rio_grande"],
+        ["land_rio_grande", "land_uruguay"]
+      ]
+    },
+    {
+      "rectangle": [
+        660,
+        3480,
+        1080,
+        3840
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_brazil_pampas", "land_brazil_rio_de_janeiro"]
+      ]
+    },
+    {
+      "rectangle": [
+        675,
+        3550,
+        930,
+        3810
+      ],
+      "checks": "yellow-white",
+      "pairs": [
+        ["land_brazil_pampas", "land_uruguay"]
+      ],
+      "note": "The southern spur turns white on entering Uruguay. The western spur changes at Norte Grande."
+    },
+    {
+      "rectangle": [
+        1840,
+        685,
+        2610,
+        1430
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_gbr_london", "land_gbr_southern_england"],
+        ["land_gbr_northern_england", "land_gbr_scotland"],
+        ["land_gbr_northern_england", "land_gbr_southern_england"],
+        ["land_gbr_northern_ireland", "land_ireland"]
+      ]
+    },
+    {
+      "rectangle": [
+        1730,
+        1990,
+        2670,
+        2680
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_esp_basque_country", "land_esp_galicia_and_leon"],
+        ["land_esp_basque_country", "land_esp_madrid"],
+        ["land_esp_catalonia", "land_esp_eastern_andalucia"],
+        ["land_esp_catalonia", "land_esp_madrid"],
+        ["land_esp_eastern_andalucia", "land_esp_madrid"],
+        ["land_esp_eastern_andalucia", "land_esp_western_andalucia"],
+        ["land_esp_galicia_and_leon", "land_esp_madrid"],
+        ["land_esp_galicia_and_leon", "land_portugal"],
+        ["land_esp_madrid", "land_esp_western_andalucia"],
+        ["land_esp_western_andalucia", "land_portugal"]
+      ],
+      "note": "The two western tracks keep yellow checks into Portugal."
+    },
+    {
+      "rectangle": [
+        2100,
+        1860,
+        2520,
+        2280
+      ],
+      "checks": "yellow-white",
+      "pairs": [
+        ["land_esp_basque_country", "land_fra_aquitaine"]
+      ]
+    },
+    {
+      "rectangle": [
+        2230,
+        1160,
+        3085,
+        2180
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_fra_alsace_lorraine", "land_fra_paris"],
+        ["land_fra_alsace_lorraine", "land_fra_southern_france"],
+        ["land_fra_alsace_lorraine", "land_ger_bavaria"],
+        ["land_fra_alsace_lorraine", "land_switzerland"],
+        ["land_fra_aquitaine", "land_fra_normandy"],
+        ["land_fra_aquitaine", "land_fra_paris"],
+        ["land_fra_aquitaine", "land_fra_southern_france"],
+        ["land_fra_normandy", "land_fra_paris"],
+        ["land_fra_normandy", "land_fra_picardy"],
+        ["land_fra_paris", "land_fra_picardy"],
+        ["land_fra_paris", "land_fra_southern_france"],
+        ["land_fra_picardy", "land_neu_belgium"],
+        ["land_fra_southern_france", "land_ita_northern_italy"],
+        ["land_fra_southern_france", "land_switzerland"],
+        ["land_ger_western_germany", "land_neu_netherlands"],
+        ["land_neu_belgium", "land_neu_netherlands"]
+      ]
+    },
+    {
+      "rectangle": [
+        2600,
+        770,
+        3740,
+        1860
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_aut_austria", "land_cze_bohemia"],
+        ["land_aut_austria", "land_ger_bavaria"],
+        ["land_aut_austria", "land_hun_hungary"],
+        ["land_aut_austria", "land_ita_northern_italy"],
+        ["land_aut_austria", "land_switzerland"],
+        ["land_aut_austria", "land_yug_western_yugoslavia"],
+        ["land_cze_bohemia", "land_cze_slovakia"],
+        ["land_cze_bohemia", "land_ger_berlin"],
+        ["land_cze_bohemia", "land_ger_eastern_germany"],
+        ["land_cze_slovakia", "land_hun_hungary"],
+        ["land_cze_slovakia", "land_pol_dolnoslaskie"],
+        ["land_denmark", "land_ger_western_germany"],
+        ["land_ger_bavaria", "land_ger_berlin"],
+        ["land_ger_bavaria", "land_ger_western_germany"],
+        ["land_ger_bavaria", "land_switzerland"],
+        ["land_ger_berlin", "land_ger_eastern_germany"],
+        ["land_ger_berlin", "land_ger_western_germany"],
+        ["land_ger_eastern_germany", "land_ger_western_germany"],
+        ["land_ger_eastern_germany", "land_pol_west_poland"],
+        ["land_ger_konigsberg", "land_lithuania"],
+        ["land_ger_konigsberg", "land_pol_west_poland"]
+      ]
+    },
+    {
+      "rectangle": [
+        2650,
+        1650,
+        4090,
+        2600
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_bulgaria", "land_gre_macedonia"],
+        ["land_bulgaria", "land_tur_istanbul"],
+        ["land_bulgaria", "land_yug_eastern_yugoslavia"],
+        ["land_gre_macedonia", "land_gre_thessaly"],
+        ["land_gre_macedonia", "land_yug_eastern_yugoslavia"],
+        ["land_hun_hungary", "land_rom_central_romania"],
+        ["land_hun_hungary", "land_yug_western_yugoslavia"],
+        ["land_ita_lazio", "land_ita_rome"],
+        ["land_ita_lazio", "land_ita_southern_italy"],
+        ["land_ita_northern_italy", "land_ita_rome"],
+        ["land_ita_northern_italy", "land_switzerland"],
+        ["land_ita_northern_italy", "land_yug_western_yugoslavia"],
+        ["land_rom_central_romania", "land_yug_eastern_yugoslavia"],
+        ["land_yug_eastern_yugoslavia", "land_yug_western_yugoslavia"]
+      ]
+    },
+    {
+      "rectangle": [
+        2820,
+        0,
+        3930,
+        960
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_nor_northern_norway", "land_swe_norrland"],
+        ["land_nor_southern_norway", "land_swe_gotaland"],
+        ["land_swe_gotaland", "land_swe_norrland"]
+      ]
+    },
+    {
+      "rectangle": [
+        3570,
+        345,
+        4110,
+        698
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_fin_helsinki", "land_fin_southern_finland"]
+      ]
+    },
+    {
+      "rectangle": [
+        3350,
+        624,
+        4140,
+        2010
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_estonia", "land_latvia"],
+        ["land_latvia", "land_lithuania"],
+        ["land_latvia", "land_pol_podlachia"],
+        ["land_lithuania", "land_pol_podlachia"],
+        ["land_pol_dolnoslaskie", "land_pol_east_poland"],
+        ["land_pol_dolnoslaskie", "land_pol_warsaw"],
+        ["land_pol_dolnoslaskie", "land_pol_west_poland"],
+        ["land_pol_east_poland", "land_rom_bessarabia"],
+        ["land_pol_lubelskie", "land_pol_podlachia"],
+        ["land_pol_lubelskie", "land_pol_warsaw"],
+        ["land_rom_bessarabia", "land_rom_central_romania"]
+      ]
+    },
+    {
+      "rectangle": [
+        3750,
+        580,
+        4175,
+        1250
+      ],
+      "checks": "white-yellow",
+      "pairs": [
+        ["land_estonia", "land_usr_leningrad"],
+        ["land_latvia", "land_usr_northern_belorussia"],
+        ["land_pol_podlachia", "land_usr_southern_belorussia"]
+      ],
+      "note": "The Polish track crosses a short stretch of Podlachia after Lubelskie, then changes color at Southern Belorussia."
+    },
+    {
+      "rectangle": [
+        3780,
+        1300,
+        4390,
+        1910
+      ],
+      "checks": "white-yellow",
+      "pairs": [
+        ["land_pol_east_poland", "land_usr_western_ukraine"],
+        ["land_rom_bessarabia", "land_usr_southern_ukraine"]
+      ]
+    },
+    {
+      "rectangle": [
+        3900,
+        0,
+        5040,
+        1300
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_usr_gorky", "land_usr_moscow"],
+        ["land_usr_gorky", "land_usr_yaroslavl"],
+        ["land_usr_kaluga_oblast", "land_usr_smolensk"],
+        ["land_usr_karelia", "land_usr_kola"],
+        ["land_usr_leningrad", "land_usr_northern_belorussia"],
+        ["land_usr_moscow", "land_usr_saratov"],
+        ["land_usr_moscow", "land_usr_tula_lipetsk"],
+        ["land_usr_moscow", "land_usr_western_russia"],
+        ["land_usr_moscow", "land_usr_yaroslavl"],
+        ["land_usr_northern_belorussia", "land_usr_smolensk"],
+        ["land_usr_northern_belorussia", "land_usr_southern_belorussia"],
+        ["land_usr_northern_russia", "land_usr_yaroslavl"],
+        ["land_usr_smolensk", "land_usr_southern_belorussia"],
+        ["land_usr_western_russia", "land_usr_yaroslavl"]
+      ]
+    },
+    {
+      "rectangle": [
+        3900,
+        1080,
+        5150,
+        2250
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_usr_crimea", "land_usr_taurida"],
+        ["land_usr_donets_kuban", "land_usr_north_caucasia"],
+        ["land_usr_kalmytskaya", "land_usr_north_caucasia"],
+        ["land_usr_north_caucasia", "land_usr_transcaucasia"],
+        ["land_usr_saratov", "land_usr_stalingrad"],
+        ["land_usr_southern_ukraine", "land_usr_western_ukraine"]
+      ]
+    },
+    {
+      "rectangle": [
+        6180,
+        910,
+        6960,
+        1640
+      ],
+      "checks": "yellow",
+      "pairs": [
+        ["land_usr_angara", "land_usr_buryatia"]
+      ]
+    },
+    {
+      "rectangle": [
+        1650,
+        2750,
+        3210,
+        3930
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_french_morocco", "land_northern_algeria"],
+        ["land_french_morocco", "land_spanish_morocco"],
+        ["land_french_sudan", "land_mauritania"],
+        ["land_northern_algeria", "land_tunisia"],
+        ["land_northern_algeria", "land_western_algeria"]
+      ]
+    },
+    {
+      "rectangle": [
+        3510,
+        2770,
+        5030,
+        4070
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_abyssinia", "land_french_somaliland"],
+        ["land_lower_egypt", "land_transjordan"],
+        ["land_lower_egypt", "land_upper_egypt"],
+        ["land_lower_egypt", "land_western_egypt"],
+        ["land_nubia", "land_sudan"],
+        ["land_nubia", "land_upper_egypt"],
+        ["land_tobruk", "land_western_egypt"]
+      ]
+    },
+    {
+      "rectangle": [
+        3010,
+        4030,
+        4500,
+        4830
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_angola", "land_belgian_congo"],
+        ["land_bechuanaland", "land_rhodesia"],
+        ["land_bechuanaland", "land_south_africa"],
+        ["land_belgian_congo", "land_rhodesia"],
+        ["land_cape_town", "land_south_africa"],
+        ["land_portuguese_east_africa", "land_rhodesia"]
+      ]
+    },
+    {
+      "rectangle": [
+        3840,
+        2050,
+        5090,
+        3310
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_azerbaijan", "land_iran_northern_iran"],
+        ["land_iran_northern_iran", "land_iran_southern_iran"],
+        ["land_iran_southern_iran", "land_southern_iraq"],
+        ["land_kuwait", "land_southern_iraq"],
+        ["land_northern_iraq", "land_southern_iraq"],
+        ["land_syria", "land_transjordan"],
+        ["land_syria", "land_tur_eastern_anatolia"],
+        ["land_tur_akdeniz", "land_tur_ankara"],
+        ["land_tur_akdeniz", "land_tur_eastern_anatolia"],
+        ["land_tur_akdeniz", "land_tur_istanbul"],
+        ["land_tur_ankara", "land_tur_eastern_anatolia"],
+        ["land_tur_eastern_anatolia", "land_tur_karadeniz"]
+      ],
+      "note": "The white track in Southern Iraq enters Kuwait near (4900,3080)."
+    },
+    {
+      "rectangle": [
+        4600,
+        1950,
+        5160,
+        2530
+      ],
+      "checks": "white-yellow",
+      "pairs": [
+        ["land_azerbaijan", "land_usr_transcaucasia"],
+        ["land_tur_eastern_anatolia", "land_usr_transcaucasia"]
+      ],
+      "note": "The two white lines converge on opposite sides of the southbound yellow line in Transcaucasia."
+    },
+    {
+      "rectangle": [
+        5310,
+        2340,
+        6350,
+        3400
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_india_benares", "land_india_calcutta"],
+        ["land_india_benares", "land_india_delhi"],
+        ["land_india_calcutta", "land_india_southern_india"],
+        ["land_india_delhi", "land_india_maharashtra"],
+        ["land_india_maharashtra", "land_india_southern_india"]
+      ]
+    },
+    {
+      "rectangle": [
+        6280,
+        2300,
+        7000,
+        3200
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_annam_tonkin", "land_china_yunnan"],
+        ["land_annam_tonkin", "land_kwangtung"],
+        ["land_hong_kong", "land_kwangtung"]
+      ]
+    },
+    {
+      "rectangle": [
+        6550,
+        1780,
+        7270,
+        2870
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_china_beiping", "land_china_hopeh"],
+        ["land_china_beiping", "land_china_suiyuan"],
+        ["land_china_beiping", "land_manchuria_rehe"],
+        ["land_china_hopeh", "land_china_shantung"],
+        ["land_china_hopeh", "land_china_shensi"],
+        ["land_china_hunan", "land_china_nanking"],
+        ["land_china_hunan", "land_china_shantung"],
+        ["land_china_hunan", "land_kwangtung"],
+        ["land_china_nanking", "land_china_shantung"]
+      ]
+    },
+    {
+      "rectangle": [
+        6740,
+        1440,
+        7460,
+        2270
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_korea", "land_manchuria_eastern"],
+        ["land_korea", "land_manchuria_rehe"],
+        ["land_manchuria_eastern", "land_manchuria_rehe"],
+        ["land_manchuria_eastern", "land_manchuria_western"],
+        ["land_manchuria_rehe", "land_manchuria_western"]
+      ]
+    },
+    {
+      "rectangle": [
+        7110,
+        1680,
+        7420,
+        2070
+      ],
+      "checks": "white-yellow",
+      "pairs": [
+        ["land_manchuria_eastern", "land_usr_primorsky_krai"]
+      ],
+      "note": "The white track changes to yellow immediately west of the lake north of Vladivostok."
+    },
+    {
+      "rectangle": [
+        7190,
+        1890,
+        7970,
+        2580
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_jap_honshu", "land_jap_kyushu"],
+        ["land_jap_honshu", "land_jap_tokyo"]
+      ]
+    },
+    {
+      "rectangle": [
+        7080,
+        3670,
+        8100,
+        4680
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_aus_new_south_wales", "land_aus_queensland"],
+        ["land_aus_new_south_wales", "land_aus_south_australia"],
+        ["land_aus_south_australia", "land_aus_western_australia"]
+      ]
+    },
+    {
+      "rectangle": [
+        3210,
+        980,
+        3960,
+        1430
+      ],
+      "checks": "white",
+      "pairs": [
+        ["land_pol_warsaw", "land_pol_west_poland"]
+      ]
+    },
+    {
+      "rectangle": [
+        2190,
+        1890,
+        2820,
+        2320
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_esp_catalonia", "land_fra_southern_france"]
+      ],
+      "note": "The only through line from France enters Basque Country. The white line north of Catalonia stays on the French side."
+    },
+    {
+      "rectangle": [
+        3550,
+        1850,
+        4240,
+        2225
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_bulgaria", "land_rom_central_romania"]
+      ],
+      "note": "The lines reach different Black Sea ports and never cross the Danube boundary."
+    },
+    {
+      "rectangle": [
+        2510,
+        1120,
+        3030,
+        1575
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_ger_western_germany", "land_neu_belgium"]
+      ],
+      "note": "The Belgian line crosses into the Netherlands before entering Western Germany."
+    },
+    {
+      "rectangle": [
+        3520,
+        2020,
+        4300,
+        2475
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_gre_macedonia", "land_tur_istanbul"]
+      ],
+      "note": "The line runs north through Bulgaria. No track follows the Greek coastal strip into Istanbul."
+    },
+    {
+      "rectangle": [
+        5510,
+        2440,
+        6140,
+        2960
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_india_delhi", "land_india_punjab"]
+      ],
+      "note": "The Punjab line skirts the Delhi circle. Both reach Benares and Maharashtra."
+    },
+    {
+      "rectangle": [
+        3700,
+        955,
+        4150,
+        1375
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_pol_lubelskie", "land_usr_southern_belorussia"]
+      ],
+      "note": "The track from Lubelskie enters Podlachia before crossing the Soviet border."
+    },
+    {
+      "rectangle": [
+        3250,
+        1670,
+        3910,
+        2190
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_hun_hungary", "land_yug_eastern_yugoslavia"]
+      ],
+      "note": "The southern branch enters Western Yugoslavia west of the Danube. Hungary has no track across the eastern bank."
+    },
+    {
+      "rectangle": [
+        3880,
+        2030,
+        4710,
+        2620
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_tur_istanbul", "land_tur_karadeniz"]
+      ],
+      "note": "The north-coast spur turns into Eastern Anatolia. The Istanbul line runs south into Akdeniz."
+    },
+    {
+      "rectangle": [
+        205,
+        1560,
+        559,
+        1980
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_usa_appalachia", "land_usa_chicago"]
+      ],
+      "note": "The southbound Chicago track exits into Heartlands, west of the Appalachia border."
+    },
+    {
+      "rectangle": [
+        302,
+        1500,
+        715,
+        1970
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_usa_appalachia", "land_usa_great_lakes"]
+      ],
+      "note": "The eastbound track leaves Chicago in Great Lakes and continues north of the border with Appalachia."
+    },
+    {
+      "rectangle": [
+        10,
+        1760,
+        590,
+        2250
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_usa_heartlands", "land_usa_new_orleans"]
+      ],
+      "note": "The two tracks skirting New Orleans reach its arc from Texas and Appalachia."
+    },
+    {
+      "rectangle": [
+        500,
+        1370,
+        935,
+        1800
+      ],
+      "checks": "none",
+      "pairs": [
+        ["land_usa_new_england", "land_usa_the_northeast"]
+      ],
+      "note": "The southbound track enters the New York circle before reaching The Northeast."
+    }
+  ]
 }

@@ -133,6 +133,8 @@ class FullWorldAuditTests(unittest.TestCase):
             ("land_ger_eastern_germany", "land_ger_konigsberg"),
             ("land_pol_west_poland", "land_cze_bohemia"),
             ("land_pol_warsaw", "land_pol_podlachia"),
+            ("land_pol_west_poland", "land_pol_podlachia"),
+            ("land_gbr_london", "land_gbr_northern_england"),
             ("land_tunisia", "land_tripoli"),
             ("land_usa_chicago", "land_usa_new_york"),
             ("sea_m11", "sea_m12"),
@@ -281,6 +283,18 @@ class FullWorldAuditTests(unittest.TestCase):
         line = self.edge("land_usr_southern_belorussia", "land_usr_western_ukraine")
         self.assertIs(line["passable"], False)
         self.assertTrue(line["railway_connection"] and line["rail_through_impassable"])
+
+    def test_tracks_follow_borders_without_skipping_intervening_zones(self):
+        for source, node in self.nodes.items():
+            if node["type"] == "land":
+                self.assertEqual(node["printed_rail_coverage"],
+                                 any(e["railway_connection"] for e in node["neighbors"]))
+        for neighbor in ("land_lithuania", "land_ger_konigsberg", "land_usr_southern_belorussia"):
+            self.assertFalse(self.edge("land_pol_lubelskie", neighbor)["railway_connection"])
+        self.assertTrue(self.edge("land_pol_lubelskie", "land_pol_podlachia")["railway_connection"])
+        self.assertTrue(self.edge("land_pol_podlachia", "land_usr_southern_belorussia")["gauge_change"])
+        self.assertTrue(self.edge("land_kuwait", "land_southern_iraq")["railway_connection"])
+        self.assertFalse(self.edge("land_india_delhi", "land_india_punjab")["railway_connection"])
 
     def test_checked_rails_and_strategic_regions(self):
         for a, b, gauge in (

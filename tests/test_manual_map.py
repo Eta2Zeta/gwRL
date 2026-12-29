@@ -165,22 +165,18 @@ class ManualMapTests(unittest.TestCase):
         for (source, destination), edge in self.edges.items():
             with self.subTest(source=source, destination=destination):
                 # Rule 10.6.2 damages all railroads on the same border together.
-                # Reviewed existence is boolean; null preserves an unreviewed
-                # new border. Gauge changes require two verified gauge values.
-                self.assertIn(type(edge["railway_connection"]), (bool, type(None)))
-                self.assertIn(type(edge["gauge_change"]), (bool, type(None)))
+                self.assertIsInstance(edge["railway_connection"], bool)
+                self.assertIsInstance(edge["gauge_change"], bool)
                 self.assertNotIn("railroads", edge)
                 self.assertNotIn("rail_id", edge)
-                if edge["railway_connection"] is False:
-                    self.assertIs(edge["gauge_change"], False)
-                elif edge["railway_connection"] is None:
-                    self.assertIsNone(edge["gauge_change"])
-                elif source.startswith("land_") and destination.startswith("land_"):
-                    gauges = (edge.get("source_rail_gauge"), edge.get("target_rail_gauge"))
-                    if all(gauges):
-                        self.assertEqual(edge["gauge_change"], gauges[0] != gauges[1])
-                    else:
-                        self.assertIsNone(edge["gauge_change"])
+                gauges = (edge["source_rail_gauge"], edge["target_rail_gauge"])
+                if edge["railway_connection"]:
+                    self.assertTrue(set(gauges) <= {"narrow", "broad"})
+                    reverse = self.edge(destination, source)
+                    self.assertEqual(gauges, (reverse["target_rail_gauge"], reverse["source_rail_gauge"]))
+                else:
+                    self.assertEqual(gauges, (None, None))
+                self.assertEqual(edge["gauge_change"], gauges[0] != gauges[1])
                 facilities = edge["naval_facilities"]
                 ids = edge["naval_facility_ids"]
                 self.assertEqual(len(facilities), len(ids))
@@ -291,7 +287,7 @@ class ManualMapTests(unittest.TestCase):
             edge = self.edge(*direction)
             self.assertTrue(edge["railway_connection"])
             self.assertNotIn("railroads", edge)
-            self.assertIsNone(edge["gauge_change"])
+            self.assertIs(edge["gauge_change"], False)
         rail_pairs = (
             ("land_can_british_columbia", "land_can_alberta_saskatchewan"),
             ("land_can_british_columbia", "land_usa_pacific_northwest"),
@@ -311,19 +307,18 @@ class ManualMapTests(unittest.TestCase):
             ("land_can_nova_scotia", "land_usa_new_england"),
             ("land_can_ontario", "land_usa_the_northeast"),
         )
-        # Alberta-Manitoba rail remains unverified: do not bless it as audited.
+        # Both Canadian ends are white. The line itself is offset on the seam.
+        seam = self.edge("land_can_alberta_saskatchewan", "land_can_manitoba")
+        self.assertEqual((seam["source_rail_gauge"], seam["target_rail_gauge"]), ("narrow", "narrow"))
         for expected, pairs in ((True, rail_pairs), (False, no_rail_pairs)):
             for source, destination in pairs:
                 for direction in ((source, destination), (destination, source)):
                     with self.subTest(direction=direction):
                         edge = self.edge(*direction)
                         self.assertEqual(edge["railway_connection"], expected)
+                        self.assertIs(edge["gauge_change"], False)
                         if expected:
-                            # The Canadian rail review confirmed the crossing;
-                            # it did not independently record both gauges.
-                            self.assertIsNone(edge["gauge_change"])
-                        else:
-                            self.assertIs(edge["gauge_change"], False)
+                            self.assertEqual(edge["source_rail_gauge"], "narrow")
 
     def test_china_territory_inventory_terrain_and_income(self):
         expected = {
@@ -515,10 +510,8 @@ class ManualMapTests(unittest.TestCase):
         # establish these two gauge outcomes (rulebook 1.6 / WG-015).
         self.assert_theatre_pair("northern", "western", gauge_change=False)
         self.assert_theatre_pair("chita", "northern", railway_connection=True, gauge_change=True)
-        # The old Soviet-only heuristic asserted a change here without a
-        # separately recorded source/target gauge review.
-        self.assert_theatre_pair("eastern", "primorsky_krai", railway_connection=True, gauge_change=None)
-        self.assert_theatre_pair("hopeh", "beiping", gauge_change=None)
+        self.assert_theatre_pair("eastern", "primorsky_krai", railway_connection=True, gauge_change=True)
+        self.assert_theatre_pair("hopeh", "beiping", gauge_change=False)
         for source, destination in (
             ("northern", "amur"), ("tibet", "kashmir"), ("tibet", "nepal"),
             ("suiyuan", "tsinghai"), ("korea", "p15"),

@@ -53,6 +53,33 @@ def derive_water_passability(src, dst, connection, review):
         connection["passable"] = True
 
 
+def rail_operations(views):
+    """Expand border readings grouped by the area of the board inspected."""
+    gauges = {"white": "narrow", "yellow": "broad"}
+    seen = set()
+    for view in views:
+        checks = view["checks"]
+        values = {"railway_connection": checks != "none"}
+        if values["railway_connection"]:
+            ends = checks.split("-")
+            if len(ends) > 2 or any(color not in gauges for color in ends):
+                raise ValueError(f"Invalid track colors: {checks}")
+            values.update(source_rail_gauge=gauges[ends[0]], target_rail_gauge=gauges[ends[-1]])
+        evidence = {"source": "game_content/maps/gw36map_full.png", "rectangle": view["rectangle"]}
+        for key in ("other_rectangle", "note"):
+            if key in view:
+                evidence[key] = view[key]
+        for a, b in view["pairs"]:
+            if pair_key(a, b) in seen:
+                raise ValueError(f"Repeated railway reading: {a}, {b}")
+            seen.add(pair_key(a, b))
+            yield {
+                "op": "set_edge", "phase": 55, "source_id": a, "target_id": b,
+                "reciprocal": True, "values": values, "finding_ids": ["WG-043"],
+                "review_status": view.get("status", "confirmed"), "evidence": [evidence],
+            }
+
+
 def apply_authoring(document):
     nodes = document["nodes"]
     sources = {}
@@ -60,15 +87,13 @@ def apply_authoring(document):
     findings = {}
     for name in REGIONS:
         path = AUTHORING / f"{name}.json"
-        if not path.exists():
-            if name == "verified_existing_rail_gauges":
-                continue
-            raise FileNotFoundError(path)
         data = load(name)
         source = path.relative_to(ROOT).as_posix()  # The same name on every platform.
         sources[source] = hashlib.sha256(path.read_bytes()).hexdigest()
         findings.update(data.get("findings", {}))
         operations.extend(dict(o, authoring_source=source) for o in data["operations"])
+        if name == "verified_existing_rail_gauges":
+            operations.extend(dict(o, authoring_source=source) for o in rail_operations(data["views"]))
 
     # A visually verified facility access independently establishes that coast.
     # This uses the re-audited symbol/access record, never a legacy port default.
@@ -202,7 +227,7 @@ def apply_authoring(document):
         node["neighbors"].sort(key=lambda e:e["neighbor_id"])
         if node["type"] == "land":
             rails=[e.get("railway_connection") for e in node["neighbors"] if nodes[e["neighbor_id"]]["type"]=="land"]
-            node["printed_rail_coverage"] = True if True in rails else None
+            node["printed_rail_coverage"] = True if True in rails else (None if None in rails else False)
 
     apply_facilities(document, review)
     document["_meta"].update({
@@ -227,7 +252,7 @@ def apply_authoring(document):
             "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76",
         },
         'gauge_change':{'rule':'Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.','finding_ids':['WG-015'],'source':'Rulebook 1.6 p10'},
-        'printed_rail_coverage':{'rule':'A land-border railway establishes whole-zone coverage. Legacy coast spurs confer no rail access.','source':'Rulebook 13.2.8 p98','finding_ids':['AM-229']},
+        'printed_rail_coverage':{'rule':'A land-border railway covers the zone. With all land borders known, no rail means false. A shore spur alone gives no coverage.','source':'Rulebook 13.2.8 p98','finding_ids':['AM-229']},
         'sea_identity':{'rule':'Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.','finding_ids':['WG-013'],'source':'Rulebook 1.2 p10'},
         'naval_facility_arrays':{'rule':'Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial.'},
     }
@@ -315,6 +340,12 @@ def validate_world(document):
             for k in symmetric:
                 if e.get(k)!=reverse.get(k):raise ValueError(f'Asymmetric {k}: {a}->{b}: {e.get(k)!r}/{reverse.get(k)!r}')
             rail = e.get("railway_connection") is True
+            if rail:
+                gauges = (e["source_rail_gauge"], e["target_rail_gauge"])
+                if not set(gauges) <= {"narrow", "broad"} or e["gauge_change"] != (gauges[0] != gauges[1]):
+                    raise ValueError(f"Missing or inconsistent printed gauges: {a}->{b}")
+                if gauges != (reverse["target_rail_gauge"], reverse["source_rail_gauge"]):
+                    raise ValueError(f"Reversed railway gauges disagree: {a}->{b}")
             if rail and (e.get("narrow_crossing") or n["type"] != "land" or nodes[b]["type"] != "land"):
                 raise ValueError(f'Rail crosses forbidden land route: {a}->{b}')
             # RCL-039 allows a printed line across a barrier while it exists.
