@@ -66,6 +66,18 @@ class WorldMapFeatureTests(unittest.TestCase):
         authoring.derive_water_passability("s2", "s1", connection, review)
         self.assertIs(connection["passable"], False)
 
+    def test_final_review_rejects_unapplied_deletions_and_unreviewed_pairs(self):
+        document = fixture()
+        review = {"physical_pairs": {"s1|s2": {"status": "proposed_delete"}}}
+        with self.assertRaisesRegex(ValueError, "Unapplied physical removal"):
+            authoring.finalize_review(document, review)
+        review["physical_pairs"]["s1|s2"]["status"] = "removed"
+        with self.assertRaisesRegex(ValueError, "disagrees with final map"):
+            authoring.finalize_review(document, review)
+        review["physical_pairs"]["s1|s2"]["status"] = "confirmed"
+        with self.assertRaisesRegex(ValueError, "port[|]s1"):
+            authoring.finalize_review(document, review)
+
     def test_approach_review_cannot_clear_unseen_or_conflicting_origins(self):
         nodes = fixture()["nodes"]
         incoming = nodes["s1"]["neighbors"][0]

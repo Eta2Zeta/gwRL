@@ -40235,9 +40235,10 @@
   "deferred_findings": [
     {
       "id": "AP-094",
+      "ruling_id": "RCL-116",
       "category": "uncertain",
       "severity": "moderate",
-      "subject": "Remote British Pacific ownership allocation requires explicit reconciliation",
+      "subject": "Who starts with the six Pacific islands?",
       "node_ids": [
         "land_fiji",
         "land_new_hebrides",
@@ -40252,9 +40253,8 @@
       "evidence": [
         "docs/map_audits/full_world/evidence/ap_pacific_south.png; game_content/rules/GW1936_Terrain_Glossary_v1.pdf p3 groups these under FEC."
       ],
-      "confidence": "high",
       "uncertainty_kind": "cross_source_classification",
-      "notes": "Pending a developer ruling on RCL-116 in game_content/rules/clarifications.md. Retain existing values until then."
+      "notes": "Retain the current values until the developers rule on starting possession."
     }
   ],
   "findings": {

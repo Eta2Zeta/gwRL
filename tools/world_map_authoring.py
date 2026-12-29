@@ -154,6 +154,20 @@ def resolve_river_routes(nodes, coverage, field_reviews):
             e["has_river"] = traced
 
 
+def physical_review(row):
+    """Keep regional evidence separate from the final decision for a pair."""
+    sources = []
+    for original in row["regional_source_reviews"]:
+        source = dict(original)
+        if source["relation_status"] == row["relation_status"]:
+            source.pop("relation_status")
+        omitted = source.pop("uncertain_fields")
+        if omitted:
+            source["outside_regional_review"] = omitted
+        sources.append(source)
+    return {"status": row["relation_status"], "source_reviews": sources}
+
+
 def apply_authoring(document):
     nodes = document["nodes"]
     sources = {}
@@ -187,14 +201,17 @@ def apply_authoring(document):
     if overlap:
         raise ValueError(f"An operation would delete deferred physical pairs: {overlap}")
     review = {
-        "schema_version": 2,
+        "schema_version": 3,
+        "open_rulings": {
+            row["ruling_id"]: {"field": row["field"], "node_ids": row["node_ids"]}
+            for row in global_review["deferred_findings"] if "ruling_id" in row
+        },
         "baseline_commit": "eeb5e90",
         "baseline_map_sha256": global_review["baseline_map_sha256"],
         "authoring_sources": sources,
-        "legacy_field_policy": "Consult derived_fields and the cited authoring inputs for complete rosters. An earlier review of a pair applies only to the listed fields.",
-        "physical_pairs": {"|".join(pair_key(r["source_id"], r["target_id"])): {
-            "status": r["relation_status"], "source_reviews": r["regional_source_reviews"]
-        } for r in global_review["physical_reviews"]},
+        "legacy_field_policy": "Pair status describes the final map. Regional scope records what each source covered. See field_reviews and derived_fields for subsequent decisions.",
+        "physical_pairs": {"|".join(pair_key(r["source_id"], r["target_id"])): physical_review(r)
+                           for r in global_review["physical_reviews"]},
         "field_reviews": {}, "findings": findings,
         "deferred_findings": global_review["deferred_findings"],
         "skipped_annotations_on_absent_edges": [],
@@ -241,10 +258,10 @@ def apply_authoring(document):
                 raise ValueError(f"Self connection: {a}")
             directions = [(a, b)] + ([(b, a)] if op.get("reciprocal") else [])
             if kind == "remove_edge":
-                review["physical_pairs"].setdefault("|".join(pair_key(a, b)), {
-                    "status": "proposed_delete", "finding_ids": op["finding_ids"],
-                    "evidence": op["evidence"],
+                record = review["physical_pairs"].setdefault("|".join(pair_key(a, b)), {
+                    "finding_ids": op["finding_ids"], "evidence": op["evidence"],
                 })
+                record["status"] = "removed"
                 for src, dst in directions:
                     if src in nodes:
                         nodes[src]["neighbors"] = [e for e in nodes[src]["neighbors"] if e["neighbor_id"] != dst]
@@ -400,9 +417,29 @@ def apply_land_marks(document, review):
     }
 
 
-def classify_unused_fields(document, review):
-    """Distinguish an inapplicable field from an unsettled value in the final graph."""
+def finalize_review(document, review):
+    """Check decisions against the resulting graph and list outstanding map rulings."""
     nodes = document["nodes"]
+    present = {f"{a}|{b}" for a, node in nodes.items()
+               for link in node["neighbors"] if a < (b := link["neighbor_id"])}
+    retained = set()
+    for key, record in review["physical_pairs"].items():
+        if record["status"] == "proposed_delete":
+            raise ValueError(f"Unapplied physical removal: {key}")
+        if record["status"] != "removed":
+            retained.add(key)
+    if present != retained:
+        raise ValueError(f"Physical review disagrees with final map: {sorted(present ^ retained)}")
+    meta = document["_meta"]
+    for name in ("geographic_features_source", "rail_regions_source"):
+        review["authoring_sources"][meta[name]] = meta[name + "_sha256"]
+    for land, row in document["rail_geography"]["unassigned"].items():
+        if row["status"] == "awaiting_ruling":
+            ruling = review["open_rulings"].setdefault(
+                row["ruling_id"], {"field": "rail_region_membership", "node_ids": []})
+            ruling["node_ids"].append(land)
+
+    # Null values can mean the field has no use on this zone or border.
     for path, info in review["field_reviews"].items():
         if info["status"] != "unknown":
             continue

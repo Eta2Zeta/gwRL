@@ -27,11 +27,13 @@ uses a closed selection of these zones and connections.
 
 ## Finding the evidence
 
-See the [review](uncertain.md) for rulings and the [method](source_method.md) for sources. In the
-[field records](../../../game_content/maps/gw36_manual_map_review.json), look
-up a pair by its two sorted IDs joined with `|` or a direction by
-`edges/<from>/<to>/<field>`. The `derived_fields` section explains values
-calculated from the complete inventories.
+The [field records](../../../game_content/maps/gw36_manual_map_review.json)
+start with `open_rulings`. See the [review](uncertain.md) for the questions
+and the [method](source_method.md) for sources. Each `physical_pairs` key
+joins two sorted IDs with `|`. Its status reflects the final map.
+`outside_regional_review` describes the original reviewer’s scope.
+For later decisions, check `field_reviews` under `edges/<from>/<to>/<field>`
+and `derived_fields` for values calculated from inventories.
 
 ## Water access
 

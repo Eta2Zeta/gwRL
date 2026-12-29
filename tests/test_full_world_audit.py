@@ -5,6 +5,7 @@ operations or their implementation. They protect the uncertain-item boundary as
 well as the corrections that originally prompted the naval re-audit.
 """
 
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -279,8 +280,20 @@ class FullWorldAuditTests(unittest.TestCase):
 
     def test_physical_review_matches_all_connections(self):
         review = json.loads((ROOT / "game_content/maps/gw36_manual_map_review.json").read_text())
-        pairs = {key for key, record in review["physical_pairs"].items()
-                 if record["status"] != "proposed_delete"}
+        self.assertEqual(review["schema_version"], 3)
+        self.assertEqual(review["authoring_sources"], {
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (ROOT / "game_content/maps/authoring").glob("*.json")
+        })
+        self.assertEqual(review["physical_pairs"]["land_usa_great_lakes|land_usa_midwest"]["status"], "removed")
+        pairs = set()
+        for key, record in review["physical_pairs"].items():
+            self.assertIn(record["status"], {"confirmed", "inferred_from_seam", "removed"}, key)
+            if record["status"] != "removed":
+                pairs.add(key)
+            for source in record.get("source_reviews", []):
+                self.assertNotIn("uncertain_fields", source)
+                self.assertNotIn("relation_status", source)
         self.assertEqual(pairs, {"|".join(sorted(pair)) for pair in self.edges})
         self.assertEqual([row["id"] for row in review["deferred_findings"]], ["AP-094"])
         self.assertEqual(review["findings"]["AP-086"]["status"], "implemented")
@@ -288,6 +301,21 @@ class FullWorldAuditTests(unittest.TestCase):
             self.assertIsInstance(edge["passable"], bool, (a, b))
             if a.startswith("land_") and b.startswith("land_"):
                 self.assertIsInstance(edge["railway_connection"], bool, (a, b))
+
+    def test_open_map_rulings_exclude_historical_notes_and_unbuilt_routes(self):
+        review = json.loads((ROOT / "game_content/maps/gw36_manual_map_review.json").read_text())
+        rulings = review["open_rulings"]
+        self.assertEqual(set(rulings), {"RCL-116", "RCL-117"})
+        self.assertEqual(rulings["RCL-116"]["field"], "original_owner")
+        self.assertCountEqual(rulings["RCL-116"]["node_ids"], [
+            "land_fiji", "land_new_hebrides", "land_solomon_islands",
+            "land_line_islands", "land_pitcairn_island", "land_gilbert_islands",
+        ])
+        self.assertEqual(rulings["RCL-117"]["field"], "rail_region_membership")
+        self.assertCountEqual(rulings["RCL-117"]["node_ids"], [
+            "land_aus_new_south_wales", "land_aus_northern_territory", "land_aus_queensland",
+            "land_aus_south_australia", "land_aus_sydney", "land_aus_western_australia",
+        ])
 
     def test_water_borders_keep_transit_and_landing_rules_separate(self):
         for a, b in (("sea_a3", "sea_a5"), ("sea_a5", "sea_a3")):

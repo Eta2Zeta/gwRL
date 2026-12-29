@@ -8,7 +8,7 @@ It does not read the historical audit reports or require local image files.
 | File | Purpose |
 |---|---|
 | `americas_atlantic.json`, `europe_africa_middle_east.json`, `asia_pacific.json` | Reviewed node and edge operations, field-specific evidence and finding dispositions. |
-| `global_review.json` | Final physical deletions, global findings and deferred alternatives. |
+| `global_review.json` | Physical additions and removals, regional evidence, global findings and deferred alternatives. |
 | `land_marks.json` | Printed city boundaries, income labels, airfields, victory cities and starting capital references. |
 | `naval_facilities.json` | One center per printed naval symbol, with all sea accesses and explicit empty inventories. |
 | `geographic_features.json` | Convoys, passages, exceptional routes, [crossing diamonds and naval paths](../../../docs/rules/naval_geography.md) and coast restrictions. |
@@ -47,7 +47,7 @@ After checking a changed border, update `reviewed_land_borders_sha256` in
 `river_routes.json` with the digest of sorted `left|right` land pairs, lesser
 ID first and one newline after each pair (`resolve_river_routes`).
 
-See [implementation status](../../../docs/map_audits/full_world/implementation.md)
-for the applied changes and remaining review items. Rule behavior belongs in
-`game_content/rules/map_geography_rules.json`; setup, control, damage and use
-counters belong to scenario or runtime state.
+The [review file](../../../docs/map_audits/full_world/implementation.md#finding-the-evidence)
+uses schema 3. The map uses schema 2. Rule behavior belongs in
+`game_content/rules/map_geography_rules.json`. Scenarios and runtime state
+supply setup, control, damage and use counters.
