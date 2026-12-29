@@ -631,14 +631,16 @@ The [world map](../game_content/maps/gw36_manual_map.json) assigns Fiji and
 New Hebrides to the United Kingdom and leaves Solomon, Gilbert, Line and
 Pitcairn unassigned. All six are worth zero IPP and outside the campaign.
 
-Fiji and Bermuda both have dark blue badges. The case for Great Britain
-rests on that resemblance. RB §1.3 p10 gives no color key. The Terrain
-Glossary lists Bermuda under Great Britain (p6) and all six Pacific islands
-under Far East Command (p3). Neither setup lists units on the six islands
-(Great Britain p4, FEC p6).
+Great Britain and Far East Command (FEC) move and fight together but have
+separate budgets (RB §§2.4 p18, 7.1 p43). If FEC holds Fiji from the start
+of the turn, FEC can spend 2 IPP to place one Militia there. If Great Britain
+holds it, Britain pays instead (RB §§12.1 p79, 13.1.1 p83). Liberation
+returns Fiji to its original owner unless that nation surrendered
+(RB §10.10.1 p73).
 
-**Recommendation.** Follow the glossary and use FEC for all six. This decides
-who gets them back on liberation (RB §§0.2 p7, 10.10.1 p73).
+**Recommendation.** Use FEC for all six. The Terrain Glossary lists them
+under FEC (p3). Fiji's dark blue badge resembles Bermuda's (Great Britain,
+p6), but RB §1.3 p10 gives no color key.
 
 ### Q-043: Which rail capacity applies in Australia?
 
