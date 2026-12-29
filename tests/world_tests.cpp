@@ -468,6 +468,149 @@ void airRulings(State s,bool alternate) {
     check(truce.state().territories.at(zone).possessor==(alternate?kmt:ccp),"Truce defender conquest");
 }
 
+void surpriseMovement(State s) {
+    const auto japan=nationNumber(s,"japan");
+    const Id start="sea_p15",ocean="sea_p14",city="land_china_nanking",other="land_china_shantung";
+    moveClock(s,3,3,Phase::CombatMovement);
+    conflict(s,"japan","kmt");
+    conflict(s,"japan","ccp");
+    const auto sea=zoneNumber(s,start);
+    const auto ship=addUnit(s,"japan","naval_transport",start,"invasion");
+    const auto first=addUnit(s,"japan","marine",start,"firstWave"),second=addUnit(s,"japan","marine",start,"secondWave");
+    attachCargo(s,ship,first);attachCargo(s,ship,second);
+    const auto route=zoneNumbers(s,{start,ocean});
+    int normal=0;
+    while (normal<6) {
+        s.units.at(ship).turnFlags[mark::naval_movement_spent]=normal;
+        if (!validateNavalRoute(s,{{ship},route,true}).allowed) break;
+        ++normal;
+    }
+    check(normal>=1 && normal<6,"Standard transport movement");
+    const auto plane=addUnit(s,"japan","fighter",start,"fighter");
+    const auto deck=addUnit(s,"japan","fleet_carrier",start,"deck");
+    attachCargo(s,deck,plane);
+    const auto flight=zoneNumbers(s,{start,ocean,city});
+    s.units.at(plane).movementRemaining=1;
+    check(!validateFlight(s,plane,flight,true,true).allowed,"Ordinary carrier aircraft gained surprise reach");
+    s.nations.at(japan).turnFlags[MarkKey(mark::surprise_attack_zone,city)]=1;
+    check(validateFlight(s,plane,flight,true,true).allowed && !validateFlight(s,plane,flight,true,false).allowed &&
+          !validateFlight(s,plane,zoneNumbers(s,{start,ocean,other}),true,true).allowed,
+          "Wrong carrier bonus target");
+    s.units.at(plane).movementRemaining=3;
+    Engine strike(s,worldRules(),4);
+    play(strike,"air_ground_attack","japan",{{"unit",plane},{"path",A{start,ocean,city}}});
+    check(strike.state().units.at(plane).movementRemaining==2,"Aircraft bonus lost after launch");
+    check(validateNavalRoute(s,{{ship},route,true}).allowed,"Assault transport denied its last sea");
+    s.territories.at(zoneNumber(s,other)).possessor=nationNumber(s,"kmt");
+    Engine invasion(s,worldRules(),5);
+    sail(invasion,ship,{start,ocean});
+    check(!offered(invasion,"end_phase") && invasion.state().world.contains("landing_due:"+ship),
+          "Surprise transport did not owe a landing");
+    for (const auto& a:*invasion.legalActionMenu())
+        if (a.kind=="naval_declare_assault" && a.parameters.require("transport").asString()==ship)
+            check(a.parameters.require("zone").asString()==city,"Wrong first beach offered");
+    play(invasion,"naval_declare_assault","japan",{{"transport",ship},{"cargo",first},{"zone",city}});
+    play(invasion,"naval_declare_assault","japan",{{"transport",ship},{"cargo",second},{"zone",other}});
+    check(!invasion.state().world.contains("landing_due:"+ship),"Landing obligation persisted");
+    auto dd=s;
+    const auto destroyer=addUnit(dd,"japan","destroyer",start,"destroyer");
+    const auto marine=addUnit(dd,"japan","marine","land_jap_kyushu","company");
+    dd.nations.at(japan).turnFlags.erase(MarkKey(mark::surprise_attack_zone,city));
+    dd.units.at(destroyer).turnFlags[mark::naval_movement_spent]=normal+1;
+    check(!navalLoadAllowed(dd,destroyer,marine),"Marine boarded after full destroyer movement");
+    dd.units.at(destroyer).turnFlags[mark::naval_movement_spent]=normal;
+    dd.clock.phase=Phase::NonCombatMovement;
+    check(navalLoadAllowed(dd,destroyer,marine),"Legal noncombat pickup rejected");
+    Engine load(dd,worldRules(),6);
+    play(load,"naval_load","japan",{{"unit",marine},{"transport",destroyer}});
+    check(load.state().units.at(destroyer).movementRemaining==0 &&
+          load.state().units.at(marine).zone==sea,"Loaded destroyer retained full speed");
+}
+
+void landingScreen(State s) {
+    const Id from="sea_p15",water="sea_p14",beach="land_china_nanking";
+    const auto cargo=addUnit(s,"japan","marine",from,"marine");
+    const auto transport=addUnit(s,"japan","naval_transport",from,"invasion");
+    const auto escort=addUnit(s,"japan","battleship",from,"escort");
+    const auto guard=addUnit(s,"kmt","destroyer",water,"guard");
+    attachCargo(s,transport,cargo);
+    conflict(s,"japan","kmt");
+    conflict(s,"japan","ccp");
+    moveClock(s,3,3,Phase::CombatMovement);
+    auto& flags=s.nations.at(nationNumber(s,"japan")).turnFlags;
+    flags[MarkKey(mark::surprise_attack_zone,water)]=1;
+    flags[MarkKey(mark::surprise_attack_target,"kmt")]=1;
+    s.units.at(transport).turnFlags[mark::naval_movement_spent]=3;
+    Engine e(s,worldRules(),5);
+    play(e,"naval_start_move","japan",{{"unit",transport}});
+    play(e,"naval_force_add","japan",{{"unit",escort}});
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(A{from,water}))) {
+        e.step(a);
+        break;
+    }
+    check(!offered(e,"naval_fight_together") && offered(e,"naval_screen_add",escort) &&
+          !offered(e,"naval_screen_add",transport),"Bonus transport joined the screening force");
+    play(e,"naval_screen_add","japan",{{"unit",escort}});
+    play(e,"naval_screen_confirm","japan");
+    check(waitingOnScreening(e.state(),transport),"Transport fought before screening");
+    play(e,"end_phase");
+    e.setDiceTapeForTesting({1,12,12});
+    play(e,"naval_begin_battle");
+    for (int i=0;i<16 && !e.state().battles.empty();++i) {
+        if (e.state().chance) e.resolveChance();
+        else if (offered(e,"naval_take_casualty",guard)) play(e,"naval_take_casualty","",{{"unit",guard}});
+        else if (offered(e,"naval_progress_battle")) play(e,"naval_progress_battle");
+        else throw std::runtime_error("Unfinished screening");
+    }
+    check(e.state().world.contains("landing_due:"+transport) && !offered(e,"end_phase"),
+          "Bonus transport skipped the landing after screening");
+    check(!e.state().units.contains(guard) && !waitingOnScreening(e.state(),transport) &&
+          !e.state().units.at(transport).commitments.contains(mark::naval_combat),"Screening convoy failed");
+    play(e,"naval_declare_assault","japan",{{"transport",transport},{"cargo",cargo},{"zone",beach}});
+    play(e,"naval_begin_assault");
+    play(e,"naval_finish_shore_selection");
+    check(e.state().battles.size()==1 && e.state().battles.begin()->second.flags.value(mark::japanese_surprise_attack),
+          "Surprise attack missed the linked land front");
+}
+
+void surpriseDeclaration(State s) {
+    moveClock(s,4,0,Phase::CombatMovement);
+    const Id start="sea_a42",at="sea_a43",end="sea_a39";
+    const auto one=addUnit(s,"germany","destroyer",start,"firstHull");
+    const auto two=addUnit(s,"germany","destroyer",start,"secondHull");
+    const auto intruder=addUnit(s,"ussr","destroyer",at,"enemy");
+    const auto actor=nationNumber(s,"germany");
+    s.world["income:ussr"]=num(26);
+    Engine e(s,worldRules(),7);
+    play(e,"naval_start_move","germany",{{"unit",one}});
+    play(e,"naval_force_add","germany",{{"unit",two}});
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(A{start,at,end}))) {
+        e.step(a);
+        break;
+    }
+    play(e,"naval_entry_peaceful","germany");
+    play(e,"naval_entry_defender_declare","ussr");
+    const auto& state=e.state();
+    check(state.battles.size()==1 && state.battles.begin()->second.attacker==actor &&
+          state.battles.begin()->second.stage=="naval_declared" && state.battles.begin()->second.attackers.size()==2 &&
+          state.units.at(one).movementRemaining==0 && !offered(e,"naval_screen_add") &&
+          state.units.at(two).zone==zoneNumber(s,at),"New war let part of entering fleet sail on");
+    s.units.at(intruder).type=unitTypeNumber(s,"submarine");
+    Engine submerged(s,worldRules(),8);
+    sail(submerged,one,A{start,at,end});
+    play(submerged,"naval_entry_peaceful","germany");
+    play(submerged,"naval_entry_defender_declare","ussr");
+    check(offered(submerged,"naval_reaction_engage") && !offered(submerged,"naval_reaction_decline"),
+          "Declaring submarine could avoid combat");
+    submerged.setDiceTapeForTesting({12,12});
+    play(submerged,"naval_reaction_engage","ussr");
+    while (submerged.state().chance) submerged.resolveChance();
+    check(submerged.state().units.at(one).zone==zoneNumber(s,end),"Lone submarine pinned an entire fleet");
+
+}
+
 void portScenarios(State s,bool alternate) {
     const Id beach="land_fra_normandy",from="land_fra_picardy",water="sea_a22";
     const Id port="facility_normandy_major_shipyard_north";
@@ -1614,6 +1757,9 @@ int main() {
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);
+        landingScreen(s);
+        surpriseDeclaration(s);
+        surpriseMovement(s);
         coveringFire(s);
         targetedLanding(s);
         worldAirMissions(s);

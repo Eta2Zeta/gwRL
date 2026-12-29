@@ -40,6 +40,13 @@ inline int date(const State& s) {
 }
 inline Id slot(const State& s) { return s.definition->turnOrder.at(s.clock.nationIndex); }
 
+// Carrier aircraft earn the extra movement point on the attack flight to the chosen zone.
+inline int surpriseFlight(const State& s,const UnitState& u,ZoneId z) {
+    return s.isWorld() && u.owner==knownNations(s).japan &&
+        (s.clock.phase==Phase::CombatMovement || s.clock.phase==Phase::Combat) &&
+        (u.carriedBy || (u.turnFlags.value(mark::launched_from_carrier) && u.route.empty())) &&
+        s.nations.at(u.owner).turnFlags.value(MarkKey(mark::surprise_attack_zone,zoneName(s,z)));
+}
 V score(const State&);
 Id commander(const State&,NationId);
 void assignSeats(State&,const O&);

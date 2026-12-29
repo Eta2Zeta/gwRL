@@ -27,6 +27,7 @@ const words={
     land_muster_crew:"Defend ashore as militia",land_keep_crew:"Keep crew aboard",
     land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
     land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
+    naval_fight_together:"Fight with the whole fleet",naval_screen_confirm:"Send screening force",
     naval_intercept_evacuation:"Attack evacuating ships",naval_keep_port_attack:"Continue port attack",
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
     air_recall_mission:"Call off raid · target unavailable",

@@ -179,7 +179,23 @@ on the coast it covers (RB §1.10 p16, RCL-057). A defending submarine
 attacked by patrol aircraft can hit the attacker’s other ships there
 (RCL-055).
 
+When sailing a transport and its escort into hostile warships, put the
+escort into the screening force. Victory releases the transport for
+the landing. Without a mandatory landing, **Fight with the whole fleet**
+commits everyone instead
+(RB §§9.4.2 p58, 10.8.1 p70). If a nation at peace declares war as
+the fleet enters, its surface ships stop the whole fleet. Submarines
+alone fight for one round (RCL-060).
+
 ## Japan at sea
+
+Choose the Surprise Attack target before plotting a bonus move. A
+carrier aircraft gets the extra point on its attack flight. A transport
+using the bonus to land must commit one unit to the surprise beach
+before directing any others elsewhere. For a selected sea, its first
+bonus landing chooses that beach. A destroyer must have enough movement
+left to take a Marine aboard, including during noncombat movement
+(Japan p4, RCL-058, 061).
 
 [Japan](../../../src/world/japan.cpp) uses the
 [national rule](../../rules/map_geography_rules.json) and four sea

@@ -196,17 +196,19 @@ std::map<ZoneId, std::vector<ZoneId>> flightPaths(const State &s, const Id &id, 
                                       bool rocketRange = false) {
     const auto &u = s.units.at(id);
     int range = limit < 0 ? u.movementRemaining.value_or(0) : limit;
+    const bool extended=s.isWorld() && combat && !rocketRange && limit<0 &&
+        u.owner==knownNations(s).japan && (u.carriedBy || marked(u.turnFlags,mark::launched_from_carrier));
     std::map<ZoneId, std::vector<ZoneId>> paths{{u.zone, {u.zone}}};
     std::deque<ZoneId> q{u.zone};
     while (!q.empty()) {
         auto z = q.front();
         q.pop_front();
         const auto p = paths.at(z);
-        if (static_cast<int>(p.size()) - 1 >= range)
-            continue;
+        if (static_cast<int>(p.size())-1>=range+int(extended)) continue;
         if (!rocketRange && z != u.zone && enemyFighter(s, u.owner, z))
             continue;
         for (const auto &to : neighbors(s, z)) {
+            if (extended && static_cast<int>(p.size())>range && !world::surpriseFlight(s,u,to)) continue;
             bool access = aircraftFlightAccess(s, u.owner, to, combat);
             if (rocketRange && land(s, to)) {
                 const auto owner = s.territories.at(to).possessor;
@@ -256,8 +258,9 @@ void roll(State &s, BattleState &b, const Id &purpose, NationId nation, const st
     s.chance = ChanceRequest{"air_roll_" + std::to_string(++s.flags[mark::air_roll_sequence]), purpose, nationName(s, nation),
                              b.id, dice};
 }
-void moveFlight(State &s, const Id &id, const std::vector<ZoneId> &path) {
-    auto &u = s.units.at(id);
+void moveFlight(State &s,const Id& id,const std::vector<ZoneId>& path,bool attacking=false) {
+    auto& u=s.units.at(id);
+    const int discount=attacking && path.size()>1 ? world::surpriseFlight(s,u,path.back()):0;
     if (u.carriedBy) {
         const auto parent = *u.carriedBy;
         require(has(s, s.units.at(parent), knownUnitClasses(s).carrier), "Aircraft is transport cargo");
@@ -267,7 +270,7 @@ void moveFlight(State &s, const Id &id, const std::vector<ZoneId> &path) {
     for (std::size_t n = 1; n < path.size(); ++n)
         u.route.push_back(path[n]);
     u.zone = path.back();
-    *u.movementRemaining -= static_cast<int>(path.size()) - 1;
+    *u.movementRemaining-=static_cast<int>(path.size())-1-discount;
     u.turnFlags[mark::air_in_flight] = 1;
     // A flight in Combat Movement is that phase's move, as for land units and
     // ships: RB 11.1 leaves Noncombat Movement to units that did not move then.
@@ -725,6 +728,7 @@ FlightResult validateFlight(const State &s, const Id &id, const std::vector<Zone
         path.front() != u.zone)
         return {false, "Invalid flight origin or aircraft", 0};
     int cost = static_cast<int>(path.size()) - 1;
+    if (cost>0 && combat && attackDestination) cost-=world::surpriseFlight(s,u,path.back());
     if (!combat && transport(s, u) && u.cargo.size() > 1)
         return {false, "Noncombat air transport capacity is one land unit", cost};
     if (cost > u.movementRemaining.value_or(0))
@@ -1152,7 +1156,8 @@ int reachableShortfall(const State &s) {
 }
 LandingPreview flightPreview(const State &s, const Id &id, const std::vector<ZoneId> &path) {
     const auto &u = s.units.at(id);
-    return {id, path.back(), u.movementRemaining.value_or(0) - static_cast<int>(path.size()) + 1, true, std::nullopt};
+    const int left=u.movementRemaining.value_or(0)-static_cast<int>(path.size())+1;
+    return {id,path.back(),left+(path.size()>1?world::surpriseFlight(s,u,path.back()):0),true,std::nullopt};
 }
 // A landing must leave no more aircraft without one than before.
 bool landingKeepsReachablePlan(const State &s, const Id &id, const Id &destination) {
@@ -1173,11 +1178,12 @@ bool landingKeepsReachablePlan(const State &s, const Id &id, const Id &destinati
 }
 // A flight must leave its own aircraft a landing, and no more aircraft without
 // one than before.
-bool flightKeepsLanding(const State &s, const Id &id, const std::vector<ZoneId> &path) {
+bool flightKeepsLanding(const State& s,const Id& id,const std::vector<ZoneId>& path,bool attack=true) {
     if (path.empty())
         return false;
     const PositionScope scope(s);
-    const auto preview = flightPreview(s, id, path);
+    auto preview=flightPreview(s,id,path);
+    if (!attack && path.size()>1) preview.movement-=world::surpriseFlight(s,s.units.at(id),path.back());
     return reachablePlan(s, reachableShortfall(s), &preview);
 }
 // Whether the owner may give up an airborne aircraft. Where some aircraft must
@@ -1526,7 +1532,7 @@ std::vector<Action> airAttackOrders(const State &s, NationId nation, ZoneId zone
             marked(u.turnFlags, mark::air_screening_wait) || marked(u.gameFlags, mark::on_map) ||
             ((used(s, u) || u.commitments.contains(mark::air_combat)) && !marked(u.turnFlags, mark::air_screening_ready)))
             continue;
-        auto [flight, fresh] = flights.try_emplace({u.zone, u.movementRemaining.value_or(0)});
+        auto [flight,fresh]=flights.try_emplace({u.zone,u.movementRemaining.value_or(0)+world::surpriseFlight(s,u,zone)});
         if (fresh) {
             const auto paths = flightPaths(s, id, true);
             if (const auto found = paths.find(zone); found != paths.end())
@@ -1694,7 +1700,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 const bool stopover = s.clock.phase != Phase::CombatMovement || collectsAirborne(s, u, zone);
                 if (!landingOnly && stopover && path.size() > 1 &&
                     validateFlight(s, id, path, combat, false).allowed &&
-                    flightKeepsLanding(s, id, path) && militiaCanAlight(s, u, zone) &&
+                    flightKeepsLanding(s,id,path,false) && militiaCanAlight(s, u, zone) &&
                     (!combat || !enemyFighter(s, u.owner, zone)))
                     out.push_back(
                         action(s, s.currentNation(), "air_fly", {{"unit", V(id)}, {"path", V(zoneIds(s, path))}}));
@@ -1827,7 +1833,7 @@ void AirRules::apply(State &s, const Action &a) const {
         const auto path = zoneNumbers(s, readIds(p.require("path")));
         require(validateFlight(s, id, path, true, true).allowed, "Invalid continuing-force flight");
         require(flightKeepsLanding(s, id, path), "Continuing aircraft have no joint return plan");
-        moveFlight(s, id, path);
+        moveFlight(s,id,path,true);
         auto &u = s.units.at(id);u.turnFlags.erase(mark::air_screening_ready);
         u.turnFlags[mark::air_screening_wait] = 1;
         u.commitments.insert(mark::air_screening_continued);u.commitments.insert(mark::air_combat);
@@ -1922,7 +1928,7 @@ void AirRules::apply(State &s, const Action &a) const {
                 "A Combat Movement flight must attack, patrol or collect airborne infantry");
         require(validateFlight(s, id, path, s.clock.phase != Phase::NonCombatMovement, false).allowed,
                 "Invalid flight");
-        require(flightKeepsLanding(s, id, path), "Flight leaves aircraft without any possible landing continuation");
+        require(flightKeepsLanding(s,id,path,false),"Flight leaves aircraft without any possible landing continuation");
         require(militiaCanAlight(s, s.units.at(id), path.back()),
                 "Militia aboard could not land in their Home Country");
         moveFlight(s, id, path);
@@ -1992,7 +1998,7 @@ void AirRules::apply(State &s, const Action &a) const {
         if (a.kind == "air_ground_attack" || a.kind == "air_blitz" || a.kind == "air_assault")
             require(!landAttackedByPartner(s, s.units.at(id).owner, path.back()), partnerAttackedLand);
         require(flightKeepsLanding(s, id, path), "No joint legal return landing plan");
-        moveFlight(s, id, path);
+        moveFlight(s,id,path,true);
         auto &u = s.units.at(id);
         u.turnFlags.erase(mark::air_screening_ready);
         if (a.kind == "air_blitz")

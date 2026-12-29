@@ -247,11 +247,41 @@ int allowanceBeforeSurprise(const State &s, const UnitState &u, ZoneId routeStar
     --total;
   return total;
 }
-int surpriseBonus(const State &s, const UnitState &u, bool combat, ZoneId target) {
-  return combat && u.owner == knownNations(s).japan && target.valid() &&
-                 marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, target)))
-             ? 1
-             : 0;
+std::optional<ZoneId> surpriseBeach(const State& s,const UnitState& u,ZoneId seaZone) {
+  if (!s.isWorld() || u.owner!=knownNations(s).japan || !seaZone.valid() ||
+      (u.type!=knownUnitTypes(s).destroyer && !has(s,u,knownUnitClasses(s).naval_transport))) return {};
+  const auto selected=s.nations.at(u.owner).turnFlags.argumentAfter(mark::surprise_attack_zone);
+  if (!selected) return {};
+  const auto beach=zoneNumber(s,*selected);
+  if (!s.territories.contains(beach) || !world::mayLand(s,seaZone,beach) ||
+      !s.territories.at(beach).possessor || !hostile(s,u.owner,*s.territories.at(beach).possessor) ||
+      landAttackedByPartner(s,u.owner,beach)) return {};
+  for (const auto& id:u.cargo) {
+    const auto& cargo=s.units.at(id);
+    if (cargo.owner==u.owner && has(s,cargo,knownUnitClasses(s).land) &&
+        cargo.type!=knownUnitTypes(s).militia && !has(s,cargo,knownUnitClasses(s).rocket)) return beach;
+  }
+  return {};
+}
+
+int surpriseBonus(const State& s,const UnitState& u,bool combat,ZoneId target) {
+  if (!combat || u.owner!=knownNations(s).japan || !target.valid()) return 0;
+  if (!s.isWorld()) return marked(s.nations.at(u.owner).turnFlags,MarkKey(mark::surprise_attack_zone,zoneName(s,target)));
+  if (surpriseBeach(s,u,target)) return 1;
+  if (!marked(s.nations.at(u.owner).turnFlags,MarkKey(mark::surprise_attack_zone,zoneName(s,target)))) return 0;
+  if (!has(s,u,knownUnitClasses(s).naval_transport) && !(u.type==knownUnitTypes(s).destroyer && !u.cargo.empty())) return 1;
+  if (std::none_of(u.cargo.begin(),u.cargo.end(),[&](const auto& child) {
+      const auto& land=s.units.at(child);
+      return land.owner==u.owner && has(s,land,knownUnitClasses(s).land) &&
+          !has(s,land,knownUnitClasses(s).rocket) && land.type!=knownUnitTypes(s).militia;
+  })) return 0;
+  for (auto z:mapNeighbors(s,target)) {
+    if (!s.territories.contains(z) || !world::mayLand(s,target,z)) continue;
+    const auto holder=s.territories.at(z).possessor;
+    if (holder && hostile(s,u.owner,*holder) && !landAttackedByPartner(s,u.owner,z) &&
+        marked(s.nations.at(u.owner).turnFlags,MarkKey(mark::surprise_attack_target,nationName(s,*holder)))) return 1;
+  }
+  return 0;
 }
 int allowanceNow(const State &s, const UnitState &u, bool combat,
                  ZoneId target, ZoneId routeStart) {
@@ -383,6 +413,7 @@ void detachAircraft(State &s, const std::vector<Id> &fleet, ZoneId seaZone) {
       if (isAircraft(s, s.units.at(id)) &&
           s.units.at(id).owner == s.units.at(ship).owner) {
         detachCargo(s, ship, id, seaZone);
+        if (s.isWorld()) s.units.at(id).turnFlags[mark::launched_from_carrier]=1;
         s.units.at(id).turnFlags[mark::air_in_flight] = 1;
       }
   }
@@ -408,6 +439,10 @@ void moveTo(State &s, const std::vector<Id> &fleet, ZoneId zone, int cost,
       u.route.push_back(zone);
       u.turnFlags[mark::naval_movement_spent] += cost;
       const int cap = allowance(s, u, combat, zone);
+      if (combat && cost && s.isWorld() && u.owner==knownNations(s).japan && spent(s,u)==cap) {
+        if (const auto beach=surpriseBeach(s,u,zone)) s.world["landing_due:"+id]=zoneName(s,*beach);
+        else if (surpriseBonus(s,u,combat,zone) && !u.cargo.empty()) s.world["landing_due:"+id]=zoneName(s,zone);
+      }
       u.movementAllowance = std::max(cap, spent(s, u));
       u.movementRemaining = std::max(0, cap - spent(s, u));
       if (combat)
@@ -550,14 +585,20 @@ void screenChoice(State &s, BattleState &b) {
                       ? readIds(b.data.require("screening"))
                       : std::vector<Id>{};
   std::vector<Action> options;
+  const bool spare=s.isWorld() && b.data.find("landing_screen") &&
+      std::any_of(r.units.begin(),r.units.end(),[&](const Id& id){return s.units.contains(id) &&
+        !s.world.contains("landing_due:"+id);});
   for (const auto &id : r.units)
-    if (s.units.contains(id))
+    if (s.units.contains(id) && !(spare && s.world.contains("landing_due:"+id)))
       options.push_back(action(
           s, b.attacker,
           std::find(selected.begin(), selected.end(), id) == selected.end()
               ? "naval_screen_add"
               : "naval_screen_remove",
           {{"plan", V(b.id)}, {"unit", V(id)}}));
+  if (s.isWorld() && b.data.find("landing_screen") && (!spare ||
+      std::none_of(r.units.begin(),r.units.end(),[&](const Id& id){return s.world.contains("landing_due:"+id);})))
+    options.push_back(action(s,b.attacker,"naval_fight_together",{{"plan",b.id},{"sea",zoneName(s,b.zone)}}));
   if (!selected.empty())
     options.push_back(
         action(s, b.attacker, "naval_screen_confirm", {{"plan", V(b.id)}}));
@@ -609,7 +650,7 @@ void encounter(State &s, const Id &id) {
     std::erase_if(opposing, [&](const Id &unit) {
       return !has(s, s.units.at(unit), knownUnitClasses(s).surface_warship);
     });
-    if (surface && !opposing.empty()) {
+    if (surface && !opposing.empty() && !(s.isWorld() && text(b,"war_stop")==zoneName(s,b.zone))) {
       b.stage = "naval_screen_selection";
       put(b, "screening", V(A{}));
       screenChoice(s, b);
@@ -621,6 +662,18 @@ void encounter(State &s, const Id &id) {
     auto data = b.data.asObject();
     data.erase("waiting_ports");
     b.data = V(std::move(data));
+  }
+  if (s.isWorld() && text(b,"war_stop")==zoneName(s,b.zone)) {
+    std::vector<Id> enemies;
+    for (const auto& [id,u]:s.units)
+      if (u.zone==b.zone && !u.carriedBy && hostile(s,n,u.owner) &&
+          (has(s,u,knownUnitClasses(s).naval) || patrol(u)) && !submerged(s,u)) enemies.push_back(id);
+    if (!enemies.empty()) {
+      for (const auto& id:r.units) s.world.erase("landing_due:"+id);
+      endVoyage(s,r.units);
+      beginBattleFromPlan(s,id,r.units,enemies,"standard");
+      return;
+    }
   }
   const auto declined = b.data.find("declined")
                             ? readIds(b.data.require("declined"))
@@ -677,7 +730,14 @@ void encounter(State &s, const Id &id) {
       s.chance = c;
       return;
     }
-    if (onward) {
+    const bool landAfter=s.isWorld() && !onward && r.units.size()>1 &&
+        std::any_of(r.units.begin(),r.units.end(),[&](const auto& id){
+          const auto& carrier=s.units.at(id);
+          return !carrier.cargo.empty() && (has(s,carrier,knownUnitClasses(s).naval_transport) ||
+              (carrier.owner==knownNations(s).japan && carrier.type==knownUnitTypes(s).destroyer));
+        });
+    if (onward || landAfter) {
+      if (landAfter) put(b,"landing_screen",true);
       b.stage = "naval_screen_selection";
       put(b, "screening", V(A{}));
       screenChoice(s, b);
@@ -899,7 +959,13 @@ bool canLoad(const State &s, const Id &ship, const Id &cargo) {
     return false;
   auto load = t.cargo;
   load.push_back(cargo);
-  return navalCargoFits(s, ship, load);
+  if (!navalCargoFits(s,ship,load)) return false;
+  if (s.isWorld() && t.owner==knownNations(s).japan && t.type==knownUnitTypes(s).destroyer && spent(s,t)) {
+    auto loaded=t;
+    loaded.cargo=load;
+    if (spent(s,t)>allowance(s,loaded,s.clock.phase!=Phase::NonCombatMovement,t.zone)) return false;
+  }
+  return true;
 }
 const char *const militiaStranded = "Militia aboard could not land in their Home Country";
 bool canUnload(const State &s, const Id &ship, const Id &cargo,
@@ -1786,6 +1852,15 @@ bool applyNavalMovementAction(State &s, const Action &a) {
                cargo = p.require("unit").asString();
     require(canLoad(s, ship, cargo), "Illegal naval loading");
     attachCargo(s, ship, cargo);
+    auto& hull=s.units.at(ship);
+    if (s.isWorld() && hull.owner==knownNations(s).japan && hull.type==knownUnitTypes(s).destroyer) {
+      const int cap=allowanceNow(s,hull,s.clock.phase!=Phase::NonCombatMovement,hull.zone,{});
+      hull.movementAllowance=cap;
+      hull.movementRemaining=std::max(0,cap-spent(s,hull));
+      if (s.clock.phase!=Phase::NonCombatMovement && spent(s,hull)==cap && spent(s,hull) &&
+          surpriseBonus(s,hull,true,hull.zone))
+        s.world["landing_due:"+ship]=zoneName(s,surpriseBeach(s,hull,hull.zone).value_or(hull.zone));
+    }
     auto &c = s.units.at(cargo);
     c.turnFlags.erase(mark::must_withdraw_from_chinese_gift);
     c.movementRemaining = 0;
@@ -1821,6 +1896,14 @@ bool applyNavalMovementAction(State &s, const Action &a) {
     if (a.kind == "naval_entry_defender_declare") {
       declareWar(s, target, b.attacker, DeclarationMode::MajorPowerDeclaration);
       put(b, "entry_compelled", V(nationName(s, target)));
+      if (s.isWorld()) {
+        const auto where=zoneNumber(s,text(b,"entry_zone"));
+        for (const auto& [id,u]:s.units)
+          if (u.zone==where && u.owner==target && has(s,u,knownUnitClasses(s).surface_ship)) {
+            put(b,"war_stop",V(zoneName(s,where)));
+            break;
+          }
+      }
     }
     markEntryProcessed(b);
     resumeEntry(s, plan);
@@ -1882,6 +1965,14 @@ bool applyNavalMovementAction(State &s, const Action &a) {
       std::erase(selected, unit);
     put(b, "selected", V(ids(selected)));
     routeChoices(s, b);
+    return true;
+  }
+  if (a.kind=="naval_fight_together") {
+    const auto plan=p.require("plan").asString();
+    release(s,a);
+    const auto& b=s.battles.at(plan);
+    const auto fleet=live(s,readRequest(s,b.data.require("request")).units);
+    beginBattleFromPlan(s,plan,fleet,fightingBlockers(s,b.attacker,b.zone,fleet),"standard");
     return true;
   }
   if (a.kind == "naval_screen_add" || a.kind == "naval_screen_remove" ||
@@ -2059,6 +2150,7 @@ void continueNavalMovement(State &s, const Id &id) {
   if (kind == "screening")
     for (const auto &unit : continuing)
       s.units.at(unit).turnFlags[mark::naval_screening_continuing] = 1;
+  if (s.isWorld() && kind=="screening" && data.contains("landing_screen")) return;
   data["request"] = requestJson(s, r);
   if (!data.contains("declined"))
     data["declined"] = V(A{});

@@ -97,6 +97,17 @@ bool occupiedForAssault(const State &s, NationId owner, ZoneId zone,
       return true;
   return false;
 }
+bool landingPermitted(const State& s,const UnitState& hull,ZoneId land) {
+  if (!s.isWorld()) return true;
+  const auto it=s.world.find("landing_due:"+hull.id);
+  if (it==s.world.end()) return true;
+  const auto target=zoneNumber(s,it->second.asString());
+  if (s.territories.contains(target)) return land==target;
+  if (s.world.contains("surprise_beach")) return world::text(s,"surprise_beach")==zoneName(s,land);
+  const auto holder=s.territories.at(land).possessor;
+  return holder && hostile(s,hull.owner,*holder) &&
+         flag(s.nations.at(hull.owner).turnFlags,MarkKey(mark::surprise_attack_target,nationName(s,*holder)));
+}
 bool unavailable(const UnitState &u) {
   return flag(u.gameFlags, mark::skeleton_crew_until_own_turn) ||
          u.commitments.contains(mark::repair) ||
@@ -121,7 +132,7 @@ std::map<ZoneId, std::vector<ZoneId>> combatPaths(const State &s, const Id &unit
       continue;
     if (validateFlight(s, unit, path, true, true).allowed)
       paths.emplace(current, path);
-    if (static_cast<int>(path.size()) > u.movementRemaining.value_or(0))
+    if (static_cast<int>(path.size())>u.movementRemaining.value_or(0)+int(s.isWorld() && u.owner==knownNations(s).japan))
       continue;
     for (const auto &next : mapNeighbors(s, current)) {
       auto candidate = path;
@@ -295,7 +306,8 @@ void beginAssaultLand(State &s, const Id &id) {
             return entry.second &&
                    entry.first.base() == mark::surprise_attack_linked_land;
           });
-      if (!alreadyLinked &&
+      if (!alreadyLinked && (!s.isWorld() || !s.world.contains("surprise_beach") ||
+          world::text(s,"surprise_beach")==zoneName(s,prep.zone)) &&
           (seaUsed || (selected && !flag(flags, mark::surprise_attack_used)))) {
         flags[mark::surprise_attack_used] = 1;
         flags[MarkKey(mark::surprise_attack_linked_land, zoneName(s, prep.zone))] = 1;
@@ -813,6 +825,7 @@ std::vector<Action> navalOperationActions(const State &s) {
           continue;
         for (const auto land : mapNeighbors(s, u.zone)) {
           if (!s.territories.contains(land) ||
+              !landingPermitted(s,u,land) ||
               (!movementController(s,u.owner) && !world::overlord(s,land)) ||
               (!movementController(s,s.units.at(c).owner) && !world::overlord(s,land)) ||
               !s.territories.at(land).possessor ||
@@ -942,6 +955,11 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     require(chineseMovementAllowed(s, transport.owner, zone),
             "Unevolved CCP and KMT attack only within Chinese Home Country");
     require(!landAttackedByPartner(s, transport.owner, zone), partnerAttackedLand);
+    if (s.isWorld() && s.world.contains("landing_due:"+t)) {
+      require(landingPermitted(s,transport,zone),"Surprise landing required first");
+      s.world["surprise_beach"]=zoneName(s,zone);
+      s.world.erase("landing_due:"+t);
+    }
     transport.movementRemaining = 0;
     transport.commitments.insert(mark::unloaded_combat);
     transport.turnFlags[mark::naval_combat_unloaded] = 1;
@@ -1230,6 +1248,28 @@ void callOffUnclearedAssaults(State &s) {
   }
 }
 bool navalOperationPhaseComplete(const State &s) {
+  if (s.isWorld() && (s.clock.phase==Phase::CombatMovement || s.clock.phase==Phase::Combat)) {
+    for (const auto& [key,where]:s.world) if (key.starts_with("landing_due:")) {
+      const auto ship=key.substr(12);
+      if (!s.units.contains(ship)) continue;
+      const auto& unit=s.units.at(ship);
+      if (flag(unit.turnFlags,mark::naval_retreated) || waitingOnScreening(s,ship) ||
+          occupiedForAssault(s,unit.owner,unit.zone,{ship}) || unavailable(unit)) continue;
+      if (s.clock.phase==Phase::Combat && (!flag(unit.turnFlags,mark::naval_screening_continuing) ||
+           unit.commitments.contains(mark::naval_combat))) continue;
+      if (std::none_of(unit.cargo.begin(),unit.cargo.end(),[&](const auto& id){
+          const auto& child=s.units.at(id);
+          return child.owner==unit.owner && child.type!=knownUnitTypes(s).militia &&
+                 child.type!=knownUnitTypes(s).strategic_rocket && unitClass(s,child,knownUnitClasses(s).land);
+      })) continue;
+      for (const auto shore:mapNeighbors(s,unit.zone)) {
+        if (!s.territories.contains(shore) || !landingPermitted(s,unit,shore)) continue;
+        const auto holder=s.territories.at(shore).possessor;
+        if (holder && hostile(s,unit.owner,*holder) && world::mayLand(s,unit.zone,shore) &&
+            world::canEnter(s,unit.owner,shore,true) && !landAttackedByPartner(s,unit.owner,shore)) return false;
+      }
+    }
+  }
   for (const auto &[id, b] : s.battles)
     if (flag(b.flags, mark::amphibious_preparation)) {
       if ((s.clock.phase == Phase::CombatMovement &&

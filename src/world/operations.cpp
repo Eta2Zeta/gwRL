@@ -333,7 +333,8 @@ void afterSequence(State& s) {
 void operationsEnd(State& s) {
     if (slot(s)=="france" && done(s,"france_mobilizing") && atWar(s,"france")) increment(s,"france_war_turns");
     std::erase_if(s.world,[](const auto& item) {
-        return item.first.starts_with("clashed:") || item.first.starts_with("liberation:");
+        return item.first=="surprise_beach" || item.first.starts_with("clashed:") || item.first.starts_with("landing_due:") ||
+               item.first.starts_with("liberation:");
     });
 }
 } // namespace game::campaign::world
