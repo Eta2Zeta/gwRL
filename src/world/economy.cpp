@@ -167,9 +167,11 @@ int income(const State& s,const Id& who) {
 }
 void raise(State& s,const Id& who,int change) {
     s.world["income:"+who]=num(std::clamp(income(s,who)+change,0,ceiling(s,who)));
+    if (who=="usa" && income(s,who)>=63) s.world["kamikaze_active"]=num(1);
 }
 void raiseFull(State& s,const Id& who) {
     s.world["income:"+who]=num(ceiling(s,who));
+    if (who=="usa") s.world["kamikaze_active"]=num(1);
     if (commonwealth(who))
         for(auto id:{"great_britain","fec","anzac"}) s.world[Id("income:")+id]=num(ceiling(s,id));
 }

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <deque>
 #include <iterator>
 #include <stdexcept>
 
@@ -194,10 +195,26 @@ State loadWorld(const std::filesystem::path& directory, const json::Value::Objec
         auto& f=d.factions.at(owner);
         if (!home.require("nations").find(f.displayName) && !offshore.contains(z)) f.homeCountry.insert(z);
     }
+    const auto geographicRules=json::parseFile(root/"game_content/rules/map_geography_rules.json");
+    const int range=geographicRules.require("rules").require("japan_kamikaze").require("range").require("sea_zones").asInt();
+    O reach;
+    std::deque<std::pair<Id,int>> frontier;
+    for (const auto& z:d.factions.at("japan").homeCountry) frontier.emplace_back(z,0);
+    while (!frontier.empty()) {
+        const auto [here,distance]=frontier.front();
+        frontier.pop_front();
+        if (distance>=range) continue;
+        for (const auto& edge:d.geography.require("nodes").require(here).require("neighbors").asArray()) {
+            const auto& next=edge.require("neighbor_id").asString();
+            if (!edge.require("passable").asBool() || !next.starts_with("sea_") || reach.contains(next)) continue;
+            reach[next]=num(distance+1);
+            frontier.emplace_back(next,distance+1);
+        }
+    }
     d.rules=O{{"faction_index",O{{"land_original_owners",owners}}},
               {"world_setup",config},{"table",choices},{"charts",json::parseFile(directory/"charts.json")},
               {"politics",O{{"offshore_land_zone_ids",config.require("offshore_territories")}}},
-              {"geography",json::parseFile(root/"game_content/rules/map_geography_rules.json")}};
+              {"geography",geographicRules},{"kamikaze_range",reach}};
     State s;
     s.definition=freezeDefinition(std::move(d));
     for (const auto& [id,spec] : config.require("participants").asObject()) {

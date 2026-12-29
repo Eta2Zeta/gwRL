@@ -197,7 +197,7 @@
       "range": {
         "origin": "japanese_home_country",
         "sea_zones": 4,
-        "graph_distance_interpretation": "not_implemented_requires_review"
+        "graph_distance_interpretation": "Count the sea next to Home Country as one and follow passable sea borders only."
       },
       "maximum_per_calendar_turn": 2,
       "maximum_per_game": 6,

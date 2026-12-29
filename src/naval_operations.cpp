@@ -383,6 +383,12 @@ void rollShore(State &s, BattleState &b) {
   for (const auto &c : assaultCargo(s, b))
     attackingShips.insert(*s.units.at(c).carriedBy);
   std::vector<Id> targets(attackingShips.begin(), attackingShips.end());
+  if (const auto* count=b.data.find("kamikaze");count && count->asInt()>0 && !targets.empty()) {
+    const auto& profile=s.definition->rules.require("geography").require("rules").require("japan_kamikaze");
+    for (int i=0;i<count->asInt();++i)
+      shots.emplace_back(O{{"threshold",profile.require("attack")},{"owner",nationName(s,b.attacker)},
+          {"eligible",ids(targets)},{"target",profile.require("target_selection").asArray().at(1)}});
+  }
   for (auto &[id, f] : s.facilities)
     if (f.zone == b.zone && f.type == knownFacilityTypes(s).coastal_artillery && !f.damage) {
       bool border =
@@ -905,14 +911,22 @@ bool applyNavalOperationAction(State &s, const Action &a) {
       a.kind == "naval_finish_shore_selection") {
     release(s, a);
     auto &b = s.battles.at(a.parameters.require("battle").asString());
-    if (a.kind == "naval_finish_shore_selection")
-      rollShore(s, b);
-    else {
+    if (a.kind == "naval_finish_shore_selection") {
+      if (!s.isWorld() || !world::offerKamikaze(s,b,true)) rollShore(s,b);
+    } else {
       auto selected = b.data.require("bombarding").asArray();
       selected.push_back(a.parameters.require("unit"));
       put(b, "bombarding", V(selected));
       shoreChoice(s, b);
     }
+    return true;
+  }
+  if (a.kind=="naval_kamikaze_shore") {
+    release(s,a);
+    auto& b=s.battles.at(a.parameters.require("battle").asString());
+    world::commitKamikaze(s,a.parameters.require("count").asInt());
+    put(b,"kamikaze",a.parameters.require("count"));
+    rollShore(s,b);
     return true;
   }
   if (a.kind == "naval_shore_casualty") {
@@ -928,7 +942,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
       if (s.units.contains(candidate.asString()))
         players.insert(
             world::commander(s, s.units.at(candidate.asString()).owner));
-    if (players.size() > 1 && !flag(b.flags, mark::shore_dispute_decided)) {
+    if (!hit.find("targeted") && players.size() > 1 && !flag(b.flags, mark::shore_dispute_decided)) {
       put(b, "shore_proposal", V(unit));
       put(b, "shore_consents", V(O{}));
       chooseShoreCasualty(s, b);
@@ -1056,8 +1070,14 @@ bool applyNavalOperationChance(State &s, const ChanceRequest &r,
     const auto shots = b.data.require("shore_shots").asArray();
     A hits;
     for (std::size_t i = 0; i < shots.size(); ++i)
-      if (result[i] <= shots[i].require("threshold").asInt())
-        hits.push_back(shots[i]);
+      if (result[i] <= shots[i].require("threshold").asInt()) {
+        auto hit=shots[i].asObject();
+        if (const auto* target=shots[i].find("target");target && result[i]<=target->asInt()) {
+            hit["owner"]="japan";
+            hit["targeted"]=true;
+        }
+        hits.emplace_back(std::move(hit));
+      }
     put(b, "shore_hits", V(hits));
     put(b, "shore_hit_index", V(0.0));
     b.stage = "amphibious_shore_casualties";

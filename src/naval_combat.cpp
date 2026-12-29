@@ -228,6 +228,18 @@ void shoot(State& s, BattleState& b, const Id& stage) {
                                      {"asw_sub_bonus", num(attacking && u.type == knownUnitTypes(s).seaplane && onMap(s, id) && hasTechnology(s, u.owner, knownTechnologies(s).anti_submarine_warfare) ? 2 : 0)}});
         }
     }
+    if (first && round==1 && s.isWorld() && integer(b,"kamikaze")>0) {
+        const bool defense=b.attacker!=knownNations(s).japan;
+        std::vector<Id> eligible;
+        for (const auto& id:living(s,b,defense))
+            if (has(s,s.units.at(id),knownUnitClasses(s).surface_ship) &&
+                hostile(s,nationNumber(s,"japan"),s.units.at(id).owner)) eligible.push_back(id);
+        const auto& profile=s.definition->rules.require("geography").require("rules").require("japan_kamikaze");
+        if (!eligible.empty()) for (int i=0;i<integer(b,"kamikaze");++i)
+            shots.emplace_back(O{{"unit","kamikaze"},{"nation","japan"},{"victim_attacker",defense},
+                {"threshold",profile.require("attack")},{"target",profile.require("target_selection").asArray().at(1)},
+                {"target_classes",A{V("surface_ship")}},{"eligible",ids(eligible)},{"air_priority",false}});
+    }
     const Id after = first ? "naval_air_superiority" : air ? "naval_attacker_fire" :
                      stage == "naval_attacker_fire" ? "naval_defender_fire" : "naval_round_end";
     put(b, "naval_round_shots", num(integer(b, "naval_round_shots") + static_cast<int>(shots.size())));
@@ -561,7 +573,10 @@ void advance(State& s, BattleState& b) {
     if (b.stage == "naval_submarine_choices") { prepareSubmarines(s, b); return; }
     if (b.stage == "naval_first_strike" || b.stage == "naval_air_superiority" ||
         b.stage == "naval_attacker_fire" || b.stage == "naval_defender_fire") {
-        if (b.stage != "naval_defender_fire" && endIfOver(s, b)) return;
+        if (b.stage=="naval_first_strike" && s.isWorld() && world::offerKamikaze(s,b,false)) return;
+        const bool solo=b.stage=="naval_first_strike" && integer(b,"kamikaze")>0 &&
+                        b.attacker==knownNations(s).japan && !living(s,b,false).empty();
+        if (!solo && b.stage != "naval_defender_fire" && endIfOver(s, b)) return;
         shoot(s, b, b.stage); return;
     }
     if (b.stage == "naval_choose_hits") { chooseHit(s, b); return; }
@@ -707,7 +722,9 @@ void beginNavalBattle(State& s, const Id& id) {
         s.nations.at(nationNumber(s, "japan")).turnFlags[mark::surprise_attack_used] = 1;
         if (string(b, "context") != "port_attack") s.nations.at(nationNumber(s, "japan")).turnFlags[MarkKey(mark::surprise_attack_naval_sea, zoneName(s, b.zone))] = 1;
     }
-    b.stage = "naval_patrol_choices"; advance(s, b);
+    b.stage = s.isWorld() && b.attackers.empty() && integer(b,"kamikaze")>0 ?
+        "naval_first_strike":"naval_patrol_choices";
+    advance(s, b);
 }
 std::vector<Action> navalCombatActions(const State& s) {
     if (s.chance || !s.decisions.empty()) return {};
@@ -735,6 +752,14 @@ bool applyNavalCombatAction(State& s, const Action& a) {
         require(marked(b.flags, mark::finished), "Naval battle has not finished");
         s.battleOrder.erase(std::remove(s.battleOrder.begin(), s.battleOrder.end(), id), s.battleOrder.end());
         s.battles.erase(id); return true;
+    }
+    if (a.kind=="naval_kamikaze_defense") {
+        release(s,a);
+        const auto count=a.parameters.require("count").asInt();
+        world::commitKamikaze(s,count);
+        put(b,"kamikaze",num(count));
+        advance(s,b);
+        return true;
     }
     if (a.kind == "naval_begin_battle") { beginNavalBattle(s, id); return true; }
     if (a.kind == "naval_progress_battle") { advance(s, b); return true; }

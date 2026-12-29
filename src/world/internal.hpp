@@ -148,6 +148,8 @@ void operationPlayed(State&,const Action&);
 void operationsBegin(State&);
 void operationsEnd(State&);
 void afterSequence(State&);
+void japaneseActions(const State&,std::vector<Action>&);
+bool japaneseAction(State&,const Action&);
 void expeditionActions(const State&,std::vector<Action>&);
 bool expeditionAction(State&,const Action&,bool lost=false);
 void reviewExpeditions(State&);

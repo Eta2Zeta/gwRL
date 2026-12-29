@@ -550,6 +550,8 @@ function zonePane(){
         empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)));
         pane.append(row);
     }
+    if (snap.kamikaze.range[k])pane.append(el("div","note","Kamikaze range · "+snap.kamikaze.range[k]+
+        " of 4 sea zones from Japan · "+snap.kamikaze.remaining+" available"));
     if (meta.monroe.includes(k))pane.append(el("div","note","Monroe Doctrine · Axis surface ships ending movement here trigger war with the USA."));
     const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && (meta.accesses[id]||f.borders||[]).includes(k)));
     if(fs.length)pane.append(el("h3","","Facilities"));
@@ -595,6 +597,7 @@ function showPower(k){
         el("div","tag",pretty(country.power)+(country.side?" · "+pretty(country.side):"")),
         line("Treasury",country.cash==null?"No account":country.cash+" IPP"),
         line("Income",country.income+" IPP"),
+        k==="japan"?line("Kamikaze",snap.kamikaze.remaining+" available · "+snap.kamikaze.spent+" of 6 used"):null,
         ...Object.entries(country.components).map(([part,n])=>line(pretty(part),n)),
         line("At war with",textList(country.enemies)),line("Aligned with",textList(country.friends)),
         country.controller && country.controller!==k?line("Controlled by",nationName(country.controller)):null,

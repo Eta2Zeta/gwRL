@@ -94,6 +94,8 @@ V snapshot(const Engine& e) {
         builds[id]=std::move(row);
     }
     result["world"]=s.world;
+    result["kamikaze"]=O{{"remaining",num(kamikazeAvailable(s))},{"spent",num(get(s,"kamikaze_total"))},
+                            {"range",s.definition->rules.require("kamikaze_range")}};
     result["nations"]=std::move(nations);result["land"]=std::move(land);
     result["units"]=std::move(units);result["facilities"]=std::move(facilities);
     result["construction"]=std::move(builds);result["battles"]=std::move(battles);

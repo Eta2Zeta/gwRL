@@ -109,6 +109,12 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k.includes("kamikaze")){
+        title=k==="world_kamikaze"?"Assign kamikaze to "+fmt(p.sea):
+            !p.count?"Decline kamikaze defense":"Defend with "+p.count+" kamikaze";
+        detail.push((k==="world_kamikaze"?p.count+" assigned here · ":fmt(p.sea)+" · ")+
+            state.kamikaze.remaining+" available");
+        if(p.count)cost="≤ 7 / 12";
     }else if(p.proposed){
         const proposed=state.units[p.proposed];
         title=k.includes("dispute")?"Dispute casualty":"Accept casualty";

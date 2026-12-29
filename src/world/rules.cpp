@@ -96,6 +96,7 @@ public:
             awardActions(s,out);
             expeditionActions(s,out);
         }
+        japaneseActions(s,out);
         operationMenu(s,out);
         return out;
     }
@@ -130,7 +131,7 @@ public:
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
                 !commerceAction(s,a) && !passageAction(s,a) &&
-                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a) && !expeditionAction(s,a))
+                !shipmentAction(s,a) && !airAidAction(s,a) && !operationAction(s,a) && !expeditionAction(s,a) && !japaneseAction(s,a))
                 throw std::runtime_error("Unknown world action: "+a.kind);
             operationPlayed(s,a);
             return;
@@ -204,6 +205,7 @@ public:
     }
 
     void settle(State& s) const override {
+        if (income(s,"usa")>=63) s.world["kamikaze_active"]=num(1);
         if (!s.chance) nextIncrease(s);
         if (!s.chance && s.decisions.empty()) settleEvents(s);
         base->settle(s);

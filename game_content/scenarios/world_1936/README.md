@@ -109,6 +109,18 @@ immediately once both war conditions hold. Lent militia upgrades can
 be used on a shared turn. Hosts can select the printed later timing for
 each (RCL-051, 114).
 
+## Japan at sea
+
+[Japan](../../../src/world/japan.cpp) uses the
+[national rule](../../rules/map_geography_rules.json) and four sea
+steps from Japanese Home Country. The first bordering sea counts as
+one. The board’s printed symbols match that reach. No sea tile needs a
+special flag. When the USA reaches wartime income, Japan can assign two
+kamikaze strikes per calendar turn and six per game. First strike hits on
+1–7 and Japan picks the ship on 1–3. Only surface ships are eligible.
+Japan can also defend home waters or respond during shore bombardment
+(Japan p4, RB §15.4 p105).
+
 ## Convoys
 
 [Commerce](../../../src/world/commerce.cpp) uses the printed lines and

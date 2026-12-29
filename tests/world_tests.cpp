@@ -432,6 +432,77 @@ void limitedWars(State s) {
     check(!local.state().nations.at(fr).atWarWith.contains(nationNumber(s,"italy")),"Local conflict escalated");
 }
 
+void japaneseAttacks(State s) {
+    const auto japan=nationNumber(s,"japan"),usa=nationNumber(s,"usa");
+    const auto near=zoneNumber(s,"sea_p15"),far=zoneNumber(s,"sea_p46");
+    std::set<int> symbols{1,2,3,4,7,8,9,10,11,14,15,16,17,18,19,20,21,22,26,27,28,32,33,34,35,36,37,41,42,43,44,45,46,47,50,51};
+    const auto& reach=s.definition->rules.require("kamikaze_range").asObject();
+    check(reach.size()==symbols.size(),"Unexpected kamikaze marker count");
+    for (int i:symbols) check(reach.contains("sea_p"+std::to_string(i)),"Missing kamikaze symbol P"+std::to_string(i));
+    check(kamikazeRange(s,near)==1 && kamikazeRange(s,far)==4 && kamikazeAvailable(s)==0,"Premature Japanese attacks");
+    conflict(s,"japan","usa");
+    s.world["income:usa"]=num(63);
+    moveClock(s,10,3,Phase::CombatMovement);
+    const auto target=addUnit(s,"usa","destroyer","sea_p46","target");
+    const auto capital=addUnit(s,"usa","battleship","sea_p46","warship");
+    const auto outside=addUnit(s,"usa","destroyer","sea_p55","distant");
+    const auto sub=addUnit(s,"usa","submarine","sea_p46","safe");
+    Engine e(s,worldRules(),1);
+    for (const auto& a:e.legalActions()) if (a.kind=="world_kamikaze")
+        check(a.parameters.require("sea").asString()!="sea_p55","Outside kamikaze range");
+    for (int i=0;i<2;++i) play(e,"world_kamikaze","japan",{{"sea","sea_p46"}});
+    check(!offered(e,"world_kamikaze"),"Third Japanese attack in one calendar turn");
+    play(e,"end_phase");play(e,"naval_begin_battle");
+    check(e.state().chance && e.state().chance->dice.size()==2,"No first strike without aircraft");
+    e.setDiceTapeForTesting({3,7});
+    e.resolveChance();
+    for(const auto& choice:e.legalActions())
+        check(choice.parameters.require("unit").asString()!=sub,"Submarine targeted");
+    play(e,"naval_take_casualty","japan",{{"unit",target},{"targeted",true}});
+    play(e,"naval_take_casualty","usa",{{"unit",capital},{"targeted",false}});
+    drain(e);
+    check(e.state().units.at(capital).damage==1 && !e.state().units.contains(target) &&
+        e.state().units.contains(sub) && e.state().units.contains(outside) &&
+        e.state().units.size()==s.units.size()-1,"Japanese first strike consumed a piece or damaged a bystander");
+
+    auto defense=s;
+    const auto attacker=addUnit(defense,"usa","destroyer","sea_p15","attack");
+    const auto defender=addUnit(defense,"japan","destroyer","sea_p15","defend");
+    moveClock(defense,11,8,Phase::Combat);
+    registerNavalBattle(defense,near,usa,{attacker},{},V(O{{"defenders",A{defender}},{"no_scramble",true}}));
+    Engine guard(defense,worldRules(),5);
+    play(guard,"naval_begin_battle");
+    play(guard,"naval_kamikaze_defense","japan",{{"count",num(1)}});
+    guard.setDiceTapeForTesting({1});
+    guard.resolveChance();
+    play(guard,"naval_take_casualty","japan",{{"unit",attacker}});
+    drain(guard);
+    check(guard.state().units.contains(defender) && kamikazeAvailable(guard.state())==1,"Defensive attack missed or spent twice");
+
+    auto invasion=s;
+    std::set<Id> clear;
+    for(const auto& [id,u]:invasion.units) if(u.zone==near) clear.insert(id);
+    removePoliticalUnits(invasion,clear);
+    const auto ship=addUnit(invasion,"usa","naval_transport","sea_p15","invasion");
+    const auto cargo=addUnit(invasion,"usa","infantry","land_usa_washington_dc","cargo");
+    attachCargo(invasion,ship,cargo);
+    moveClock(invasion,12,8,Phase::CombatMovement);
+    Engine assault(invasion,worldRules(),19);
+    play(assault,"naval_declare_assault","usa",{{"zone","land_jap_kyushu"},{"cargo",cargo}});
+    play(assault,"end_phase");play(assault,"naval_begin_assault");
+    play(assault,"naval_finish_shore_selection");
+    play(assault,"naval_kamikaze_shore","japan",{{"count",num(1)}});
+    assault.setDiceTapeForTesting({1,12,12,12});
+    assault.resolveChance();
+    play(assault,"naval_shore_casualty","japan",{{"unit",ship}});
+    check(!assault.state().units.contains(cargo) && assault.state().battles.empty(),"Destroyed transport landed troops");
+    s.world["kamikaze_total"]=num(5);
+    check(kamikazeAvailable(s)==1,"Game total ignored");
+    commitKamikaze(s,1);
+    moveClock(s,13,3,Phase::CombatMovement);
+    check(kamikazeAvailable(s)==0,"Reset game limit in new round");
+}
+
 void americanWaters(State s) {
     auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
     const auto usa=nationNumber(s,"usa");
@@ -1001,6 +1072,7 @@ int main() {
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);
+        japaneseAttacks(s);
         nationalOperations(s);
         sovietDefense(s);
         politicsAndControl(s);

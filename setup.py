@@ -40,6 +40,7 @@ ext_modules = [
             "src/campaign_objective.cpp",
             "src/campaign_runtime.cpp",
             "src/world/setup.cpp",
+            "src/world/japan.cpp",
             "src/world/expeditions.cpp",
             "src/world/operations.cpp",
             "src/world/supply.cpp",
