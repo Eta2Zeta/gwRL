@@ -1,7 +1,7 @@
 {
   "map_revalidation": {
     "date": "2026-12-29",
-    "source_map_sha256": "632812f4a32d1474bb0d31ea9f154cd77275481398f05aefd2bf873bee2f18cf",
+    "source_map_sha256": "3e31ff6c83a4d9f115d57515f6514df7bf2aa314fa63e4efe2580e39ac2aa716",
     "scope": "Approved 37-node closed campaign; retained source placements, owner names, income and physical facility references reconciled without altering the world map."
   },
   "schema_version": 1,
@@ -53,7 +53,7 @@
     },
     "global_map": {
       "path": "game_content/maps/gw36_manual_map.json",
-      "sha256": "632812f4a32d1474bb0d31ea9f154cd77275481398f05aefd2bf873bee2f18cf",
+      "sha256": "3e31ff6c83a4d9f115d57515f6514df7bf2aa314fa63e4efe2580e39ac2aa716",
       "status": "revalidated_against_schema_2_world_map_2026_12_28"
     }
   },

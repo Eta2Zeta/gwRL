@@ -38,10 +38,13 @@ claims. Only land borders carry rail. A printed railroad through impassable
 terrain requires both `rail_through_impassable: true` and `passable: false`
 ([RCL-039](../../rules/clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain)).
 
-On a river link, `river_channel_id` identifies the traced waterway by name
-or landmark. Two branches entering the same tile can have different IDs.
-`river_banks` names land zones whose possession affects use. A closed
-scenario must retain every bank of a link it keeps.
+A river link has a `river_channel_id` or, when several channels cross the
+same border, `river_channel_ids`. At Sikang–Yunnan the western stream comes
+from Tibet. The eastern stream continues to Kweichow. `river_banks` lists
+zones whose possession affects use. A closed scenario retains every bank.
+After checking a changed border, update `reviewed_land_borders_sha256` in
+`river_routes.json` with the digest of sorted `left|right` land pairs, lesser
+ID first and one newline after each pair (`resolve_river_routes`).
 
 See [implementation status](../../../docs/map_audits/full_world/implementation.md)
 for the applied changes and remaining review items. Rule behavior belongs in

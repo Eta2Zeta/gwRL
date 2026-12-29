@@ -4689,6 +4689,32 @@
           "note": "Follow Lubelskie north around Warsaw. Its western boundary reaches Königsberg. Its eastern boundary reaches Lithuania. Neither contact carries track or a waterway."
         }
       ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 40,
+      "source_id": "land_southern_iraq",
+      "target_id": "land_syria",
+      "reciprocal": true,
+      "values": {
+        "passable": true,
+        "railway_connection": false
+      },
+      "finding_ids": [
+        "WG-044"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4495,
+            2615,
+            4929,
+            3041
+          ],
+          "note": "Syria adjoins Southern Iraq from the Iraqi river junction near (4692,2807) southwest to the Transjordan border near (4620,2910). No track crosses this segment."
+        }
+      ]
     }
   ],
   "physical_reviews": [
@@ -39371,6 +39397,10 @@
     "WG-042": {
       "status": "implemented",
       "reason": "Rebuild Soviet Home Country from the repaired printed Soviet roster"
+    },
+    "WG-044": {
+      "status": "implemented",
+      "reason": "The southwestern Syrian border reaches Southern Iraq below the northern bank at Baghdad."
     }
   },
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24"

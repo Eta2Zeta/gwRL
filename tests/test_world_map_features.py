@@ -197,6 +197,18 @@ class WorldMapFeatureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires land"):
             features.validate_features(document)
 
+    def test_river_coverage_rejects_new_contacts_and_invalid_parallel_channels(self):
+        nodes = fixture()["nodes"]
+        nodes["b"] = dict(nodes["port"], id="b", name="b", neighbors=[edge("port")])
+        nodes["port"]["neighbors"].append(edge("b"))
+        coverage = authoring.load("river_routes")["coverage"]
+        with self.assertRaisesRegex(ValueError, "Land borders changed"):
+            authoring.resolve_river_routes(nodes, coverage, {})
+        for ids in ([], ["a"], ["a", "a"], ["a", ""]):
+            nodes["b"]["neighbors"][0].update(has_river=True, river_channel_ids=ids)
+            with self.assertRaisesRegex(ValueError, "parallel river channels"):
+                features.validate_features({"nodes": nodes})
+
     def test_rail_regions_require_unique_land_assignments(self):
         nodes = fixture()["nodes"]
         regions = {"asia": ["port"], "europe": []}

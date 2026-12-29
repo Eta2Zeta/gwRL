@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "description": "A river_channel_id groups visible segments of the same waterway. IDs use landmarks where the board gives no name. They describe geography only. A combat crossing or a shared land zone cannot establish a continuous waterway.",
+  "description": "Each river_channel_id identifies one continuous waterway. For parallel channels, river_channel_ids lists the alternatives crossing the same border. River banks restrict the link. These geographic records are independent of combat terrain.",
   "rules": [
-    "Rulebook §1.7.6 p12, §1.11 p16 and §11.2 pp74–75.",
+    "Rulebook §§1.7.6 p12, 1.8 pp14–15, 1.11 p16 and 11.2 pp74–75.",
     "game_content/rules/clarifications.md RCL-042 covers a river on the boundary and hostile banks."
   ],
   "limits": [
-    "Angara contains two disconnected channels. The western channel from Vanavara reaches the lake. The eastern channel from Buryatia stops short of the lake. Their shared tile does not prove a water connection.",
-    "No continuation inferred through the Pripet hatching, from a lake alone, or from the dark line along Manchuria. Unlisted edges retain their separate review status.",
-    "The Sudan channel reaches the Chad border at a junction (3768,3781). The Oubangui-Chari branch starts separately near (3752,3792). No connection between those channels is assigned."
+    "The channels in Angara are separate. The western one reaches the lake. The eastern one stops short.",
+    "The Pripet hatching cuts the channel. A lake or a tip that only meets a border does not extend a route.",
+    "A bank can restrict a river link without providing an entry through impassable terrain. Western Egypt flanks the Nile south of Lower Egypt."
   ],
   "operations": [
     {
@@ -1502,7 +1502,7 @@
       "reciprocal": true,
       "values": {
         "has_river": true,
-        "river_channel_id": "syria"
+        "river_channel_id": "baghdad"
       },
       "finding_ids": [
         "AP-086"
@@ -1649,6 +1649,1287 @@
           "note": "The eastbound river turns sharply at (4202,4546) into Portuguese East Africa."
         }
       ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usa_alaska",
+      "target_id": "land_can_yukon_territory",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yukon"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            8800,
+            180,
+            9640,
+            830
+          ],
+          "note": "The blue line leaves Alaska near (9215,453) and continues southeast."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_can_yukon_territory",
+      "target_id": "land_can_british_columbia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yukon"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            9140,
+            295,
+            9670,
+            950
+          ],
+          "note": "The short hooked end crosses the horizontal border near (9430,751)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_can_ontario",
+      "target_id": "land_can_ottawa",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "st_lawrence",
+        "river_banks": [
+          "land_can_ontario",
+          "land_can_ottawa"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            335,
+            1240,
+            938,
+            1710
+          ],
+          "note": "Adopted Canadian seaway through the southwestern Ottawa arc. RB §1.8 pp14–15."
+        }
+      ],
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_can_ottawa",
+      "target_id": "land_can_quebec",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "st_lawrence",
+        "river_banks": [
+          "land_can_ottawa",
+          "land_can_quebec"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            530,
+            1070,
+            1120,
+            1620
+          ],
+          "note": "The waterway continues along the adopted Quebec south bank to the gulf."
+        }
+      ],
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_can_ontario",
+      "target_id": "land_usa_great_lakes",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "st_lawrence",
+        "river_banks": [
+          "land_can_ontario",
+          "land_usa_great_lakes"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            314,
+            1330,
+            650,
+            1730
+          ],
+          "note": "Retain the Canadian audit of the shared waterway at the rail narrows west of Niagara."
+        }
+      ],
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_can_ontario",
+      "target_id": "land_usa_the_northeast",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "st_lawrence",
+        "river_banks": [
+          "land_can_ontario",
+          "land_usa_the_northeast"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            400,
+            1390,
+            905,
+            1810
+          ],
+          "note": "Retain the Canadian audit of the shared waterway from the lake narrows to the Ottawa boundary."
+        }
+      ],
+      "review_status": "adopted_project_value"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usa_appalachia",
+      "target_id": "land_usa_great_lakes",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mississippi"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            321,
+            1700,
+            551,
+            1930
+          ],
+          "note": "The branch southeast of Chicago crosses the black Appalachia border near (459,1791). The blue tip continues east into Great Lakes."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usa_the_northeast",
+      "target_id": "land_usa_washington_dc",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "washington"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            479,
+            1520,
+            770,
+            1870
+          ],
+          "note": "Follow the western stream from The Northeast down through the northern arc into Washington near (588,1732). The adjacent line to the west is the Great Lakes boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_fra_normandy",
+      "target_id": "land_fra_paris",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "normandy"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2280,
+            1380,
+            2720,
+            1750
+          ],
+          "note": "The stream east of the Norman port crosses the Paris arc near (2550,1559), west of the Picardy junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_fra_aquitaine",
+      "target_id": "land_fra_normandy",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "aquitaine"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2130,
+            1510,
+            2700,
+            1950
+          ],
+          "note": "The separate southern stream crosses into Aquitaine near (2422,1712), just outside Paris."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_fra_aquitaine",
+      "target_id": "land_fra_southern_france",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "aquitaine"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2310,
+            1650,
+            2760,
+            1990
+          ],
+          "note": "The southern channel follows the outside of the Paris circle and continues into Southern France."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_fra_alsace_lorraine",
+      "target_id": "land_fra_southern_france",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "aquitaine"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2440,
+            1610,
+            2880,
+            1920
+          ],
+          "note": "The same line continues east over the border near (2673,1796) and ends just below the railway."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_ita_northern_italy",
+      "target_id": "land_ita_rome",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "rome"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2900,
+            1920,
+            3330,
+            2330
+          ],
+          "note": "The blue tip begins north of the Rome arc and crosses it near (3046,2089)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_rom_bessarabia",
+      "target_id": "land_rom_central_romania",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "danube",
+        "river_banks": [
+          "land_rom_bessarabia",
+          "land_rom_central_romania"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3790,
+            1670,
+            4290,
+            2090
+          ],
+          "note": "The northern delta arm follows the southern Bessarabian border to the Black Sea near (4150,1925)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usr_karelia",
+      "target_id": "land_usr_leningrad",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baltic_white_sea"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3780,
+            300,
+            4560,
+            910
+          ],
+          "note": "The inland canal connects both controlling zones (RB §1.8 pp14–15). This gives no ordinary A9–A14 adjacency."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_northern_iraq",
+      "target_id": "land_syria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baghdad",
+        "river_banks": [
+          "land_northern_iraq",
+          "land_southern_iraq"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4495,
+            2520,
+            4910,
+            3042
+          ],
+          "note": "The western branch runs through Syria onto the shared Iraqi bank near (4692,2807), then continues east toward Baghdad."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_southern_iraq",
+      "target_id": "land_syria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baghdad",
+        "river_banks": [
+          "land_northern_iraq",
+          "land_southern_iraq"
+        ]
+      },
+      "finding_ids": [
+        "AP-086",
+        "WG-044"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4495,
+            2520,
+            4910,
+            3042
+          ],
+          "note": "The Syrian line continues along both Iraqi banks before reaching Southern Iraq. The westernmost point of the shared bank meets Syria."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_iran_southern_iran",
+      "target_id": "land_southern_iraq",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "baghdad",
+        "river_banks": [
+          "land_iran_southern_iran",
+          "land_southern_iraq"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4675,
+            2750,
+            5130,
+            3175
+          ],
+          "note": "South of the junction the common channel follows the Iran–Iraq border near (4915,3040) to the gulf."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_niger",
+      "target_id": "land_nigeria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "niger",
+        "river_banks": [
+          "land_dahomey",
+          "land_niger"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2530,
+            3610,
+            3030,
+            4020
+          ],
+          "note": "The western branch from Nigeria enters the river along Niger and Dahomey near (2773,3810)."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_dahomey",
+      "target_id": "land_nigeria",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "niger",
+        "river_banks": [
+          "land_dahomey",
+          "land_niger"
+        ]
+      },
+      "finding_ids": [
+        "EA-553",
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            2530,
+            3610,
+            3030,
+            4020
+          ],
+          "note": "The eastern end of the Dahomey–Niger bank enters Nigeria."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_bechuanaland",
+      "target_id": "land_rhodesia",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "rhodesia",
+        "river_banks": [
+          "land_bechuanaland",
+          "land_rhodesia"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3680,
+            4340,
+            4195,
+            4610
+          ],
+          "note": "The blue line follows the boundary near x3810–3870 at y4478 between Rhodesia and Bechuanaland."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_lower_egypt",
+      "target_id": "land_western_egypt",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "nile",
+        "river_banks": [
+          "land_lower_egypt",
+          "land_western_egypt"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3930,
+            3130,
+            4530,
+            3570
+          ],
+          "note": "The Nile runs along the Lower Egypt–Western Egypt boundary from the bend near (4260,3320) south to the Upper Egypt junction."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_lower_egypt",
+      "target_id": "land_upper_egypt",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "nile",
+        "river_banks": [
+          "land_lower_egypt",
+          "land_upper_egypt",
+          "land_western_egypt"
+        ]
+      },
+      "finding_ids": [
+        "EA-558",
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3930,
+            3130,
+            4530,
+            3570
+          ],
+          "note": "The route between the two Egyptian zones follows the edge of Western Egypt. Its control matters even where the desert itself is blocked."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_nubia",
+      "target_id": "land_upper_egypt",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "nile",
+        "river_banks": [
+          "land_upper_egypt",
+          "land_western_egypt"
+        ]
+      },
+      "finding_ids": [
+        "EA-557",
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            4020,
+            3160,
+            4520,
+            3840
+          ],
+          "note": "The river follows the Western Egypt bank to the lake, then continues south to Nubia."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_suiyuan",
+      "target_id": "land_china_tsinghai",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yellow_river"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6250,
+            1900,
+            6970,
+            2390
+          ],
+          "note": "The blue headwater enters Suiyuan east of Tsinghai, north of Shensi."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_hopeh",
+      "target_id": "land_china_suiyuan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yellow_river"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6460,
+            1910,
+            7070,
+            2430
+          ],
+          "note": "The stream turns south into Hopeh near (6782,2105), west of the Beiping arc."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_sikang",
+      "target_id": "land_tibet",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mekong"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6050,
+            2200,
+            6620,
+            2710
+          ],
+          "note": "The western channel runs from Tibet through southern Sikang to Yunnan."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_sikang",
+      "target_id": "land_china_yunnan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_ids": [
+          "mekong",
+          "yangtze"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6200,
+            2310,
+            6810,
+            2950
+          ],
+          "note": "Two separate channels cross into Yunnan near (6488,2550) and (6564,2581). The western one continues into Annam-Tonkin. The eastern one turns toward Kweichow."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_annam_tonkin",
+      "target_id": "land_china_yunnan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mekong"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6340,
+            2480,
+            6760,
+            3220
+          ],
+          "note": "The western stream enters Annam-Tonkin west of the railway."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_annam_tonkin",
+      "target_id": "land_cochinchina",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "mekong"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6450,
+            2760,
+            6840,
+            3300
+          ],
+          "note": "The stream below the Annam-Tonkin label crosses the black boundary near (6619,2980), continues west of the rail line and fans into the delta."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_kweichow",
+      "target_id": "land_china_yunnan",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yangtze"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6410,
+            2390,
+            6850,
+            2880
+          ],
+          "note": "The eastern stream turns into Kweichow near (6600,2667) and runs north."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_hunan",
+      "target_id": "land_china_kweichow",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yangtze"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6540,
+            2300,
+            6940,
+            2830
+          ],
+          "note": "The bend east of Szechwan crosses the short northern edge of Kweichow into Hunan."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_hunan",
+      "target_id": "land_china_nanking",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yangtze"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6620,
+            2290,
+            7130,
+            2830
+          ],
+          "note": "The northern branch crosses the Nanking circle and reaches the coast."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_china_hunan",
+      "target_id": "land_kwangtung",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "yangtze"
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6590,
+            2410,
+            7060,
+            2935
+          ],
+          "note": "The southern branch crosses into Kwangtung east of Hong Kong."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_manchuria_eastern",
+      "target_id": "land_usr_amur",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "amur",
+        "river_banks": [
+          "land_manchuria_eastern",
+          "land_usr_amur"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6890,
+            1280,
+            7560,
+            1800
+          ],
+          "note": "The wide boundary is continuous with the Amur–Primorsky river to the sea. It narrows at the Chita junction. The Terrain Glossary pp2 and 12 identifies the river on both banks. River use follows RCL-042."
+        }
+      ],
+      "review_status": "inferred_from_boundary"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_manchuria_northern",
+      "target_id": "land_usr_amur",
+      "reciprocal": true,
+      "values": {
+        "has_river": true,
+        "river_channel_id": "amur",
+        "river_banks": [
+          "land_manchuria_northern",
+          "land_usr_amur"
+        ]
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6890,
+            1280,
+            7560,
+            1800
+          ],
+          "note": "The wide boundary is continuous with the Amur–Primorsky river to the sea. It narrows at the Chita junction. The Terrain Glossary pp2 and 12 identifies the river on both banks. River use follows RCL-042."
+        }
+      ],
+      "review_status": "inferred_from_boundary"
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_oubangui_chari",
+      "target_id": "land_sudan",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3530,
+            3630,
+            4080,
+            4080
+          ],
+          "note": "The two blue ends near the Chad corner are separated. No waterway crosses the shared boundary."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_belgian_congo",
+      "target_id": "land_sudan",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3530,
+            3630,
+            4400,
+            4280
+          ],
+          "note": "The Congo-side channel ends south of the boundary. The Sudan branch stays north."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_angola",
+      "target_id": "land_rhodesia",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3500,
+            4260,
+            4170,
+            4620
+          ],
+          "note": "The western hook runs inside Rhodesia east and south of the Angolan line."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_belgian_congo",
+      "target_id": "land_rhodesia",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            3620,
+            4130,
+            4200,
+            4520
+          ],
+          "note": "The branches in the trees stop on the Congo side. The Rhodesian river starts separately."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usa_great_lakes",
+      "target_id": "land_usa_washington_dc",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            391,
+            1510,
+            788,
+            1910
+          ],
+          "note": "The Washington channel stays east of the Great Lakes line, entering from The Northeast."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_usa_great_lakes",
+      "target_id": "land_usa_the_northeast",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            391,
+            1510,
+            788,
+            1910
+          ],
+          "note": "The eastern and western streams on the south shore stay in The Northeast until the Washington arc."
+        }
+      ]
+    },
+    {
+      "op": "set_edge",
+      "phase": 50,
+      "source_id": "land_burma",
+      "target_id": "land_india_bengal",
+      "reciprocal": true,
+      "values": {
+        "has_river": false
+      },
+      "finding_ids": [
+        "AP-086"
+      ],
+      "evidence": [
+        {
+          "source": "game_content/maps/gw36map_full.png",
+          "rectangle": [
+            6025,
+            2390,
+            6620,
+            3060
+          ],
+          "note": "The stream east of the Bengal line stays inside Burma."
+        }
+      ]
     }
-  ]
+  ],
+  "coverage": {
+    "source": "game_content/maps/gw36map_full.png",
+    "sha256": "f0e4c34846470eec355db4ccaf6e98d5c0876e9e67abc3eac2cd85a64562f3ba",
+    "method": "Trace the printed channels in each view. A line must cross the border or run along it. A reviewed land border outside these networks has no river route. Combat arrows do not create transport links. Water contacts and narrow crossings carry no land transport.",
+    "views": {
+      "Canada and Alaska": [
+        [
+          8600,
+          0,
+          9900,
+          1780
+        ],
+        [
+          0,
+          0,
+          1800,
+          1770
+        ]
+      ],
+      "United States and Mexico": [
+        [
+          9090,
+          1180,
+          9900,
+          2600
+        ],
+        [
+          0,
+          1320,
+          1040,
+          2700
+        ]
+      ],
+      "Central and South America": [
+        [
+          0,
+          2400,
+          1530,
+          4700
+        ]
+      ],
+      "British Isles, Iberia and France": [
+        [
+          1570,
+          320,
+          3100,
+          2730
+        ]
+      ],
+      "Scandinavia, Central and Eastern Europe": [
+        [
+          2600,
+          0,
+          4210,
+          2670
+        ]
+      ],
+      "Africa and the Middle East": [
+        [
+          1490,
+          2110,
+          5260,
+          4888
+        ]
+      ],
+      "USSR and Central Asia": [
+        [
+          3930,
+          0,
+          8870,
+          2580
+        ]
+      ],
+      "India and East Asia": [
+        [
+          4930,
+          1190,
+          8040,
+          3600
+        ]
+      ],
+      "Indonesia and Australasia": [
+        [
+          6090,
+          3190,
+          8950,
+          4888
+        ]
+      ]
+    },
+    "reviewed_land_borders_sha256": "cab6d4399409bcea7ca675ee8b4d313a57a899f8311975d6e144c89e49f280be"
+  }
 }

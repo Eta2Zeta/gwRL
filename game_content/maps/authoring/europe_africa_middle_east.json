@@ -15839,21 +15839,21 @@
       "target_id": "land_sudan",
       "reciprocal": true,
       "values": {
-        "has_river": true
+        "has_river": false
       },
       "finding_ids": [
         "EA-554"
       ],
       "evidence": [
         {
-          "source": "game_content/maps/gw36map.png",
-          "crop": "docs/map_audits/full_world/evidence/ea_round2_sudan_west.png",
+          "source": "game_content/maps/gw36map_full.png",
           "rectangle": [
-            2600,
-            3470,
-            4480,
-            4460
-          ]
+            3630,
+            3630,
+            3970,
+            3950
+          ],
+          "note": "The Nile arm ends at the three-way junction at (3768,3781). No finite segment follows the Sudan–Chad border or enters Chad. The line inside Oubangui-Chari starts separately at (3752,3792)."
         }
       ]
     },
@@ -26408,8 +26408,8 @@
       "reason": "Explicit source-supported fields are authored in this regional overlay."
     },
     "EA-554": {
-      "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "status": "superseded",
+      "reason": "The channel meets Chad at a point. No river-route link to Chad or to the separate Oubangui-Chari branch."
     },
     "EA-555": {
       "status": "implemented",

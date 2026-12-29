@@ -21402,8 +21402,8 @@
       "reason": "Terrain Glossary p12 lists Vyatka as its own origin and omits Yugria. The map supplies the missing directions independently of the typo."
     },
     "AP-086": {
-      "status": "partially_implemented",
-      "reason": "Traced links have separate channel IDs and bank references where verified. Combat checks use directional river_crossing. The engine checks banks per link (RCL-042). Transfers between separate channels in one tile remain unresolved."
+      "status": "implemented",
+      "reason": "Traced waterways and shared banks are recorded separately from combat crossings. Parallel channels remain distinct across Sikang and Yunnan. The coverage digest guards the reviewed land borders."
     },
     "AP-087": {
       "status": "implemented",

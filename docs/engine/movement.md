@@ -108,8 +108,8 @@ A strategic rail move needs, along its whole path:
 
 - **A usable link at each step.** `validateSingleRoute` checks for an
   undamaged railroad or an available river. `riverRouteAvailable` checks
-  each link's banks. It does not check whether successive links follow the
-  same channel.
+  each link's banks. Neither this check nor `traceSupply` requires a continuous
+  channel through a zone ([the two rivers in Yunnan](../questions.md#q-044-can-a-unit-change-rivers-in-a-land-zone-without-a-rail-link)).
 - **Land held since the turn began**, one's own or a friend's. Through a
   friend's land played by another alliance, the friend must first give leave
   (`movement_grant_rail`, an

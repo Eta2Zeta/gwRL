@@ -222,7 +222,7 @@ class FullWorldAuditTests(unittest.TestCase):
                  if record["status"] != "proposed_delete"}
         self.assertEqual(pairs, {"|".join(sorted(pair)) for pair in self.edges})
         self.assertEqual([row["id"] for row in review["deferred_findings"]], ["AP-094"])
-        self.assertEqual(review["findings"]["AP-086"]["status"], "partially_implemented")
+        self.assertEqual(review["findings"]["AP-086"]["status"], "implemented")
         for (a, b), edge in self.edges.items():
             self.assertIsInstance(edge["passable"], bool, (a, b))
             if a.startswith("land_") and b.startswith("land_"):
@@ -359,6 +359,25 @@ class FullWorldAuditTests(unittest.TestCase):
             self.assertIs(edge["gauge_change"], row["gauge_change"])
             self.assertEqual(edge["source_rail_gauge"], row["gauge"])
 
+    def test_river_routes_require_printed_continuity_across_the_border(self):
+        self.assertFalse(self.edge("land_chad", "land_sudan")["has_river"])
+        self.assertFalse(self.edge("land_oubangui_chari", "land_sudan")["has_river"])
+        self.assertIn("land_western_egypt", self.edge("land_upper_egypt", "land_lower_egypt")["river_banks"])
+        self.assertFalse(self.edge("land_upper_egypt", "land_western_egypt")["has_river"])
+        self.assertTrue(self.edge("land_annam_tonkin", "land_cochinchina")["has_river"])
+        self.assertEqual(self.edge("land_ita_northern_italy", "land_ita_rome")["river_channel_id"], "rome")
+        self.assertEqual(self.edge("land_fra_normandy", "land_fra_paris")["river_channel_id"], "normandy")
+        self.assertEqual(self.edge("land_fra_normandy", "land_fra_aquitaine")["river_channel_id"], "aquitaine")
+        self.assertEqual(self.edge("land_usr_karelia", "land_usr_leningrad")["passage_ids"],
+                         ["canal_baltic_white_sea"])
+        syria = self.edge("land_syria", "land_southern_iraq")
+        self.assertTrue(syria["passable"])
+        self.assertFalse(syria["railway_connection"])
+        self.assertCountEqual(syria["river_banks"], ["land_northern_iraq", "land_southern_iraq"])
+        self.assertEqual(syria["river_channel_id"], self.edge("land_northern_iraq", "land_southern_iraq")["river_channel_id"])
+        self.assertEqual(self.edge("land_manchuria_eastern", "land_usr_amur")["river_channel_id"], "amur")
+        self.assertFalse(self.edge("land_manchuria_northern", "land_usr_chita")["has_river"])
+
     def test_traced_channels_and_banks(self):
         banks = ["land_usr_vanavara", "land_usr_angara"]
         self.assertEqual(self.edge(*banks)["river_banks"], banks)
@@ -370,11 +389,23 @@ class FullWorldAuditTests(unittest.TestCase):
         danube = self.edge("land_cze_slovakia", "land_hun_hungary")
         self.assertEqual(danube["river_channel_id"], "danube")
         self.assertCountEqual(danube["river_banks"], ["land_cze_slovakia", "land_hun_hungary"])
+        west = self.edge("land_tibet", "land_china_sikang")["river_channel_id"]
+        east = self.edge("land_china_yunnan", "land_china_kweichow")["river_channel_id"]
+        self.assertNotEqual(west, east)
+        self.assertCountEqual(self.edge("land_china_sikang", "land_china_yunnan")["river_channel_ids"],
+                              [west, east])
         channels = {}
         for (a, b), edge in self.edges.items():
+            names = edge.get("river_channel_ids", [])
             if "river_channel_id" in edge:
-                self.assertIs(edge["has_river"], True)
-                links = channels.setdefault(edge["river_channel_id"], {})
+                self.assertFalse(names)
+                names = [edge["river_channel_id"]]
+            self.assertIs(edge["has_river"], bool(names), (a, b))
+            if names:
+                self.assertTrue(edge["passable"] and not edge["narrow_crossing"])
+                self.assertTrue(self.nodes[a]["type"] == self.nodes[b]["type"] == "land")
+            for channel in names:
+                links = channels.setdefault(channel, {})
                 links.setdefault(a, set()).add(b)
         for name, links in channels.items():
             reached, todo = set(), {next(iter(links))}

@@ -27,12 +27,11 @@
       "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
       "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
       "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-      "geographic_features_source_sha256": "219edfe9e9c655c5a709ce2ee7ae91ba63047893bdc3ab1eb54665171f212afd",
+      "geographic_features_source_sha256": "72944abceb9cb9274227a4358ea7f874fff945c86e7293d8cf4b8ffd51212e6b",
       "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
       "feature_uncertainties": {
         "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
-        "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced.",
-        "river_routes": "Only independently traced river links support transport. Separate waterways in one land zone do not establish a continuous channel."
+        "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced."
       },
       "incomplete_legacy_narrow_crossings": []
     },
@@ -2533,7 +2532,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "632812f4a32d1474bb0d31ea9f154cd77275481398f05aefd2bf873bee2f18cf",
+    "source_map_sha256": "3e31ff6c83a4d9f115d57515f6514df7bf2aa314fa63e4efe2580e39ac2aa716",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -2707,6 +2706,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yellow_river",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -2776,6 +2776,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -2793,6 +2794,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
         },
@@ -2844,6 +2846,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
         },
@@ -2896,6 +2899,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -2947,6 +2951,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -2998,6 +3003,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
         },
@@ -3337,6 +3343,10 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_ids": [
+            "mekong",
+            "yangtze"
+          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -3354,6 +3364,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "mekong",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         }
@@ -3476,6 +3487,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yellow_river",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -3513,6 +3525,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yellow_river",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -3788,6 +3801,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yellow_river",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -3890,6 +3904,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -3907,6 +3922,10 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_ids": [
+            "mekong",
+            "yangtze"
+          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },
@@ -4523,6 +4542,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "yangtze",
           "source_rail_gauge": "narrow",
           "target_rail_gauge": "narrow"
         },
@@ -5321,6 +5341,7 @@
           "canal_or_strait": null,
           "narrow_crossing": false,
           "narrow_crossings": 0,
+          "river_channel_id": "mekong",
           "source_rail_gauge": null,
           "target_rail_gauge": null
         },

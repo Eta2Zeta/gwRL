@@ -459,6 +459,7 @@ class ManualMapTests(unittest.TestCase):
             ("tsinghai", "suiyuan"), ("yunnan", "annam_tonkin"), ("hunan", "nanking"),
             ("suiyuan", "hopeh"), ("tibet", "sikang"), ("sikang", "yunnan"),
             ("yunnan", "kweichow"), ("kweichow", "hunan"), ("hunan", "kwangtung"),
+            ("northern", "amur"), ("eastern", "amur"),
         )
         expected_routes = {
             (THEATRE_IDS[a], THEATRE_IDS[b])

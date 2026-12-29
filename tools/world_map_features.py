@@ -73,7 +73,7 @@ def validate_features(document):
     nodes = document["nodes"]
     edges = _edges(nodes)
     for (a, b), edge in edges.items():
-        if "river_channel_id" not in edge and "river_banks" not in edge:
+        if not {"river_channel_id", "river_channel_ids", "river_banks"}.intersection(edge):
             continue
         _require_nodes(nodes, (a, b), "land")
         if edge.get("has_river") is not True:
@@ -81,6 +81,12 @@ def validate_features(document):
         channel = edge.get("river_channel_id")
         if "river_channel_id" in edge and not (isinstance(channel, str) and channel.strip()):
             raise ValueError(f"Invalid river channel: {a}->{b}")
+        if "river_channel_ids" in edge:
+            alternatives = edge["river_channel_ids"]
+            if ("river_channel_id" in edge or not isinstance(alternatives, list)
+                    or len(alternatives) < 2 or any(not isinstance(v, str) or not v.strip() for v in alternatives)
+                    or len(set(alternatives)) != len(alternatives)):
+                raise ValueError(f"Invalid parallel river channels: {a}->{b}")
         banks = edge.get("river_banks", [])
         if (not isinstance(banks, list) or any(not isinstance(bank, str) for bank in banks)
                 or len(set(banks)) != len(banks)):

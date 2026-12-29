@@ -204,7 +204,7 @@ def extract_document(source, manifest):
                     raise ValueError(
                         f"{source_id} <-> {target_id}: reciprocal {field} disagrees"
                     )
-            for field in ("narrow_crossing_sea_zones", "river_channel_id", "river_banks", "rail_through_impassable"):
+            for field in ("narrow_crossing_sea_zones", "river_channel_id", "river_channel_ids", "river_banks", "rail_through_impassable"):
                 if edge.get(field) != reverse.get(field):
                     raise ValueError(f"{source_id} <-> {target_id}: reciprocal {field} disagrees")
             missing_banks = set(edge.get("river_banks", [])) - included

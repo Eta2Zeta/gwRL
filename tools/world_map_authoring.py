@@ -133,6 +133,27 @@ def apply_approaches(nodes, rows, field_reviews):
                 incoming[key] = value
 
 
+def resolve_river_routes(nodes, coverage, field_reviews):
+    """Only the reviewed graph can use the absence of a traced channel as a negative."""
+    borders = sorted(
+        f"{a}|{b}" for a, node in nodes.items() if node["type"] == "land"
+        for e in node["neighbors"] if a < (b := e["neighbor_id"]) and nodes[b]["type"] == "land"
+    )
+    digest = hashlib.sha256(("\n".join(borders) + "\n").encode()).hexdigest()
+    if digest != coverage["reviewed_land_borders_sha256"]:
+        raise ValueError("Land borders changed. Check their river routes before updating coverage.")
+    for a, node in nodes.items():
+        for e in node["neighbors"]:
+            b = e["neighbor_id"]
+            traced = "river_channel_id" in e or "river_channel_ids" in e
+            if traced and (node["type"] != "land" or nodes[b]["type"] != "land"
+                           or e.get("narrow_crossing") or not e["passable"]):
+                raise ValueError(f"Invalid river route across {a}->{b}")
+            if traced != e.get("has_river") and (e.get("has_river") or f"edges/{a}/{b}/has_river" in field_reviews):
+                raise ValueError(f"Unmatched river reading: {a}->{b}")
+            e["has_river"] = traced
+
+
 def apply_authoring(document):
     nodes = document["nodes"]
     sources = {}
@@ -287,6 +308,7 @@ def apply_authoring(document):
     approach_source = approaches.relative_to(ROOT).as_posix()
     review["authoring_sources"][approach_source] = hashlib.sha256(approaches.read_bytes()).hexdigest()
     apply_approaches(nodes, load("approaches")["by_destination"], review["field_reviews"])
+    resolve_river_routes(nodes, load("river_routes")["coverage"], review["field_reviews"])
     apply_facilities(document, review)
     document["_meta"].update({
         "schema_version": 2,
@@ -305,6 +327,10 @@ def apply_authoring(document):
         "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
+        "has_river": {
+            "source": "game_content/maps/authoring/river_routes.json",
+            "rule": "True only for a traced land waterway. The coverage record fixes the reviewed border set. A combat crossing alone cannot create a route.",
+        },
         "border_terrain": {
             "source": approach_source,
             "rule": "Use the destination row for each reviewed origin. Combine entry terrain with additional approach effects. Earlier border_terrain_contains readings are preserved as evidence. Sea destinations use coast or sea.",
@@ -391,7 +417,7 @@ def apply_facilities(document, review):
 
 def validate_world(document):
     nodes=document['nodes']
-    symmetric = ("passable", "has_river", "river_channel_id", "river_banks",
+    symmetric = ("passable", "has_river", "river_channel_id", "river_channel_ids", "river_banks",
                  "railway_connection", "rail_through_impassable", "gauge_change",
                  "naval_facilities", "naval_facility_ids", "narrow_crossing",
                  "narrow_crossings", "narrow_crossing_sea_zones")

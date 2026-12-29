@@ -1,11 +1,13 @@
 # World map
 
 The [world graph](../../../game_content/maps/gw36_manual_map.json) has 381 land
-zones, 158 sea zones and 1,410 reciprocal connections. Every land border
+zones, 158 sea zones and 1,411 reciprocal connections. Every land border
 records passability and rail presence. The [approach table](../../../game_content/maps/authoring/approaches.json)
 covers every land and sea origin by destination (Terrain Glossary pp2–12).
-A combat crossing alone gives no river transport route (RB §1.7.6 p12). A railway can cross the [Pripet Marshes](../../engine/movement.md)
-while the track is intact.
+[River routes](../../../game_content/maps/authoring/river_routes.json) follow
+traced channels. Combat crossings are separate (RB §1.7.6 p12).
+The [Pripet railway](../../engine/movement.md#4-railroads) crosses impassable
+terrain only while intact.
 
 The facility registry identifies 209 naval facilities and 36 airfields. A
 facility can serve several coasts. The graph also records 16 convoy lines,

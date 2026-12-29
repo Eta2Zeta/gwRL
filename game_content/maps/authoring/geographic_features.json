@@ -26,7 +26,7 @@
       }
     ],
     "excluded_findings": [],
-    "uncertainties": "Unassigned rail regions, untraced river branches and naval paths across narrow crossings remain open."
+    "uncertainties": "Unassigned rail regions and naval paths across narrow crossings remain open."
   },
   "convoy_lines": [
     {
@@ -732,8 +732,16 @@
         "sea_a14",
         "sea_a9"
       ],
-      "access_land_ids": [],
-      "ordinary_edge_pairs": [],
+      "access_land_ids": [
+        "land_usr_leningrad",
+        "land_usr_karelia"
+      ],
+      "ordinary_edge_pairs": [
+        [
+          "land_usr_leningrad",
+          "land_usr_karelia"
+        ]
+      ],
       "special_transit": true,
       "rule_id": "canal_baltic_white_sea",
       "source": {
@@ -1067,7 +1075,6 @@
   ],
   "deferred_schema_fields": {
     "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
-    "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced.",
-    "river_routes": "Only independently traced river links support transport. Separate waterways in one land zone do not establish a continuous channel."
+    "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced."
   }
 }

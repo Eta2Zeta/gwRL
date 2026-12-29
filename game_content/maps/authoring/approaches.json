@@ -1535,7 +1535,7 @@
     "land_southern_iraq": {
       "glossary_page": 10,
       "terrain": "desert",
-      "origins": ["land_iran_southern_iran", "land_kuwait", "land_northern_iraq", "land_saudi_arabia", "land_transjordan", "sea_i6"],
+      "origins": ["land_iran_southern_iran", "land_kuwait", "land_northern_iraq", "land_saudi_arabia", "land_syria", "land_transjordan", "sea_i6"],
       "river_from": ["land_iran_southern_iran", "land_northern_iraq"]
     },
     "land_southwest_africa": {
@@ -1595,7 +1595,7 @@
     "land_syria": {
       "glossary_page": 9,
       "terrain": "desert",
-      "origins": ["land_northern_iraq", "land_transjordan", "land_tur_eastern_anatolia", "sea_m9"],
+      "origins": ["land_northern_iraq", "land_southern_iraq", "land_transjordan", "land_tur_eastern_anatolia", "sea_m9"],
       "river_from": ["land_northern_iraq", "land_tur_eastern_anatolia"]
     },
     "land_tanganyika": {
