@@ -74,7 +74,8 @@ std::shared_ptr<const Catalog> catalog(const std::filesystem::path& directory, c
                 row["cap_group"] = row["cap_per_turn"] = nullptr;
             }
             if (minor && type == "cavalry") row["available_through"] = nullptr;
-            if (nation == "great_britain" && base->buildType(type).isFacility()) {
+            if (nation == "great_britain" && (type=="major_shipyard" || type=="major_dockyard" ||
+                type=="major_factory" || type=="medium_factory")) {
                 auto placement = row.at("placement").asArray();
                 for (auto& flag : placement)
                     if (flag.asString() == "home_country") flag = "home_or_canada";

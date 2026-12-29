@@ -590,11 +590,13 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       if (r.mode == MovementMode::StrategicRiver && !river)
         return fail("This route is not a river route");
       if (!river && gaugeChange(s, a, b) &&
+          !(s.isWorld() && world::get(s,"med_factory_probe")) &&
           !hasTechnology(s, u.owner, knownTechnologies(s).improved_logistics))
         return fail("Gauge change requires Improved Logistics");
       if (continuous) {
         const bool rail = r.mode != MovementMode::StrategicRiver && railUndamaged(s,a,b) &&
-            (!gaugeChange(s,a,b) || hasTechnology(s,u.owner,knownTechnologies(s).improved_logistics));
+            (!gaugeChange(s,a,b) || world::get(s,"med_factory_probe") ||
+             hasTechnology(s,u.owner,knownTechnologies(s).improved_logistics));
         auto next = river ? waterLinks(s,a,b) : std::set<Id>{};
         if (!channels.empty())
           std::erase_if(next,[&](const Id& id){return !channels.contains(id);});
@@ -758,10 +760,13 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
     out.reason = "Factory relocation requires Improved Logistics";
     return out;
   }
+  const bool extra=soviet && f.type==knownFacilityTypes(s).minor_factory && world::get(s,"med_rail") &&
+      world::get(s,"med_factory")!=s.clock.roundIndex+1;
   if (path.size() < 2 || path.front() != f.zone ||
-      std::any_of(path.begin(), path.end(),
-                  [&](const auto &z) { return !inHome(s, nation, z); }) ||
-      s.territories.at(f.zone).possessor != nation) {
+      (!extra && std::any_of(path.begin(), path.end(),
+                  [&](const auto &z) { return !inHome(s, nation, z); })) ||
+      s.territories.at(f.zone).possessor != nation || (s.isWorld() &&
+      (!s.territories.contains(path.back()) || s.territories.at(path.back()).possessor!=nation))) {
     out.reason =
         "Factory relocation must remain inside its possessed Home Country";
     return out;
@@ -783,6 +788,7 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
       return out;
     }
   auto probe = s.clone();
+  if (extra) probe.world["med_factory_probe"]=world::num(1);
   Id proxy = "__factory_relocation_probe";
   while (probe.units.contains(proxy))
     proxy += "_";
@@ -903,6 +909,49 @@ bool navalFacilityUsable(const State &s, NationId nation, const Id &id,
 }
 
 namespace {
+// RCL-044. A flight that crosses water consumes the one sea leg, including
+// when it connects to a railroad. Flights over land alone can be chained.
+struct AirLinks {
+  std::map<ZoneId,NumberSet<ZoneId>> land;
+  std::map<ZoneId,NumberSet<ZoneId>> overseas;
+};
+
+AirLinks italianSupply(const State& s,NationId n) {
+  AirLinks links;
+  NumberSet<ZoneId> bases;
+  for (const auto& [id,f]:s.facilities)
+    if (f.type==knownFacilityTypes(s).airbase && !f.damage && !flag(f.flags,mark::placed_this_turn) &&
+        heldSinceTurnStart(s,n,f.zone) && continuousInfrastructure(s,id)) bases.insert(f.zone);
+  const int range=5+int(hasTechnology(s,n,knownTechnologies(s).improved_logistics));
+  for (auto start:bases) {
+    if (hostileFighterAt(s,n,start)) continue;
+    enum Span { OverLand, OverSea, Returned };
+    struct Flight { ZoneId zone; Span span; int distance; };
+    std::deque<Flight> q{{start,OverLand,0}};
+    std::set<std::pair<ZoneId,Span>> seen{{start,OverLand}};
+    while (!q.empty()) {
+      auto [here,span,d]=q.front();
+      q.pop_front();
+      if (here!=start && bases.contains(here))
+        (span==OverLand ? links.land : links.overseas)[start].insert(here);
+      if (d==range) continue;
+      for (const auto next:mapNeighbors(s,here)) {
+        const bool water=!s.territories.contains(next);
+        if (water && span==Returned) continue;
+        const auto mode=water?OverSea:(span==OverLand?OverLand:Returned);
+        if (!world::mayFlyOver(s,n,here,next) || !seen.emplace(next,mode).second ||
+            hostileFighterAt(s,n,next)) continue;
+        if (!water) {
+          const auto owner=s.territories.at(next).possessor;
+          if (!owner || (!logisticsFriendly(s,n,*owner) && !hostile(s,n,*owner))) continue;
+        }
+        q.push_back({next,mode,d+1});
+      }
+    }
+  }
+  return links;
+}
+
 SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
                         std::optional<NationId> recipient, bool navalUnit,
                         const NumberSet<ZoneId>* excluded=nullptr) {
@@ -912,6 +961,9 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   const bool burma=s.isWorld() && !navalUnit && isNation(s,recipient,"kmt") &&
       zoneName(s,destination)=="land_china_yunnan" && burmaRoadOpen(s);
   const bool ledo=burma && burmaRoadOpen(s,true);
+  std::optional<AirLinks> air;
+  if (s.isWorld() && !navalUnit && isNation(s,nation,"italy") && world::get(s,"italian_air_supply"))
+    air=italianSupply(s,nation);
   auto permittedLand = [&](ZoneId zone) {
     if (heldSinceTurnStart(s, nation, zone))
       return true;
@@ -952,6 +1004,14 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
         if (zoneName(s,z)=="land_india_bengal") path.push_back(zoneNumber(s,"land_burma"));
         path.push_back(destination);
         paths.try_emplace(destination,std::move(path));
+      }
+      if (air && air->land.contains(z)) for (auto next:air->land.at(z)) {
+        if (paths.contains(next) && (!continuous || arrivals.contains({next,{}}))) continue;
+        auto path=continuous?arrivals.at({z,channel}):paths.at(z);
+        path.push_back(next);
+        paths.try_emplace(next,path);
+        if (continuous) arrivals.emplace(Visit{next,{}},std::move(path));
+        todo.emplace_back(next,Id{});
       }
       NumberSet<ZoneId> adjacent;
       for (const auto next : mapNeighbors(s, z))
@@ -1013,6 +1073,18 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   const auto initial = landPaths(homes);
   if (initial.contains(destination))
     return {true, initial.at(destination), {}};
+  if (air) for (const auto& [start,ends]:air->overseas) {
+    if (!initial.contains(start)) continue;
+    for (auto end:ends) {
+      auto arrival=landPaths({end});
+      if (arrival.contains(destination)) {
+        auto path=initial.at(start);
+        const auto& after=arrival.at(destination);
+        path.insert(path.end(),after.begin(),after.end());
+        return {true,std::move(path),{}};
+      }
+    }
+  }
   struct PortVisit {
     Id facility;
     std::vector<ZoneId> zones;
@@ -1145,7 +1217,9 @@ SupplyRoute lendLeaseSupplyRoute(const State &s, NationId sender,
     return {};
   const bool dadao = recipient == knownNations(s).dadao && sender == knownNations(s).japan &&
                      chineseHomeCountry(s, destination);
-  if (!dadao && !inHome(s, recipient, destination))
+  const bool canada=s.isWorld() && isNation(s,sender,"usa") && isNation(s,recipient,"great_britain") &&
+      zoneName(s,destination).starts_with("land_can_") && originalNation(s,destination)==recipient;
+  if (!dadao && !canada && !inHome(s, recipient, destination))
     return {};
   return traceSupply(s, sender, destination, recipient, navalUnit);
 }
@@ -1543,6 +1617,14 @@ void MovementRules::apply(State &s, const Action &a) const {
           result.cost;
     }
     auto &f = s.facilities.at(id);
+    if (s.isWorld() && s.currentNation()==knownNations(s).ussr && f.type==knownFacilityTypes(s).minor_factory &&
+        world::get(s,"med_rail")) {
+      bool special=false;
+      for (size_t i=0;i<path.size();++i)
+        if (!inHome(s,s.currentNation(),path[i]) || (i && gaugeChange(s,path[i-1],path[i]) &&
+            !hasTechnology(s,s.currentNation(),knownTechnologies(s).improved_logistics))) special=true;
+      if (special) s.world["med_factory"]=world::num(s.clock.roundIndex+1);
+    }
     f.zone = path.back();
     f.flags[mark::moved_this_turn] = 1;
     return;

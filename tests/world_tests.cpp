@@ -254,6 +254,78 @@ void shipment(State& s,const Id& who,const Id& id,const Id& to="") {
     s.construction.emplace(id,p);
 }
 
+void logisticalExceptions(State s) {
+    const auto it=nationNumber(s,"italy"),gb=nationNumber(s,"great_britain"),usa=nationNumber(s,"usa");
+    auto z=[&](const Id& name){return zoneNumber(s,name);};
+    auto ital=s;
+    const auto tripoli=z("land_tripoli");
+    putPieces(ital,it,tripoli,V(O{{"airbase",num(1)}}),"airbridge");
+    for (auto& [id,f]:ital.facilities) {
+        f.flags.clear();
+        if (knownFacilityTypes(s).naval(f.type) && ital.territories.at(f.zone).possessor==it)
+            f.damage=1;
+    }
+    moveClock(ital,3,6);
+    check(!inSupply(ital,it,tripoli),"Italian fixture has an ordinary route");
+    ital.world["italian_air_supply"]=num(1);
+    auto bridge=supplyRoute(ital,it,tripoli);
+    check(bridge.connected && bridge.facilities.empty(),"Impero Italiano supply not used");
+    conflict(ital,"italy","great_britain");
+    addUnit(ital,"great_britain","fighter","land_tripoli","denied");
+    check(!inSupply(ital,it,tripoli),"Air link ignored an enemy fighter");
+    auto us=s;
+    moveClock(us,3,8,Phase::PlaceUnits);
+    check(lendLeaseSupplyRoute(us,usa,gb,z("land_can_nova_scotia")).connected,
+          "USA unable to deliver in Canada");
+    check(!lendLeaseSupplyRoute(us,it,gb,z("land_can_nova_scotia")).connected,
+          "Canadian exception extended to Italy");
+
+    const auto su=nationNumber(s,"ussr");
+    const auto abroad=z("land_pol_east_poland"),ukraine=z("land_usr_western_ukraine");
+    conflict(s,"ussr","germany");
+    s.territories.at(abroad).possessor=su;
+    putPieces(s,su,ukraine,V(O{{"minor_factory",num(2)}}),"movable");
+    std::vector<Id> factories;
+    for (auto& [id,f]:s.facilities) if (id.starts_with("movable_")) {
+        f.flags.clear();
+        factories.push_back(id);
+    }
+    moveClock(s,3,2,Phase::NonCombatMovement);
+    check(!validateFactoryRailRoute(s,factories.at(0),{ukraine,abroad}).allowed,"No Mediterranean access");
+    s.territories.at(z("land_tur_istanbul")).possessor=su;
+    worldRules()->settle(s);
+    check(get(s,"med_rail") && validateFactoryRailRoute(s,factories.at(0),{ukraine,abroad}).allowed,
+          "Mediterranean access did not waive Soviet gauge and homeland limits");
+    Engine moved(s,worldRules(),1);
+    play(moved,"movement_factory_rail","ussr",{{"facility",factories[0]},
+        {"path",A{"land_usr_western_ukraine","land_pol_east_poland"}}});
+    check(!validateFactoryRailRoute(moved.state(),factories[1],{ukraine,abroad}).allowed,"Moved second factory abroad");
+}
+
+void strategicFleet(State s) {
+    const auto uk=nationNumber(s,"great_britain");
+    auto sea=[&](const Id& n){return zoneNumber(s,"sea_"+n);};
+    auto port=[&](const Id& land,const Id& id,const Id& to) {
+        const auto z=zoneNumber(s,land);
+        s.territories.at(z).possessor=uk;
+        FacilityState f;
+        f.id=id;f.zone=z;f.type=knownFacilityTypes(s).major_port;
+        const auto edge="sea_"+to;
+        f.flags[MarkKey(mark::border,edge)]=1;
+        s.facilities.emplace(id,std::move(f));
+    };
+    port("land_ita_northern_italy","origin","m5");
+    port("land_lower_egypt","destination","m8");
+    port("land_upper_egypt","far","i5");
+    const auto ship=addUnit(s,"great_britain","naval_transport","sea_m5","emergency");
+    moveClock(s,4,4,Phase::NonCombatMovement);
+    s.world["supply:sea:non_combat_movement:great_britain:sea_m5"]=num(-1);
+    NavalRouteRequest route{{ship},{sea("m5"),sea("m6"),sea("m4"),sea("m8")},false,true,"origin","destination"};
+    check(validateNavalRoute(s,route).allowed,"Unsupplied transport lost strategic movement");
+    route.destinationFacility="far";route.path.push_back(sea("i5"));
+    check(!validateNavalRoute(s,route).allowed,"Unsupplied transport still has full range");
+}
+
 void supplyTests(State s) {
     const auto gb=nationNumber(s,"great_britain"),germany=nationNumber(s,"germany");
     conflict(s,"germany","great_britain");
@@ -547,6 +619,16 @@ void frenchSurrender(State s) {
           game.state().territories.at(zoneNumber(s,"land_french_guiana")).possessor==free,"French territorial split");
     play(game,"world_capital","free_france");
     check(game.state().politics.capitals.contains(free),"Free French capital missing");
+    auto catapult=game.state();
+    const auto vessel=addUnit(catapult,"vichy","destroyer","land_fra_southern_france","catapult");
+    const auto plane=addUnit(catapult,"great_britain","tactical_bomber","land_gibraltar","gbRaid");
+    const Id yard="facility_southern_france_major_shipyard";
+    catapult.units.at(vessel).gameFlags[MarkKey(mark::in_port,yard)]=1;
+    moveClock(catapult,3,4,Phase::CombatMovement);
+    Engine raid(catapult,worldRules(),5);
+    play(raid,"naval_port_attack","great_britain",{{"unit",plane},{"facility",yard}});
+    check(!raid.state().nations.at(vichy).atWarWith.contains(nationNumber(s,"great_britain")) &&
+        !get(raid.state(),"vichy_attacked") && !raid.state().battles.empty(),"Operation Catapult triggered war");
 }
 
 
@@ -646,6 +728,8 @@ int main() {
         accountsAndResearch(s);
         convoyRaids(s);
         supplyTests(s);
+        logisticalExceptions(s);
+        strategicFleet(s);
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);

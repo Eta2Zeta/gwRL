@@ -110,6 +110,15 @@ The Soviet transport must be able to fly to the CCP and back. This
 special delivery does not enable US **Contain Communism** aid (USSR p5,
 USA p5). Other Soviet deliveries to the CCP do.
 
+An unsupplied strategic transport loses one zone of range. The route
+runs between eligible naval facilities (RCL-066). Italy’s Impero
+Italiano objective permits five-zone airbase links, six with Improved
+Logistics (Italy p2, RCL-044). The Soviet Mediterranean objective allows
+one minor factory per turn to cross gauges or leave Home Country
+(USSR p4). The USA may deliver aid to Great Britain in Canada.
+British port attacks on Vichy ships under Operation Catapult do not
+start a war (RB §15.5 p106).
+
 ## Victory
 
 [Scoring](../../../src/world/victory.cpp) separates qualifying for a bonus

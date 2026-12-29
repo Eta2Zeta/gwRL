@@ -216,7 +216,9 @@ std::vector<Action> lendLeaseActions(const State &s) {
             continue;
         if (s.isWorld()) world::addAidOptions(s,p,out);
         for (const auto &[zone, t] : s.territories)
-            if (recipientHome(s, *recipient, zone)) {
+            if (recipientHome(s, *recipient, zone) ||
+                (s.isWorld() && isNation(s,sender,"usa") && isNation(s,*recipient,"great_britain") &&
+                 t.possessor==*recipient && originalNation(s,zone)==*recipient && zoneName(s,zone).starts_with("land_can_"))) {
                 const bool ship = p.type.isUnit() &&
                                   s.definition->catalog->unit(p.type.unit()).classes.contains(knownUnitClasses(s).naval);
                 const auto route = lendLeaseSupplyRoute(s, sender, *recipient, zone, ship);

@@ -234,7 +234,9 @@ bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optiona
     if (r.placement.contains("home_or_canada") && !home(s,*rowNation,zone) &&
         (!site.starts_with("land_can_") || originalNation(s,zone)!=*rowNation)) return false;
     if (s.isWorld() && r.nation=="france" && r.type==knownFacilityTypes(s).fortification &&
-        borderName=="land_neu_belgium" && isNation(s,s.territories.at(*border).possessor,"belgium")) return false;
+        borderName=="land_neu_belgium" && isNation(s,s.territories.at(*border).possessor,"belgium") &&
+        !s.nations.at(nationNumber(s,"belgium")).controllerNation &&
+        s.nations.at(nationNumber(s,"belgium")).atWarWith.empty()) return false;
     if (r.placement.contains("home_country") && !home(s, *rowNation, zone))
         return false;
     if (r.placement.contains("coastal_border") &&
@@ -283,7 +285,8 @@ bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optiona
         // RB §§1.9, 13.2.8. Building track requires a shared land border.
         const auto *link = edge(s, zone, *border);
         const auto *crossing = link ? link->find("narrow_crossing") : nullptr;
-        if (!link || (crossing && crossing->asBool()))
+        if (!link || (crossing && crossing->asBool()) ||
+            (s.isWorld() && link->find("passable") && !link->require("passable").asBool()))
             return false;
         const auto owner = s.territories.at(*border).possessor;
         if (!owner)

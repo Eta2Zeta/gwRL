@@ -121,7 +121,7 @@ void deliver(State& s,const V& request,bool lost) {
             proposed.originFacility=r.require("origin_facility").asString();
             proposed.destinationFacility=r.require("destination_facility").asString();
         }
-        if ((lost && proposed.strategic) || !validateNavalRoute(s,proposed).allowed) {
+        if (!validateNavalRoute(s,proposed).allowed) {
             refreshSailingOrders(s,field(a,"plan"));
             return;
         }

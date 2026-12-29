@@ -712,7 +712,7 @@ bool strategicPickup(State &s, BattleState &b) {
           bool facility = false;
           for (const auto &[id, f] : s.facilities)
             if (f.zone == c.zone && navalFacilityUsable(s, b.attacker, id) &&
-                inSupply(s, b.attacker, f.zone)) {
+                (s.isWorld() || inSupply(s, b.attacker, f.zone))) {
               const auto access = navalFacilitySeaZones(s, id);
               if (std::find(access.begin(), access.end(), b.zone) !=
                   access.end())
@@ -998,6 +998,8 @@ bool visitNavalRoutes(const State &s, const std::vector<Id> &selected,
             std::function<bool(std::vector<ZoneId>)> strategic =
                 [&](std::vector<ZoneId> path) {
                   for (const auto &[dest, end] : s.facilities) {
+                    if (s.isWorld() && (!knownFacilityTypes(s).naval(end.type) ||
+                        !adjacent(s,end.zone,path.back()))) continue;
                     NavalRouteRequest r{selected, path,   false,
                                         true,     origin, dest};
                     const auto valid = validateNavalRoute(s, r);
@@ -1425,8 +1427,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
       return fail("Insufficient naval movement");
   }
   if (r.strategic) {
-    if (s.isWorld() && world::navalSupplyCut(s,n,r.path.front()))
-      return fail("Strategic origin was interdicted");
+    const bool shortened=s.isWorld() && (world::navalSupplyCut(s,n,r.path.front()) || !inSupply(s,n,r.path.front()));
     if (!r.originFacility || !r.destinationFacility ||
         !s.facilities.contains(*r.originFacility) ||
         !s.facilities.contains(*r.destinationFacility))
@@ -1436,8 +1437,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     if (!knownFacilityTypes(s).major(f.type) ||
         !navalFacilityUsable(s, n, *r.originFacility) ||
         !navalFacilityUsable(s, n, *r.destinationFacility) ||
-        !inSupply(s, n, f.zone) ||
-        !inSupply(s, n, s.facilities.at(*r.destinationFacility).zone))
+        (!s.isWorld() && (!inSupply(s,n,f.zone) || !inSupply(s,n,s.facilities.at(*r.destinationFacility).zone))))
       return fail("Strategic facilities require supply and undamaged friendly "
                   "possession");
     const auto origin = navalFacilitySeaZones(s, *r.originFacility),
@@ -1447,7 +1447,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
         std::find(destination.begin(), destination.end(), r.path.back()) ==
             destination.end())
       return fail("Strategic endpoints do not match facility accesses");
-    if (totalCost > 4 + (hasTechnology(s, n, knownTechnologies(s).improved_logistics) ? 1 : 0) ||
+    if (totalCost > 4 - int(shortened) + (hasTechnology(s, n, knownTechnologies(s).improved_logistics) ? 1 : 0) ||
         value(s.nations.at(n).turnFlags, mark::strategic_naval_used) +
                 strategicCost >
             strategicNavalCapacity(s, n))
@@ -1455,7 +1455,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     if (anyEnemy(s, n, r.path.front()))
       return fail("Strategic movement cannot depart enemy-occupied sea");
     for (const auto &z : r.path) {
-      if (!inSupply(s, n, z))
+      if ((!s.isWorld() && !inSupply(s, n, z)) || (s.isWorld() && seaBlockaded(s,n,z)))
         return fail("Strategic route is outside a Supply Path");
       for (const auto &[id, u] : s.units)
         if (u.zone == z && hostile(s, n, u.owner) &&

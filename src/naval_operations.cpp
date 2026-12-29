@@ -156,7 +156,8 @@ std::vector<Id> portDefenders(const State &s, const Id &facility,
   std::vector<Id> out;
   const auto &f = s.facilities.at(facility);
   for (const auto &[id, u] : s.units)
-    if (hostile(s, owner, u.owner) &&
+    if ((hostile(s, owner, u.owner) || (s.isWorld() && isNation(s,owner,"great_britain") &&
+        isNation(s,u.owner,"vichy"))) &&
         (berth(u) == facility ||
          (u.zone == f.zone && !u.carriedBy &&
           (u.type == knownUnitTypes(s).fighter || u.type == knownUnitTypes(s).jet_fighter))))
@@ -432,9 +433,14 @@ bool canBerth(const State &s, const UnitState &u, const Id &facility) {
          flag(other.turnFlags, mark::must_withdraw_from_chinese_gift)))
       return false;
   const auto &f = s.facilities.at(facility);
-  if (f.damage || !s.territories.at(f.zone).possessor ||
-      !friendly(s, u.owner, *s.territories.at(f.zone).possessor))
-    return false;
+  if (f.damage || !s.territories.at(f.zone).possessor) return false;
+  const auto possessor=*s.territories.at(f.zone).possessor;
+  if (!friendly(s,u.owner,possessor)) {
+    if (!s.isWorld() || !world::diplomacyAccess(s,u.owner,possessor) || !inSupply(s,u.owner,f.zone))
+      return false;
+    for (const auto& [id,other]:s.units)
+      if (other.zone==f.zone && hostile(s,u.owner,other.owner)) return false;
+  }
   if (facilityBlockaded(s, u.owner, facility))
     return false;
   const auto seas = navalFacilitySeaZones(s, facility);

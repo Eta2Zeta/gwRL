@@ -676,7 +676,8 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
         const bool monroe=s.isWorld() && context=="monroe" && s.units.contains(id) &&
             world::usMonroeTarget(s,attacker,zone) && s.nations.at(s.units.at(id).owner).alliance=="comintern";
         require(s.units.contains(id) && (s.units.at(id).zone == zone || inPort) &&
-                (monroe || hostile(s, attacker, s.units.at(id).owner)),
+                (monroe || hostile(s, attacker, s.units.at(id).owner) ||
+                 (s.isWorld() && inPort && isNation(s,attacker,"great_britain") && isNation(s,s.units.at(id).owner,"vichy"))),
                 "Invalid naval defender");
         if (!b.defender.valid()) b.defender = s.units.at(id).owner;
     }
