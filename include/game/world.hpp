@@ -1,6 +1,9 @@
 #pragma once
 
 #include "game/campaign.hpp"
+#include "game/catalog.hpp"
+#include "game/economy.hpp"
+#include "game/politics.hpp"
 
 namespace game::campaign {
 State loadWorld(const std::filesystem::path& directory, const json::Value::Object& settings = {});
@@ -35,6 +38,25 @@ inline int date(const State& s) {
     return 100*y+m;
 }
 inline Id slot(const State& s) { return s.definition->turnOrder.at(s.clock.nationIndex); }
+
+int income(const State&,const Id&);
+IncomeBreakdown incomeRate(const State&, NationId);
+bool localPlacement(const State&, BuildType);
+bool canPlaceLocal(const State&, NationId, UnitTypeId, ZoneId);
+bool authorizedPurchase(const State&,const BuildChartRow&);
+bool lendLease(const State&,NationId,NationId);
+bool controlsEconomy(const State&,NationId);
+bool canEnter(const State&,NationId,ZoneId,bool combat);
+bool canAttack(const State&,NationId,ZoneId);
+bool allies(const State&,NationId,NationId);
+bool sharesTurn(const State&,NationId,NationId);
+bool diplomacyAccess(const State&,NationId,NationId);
+bool protectedZone(const State&,ZoneId);
+bool mayPass(const State&,NationId,ZoneId,ZoneId,const UnitState*,bool);
+bool sphere(const State&,ZoneId);
+void tookLand(State&,ZoneId,std::optional<NationId>,NationId,PossessionCause);
+void onDeclaration(State&,NationId,NationId);
+PoliticalPermission permission(const State&, NationId,NationId,DeclarationMode);
 
 std::shared_ptr<const Catalog> catalog(const std::filesystem::path& directory, const V& sources);
 void putPieces(State&, NationId, ZoneId, const V& pieces, const Id& prefix);

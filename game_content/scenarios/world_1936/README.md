@@ -47,3 +47,25 @@ They are provisional interpretations. The printed map stays unchanged.
 national exceptions. `world::catalog` expands the common rows of the
 [shared catalog](../../catalog/gw36_v43/build_charts.json) at load time.
 The training catalog stays fixed.
+
+## National turns
+
+`worldRules` in [rules.cpp](../../../src/world/rules.cpp) runs the shared
+engine with these world-specific decisions.
+
+- [Income](../../../src/world/economy.cpp) follows RB §§5.1–5.4 pp35–37,
+  12.9 p82 and each national sheet’s income tables. Rearmament rolls change
+  the income rate. The treasury receives it at the end of the turn.
+- [Production](../../../src/world/production.cpp) keeps separate treasuries
+  on shared turns. A British research attempt counts for all three
+  constituents. US and Soviet factory research require 10 and 15 IPP
+  respectively (RB §8.2 p45). National placement exceptions follow RB
+  §§1.12 p17 and 13.1 p84. See also [lend-lease](../../../src/economy_lendlease.cpp).
+- [Relations](../../../src/world/relations.cpp) and
+  [diplomacy](../../../src/world/diplomacy.cpp) handle declarations, treaties,
+  control, alignment and annexations (RB §§4–6 pp26–42, 8.8 p53). A neutral
+  defender gets a player for battle decisions before control changes.
+  The closest Axis homeland is measured in map steps.
+- [Succession](../../../src/world/succession.cpp) resolves French surrender,
+  the fleet and territory rolls, Vichy, Free France, liberation and capital
+  choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73).

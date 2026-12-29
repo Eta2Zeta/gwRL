@@ -1,4 +1,5 @@
 #include "game/economy.hpp"
+#include "game/world.hpp"
 #include "game/air.hpp"
 #include "game/catalog.hpp"
 #include "game/movement.hpp"
@@ -40,6 +41,8 @@ const V &node(const State &s, ZoneId zone) {
     return mapNode(s, zone);
 }
 bool home(const State &s, NationId nation, ZoneId zone) {
+    if (s.isWorld() && s.politics.capitals.contains(nation) && s.politics.capitals.at(nation)==zone &&
+        !nationFaction(s,nation).homeZones.empty()) return true;
     return nationFaction(s, nation).homeZones.contains(zone);
 }
 bool city(const State &s, ZoneId zone) {
@@ -138,7 +141,8 @@ int capacity(const State &s, NationId nation, const Id &facility, bool repair) {
     if (!heldSinceTurnStart(s, nation, f.zone, repair) || flag(f.flags, mark::placed_this_turn) ||
         flag(f.flags, mark::moved_this_turn))
         return 0;
-    if (!inSupply(s, nation, f.zone))
+    if (!inSupply(s, nation, f.zone) &&
+        !(s.isWorld() && isNation(s,nation,"free_france") && f.type==knownFacilityTypes(s).minor_factory))
         return 0;
     if (knownFacilityTypes(s).naval(f.type) && !navalFacilityUsable(s, nation, facility, true))
         return 0;
@@ -172,6 +176,7 @@ int queuedCapacity(const State &s, NationId nation, bool ships, bool capitals = 
         if (p.owner == nation && ready(p) && !p.type.isFacility() && !marker(p.flags, mark::target) &&
             !flag(p.flags, mark::unit_upgrade) && !flag(p.flags, mark::facility_upgrade) && p.type != knownUnitTypes(s).militia &&
             !flag(p.flags, mark::lease_received)) {
+            if (s.isWorld() && world::localPlacement(s,p.type)) continue;
             const bool ship = naval(s, p.type);
             if (ship != ships || (capitals && !capitalShip(s, p.type)))
                 continue;
@@ -184,7 +189,7 @@ int queuedCapacity(const State &s, NationId nation, bool ships, bool capitals = 
     return n;
 }
 bool canFactoryBuy(const State &s, NationId nation, BuildType type, bool completion) {
-    if (type.isFacility() || type == knownUnitTypes(s).militia)
+    if (type.isFacility() || type == knownUnitTypes(s).militia || (s.isWorld() && world::localPlacement(s,type)))
         return true;
     const auto &u = s.definition->catalog->unit(type.unit());
     if (!naval(s, type) && decentralizedProduction(s, nation) &&
@@ -223,6 +228,10 @@ bool siteLegal(const State &s, const BuildChartRow &r, ZoneId zone, std::optiona
     // Construction sites, flags and permissions name zones.
     const auto &site = zoneName(s, zone);
     const auto borderName = border ? std::optional<Id>(zoneName(s, *border)) : std::nullopt;
+    if (r.placement.contains("home_or_canada") && !home(s,*rowNation,zone) &&
+        (!site.starts_with("land_can_") || originalNation(s,zone)!=*rowNation)) return false;
+    if (s.isWorld() && r.nation=="france" && r.type==knownFacilityTypes(s).fortification &&
+        borderName=="land_neu_belgium" && isNation(s,s.territories.at(*border).possessor,"belgium")) return false;
     if (r.placement.contains("home_country") && !home(s, *rowNation, zone))
         return false;
     if (r.placement.contains("coastal_border") &&
@@ -389,6 +398,12 @@ std::vector<Action> placements(const State &s, const BuildProject &p) {
                 out.push_back(action(s, "economy_place", {{"project", V(p.id)}, {"zone", V(zoneName(s, zone))}}));
             continue;
         }
+        if (s.isWorld() && world::localPlacement(s,p.type)) {
+            if (world::canPlaceLocal(s,n,p.type.unit(),zone))
+                out.push_back(action(s,"economy_place",{{"project",V(p.id)},{"zone",V(zoneName(s,zone))}}));
+            continue;
+        }
+        if (s.isWorld() && row && row->placement.contains("home_country") && !home(s,n,zone)) continue;
         const auto &unit = s.definition->catalog->unit(p.type.unit());
         if (decentralizedProduction(s, n) && chineseHomeCountry(s, zone) &&
             (unit.classes.contains(knownUnitClasses(s).infantry_class) || p.type == knownUnitTypes(s).cavalry)) {
@@ -436,6 +451,7 @@ bool researchPossible(const Id& nation) {
     return canBeMajorPower(nation);
 }
 IncomeBreakdown evaluateIncome(const State &s, NationId nation) {
+    if (s.isWorld()) return world::incomeRate(s,nation);
     IncomeBreakdown out;
     const auto &n = s.nations.at(nation);
     const bool account = nation == knownNations(s).japan || nation == knownNations(s).kmt || nation == knownNations(s).ccp || n.powerStatus == "major";
@@ -524,6 +540,8 @@ void beginEconomyTurn(State &s) {
         if (f.type == knownFacilityTypes(s).major_factory && f.damage == 0 &&
             s.territories.at(f.zone).possessor == s.currentNation() && !flag(f.flags, mark::placed_this_turn))
             ++research;
+    if (s.isWorld() && ((s.currentNationName()=="usa" && world::income(s,"usa")<10) ||
+                        (s.currentNationName()=="ussr" && world::income(s,"ussr")<15))) research=0;
     n.turnFlags[mark::economy_research_capacity] = n.powerStatus == "major" ? research : 0;
     n.turnFlags[mark::economy_research_finished] = research == 0 || n.powerStatus != "major";
 }
@@ -604,6 +622,7 @@ std::vector<Action> economyActions(const State &s) {
     auto ctx = catalogContext(s, nation);
     for (const auto &r : catalog.purchaseOptions(ctx))
         for (const auto &price : catalog.priceOptions(r.id, ctx)) {
+            if (s.isWorld() && !world::authorizedPurchase(s,r)) continue;
             if (price.payments.empty() || price.payments.front() > *n.treasury)
                 continue;
             const auto base = O{{"row", V(r.id)}, {"price", V(price.method)}};
@@ -943,6 +962,10 @@ bool applyEconomyAction(State &s, const Action &a) {
             }
             if (u.type == knownUnitTypes(s).militia)
                 ++n.turnFlags[MarkKey(mark::economy_militia_placed, zoneName(s, u.zone))];
+            if (s.isWorld() && u.type==unitTypeNumber(s,"colonial_infantry")) {
+                const auto key="colonial:"+zoneName(s,u.zone)+":"+a.nation+":"+std::to_string(s.clock.roundIndex+1);
+                s.world[key]=world::num(world::get(s,key)+1);
+            }
             s.units.emplace(u.id, std::move(u));
         }
         s.construction.erase(id);
@@ -1093,7 +1116,7 @@ void EconomyRules::finishTurn(State &s) const {
     finishEconomyPlacement(s);
     auto &n = s.nations.at(s.currentNation());
     const auto rate = evaluateIncome(s, s.currentNation());
-    if (!s.clock.incomeCollected && rate.collectable && n.treasury) {
+    if (!s.isWorld() && !s.clock.incomeCollected && rate.collectable && n.treasury) {
         require(*n.treasury <= std::numeric_limits<int>::max() - rate.total, "IPP overflow");
         *n.treasury += rate.total;
     }

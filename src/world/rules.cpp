@@ -1,6 +1,184 @@
-#include "game/world.hpp"
+#include "internal.hpp"
 #include "game/campaign_audit.hpp"
+#include "game/position_facts.hpp"
+
+#include <numeric>
 
 namespace game::campaign {
-std::shared_ptr<const Rules> worldRules() { return campaignRules(); }
+namespace world {
+namespace {
+
+// An additional treasury shares the same phase. Selecting a payer is local
+// to the economic operation and cannot change the national calendar.
+struct Account {
+    State& state;
+    Account(State& s,const Id& who):state(s) {
+        if (!s.world.emplace("account",who).second) throw std::runtime_error("Nested national account");
+    }
+    ~Account() { state.world.erase("account"); }
+};
+
+bool additionalAccount(const State& s, const Id& who) {
+    if (who==slot(s)) return false;
+    const auto all=accounts(s);
+    return std::find(all.begin(),all.end(),who)!=all.end();
 }
+
+std::vector<Action> accountMenu(const State& s,const Id& who) {
+    State view=s.clone();
+    Account as(view,who);
+    const PositionScope scope(view);
+    auto list=economyActions(view);
+    auto leases=lendLeaseActions(view);
+    list.insert(list.end(),leases.begin(),leases.end());
+    for (auto& a:list) a.id="account:"+who+":"+a.id;
+    return list;
+}
+
+void shareTechnology(State& s,NationId researcher) {
+    if (!commonwealth(s,researcher)) return;
+    for (auto id:{"great_britain","fec","anzac"}) {
+        const auto n=nation(s,id);
+        if (n==researcher) continue;
+        s.nations.at(n).technologyStages=s.nations.at(researcher).technologyStages;
+        for (auto& [key,u]:s.units) {
+            if (u.owner!=n) continue;
+            const auto& catalog=*s.definition->catalog;
+            const auto ctx=catalogContext(s,n,u.zone);
+            auto upgrades=catalog.automaticConversions(u.type,ctx);
+            if (!upgrades.empty()) u.type=upgrades.front().to.unit();
+            const int used=u.movementAllowance.value_or(0)-u.movementRemaining.value_or(0);
+            u.movementAllowance=catalog.stats(u.type,u.damage,ctx).movement;
+            u.movementRemaining=std::max(0,u.movementAllowance.value_or(0)-used);
+        }
+    }
+}
+
+class WorldRules final:public Rules {
+    std::shared_ptr<const Rules> base=campaignRules();
+public:
+    Id id() const override { return "gw36_world_v43+"+base->id(); }
+
+    void beginTurn(State& s) const override {
+        base->beginTurn(s);
+        for (const auto& who:accounts(s)) if (who!=slot(s)) {
+            Account as(s,who);
+            beginEconomyTurn(s);
+        }
+        if (slot(s)=="ussr" && atWar(s,"ussr") && !get(s,"motherland"))
+            s.world["motherland"]=num(round(s));
+        s.world.erase("diplomacy_rolls:"+slot(s));
+        rearm(s);
+        mobilize(s);
+    }
+
+    std::vector<Action> actions(const State& s) const override {
+        if (s.clock.incomeCollected) return {};
+        auto out=base->actions(s);
+        const bool economic=s.clock.phase==Phase::Production || s.clock.phase==Phase::PlaceUnits;
+        if (economic) {
+            for (const auto& who:accounts(s)) if (who!=slot(s)) {
+                auto extra=accountMenu(s,who);
+                for (auto& a:extra) {
+                    if (a.kind=="economy_lease_place") continue; // controller already offers these
+                    out.push_back(std::move(a));
+                }
+            }
+        }
+        if (s.battles.empty()) relationActions(s,out,false);
+        return out;
+    }
+
+    std::vector<Action> interrupts(const State& s) const override {
+        if (s.clock.incomeCollected || !s.decisions.empty() ||
+            s.flags.value(mark::strategic_naval_movement_in_progress)) return {};
+        auto out=base->interrupts(s);
+        relationActions(s,out,true);
+        return out;
+    }
+
+    bool phaseComplete(const State& s) const override {
+        if (s.clock.incomeCollected) return true;
+        if (active(s,s.currentNation()) && !base->phaseComplete(s)) return false;
+        const auto phase=s.clock.phase;
+        if (phase==Phase::Production || phase==Phase::PlaceUnits) {
+            for (const auto& who:accounts(s)) if (who!=slot(s)) {
+                const auto& n=s.nations.at(nation(s,who));
+                if (phase==Phase::Production && !n.turnFlags.value(mark::economy_research_finished)) return false;
+                if (phase==Phase::PlaceUnits && !accountMenu(s,who).empty()) return false;
+            }
+        }
+        return true;
+    }
+
+    void apply(State& s,const Action& a) const override {
+        if (a.kind.starts_with("world_")) {
+            if (!relationAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+            return;
+        }
+        if (a.kind.starts_with("economy_")) {
+            bool start=false,finish=false;
+            if (a.kind=="economy_purchase") {
+                const auto& r=s.definition->catalog->row(field(a,"row"));
+                start=r.type.isUnit() && s.definition->catalog->unit(r.type.unit()).classes.contains(knownUnitClasses(s).capital_ship);
+            } else if (a.kind=="economy_place") {
+                auto t=s.construction.at(field(a,"project")).type;
+                finish=t.isUnit() && s.definition->catalog->unit(t.unit()).classes.contains(knownUnitClasses(s).capital_ship);
+            }
+            const Id debtor=(a.kind=="economy_approve_rail" || a.kind=="economy_decline_rail") ?
+                pendingPolitical(s,s.decisions.back().continuation).require("sender").asString() : a.nation;
+            if (additionalAccount(s,debtor) && a.kind!="economy_lease_place") {
+                Account as(s,debtor);
+                auto original=a;
+                const auto prefix="account:"+debtor+":";
+                if (a.id.starts_with(prefix)) original.id=a.id.substr(prefix.size());
+                base->apply(s,original);
+            } else base->apply(s,a);
+            economicEvent(s,a,start,finish);
+            afterEconomy(s,a);
+        } else base->apply(s,a);
+    }
+
+    void applyChance(State& s,const ChanceRequest& req,const ChanceOutcome& outcome) const override {
+        if (req.purpose.starts_with("world_")) {
+            const auto data=pendingPolitical(s,req.continuation);
+            erasePoliticalContinuation(s,req.continuation);
+            const auto faces=effectiveResults(req,outcome);
+            if (req.purpose=="world_income") {
+                raise(s,req.nation,std::accumulate(faces.begin(),faces.end(),0));
+                return;
+            }
+            if (!relationRoll(s,req.purpose.substr(6),data,faces))
+                throw std::runtime_error("Unknown world roll: "+req.purpose);
+            return;
+        }
+        base->applyChance(s,req,outcome);
+        if (req.purpose.starts_with("economy_research:")) shareTechnology(s,nation(s,req.nation));
+    }
+
+    void finishPhase(State& s) const override {
+        if (s.clock.incomeCollected) return;
+        base->finishPhase(s);
+        if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
+            afterCombat(s);
+    }
+
+    void finishTurn(State& s) const override {
+        base->finishTurn(s);
+        diplomacyIncome(s);
+        collect(s);
+        if (slot(s)=="usa") endCalendar(s);
+        endEvents(s);
+    }
+
+    void settle(State& s) const override {
+        if (!s.chance) nextIncrease(s);
+        if (!s.chance && s.decisions.empty()) settleEvents(s);
+        base->settle(s);
+    }
+};
+}
+} // namespace world
+
+std::shared_ptr<const Rules> worldRules() { return std::make_shared<world::WorldRules>(); }
+} // namespace game::campaign

@@ -1,0 +1,221 @@
+#include "internal.hpp"
+
+namespace game::campaign::world {
+namespace {
+
+struct Agreement { Id id, first, second; int from, cost; };
+const Agreement agreements[]={{"nonaggression","japan","ussr",193607,5},
+                                {"molotov","germany","ussr",193901,0}};
+
+bool annexable(const State& s,const Id& who,ZoneId z) {
+    const auto& id=zoneName(s,z);
+    if (who=="germany")
+        return !done(s,"annexation") && in(id,{"land_aut_austria","land_cze_bohemia","land_cze_slovakia"});
+    if (who=="italy") return id=="land_albania";
+    return who=="ussr" && treaty(s,"molotov") &&
+        in(id,{"land_lithuania","land_latvia","land_estonia","land_rom_bessarabia"});
+}
+
+void annexationOrders(const State& s,std::vector<Action>& out) {
+    const auto n=s.currentNation();
+    const auto& who=s.currentNationName();
+    if (s.clock.phase!=Phase::CombatMovement || !in(who,{"germany","italy","ussr"})) return;
+    for (const auto& [id,u]:s.units) {
+        if (u.owner!=n || u.carriedBy || u.movementRemaining.value_or(0)<1 ||
+            !unitClass(s,u,knownUnitClasses(s).land) || u.type==knownUnitTypes(s).militia ||
+            u.commitments.contains(mark::combat_move) || !s.territories.contains(u.zone)) continue;
+        for (const auto dest:mapNeighbors(s,u.zone)) {
+            if (!s.territories.contains(dest) || !annexable(s,who,dest) ||
+                !passableLandBorder(s,u.zone,dest) || mapEdge(s,u.zone,dest)->require("narrow_crossing").asBool()) continue;
+            const auto target=originalNation(s,dest);
+            if (s.territories.at(dest).possessor!=target || !isNeutral(s,target)) continue;
+            out.push_back(choice(s,who,"annex",{{"unit",id},{"zone",zoneName(s,dest)}}));
+        }
+    }
+}
+
+void annex(State& s,const Action& a) {
+    const auto z=zone(s,field(a,"zone"));
+    const auto n=nation(s,a.nation);
+    const auto original=originalNation(s,z);
+    auto& moving=s.units.at(field(a,"unit"));
+    moving.route={moving.zone,z};
+    moving.zone=z; moving.movementRemaining=0; moving.commitments.insert(mark::combat_move);
+    std::set<Id> remove;
+    for (auto& [id,u]:s.units) if (u.zone==z && u.owner==original) {
+        if (a.nation=="germany") {
+            u.owner=n;
+            u.movementRemaining=0;
+        } else remove.insert(id);
+    }
+    removePoliticalUnits(s,remove);
+    s.world["annexed:"+zoneName(s,z)]=num(1);
+    changePossession(s,z,n,PossessionCause::Transfer);
+    if (a.nation=="germany") {
+        used(s,"annexation");
+        raise(s,"great_britain",1); raise(s,"france",1);
+    }
+    if (field(a,"zone")=="land_rom_bessarabia") {
+        auto& romania=s.nations.at(original);
+        romania.controllerNation=nation(s,"germany");romania.player="axis";
+    }
+}
+
+bool validTarget(const State& s,NationId n) {
+    const auto& target=s.nations.at(n);
+    if (target.powerStatus!="minor" || !active(s,n) || target.alliance) return false;
+    if (isNation(s,n,"free_france")) return false;
+    return true;
+}
+
+bool supplied(const State& s,NationId actor,NationId other) {
+    for (auto z:nationFaction(s,other).homeZones)
+        if (s.territories.at(z).possessor==other && lendLeaseSupplyRoute(s,actor,other,z).connected)
+            return true;
+    return false;
+}
+
+void diplomacy(const State& s,std::vector<Action>& out) {
+    const Id who=s.currentNationName();
+    const auto actor=s.currentNation();
+    if (!major(s,actor) || !atWarWithMajor(s,actor)) return;
+    int factories=0,dice=0,count=0;
+    for (const auto& [id,f]:s.facilities) {
+        if (f.type!=knownFacilityTypes(s).major_factory) continue;
+        const auto n=s.territories.at(f.zone).possessor;
+        if (!n || (*n!=actor && !sharesTurn(s,actor,*n))) continue;
+        ++factories;
+        if (!f.damage) ++dice;
+    }
+    const auto usedKey="diplomacy_rolls:"+who;
+    for (const auto& [n,m]:s.nations) if (diplomacyAccess(s,actor,n)) {
+        ++count;
+        if (get(s,usedKey)==0 || count>factories)
+            out.push_back(choice(s,who,"recall_diplomat",{{"target",nationName(s,n)}}));
+    }
+    if (get(s,usedKey)>=dice || count>factories) return;
+    for (const auto& [n,m]:s.nations) {
+        if (!validTarget(s,n) || m.atWarWith.contains(actor)) continue;
+        const auto& target=nationName(s,n);
+        const auto key="diplomacy:"+who+":"+target;
+        if (get(s,key)>=2 || (!get(s,key) && count>=factories) || done(s,key)) continue;
+        if (supplied(s,actor,n)) out.push_back(choice(s,who,"diplomacy",{{"target",target}}));
+    }
+}
+
+void treatyActions(const State& s,std::vector<Action>& out) {
+    for (const auto& p:agreements) {
+        if (date(s)<p.from || !active(s,p.first) || !active(s,p.second) || war(s,p.first,p.second)) continue;
+        for (const Id& from:{p.first,p.second}) {
+            if (!get(s,"signed:"+p.id) && !done(s,"offer:"+p.id+":"+from))
+                out.push_back(choice(s,from,"offer_pact",{{"treaty",p.id},{"to",from==p.first?p.second:p.first}}));
+            if (treaty(s,p.id) && s.nations.at(nation(s,from)).treasury.value_or(0)>=p.cost)
+                out.push_back(choice(s,from,"break_pact",{{"treaty",p.id},{"cost",num(p.cost)}}));
+        }
+    }
+    if (treaty(s,"moscow") && s.nations.at(nation(s,"ussr")).treasury.value_or(0)>=5)
+        out.push_back(choice(s,"ussr","break_pact",{{"treaty","moscow"},{"cost",num(5)}}));
+}
+} // namespace
+
+bool diplomacyAccess(const State& s,NationId actor,NationId other) {
+    auto id=nationName(s,actor);
+    if (commonwealth(id)) id="great_britain";
+    return get(s,"diplomacy:"+id+":"+nationName(s,other))>0 &&
+           validTarget(s,other) && !s.nations.at(actor).atWarWith.contains(other);
+}
+
+void diplomacyIncome(State& s) {
+    const auto& id=s.currentNationName();
+    if (!major(s,s.currentNation())) return;
+    int amount=0;
+    for (const auto& [n,m]:s.nations)
+        if (get(s,"diplomacy:"+id+":"+nationName(s,n))==2 && validTarget(s,n) &&
+            supplied(s,s.currentNation(),n)) ++amount;
+    s.world["diplomacy_income:"+id]=num(amount);
+}
+
+void relationActions(const State& s,std::vector<Action>& out,bool interrupts) {
+    if (interrupts) {
+        treatyActions(s,out);
+        return;
+    }
+    if (!active(s,s.currentNation())) return;
+    annexationOrders(s,out);
+    const auto& id=s.currentNationName();
+    if (s.clock.phase==Phase::Production) {
+        diplomacy(s,out);
+        if (id=="germany" && get(s,"france_fell") && round(s)>get(s,"france_fell") &&
+            round(s)<=get(s,"france_fell")+3 && !done(s,"align"))
+            for (auto name:{"hungary","bulgaria","romania"})
+                if (active(s,name) && !possessedLand(s,nation(s,name)).empty() && !war(s,id,name))
+                    out.push_back(choice(s,id,"align",{{"target",name}}));
+    }
+    if (s.clock.phase==Phase::PlaceUnits && id=="germany" && active(s,"vichy"))
+        out.push_back(choice(s,id,"vichy_income",{{"recipient",get(s,"german_vichy_income")?"vichy":"germany"}}));
+    if (s.clock.phase==Phase::PlaceUnits && !done(s,"brigade") && s.world.contains("spain") &&
+        !get(s,"madrid_lost") &&
+        ((id=="germany" && text(s,"spain")=="spanish_nationalists") ||
+         (id=="ussr" && text(s,"spain")=="spanish_republicans"))) {
+        for (const auto& z:{Id("land_esp_madrid"),zoneName(s,s.politics.capitals.at(s.currentNation()))})
+            if (owns(s,id,z) || owns(s,text(s,"spain"),z)) out.push_back(choice(s,id,"brigade",{{"zone",z}}));
+    }
+}
+
+bool relationAction(State& s,const Action& a) {
+    const auto& who=a.nation;
+    const auto& kind=a.kind;
+    if (kind=="world_annex") annex(s,a);
+    else if (kind=="world_offer_pact") {
+        const auto& to=field(a,"to");
+        const auto& pact=field(a,"treaty");
+        used(s,"offer:"+pact+":"+who);
+        offer(s,to,"treaty_response",{
+            choice(s,to,"accept_pact",{{"treaty",pact},{"from",who}}),
+            choice(s,to,"decline_pact",{{"treaty",pact},{"from",who}})});
+    } else if (kind=="world_accept_pact" || kind=="world_decline_pact") {
+        release(s,a);
+        if (kind=="world_accept_pact") {
+            const auto& pact=field(a,"treaty");
+            s.world["signed:"+pact]=num(1);
+            s.world["pact:"+pact]=num(1);
+        }
+    } else if (kind=="world_break_pact") {
+        const auto& pact=field(a,"treaty");
+        *s.nations.at(nation(s,who)).treasury-=a.parameters.require("cost").asInt();
+        s.world.erase("pact:"+pact);
+    } else if (kind=="world_align") {
+        align(s,field(a,"target"),who); used(s,"align");
+    } else if (kind=="world_vichy_income") {
+        s.world["german_vichy_income"]=num(field(a,"recipient")=="germany");
+    } else if (kind=="world_brigade") {
+        used(s,"brigade");
+        putPieces(s,nation(s,who),zone(s,field(a,"zone")),V(O{{"infantry",num(1)}}),unique(s,"volunteers"));
+    } else if (kind=="world_diplomacy" || kind=="world_recall_diplomat") {
+        const auto& target=field(a,"target");
+        const auto key="diplomacy:"+who+":"+target;
+        if (kind=="world_recall_diplomat") { s.world.erase(key);used(s,key); }
+        else {
+            increment(s,"diplomacy_rolls:"+who); used(s,key);
+            roll(s,who,"diplomacy",1,12,{{"key",key}});
+        }
+    } else if (kind=="world_moscow_treaty" || kind=="world_continue_winter_war") {
+        release(s,a);
+        if (kind=="world_moscow_treaty") {
+            s.world["pact:moscow"]=num(1);
+            s.world["signed:moscow"]=num(1);
+            auto aId=nation(s,"ussr"),bId=nation(s,"finland");
+            s.nations.at(aId).atWarWith.erase(bId); s.nations.at(bId).atWarWith.erase(aId);
+        }
+    } else return successionAction(s,a);
+    return true;
+}
+
+bool relationRoll(State& s,const Id& kind,const V& context,const std::vector<int>& results) {
+    if (kind=="diplomacy") {
+        if (results.front()<=2) increment(s,context.require("key").asString());
+        return true;
+    }
+    return successionRoll(s,kind,context,results);
+}
+} // namespace game::campaign::world

@@ -1,4 +1,5 @@
 #include "game/politics.hpp"
+#include "game/world.hpp"
 #include "game/economy.hpp"
 #include "game/air.hpp"
 #include "game/catalog.hpp"
@@ -176,6 +177,7 @@ void commitDeclaration(State& s,NationId actor,NationId target) {
         s.nations.at(actor).turnFlags[MarkKey(mark::surprise_attack_target, nationName(s,target))]=1;
     }
     warPair(s,actor,target);
+    if (s.isWorld()) world::onDeclaration(s,actor,target);
     // Sharing an alliance alone grants neither passage nor combined defense.
     // Its separate alignment condition is a common Major-Power enemy.
     for(auto& [id,n]:s.nations) {
@@ -346,6 +348,7 @@ bool politicallyFriendly(const State& s,NationId a,NationId b) {
     if(s.politics.chineseTruce&&((a== knownNations(s).ccp&&b== knownNations(s).kmt)||(a== knownNations(s).kmt&&b== knownNations(s).ccp)))return true;
     const auto& first=s.nations.at(a);const auto& second=s.nations.at(b);
     if(first.atWarWith.contains(b))return false;
+    if (s.isWorld() && world::allies(s,a,b)) return true;
     if(controlledBy(s,a,b)||controlledBy(s,b,a))return false; // control grants named permissions, not alignment
     if(first.alliance!=second.alliance||!first.alliance)return false;
     // Ordinary minor alignment incorporates that nation; it does not create a
@@ -523,10 +526,15 @@ void changePossession(State& s,ZoneId zone,NationId recipient,PossessionCause ca
     require(s.nations.contains(recipient)&&!s.politics.surrendered.contains(recipient),"Invalid possession recipient");
     auto& territory=s.territories.at(zone);const auto old=territory.possessor;
     if(old==recipient)return;
-    if(old&&s.politics.capitals.contains(*old)&&s.politics.capitals.at(*old)==zone&&s.nations.at(*old).treasury)s.nations.at(*old).treasury=0;
+    if(old&&s.politics.capitals.contains(*old)&&s.politics.capitals.at(*old)==zone&&s.nations.at(*old).treasury) {
+        if (s.isWorld() && isNation(s,old,"france") && !world::get(s,"france_fell"))
+            s.world["french_treasury"]=world::num(*s.nations.at(*old).treasury);
+        s.nations.at(*old).treasury=0;
+    }
     territory.possessor=recipient;territory.flags[mark::last_possession_change_turn]=static_cast<int>(s.clock.playerTurnSerial);
     territory.flags.erase(mark::aligned_turn);  // Captured or given after aligning: no longer just aligned.
     if(old)pruneCapitalChoices(s,*old,zone);
+    if(s.isWorld()) world::tookLand(s,zone,old,recipient,cause);
     if(cause==PossessionCause::Capture||cause==PossessionCause::Liberation) {
         reconcileCapturedFacilities(s,zone,old.value_or(recipient),recipient);
         std::set<Id> removed;
@@ -604,6 +612,7 @@ PoliticalPermission mayDeclareWar(const State& s,NationId actor,NationId target,
         for(const auto& [id,u]:s.units)if(u.owner==target&&s.territories.contains(u.zone))present=present||chineseHomeCountry(s,u.zone);
         return {present,present?"":"Target has no presence in Chinese Home Country"};
     }
+    if (s.isWorld() && actor!=known.dadao) return world::permission(s,actor,target,mode);
     if(actor== knownNations(s).japan)return {true,{}};
     if(actor==known.dadao&&chinese(s,target))return {mode==DeclarationMode::LandAttack,"Dadao Chinese attack exception"};
     return {false,"Controlled minors cannot initiate a new war"};
@@ -621,7 +630,8 @@ bool invadesChina(const State& s,NationId attacker,ZoneId zone) {
 }
 bool landAttackedByPartner(const State& s,NationId attacker,ZoneId zone) {
     const MarkKey key(mark::land_attack,zoneName(s,zone));
-    for(const auto& [id,n]:s.nations)if(id!=attacker&&marked(n.turnFlags,key))return true;
+    for(const auto& [id,n]:s.nations)if(id!=attacker&&marked(n.turnFlags,key)&&
+        !(s.isWorld() && world::sharesTurn(s,attacker,id)))return true;
     return false;
 }
 void noteLandAttack(State& s,NationId attacker,ZoneId zone) {
@@ -661,6 +671,11 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
         }
     }
     if(isNation(s, defender, "dadao")&&!chinese(s,attacker))s.politics.pending["dadao_attacked_by"]=V(nationName(s,attacker));
+    if (s.isWorld() && attacker==knownNations(s).japan && !atWarWithMajor(s,attacker) &&
+            world::get(s,"oil_turn")!=s.clock.roundIndex+1) {
+        s.world["oil_turn"]=world::num(s.clock.roundIndex+1);
+        s.world["oil_lost"]=world::num(std::min(3,world::get(s,"oil_lost")+1));
+    }
     if(invasion) {
         s.politics.foreignChinaWarPending=true;s.politics.chinaInvader=attacker;
         if(newChinaDeclaration)s.politics.pending["truce_foreign_declaration"]=V(true);

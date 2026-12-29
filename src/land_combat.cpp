@@ -1,4 +1,5 @@
 #include "game/land_combat.hpp"
+#include "game/world.hpp"
 #include "game/air.hpp"
 #include "game/movement.hpp"
 #include "game/naval.hpp"
@@ -144,6 +145,7 @@ bool city(const State &s, ZoneId zone) {
 bool fortBorder(const State &s, const FacilityState &f, ZoneId fromZone) {
     if (f.type != knownFacilityTypes(s).fortification || f.damage || marked(f.flags, mark::under_construction) || !fromZone.valid())
         return false;
+    if (s.isWorld() && world::protectedZone(s,f.zone)) return true;
     const auto &from = zoneName(s, fromZone);
     if (marked(f.flags, MarkKey(mark::border, from)))
         return true;

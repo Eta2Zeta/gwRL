@@ -1,5 +1,6 @@
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
+#include "game/world.hpp"
 #include "game/movement.hpp"
 #include "game/politics.hpp"
 
@@ -162,6 +163,7 @@ bool lendLeasePermitted(const State &s, NationId sender, NationId recipient) {
         for (const auto &enemy : s.nations.at(recipient).atWarWith)
             if (s.nations.at(enemy).alliance == n.alliance)
                 return false;
+    if (s.isWorld()) return world::lendLease(s,sender,recipient);
     if (sender == knownNations(s).japan && recipient == knownNations(s).dadao && controlledBy(s, recipient, sender))
         return true;
     if (sender != knownNations(s).japan && sender != knownNations(s).kmt && sender != knownNations(s).ccp)
@@ -178,7 +180,9 @@ std::vector<Action> lendLeaseActions(const State &s) {
         for (const auto &[recipient, r] : s.nations)
             if (lendLeasePermitted(s, sender, recipient) &&
                 !value(n.turnFlags, MarkKey(mark::lease_declared, nationName(s, recipient)))) {
-                for (const auto &[id, p] : s.construction)
+                const bool spainUpgrade = s.isWorld() && n.alliance=="allies" &&
+                    nationName(s,recipient).starts_with("spanish_") && !s.world.contains("spain");
+                if (!spainUpgrade) for (const auto &[id, p] : s.construction)
                     if (p.owner == sender && ready(p) && !value(p.flags, mark::national_objective_award) &&
                         !marker(p.flags, mark::lend_to) && !marker(p.flags, mark::target) &&
                         !value(p.flags, mark::unit_upgrade) && !value(p.flags, mark::facility_upgrade) &&
@@ -189,6 +193,7 @@ std::vector<Action> lendLeaseActions(const State &s) {
                                              {{"project", V(id)}, {"recipient", V(nationName(s, recipient))}}));
                 if (n.treasury && *n.treasury >= 2)
                     out.push_back(action(s, "economy_lease_upgrade", {{"recipient", V(nationName(s, recipient))}}));
+                if (spainUpgrade) continue;
                 for (const auto &[id, f] : s.facilities)
                     if (s.territories.at(f.zone).possessor == recipient && f.damage > 0 && n.treasury &&
                         *n.treasury >= f.damage)

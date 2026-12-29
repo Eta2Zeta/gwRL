@@ -13,6 +13,11 @@ endif()
 add_library(gw_engine STATIC
     src/campaign_runtime.cpp
     src/world/setup.cpp
+    src/world/succession.cpp
+    src/world/diplomacy.cpp
+    src/world/relations.cpp
+    src/world/economy.cpp
+    src/world/production.cpp
     src/world/catalog.cpp
     src/world/rules.cpp
     src/campaign_audit.cpp

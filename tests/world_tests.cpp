@@ -72,6 +72,134 @@ void riverChoice(State s, bool continuous) {
           "Single river link rejected");
 }
 
+Action matching(const std::vector<Action>& menu, const Id& kind, const Id& who="", const O& params={}) {
+    for (const auto& a:menu) {
+        if (a.kind!=kind || (!who.empty() && a.nation!=who)) continue;
+        bool ok=true;
+        for(const auto& [k,v]:params)
+            if (!a.parameters.find(k) || canonicalJson(a.parameters.require(k))!=canonicalJson(v)) ok=false;
+        if (ok) return a;
+    }
+    throw std::runtime_error("No "+who+" "+kind+" "+canonicalJson(V(params)));
+}
+
+void play(Engine& e,const Id& kind,const Id& who="",const O& params={}) {
+    e.step(matching(*e.legalActionMenu(),kind,who,params));
+}
+void interrupt(Engine& e,const Id& kind,const Id& who,const O& params={}) {
+    e.interrupt(matching(*e.legalInterruptMenu(),kind,who,params));
+}
+void moveClock(State& s,int r,int turn,Phase phase=Phase::Production) {
+    s.clock.roundIndex=s.clock.completedRounds=r;
+    s.clock.nationIndex=turn;
+    s.clock.phase=phase;
+    s.clock.playerTurnSerial=r*9+turn;
+    for (int i=0;i<9;++i) s.completedTurns[s.definition->turnNations.at(i)]=r+(i<turn);
+    s.captureTurnStart();
+}
+
+void accountsAndResearch(State s) {
+    check(evaluateIncome(s,nationNumber(s,"ussr")).total==4,"Soviet peacetime income");
+    check(evaluateIncome(s,nationNumber(s,"japan")).total==19,"Japan starts with oil trade");
+    check(!mayDeclareWar(s,nationNumber(s,"usa"),nationNumber(s,"germany")).allowed,"Unmobilized USA declared war");
+    moveClock(s,0,4);
+    worldRules()->beginTurn(s);
+    Engine e(s,worldRules(),14);
+    const auto tech="improved_logistics";
+    e.setDiceTapeForTesting({1});
+    play(e,"economy_research","great_britain",{{"technology",tech}});
+    e.resolveChance();
+    for (auto name:{"great_britain","fec","anzac"}) {
+        auto key=nationNumber(s,name);
+        check(e.state().nations.at(key).technologyStages.at(technologyNumber(s,tech))==1,"Shared technology missing");
+    }
+    play(e,"economy_finish_research","great_britain");
+    play(e,"economy_purchase","fec",{{"row","fec_major_gurkha"}});
+    play(e,"economy_purchase","anzac",{{"row","anzac_major_infantry"}});
+    check(e.state().nations.at(nationNumber(s,"fec")).treasury==1,"Indian purchase charged to wrong account");
+    check(e.state().nations.at(nationNumber(s,"anzac")).treasury==0,"Australian purchase charged to wrong account");
+    check(e.state().nations.at(nationNumber(s,"great_britain")).treasury==11,"Treasuries were combined");
+    for(int i=0;i<4;++i) play(e,"end_phase");
+    play(e,"economy_place","fec",{{"zone","land_india_bengal"}});
+    play(e,"economy_place","anzac",{{"zone","land_aus_sydney"}});
+    for (int i=0;i<2;++i) play(e,"economy_place","great_britain");
+    play(e,"end_phase");
+    check(e.state().currentNationName()=="france","Shared turn did not advance to France");
+    check(e.state().nations.at(nationNumber(s,"fec")).treasury==6 &&
+          e.state().nations.at(nationNumber(s,"anzac")).treasury==3 &&
+          e.state().nations.at(nationNumber(s,"great_britain")).treasury==22,"Commonwealth income collection");
+}
+
+void politicsAndControl(const State& s) {
+    auto game=Engine::start(s,worldRules(),9);
+    interrupt(game,"world_offer_pact","ussr",{{"to","japan"}});
+    play(game,"world_accept_pact","japan");
+    const auto ussr=nationNumber(s,"ussr"),japan=nationNumber(s,"japan");
+    check(!mayDeclareWar(game.state(),japan,ussr).allowed,"Pact did not prevent war");
+    interrupt(game,"world_break_pact","japan");
+    check(game.state().nations.at(japan).treasury==11 && mayDeclareWar(game.state(),japan,ussr).allowed,
+          "Breaking Japanese-Soviet pact");
+    play(game,"economy_finish_research");
+    play(game,"end_phase");
+    play(game,"world_annex","germany",{{"zone","land_aut_austria"}});
+    auto austria=zoneNumber(s,"land_aut_austria");
+    check(game.state().territories.at(austria).possessor==nationNumber(s,"germany"),"Austrian annexation failed");
+    check(income(game.state(),"great_britain")==12 && income(game.state(),"france")==7,"Annexation raises incomes");
+    for (const auto& a:game.legalActions()) check(a.kind!="world_annex","Two German annexations on one turn");
+    auto mid=game.state();
+    declareWar(mid,nationNumber(s,"germany"),nationNumber(s,"poland"),DeclarationMode::LandAttack);
+    auto poland=nationNumber(s,"poland");
+    check(politicalPlayer(mid,poland)=="allies" && !mid.nations.at(poland).controllerNation,"Early neutral control");
+    worldRules()->settle(mid);
+    Engine during(mid,worldRules(),1);
+    during.setDiceTapeForTesting({1,1,2,2});
+    during.resolveChance();
+    during.resolveChance();
+    check(income(during.state(),"great_britain")==14 && income(during.state(),"france")==11,"Immediate income rolls");
+    play(during,"end_phase");
+    play(during,"end_phase");
+    check(controlledBy(during.state(),poland,nationNumber(s,"great_britain")),"Control not assigned after combat");
+    interrupt(during,"politics_declare_war","germany",{{"target","great_britain"}});
+    check(income(during.state(),"great_britain")==25 && income(during.state(),"france")==18 &&
+          income(during.state(),"anzac")==7 && income(during.state(),"usa")==11,"War did not mobilize the West");
+    check(during.state().territories.at(zoneNumber(s,"land_pol_warsaw")).possessor==nationNumber(s,"great_britain"),
+          "Poland did not align after a common war");
+    auto japanTurn=s;
+    moveClock(japanTurn,0,3);
+    declareWar(japanTurn,japan,nationNumber(s,"usa"),DeclarationMode::MajorPowerDeclaration);
+    check(income(japanTurn,"usa")==63 && japanTurn.construction.size()==20,
+          "Japan-USA war did not trigger mobilization or conditional carriers");
+}
+
+void frenchSurrender(State s) {
+    auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france");
+    moveClock(s,0,0,Phase::Combat);
+    declareWar(s,germany,france,DeclarationMode::MajorPowerDeclaration);
+    changePossession(s,zoneNumber(s,"land_fra_paris"),germany,PossessionCause::Capture);
+    auto rules=worldRules();
+    rules->settle(s);
+    while (s.chance && s.chance->purpose=="world_income") {
+        Engine temp(s,rules,1);
+        temp.resolveChance();
+        s=temp.state();
+    }
+    check(s.chance && s.chance->purpose=="world_french_surrender","Missing French succession roll");
+    Engine game(s,rules,45);
+    game.setDiceTapeForTesting(std::vector<int>(s.chance->dice.size(),9));
+    auto resumed=Engine::restore(s.definition,rules,game.serialize());
+    game.resolveChance();resumed.resolveChance();
+    check(game.serialize()==resumed.serialize(),"France surrender replay diverged");
+    auto vichy=nationNumber(s,"vichy"),free=nationNumber(s,"free_france");
+    check(game.state().nations.at(germany).treasury==26,"French cash was lost");
+    check(game.state().territories.at(zoneNumber(s,"land_cochinchina")).possessor==nationNumber(s,"japan"),
+          "Indochina grouping missed");
+    check(game.state().territories.at(zoneNumber(s,"land_fra_southern_france")).possessor==vichy &&
+          game.state().territories.at(zoneNumber(s,"land_french_guiana")).possessor==free,"French territorial split");
+    play(game,"world_capital","free_france");
+    check(game.state().politics.capitals.contains(free),"Free French capital missing");
+}
+
+
 void choices(const State& s) {
     auto changed=loadWorld(directory,{{"land_fiji","great_britain"},{"australia","separate"},{"rivers","continuous"}});
     check(originalNation(changed,zoneNumber(changed,"land_fiji"))==nationNumber(changed,"great_britain"),
@@ -91,6 +219,9 @@ int main() {
         auto s=loadWorld(directory);
         setupAndRestore(s);
         choices(s);
+        accountsAndResearch(s);
+        politicsAndControl(s);
+        frenchSurrender(s);
         std::cout<<"World tests passed\n";
     } catch (const std::exception& ex) {
         std::cerr<<ex.what()<<'\n';

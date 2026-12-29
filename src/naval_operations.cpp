@@ -2,6 +2,7 @@
 #include "game/catalog.hpp"
 #include "game/land_combat.hpp"
 #include "game/naval.hpp"
+#include "game/world.hpp"
 #include "game/politics.hpp"
 
 #include <algorithm>
@@ -354,7 +355,7 @@ void rollShore(State &s, BattleState &b) {
   const auto water = b.data.require("sea").asString();
   for (const auto &[id, f] : s.facilities)
     if (f.zone == b.zone && f.type == knownFacilityTypes(s).fortification && !f.damage &&
-        flag(f.flags, MarkKey(mark::border, water)))
+        ((s.isWorld() && world::protectedZone(s,f.zone)) || flag(f.flags, MarkKey(mark::border, water))))
       fort = true;
   std::set<Id> attackingShips;
   for (const auto &v : b.data.require("bombarding").asArray()) {
@@ -382,7 +383,7 @@ void rollShore(State &s, BattleState &b) {
   for (auto &[id, f] : s.facilities)
     if (f.zone == b.zone && f.type == knownFacilityTypes(s).coastal_artillery && !f.damage) {
       bool border =
-          flag(f.flags, MarkKey(mark::border, water));
+          ((s.isWorld() && world::protectedZone(s,f.zone)) || flag(f.flags, MarkKey(mark::border, water)));
       if (const auto *metadata = s.definition->geography.find("facilities"))
         if (const auto *entry = metadata->find(id))
           if (const auto *access = entry->find("sea_accesses"))

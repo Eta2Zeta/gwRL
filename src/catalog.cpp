@@ -1,4 +1,6 @@
 #include "game/catalog.hpp"
+#include "game/movement.hpp"
+#include "game/world.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -229,11 +231,17 @@ Eligibility Catalog::placementEligibility(const Id& id,const CatalogContext& c) 
 std::vector<BuildChartRow> Catalog::purchaseOptions(const CatalogContext& c) const {std::vector<BuildChartRow> out;for(const auto& [id,r]:rows_)if(purchaseEligibility(id,c).allowed)out.push_back(r);return out;}
 std::vector<PriceOption> Catalog::priceOptions(const Id& id,const CatalogContext& c) const {
     const auto& r=row(id);if(!purchaseEligibility(id,c).allowed)return {};std::vector<PriceOption> out;
-    const bool naval=r.type.isUnit()&&unit(r.type.unit()).classes.contains(knownUnitClasses_.naval);if(!c.technologies.contains(knownTechnologies_.improved_construction)||(!naval&&!r.type.isFacility())){out.push_back({"printed",r.purchaseCosts});return out;}
+    auto costs=r.purchaseCosts;
+    const bool naval=r.type.isUnit()&&unit(r.type.unit()).classes.contains(knownUnitClasses_.naval);
+    if (r.type.isUnit() && r.kind=="purchase" &&
+        (flag(c,"first_soviet_war_production") ||
+         (flag(c,"capital_ship_discount") && unit(r.type.unit()).classes.contains(knownUnitClasses_.capital_ship))))
+        for (auto& cost:costs) cost=std::max(0,cost-1);
+    if(!c.technologies.contains(knownTechnologies_.improved_construction)||(!naval&&!r.type.isFacility())){out.push_back({"printed",costs});return out;}
     // The discount replaces the printed price: that would buy the same thing on
     // the same schedule for more (user decision, 5 November 2026).
-    auto reduced=r.purchaseCosts;for(int& n:reduced)n=std::max(0,n-1);out.push_back({"improved_construction_discount",reduced});
-    if(r.purchaseCosts.size()>=2) {auto combined=r.purchaseCosts;combined[0]+=combined[1];combined.erase(combined.begin()+1);out.push_back({"improved_construction_combine",combined});}return out;
+    auto reduced=costs;for(int& n:reduced)n=std::max(0,n-1);out.push_back({"improved_construction_discount",reduced});
+    if(costs.size()>=2) {auto combined=costs;combined[0]+=combined[1];combined.erase(combined.begin()+1);out.push_back({"improved_construction_combine",combined});}return out;
 }
 std::vector<CatalogUpgrade> Catalog::automaticConversions(UnitTypeId type,const CatalogContext& c) const {
     const auto& u=unit(type);std::vector<CatalogUpgrade> out;
@@ -263,6 +271,19 @@ CatalogContext buildContext(const State& state,NationId owner,std::optional<Zone
     else c.flagSources={&n.turnFlags,&n.gameFlags,&state.flags};
     c.flags["owner_is_major_power"]=n.powerStatus=="major";
     if(zone) {const auto& faction=nationFaction(state,owner);const bool home=faction.homeCountryKnown&&faction.homeZones.contains(*zone);c.flags["movement_starts_in_owner_home_country"]=home;c.flags["movement_ends_in_owner_home_country"]=home;}
+    if (copyFlags && state.isWorld()) {
+        if (c.nation=="kmt") c.flags["kmt_burma_road"]=burmaRoadOpen(state);
+        if (c.nation=="ccp") {
+            for (const auto& [z,t]:state.territories)
+                if (t.possessor==owner && ccpSovietRailConnected(state,z)) {
+                    c.flags["ccp_soviet_rail_production"]=true;
+                    break;
+                }
+        }
+        c.flags["first_soviet_war_production"]=c.nation=="ussr" &&
+            world::get(state,"motherland")==state.clock.roundIndex+1;
+        c.flags["capital_ship_discount"]=world::get(state,"discount:"+c.nation);
+    }
     if(!state.nations.contains(knownNations(state).ussr))c.disabledFlags.insert("ccp_soviet_rail_production");
     // These source predicates cannot be satisfied by a generic supply flag in
     // the closed theatre. Geography/rail path evaluation belongs to the politics and movement modules.

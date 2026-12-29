@@ -53,6 +53,7 @@ bool hostile(const State &s, NationId nation, NationId other) {
 }
 bool logisticsFriendly(const State &s, NationId nation, NationId owner) {
   return nation == owner || politicallyFriendly(s, nation, owner) ||
+         (s.isWorld() && world::diplomacyAccess(s,nation,owner)) ||
          controlledBy(s, owner, nation);
 }
 bool hostileFighterAt(const State &s, NationId nation, ZoneId zone) {
@@ -82,7 +83,9 @@ bool restrictedTerrain(const std::set<Id> &t) {
   return false;
 }
 bool inHome(const State &s, NationId nation, ZoneId zone) {
-  return nationFaction(s, nation).homeZones.contains(zone);
+  return nationFaction(s, nation).homeZones.contains(zone) ||
+      (s.isWorld() && !nationFaction(s,nation).homeZones.empty() &&
+       s.politics.capitals.contains(nation) && s.politics.capitals.at(nation)==zone);
 }
 bool damagedThisTurn(const State &s, const Id &id) {
   auto i = s.flags.find(MarkKey(mark::logistics_damaged_turn, id));
@@ -154,7 +157,8 @@ bool opposingFortification(const State &s, NationId nation, ZoneId from,
     return false;
   for (const auto &[id, f] : s.facilities)
     if (f.zone == to && f.type == knownFacilityTypes(s).fortification) {
-      if (truth(node(s, to), "is_city") || flag(f.flags, MarkKey(mark::border, zoneName(s, from))))
+      if (truth(node(s, to), "is_city") || (s.isWorld() && world::protectedZone(s,to)) ||
+          flag(f.flags, MarkKey(mark::border, zoneName(s, from))))
         return true;
       const auto *metadata = s.definition->geography.find("facilities");
       const auto *spec = metadata ? metadata->find(id) : nullptr;
@@ -275,7 +279,7 @@ bool movementController(const State &s, NationId nation) {
                mark::direct_axis_control_after_japan_surrender));
 }
 bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
-  if (!s.territories.contains(zone))
+  if (!s.territories.contains(zone) || (s.isWorld() && !world::canEnter(s,nation,zone,combat)))
     return false;
   const auto owner = s.territories.at(zone).possessor;
   if (owner && (*owner == nation || politicallyFriendly(s, nation, *owner)))
@@ -285,7 +289,8 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
   // The holder must be an enemy already, or one this attack may declare war
   // on; a controlled minor power may declare war on nobody (RB 4.5).
   if (owner && !hostile(s, nation, *owner) &&
-      (controlledBy(s, nation, s.currentNation()) ||
+      ((controlledBy(s, nation, s.currentNation()) &&
+          !(s.isWorld() && world::commonwealth(s,nation))) ||
        !mayDeclareWar(s, nation, *owner, DeclarationMode::LandAttack).allowed))
     return false;
   // An attack on land that was Chinese at the start also declares war on all
@@ -295,6 +300,7 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
 }
 bool aircraftFlightAccess(const State &s, NationId nation, ZoneId zone,
                           bool combat) {
+  if (s.isWorld() && !world::canEnter(s,nation,zone,combat)) return false;
   if (!chineseMovementAllowed(s, nation, zone))
     return false;
   if (!s.territories.contains(zone)) {
@@ -1115,7 +1121,7 @@ bool burmaRoadOpen(const State &s, bool ledo) {
   const auto yunnan = findZone(s, "land_china_yunnan");
   const auto y = yunnan ? s.territories.find(*yunnan) : s.territories.end();
   return y != s.territories.end() && isNation(s, y->second.possessor, "kmt") &&
-         allied("land_burma") && (!ledo || allied("land_bengal"));
+         allied("land_burma") && (!ledo || allied(s.isWorld() ? "land_india_bengal" : "land_bengal"));
 }
 bool ccpSovietRailConnected(const State &s, ZoneId zone) {
   if (!s.nations.contains(knownNations(s).ussr) || !s.territories.contains(zone) ||

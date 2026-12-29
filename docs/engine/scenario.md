@@ -1,7 +1,8 @@
 # The campaign the engine plays
 
-The engine plays one scenario: the Japan–China theatre of Global War 1936,
-from July 1936 to July 1941, cut out of the game's world map. This page says
+Training uses the Japan–China theatre of Global War 1936 from July 1936
+to July 1941. [World play](../../game_content/scenarios/world_1936/README.md)
+uses the full board with its own setup and calendar. This page says
 what is in it at the start and where each part of it is stored. The reasons for
 what the scenario includes and leaves out are in the
 [approved scenario decisions](../plans/japan_china_full_rules_plan.md#approved-scenario-decisions).

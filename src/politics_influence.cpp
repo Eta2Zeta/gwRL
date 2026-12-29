@@ -125,7 +125,9 @@ bool recruitmentAvailable(const State& state, NationId minor) {
 int recruitmentThreshold(const State& state, NationId minor) {
     int count = 0;
     for (const auto& zone : possessedLand(state, minor))
-        if (minor == knownNations(state).ccp || !offshore(state, zone)) ++count;
+        if (minor == knownNations(state).ccp || !offshore(state, zone) ||
+            (state.isWorld() && nationName(state,minor).starts_with("spanish_") &&
+             !state.world.contains("spain"))) ++count;
     return count;
 }
 
@@ -154,7 +156,9 @@ bool unfinishedShip(const State& state, const BuildProject& project, NationId mi
 std::vector<Action> recruitmentChoices(const State& state, NationId minor) {
     std::vector<Action> choices;
     const auto zones = recruitmentZones(state, minor);
-    for (const auto& zone : zones) choices.push_back(politicalAction(state, minor,
+    const bool vichy=state.isWorld() && isNation(state,minor,"vichy");
+    for (const auto& zone : zones) if (!vichy || mapNode(state,zone).require("ipp_value").asInt()>0)
+        choices.push_back(politicalAction(state, minor,
         "recruitment_place_infantry", V(O{{"beneficiary", V(nationName(state, minor))}, {"zone", V(zoneName(state, zone))}})));
     // The two militia may be split. These are recruitment pieces, so purchased
     // militia's per-zone placement quota does not consume or limit them (RB79).
@@ -201,7 +205,8 @@ void applyRecruitmentChoice(State& state, const Action& action) {
     state.decisions.pop_back();
     erasePoliticalContinuation(state, decision.continuation);
     if (action.kind == "recruitment_place_infantry") {
-        addPoliticalUnit(state, minor, "infantry", zoneNumber(state, action.parameters.require("zone").asString()));
+        addPoliticalUnit(state, minor, state.isWorld() && isNation(state,minor,"vichy") ? "foreign_legion" : "infantry",
+                         zoneNumber(state, action.parameters.require("zone").asString()));
     } else if (action.kind == "recruitment_place_militia") {
         const auto& zones = action.parameters.require("zones").asArray();
         require(zones.size() == 2, "Recruitment requires exactly two militia");

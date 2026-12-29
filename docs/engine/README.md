@@ -1,9 +1,9 @@
 # The rules engine
 
-The engine plays the 1936–1941 Japan–China campaign of the board game Global
-War 1936, by the printed rules of version 4.3 and the rulings recorded for this
-project. It is a C++ library (`include/game/`, `src/`), and Python reaches it as
-`gwrl_cpp.CampaignEnv`.
+The C++ engine in `include/game/` and `src/` serves the Japan–China training
+campaign and the [world scenario](../../game_content/scenarios/world_1936/README.md).
+This page describes the regional game played through `gwrl_cpp.CampaignEnv`.
+Both use the v4.3 combat, movement and production modules.
 
 Three things hold everywhere in it:
 
