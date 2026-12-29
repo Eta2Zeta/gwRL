@@ -45,6 +45,7 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 | WG-046 | Queensland’s anchor is east of Cape York in P64. [Istanbul’s shipyard](https://discord.com/channels/876158750870863964/1409991574292795392/1444808578501181582) faces M10. The Southern England seaplane base straddles A6 and A23. Donets-Kuban has the M11 seaplane base. Two broad-gauge tracks reach Western Kazakhstan’s Caspian port. |
 | WG-047 | A24 and M12 each contain a whole convoy, capped at 2 US and 1 Soviet IPP respectively. The separate Baku–Turkmenistan dashes lack a roundel (RB §1.5 p10). |
 | WG-048 | Follow the [sea dividers](../../../game_content/maps/authoring/global_review.json) to the shore. Normandy separates A22 and A29. M4 meets M7 west of Crete. Angola reaches A51 and A53 without a port. The Java crossing enters P60 beyond the island itself. |
+| WG-049 | The [crossing diamonds](../../../game_content/maps/authoring/geographic_features.json) give capacities. The dotted line touches three seas at Java and South Sakhalin, only one at Gibraltar. [Ship routes](../../rules/naval_geography.md) use the actual channel. |
 | EA-363 | The board shows no direct rail from Peloponnese to Thessaly, Ivory Coast to French Sudan, or Bechuanaland to Cape Town. Both Northern Ireland crossings lie in A17 and each carries two units. |
 | EA-364 | The Sahara and Pripet Marshes block specific borders. The printed Southern Belorussia–Western Ukraine railway works while intact ([RCL-039](../../../game_content/rules/clarifications.md#rcl-039-strategic-rail-movement-across-impassable-terrain)). |
 | EA-365 | Use the 1936 Spanish Nationalist and Republican roundels. Madrid is Republican and the Balearics Nationalist (RB §0.2 p7, neutral setup p2). |
@@ -61,6 +62,3 @@ These checks belong to the map audit. Codex checks the board, rules and
 filling a gap. The owner has no decision to make here.
 
 - **Rail regions.** Panama and some islands lack a clear rail region.
-- **Naval paths.** Check whether ships must cross a printed narrow-crossing
-  line to reach a port or another sea.
-  [Two campaign crossings](../../rules/naval_geography.md) have documented bypasses.

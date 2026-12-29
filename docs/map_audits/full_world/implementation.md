@@ -19,9 +19,8 @@ A scenario supplies actual possession and relocated capitals.
 
 The [naval inventory](../../../game_content/maps/authoring/naval_facilities.json)
 locates 209 symbols. A facility can serve several coasts. The graph also
-records 18 convoy lines,
-25 narrow crossings with capacity and blocking seas, eight passages, four
-exceptional routes and the Queensland landing restrictions. The
+records 18 convoy lines, 25 [narrow crossings](../../rules/naval_geography.md),
+eight passages, four exceptional routes and the Queensland landing restrictions. The
 [Japan–China campaign](../../../game_content/scenarios/japan_china_1936/README.md)
 uses a closed selection of these zones and connections.
 

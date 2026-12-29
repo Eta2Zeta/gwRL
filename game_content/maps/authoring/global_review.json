@@ -40181,6 +40181,10 @@
     "WG-048": {
       "status": "implemented",
       "reason": "Trace the printed sea dividers to their endpoints. A border needs a segment of open water or shoreline. An intervening cape can separate seas even when their dividers line up."
+    },
+    "WG-049": {
+      "status": "implemented",
+      "reason": "Trace the 25 printed narrow crossings. Keep land capacity, blocking seas and unavoidable ship paths separate (RB §§1.9, 13.2.7)."
     }
   },
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24"

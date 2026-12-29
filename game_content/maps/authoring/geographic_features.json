@@ -26,7 +26,7 @@
       }
     ],
     "excluded_findings": [],
-    "uncertainties": "Unassigned rail regions and naval paths across narrow crossings remain open."
+    "uncertainties": "See the rail region review for unassigned regions."
   },
   "convoy_lines": [
     {
@@ -1000,69 +1000,6 @@
       }
     }
   ],
-  "narrow_crossing_blocker_updates": [
-    {
-      "land_ids": [
-        "land_can_baffin_island",
-        "land_can_district_of_keewatin"
-      ],
-      "blocking_sea_ids": [
-        "sea_a1"
-      ],
-      "finding_ids": [
-        "WG-016"
-      ]
-    },
-    {
-      "land_ids": [
-        "land_can_labrador",
-        "land_can_newfoundland"
-      ],
-      "blocking_sea_ids": [
-        "sea_a15",
-        "sea_a18"
-      ],
-      "finding_ids": [
-        "WG-017"
-      ]
-    },
-    {
-      "land_ids": [
-        "land_can_newfoundland",
-        "land_can_st_pierre_island"
-      ],
-      "blocking_sea_ids": [
-        "sea_a18"
-      ],
-      "finding_ids": [
-        "WG-018"
-      ]
-    },
-    {
-      "land_ids": [
-        "land_gbr_northern_ireland",
-        "land_gbr_northern_england"
-      ],
-      "blocking_sea_ids": [
-        "sea_a17"
-      ],
-      "finding_ids": [
-        "EA-516"
-      ]
-    },
-    {
-      "land_ids": [
-        "land_gbr_northern_ireland",
-        "land_gbr_scotland"
-      ],
-      "blocking_sea_ids": [
-        "sea_a17"
-      ],
-      "finding_ids": [
-        "EA-516"
-      ]
-    }
-  ],
   "coast_restrictions": [
     {
       "id": "reef_queensland_p64",
@@ -1168,7 +1105,354 @@
     }
   ],
   "deferred_schema_fields": {
-    "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
-    "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced."
-  }
+    "rail_region_membership": "See rail_regions.json. No region is inferred from possession."
+  },
+  "narrow_crossing_source": {
+    "path": "game_content/maps/gw36map_full.png",
+    "rectangle": "[left, top, right, bottom] in board pixels. Diamond centers are [x, y] from the upper left.",
+    "rule": "RB §1.9 p16 and §13.2.7 p98. The diamond gives capacity. All seas touched by the dotted line can block land movement.",
+    "naval_transit_paths": "Bidirectional physical intersections from open water to open water across one border or to a printed facility within one sea. Include a line only if no route of the same length avoids it. A path may intersect multiple lines. An empty list means no required intersection. No movement or fire permission is granted."
+  },
+  "narrow_crossings": [
+    {
+      "land_ids": ["land_british_malaya", "land_sumatra"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p50"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_i12", "sea_p50"]
+        }
+      ],
+      "rectangle": [6190, 2910, 6920, 3690],
+      "note": "The line lies southeast of the I12 divider. The Singapore dockyard and Sumatra port both open into outer P50 (RB §13.2.7 p98).",
+      "finding_ids": ["AP-064"],
+      "diamond_center": [6605, 3437]
+    },
+    {
+      "land_ids": ["land_can_baffin_island", "land_can_district_of_keewatin"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_a1"],
+      "naval_transit_paths": [],
+      "rectangle": [0, 0, 1280, 1130],
+      "note": "The A2 exit lies east of Baffin, clear of the channel between the northern islands.",
+      "finding_ids": ["WG-016"],
+      "diamond_center": [549, 173]
+    },
+    {
+      "land_ids": ["land_can_labrador", "land_can_newfoundland"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_a15", "sea_a18"],
+      "naval_transit_paths": [],
+      "rectangle": [730, 750, 1670, 1660],
+      "note": "A15 and A18 share open water east of Newfoundland. The southern approach to Quebec remains in A18.",
+      "finding_ids": ["WG-017"],
+      "diamond_center": [1316, 1168]
+    },
+    {
+      "land_ids": ["land_can_newfoundland", "land_can_st_pierre_island"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_a18"],
+      "naval_transit_paths": [],
+      "rectangle": [762, 1070, 1600, 1730],
+      "note": "A18 continues south of St. Pierre to the Gulf of St. Lawrence.",
+      "finding_ids": ["WG-018"],
+      "diamond_center": [1210, 1437]
+    },
+    {
+      "land_ids": ["land_denmark", "land_swe_gotaland"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_a12"],
+      "naval_transit_paths": [],
+      "rectangle": [2660, 580, 3560, 1190],
+      "note": "The line is south of the Danish Straits border. A ship can pass west of the Danish island within A12. Strait control still applies between A10 and A12.",
+      "finding_ids": ["EA-253"],
+      "diamond_center": [3175, 983]
+    },
+    {
+      "land_ids": ["land_eritrea", "land_yemen"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_i5"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_i4", "sea_i5"]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_eritrea_minor_port",
+          "land_id": "land_eritrea",
+          "sea_id": "sea_i5"
+        }
+      ],
+      "rectangle": [4230, 3000, 5290, 4080],
+      "note": "The I4 border and the Eritrean minor port lie southeast of the line. The I5 label and Lower Egypt lie northwest.",
+      "finding_ids": ["EA-258"],
+      "diamond_center": [4787, 3681]
+    },
+    {
+      "land_ids": ["land_fra_corsica", "land_ita_sardinia"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_m1"],
+      "naval_transit_paths": [],
+      "rectangle": [2480, 1880, 3290, 2740],
+      "note": "Both ends lie west of M3. The M1–M3 sea border also runs from northern Corsica to the mainland.",
+      "finding_ids": ["EA-254"],
+      "diamond_center": [2874, 2324]
+    },
+    {
+      "land_ids": ["land_fra_picardy", "land_gbr_london"],
+      "unit_capacity": 3,
+      "blocking_sea_ids": ["sea_a22", "sea_a23"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_a22", "sea_a23"]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_london_major_shipyard",
+          "land_id": "land_gbr_london",
+          "sea_id": "sea_a23"
+        }
+      ],
+      "rectangle": [2070, 970, 2830, 1670],
+      "note": "The shipyard lies west of the line on the A22–A23 border. The printed scramble example crosses it into A23 (RB §13.2.7 p98). The Picardy anchor is at the southern endpoint.",
+      "finding_ids": ["EA-252"],
+      "diamond_center": [2510, 1322]
+    },
+    {
+      "land_ids": ["land_gbr_northern_england", "land_gbr_northern_ireland"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_a17"],
+      "naval_transit_paths": [],
+      "rectangle": [1470, 635, 2480, 1410],
+      "note": "The A17 channel south of Ireland remains open north of the A20–A21 boundary. Both Irish Sea shipyards are reachable from the south.",
+      "finding_ids": ["EA-516"],
+      "diamond_center": [2117, 1009]
+    },
+    {
+      "land_ids": ["land_gbr_northern_ireland", "land_gbr_scotland"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_a17"],
+      "naval_transit_paths": [],
+      "rectangle": [1470, 635, 2480, 1410],
+      "note": "The A17 channel south of Ireland remains open north of the A20–A21 boundary. Both Irish Sea shipyards are reachable from the south.",
+      "finding_ids": ["EA-516"],
+      "diamond_center": [2062, 951]
+    },
+    {
+      "land_ids": ["land_gibraltar", "land_spanish_morocco"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_m2"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_a44", "sea_m2"]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_gibraltar_major_dockyard",
+          "land_id": "land_gibraltar",
+          "sea_id": "sea_m2"
+        }
+      ],
+      "rectangle": [1810, 2400, 2790, 3090],
+      "note": "The dotted line is east of the A44 divider and the dockyard. Ships crossing from the dockyard to open M2 pass the line. A44 lies to the west.",
+      "finding_ids": ["EA-256"],
+      "diamond_center": [2251, 2783]
+    },
+    {
+      "land_ids": ["land_hainan", "land_kwangtung"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p41"],
+      "naval_transit_paths": [],
+      "rectangle": [6250, 2550, 7150, 3300],
+      "note": "Open P41 water west and south of Hainan reaches the Kwangtung port without crossing the line.",
+      "diamond_center": [6783, 2920]
+    },
+    {
+      "land_ids": ["land_india_ceylon", "land_india_southern_india"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_i11"],
+      "naval_transit_paths": [],
+      "rectangle": [5620, 2830, 6540, 3640],
+      "note": "The I11–I12 border continues east of Ceylon. Its dockyard faces the open Bay of Bengal.",
+      "finding_ids": ["AP-050"],
+      "diamond_center": [6131, 3314]
+    },
+    {
+      "land_ids": ["land_ita_rhodes", "land_tur_akdeniz"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_m7"],
+      "naval_transit_paths": [],
+      "rectangle": [3560, 2220, 4540, 2970],
+      "note": "Both ends lie west of M9. The water south of Rhodes reaches the M9 and M8 borders.",
+      "finding_ids": ["EA-257"],
+      "diamond_center": [4194, 2655]
+    },
+    {
+      "land_ids": ["land_ita_sicily", "land_ita_southern_italy"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_m3"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_m3", "sea_m6"]
+        }
+      ],
+      "rectangle": [2820, 2080, 3880, 2930],
+      "note": "The dotted line lies north of the only M3–M6 border, between the tip of Sicily and the Italian toe.",
+      "finding_ids": ["EA-255"],
+      "diamond_center": [3310, 2527]
+    },
+    {
+      "land_ids": ["land_jap_hokkaido", "land_jap_honshu"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_p16"],
+      "naval_transit_paths": [],
+      "rectangle": [7190, 1580, 8140, 2650],
+      "note": "The P15–P16 sea border south of Honshu offers a second route. Both P16 facilities are south of the line.",
+      "diamond_center": [7758, 1908]
+    },
+    {
+      "land_ids": ["land_jap_hokkaido", "land_jap_kurile_islands"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p9", "sea_p16"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p7", "sea_p16"]
+        },
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p8", "sea_p16"]
+        }
+      ],
+      "rectangle": [7280, 1160, 8300, 2540],
+      "note": "The line cuts the narrow exit from northern P16, beside P7 and P8, to open P16 east of Hokkaido. P9 reaches open P16 farther east.",
+      "diamond_center": [7943, 1759]
+    },
+    {
+      "land_ids": ["land_jap_hokkaido", "land_usr_south_sakhalin"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p7", "sea_p8", "sea_p16"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p7", "sea_p8"]
+        },
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p7", "sea_p16"]
+        }
+      ],
+      "rectangle": [7240, 1210, 8130, 2590],
+      "note": "The three-sea example in RB §1.9 p16. From open P7 the direct exits to P8 and northern P16 cross the line. The P8–P16 border extends east of it.",
+      "diamond_center": [7759, 1707]
+    },
+    {
+      "land_ids": ["land_jap_kurile_islands", "land_usr_kamchatka"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p9"],
+      "naval_transit_paths": [],
+      "rectangle": [7330, 740, 8330, 2060],
+      "note": "The northern line curves east of the Kamchatka tip within P9. The water between individual Kurile islands connects both sides of P9.",
+      "finding_ids": ["AP-061"],
+      "diamond_center": [7949, 1490]
+    },
+    {
+      "land_ids": ["land_java", "land_lesser_sunda_islands"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p59", "sea_p60", "sea_p61"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p59", "sea_p61"]
+        }
+      ],
+      "rectangle": [6600, 3390, 7470, 4010],
+      "note": "From Java the dots start in P59, cross x6993 into P60 and turn south into P61. Only the short P59–P61 border is cut off. The P60–P61 divider continues east between islands.",
+      "finding_ids": ["AP-035", "AP-064"],
+      "diamond_center": [7002, 3797]
+    },
+    {
+      "land_ids": ["land_java", "land_sumatra"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_i13", "sea_p59"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_i13", "sea_p59"]
+        }
+      ],
+      "rectangle": [6240, 3090, 7160, 3960],
+      "note": "The line spans the passage between the southern end of Sumatra and western Java. The Java dockyard opens into P59 on the same side as the P50 exit.",
+      "finding_ids": ["AP-063"],
+      "diamond_center": [6709, 3692]
+    },
+    {
+      "land_ids": ["land_luzon_and_the_visayas", "land_mindanao"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p42"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p42", "sea_p50"]
+        }
+      ],
+      "rectangle": [6750, 2770, 7490, 3490],
+      "note": "The short P42–P50 border near (7132,3169) lies inside the channel west of the dotted line. Passing south via P51 takes another sea step.",
+      "finding_ids": ["AP-063", "AP-098"],
+      "diamond_center": [7175, 3133]
+    },
+    {
+      "land_ids": ["land_nz_north_island", "land_nz_south_island"],
+      "unit_capacity": 2,
+      "blocking_sea_ids": ["sea_p73"],
+      "naval_transit_paths": [],
+      "rectangle": [7990, 4180, 8840, 4880],
+      "note": "P73 continues around the islands. The port is reachable from the north.",
+      "finding_ids": ["AP-063"],
+      "diamond_center": [8413, 4696]
+    },
+    {
+      "land_ids": ["land_usr_amur", "land_usr_north_sakhalin"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_p2"],
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": ["sea_p2", "sea_p7"]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_primorsky_north_minor_shipyard",
+          "land_id": "land_usr_primorsky_krai",
+          "sea_id": "sea_p2"
+        }
+      ],
+      "rectangle": [7190, 780, 8220, 2130],
+      "note": "The P2–P7 border and the northern Primorsky shipyard are inside the channel south of the line. Its P7 access is clear.",
+      "finding_ids": ["AP-057"],
+      "diamond_center": [7497, 1304]
+    },
+    {
+      "land_ids": ["land_usr_crimea", "land_usr_donets_kuban"],
+      "unit_capacity": 1,
+      "blocking_sea_ids": ["sea_m11"],
+      "naval_transit_paths": [
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_donets_kuban_major_port",
+          "land_id": "land_usr_donets_kuban",
+          "sea_id": "sea_m11"
+        }
+      ],
+      "rectangle": [4080, 1450, 4920, 2190],
+      "note": "The Donets-Kuban major port is inside the Sea of Azov. The seaplane base and Crimea shipyard face open M11.",
+      "finding_ids": ["EA-259"],
+      "diamond_center": [4540, 1937]
+    }
+  ]
 }

@@ -1,29 +1,38 @@
-# Retained narrow crossings and naval passage
+# Narrow crossings and naval passage
 
-RB §13.2.7 p98 permits Coastal Artillery to fire when an Enemy Surface Ship
-**crosses the printed narrow-crossing line**, including scrambling and entering
-port. Being in the same sea zone is not sufficient. The printed blocking sea
-for a land crossing therefore does not define a mandatory naval passage.
+A ship in a sea touched by the dotted line can block a land crossing
+(RB §1.9 p16). Coastal Artillery can fire at an enemy surface ship **passing
+through the line**, including during a scramble or when entering port
+(RB §13.2.7 p98). The two checks use different map fields.
 
-The retained map needs no mandatory passage overlay for its two crossings:
+The [crossing records](../../game_content/maps/authoring/geographic_features.json)
+give each diamond’s position, unit capacity and `blocking_sea_ids`. A sea
+can block a crossing even when it has no shore on one endpoint. For example,
+the Java line enters P60 after leaving the island.
 
-| Crossing | Reviewed artwork | Why ordinary retained movement can bypass the line |
-| --- | --- | --- |
-| Hainan–Kwangtung, P41 | [Source crop](evidence/hainan_kwangtung_crossing.png), native map rectangle `(6250,2550)–(7150,3300)` | Water west of the crossing connects around Hainan's south/west coast to outer P41. The Kwangtung port is accessible by that route. P32–P41 movement and P41 port access do not require crossing the dotted line or another sea-zone border. |
-| Honshu–Hokkaido, P16 | [Northern source crop](evidence/honshu_hokkaido_crossing.png), native rectangle `(7100,1350)–(8350,2450)`; [southern Japan crop](../map_audits/full_world/evidence/ap_naval_japan.png), rectangle `(7180,1870)–(8110,2630)` | P15 and P16 also share a southern sea frontier off southern Honshu. Ships can use that frontier for the same one-border movement instead of the northern crossing. The retained Honshu and Tokyo facilities facing P16 lie south of the northern line. |
+`naval_transit_paths` records physical intersections in either direction.
+A `sea_border` links open water on either side of one sea border.
+A `facility_access` links a printed symbol to open water in one of its seas.
+Only unavoidable intersections count. The same move can meet two lines,
+as on P7–P16 north and east of Hokkaido. London’s shipyard reaches A22
+directly but crosses the line into A23 (RB p98).
 
-The crops come directly from `game_content/maps/gw36map.png` (9900 × 4888).
-Neither the frozen map nor its land-crossing capacities were changed.
+Except for the rulebook examples, these paths are readings of the board.
+The trace treats water between islands as open. It assumes no precise
+position within a sea. A minor facility can be behind a line even though
+it cannot take surface ships in port (RB §§11.5, 13.2.3–5).
 
-The source-backed mandatory retained list is consequently empty:
+## Japan–China campaign
 
-```json
-{"mandatory_naval_passage_paths": []}
-```
+Both retained crossings allow a bypass at the same movement cost.
 
-Do not turn either blocking-sea annotation into automatic passage fire. A future
-map can provide explicit passage paths, and a deliberately selected passage can
-use the same reaction and three-shots-per-Player-Turn accounting as other Coastal
-Artillery fire. An optional passage offers no movement advantage in this retained
-graph; no within-sea position or mandatory crossing is inferred. Amphibious
-assault shooting remains independently applicable here.
+- [Hainan–Kwangtung](evidence/hainan_kwangtung_crossing.png) leaves water
+  open west and south of Hainan within P41, including access to the port.
+- [Honshu–Hokkaido](evidence/honshu_hokkaido_crossing.png) lies in P16.
+  [South of Honshu](../map_audits/full_world/evidence/ap_naval_japan.png)
+  another border connects P15 and P16. Both P16 facilities lie south of the line.
+
+The [campaign profile](../../game_content/rules/gw36_naval_v43.json)
+therefore has an empty `mandatory_coastal_passages` list. The world
+records supply geography only. The campaign handles [amphibious assault
+fire](../engine/naval.md) separately.

@@ -6352,10 +6352,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_a11",
-          "sea_a12"
-        ],
         "railway_connection": false,
         "narrow_crossing": true
       },
@@ -6452,9 +6448,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_i5"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -6993,10 +6986,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_m1",
-          "sea_m3"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -7665,10 +7654,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 3,
-        "narrow_crossing_sea_zones": [
-          "sea_a22",
-          "sea_a23"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -8290,10 +8275,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_a44",
-          "sea_m2"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -8974,10 +8955,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_m7",
-          "sea_m9"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -9247,10 +9224,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_m3",
-          "sea_m6"
-        ],
         "railway_connection": false,
         "narrow_crossing": true,
         "passable": true
@@ -12812,9 +12785,6 @@
       "reciprocal": true,
       "values": {
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_m11"
-        ],
         "railway_connection": false,
         "narrow_crossing": true
       },
@@ -25131,23 +25101,23 @@
     },
     "EA-253": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-254": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-255": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-256": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-257": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-258": {
       "status": "implemented",

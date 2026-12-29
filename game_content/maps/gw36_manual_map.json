@@ -22,13 +22,11 @@
     "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
     "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
     "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-    "geographic_features_source_sha256": "67f87928606341944893899af33d27c9a8a69d23a22cbe9c8b61750b63977185",
+    "geographic_features_source_sha256": "5ebe4018e7abb263e016dc716aca34eb2a82e053ea20a4a8b21fd24f4f188d4a",
     "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
     "feature_uncertainties": {
-      "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
-      "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced."
-    },
-    "incomplete_legacy_narrow_crossings": []
+      "rail_region_membership": "See rail_regions.json. No region is inferred from possession."
+    }
   },
   "nodes": {
     "land_abyssinia": {
@@ -2861,11 +2859,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_sumatra",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_british_malaya__sumatra",
           "narrow_crossing_sea_zones": [
             "sea_p50"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_british_malaya__sumatra"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -3573,11 +3571,11 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_baffin_island__can_district_of_keewatin",
           "narrow_crossing_sea_zones": [
             "sea_a1"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_baffin_island__can_district_of_keewatin"
+          ]
         },
         {
           "neighbor_id": "sea_a1",
@@ -3791,11 +3789,11 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_baffin_island__can_district_of_keewatin",
           "narrow_crossing_sea_zones": [
             "sea_a1"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_baffin_island__can_district_of_keewatin"
+          ]
         },
         {
           "neighbor_id": "land_can_district_of_mackenzie",
@@ -3985,12 +3983,12 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_labrador__can_newfoundland",
           "narrow_crossing_sea_zones": [
             "sea_a15",
             "sea_a18"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_labrador__can_newfoundland"
+          ]
         },
         {
           "neighbor_id": "land_can_quebec",
@@ -4197,12 +4195,12 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_labrador__can_newfoundland",
           "narrow_crossing_sea_zones": [
             "sea_a15",
             "sea_a18"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_labrador__can_newfoundland"
+          ]
         },
         {
           "neighbor_id": "land_can_st_pierre_island",
@@ -4220,11 +4218,11 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_newfoundland__can_st_pierre_island",
           "narrow_crossing_sea_zones": [
             "sea_a18"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_newfoundland__can_st_pierre_island"
+          ]
         },
         {
           "neighbor_id": "sea_a18",
@@ -4803,11 +4801,11 @@
           "narrow_crossings": 1,
           "source_rail_gauge": null,
           "target_rail_gauge": null,
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_can_newfoundland__can_st_pierre_island",
           "narrow_crossing_sea_zones": [
             "sea_a18"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_can_newfoundland__can_st_pierre_island"
+          ]
         },
         {
           "neighbor_id": "sea_a18",
@@ -7909,14 +7907,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 2,
-          "narrow_crossing_sea_zones": [
-            "sea_a11",
-            "sea_a12"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_denmark__swe_gotaland"
+          "narrow_crossing_id": "crossing_denmark__swe_gotaland",
+          "narrow_crossing_sea_zones": [
+            "sea_a12"
+          ]
         },
         {
           "neighbor_id": "sea_a10",
@@ -8351,11 +8348,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_yemen",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_eritrea__yemen",
           "narrow_crossing_sea_zones": [
             "sea_i5"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_eritrea__yemen"
+          ]
         },
         {
           "neighbor_id": "sea_i5",
@@ -10032,12 +10029,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ita_sardinia",
-          "narrow_crossing_sea_zones": [
-            "sea_m1",
-            "sea_m3"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_fra_corsica__ita_sardinia"
+          "narrow_crossing_id": "crossing_fra_corsica__ita_sardinia",
+          "narrow_crossing_sea_zones": [
+            "sea_m1"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -10395,12 +10391,12 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gbr_london",
+          "unit_capacity": 3,
+          "narrow_crossing_id": "crossing_fra_picardy__gbr_london",
           "narrow_crossing_sea_zones": [
             "sea_a22",
             "sea_a23"
-          ],
-          "unit_capacity": 3,
-          "narrow_crossing_id": "crossing_fra_picardy__gbr_london"
+          ]
         },
         {
           "neighbor_id": "land_neu_belgium",
@@ -11263,12 +11259,12 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_fra_picardy",
+          "unit_capacity": 3,
+          "narrow_crossing_id": "crossing_fra_picardy__gbr_london",
           "narrow_crossing_sea_zones": [
             "sea_a22",
             "sea_a23"
-          ],
-          "unit_capacity": 3,
-          "narrow_crossing_id": "crossing_fra_picardy__gbr_london"
+          ]
         },
         {
           "neighbor_id": "land_gbr_southern_england",
@@ -11367,11 +11363,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gbr_northern_ireland",
+          "unit_capacity": 2,
+          "narrow_crossing_id": "crossing_gbr_northern_england__gbr_northern_ireland",
           "narrow_crossing_sea_zones": [
             "sea_a17"
-          ],
-          "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gbr_northern_england__gbr_northern_ireland"
+          ]
         },
         {
           "neighbor_id": "land_gbr_scotland",
@@ -11482,11 +11478,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gbr_northern_england",
+          "unit_capacity": 2,
+          "narrow_crossing_id": "crossing_gbr_northern_england__gbr_northern_ireland",
           "narrow_crossing_sea_zones": [
             "sea_a17"
-          ],
-          "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gbr_northern_england__gbr_northern_ireland"
+          ]
         },
         {
           "border_terrain": "mountain",
@@ -11504,11 +11500,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gbr_scotland",
+          "unit_capacity": 2,
+          "narrow_crossing_id": "crossing_gbr_northern_ireland__gbr_scotland",
           "narrow_crossing_sea_zones": [
             "sea_a17"
-          ],
-          "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gbr_northern_ireland__gbr_scotland"
+          ]
         },
         {
           "border_terrain": "normal",
@@ -11600,11 +11596,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gbr_northern_ireland",
+          "unit_capacity": 2,
+          "narrow_crossing_id": "crossing_gbr_northern_ireland__gbr_scotland",
           "narrow_crossing_sea_zones": [
             "sea_a17"
-          ],
-          "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gbr_northern_ireland__gbr_scotland"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -12502,12 +12498,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_spanish_morocco",
-          "narrow_crossing_sea_zones": [
-            "sea_a44",
-            "sea_m2"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gibraltar__spanish_morocco"
+          "narrow_crossing_id": "crossing_gibraltar__spanish_morocco",
+          "narrow_crossing_sea_zones": [
+            "sea_m2"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -14038,13 +14033,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_i11"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_india_ceylon__india_southern_india"
+          "narrow_crossing_id": "crossing_india_ceylon__india_southern_india",
+          "narrow_crossing_sea_zones": [
+            "sea_i11"
+          ]
         },
         {
           "neighbor_id": "sea_i11",
@@ -14472,13 +14467,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_i11"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_india_ceylon__india_southern_india"
+          "narrow_crossing_id": "crossing_india_ceylon__india_southern_india",
+          "narrow_crossing_sea_zones": [
+            "sea_i11"
+          ]
         },
         {
           "border_terrain": "normal",
@@ -15131,12 +15126,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_tur_akdeniz",
-          "narrow_crossing_sea_zones": [
-            "sea_m7",
-            "sea_m9"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_ita_rhodes__tur_akdeniz"
+          "narrow_crossing_id": "crossing_ita_rhodes__tur_akdeniz",
+          "narrow_crossing_sea_zones": [
+            "sea_m7"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -15293,12 +15287,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_fra_corsica",
-          "narrow_crossing_sea_zones": [
-            "sea_m1",
-            "sea_m3"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_fra_corsica__ita_sardinia"
+          "narrow_crossing_id": "crossing_fra_corsica__ita_sardinia",
+          "narrow_crossing_sea_zones": [
+            "sea_m1"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -15384,12 +15377,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ita_southern_italy",
-          "narrow_crossing_sea_zones": [
-            "sea_m3",
-            "sea_m6"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_ita_sicily__ita_southern_italy"
+          "narrow_crossing_id": "crossing_ita_sicily__ita_southern_italy",
+          "narrow_crossing_sea_zones": [
+            "sea_m3"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -15515,12 +15507,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ita_sicily",
-          "narrow_crossing_sea_zones": [
-            "sea_m3",
-            "sea_m6"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_ita_sicily__ita_southern_italy"
+          "narrow_crossing_id": "crossing_ita_sicily__ita_southern_italy",
+          "narrow_crossing_sea_zones": [
+            "sea_m3"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -16245,11 +16236,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_usr_kamchatka",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_jap_kurile_islands__usr_kamchatka",
           "narrow_crossing_sea_zones": [
             "sea_p9"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_jap_kurile_islands__usr_kamchatka"
+          ]
         },
         {
           "neighbor_id": "sea_p9",
@@ -16584,12 +16575,13 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_lesser_sunda_islands",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_java__lesser_sunda_islands",
           "narrow_crossing_sea_zones": [
+            "sea_p59",
             "sea_p60",
             "sea_p61"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_java__lesser_sunda_islands"
+          ]
         },
         {
           "neighbor_id": "land_sumatra",
@@ -16605,14 +16597,14 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_i13",
-            "sea_p59"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_java__sumatra"
+          "narrow_crossing_id": "crossing_java__sumatra",
+          "narrow_crossing_sea_zones": [
+            "sea_i13",
+            "sea_p59"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -17249,12 +17241,13 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_java",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_java__lesser_sunda_islands",
           "narrow_crossing_sea_zones": [
+            "sea_p59",
             "sea_p60",
             "sea_p61"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_java__lesser_sunda_islands"
+          ]
         },
         {
           "border_terrain": [
@@ -17723,13 +17716,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_p42"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_luzon_and_the_visayas__mindanao"
+          "narrow_crossing_id": "crossing_luzon_and_the_visayas__mindanao",
+          "narrow_crossing_sea_zones": [
+            "sea_p42"
+          ]
         },
         {
           "neighbor_id": "sea_p41",
@@ -18848,13 +18841,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_p42"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_luzon_and_the_visayas__mindanao"
+          "narrow_crossing_id": "crossing_luzon_and_the_visayas__mindanao",
+          "narrow_crossing_sea_zones": [
+            "sea_p42"
+          ]
         },
         {
           "neighbor_id": "sea_p42",
@@ -20894,13 +20887,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 2,
-          "narrow_crossing_sea_zones": [
-            "sea_p73"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_nz_north_island__nz_south_island"
+          "narrow_crossing_id": "crossing_nz_north_island__nz_south_island",
+          "narrow_crossing_sea_zones": [
+            "sea_p73"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -20955,13 +20948,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 2,
-          "narrow_crossing_sea_zones": [
-            "sea_p73"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_nz_north_island__nz_south_island"
+          "narrow_crossing_id": "crossing_nz_north_island__nz_south_island",
+          "narrow_crossing_sea_zones": [
+            "sea_p73"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -24467,12 +24460,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_gibraltar",
-          "narrow_crossing_sea_zones": [
-            "sea_a44",
-            "sea_m2"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_gibraltar__spanish_morocco"
+          "narrow_crossing_id": "crossing_gibraltar__spanish_morocco",
+          "narrow_crossing_sea_zones": [
+            "sea_m2"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -24707,11 +24699,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_british_malaya",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_british_malaya__sumatra",
           "narrow_crossing_sea_zones": [
             "sea_p50"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_british_malaya__sumatra"
+          ]
         },
         {
           "neighbor_id": "land_java",
@@ -24730,14 +24722,14 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_i13",
-            "sea_p59"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_java__sumatra"
+          "narrow_crossing_id": "crossing_java__sumatra",
+          "narrow_crossing_sea_zones": [
+            "sea_i13",
+            "sea_p59"
+          ]
         },
         {
           "border_terrain": "coast",
@@ -24964,14 +24956,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 2,
-          "narrow_crossing_sea_zones": [
-            "sea_a11",
-            "sea_a12"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_denmark__swe_gotaland"
+          "narrow_crossing_id": "crossing_denmark__swe_gotaland",
+          "narrow_crossing_sea_zones": [
+            "sea_a12"
+          ]
         },
         {
           "border_terrain": "mountain",
@@ -26319,12 +26310,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_ita_rhodes",
-          "narrow_crossing_sea_zones": [
-            "sea_m7",
-            "sea_m9"
-          ],
           "unit_capacity": 2,
-          "narrow_crossing_id": "crossing_ita_rhodes__tur_akdeniz"
+          "narrow_crossing_id": "crossing_ita_rhodes__tur_akdeniz",
+          "narrow_crossing_sea_zones": [
+            "sea_m7"
+          ]
         },
         {
           "neighbor_id": "land_tur_ankara",
@@ -29847,11 +29837,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_usr_north_sakhalin",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_usr_amur__usr_north_sakhalin",
           "narrow_crossing_sea_zones": [
             "sea_p2"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_usr_amur__usr_north_sakhalin"
+          ]
         },
         {
           "neighbor_id": "land_usr_primorsky_krai",
@@ -30552,13 +30542,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_m11"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_usr_crimea__usr_donets_kuban"
+          "narrow_crossing_id": "crossing_usr_crimea__usr_donets_kuban",
+          "narrow_crossing_sea_zones": [
+            "sea_m11"
+          ]
         },
         {
           "neighbor_id": "land_usr_taurida",
@@ -30630,13 +30620,13 @@
           "canal_or_strait": null,
           "narrow_crossing": true,
           "narrow_crossings": 1,
-          "narrow_crossing_sea_zones": [
-            "sea_m11"
-          ],
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_usr_crimea__usr_donets_kuban"
+          "narrow_crossing_id": "crossing_usr_crimea__usr_donets_kuban",
+          "narrow_crossing_sea_zones": [
+            "sea_m11"
+          ]
         },
         {
           "neighbor_id": "land_usr_eastern_ukraine",
@@ -31731,11 +31721,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_jap_kurile_islands",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_jap_kurile_islands__usr_kamchatka",
           "narrow_crossing_sea_zones": [
             "sea_p9"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_jap_kurile_islands__usr_kamchatka"
+          ]
         },
         {
           "border_terrain": "mountain",
@@ -32733,11 +32723,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_usr_amur",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_usr_amur__usr_north_sakhalin",
           "narrow_crossing_sea_zones": [
             "sea_p2"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_usr_amur__usr_north_sakhalin"
+          ]
         },
         {
           "neighbor_id": "land_usr_south_sakhalin",
@@ -37288,11 +37278,11 @@
           "source_rail_gauge": null,
           "target_rail_gauge": null,
           "neighbor_id": "land_eritrea",
+          "unit_capacity": 1,
+          "narrow_crossing_id": "crossing_eritrea__yemen",
           "narrow_crossing_sea_zones": [
             "sea_i5"
-          ],
-          "unit_capacity": 1,
-          "narrow_crossing_id": "crossing_eritrea__yemen"
+          ]
         },
         {
           "border_terrain": "desert",
@@ -67877,8 +67867,16 @@
         "sea_p50"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_i12",
+            "sea_p50"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_can_baffin_island__can_district_of_keewatin",
@@ -67891,8 +67889,8 @@
         "sea_a1"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_can_labrador__can_newfoundland",
@@ -67906,8 +67904,8 @@
         "sea_a18"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_can_newfoundland__can_st_pierre_island",
@@ -67920,8 +67918,8 @@
         "sea_a18"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_denmark__swe_gotaland",
@@ -67931,12 +67929,11 @@
       ],
       "unit_capacity": 2,
       "blocking_sea_ids": [
-        "sea_a11",
         "sea_a12"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_eritrea__yemen",
@@ -67949,8 +67946,22 @@
         "sea_i5"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_i4",
+            "sea_i5"
+          ]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_eritrea_minor_port",
+          "land_id": "land_eritrea",
+          "sea_id": "sea_i5"
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_fra_corsica__ita_sardinia",
@@ -67960,12 +67971,11 @@
       ],
       "unit_capacity": 2,
       "blocking_sea_ids": [
-        "sea_m1",
-        "sea_m3"
+        "sea_m1"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_fra_picardy__gbr_london",
@@ -67979,8 +67989,22 @@
         "sea_a23"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_a22",
+            "sea_a23"
+          ]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_london_major_shipyard",
+          "land_id": "land_gbr_london",
+          "sea_id": "sea_a23"
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_gbr_northern_england__gbr_northern_ireland",
@@ -67993,8 +68017,8 @@
         "sea_a17"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_gbr_northern_ireland__gbr_scotland",
@@ -68007,8 +68031,8 @@
         "sea_a17"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_gibraltar__spanish_morocco",
@@ -68018,12 +68042,25 @@
       ],
       "unit_capacity": 2,
       "blocking_sea_ids": [
-        "sea_a44",
         "sea_m2"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_a44",
+            "sea_m2"
+          ]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_gibraltar_major_dockyard",
+          "land_id": "land_gibraltar",
+          "sea_id": "sea_m2"
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_hainan__kwangtung",
@@ -68036,8 +68073,8 @@
         "sea_p41"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_india_ceylon__india_southern_india",
@@ -68050,8 +68087,8 @@
         "sea_i11"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_ita_rhodes__tur_akdeniz",
@@ -68061,12 +68098,11 @@
       ],
       "unit_capacity": 2,
       "blocking_sea_ids": [
-        "sea_m7",
-        "sea_m9"
+        "sea_m7"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_ita_sicily__ita_southern_italy",
@@ -68076,12 +68112,19 @@
       ],
       "unit_capacity": 2,
       "blocking_sea_ids": [
-        "sea_m3",
-        "sea_m6"
+        "sea_m3"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_m3",
+            "sea_m6"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_jap_hokkaido__jap_honshu",
@@ -68094,8 +68137,8 @@
         "sea_p16"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_jap_hokkaido__jap_kurile_islands",
@@ -68109,8 +68152,23 @@
         "sea_p16"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p7",
+            "sea_p16"
+          ]
+        },
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p8",
+            "sea_p16"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_jap_hokkaido__usr_south_sakhalin",
@@ -68125,8 +68183,23 @@
         "sea_p16"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p7",
+            "sea_p8"
+          ]
+        },
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p7",
+            "sea_p16"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_jap_kurile_islands__usr_kamchatka",
@@ -68139,8 +68212,8 @@
         "sea_p9"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_java__lesser_sunda_islands",
@@ -68150,12 +68223,21 @@
       ],
       "unit_capacity": 1,
       "blocking_sea_ids": [
+        "sea_p59",
         "sea_p60",
         "sea_p61"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p59",
+            "sea_p61"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_java__sumatra",
@@ -68169,8 +68251,16 @@
         "sea_p59"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_i13",
+            "sea_p59"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_luzon_and_the_visayas__mindanao",
@@ -68183,8 +68273,16 @@
         "sea_p42"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p42",
+            "sea_p50"
+          ]
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_nz_north_island__nz_south_island",
@@ -68197,8 +68295,8 @@
         "sea_p73"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_usr_amur__usr_north_sakhalin",
@@ -68211,8 +68309,22 @@
         "sea_p2"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "sea_border",
+          "sea_zone_ids": [
+            "sea_p2",
+            "sea_p7"
+          ]
+        },
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_primorsky_north_minor_shipyard",
+          "land_id": "land_usr_primorsky_krai",
+          "sea_id": "sea_p2"
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     },
     {
       "id": "crossing_usr_crimea__usr_donets_kuban",
@@ -68225,8 +68337,15 @@
         "sea_m11"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths": [
+        {
+          "kind": "facility_access",
+          "facility_id": "facility_donets_kuban_major_port",
+          "land_id": "land_usr_donets_kuban",
+          "sea_id": "sea_m11"
+        }
+      ],
+      "naval_transit_paths_review_status": "reviewed"
     }
   ],
   "rail_geography": {

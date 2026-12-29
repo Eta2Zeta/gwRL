@@ -209,6 +209,39 @@ class WorldMapFeatureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "parallel river channels"):
                 features.validate_features({"nodes": nodes})
 
+    def test_crossing_paths_cannot_create_access_or_duplicate_a_border(self):
+        src = json.loads((ROOT / "game_content/maps/gw36_manual_map.json").read_text())
+        row = next(x for x in src["narrow_crossings"] if "land_gbr_london" in x["land_ids"])
+        sea, port = row["naval_transit_paths"]
+        for invalid in (None, [None], [dict(sea, sea_zone_ids=["sea_a22", "sea_a29"])],
+                        [sea, dict(sea, sea_zone_ids=["sea_a23", "sea_a22"])],
+                        [dict(port, facility_id="wrong")], [dict(port, land_id="land_ireland")],
+                        [dict(port, sea_id="sea_a17")]):
+            with self.subTest(paths=invalid), self.assertRaises(ValueError):
+                row["naval_transit_paths"] = invalid
+                features.validate_features(src)
+        row["naval_transit_paths"] = [sea, port]
+        row["blocking_sea_ids"] = ["sea_a23"]
+        with self.assertRaisesRegex(ValueError, "disagrees with land edge"):
+            features.validate_features(src)
+        src["narrow_crossings"].remove(row)
+        with self.assertRaisesRegex(ValueError, "Missing narrow crossing"):
+            features.validate_features(src)
+
+    def test_crossing_survives_when_only_its_naval_routes_are_cut(self):
+        src = json.loads((ROOT / "game_content/maps/gw36_manual_map.json").read_text())
+        row = next(x for x in src["narrow_crossings"] if "land_usr_amur" in x["land_ids"])
+        manifest = {"schema_version": 1, "scenario_id": "fixture",
+                    "included_node_ids": row["land_ids"] + ["sea_p2"]}
+        result = theatre.extract_document(src, manifest)
+        self.assertEqual(result["narrow_crossings"], [dict(row, naval_transit_paths=[])])
+        cuts = [c for c in result["_meta"]["feature_cuts"] if c["layer"] == "naval_transit_paths"]
+        self.assertEqual([c["excluded_node_ids"] for c in cuts], [["sea_p7"], ["land_usr_primorsky_krai"]])
+        self.assertEqual([c["path"] for c in cuts], row["naval_transit_paths"])
+        manifest["included_node_ids"].remove("sea_p2")
+        with self.assertRaisesRegex(ValueError, "excluded blocking seas"):
+            theatre.extract_document(src, manifest)
+
     def test_rail_regions_require_unique_land_assignments(self):
         nodes = fixture()["nodes"]
         regions = {"asia": ["port"], "europe": []}
@@ -247,7 +280,7 @@ class WorldMapFeatureTests(unittest.TestCase):
         reef = authored["coast_restrictions"]
         self.assertEqual({row["source_sea_id"] for row in reef}, {"sea_p64", "sea_p71", "sea_p72"})
         self.assertTrue(all(row["amphibious_assault_allowed"] is False and "passable" not in row for row in reef))
-        for crossing in authored["narrow_crossing_blocker_updates"]:
+        for crossing in authored["narrow_crossings"]:
             self.assertEqual(len(crossing["land_ids"]), 2)
             self.assertTrue(all(identity.startswith("land_") for identity in crossing["land_ids"]))
             self.assertTrue(all(identity.startswith("sea_") for identity in crossing["blocking_sea_ids"]))

@@ -345,6 +345,11 @@ def apply_authoring(document):
         'gauge_change':{'rule':'Compare verified source_rail_gauge and target_rail_gauge on a confirmed railway; false if no railway, otherwise null.','finding_ids':['WG-015'],'source':'Rulebook 1.6 p10'},
         'printed_rail_coverage':{'rule':'A land-border railway covers the zone. With all land borders known, no rail means false. A shore spur alone gives no coverage.','source':'Rulebook 13.2.8 p98','finding_ids':['AM-229']},
         'sea_identity':{'rule':'Printed sea code is canonical; sea owner/city/capital/victory-city fields are inapplicable.','finding_ids':['WG-013'],'source':'Rulebook 1.2 p10'},
+        "narrow_crossing_sea_zones": {
+            "rule": "Project the seas touched by each marked line onto both land directions. Only the listed naval paths require passing the line.",
+            "source": "game_content/maps/authoring/geographic_features.json",
+            "finding_ids": ["WG-049"],
+        },
         'naval_facility_arrays':{'rule':'Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial.'},
     }
     apply_land_marks(document, review)

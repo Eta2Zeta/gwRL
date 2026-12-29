@@ -6,7 +6,7 @@
       "path": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
       "sha256": "240d04e5bb9d20928f375ce115836c360ad614fc6215da8b901d7a1806eef11d"
     },
-    "review_date": "2026-10-07"
+    "review_date": "2026-12-29"
   },
   "nation_ids": {
     "britain": "Great Britain",
@@ -118,7 +118,7 @@
         "pages": [
           98
         ],
-        "applies_to": "Naval paths crossing the printed line, including facility scramble paths; geometric intersections require source review."
+        "applies_to": "Enemy Surface Ships passing through the line, including scrambles and movements into port. A blocking sea alone does not identify a passage."
       }
     },
     "great_barrier_reef": {

@@ -1,14 +1,8 @@
-# Japan and nearby seas: map audit, 12 September 2026
+# Japan and nearby seas
 
-Scope: Tokyo, Honshu, Hokkaido, Kyushu and Okinawa; all boundaries of P14, P15,
-P16, P32, P33 and P41. The earlier China/Mongolia transcription is retained.
-This is a visual transcription with structural regression tests, not a claim
-that the entire global map or a playable July 1936 setup is certified.
-
-Sources: `game_content/maps/gw36map.png` (original 9900 × 4888 image),
-`game_content/rules/Global War 1936 v4.3 Rulebook.pdf`, especially §1.9/p16
-and the Honshu port example on p63. The Japan national sheet's starting units,
-factories and construction queues require a separate setup transcription.
+The [world map](full_world/implementation.md) uses the 9900 × 4888 board
+in `game_content/maps/gw36map_full.png`. Japan’s starting pieces are in the
+[setup](../../game_content/scenarios/japan_china_1936/japan_setup.json).
 
 ## Japanese tiles
 
@@ -17,71 +11,41 @@ capital and victory city. None has a printed river route or river-crossing penal
 
 | Tile | IPP | Intrinsic facilities | Master-map land neighbors | Master-map sea neighbors |
 | --- | ---: | --- | --- | --- |
-| Tokyo | **2** (was 3) | Airfield | Honshu | P16 |
-| Honshu | 2 | **Airfield added** | Tokyo, Kyushu, Hokkaido | P15, P16 |
+| Tokyo | 2 | Airfield | Honshu | P16 |
+| Honshu | 2 | Airfield | Tokyo, Kyushu, Hokkaido | P15, P16 |
 | Hokkaido | 1 | None | Honshu, South Sakhalin, Kurile Islands | P7, P15, P16 |
-| Kyushu | **2** (was 1) | None | Honshu | P15 |
+| Kyushu | 2 | None | Honshu | P15 |
 | Okinawa | 0 | None | None | P33 |
 
-Honshu changed from normal to mountain, Hokkaido from forest to mountain, and
-Okinawa from normal to mountain. Tokyo and Kyushu were already mountain.
-Tokyo is a compact eastern zone: Honshu wraps west and north of it. Do not add
-Tokyo–Hokkaido or Tokyo–P15. The Nagasaki city dot does not make Kyushu a city
-land zone.
-
-Every reviewed Japanese land approach has `border_terrain: "mountain"`, in both
-directions. Coast edges use land→sea `"coast"` and sea→land `"mountain"`.
-Tokyo–Honshu and Honshu–Kyushu are ordinary land connections with railways.
-There are no gauge changes on the reviewed Japanese connections.
+Honshu wraps west and north of Tokyo. The Nagasaki dot lies inside Kyushu.
+Tokyo–Honshu and Honshu–Kyushu carry white-check railways. The tracks on
+Honshu and Hokkaido stop at opposite shores. Coasts use `coast` outbound
+and `mountain` inbound.
 
 ## Narrow crossings
 
-| Direct land pair | Printed unit capacity | All seas touching the crossing line | Railway |
-| --- | ---: | --- | --- |
-| Honshu–Hokkaido | 2 | P16 | **False**, corrected from true |
-| Hokkaido–South Sakhalin | 1 | P7, P8, P16 | False; missing land pair added |
-| Hokkaido–Kurile Islands | 1 | P9, P16 | False; missing land pair added |
-| Hainan–Kwangtung | 1 | P41 | False; existing pair retained, blocking sea added |
+| Land pair | Units | Blocking seas |
+| --- | ---: | --- |
+| Honshu–Hokkaido | 2 | P16 |
+| Hokkaido–South Sakhalin | 1 | P7, P8, P16 |
+| Hokkaido–Kurile Islands | 1 | P9, P16 |
+| Hainan–Kwangtung | 1 | P41 |
 
-Rulebook §1.9 says the printed number is a **unit capacity**, not a count of
-crossings, and prohibits strategic rail movement across these lines. The rails
-on Honshu and Hokkaido visibly stop at opposite shores. The capacity-2 dotted
-line is wholly in P16; it is not the P15/P16 boundary.
-
-For compatibility, `narrow_crossings` retains its existing field name but means
-the printed capacity on reviewed land pairs. New reciprocal
-`narrow_crossing_sea_zones` lists the seas that can block each crossing. These
-references do not create coastal adjacency: South Sakhalin and the Kuriles do
-not thereby become ordinary P16 coastal neighbors.
-
-`passable: true` on a narrow land pair does **not** grant ordinary unrestricted
-movement. The future engine must enforce eligible unit classes, combat versus
-non-combat movement, capacity, artillery and enemy sea-presence restrictions.
-Narrow markers were cleared from audited Japanese and P41 coast edges and from
-P9–P16; capacity belongs to the direct land pair. Other legacy global sea/coast
-flags have not been comprehensively migrated and are not authoritative rules.
+RB §1.9 p16 prohibits strategic rail across these lines. The blocking seas
+follow the [printed line](../rules/naval_geography.md). Neither South Sakhalin
+nor the Kuriles has a P16 coast.
 
 ## Coastal infrastructure
 
-| Tile–sea | Physical facilities | Rail access |
-| --- | --- | --- |
-| Tokyo–P16 | Major shipyard | True |
-| Honshu–P15 | **Two separate major shipyards**, northwest and south | True |
-| Honshu–P16 | **Major port**, not minor port | True |
-| Hokkaido–P7 | **Major port**, not minor port | True |
-| Hokkaido–P15 | None; short coast added | False |
-| Hokkaido–P16 | None | False |
-| Kyushu–P15 | Major port + major shipyard | True |
-| Okinawa–P33 | Minor port + seaplane base | False |
-
-Remove Honshu–P7 and Hokkaido–P8. Hokkaido's small southwestern P15 coast is a
-finite boundary; its northeastern cape does not reach P9. Honshu's northeastern
-port is on P16; both its shipyards are on P15.
-
-Facility types and IDs now normalize **as pairs**, preserving distinct same-type
-instances. Honshu's shipyard IDs are `facility_honshu_northwest_major_shipyard`
-and `facility_honshu_south_major_shipyard`. This does not reintroduce railroad
-IDs: rail remains boolean. Nanking's two access edges still share one port ID.
+| Shore | Printed facilities |
+| --- | --- |
+| Tokyo–P16 | Major shipyard |
+| Honshu–P15 | Two major shipyards, northwest and south |
+| Honshu–P16 | Major port (RB §10.4 p63) |
+| Hokkaido–P7 | Major port |
+| Hokkaido–P15 and P16 | None |
+| Kyushu–P15 | Major port and major shipyard |
+| Okinawa–P33 | Minor port and seaplane base |
 
 ## Complete audited sea neighbor sets in the master map
 
@@ -94,36 +58,17 @@ IDs: rail remains boolean. Nanking's two access edges still share one port ID.
 | P33 | P15, P32, P34, P43 | Okinawa |
 | P41 | P32, P42, P50 | Annam-Tonkin, Kwangtung, Hong Kong, Hainan, Formosa, Luzon and the Visayas |
 
-P16 gained P7, P8, P17, P18, P26 and P35. The P16/P35 southern boundary is short
-but finite. P18 and P26 were added as **endpoint-only nodes**; their other borders
-are not audited. All reviewed sea→sea approaches are `"sea"` in both directions.
+The P16–P35 border and Hokkaido’s P15 shore are short but finite.
+P41 reaches Annam-Tonkin and its minor port. The P41 entry to Luzon and
+the Visayas crosses jungle before reaching the mountain roundel.
 
-P41 gained Annam-Tonkin, with a minor port, railway access and a jungle landing
-approach. P41→Luzon and the Visayas was corrected to jungle. P41 does not touch
-Cochinchina. P16 does not touch Bonin (inside P35) or Kyushu. Tiny corner contacts
-were not added.
+## Closed campaign
 
-## Closed scenario consequences and outstanding limitations
-
-The generated scenario now selects 37 nodes: 26 China/Mongolia-area land tiles,
-five Japanese tiles, and six seas. Tannu Tuva and Hong Kong were removed from the
-scenario by user decision after the initial 39-node extraction, but remain in the
-global map. The extraction removes 48 outbound neighbor entries, recorded as the
-map's boundary cuts. The global map retains real outside connections and
-reciprocal data.
-
-Hokkaido's P7 port is deliberately absent from the extracted map because P7 is
-excluded. Its outside narrow land crossings are removed too. Honshu–Hokkaido and
-Hainan–Kwangtung retain their required P16/P41 blocking-sea references. A different
-manifest must include all blocking seas for any retained annotated land crossing;
-the extractor fails clearly instead of silently rewriting that crossing's rules.
-
-Tannu Tuva is a separate nation on the [world map](full_world/uncertain.md).
-Its exclusion keeps it outside campaign setup and wealth. Previously flagged
-external China borders are cut away, not newly certified. South Sakhalin/Kurile
-node identity and terrain were not broadly corrected in this pass, despite the
-reviewed Hokkaido-facing crossings. This artifact is static geography, not a
-complete starting position or a working full-rules environment.
+The [campaign map](../../game_content/scenarios/japan_china_1936/map.json)
+retains 31 land zones and six seas. It excludes Hong Kong and Tannu Tuva.
+Hokkaido’s P7 port and its two northern crossings lie outside this selection.
+The remaining Honshu–Hokkaido and Hainan–Kwangtung crossings keep their
+blocking seas. The extractor rejects a retained crossing missing a blocker.
 
 ## Reproducible visual evidence
 

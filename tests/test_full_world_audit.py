@@ -510,12 +510,38 @@ class FullWorldAuditTests(unittest.TestCase):
         for nation in ("KMT", "CCP"):
             self.assertNotIn("land_mongolia_tannu_tuva", home["nations"][nation]["home_country_land_zone_ids"])
 
+    def test_blocking_seas_follow_the_line_and_naval_paths_follow_the_water(self):
+        rows = {c["id"].removeprefix("crossing_"): c for c in self.document["narrow_crossings"]}
+        for key, seas in (
+            ("denmark__swe_gotaland", ["sea_a12"]),
+            ("fra_corsica__ita_sardinia", ["sea_m1"]),
+            ("gibraltar__spanish_morocco", ["sea_m2"]),
+            ("ita_rhodes__tur_akdeniz", ["sea_m7"]),
+            ("ita_sicily__ita_southern_italy", ["sea_m3"]),
+            ("java__lesser_sunda_islands", ["sea_p59", "sea_p60", "sea_p61"]),
+        ):
+            self.assertEqual(rows[key]["blocking_sea_ids"], seas)
+        self.assertEqual(rows["fra_picardy__gbr_london"]["naval_transit_paths"], [
+            {"kind": "sea_border", "sea_zone_ids": ["sea_a22", "sea_a23"]},
+            {"kind": "facility_access", "facility_id": "facility_london_major_shipyard",
+             "land_id": "land_gbr_london", "sea_id": "sea_a23"},
+        ])
+        self.assertEqual(rows["british_malaya__sumatra"]["naval_transit_paths"],
+                         [{"kind": "sea_border", "sea_zone_ids": ["sea_i12", "sea_p50"]}])
+        self.assertEqual(rows["usr_crimea__usr_donets_kuban"]["naval_transit_paths"][0]["facility_id"],
+                         "facility_donets_kuban_major_port")
+        for key in ("hainan__kwangtung", "jap_hokkaido__jap_honshu", "denmark__swe_gotaland"):
+            self.assertEqual(rows[key]["naval_transit_paths"], [])
+        self.assertEqual({k for k, row in rows.items() for path in row["naval_transit_paths"]
+                          if path.get("sea_zone_ids") == ["sea_p7", "sea_p16"]},
+                         {"jap_hokkaido__jap_kurile_islands", "jap_hokkaido__usr_south_sakhalin"})
+
     def test_northern_ireland_crossings(self):
         for destination in ("land_gbr_northern_england", "land_gbr_scotland"):
             crossing = self.edge("land_gbr_northern_ireland", destination)
             self.assertEqual(crossing["narrow_crossing_sea_zones"], ["sea_a17"])
             self.assertEqual(crossing["unit_capacity"], 2)
-        self.assertFalse(self.document["_meta"]["incomplete_legacy_narrow_crossings"])
+        self.assertEqual(len(self.document["narrow_crossings"]), 25)
 
 
 if __name__ == "__main__":

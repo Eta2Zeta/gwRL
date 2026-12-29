@@ -10,7 +10,7 @@ engine works, read the [engine documentation](../engine/README.md).
 | Which code and which test carry each of those rows | [Runtime evidence index](runtime_coverage_ledger.md), with its [data](runtime_coverage_ledger.json) |
 | How an unclear rule was settled | [Rule clarifications](../../game_content/rules/clarifications.md): the numbered RCL entries |
 | The printed rules themselves, with the project's notes | The annotated rules reader, `game_content/rules/html/index.html` ([about it](../../game_content/rules/html/README.md)) |
-| Why ships need no forced passage at the two narrow crossings | [Narrow crossings and naval passage](naval_geography.md) |
+| Which ship routes pass a narrow crossing | [Narrow crossings and naval passage](naval_geography.md) |
 
 ## Where the scenario's numbers come from
 

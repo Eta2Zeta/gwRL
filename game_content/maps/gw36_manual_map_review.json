@@ -3,10 +3,10 @@
   "baseline_commit": "eeb5e90",
   "baseline_map_sha256": "97061d40dacc5a23c570d063f21279c9aef24cd3f4533c166bb04fa241b61e24",
   "authoring_sources": {
-    "game_content/maps/authoring/global_review.json": "ce3d93f25711ef7a04859dd45b2291bf39ddb9dede95da32ac75f50e92d3c52b",
+    "game_content/maps/authoring/global_review.json": "874a7015b2453e230cfeaa6bd8be587884442d14899110b1919e4531c0c4a2de",
     "game_content/maps/authoring/americas_atlantic.json": "db2c656a4219d5219b1e914b04ee7017e48f0b3fc47522fad60b9cd4d2023f9e",
-    "game_content/maps/authoring/europe_africa_middle_east.json": "cdbf6a8b2cd7cf583d6230ff50c67dc44bd79b81d647c40cf57a9fe1b7a161bf",
-    "game_content/maps/authoring/asia_pacific.json": "1d382cca445011f92052af4467955297faec724f94287aedbba9c9ac28d44428",
+    "game_content/maps/authoring/europe_africa_middle_east.json": "4dfd3356af1ac6675580520a379d821e7cd4a26dd6e3d974280c61771a108b58",
+    "game_content/maps/authoring/asia_pacific.json": "61cb5a83a8139a796e0ea2546c6bfb785e471f09ad70bc39fcbf55581dbbad01",
     "game_content/maps/authoring/adopted_directional_values.json": "8e6232d071d7320a0bc225b0952e776a09916853896bd9cceb90b60e5a74b0c0",
     "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
     "game_content/maps/authoring/river_routes.json": "bb6eb922d8108495869d58fd193348fb32da0c3acafc55fff774a651558b2b03",
@@ -98368,25 +98368,6 @@
         }
       ]
     },
-    "edges/land_denmark/land_swe_gotaland/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-253"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2450,
-            0,
-            4200,
-            1200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_scandinavia.png"
-        }
-      ]
-    },
     "edges/land_denmark/land_swe_gotaland/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -98426,25 +98407,6 @@
       ]
     },
     "edges/land_swe_gotaland/land_denmark/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-253"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2450,
-            0,
-            4200,
-            1200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_scandinavia.png"
-        }
-      ]
-    },
-    "edges/land_swe_gotaland/land_denmark/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-253"
@@ -98514,30 +98476,6 @@
         }
       ]
     },
-    "edges/land_eritrea/land_yemen/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-258"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_eritrea/land_yemen/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -98598,30 +98536,6 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        }
-      ]
-    },
-    "edges/land_yemen/land_eritrea/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-258"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            4230,
-            2760,
-            5460,
-            3910
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_arabia.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
         }
       ]
     },
@@ -99303,30 +99217,6 @@
         }
       ]
     },
-    "edges/land_fra_corsica/land_ita_sardinia/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-254"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_fra_corsica/land_ita_sardinia/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -99400,30 +99290,6 @@
       ]
     },
     "edges/land_ita_sardinia/land_fra_corsica/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-254"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
-    "edges/land_ita_sardinia/land_fra_corsica/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-254"
@@ -100373,30 +100239,6 @@
         }
       ]
     },
-    "edges/land_gbr_london/land_fra_picardy/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-252"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1700,
-            400,
-            2800,
-            3000
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_gbr_london/land_fra_picardy/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -100470,30 +100312,6 @@
       ]
     },
     "edges/land_fra_picardy/land_gbr_london/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-252"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            1700,
-            400,
-            2800,
-            3000
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_britain_iberia.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
-    "edges/land_fra_picardy/land_gbr_london/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-252"
@@ -101335,30 +101153,6 @@
         }
       ]
     },
-    "edges/land_gibraltar/land_spanish_morocco/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-256"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_gibraltar/land_spanish_morocco/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -101432,30 +101226,6 @@
       ]
     },
     "edges/land_spanish_morocco/land_gibraltar/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-256"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
-    "edges/land_spanish_morocco/land_gibraltar/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-256"
@@ -102014,30 +101784,6 @@
         }
       ]
     },
-    "edges/land_ita_rhodes/land_tur_akdeniz/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-257"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_ita_rhodes/land_tur_akdeniz/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -102098,30 +101844,6 @@
         {
           "source": "game_content/maps/gw36map.png",
           "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        }
-      ]
-    },
-    "edges/land_tur_akdeniz/land_ita_rhodes/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-257"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2800,
-            1850,
-            4470,
-            3200
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_greece_mediterranean.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
         }
       ]
     },
@@ -102319,55 +102041,7 @@
         }
       ]
     },
-    "edges/land_ita_southern_italy/land_ita_sicily/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-255"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
     "edges/land_ita_southern_italy/land_ita_sicily/passable": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-255"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            2050,
-            1900,
-            3950,
-            3300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_mediterranean_west.png"
-        },
-        {
-          "source": "game_content/rules/Global War 1936 v4.3 Rulebook.pdf",
-          "printed_page": 16,
-          "section": "1.9"
-        }
-      ]
-    },
-    "edges/land_ita_sicily/land_ita_southern_italy/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-255"
@@ -105828,25 +105502,6 @@
         }
       ]
     },
-    "edges/land_usr_crimea/land_usr_donets_kuban/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-259"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
-        }
-      ]
-    },
     "edges/land_usr_crimea/land_usr_donets_kuban/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -105886,25 +105541,6 @@
       ]
     },
     "edges/land_usr_donets_kuban/land_usr_crimea/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "EA-259"
-      ],
-      "source": "game_content/maps/authoring/europe_africa_middle_east.json",
-      "evidence": [
-        {
-          "source": "game_content/maps/gw36map.png",
-          "rectangle": [
-            3980,
-            1375,
-            5380,
-            2300
-          ],
-          "crop": "docs/map_audits/full_world/evidence/ea_western_ussr_south.png"
-        }
-      ]
-    },
-    "edges/land_usr_donets_kuban/land_usr_crimea/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "EA-259"
@@ -112084,19 +111720,6 @@
         "game_content/maps/gw36map.png rect (7200, 0, 8550, 1650); docs/map_audits/full_world/evidence/ap_sov_east_graph.png"
       ]
     },
-    "edges/land_usr_amur/land_usr_north_sakhalin/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-057"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6150, 0, 8600, 1600); docs/map_audits/full_world/evidence/ap_siberia_east.png",
-        "docs/map_audits/full_world/evidence/ap_sakhalin.png",
-        "game_content/maps/gw36map.png rect (7150, 1000, 7640, 1740); docs/map_audits/full_world/evidence/ap_naval_amur_primorsky_boundary.png",
-        "game_content/maps/gw36map.png rect (7200, 0, 8550, 1650); docs/map_audits/full_world/evidence/ap_sov_east_graph.png"
-      ]
-    },
     "edges/land_usr_amur/land_usr_north_sakhalin/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -112137,19 +111760,6 @@
       ]
     },
     "edges/land_usr_north_sakhalin/land_usr_amur/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-057"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6150, 0, 8600, 1600); docs/map_audits/full_world/evidence/ap_siberia_east.png",
-        "docs/map_audits/full_world/evidence/ap_sakhalin.png",
-        "game_content/maps/gw36map.png rect (7150, 1000, 7640, 1740); docs/map_audits/full_world/evidence/ap_naval_amur_primorsky_boundary.png",
-        "game_content/maps/gw36map.png rect (7200, 0, 8550, 1650); docs/map_audits/full_world/evidence/ap_sov_east_graph.png"
-      ]
-    },
-    "edges/land_usr_north_sakhalin/land_usr_amur/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-057"
@@ -112355,17 +111965,6 @@
         "game_content/maps/gw36map.png rect (7860, 1430, 8000, 1530); docs/map_audits/full_world/evidence/ap_narrow_kuriles.png"
       ]
     },
-    "edges/land_usr_kamchatka/land_jap_kurile_islands/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-061"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (7270, 1320, 8170, 2100); docs/map_audits/full_world/evidence/ap_sakhalin.png",
-        "game_content/maps/gw36map.png rect (7860, 1430, 8000, 1530); docs/map_audits/full_world/evidence/ap_narrow_kuriles.png"
-      ]
-    },
     "edges/land_jap_kurile_islands/land_usr_kamchatka/passable": {
       "status": "confirmed",
       "finding_ids": [
@@ -112410,17 +112009,6 @@
         "game_content/maps/gw36map.png rect (7860, 1430, 8000, 1530); docs/map_audits/full_world/evidence/ap_narrow_kuriles.png"
       ]
     },
-    "edges/land_jap_kurile_islands/land_usr_kamchatka/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-061"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (7270, 1320, 8170, 2100); docs/map_audits/full_world/evidence/ap_sakhalin.png",
-        "game_content/maps/gw36map.png rect (7860, 1430, 8000, 1530); docs/map_audits/full_world/evidence/ap_narrow_kuriles.png"
-      ]
-    },
     "edges/land_sumatra/land_java/passable": {
       "status": "confirmed",
       "finding_ids": [
@@ -112448,19 +112036,6 @@
       ]
     },
     "edges/land_sumatra/land_java/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
-    "edges/land_sumatra/land_java/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-063"
@@ -112525,19 +112100,6 @@
         "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
       ]
     },
-    "edges/land_java/land_sumatra/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
     "edges/land_java/land_sumatra/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -112578,19 +112140,6 @@
       ]
     },
     "edges/land_luzon_and_the_visayas/land_mindanao/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
-    "edges/land_luzon_and_the_visayas/land_mindanao/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-063"
@@ -112655,19 +112204,6 @@
         "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
       ]
     },
-    "edges/land_mindanao/land_luzon_and_the_visayas/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
     "edges/land_mindanao/land_luzon_and_the_visayas/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -112708,19 +112244,6 @@
       ]
     },
     "edges/land_nz_north_island/land_nz_south_island/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
-    "edges/land_nz_north_island/land_nz_south_island/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-063"
@@ -112785,19 +112308,6 @@
         "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
       ]
     },
-    "edges/land_nz_south_island/land_nz_north_island/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-063"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png; docs/map_audits/full_world/evidence/ap_australia.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png",
-        "game_content/maps/gw36map.png rect (6810, 2730, 7500, 3390); docs/map_audits/full_world/evidence/ap_philippines_edges.png"
-      ]
-    },
     "edges/land_nz_south_island/land_nz_north_island/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -112838,19 +112348,6 @@
       ]
     },
     "edges/land_british_malaya/land_sumatra/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-064"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6500, 3350, 6740, 3510); docs/map_audits/full_world/evidence/ap_narrow_malacca.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png"
-      ]
-    },
-    "edges/land_british_malaya/land_sumatra/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-064"
@@ -112915,19 +112412,6 @@
         "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png"
       ]
     },
-    "edges/land_sumatra/land_british_malaya/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-064"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "docs/map_audits/full_world/evidence/ap_se_asia.png",
-        "game_content/maps/gw36map.png rect (6500, 3350, 6740, 3510); docs/map_audits/full_world/evidence/ap_narrow_malacca.png",
-        "game_content/maps/gw36map.png rect (6620, 3640, 7030, 3830); docs/map_audits/full_world/evidence/ap_narrow_sunda.png"
-      ]
-    },
     "edges/land_sumatra/land_british_malaya/railway_connection": {
       "status": "confirmed",
       "finding_ids": [
@@ -112966,17 +112450,6 @@
       ]
     },
     "edges/land_java/land_lesser_sunda_islands/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-035"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "Terrain Glossary pp2–4; ownership category follows printed roundel, with FEC allocation for UK Pacific possessions requiring setup confirmation."
-      ]
-    },
-    "edges/land_java/land_lesser_sunda_islands/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-035"
@@ -113029,17 +112502,6 @@
       ]
     },
     "edges/land_lesser_sunda_islands/land_java/narrow_crossings": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-035"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (6470, 3160, 7850, 4030); docs/map_audits/full_world/evidence/ap_indonesia.png",
-        "Terrain Glossary pp2–4; ownership category follows printed roundel, with FEC allocation for UK Pacific possessions requiring setup confirmation."
-      ]
-    },
-    "edges/land_lesser_sunda_islands/land_java/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-035"
@@ -146353,16 +145815,6 @@
         "game_content/maps/gw36map.png rect (4850, 2150, 6650, 3700); docs/map_audits/full_world/evidence/ap_india.png"
       ]
     },
-    "edges/land_india_southern_india/land_india_ceylon/narrow_crossing_sea_zones": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-050"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4850, 2150, 6650, 3700); docs/map_audits/full_world/evidence/ap_india.png"
-      ]
-    },
     "edges/land_india_ceylon/land_india_southern_india/narrow_crossing": {
       "status": "confirmed",
       "finding_ids": [
@@ -146384,16 +145836,6 @@
       ]
     },
     "edges/land_india_ceylon/land_india_southern_india/railway_connection": {
-      "status": "confirmed",
-      "finding_ids": [
-        "AP-050"
-      ],
-      "source": "game_content/maps/authoring/asia_pacific.json",
-      "evidence": [
-        "game_content/maps/gw36map.png rect (4850, 2150, 6650, 3700); docs/map_audits/full_world/evidence/ap_india.png"
-      ]
-    },
-    "edges/land_india_ceylon/land_india_southern_india/narrow_crossing_sea_zones": {
       "status": "confirmed",
       "finding_ids": [
         "AP-050"
@@ -194721,6 +194163,10 @@
       "status": "implemented",
       "reason": "Trace the printed sea dividers to their endpoints. A border needs a segment of open water or shoreline. An intervening cape can separate seas even when their dividers line up."
     },
+    "WG-049": {
+      "status": "implemented",
+      "reason": "Trace the 25 printed narrow crossings. Keep land capacity, blocking seas and unavoidable ship paths separate (RB §§1.9, 13.2.7)."
+    },
     "AM-001": {
       "status": "implemented",
       "reason": "Explicit reviewed fields are represented by authoring operations; other attributes remain unreviewed."
@@ -196707,23 +196153,23 @@
     },
     "EA-253": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-254": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-255": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-256": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-257": {
       "status": "implemented",
-      "reason": "Explicit source-supported fields are authored in this regional overlay."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "EA-258": {
       "status": "implemented",
@@ -198599,7 +198045,7 @@
     },
     "AP-064": {
       "status": "implemented",
-      "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "AP-065": {
       "status": "implemented",
@@ -204386,6 +203832,13 @@
         "WG-013"
       ],
       "source": "Rulebook 1.2 p10"
+    },
+    "narrow_crossing_sea_zones": {
+      "rule": "Project the seas touched by each marked line onto both land directions. Only the listed naval paths require passing the line.",
+      "source": "game_content/maps/authoring/geographic_features.json",
+      "finding_ids": [
+        "WG-049"
+      ]
     },
     "naval_facility_arrays": {
       "rule": "Project canonical facility IDs/types onto each reviewed sea access. Unknown inventory is marked partial."

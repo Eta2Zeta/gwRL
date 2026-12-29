@@ -20,7 +20,7 @@ FEATURE_LAYERS = (
     "coast_restrictions",
 )
 NODE_REFERENCE_FIELDS = {
-    "node_id", "land_id", "source_sea_id", "target_land_id",
+    "node_id", "land_id", "sea_id", "source_sea_id", "target_land_id",
     "land_ids", "controlling_land_ids", "sea_endpoints", "access_land_ids",
     "endpoint_ids", "via_land_ids", "blocking_sea_ids", "sea_zone_ids",
     "ordinary_edge_pairs",
@@ -66,6 +66,41 @@ def _require_nodes(nodes, node_ids, kind=None):
             raise ValueError(f"Geographic feature references missing node: {node_id}")
         if kind is not None and nodes[node_id]["type"] != kind:
             raise ValueError(f"Geographic feature requires {kind} node: {node_id}")
+
+
+def _validate_transit_paths(crossing, nodes, edges, facilities):
+    """A physical intersection is valid only on an existing border or facility access."""
+    identity = crossing["id"]
+    blockers = set(crossing["blocking_sea_ids"])
+    paths = crossing.get("naval_transit_paths")
+    if not isinstance(paths, list) or crossing.get("naval_transit_paths_review_status") != "reviewed":
+        raise ValueError(f"{identity}: missing naval path review")
+    seen = set()
+    for path in paths:
+        kind = path.get("kind") if isinstance(path, dict) else None
+        if kind == "sea_border":
+            seas = path.get("sea_zone_ids")
+            if (not isinstance(seas, list) or len(seas) != 2
+                    or any(not isinstance(s, str) for s in seas) or seas[0] == seas[1]):
+                raise ValueError(f"{identity}: invalid naval border")
+            _require_nodes(nodes, seas, "sea")
+            a, b = sorted(seas)
+            if (a, b) not in edges or (b, a) not in edges or not blockers.intersection(seas):
+                raise ValueError(f"{identity}: naval border must exist and touch a blocking sea")
+            key = kind, a, b
+        elif kind == "facility_access":
+            facility_id = path.get("facility_id")
+            facility = facilities.get(facility_id) if isinstance(facility_id, str) else None
+            sea = path.get("sea_id")
+            if (not facility or facility["land_id"] != path.get("land_id")
+                    or sea not in facility["sea_accesses"] or sea not in blockers):
+                raise ValueError(f"{identity}: invalid crossing facility access")
+            key = kind, facility_id, sea
+        else:
+            raise ValueError(f"{identity}: unknown naval path type")
+        if key in seen:
+            raise ValueError(f"{identity}: duplicate naval path")
+        seen.add(key)
 
 
 def validate_features(document):
@@ -166,18 +201,28 @@ def validate_features(document):
             if (left, right) not in edges or (right, left) not in edges:
                 raise ValueError(f"{passage['id']}: missing passage access {left} <-> {right}")
 
+    covered = set()
     for crossing in document.get("narrow_crossings", []):
-        _require_nodes(nodes, crossing["land_ids"], "land")
-        _require_nodes(nodes, crossing["blocking_sea_ids"], "sea")
-        if len(crossing["land_ids"]) != 2 or not crossing["blocking_sea_ids"]:
-            raise ValueError(f"{crossing['id']}: crossing needs endpoints and blocking seas")
-        left, right = crossing["land_ids"]
-        for pair in ((left, right), (right, left)):
+        lands, seas = crossing["land_ids"], crossing["blocking_sea_ids"]
+        _require_nodes(nodes, lands, "land")
+        _require_nodes(nodes, seas, "sea")
+        if (len(lands) != 2 or len(set(lands)) != 2 or not seas or len(set(seas)) != len(seas)
+                or type(crossing["unit_capacity"]) is not int or crossing["unit_capacity"] <= 0):
+            raise ValueError(f"{crossing['id']}: invalid endpoints, blocking seas or capacity")
+        for pair in (tuple(lands), tuple(reversed(lands))):
             edge = edges.get(pair)
-            if edge is None or edge.get("railway_connection") is not False:
-                raise ValueError(f"{crossing['id']}: narrow crossing cannot permit strategic rail")
-            if edge.get("narrow_crossings") != crossing["unit_capacity"]:
-                raise ValueError(f"{crossing['id']}: unit capacity differs from compatibility edge")
+            if (pair in covered or not edge or not edge.get("narrow_crossing")
+                    or edge.get("narrow_crossing_id") != crossing["id"]
+                    or edge.get("railway_connection") is not False
+                    or edge.get("narrow_crossings") != crossing["unit_capacity"]
+                    or edge.get("unit_capacity") != crossing["unit_capacity"]
+                    or edge.get("narrow_crossing_sea_zones") != seas):
+                raise ValueError(f"{crossing['id']}: crossing disagrees with land edge {pair}")
+            covered.add(pair)
+        _validate_transit_paths(crossing, nodes, edges, document.get("facilities", {}))
+    if "narrow_crossings" in document:
+        if covered != {pair for pair, edge in edges.items() if edge.get("narrow_crossing")}:
+            raise ValueError("Missing narrow crossing record for a marked land edge")
 
     for restriction in document.get("coast_restrictions", []):
         pair = restriction["source_sea_id"], restriction["target_land_id"]
@@ -236,16 +281,6 @@ def apply_features(document):
     for update in authored["victory_city_updates"]:
         nodes[update["node_id"]]["is_victory_city"] = update["is_victory_city"]
 
-    for update in authored["narrow_crossing_blocker_updates"]:
-        left, right = update["land_ids"]
-        for pair in ((left, right), (right, left)):
-            edge = edges[pair]
-            if not edge.get("narrow_crossing"):
-                raise ValueError(f"Expected reviewed narrow crossing: {pair}")
-            edge["narrow_crossing_sea_zones"] = list(update["blocking_sea_ids"])
-            edge["railway_connection"] = False
-            edge["gauge_change"] = False
-
     for layer in ("convoy_lines", "passages", "exceptional_routes", "coast_restrictions"):
         document[layer] = deepcopy(authored[layer])
 
@@ -264,34 +299,28 @@ def apply_features(document):
                 edges[pair]["passage_ids"] = [passage["id"]]
 
     crossings = []
-    incomplete_crossings = []
-    for (left, right), edge in sorted(edges.items()):
-        if left >= right or not edge.get("narrow_crossing"):
-            continue
-        if nodes[left]["type"] != "land" or nodes[right]["type"] != "land":
-            raise ValueError(f"Narrow crossing capacity belongs on land endpoints: {left}, {right}")
-        seas = edge.get("narrow_crossing_sea_zones")
-        if not seas:
-            incomplete_crossings.append([left, right])
-            continue
-        reverse = edges[right, left]
-        if seas != reverse.get("narrow_crossing_sea_zones"):
-            raise ValueError(f"Narrow crossing blocking seas disagree: {left}, {right}")
-        capacity = edge["narrow_crossings"]
-        if capacity <= 0 or capacity != reverse["narrow_crossings"]:
-            raise ValueError(f"Narrow crossing capacity disagrees: {left}, {right}")
+    centers = set()
+    for row in authored["narrow_crossings"]:
+        left, right = row["land_ids"]
         identity = "crossing_" + left.removeprefix("land_") + "__" + right.removeprefix("land_")
+        x, y = row["diamond_center"]
+        x0, y0, x1, y1 = row["rectangle"]
+        if (x, y) in centers or not (0 <= x0 <= x < x1 <= 9900 and 0 <= y0 <= y < y1 <= 4888):
+            raise ValueError(f"{identity}: misplaced or repeated crossing diamond")
+        centers.add((x, y))
+        for pair in ((left, right), (right, left)):
+            edge = edges.get(pair)
+            if not edge or not edge.get("narrow_crossing"):
+                raise ValueError(f"{identity}: missing printed land crossing {pair}")
+            edge["unit_capacity"] = row["unit_capacity"]
+            edge["narrow_crossing_id"] = identity
+            edge["narrow_crossing_sea_zones"] = list(row["blocking_sea_ids"])
         crossings.append({
-            "id": identity, "land_ids": [left, right], "unit_capacity": capacity,
-            "blocking_sea_ids": list(seas), "rule_id": "narrow_crossing",
-            "naval_transit_paths": None,
-            "naval_transit_paths_review_status": "not_source_certified",
+            "id": identity, "land_ids": [left, right], "unit_capacity": row["unit_capacity"],
+            "blocking_sea_ids": list(row["blocking_sea_ids"]), "rule_id": "narrow_crossing",
+            "naval_transit_paths": deepcopy(row["naval_transit_paths"]),
+            "naval_transit_paths_review_status": "reviewed",
         })
-        for direction in (edge, reverse):
-            direction["unit_capacity"] = capacity
-            direction["narrow_crossing_id"] = identity
-            direction["railway_connection"] = False
-            direction["gauge_change"] = False
     document["narrow_crossings"] = crossings
 
     for restriction in document["coast_restrictions"]:
@@ -311,7 +340,6 @@ def apply_features(document):
         "geographic_features_source_sha256": hashlib.sha256(raw).hexdigest(),
         "geographic_rules_profile": RULES_PROFILE,
         "feature_uncertainties": deepcopy(authored["deferred_schema_fields"]),
-        "incomplete_legacy_narrow_crossings": incomplete_crossings,
     })
     validate_features(document)
     return document
@@ -331,12 +359,24 @@ def project_features(source, included, extracted_nodes):
             continue
         projected[layer] = []
         for record in source[layer]:
-            missing = sorted(node_references(record) - included)
+            kept = deepcopy(record)
+            # A lost sea route cannot take a retained land crossing with it.
+            paths = kept.pop("naval_transit_paths") if layer == "narrow_crossings" else None
+            missing = sorted(node_references(kept) - included)
             if missing:
                 cuts.append({"layer": layer, "id": record["id"], "excluded_node_ids": missing})
-            else:
-                projected[layer].append(deepcopy(record))
-                retained_feature_ids.add(record["id"])
+                continue
+            if paths is not None:
+                kept["naval_transit_paths"] = []
+                for path in paths:
+                    outside = sorted(node_references(path) - included)
+                    if outside:
+                        cuts.append({"layer": "naval_transit_paths", "id": record["id"],
+                                     "path": path, "excluded_node_ids": outside})
+                    else:
+                        kept["naval_transit_paths"].append(path)
+            projected[layer].append(kept)
+            retained_feature_ids.add(record["id"])
     if "facilities" in source:
         projected["facilities"] = {}
         for facility_id, facility in source["facilities"].items():

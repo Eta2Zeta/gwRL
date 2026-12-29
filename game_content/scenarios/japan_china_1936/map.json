@@ -27,13 +27,11 @@
       "rail_regions_source": "game_content/maps/authoring/rail_regions.json",
       "rail_regions_source_sha256": "05f291c04bb894011d921bf5de26170743da0d0689a8829c5f984b192f7c0bca",
       "geographic_features_source": "game_content/maps/authoring/geographic_features.json",
-      "geographic_features_source_sha256": "67f87928606341944893899af33d27c9a8a69d23a22cbe9c8b61750b63977185",
+      "geographic_features_source_sha256": "5ebe4018e7abb263e016dc716aca34eb2a82e053ea20a4a8b21fd24f4f188d4a",
       "geographic_rules_profile": "game_content/rules/map_geography_rules.json",
       "feature_uncertainties": {
-        "rail_region_membership": "See rail_regions.json. No region is inferred from possession.",
-        "narrow_crossing_naval_paths": "Blocking seas are known where recorded; exact naval transit and facility access intersections are not yet fully traced."
-      },
-      "incomplete_legacy_narrow_crossings": []
+        "rail_region_membership": "See rail_regions.json. No region is inferred from possession."
+      }
     },
     "scenario_manifest": {
       "schema_version": 1,
@@ -2291,7 +2289,6 @@
         "excluded_node_ids": [
           "land_denmark",
           "land_swe_gotaland",
-          "sea_a11",
           "sea_a12"
         ]
       },
@@ -2310,8 +2307,7 @@
         "excluded_node_ids": [
           "land_fra_corsica",
           "land_ita_sardinia",
-          "sea_m1",
-          "sea_m3"
+          "sea_m1"
         ]
       },
       {
@@ -2348,7 +2344,6 @@
         "excluded_node_ids": [
           "land_gibraltar",
           "land_spanish_morocco",
-          "sea_a44",
           "sea_m2"
         ]
       },
@@ -2367,8 +2362,7 @@
         "excluded_node_ids": [
           "land_ita_rhodes",
           "land_tur_akdeniz",
-          "sea_m7",
-          "sea_m9"
+          "sea_m7"
         ]
       },
       {
@@ -2377,8 +2371,7 @@
         "excluded_node_ids": [
           "land_ita_sicily",
           "land_ita_southern_italy",
-          "sea_m3",
-          "sea_m6"
+          "sea_m3"
         ]
       },
       {
@@ -2413,6 +2406,7 @@
         "excluded_node_ids": [
           "land_java",
           "land_lesser_sunda_islands",
+          "sea_p59",
           "sea_p60",
           "sea_p61"
         ]
@@ -2549,7 +2543,7 @@
       }
     ],
     "source_map": "game_content/maps/gw36_manual_map.json",
-    "source_map_sha256": "efd8d6aea2e11b3c75c0570402cb46b978a02c4a8844cb20aff8f3bf790416d6",
+    "source_map_sha256": "e8fcd5ab4bfa7cd53c44f62299ecf9b3fba26c787d00395e9bf86d76ae36ad5f",
     "manifest": "game_content/scenarios/japan_china_1936/manifest.json",
     "manifest_sha256": "36d8afbfbdefe47613b7a57d67d3b501fe59e4648aa0fa6e2b64e11371248349"
   },
@@ -6132,8 +6126,8 @@
         "sea_p41"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths_review_status": "reviewed",
+      "naval_transit_paths": []
     },
     {
       "id": "crossing_jap_hokkaido__jap_honshu",
@@ -6146,8 +6140,8 @@
         "sea_p16"
       ],
       "rule_id": "narrow_crossing",
-      "naval_transit_paths": null,
-      "naval_transit_paths_review_status": "not_source_certified"
+      "naval_transit_paths_review_status": "reviewed",
+      "naval_transit_paths": []
     }
   ],
   "coast_restrictions": [],

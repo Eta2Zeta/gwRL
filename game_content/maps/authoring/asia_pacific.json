@@ -1852,10 +1852,7 @@
       "values": {
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "railway_connection": false,
-        "narrow_crossing_sea_zones": [
-          "sea_i11"
-        ]
+        "railway_connection": false
       }
     },
     {
@@ -2628,9 +2625,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_p2"
-        ],
         "railway_connection": false
       }
     },
@@ -2737,10 +2731,7 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "railway_connection": false,
-        "narrow_crossing_sea_zones": [
-          "sea_p9"
-        ]
+        "railway_connection": false
       }
     },
     {
@@ -2868,10 +2859,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_i13",
-          "sea_p59"
-        ],
         "railway_connection": false
       }
     },
@@ -2894,9 +2881,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_p42"
-        ],
         "railway_connection": false
       }
     },
@@ -2919,9 +2903,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 2,
-        "narrow_crossing_sea_zones": [
-          "sea_p73"
-        ],
         "railway_connection": false
       }
     },
@@ -2944,9 +2925,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_p50"
-        ],
         "railway_connection": false
       }
     },
@@ -2969,10 +2947,6 @@
         "passable": true,
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_p60",
-          "sea_p61"
-        ],
         "railway_connection": false
       }
     },
@@ -7083,10 +7057,6 @@
       "values": {
         "narrow_crossing": true,
         "narrow_crossings": 1,
-        "narrow_crossing_sea_zones": [
-          "sea_p60",
-          "sea_p61"
-        ],
         "railway_connection": false
       }
     },
@@ -21300,7 +21270,7 @@
     },
     "AP-064": {
       "status": "implemented",
-      "reason": "Reviewed fields in regional operations; naval fields use the canonical October 6 facility roster."
+      "reason": "Capacity and blocking seas follow the dotted line as recorded in geographic_features.json (WG-049)."
     },
     "AP-065": {
       "status": "implemented",
