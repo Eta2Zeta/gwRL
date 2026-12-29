@@ -58,6 +58,7 @@ test("Only player invitations reach the public origin and a seat is claimed once
     const other=await call(local,"/api/claim",null,{invite:lobby.data.players[1].invite,name:"B"},playerRoute);
     const view=await call(local,"/api/state",first,null,playerRoute);
     assert.equal(view.data.actingSeat,1);
+    assert.deepEqual(view.data.snapshot.world.player_seats,distribution(4));
     assert.equal(view.data.config.settings.australia,"separate");
     assert.equal(view.data.snapshot.turn,"germany");
     assert.equal(view.data.snapshot.nations.germany.cash,20);

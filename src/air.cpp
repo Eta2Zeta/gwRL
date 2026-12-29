@@ -451,7 +451,7 @@ void queueAirCasualty(State &s, BattleState &b) {
         std::vector<Action> options;
         NationId chooser = defender ? b.defender : b.attacker;
         for (const auto &id : candidates) {
-            if (politicalPlayer(s, s.units.at(id).owner) != politicalPlayer(s, chooser))
+            if (world::commander(s, s.units.at(id).owner) != world::commander(s, chooser))
                 continue;
             options.push_back(
                 action(s, chooser, "air_choose_casualty", {{"battle", V(b.id)}, {"unit", V(id)}}));

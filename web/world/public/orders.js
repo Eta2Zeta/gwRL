@@ -109,6 +109,10 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(p.proposed){
+        const proposed=state.units[p.proposed];
+        title=k.includes("dispute")?"Dispute casualty":"Accept casualty";
+        detail.push(power(meta,proposed?.owner)+" · "+fmt(p.proposed));
     }else if(k==="world_blitzkrieg"){
         detail.push("Second sequence for German land and air units. Save strategic rail for that sequence.");
     }else if(k==="world_barbarossa"){

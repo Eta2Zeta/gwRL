@@ -410,16 +410,15 @@ void chooseHit(State &s, BattleState &b) {
         auto proposal = string(b, "casualty_proposal");
         if (!targeted && !victimAttacker && !proposal.empty()) {
             const auto checked = object(b, "casualty_consents");
-            std::set<Id> players;
-            for (const auto &id : candidates)
-                players.insert(politicalPlayer(s, s.units.at(id).owner));
             for (const auto &id : candidates) {
                 const auto &owner = s.units.at(id).owner;
-                auto player = politicalPlayer(s, owner);
-                if (player != politicalPlayer(s, b.defender) && !checked.contains(player)) {
+                auto player = world::commander(s, owner);
+                if (player != world::commander(s, b.defender) && !checked.contains(player)) {
                     std::vector<Action> options;
-                    options.push_back(action(s, owner, "land_casualty_accept", {{"battle", V(b.id)}}));
-                    options.push_back(action(s, owner, "land_casualty_dispute", {{"battle", V(b.id)}}));
+                    O params{{"battle",V(b.id)}};
+                    if (s.isWorld()) params["proposed"]=proposal;
+                    options.push_back(action(s, owner, "land_casualty_accept", params));
+                    options.push_back(action(s, owner, "land_casualty_dispute", params));
                     decision(s, b, owner, "land_casualty_consent", std::move(options));
                     return;
                 }
@@ -1544,7 +1543,7 @@ void LandCombatRules::apply(State &s, const Action &a) const {
         if (!targeted && std::find(b.defenders.begin(), b.defenders.end(), unit) != b.defenders.end()) {
             bool other = false;
             for (const auto &d : living(s, b, false))
-                if (politicalPlayer(s, s.units.at(d).owner) != politicalPlayer(s, b.defender))
+                if (world::commander(s, s.units.at(d).owner) != world::commander(s, b.defender))
                     other = true;
             if (other && !marked(b.flags, mark::casualty_dispute_decided)) {
                 put(b, "casualty_proposal", V(unit));
@@ -1577,7 +1576,7 @@ void LandCombatRules::apply(State &s, const Action &a) const {
     if (a.kind == "land_casualty_accept") {
         release(s, a);
         auto checked = object(b, "casualty_consents");
-        checked[a.player] = V(true);
+        checked[world::commander(s,nationNumber(s,a.nation))] = V(true);
         put(b, "casualty_consents", V(checked));
         chooseHit(s, b);
         return;
@@ -1589,7 +1588,7 @@ void LandCombatRules::apply(State &s, const Action &a) const {
         std::map<Id, Id> players;
         for (const auto &d : living(s, b, false)) {
             const auto n = s.units.at(d).owner;
-            players[politicalPlayer(s, n)] = nationName(s, n);
+            players[world::commander(s, n)] = nationName(s, n);
         }
         A nations;
         ChanceRequest c;

@@ -441,6 +441,42 @@ void logisticalExceptions(State s) {
     check(!validateFactoryRailRoute(moved.state(),factories[1],{ukraine,abroad}).allowed,"Moved second factory abroad");
 }
 
+void jointDefense(State s) {
+    conflict(s,"germany","great_britain");
+    conflict(s,"germany","usa");
+    const auto us=nationNumber(s,"usa"),uk=nationNumber(s,"great_britain"),de=nationNumber(s,"germany");
+    moveClock(s,4,0,Phase::Combat);
+    const auto ship=addUnit(s,"germany","destroyer","sea_a43","fire");
+    const auto british=addUnit(s,"great_britain","destroyer","sea_a43","escortA");
+    const auto american=addUnit(s,"usa","destroyer","sea_a43","escortB");
+    registerNavalBattle(s,zoneNumber(s,"sea_a43"),de,{ship},{},V(O{{"defenders",A{british,american}}}));
+    auto defend=[&](const Id& count){
+        auto start=s;
+        assignSeats(start,setup(s).require("seats").require(count).asObject());
+        Engine e(start,worldRules(),7);
+        e.setDiceTapeForTesting({3,12,11,12,12});
+        play(e,"naval_begin_battle");
+        check(e.state().chance.has_value(),"Missing joint battle dice");
+        e.resolveChance();
+        play(e,"naval_take_casualty","great_britain",{{"unit",american}});
+        return e;
+    };
+    auto joined=defend("3");
+    check(commander(joined.state(),us)==commander(joined.state(),uk) &&
+          joined.state().decisions.empty(),"A single human had to agree with themselves");
+    auto split=defend("6");
+    check(commander(split.state(),us)!=commander(split.state(),uk),"Allies improperly shared casualty rights");
+    auto consent=Engine::restore(s.definition,worldRules(),split.serialize());
+    play(consent,"naval_casualty_accept","usa",{{"proposed",american}});
+    check(consent.state().decisions.empty(),"Consent did not stick");
+    play(split,"naval_casualty_dispute","usa");
+    check(split.state().chance && split.state().chance->dice.size()==2,"Dispute did not give both people a die");
+    split.resolveChance();
+    check(split.state().decisions.back().nation=="great_britain","Wrong winner in casualty dispute");
+    play(split,"naval_take_casualty","great_britain",{{"unit",british}});
+    check(split.state().decisions.empty(),"Dispute looped");
+}
+
 void strategicFleet(State s) {
     const auto uk=nationNumber(s,"great_britain");
     auto sea=[&](const Id& n){return zoneNumber(s,"sea_"+n);};
@@ -869,6 +905,7 @@ int main() {
         supplyTests(s);
         logisticalExceptions(s);
         strategicFleet(s);
+        jointDefense(s);
         lendLeaseTests(s);
         passages(s);
         americanWaters(s);

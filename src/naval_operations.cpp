@@ -314,13 +314,14 @@ void chooseShoreCasualty(State &s, BattleState &b) {
       auto consents = b.data.require("shore_consents").asObject();
       for (const auto &unit : eligible) {
         const auto nation = s.units.at(unit).owner;
-        const auto player = politicalPlayer(s, nation);
-        if (player != politicalPlayer(s, owner) && !consents.contains(player)) {
+        const auto player = world::commander(s, nation);
+        if (player != world::commander(s, owner) && !consents.contains(player)) {
+          O params{{"battle",V(b.id)}};
+          if (s.isWorld()) params["proposed"]=proposal->asString();
           decision(
               s, nation, "naval_shore_consent", b.id,
-              {action(s, nation, "naval_shore_accept", {{"battle", V(b.id)}}),
-               action(s, nation, "naval_shore_dispute",
-                      {{"battle", V(b.id)}})});
+              {action(s, nation, "naval_shore_accept", params),
+               action(s, nation, "naval_shore_dispute", params)});
           return;
         }
       }
@@ -924,7 +925,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     for (const auto &candidate : hit.require("eligible").asArray())
       if (s.units.contains(candidate.asString()))
         players.insert(
-            politicalPlayer(s, s.units.at(candidate.asString()).owner));
+            world::commander(s, s.units.at(candidate.asString()).owner));
     if (players.size() > 1 && !flag(b.flags, mark::shore_dispute_decided)) {
       put(b, "shore_proposal", V(unit));
       put(b, "shore_consents", V(O{}));
@@ -948,7 +949,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     auto &b = s.battles.at(a.parameters.require("battle").asString());
     if (a.kind == "naval_shore_accept") {
       auto consents = b.data.require("shore_consents").asObject();
-      consents[a.player] = V(true);
+      consents[world::commander(s,nationNumber(s,a.nation))] = V(true);
       put(b, "shore_consents", V(consents));
       chooseShoreCasualty(s, b);
     } else {
@@ -960,7 +961,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
       for (const auto &v : hit.require("eligible").asArray())
         if (s.units.contains(v.asString())) {
           const auto owner = s.units.at(v.asString()).owner;
-          representatives[politicalPlayer(s, owner)] = nationName(s, owner);
+          representatives[world::commander(s, owner)] = nationName(s, owner);
         }
       A nations;
       for (const auto &[player, nation] : representatives)

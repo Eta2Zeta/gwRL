@@ -55,6 +55,8 @@ next player to act, including defenders, even when the turn belongs to someone
 else. Eligible players can interrupt with declarations and treaty offers.
 If a different alliance declares war, each eligible nation in the active
 alliance gets a separate chance to declare first (RB §5.1 p35).
+For a joint defense, each affected player can accept or dispute a casualty
+proposal. A disputed choice goes to the high roller (RB §§0.3–0.4 pp8–9).
 The engine rolls the dice on the host’s Mac. **Log** records the orders and results. **Score**
 shows victory cities and each objective.
 

@@ -267,7 +267,7 @@ bool isTargeted(const State& s, const V& hit, const std::vector<Id>& eligible) {
 NationId casualtyOwner(const State& s, const BattleState& b, const V& hit, const std::vector<Id>& candidates) {
     const auto primary = hit.require("victim_attacker").asBool() ? b.attacker : b.defender;
     for (const auto& id : candidates)
-        if (politicalPlayer(s, s.units.at(id).owner) == politicalPlayer(s, primary)) return primary;
+        if (world::commander(s, s.units.at(id).owner) == world::commander(s, primary)) return primary;
     return s.units.at(candidates.front()).owner;
 }
 void chooseHit(State& s, BattleState& b) {
@@ -283,15 +283,15 @@ void chooseHit(State& s, BattleState& b) {
         const auto proposal = string(b, "naval_casualty_proposal");
         if (!targeted && !proposal.empty()) {
             const auto consents = object(b, "naval_casualty_consents");
-            std::set<Id> players;
-            for (const auto& id : candidates) players.insert(politicalPlayer(s, s.units.at(id).owner));
             for (const auto& id : candidates) {
                 const auto owner = s.units.at(id).owner;
-                const auto player = politicalPlayer(s, owner);
-                if (player != politicalPlayer(s, victim) && !consents.contains(player)) {
+                const auto player = world::commander(s, owner);
+                if (player != world::commander(s, victim) && !consents.contains(player)) {
+                    O params{{"battle",V(b.id)}};
+                    if (s.isWorld()) params["proposed"]=proposal;
                     decision(s, b, owner, "naval_casualty_consent", {
-                        action(s, owner, "naval_casualty_accept", {{"battle", V(b.id)}}),
-                        action(s, owner, "naval_casualty_dispute", {{"battle", V(b.id)}})}); return;
+                        action(s, owner, "naval_casualty_accept", params),
+                        action(s, owner, "naval_casualty_dispute", params)}); return;
                 }
             }
             if (std::find(candidates.begin(), candidates.end(), proposal) != candidates.end())
@@ -746,7 +746,7 @@ bool applyNavalCombatAction(State& s, const Action& a) {
             const auto candidates = eligibleHit(s, b, hit);
             const auto victim = casualtyOwner(s, b, hit, candidates);
             const bool joint = std::any_of(candidates.begin(), candidates.end(), [&](const Id& unit) {
-                return politicalPlayer(s, s.units.at(unit).owner) != politicalPlayer(s, victim);
+                return world::commander(s, s.units.at(unit).owner) != world::commander(s, victim);
             });
             if (joint) { put(b, "naval_casualty_proposal", V(selected)); put(b, "naval_casualty_consents", V(O{})); chooseHit(s, b); return true; }
         }
@@ -764,13 +764,13 @@ bool applyNavalCombatAction(State& s, const Action& a) {
         release(s, a); put(b, "naval_discovering_raider", a.parameters.require("unit")); roll(s, b, "naval_raider_discovery", 2); return true;
     }
     if (a.kind == "naval_casualty_accept") {
-        release(s, a); auto consents = object(b, "naval_casualty_consents"); consents[politicalPlayer(s, nationNumber(s, a.nation))] = V(true);
+        release(s, a); auto consents = object(b, "naval_casualty_consents"); consents[world::commander(s, nationNumber(s, a.nation))] = V(true);
         put(b, "naval_casualty_consents", V(consents)); chooseHit(s, b); return true;
     }
     if (a.kind == "naval_casualty_dispute") {
         release(s, a); put(b, "naval_casualty_proposal", V(std::string{}));
         std::map<Id, NationId> nations; const auto hit = array(b, "naval_hits").at(static_cast<std::size_t>(integer(b, "naval_hit_index")));
-        for (const auto& id : eligibleHit(s, b, hit)) nations[politicalPlayer(s, s.units.at(id).owner)] = s.units.at(id).owner;
+        for (const auto& id : eligibleHit(s, b, hit)) nations[world::commander(s, s.units.at(id).owner)] = s.units.at(id).owner;
         A list; for (const auto& [player, nation] : nations) list.emplace_back(nationName(s, nation));
         put(b, "naval_disputing_nations", V(list)); roll(s, b, "naval_casualty_dispute", static_cast<int>(list.size())); return true;
     }

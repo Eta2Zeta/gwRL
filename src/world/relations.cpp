@@ -105,6 +105,36 @@ void ordinaryAlignments(State& s) {
 }
 } // namespace
 
+void assignSeats(State& s,const O& assignments) {
+    const auto& powers=setup(s).require("seats").require("6").asObject();
+    if (powers.size()!=assignments.size()) throw std::runtime_error("Missing seat assignment");
+    for (const auto& [id,v]:assignments)
+        if (!powers.contains(id) || v.asInt()<1 || v.asInt()>6 ||
+            (commonwealth(id) && v.asInt()!=assignments.at("great_britain").asInt()))
+            throw std::runtime_error("Invalid seat assignment");
+    s.world["player_seats"]=assignments;
+}
+
+// Political eligibility uses an alliance. Consent and disputes belong to the
+// humans playing the nations, including a neutral country's interim defender.
+Id commander(const State& s,NationId n) {
+    if (!s.isWorld()) return politicalPlayer(s,n);
+    const auto& id=nationName(s,n);
+    Id principal;
+    if (id=="free_france") principal="france";
+    else if (s.world.contains("control:"+id)) principal=text(s,"control:"+id);
+    else if (const auto controller=s.nations.at(n).controllerNation;controller && *controller!=n)
+        return commander(s,*controller);
+    else if (isWarlord(id)) principal="kmt";
+    else if (id=="dadao") principal="japan";
+    else principal=id;
+    if (s.world.contains("player_seats")) {
+        if (const auto* seat=s.world.at("player_seats").find(principal))
+            return "seat:"+std::to_string(seat->asInt());
+    }
+    return principal;
+}
+
 bool sharesTurn(const State& s,NationId a,NationId b) {
     return commonwealth(s,a) && commonwealth(s,b);
 }

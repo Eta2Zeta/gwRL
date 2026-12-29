@@ -92,10 +92,13 @@ export class Room {
         this.engine = new Engine();
         const row = this.db.prepare("SELECT * FROM game").get();
         if (!row) return;
-        const fresh = await this.engine.request({op:"open", settings: this.config.settings, seed: seed()});
+        const fresh = await this.engine.request({op:"open", settings: this.config.settings, seats:this.config.seats, seed: seed()});
         requireThat(fresh.definition === this.config.definition, 409, "Game sources changed. Resume using the saved version.");
         const result = await this.engine.request({op:"restore", save: unpack(row.position)});
         requireThat(result.snapshot.key === row.key, 409, "Saved position mismatch.");
+        const saved=result.snapshot.world.player_seats;
+        requireThat(!saved || Object.entries(this.config.seats).every(([id,seat])=>saved[id]===seat),
+            409,"Saved seat assignments changed.");
         this.revision = row.revision;
         this.publish(result);
     }
@@ -133,7 +136,7 @@ export class Room {
         const selected = assignments(count, seats);
         const worker = new Engine();
         try {
-            const position = await worker.request({op:"open", settings, seed: seed()});
+            const position = await worker.request({op:"open", settings, seats:selected, seed: seed()});
             const config = {seats: selected, count, settings: position.table, definition: position.definition};
             const encoded = pack(await worker.request({op:"save"}));
             this.commit(() => {

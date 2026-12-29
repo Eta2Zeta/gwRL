@@ -182,6 +182,7 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
     if (op=="open") {
         auto settings=input.find("settings");
         auto start=loadWorld(folder, settings?settings->asObject():O{});
+        if (const auto* seats=input.find("seats")) assignSeats(start,seats->asObject());
         auto game=Engine::start(std::move(start),worldRules(),seedOf(input));
         auto result=response(game,{}).asObject();
         result["table"]=game.state().definition->rules.require("table");
