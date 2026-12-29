@@ -373,7 +373,6 @@ class ManualMapTests(unittest.TestCase):
             ("sinkiang", "eastern_kazakhstan"), ("sinkiang", "turkestan"),
             ("tibet", "tsinghai"),
         ):
-            # Sinkiang -> Eastern Kazakhstan's combat crossing remains unreviewed.
             self.assert_theatre_pair(
                 source, destination, passable=True, railway_connection=False, has_river=False,
             )
@@ -393,7 +392,7 @@ class ManualMapTests(unittest.TestCase):
             ("tannu_tuva", "novosibirsk"), ("tannu_tuva", "angara"),
             ("central_mongolia", "angara"), ("central_mongolia", "buryatia"),
             ("central_mongolia", "chita"), ("kobdo", "eastern_kazakhstan"),
-            ("sinkiang", "eastern_kazakhstan"),
+            ("sinkiang", "eastern_kazakhstan"), ("sinkiang", "turkestan"),
         )
         for source, destination in mountain_pairs:
             self.assert_theatre_pair(source, destination, border_terrain="mountain")
@@ -402,7 +401,7 @@ class ManualMapTests(unittest.TestCase):
             ("ulyassutai", "kobdo"), ("kobdo", "tannu_tuva"),
             ("kerulen", "chita"), ("sinkiang", "kobdo"),
             ("beiping", "suiyuan"), ("hopeh", "suiyuan"), ("rehe", "suiyuan"),
-            ("suiyuan", "shensi"), ("turkestan", "sinkiang"),
+            ("suiyuan", "shensi"),
             ("tsinghai", "sinkiang"),
         )
         for source, destination in mountain_directions:
@@ -412,7 +411,7 @@ class ManualMapTests(unittest.TestCase):
             ("kobdo", "sinkiang"), ("ulyassutai", "sinkiang"),
             ("sinkiang", "tsinghai"), ("tsinghai", "suiyuan"),
             ("suiyuan", "tsinghai"), ("central_mongolia", "suiyuan"),
-            ("kerulen", "suiyuan"), ("sinkiang", "turkestan"),
+            ("kerulen", "suiyuan"),
         )
         for source, destination in mixed_directions:
             self.assert_theatre_fields(source, destination, border_terrain=["desert", "mountain"])
@@ -487,7 +486,7 @@ class ManualMapTests(unittest.TestCase):
             ("tsinghai", "sikang"), ("shensi", "tsinghai"), ("shensi", "suiyuan"),
             ("shantung", "hopeh"), ("shantung", "hunan"), ("shantung", "nanking"),
             ("tannu_tuva", "angara"), ("central_mongolia", "angara"),
-            ("kobdo", "eastern_kazakhstan"),
+            ("kobdo", "eastern_kazakhstan"), ("sinkiang", "eastern_kazakhstan"),
         )
         for source, destination in one_way_crossings:
             self.assert_theatre_fields(source, destination, river_crossing=True)

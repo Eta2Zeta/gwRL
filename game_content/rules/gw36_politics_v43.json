@@ -40,19 +40,19 @@
     {
       "id": "world_map",
       "path": "game_content/maps/gw36_manual_map.json",
-      "sha256": "f7099318b014adfda4777b3853dd5cf3ef7b569ca9f11a761f72e2674a84e655",
+      "sha256": "632812f4a32d1474bb0d31ea9f154cd77275481398f05aefd2bf873bee2f18cf",
       "kind": "reviewed_source_transcription"
     },
     {
       "id": "home_country_table",
       "path": "game_content/maps/gw36_nation_home_country.json",
-      "sha256": "43ac70172756edaba02616635414aa7055bf1044bc0df4db85d93312b678320d",
+      "sha256": "9f67a9cdfd47cef81c7171336f89947ca9db78de40ef20c64599a9653facad98",
       "kind": "reviewed_source_transcription"
     },
     {
       "id": "faction_index",
       "path": "game_content/scenarios/japan_china_1936/faction_index.json",
-      "sha256": "f9b30828a41725a16c61f0f280b0fced434a14b456224eddf38fa1216441e75e",
+      "sha256": "7cdce0ed6b3b2a13aa9f5ca119ab92828da4bb6691df6722607037bb81e79a61",
       "kind": "frozen_identity_bridge"
     },
     {

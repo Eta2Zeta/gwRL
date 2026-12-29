@@ -330,6 +330,35 @@ class FullWorldAuditTests(unittest.TestCase):
             self.assertIs(self.edge(a, b)["has_river"], False)
         self.assertIs(self.edge("land_usr_vyatka", "land_usr_yugria")["has_river"], True)
 
+    def test_attack_directions_and_campaign_checks(self):
+        for (a, b), edge in self.edges.items():
+            self.assertIsNotNone(edge["border_terrain"], (a, b))
+            self.assertNotIn("border_terrain_contains", edge)
+            self.assertIsInstance(edge["river_crossing"], bool, (a, b))
+            if b.startswith("sea_"):
+                self.assertFalse(edge["river_crossing"], (a, b))
+        # Terrain Glossary pp4, 7, 11–12 and RB §1.7 pp10–12.
+        self.assertEqual(set(self.edge("land_sarawak", "land_borneo")["border_terrain"]),
+                         {"mountain", "jungle"})
+        self.assertEqual(self.edge("land_aus_western_australia", "land_aus_northern_territory")["border_terrain"],
+                         "mountain")
+        self.assertEqual(self.edge("land_fra_picardy", "land_neu_belgium")["border_terrain"], "mountain")
+        self.assertEqual(self.edge("land_neu_belgium", "land_fra_picardy")["border_terrain"], "normal")
+        self.assertEqual(set(self.edge("land_usr_evenkiland", "land_usr_northern_yakutia")["border_terrain"]),
+                         {"tundra", "mountain"})
+        self.assertFalse(self.edge("land_pol_west_poland", "land_pol_warsaw")["river_crossing"])
+        self.assertTrue(self.edge("land_pol_warsaw", "land_pol_west_poland")["river_crossing"])
+        self.assertFalse(self.edge("land_india_benares", "land_india_calcutta")["river_crossing"])
+        self.assertTrue(self.edge("land_india_bengal", "land_india_calcutta")["river_crossing"])
+        self.assertEqual(self.edge("land_aut_austria", "land_switzerland")["border_terrain"], "mountain")
+        profile = json.loads((ROOT / "game_content/rules/gw36_movement_v43.json").read_text())
+        for row in profile["river_crossings"]:
+            self.assertIs(self.edge(row["from"], row["to"])["river_crossing"], row["river_crossing"])
+        for row in profile["rail_gauges"]:
+            edge = self.edge(*row["endpoints"])
+            self.assertIs(edge["gauge_change"], row["gauge_change"])
+            self.assertEqual(edge["source_rail_gauge"], row["gauge"])
+
     def test_traced_channels_and_banks(self):
         banks = ["land_usr_vanavara", "land_usr_angara"]
         self.assertEqual(self.edge(*banks)["river_banks"], banks)

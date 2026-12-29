@@ -10,6 +10,7 @@
     "game_content/maps/authoring/adopted_directional_values.json": "8e6232d071d7320a0bc225b0952e776a09916853896bd9cceb90b60e5a74b0c0",
     "game_content/maps/authoring/verified_existing_rail_gauges.json": "3425789c75d7a56ab3841f695291f0da01081184a341717bea35f4443cb5a345",
     "game_content/maps/authoring/river_routes.json": "1e9f7d37b12e69732bc3c07738c85c99edefad32b5b41e3b1931aba82d3ae90b",
+    "game_content/maps/authoring/approaches.json": "20fb9471f861671ba9d24a419476aeb81a5bd6813455d27306efe6079f581137",
     "game_content/maps/authoring/naval_facilities.json": "651dcf028900c03dac6efbb021f76c61d4f95b4823162b3c93973d599c771850"
   },
   "legacy_field_policy": "Unlisted fields retained from the checkpoint are unreviewed, not source-certified. Unknown new fields are null. An adjacency review certifies no directional attributes.",
@@ -200780,6 +200781,14 @@
     "facility_town_minor_port": "facility_cape_town_minor_dockyard"
   },
   "derived_fields": {
+    "border_terrain": {
+      "source": "game_content/maps/authoring/approaches.json",
+      "rule": "Use the destination row for each reviewed origin. Combine entry terrain with additional approach effects. Earlier border_terrain_contains readings are preserved as evidence. Sea destinations use coast or sea."
+    },
+    "river_crossing": {
+      "source": "game_content/maps/authoring/approaches.json",
+      "rule": "Only a listed origin crosses a river on approach to the destination roundel. Sea destinations have no land combat approach. Passability is independent."
+    },
     "passable": {
       "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
       "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76"

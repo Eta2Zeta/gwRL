@@ -66,6 +66,23 @@ class WorldMapFeatureTests(unittest.TestCase):
         authoring.derive_water_passability("s2", "s1", connection, review)
         self.assertIs(connection["passable"], False)
 
+    def test_approach_review_cannot_clear_unseen_or_conflicting_origins(self):
+        nodes = fixture()["nodes"]
+        incoming = nodes["s1"]["neighbors"][0]
+        incoming["border_terrain"] = None
+        row = {"glossary_page": 3, "terrain": nodes["port"]["terrain"], "origins": []}
+        with self.assertRaisesRegex(ValueError, "changed approaches"):
+            authoring.apply_approaches(nodes, {"port": row}, {})
+        row.update(origins=["s1"], river_from=["s2"])
+        with self.assertRaisesRegex(ValueError, "outside reviewed"):
+            authoring.apply_approaches(nodes, {"port": row}, {})
+        row["river_from"] = ["s1"]
+        with self.assertRaisesRegex(ValueError, "Conflict with reviewed"):
+            authoring.apply_approaches(nodes, {"port": row}, {"edges/s1/port/river_crossing": {}})
+        incoming["border_terrain_contains"] = "marsh"
+        with self.assertRaisesRegex(ValueError, "Lost approach terrain"):
+            authoring.apply_approaches(nodes, {"port": row}, {})
+
     def test_convoy_has_one_shared_limit_and_requires_complete_path(self):
         document = fixture()
         features.validate_features(document)

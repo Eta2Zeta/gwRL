@@ -63,18 +63,13 @@ Its `border_terrain` and `river_crossing` describe that direction; the reverse
 entry must be authored separately and can differ. A node's `terrain` describes
 the territory itself, independently of the crossing.
 
-`border_terrain` is a string for one terrain (e.g. `"desert"`) or a list for
-multiple simultaneous first-round crossing terrains. Both French Somaliland →
-Abyssinia and Italian Somaliland → Abyssinia explicitly have
-`"border_terrain": ["desert", "mountain"]`. The mountain crossing is recorded on
-each edge, not inferred from Abyssinia's node terrain. The reverse edges remain
-`"border_terrain": "desert"`, and Abyssinia's own `terrain` remains `"mountain"`.
-
-The Abyssinia audit includes seven land neighbors, with a railway only to French
-Somaliland. A route merely touching a river does not count as crossing it: neither
-direction of Nubia ↔ Abyssinia has `river_crossing`. Abyssinia → Sudan does, but
-Sudan → Abyssinia does not, because the crossing is inside Sudan. These corrections
-are maintained in `tools/build_manual_map_json.py` as well as the generated JSON.
+The [approach table](maps/authoring/approaches.json) lists reviewed origins
+under each destination (RB §1.7 pp10–12, Terrain Glossary pp2–12).
+For instance, entering Borneo from Sarawak adds mountain to jungle in
+`border_terrain`. A list means both apply. In later rounds only the zone
+terrain applies. `river_crossing` depends on the route from the border to the
+defending roundel. The river in Sudan penalizes an attack from Abyssinia.
+Attacking in the other direction avoids it.
 
 ### Canadian map audit
 
@@ -153,17 +148,14 @@ Key topology corrections:
 - Remove P7–P14; add P7–P8, P7–P15, P14–P32 and P15–P16. P15 is labeled Sea of
   Japan and P32 East China Sea. Reviewed sea-to-sea terrain is `sea` both ways.
 
-Bengal (jungle, 1 IPP, FEC) and Turkestan (normal, 0 IPP, Soviet Union) are new
-external endpoints, **not fully audited outside their China-facing borders**.
-The derived home-country file is refreshed to match current territory IDs.
 Bengal is not part of the FEC's explicit home-country list.
 
 Kobdo and Novosibirsk share a short border. Tannu Tuva has its own roundel
 and falls outside KMT and CCP Home Country (§0.2 p. 6). Turkmenistan and
 Sinkiang have a blocked border. Sinkiang → Eastern Kazakhstan crosses a river
-(Terrain Glossary p11, AP-089). The reverse remains unverified. Annam-Tonkin →
-Kwangtung's jungle-plus-mountain entry is an image interpretation, not an
-official published ruling. Tiny corner contacts were not added as neighbors.
+(Terrain Glossary p11, AP-089). The reverse avoids it. From Sinkiang into
+Turkestan, the route crosses mountains and passes between the desert bands.
+Annam-Tonkin → Kwangtung retains the project's jungle-plus-mountain reading.
 
 Run the focused map regression checks from the repository root:
 

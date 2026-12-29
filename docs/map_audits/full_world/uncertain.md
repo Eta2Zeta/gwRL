@@ -55,10 +55,6 @@ These checks belong to the map audit. Codex checks the board, rules and
 [campaign records](../../../game_content/rules/gw36_movement_v43.json) before
 filling a gap. The owner has no decision to make here.
 
-- **Combat.** Check `border_terrain` and `river_crossing` separately for each
-  approach by land or sea. Some blank terrain fields have a partial
-  `border_terrain_contains` note. Separate blocked approaches and the
-  Queensland reef restrictions from possible attacks.
 - **Rail regions.** Panama and some islands lack a clear rail region.
 - **River transport.** Establish whether a waterway connects each pair with
   a blank `has_river`. Trace [channels and banks](../../../game_content/maps/authoring/river_routes.json)

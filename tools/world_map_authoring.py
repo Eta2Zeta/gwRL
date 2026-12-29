@@ -80,6 +80,59 @@ def rail_operations(views):
             }
 
 
+LAND_TERRAINS = {"normal", "mountain", "desert", "jungle", "marsh", "tundra"}
+
+
+def terrain_values(value):
+    items = value if isinstance(value, list) else [value]
+    if (not items or not set(items) <= LAND_TERRAINS or len(set(items)) != len(items)
+            or ("normal" in items and len(items) > 1)):
+        raise ValueError(f"Invalid land terrain: {value}")
+    return items
+
+
+def apply_approaches(nodes, rows, field_reviews):
+    """Expand complete destination rows. Never infer absence for an unlisted contact."""
+    if set(rows) != {k for k, node in nodes.items() if node["type"] == "land"}:
+        raise ValueError("Approach review must cover exactly the land zones")
+    for dst, row in rows.items():
+        zone = terrain_values(row["terrain"])
+        if zone != terrain_values(nodes[dst]["terrain"]):
+            raise ValueError(f"Zone and approach review disagree on terrain: {dst}")
+        origins = set(row["origins"])
+        if len(origins) != len(row["origins"]) or origins != {e["neighbor_id"] for e in nodes[dst]["neighbors"]}:
+            raise ValueError(f"Review changed approaches into {dst}")
+        if not row["glossary_page"] and not row.get("rectangle"):
+            raise ValueError(f"Missing terrain source for {dst}")
+        additional = row.get("additional_terrain_from", {})
+        entries = row.get("entry_overrides", {})
+        rivers = set(row.get("river_from", []))
+        if not set(additional) <= LAND_TERRAINS - {"normal"}:
+            raise ValueError(f"Unknown approach terrain: {dst}")
+        if not rivers.union(entries, *additional.values()) <= origins:
+            raise ValueError(f"Approach exception outside reviewed contacts: {dst}")
+        for src in origins:
+            incoming = edge(nodes, src, dst)
+            if incoming is None:
+                raise ValueError(f"Missing incoming edge: {src}->{dst}")
+            extra = {kind for kind, ids in additional.items() if src in ids}
+            terrains = sorted((extra | set(zone)) - {"normal"}) or ["normal"]
+            if src in entries:
+                terrains = terrain_values(entries[src])
+            partial = incoming.pop("border_terrain_contains", None)
+            if not extra <= set(terrains) or (partial and partial not in terrains):
+                raise ValueError(f"Lost approach terrain: {src}->{dst}")
+            path = f"edges/{src}/{dst}/"
+            old = incoming.get("border_terrain")
+            if old and old != "coast" and set(terrain_values(old)) == set(terrains):
+                terrains = terrain_values(old)
+            for key, value in (("river_crossing", src in rivers),
+                               ("border_terrain", terrains[0] if len(terrains) == 1 else terrains)):
+                if path + key in field_reviews and incoming.get(key) != value:
+                    raise ValueError(f"Conflict with reviewed {key}: {src}->{dst}")
+                incoming[key] = value
+
+
 def apply_authoring(document):
     nodes = document["nodes"]
     sources = {}
@@ -212,8 +265,9 @@ def apply_authoring(document):
             if node["type"] == "sea" or nodes[dst]["type"] == "sea":
                 derive_water_passability(src, dst, e, review)
                 e["railway_connection"] = False
-            if node["type"] == "land" and nodes[dst]["type"] == "sea":
-                e["border_terrain"] = "coast"
+            if nodes[dst]["type"] == "sea":
+                e["border_terrain"] = "coast" if node["type"] == "land" else "sea"
+                e["river_crossing"] = False
             if e.get("narrow_crossing"):
                 e["railway_connection"] = False
             if e.get("railway_connection") is False:
@@ -229,6 +283,10 @@ def apply_authoring(document):
             rails=[e.get("railway_connection") for e in node["neighbors"] if nodes[e["neighbor_id"]]["type"]=="land"]
             node["printed_rail_coverage"] = True if True in rails else (None if None in rails else False)
 
+    approaches = AUTHORING / "approaches.json"
+    approach_source = approaches.relative_to(ROOT).as_posix()
+    review["authoring_sources"][approach_source] = hashlib.sha256(approaches.read_bytes()).hexdigest()
+    apply_approaches(nodes, load("approaches")["by_destination"], review["field_reviews"])
     apply_facilities(document, review)
     document["_meta"].update({
         "schema_version": 2,
@@ -247,6 +305,14 @@ def apply_authoring(document):
         "rail_semantics": "Only land borders carry rail. A crossing railroad covers the entire zone. Gauge changes require verified gauges on both sides. A railroad through impassable terrain permits strategic rail while intact, never ordinary land movement or rebuilding (RCL-039).",
     })
     review['derived_fields']={
+        "border_terrain": {
+            "source": approach_source,
+            "rule": "Use the destination row for each reviewed origin. Combine entry terrain with additional approach effects. Earlier border_terrain_contains readings are preserved as evidence. Sea destinations use coast or sea.",
+        },
+        "river_crossing": {
+            "source": approach_source,
+            "rule": "Only a listed origin crosses a river on approach to the destination roundel. Sea destinations have no land combat approach. Passability is independent.",
+        },
         "passable": {
             "rule": "A confirmed sea border or coast implies physical access unless the field was explicitly authored. Passage controls and landing restrictions apply separately.",
             "source": "Rulebook 0.4 p9, 1.8 pp14–15, 1.14 p17, 9.4.3 p58, 11.4.1 p76",

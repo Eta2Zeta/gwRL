@@ -368,7 +368,7 @@ def build():
             "schema_notes": (
                 "Nodes are land/sea tiles. City status (`is_city`) is separate from terrain. "
                 "Each neighbor entry describes source -> neighbor. `border_terrain` is a string or a list "
-                "of simultaneous first-round terrains, e.g. [\"desert\", \"mountain\"], not inferred from node terrain. "
+                "of simultaneous first-round terrains, e.g. [\"desert\", \"mountain\"], from the reviewed destination row. "
                 "`has_river` describes a river route; `river_crossing` is a directional combat crossing. "
                 "`naval_facilities` and matching `naval_facility_ids` are paired physical instances. "
                 "Repeated types with distinct IDs are separate facilities; the same ID on two coast edges "

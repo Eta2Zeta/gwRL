@@ -14,14 +14,17 @@ It does not read the historical audit reports or require local image files.
 | `rail_regions.json` | Territory assignments from the map in rulebook §11.2 p74. Omitted territories remain unassigned. |
 | `river_routes.json` | Traced waterways and bank dependencies. Regional files also record channels on their existing links. |
 | `verified_existing_rail_gauges.json` | Individually verified printed track colors. Construction defaults and owners cannot supply these values. |
+| `approaches.json` | Reviewed origins, terrain and combat river crossings by destination. Board readings cover omitted rows and exceptions. |
 | `adopted_directional_values.json` | Existing Canadian and China-theatre decisions preserved from the checkpoint, explicitly labeled as adopted project values. |
 
 Operation phases are node creation (10), node attributes (20), physical removals
 (30), physical additions (40), adopted directions (45), border attributes (50/55)
 and directed glossary attributes (60). A physical deletion takes precedence over
 a field annotation. Attribute operations cannot create missing connections.
-Reciprocal rail gauges swap their source and target sides; combat terrain and
-river crossings are authored direction by direction.
+Reciprocal rail gauges swap their source and target sides.
+`apply_approaches` checks every origin against the destination row after
+physical edits. Changing a coast or border requires updating that row.
+The build rejects any disagreement with an explicit earlier review.
 
 New unreviewed attributes are `null`. Legacy values retained from the checkpoint
 are not automatically certified: consult the generated review sidecar for exact
