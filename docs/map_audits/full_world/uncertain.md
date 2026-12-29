@@ -49,10 +49,12 @@ upper left of the 9900 × 4888 image. RB refers to the v4.3 rulebook.
 
 ## Source work still open
 
-The [world map](../../../game_content/maps/gw36_manual_map.json) can have
-missing fields even on a confirmed border. A blank means unknown. Check
-the [campaign's movement file](../../../game_content/rules/gw36_movement_v43.json)
-first for gauges and river crossings already reviewed there.
+These checks belong to the map audit. Codex checks the board, rules and
+[campaign records](../../../game_content/rules/gw36_movement_v43.json) before
+filling a gap. The owner has no decision to make here. For example,
+[EA-544](../../../game_content/maps/gw36_manual_map_review.json) confirms A3
+and A5 share a border. The [world map](../../../game_content/maps/gw36_manual_map.json)
+leaves `passable` blank, so the remaining check is whether ships can cross it.
 
 - **Combat.** Check `border_terrain` and `river_crossing` separately for each
   approach by land or sea. Some blank terrain fields have a partial
