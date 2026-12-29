@@ -245,6 +245,12 @@ void align(State& s,const Id& minor,const Id& who) {
 
 void mobilize(State& s) {
     const auto& id=s.currentNationName();
+    if (id=="great_britain" && (war(s,id,"germany") || war(s,id,"japan") || war(s,id,"italy")) &&
+        once(s,"calls")) {
+        s.world["calls_tech"]=num(2);
+        s.world["calls_placement"]=num(round(s));
+    }
+    if (id=="usa" && atWar(s,id) && !get(s,"draft")) s.world["draft"]=num(round(s));
     if (id=="japan" && date(s)>=193901) align(s,"siam","japan");
     if (in(id,{"germany","italy"}) && present(s,"iraq") &&
         (isNeutral(s,nation(s,"iraq")) || controlledBy(s,nation(s,"iraq"),nation(s,"great_britain")))) {

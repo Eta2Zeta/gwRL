@@ -665,6 +665,8 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
                       .turnFlags.find(MarkKey(mark::rail_used, counter));
       const int capacity =
           regionalRailCapacity(region) +
+          (s.isWorld() ? world::get(s,"movement_bonus:"+s.currentNationName()) +
+            (region=="africa" && world::commonwealth(s.currentNationName()) ? world::get(s,"african_rail") : 0) : 0) +
           (hasTechnology(s, s.currentNation(), knownTechnologies(s).improved_logistics) ? 1 : 0);
       if (used != s.nations.at(s.currentNation()).turnFlags.end() &&
           used->second >= capacity)
@@ -749,7 +751,9 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
     out.reason = "Only factories may relocate";
     return out;
   }
-  if (!hasTechnology(s, nation, knownTechnologies(s).improved_logistics)) {
+  const bool soviet=s.isWorld() && nation==knownNations(s).ussr && atWarWithMajor(s,nation);
+  const bool logistics=hasTechnology(s, nation, knownTechnologies(s).improved_logistics);
+  if (!logistics && !soviet) {
     out.reason = "Factory relocation requires Improved Logistics";
     return out;
   }
@@ -798,7 +802,8 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
         s.nations.at(nation).turnFlags.find(MarkKey(mark::rail_used, counter));
     const int spent =
         used == s.nations.at(nation).turnFlags.end() ? 0 : used->second;
-    if (spent + cost > regionalRailCapacity(region) + 1) {
+    if (spent + cost > regionalRailCapacity(region) + int(logistics) +
+        (s.isWorld() ? world::get(s,"movement_bonus:"+s.currentNationName()) : 0)) {
       out.allowed = false;
       out.reason = "Factory exceeds remaining regional rail capacity";
       return out;
@@ -1387,7 +1392,8 @@ std::vector<Action> MovementRules::actions(const State &s) const {
         }
       }
     }
-  if (!combat && !blitz && hasTechnology(s, s.currentNation(), knownTechnologies(s).improved_logistics))
+  if (!combat && !blitz && (hasTechnology(s, s.currentNation(), knownTechnologies(s).improved_logistics) ||
+      (s.isWorld() && s.currentNation()==knownNations(s).ussr && atWarWithMajor(s,s.currentNation()))))
     for (const auto &[id, f] : s.facilities)
       if (f.type == knownFacilityTypes(s).minor_factory || f.type == knownFacilityTypes(s).medium_factory ||
           f.type == knownFacilityTypes(s).major_factory) {

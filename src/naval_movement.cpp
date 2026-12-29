@@ -1,6 +1,7 @@
 #include "game/air.hpp"
 #include "game/catalog.hpp"
 #include "game/naval.hpp"
+#include "game/world.hpp"
 #include "game/politics.hpp"
 #include "game/position_facts.hpp"
 
@@ -1201,6 +1202,21 @@ void forwardNavalOrderDecision(State &s) {
 }
 
 int strategicNavalCapacity(const State &s, NationId n) {
+  if (s.isWorld()) {
+    const auto& id=nationName(s,n);
+    int base=world::commonwealth(id) ? 3 :
+        (id=="germany" || id=="ussr") ? 2 : id=="usa" ? 4 :
+        (id=="italy" || id=="france" || id=="japan") ? 3 :
+        ((id=="ccp" || id=="kmt") && s.nations.at(n).powerStatus=="major") ? 1 : 0;
+    if (!base) return 0;
+    if (hasTechnology(s,n,knownTechnologies(s).improved_logistics)) base+=2;
+    if (world::commonwealth(id)) {
+      base+=world::get(s,"naval_bonus:great_britain");
+      for (const auto other:{"great_britain","fec","anzac"})
+        if (other!=id) base-=s.nations.at(nationNumber(s,other)).turnFlags.value(mark::strategic_naval_used);
+    } else base+=world::get(s,"naval_bonus:"+id)+world::get(s,"movement_bonus:"+id);
+    return std::max(0,base);
+  }
   // The printed capacity by nation; most of these nations are not in the campaign.
   const auto &name = nationName(s, n);
   int base = name == "japan"                                                  ? 3

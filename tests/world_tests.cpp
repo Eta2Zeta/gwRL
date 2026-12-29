@@ -84,7 +84,13 @@ Action matching(const std::vector<Action>& menu, const Id& kind, const Id& who="
 }
 
 void play(Engine& e,const Id& kind,const Id& who="",const O& params={}) {
-    e.step(matching(*e.legalActionMenu(),kind,who,params));
+    try {
+        e.step(matching(*e.legalActionMenu(),kind,who,params));
+    } catch(const std::exception& error) {
+        const auto& s=e.state();
+        throw std::runtime_error(s.currentNationName()+" "+toString(s.clock.phase)+" "+
+            (s.chance ? s.chance->purpose : !s.decisions.empty() ? s.decisions.back().kind : "")+" "+error.what());
+    }
 }
 void interrupt(Engine& e,const Id& kind,const Id& who,const O& params={}) {
     e.interrupt(matching(*e.legalInterruptMenu(),kind,who,params));
@@ -200,6 +206,80 @@ void frenchSurrender(State s) {
 }
 
 
+void treatyAndVictory(State s) {
+    check(score(s).require("objectives").asArray().size()==26,"Incomplete objective list");
+    const auto rules=worldRules();
+    const auto germany=nationNumber(s,"germany"), britain=nationNumber(s,"great_britain");
+    moveClock(s,16,8,Phase::PlaceUnits);
+    rules->beginTurn(s);
+    rules->settle(s);
+    while (s.chance) {
+        Engine temp(s,rules,1);
+        temp.resolveChance();
+        s=temp.state();
+    }
+    Engine tied(s,rules,52);
+    tied.setDiceTapeForTesting({1,1});
+    play(tied,"end_phase");
+    check(tied.state().chance && tied.state().chance->purpose=="world_game_end","July 1944 game end roll missing");
+    tied.resolveChance();
+    check(!tied.state().terminal && get(tied.state(),"sudden_death"),"Top tie must enter sudden death");
+    play(tied,"end_phase");
+    check(tied.state().currentNationName()=="germany","January 1945 did not start");
+    auto position=tied.state();
+    declareWar(position,germany,britain,DeclarationMode::MajorPowerDeclaration);
+    moveClock(position,17,0,Phase::PlaceUnits);
+    position.construction.clear();
+    auto lead=score(position).require("leader").asString();
+    check(!lead.empty(),"War left no leader");
+    Engine ending(position,rules,7);
+    play(ending,"end_phase");
+    check(!ending.state().decisions.empty(),"Sudden death should offer a roll");
+    check(ending.state().decisionPlayer()==lead,"Wrong alliance decides whether to roll");
+    ending.setDiceTapeForTesting({1});
+    play(ending,"world_try_game_end");
+    ending.resolveChance();
+    check(ending.state().terminal && get(ending.state(),"sudden_death") && text(ending.state(),"winner")==lead,
+          "Sudden death did not finish on the correct national turn");
+    check(ending.legalActions().empty() && ending.legalInterrupts().empty(),"Terminal game accepted new actions");
+    auto restored=Engine::restore(s.definition,rules,ending.serialize());
+    check(restored.serialize()==ending.serialize(),"Terminal replay mismatch");
+    auto direct=position;
+    direct.world.erase("sudden_death");
+    direct.world.erase("scored:"+std::to_string(16*9+8));
+    moveClock(direct,16,8,Phase::PlaceUnits);
+    Engine normal(direct,rules,9);
+    normal.setDiceTapeForTesting({1});
+    play(normal,"end_phase");
+    normal.resolveChance();
+    check(normal.state().terminal && text(normal.state(),"winner")==lead && normal.state().clock.completedRounds==17,
+          "Ordinary game end did not score the last round");
+}
+
+void firstRound(const State& s) {
+    auto game=Engine::start(s,worldRules(),11);
+    int choices=0;
+    std::set<Id> nations;
+    while (!game.state().clock.completedRounds && choices++<130) {
+        const auto& state=game.state();
+        nations.insert(state.currentNationName());
+        if (state.chance) { game.resolveChance(); continue; }
+        auto menu=game.legalActionMenu();
+        check(!menu->empty(),"No move in "+state.currentNationName()+" "+toString(state.clock.phase));
+        auto chosen=menu->front();
+        for (const auto& kind:{"end_phase","economy_finish_research","economy_place"}) {
+            auto it=std::find_if(menu->begin(),menu->end(),[&](const Action& a){return a.kind==kind;});
+            if (it!=menu->end()) {chosen=*it;break;}
+        }
+        game.step(chosen);
+    }
+    check(nations.size()==9 && game.state().clock.completedRounds==1,"Opening round did not complete");
+    check(game.state().nations.at(nationNumber(s,"japan")).treasury==35,"Japan collected regional income");
+    check(game.state().nations.at(nationNumber(s,"usa")).treasury==12,"USA collected full production at peace");
+    check(game.state().nations.at(nationNumber(s,"ussr")).treasury==8,"Soviet peacetime collection");
+}
+
+
 void choices(const State& s) {
     auto changed=loadWorld(directory,{{"land_fiji","great_britain"},{"australia","separate"},{"rivers","continuous"}});
     check(originalNation(changed,zoneNumber(changed,"land_fiji"))==nationNumber(changed,"great_britain"),
@@ -222,6 +302,8 @@ int main() {
         accountsAndResearch(s);
         politicsAndControl(s);
         frenchSurrender(s);
+        treatyAndVictory(s);
+        firstRound(s);
         std::cout<<"World tests passed\n";
     } catch (const std::exception& ex) {
         std::cerr<<ex.what()<<'\n';

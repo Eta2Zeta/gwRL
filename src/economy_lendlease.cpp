@@ -223,6 +223,7 @@ std::vector<Action> lendLeaseActions(const State &s) {
                     continue;
                 for (const auto &[factory, location] : senderFactories(s, p)) {
                     O params{{"project", V(id)}, {"zone", V(zoneName(s, zone))}};
+                    if (s.isWorld()) params.emplace("recipient",V(*recipientName));
                     if (!factory.empty())
                         params["factory"] = V(factory);
                     if (ship) {

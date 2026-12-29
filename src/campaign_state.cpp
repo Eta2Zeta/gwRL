@@ -715,7 +715,10 @@ void State::validate(std::size_t historyFrom) const {
     for(const auto& [id,b]:construction){require(!id.empty()&&id==b.id&&definition->catalog&&validBuildType(*definition->catalog,b.type),"Invalid construction identity/type");nation(b.owner);if(b.site)require(zones.contains(*b.site)||facilities.contains(*b.site),"Unknown construction site");require(b.queuePosition>=1&&b.paidIpp>=0,"Invalid build stage/payment");for(auto payment:b.remainingPayments)require(payment>=0,"Negative remaining build payment");}
     for(const auto& [id,r]:repairs){require(!id.empty()&&id==r.id,"Invalid repair identity");nation(r.owner);const auto targetZone=zones.find(r.target);require(units.contains(r.target)||facilities.contains(r.target)||rails.contains(r.target)||(targetZone&&territories.contains(*targetZone))||construction.contains(r.target),"Unknown repair target");require(r.remainingDamage>=0&&r.remainingCost>=0,"Negative repair work/cost");require(!rails.contains(r.target)||r.endpoint,"Railroad repair names its side");if(r.endpoint){require(rails.contains(r.target),"Only railroad repair has an endpoint");const auto& rail=rails.at(r.target);require(*r.endpoint==rail.endpointA||*r.endpoint==rail.endpointB,"Repair endpoint not on border");}}
     require(clock.roundIndex>=0&&clock.roundIndex<definition->calendarRounds,"Invalid calendar round");require(clock.completedRounds>=0&&clock.completedRounds<=definition->calendarRounds,"Invalid completed-round count");(void)currentNation();(void)toString(clock.phase);
-    require(clock.completedRounds == clock.roundIndex + (terminal ? 1 : 0),
+    const bool finishedWorld = isWorld() && terminal;
+    if (isWorld()) require(world.contains("winner")==terminal, "World result and terminal status disagree");
+    const bool wholeRound = terminal && clock.nationIndex+1 == int(definition->turnOrder.size());
+    require(clock.completedRounds == clock.roundIndex + (wholeRound ? 1 : 0),
             "Completed rounds disagree with calendar cursor");
     require(!clock.incomeCollected || clock.phase == Phase::PlaceUnits,
             "Income collection is only valid during placement/end-of-turn accounting");
@@ -723,8 +726,8 @@ void State::validate(std::size_t historyFrom) const {
             "Completed-turn inventory differs from national turn order");
     for (std::size_t index = 0; index < definition->turnNations.size(); ++index) {
         const auto id = definition->turnNations[index];
-        const int expected = terminal ? definition->calendarRounds
-            : clock.roundIndex + (index < static_cast<std::size_t>(clock.nationIndex) ? 1 : 0);
+        const int expected = terminal && !finishedWorld ? definition->calendarRounds
+            : clock.roundIndex + int(index < static_cast<std::size_t>(clock.nationIndex+int(finishedWorld)));
         const auto completed = completedTurns.find(id);
         if (completed == completedTurns.end() || completed->second != expected)
             throw std::runtime_error("Completed national turns disagree with calendar cursor: " + nationTable.name(id));
@@ -748,7 +751,11 @@ void State::validate(std::size_t historyFrom) const {
     for(const auto& [id,b]:battles){require(!id.empty()&&id==b.id&&!b.stage.empty(),"Invalid battle identity/stage");require(b.data.isObject(),"Battle continuation data must be an object");zone(b.zone);nation(b.attacker);nation(b.defender);const bool movementPlan=b.flags.contains(mark::naval_movement_plan)&&b.flags.at(mark::naval_movement_plan)==1&&b.defenders.empty()&&(b.stage=="naval_force_selection"||b.stage=="naval_screen_selection"||b.stage=="naval_moving");require(b.attacker!=b.defender||movementPlan||(b.defenders.empty()&&territories.contains(b.zone)&&(!territories.at(b.zone).possessor||(b.flags.contains(mark::uncontested)&&b.flags.at(mark::uncontested)==1))),"Battle opponents must differ except uncontested land or an explicit movement plan");unique(b.attackers,"Duplicate attacking unit");unique(b.defenders,"Duplicate defending unit");std::set<Id> participants;for(const auto* side:{&b.attackers,&b.defenders})for(const auto& unit:*side)require(units.contains(unit)&&participants.insert(unit).second,"Unknown/duplicate battle participant");for(const auto& [target,hits]:b.pendingHits)require(!target.empty()&&hits>=0,"Invalid pending hits");}
     unique(battleOrder,"Duplicate battle order entry");for(const auto& id:battleOrder)require(battles.contains(id),"Unknown battle order reference");
     if(chance){require(!chance->id.empty()&&!chance->purpose.empty()&&!chance->dice.empty(),"Incomplete chance request");namedNation(chance->nation);for(const auto& die:chance->dice){require(die.sides>=2&&die.maxRerolls>=0,"Invalid die specification");for(int face:die.rerollFaces)require(face>=1&&face<=die.sides,"Invalid reroll face");}}
-    if(terminal) {
+    if(finishedWorld) {
+        require(decisions.empty() && !chance && battles.empty() && battleOrder.empty() &&
+                clock.incomeCollected && clock.phase==Phase::PlaceUnits &&
+                definition->players.contains(world.at("winner").asString()),"Invalid end of world game");
+    } else if(terminal) {
         require(decisions.empty()&&!chance&&battles.empty()&&battleOrder.empty()&&clock.incomeCollected&&clock.completedRounds==definition->calendarRounds,"Terminal state has unfinished work/accounting");
         require(clock.roundIndex==definition->calendarRounds-1&&clock.nationIndex==static_cast<int>(definition->turnOrder.size())-1&&clock.phase==Phase::PlaceUnits,"Terminal state is not at the final national turn");
         for(const auto id:definition->turnNations) require(completedTurns.contains(id)&&completedTurns.at(id)==definition->calendarRounds,"Terminal state has incomplete national turns");

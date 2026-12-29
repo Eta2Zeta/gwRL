@@ -109,6 +109,13 @@ void settleEvents(State&);
 void endEvents(State&);
 void collect(State&);
 void endCalendar(State&);
-void worldStart(State&);
-void completeTurn(State&);
+void scoreAtTurnStart(State&);
+void updateGoals(State&);
+void checkVictory(State&);
+void reviewWall(State&);
+bool victoryAction(State&,const Action&);
+bool victoryRoll(State&,const Id&,int);
+void awardActions(const State&,std::vector<Action>&);
+bool awardChoice(State&,const Action&);
+void grantAwards(State&);
 } // namespace game::campaign::world

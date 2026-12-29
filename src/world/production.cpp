@@ -57,8 +57,9 @@ bool authorizedPurchase(const State& s,const BuildChartRow& r) {
 bool lendLease(const State& s,NationId sender,NationId recipient) {
     const auto& a=nationName(s,sender);
     const auto& b=nationName(s,recipient);
-    if (!active(s,recipient) || !s.nations.at(recipient).player ||
-        get(s,"interdict:"+b+":"+a) || (a=="usa" && income(s,a)<15)) return false;
+    if (!active(s,recipient) || !s.nations.at(recipient).player || get(s,"interdict:"+b+":"+a)) return false;
+    if (a=="usa" && b=="kmt" && done(s,"contain_communism")) return true;
+    if (a=="usa" && income(s,a)<15) return false;
     if (treaty(s,"nonaggression") &&
         ((a=="ussr" && war(s,b,"japan")) || (a=="japan" && war(s,b,"ussr")))) return false;
     if (commonwealth(a) && (commonwealth(b)||b=="abyssinia")) return false;
@@ -80,7 +81,6 @@ bool lendLease(const State& s,NationId sender,NationId recipient) {
         if (b=="ccp") return true;
         if (side(s,recipient,"allies")||side(s,recipient,"axis")) return false;
     }
-    if (a=="usa" && b=="kmt" && get(s,"contain_communism")) return true;
     if (commonwealth(a) && s.clock.phase==Phase::Production) {
         for (auto other:{"great_britain","anzac","fec"})
             if (other!=a && s.nations.at(nation(s,other)).turnFlags.value(MarkKey(mark::lease_declared,b))) return false;
@@ -93,6 +93,7 @@ void afterEconomy(State& s,const Action& a) {
         spanish(field(a,"recipient")))
         s.world["spain_sender:"+std::to_string(round(s))]=a.nation;
     if (a.kind=="economy_lease_deliver" && a.parameters.find("recipient")) {
+        if (a.nation=="ussr" && field(a,"recipient")=="ccp") used(s,"contain_communism");
         auto recipient=nation(s,field(a,"recipient"));
         for (const auto enemy:s.nations.at(recipient).atWarWith)
             if (major(s,enemy) && side(s,enemy,"allies")) s.world["aggression:"+a.nation]=num(1);

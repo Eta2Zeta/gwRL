@@ -69,3 +69,17 @@ engine with these world-specific decisions.
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,
   the fleet and territory rolls, Vichy, Free France, liberation and capital
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73).
+
+## Victory
+
+[Scoring](../../../src/world/victory.cpp) separates qualifying for a bonus
+from scoring points. Each alliance’s total includes the victory cities and
+objectives of its active nations at war with a major power (RB §§3.1–3.3
+pp20–24). Destroyed victory cities score zero. The Soviet and German
+two-point objectives can retain one point after a loss.
+
+From July 1944 the US turn ends with a game-end roll (RB §§3.4–3.4.1
+pp24–25). A successful roll with a tie for first starts sudden death.
+A sole leader may then request a roll after any national turn, once per
+alliance per calendar turn. This clock and score never replace the training
+campaign’s fixed horizon or wealth objective.

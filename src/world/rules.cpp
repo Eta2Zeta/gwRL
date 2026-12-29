@@ -68,6 +68,7 @@ public:
         if (slot(s)=="ussr" && atWar(s,"ussr") && !get(s,"motherland"))
             s.world["motherland"]=num(round(s));
         s.world.erase("diplomacy_rolls:"+slot(s));
+        scoreAtTurnStart(s);
         rearm(s);
         mobilize(s);
     }
@@ -85,7 +86,10 @@ public:
                 }
             }
         }
-        if (s.battles.empty()) relationActions(s,out,false);
+        if (s.battles.empty()) {
+            relationActions(s,out,false);
+            awardActions(s,out);
+        }
         return out;
     }
 
@@ -113,7 +117,7 @@ public:
 
     void apply(State& s,const Action& a) const override {
         if (a.kind.starts_with("world_")) {
-            if (!relationAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+            if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
             return;
         }
         if (a.kind.starts_with("economy_")) {
@@ -148,7 +152,9 @@ public:
                 raise(s,req.nation,std::accumulate(faces.begin(),faces.end(),0));
                 return;
             }
-            if (!relationRoll(s,req.purpose.substr(6),data,faces))
+            const Id name=req.purpose.substr(6);
+            if (!victoryRoll(s,name,faces.front()) &&
+                !relationRoll(s,name,data,faces))
                 throw std::runtime_error("Unknown world roll: "+req.purpose);
             return;
         }
@@ -159,6 +165,7 @@ public:
     void finishPhase(State& s) const override {
         if (s.clock.incomeCollected) return;
         base->finishPhase(s);
+        if (s.clock.phase==Phase::NonCombatMovement) reviewWall(s);
         if (s.clock.phase==Phase::Combat && s.battles.empty() && !s.chance && s.decisions.empty())
             afterCombat(s);
     }
@@ -169,12 +176,18 @@ public:
         collect(s);
         if (slot(s)=="usa") endCalendar(s);
         endEvents(s);
+        checkVictory(s);
     }
 
     void settle(State& s) const override {
         if (!s.chance) nextIncrease(s);
         if (!s.chance && s.decisions.empty()) settleEvents(s);
         base->settle(s);
+        if (!s.chance && s.decisions.empty() && s.battles.empty()) {
+            updateGoals(s);
+            grantAwards(s);
+            checkVictory(s);
+        }
     }
 };
 }

@@ -592,6 +592,14 @@ void Engine::settle() {
     const bool terminal = state_.terminal;
     rules_->settle(state_);
     checkHookClock(state_, before, terminal);
+    if (state_.isWorld() && state_.world.contains("winner")) {
+        require(workClear(state_) && state_.clock.incomeCollected, "World victory with unresolved decisions");
+        state_.terminal=true;
+        increment(state_.completedTurns[state_.currentNation()], "Completed national turns");
+        ++state_.clock.playerTurnSerial;
+        if (state_.clock.nationIndex+1==int(state_.definition->turnOrder.size()))
+            ++state_.clock.completedRounds;
+    }
 }
 
 void Engine::endPhase() {

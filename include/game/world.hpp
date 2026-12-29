@@ -39,6 +39,7 @@ inline int date(const State& s) {
 }
 inline Id slot(const State& s) { return s.definition->turnOrder.at(s.clock.nationIndex); }
 
+V score(const State&);
 int income(const State&,const Id&);
 IncomeBreakdown incomeRate(const State&, NationId);
 bool localPlacement(const State&, BuildType);
