@@ -648,6 +648,8 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
             }
             if (const auto* defenders = options.find("defenders"))
                 for (const auto& id : readIds(*defenders)) if (std::find(existing.defenders.begin(), existing.defenders.end(), id) == existing.defenders.end()) existing.defenders.push_back(id);
+            if (s.isWorld() && s.clock.phase==Phase::CombatMovement && !immediateBattle(existing))
+                for (const auto& unit:existing.defenders) s.world["supply:attacked:"+unit]=world::num(1);
             put(existing, "origins", V(oldOrigins)); put(existing, "naval_entry_origins", V(entries)); return bid;
         }
     BattleState b; b.id = "naval_battle_" + std::to_string(++s.flags[mark::naval_battle_sequence]);
@@ -683,6 +685,8 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
             require(std::all_of(b.defenders.begin(), b.defenders.end(), [&](const Id& defender) {
                 return hostile(s, s.units.at(id).owner, s.units.at(defender).owner);
             }), "Port evacuation attacker is not hostile to the evacuating fleet");
+    if (s.isWorld() && s.clock.phase==Phase::CombatMovement && !immediateBattle(b))
+        for (const auto& unit:b.defenders) s.world["supply:attacked:"+unit]=world::num(1);
     if (!b.defender.valid()) b.defender = attacker;
     put(b, "origins", V(originData)); put(b, "naval_entry_origins", V(entries)); put(b, "round", num(1));
     const auto id = b.id; s.battleOrder.push_back(id); s.battles.emplace(id, std::move(b));

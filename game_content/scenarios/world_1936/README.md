@@ -89,6 +89,27 @@ its income effect only (USSR p3). The alternative allows uncapped raids.
 `escort_blockade` excludes escorts from the three ships making a
 blockade (RCL-033). The printed v4.3 option includes them.
 
+## Supply and interdiction
+
+[Supply](../../../src/world/supply.cpp) follows RB §§1.11–1.12 pp16–17,
+8.7–8.8 pp52–53 and 12.1–12.5 pp79–81. A safe path takes precedence.
+When different exposed routes exist, choose one before the dice. Units
+committed together at an overseas factory share the result. A hit can
+also stop aid, repair, a diplomatic roll or that turn’s income from a
+diplomat. Naval supply is checked before a surface ship moves or joins
+escort duty, once per nation, starting sea and phase (RCL-026, 037, 043,
+053). A submarine or patrol under attack cannot interdict in that Combat
+Movement (RCL-064).
+
+The host can change four interpretations. By default an attacked raiding
+battlecruiser can interdict (RCL-064), Free France cannot do so at peace
+(RCL-082), an escort fires once per encounter (RCL-086) and an attempted
+interdiction stops future aid from the sender alone (RB §8.7 p52).
+
+The Soviet transport must be able to fly to the CCP and back. This
+special delivery does not enable US **Contain Communism** aid (USSR p5,
+USA p5). Other Soviet deliveries to the CCP do.
+
 ## Victory
 
 [Scoring](../../../src/world/victory.cpp) separates qualifying for a bonus

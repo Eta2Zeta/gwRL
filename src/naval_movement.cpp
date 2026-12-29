@@ -218,6 +218,7 @@ int allowanceBeforeSurprise(const State &s, const UnitState &u, ZoneId routeStar
                                  : access.front();
     }
   }
+  const bool interdicted = s.isWorld() && start.valid() && world::navalSupplyCut(s,u.owner,start);
   bool facilityBonus = false;
   for (const auto &[id, f] : s.facilities) {
     const bool type = has(s, u, knownUnitClasses(s).submarine) ? f.type == knownFacilityTypes(s).submarine_base
@@ -231,14 +232,15 @@ int allowanceBeforeSurprise(const State &s, const UnitState &u, ZoneId routeStar
       continue;
     const auto access = navalFacilitySeaZones(s, id);
     if (std::find(access.begin(), access.end(), start) != access.end() &&
-        inSupply(s, u.owner, f.zone))
+        inSupply(s, u.owner, f.zone) && (!interdicted ||
+        supplyRoute(s,u.owner,f.zone).facilities.empty()))
       facilityBonus = true;
   }
   if (facilityBonus)
     ++total;
   if (has(s, u, knownUnitClasses(s).surface_ship) &&
       s.nations.at(u.owner).powerStatus == "major" && !raider(u) &&
-      start.valid() && !inSupply(s, u.owner, start))
+      start.valid() && (interdicted || !inSupply(s, u.owner, start)))
     --total;
   if (u.owner == knownNations(s).japan && u.type == knownUnitTypes(s).destroyer && !u.cargo.empty())
     --total;
@@ -1157,6 +1159,13 @@ void routeChoices(State &s, BattleState &b) {
 }
 } // namespace
 
+void world::refreshSailingOrders(State& s,const Id& plan) {
+  if (s.decisions.empty() || s.decisions.back().continuation!=plan)
+    throw std::runtime_error("Missing fleet order");
+  s.decisions.pop_back();
+  routeChoices(s,s.battles.at(plan));
+}
+
 void world::startSpecialSailing(State& s,const Id& ship,ZoneId destination) {
   const auto& u=s.units.at(ship);
   require(world::specialSailing(s,u,destination),"Special transit is unavailable");
@@ -1416,6 +1425,8 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
       return fail("Insufficient naval movement");
   }
   if (r.strategic) {
+    if (s.isWorld() && world::navalSupplyCut(s,n,r.path.front()))
+      return fail("Strategic origin was interdicted");
     if (!r.originFacility || !r.destinationFacility ||
         !s.facilities.contains(*r.originFacility) ||
         !s.facilities.contains(*r.destinationFacility))

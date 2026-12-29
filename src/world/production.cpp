@@ -58,6 +58,9 @@ bool lendLease(const State& s,NationId sender,NationId recipient) {
     const auto& a=nationName(s,sender);
     const auto& b=nationName(s,recipient);
     if (!active(s,recipient) || !s.nations.at(recipient).player || get(s,"interdict:"+b+":"+a)) return false;
+    if (a=="free_france" || a=="vichy") return false;
+    if (option(s,"interdiction").asString()=="alliance" && s.nations.at(sender).alliance &&
+        get(s,"interdict_alliance:"+b+":"+*s.nations.at(sender).alliance)) return false;
     if (a=="usa" && b=="kmt" && done(s,"contain_communism")) return true;
     if (a=="usa" && income(s,a)<15) return false;
     if (treaty(s,"nonaggression") &&

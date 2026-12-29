@@ -136,6 +136,7 @@ int capacity(const State &s, NationId nation, const Id &facility, bool repair) {
     const auto owner = s.territories.at(f.zone).possessor;
     if (!owner || (!repair && *owner != nation))
         return 0;
+    if (s.isWorld() && world::get(s,"supply:factory:"+nationName(s,nation)+":"+facility)<0) return 0;
     if (repair && *owner != nation && !politicallyFriendly(s, nation, *owner))
         return 0;
     if (!heldSinceTurnStart(s, nation, f.zone, repair) || flag(f.flags, mark::placed_this_turn) ||
@@ -144,7 +145,9 @@ int capacity(const State &s, NationId nation, const Id &facility, bool repair) {
     if (!inSupply(s, nation, f.zone) &&
         !(s.isWorld() && isNation(s,nation,"free_france") && f.type==knownFacilityTypes(s).minor_factory))
         return 0;
-    if (knownFacilityTypes(s).naval(f.type) && !navalFacilityUsable(s, nation, facility, true))
+    const bool portOnly=s.isWorld() && !repair && f.type==knownFacilityTypes(s).major_shipyard &&
+        facilityBlockaded(s,nation,facility) && !f.damage && home(s,nation,f.zone);
+    if (knownFacilityTypes(s).naval(f.type) && !portOnly && !navalFacilityUsable(s, nation, facility, true))
         return 0;
     const auto &catalog = *s.definition->catalog;
     const auto technologies = completedTechnologies(s, nation);
@@ -417,7 +420,7 @@ std::vector<Action> placements(const State &s, const BuildProject &p) {
                         (capitalShip(s, p.type) && f.type != knownFacilityTypes(s).major_shipyard))
                         continue;
                     for (const auto &sea : navalFacilitySeaZones(s, id))
-                        out.push_back(action(s, "economy_place",
+                        if (!s.isWorld() || !seaBlockaded(s,n,sea)) out.push_back(action(s, "economy_place",
                                              {{"project", V(p.id)}, {"zone", V(zoneName(s, sea))}, {"facility", V(id)}}));
                     if (f.type == knownFacilityTypes(s).major_shipyard && !unit.classes.contains(knownUnitClasses(s).submarine))
                         out.push_back(action(s, "economy_place",

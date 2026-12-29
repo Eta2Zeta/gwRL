@@ -4,6 +4,7 @@
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
 #include "game/politics.hpp"
+#include "game/movement.hpp"
 
 namespace game::campaign {
 State loadWorld(const std::filesystem::path& directory, const json::Value::Object& settings = {});
@@ -46,6 +47,12 @@ bool localPlacement(const State&, BuildType);
 bool canPlaceLocal(const State&, NationId, UnitTypeId, ZoneId);
 bool authorizedPurchase(const State&,const BuildChartRow&);
 bool lendLease(const State&,NationId,NationId);
+SupplyRoute traceWorldSupply(const State&,NationId,ZoneId,std::optional<NationId>,bool naval,
+                             const NumberSet<ZoneId>& excluded);
+bool navalSupplyCut(const State&,NationId,ZoneId);
+bool extraAidPort(const State&,NationId,std::optional<NationId>,NationId);
+void refreshSailingOrders(State&,const Id&);
+void addAidOptions(const State&,const BuildProject&,std::vector<Action>&);
 bool controlsEconomy(const State&,NationId);
 bool canEnter(const State&,NationId,ZoneId,bool combat);
 bool allies(const State&,NationId,NationId);

@@ -133,4 +133,13 @@ void passageActions(const State&,std::vector<Action>&,bool interrupts);
 bool passageAction(State&,const Action&);
 bool passageRoll(State&,const Id&,const V&,const std::vector<int>&);
 void closePassages(State&,ZoneId);
+bool guardsCrossing(const State&,const FacilityState&,const V&);
+bool beforeShipment(State&,const Action&);
+bool shipmentAction(State&,const Action&);
+bool shipmentRoll(State&,const Id&,const V&,const std::vector<int>&);
+void resetSupply(State&);
+bool supplyIncome(State&);
+bool supplySurvived(const State&,const Id& key);
+SupplyRoute diplomacyRoute(const State&,NationId,NationId);
+bool airAidAction(State&,const Action&);
 } // namespace game::campaign::world

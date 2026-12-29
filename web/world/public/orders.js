@@ -38,6 +38,8 @@ const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_rive
 function group(a,meta) {
     const k=a.kind;
     if(a.interrupt || k.includes("pact") || k.includes("diplom") || k.includes("politics_"))return "Diplomacy";
+    if(k.includes("interdict")||k.includes("shipment")||k==="world_allow_delivery"||k==="world_supply_route")return "Supply";
+    if(k==="world_red_aid")return "Lend-lease";
     if(k.includes("passage")||k==="world_special_sailing")return "Canals and straits";
     if(k.includes("convoy")||k.includes("raid_casualty")||k.startsWith("world_")&&k.includes("escort"))return "Convoys";
     if(k.includes("research")||k.includes("technology"))return "Research";
@@ -105,6 +107,23 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost="≤ "+target+" / 12";
+    }else if(k==="world_red_aid"){
+        title="International Red Aid · "+fmt(p.zone);
+        detail.push("Militia upgrade · "+fmt(path));
+    }else if(k==="world_interdict"||k==="world_allow_delivery"){
+        title=k==="world_interdict"?"Interdict with "+what(meta,type):"Pass on further attacks";
+        detail.push(fmt(p.sea),power(meta,p.sender)+" · "+pretty(p.shipment));
+        if(p.recipient)detail.push("To "+fmt(p.recipient));
+        if(p.target_roll)cost="≤ "+p.target_roll+" / 12";
+    }else if(k==="world_supply_route"){
+        title="Via "+p.risk.map(fmt).join(" and ");
+        detail.push(pretty(p.shipment),fmt(path));
+    }else if(k==="world_include_in_shipment"){
+        title="Add "+what(meta,project?.type)+" to shipment";
+        detail.push(fmt(p.zone),String(p.count)+" already selected");
+    }else if(k==="world_dispatch_shipment"){
+        title="Send "+p.count+(p.count===1?" unit":" units");
+        detail.push(fmt(p.facility));
     }else if(k==="world_special_sailing"){
         title=pretty(p.passage.replace(/^route_/,""))+" · "+fmt(end);
         detail.push(fmt(p.unit),"Uses all movement");

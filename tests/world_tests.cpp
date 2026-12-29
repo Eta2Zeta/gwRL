@@ -240,6 +240,150 @@ void americanWaters(State s) {
           "Monroe marker did not trigger war");
 }
 
+void shipment(State& s,const Id& who,const Id& id,const Id& to="") {
+    BuildProject p;
+    p.owner=nationNumber(s,who);
+    p.id=id;
+    p.type=knownUnitTypes(s).infantry;
+    p.paidIpp=3;
+    p.flags[mark::completed]=1;
+    if (!to.empty()) {
+        p.flags[MarkKey(mark::lend_to,to)]=1;
+        p.flags[mark::lease_militia_upgrade]=1;
+    }
+    s.construction.emplace(id,p);
+}
+
+void supplyTests(State s) {
+    const auto gb=nationNumber(s,"great_britain"),germany=nationNumber(s,"germany");
+    conflict(s,"germany","great_britain");
+    const auto cape=zoneNumber(s,"land_cape_town");
+    const auto sea=zoneNumber(s,"sea_a54");
+    const auto submarine=addUnit(s,"germany","submarine","sea_a54","sub1");
+    const auto escort=addUnit(s,"great_britain","destroyer","sea_a54","guard");
+    s.nations.at(gb).technologyStages[knownTechnologies(s).improved_factories]=4;
+    s.nations.at(germany).technologyStages[technologyNumber(s,"advanced_submarines")]=4;
+    moveClock(s,2,4);
+    beginEconomyTurn(s);
+    const auto supply=supplyRoute(s,gb,cape);
+    check(supply.connected && std::find(supply.zones.begin(),supply.zones.end(),sea)!=supply.zones.end(),
+          "Cape Town missing its port supply");
+    auto base=s;
+    moveClock(base,2,4,Phase::CombatMovement);
+    const auto second=addUnit(base,"great_britain","destroyer","sea_a54","second");
+    Engine patrol(base,worldRules(),54);
+    patrol.setDiceTapeForTesting({6});
+    play(patrol,"world_escort","great_britain",{{"unit",escort}});
+    check(!escorting(patrol.state().units.at(escort)) && patrol.state().chance &&
+          patrol.state().chance->purpose=="world_interdiction","New escort protected its own supply");
+    patrol.resolveChance();
+    check(!patrol.state().chance && navalSupplyCut(patrol.state(),gb,sea) &&
+          escorting(patrol.state().units.at(escort)),"Submarine attack did not double");
+    play(patrol,"world_escort","great_britain",{{"unit",second}});
+    check(!patrol.state().chance && !patrol.state().decisions.size(),"Retried supply in one phase");
+    auto blocked=base;
+    blocked.world["supply:attacked:"+submarine]=num(1);
+    Engine underFire(blocked,worldRules(),31);
+    play(underFire,"world_escort","great_britain",{{"unit",escort}});
+    check(!underFire.state().chance,"Attacked submarine interdicted a later fleet");
+
+    shipment(s,"great_britain","one");shipment(s,"great_britain","two");
+    s.units.at(escort).gameFlags[mark::escort]=1;
+    moveClock(s,2,4,Phase::PlaceUnits);
+    Engine e(s,worldRules(),1);
+    play(e,"economy_place","great_britain",{{"zone","land_cape_town"},{"project","one"}});
+    if (offered(e,"world_supply_route")) play(e,"world_supply_route","great_britain",{{"risk",A{V("sea_a54")}}});
+    play(e,"world_include_in_shipment","great_britain",{{"project","two"}});
+    check(e.state().chance && e.state().chance->purpose=="world_interdiction","No production interdiction");
+    auto run=[&](int face) {
+        auto game=Engine::restore(s.definition,worldRules(),e.serialize());
+        game.setDiceTapeForTesting({face,3});
+        game.resolveChance();
+        check(game.state().chance && game.state().chance->purpose=="world_interdict_escort","No escort roll");
+        game.resolveChance();
+        int placed=0;
+        for (const auto& [id,u]:game.state().units) if (u.zone==cape && u.owner==gb &&
+            u.type==knownUnitTypes(s).infantry && u.turnFlags.value(mark::placed_this_turn)) ++placed;
+        check(!game.state().construction.contains("one") && !game.state().construction.contains("two") &&
+              !game.state().units.contains(submarine),"Unspent project or escort missed");
+        check(placed==(face==6?0:2),"Factory shipment did not move together");
+    };
+    run(6);run(7);
+
+    State neutral=base;
+    neutral.nations.at(gb).atWarWith.erase(germany);
+    neutral.nations.at(germany).atWarWith.erase(gb);
+    Engine optional(neutral,worldRules(),2);
+    play(optional,"world_escort","great_britain",{{"unit",escort}});
+    check(optional.state().decisions.back().nation=="germany","Peacetime attack needs consent");
+    auto allowed=optional.clone();
+    play(allowed,"world_allow_delivery");
+    check(!allowed.state().chance && !get(allowed.state(),"interdict:germany:great_britain"),"Decline counted as attack");
+    play(optional,"world_interdict","germany",{{"unit",submarine}});
+    optional.setDiceTapeForTesting({1,4});
+    optional.resolveChance();
+    check(optional.state().chance && optional.state().chance->purpose=="world_income","Missing neutral compensation");
+    optional.resolveChance();
+    check(income(optional.state(),"great_britain")==15 && get(optional.state(),"interdict:germany:great_britain"),
+          "Wrong compensation or attempted-interdiction record");
+
+    auto diplomacy=s;
+    addUnit(diplomacy,"germany","submarine","sea_a17","ireland");
+    moveClock(diplomacy,2,4,Phase::Production);
+    Engine talk(diplomacy,worldRules(),1);
+    play(talk,"world_diplomacy","great_britain",{{"target","ireland"}});
+    check(talk.state().chance && talk.state().chance->purpose=="world_diplomacy","Safe rail route ignored");
+    for (auto& [id,r]:diplomacy.rails)
+        if (r.endpointA==zoneNumber(s,"land_ireland") || r.endpointB==zoneNumber(s,"land_ireland"))
+            r.damageByEndpoint[zoneNumber(s,"land_ireland")]=1;
+    diplomacy.captureTurnStart();
+    talk=Engine(diplomacy,worldRules(),2);
+    play(talk,"world_diplomacy","great_britain",{{"target","ireland"}});
+    talk.setDiceTapeForTesting({1});
+    check(talk.state().chance && talk.state().chance->purpose=="world_interdiction","Diplomacy bypassed interdiction");
+    talk.resolveChance();
+    check(!talk.state().chance && !get(talk.state(),"diplomacy:great_britain:ireland") &&
+        get(talk.state(),"diplomacy_rolls:great_britain")==1,"Diplomacy roll survived a hit");
+}
+
+void lendLeaseTests(State s) {
+    const auto ger=nationNumber(s,"germany"), spain=nationNumber(s,"spanish_nationalists");
+    moveClock(s,1,0,Phase::PlaceUnits);
+    shipment(s,"germany","aid","spanish_nationalists");
+    const auto galicia=zoneNumber(s,"land_esp_galicia_and_leon");
+    check(lendLeaseSupplyRoute(s,ger,spain,galicia).connected,"Condor Legion supply bonus");
+    for (const Id sea:{"sea_a28","sea_a35"}) addUnit(s,"spanish_republicans","coastal_submarine",sea,sea);
+    Engine loan(s,worldRules(),2);
+    play(loan,"economy_lease_deliver","germany",{{"zone","land_esp_galicia_and_leon"},{"project","aid"}});
+    if (offered(loan,"world_supply_route"))play(loan,"world_supply_route","germany",{{"risk",A{V("sea_a28")}}});
+    check(offered(loan,"world_interdict") && loan.state().decisions.back().nation=="spanish_republicans",
+          "No discretionary Spanish Republican interdiction");
+    loan.setDiceTapeForTesting({2});
+    play(loan,"world_interdict");
+    loan.resolveChance();
+    check(!loan.state().construction.contains("aid") && !loan.state().chance,"Lost aid was delivered");
+
+    const auto transport=addUnit(s,"ussr","air_transport","land_usr_eastern_kazakhstan","aidPlane");
+    shipment(s,"ussr","red","ccp");
+    moveClock(s,3,2,Phase::PlaceUnits);
+    Engine air(s,worldRules(),42);
+    play(air,"world_red_aid","ussr",{{"unit",transport},{"zone","land_china_shensi"}});
+    const auto& aircraft=air.state().units.at(transport);
+    check(air.state().territories.at(aircraft.zone).possessor==nationNumber(s,"ussr") &&
+          aircraft.movementRemaining==0 && air.state().construction.at("red").owner==nationNumber(s,"ccp") &&
+          !get(air.state(),"turn:contain_communism"),"Soviet transport failed to return or triggered USA");
+    conflict(s,"japan","kmt");
+    moveClock(s,4,4,Phase::PlaceUnits);
+    const auto kmt=nationNumber(s,"kmt"),fec=nationNumber(s,"fec");
+    const auto yunnan=zoneNumber(s,"land_china_yunnan");
+    check(!burmaRoadOpen(s),"Burma Road opened with a warlord in Yunnan");
+    incorporateNation(s,nationNumber(s,"warlord_yunnan"),kmt);
+    moveClock(s,5,4,Phase::PlaceUnits);
+    const auto road=lendLeaseSupplyRoute(s,fec,kmt,yunnan);
+    check(road.connected && std::find(road.zones.begin(),road.zones.end(),zoneNumber(s,"land_burma"))!=road.zones.end(),
+          "Burma/Ledo Road failed to reach Yunnan");
+}
+
 void convoyRaids(State s) {
     conflict(s,"germany","great_britain");
     const auto gb=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany");
@@ -252,6 +396,8 @@ void convoyRaids(State s) {
     moveClock(s,1,4,Phase::CombatMovement);
     Engine own(s,worldRules(),41);
     play(own,"world_escort","great_britain",{{"unit",c}});
+    own.setDiceTapeForTesting({12,12,12,12,12,12});
+    while (own.state().chance) own.resolveChance();
     check(escorting(own.state().units.at(c)) && !offered(own,"naval_start_move",c),"Escort moved again");
     auto s2=own.state();
     play(own,"world_end_escort","great_britain",{{"unit",c}});
@@ -499,6 +645,8 @@ int main() {
         choices(s);
         accountsAndResearch(s);
         convoyRaids(s);
+        supplyTests(s);
+        lendLeaseTests(s);
         passages(s);
         americanWaters(s);
         politicsAndControl(s);

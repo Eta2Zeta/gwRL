@@ -128,7 +128,7 @@ export class Room {
     async start({count, settings = {}, seats}) {
         requireThat(!this.config, 409, "This save already contains a game.");
         requireThat(settings && !Array.isArray(settings) && typeof settings === "object" &&
-            Object.keys(settings).length <= 20 && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
+            Object.keys(settings).length <= 64 && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
             400, "Invalid table settings.");
         const selected = assignments(count, seats);
         const worker = new Engine();

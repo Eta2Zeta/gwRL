@@ -120,6 +120,10 @@ function newGame(l) {
                 ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
                 ruling("danish","Soviet and German ships in the neutral Danish Straits",{warships:"Warships only",western:"Allow transports too"},"warships"),
                 ruling("approaches","Lend-lease through a partially blockaded port",{separate:"Check each entrance",joint:"Check the whole port"},"separate"),
+                ruling("free_french_interdiction","Free France may interdict at peace",{no:"No",yes:"Yes"},"no"),
+                ruling("attacked_raider","Attacked raiding battlecruiser",{eligible:"May still interdict",blocked:"Cannot interdict"},"eligible"),
+                ruling("escort_fire","Escort fire against interdiction",{once:"Once per escort",each:"Once per interdicting unit"},"once"),
+                ruling("interdiction","Who stops sending aid after an interdiction attempt?",{sender:"The sender",alliance:"The sender’s alliance"},"sender"),
                 ruling("arctic","Soviet Arctic line",{bonus:"Income bonus only",uncapped:"Allow raids without a line cap"},"bonus"),
                 ruling("escort_blockade","Does an escort count toward a blockade?",{exclude:"No · clarification",include:"Yes · printed rule"},"exclude"),
                 ruling("panama","Rail built in Panama",{north_america:"North America",south_america:"South America"}),
@@ -183,6 +187,10 @@ function settingsView(config){
     const s=config.settings;
     return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
         line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Free France may interdict at peace",pretty(s.free_french_interdiction)),
+        line("Attacked battlecruiser",s.attacked_raider==="eligible"?"May interdict":"Cannot interdict"),
+        line("Escort fire",s.escort_fire==="once"?"Once per escort":"Per attacker"),
+        line("Aid embargo",s.interdiction==="sender"?"Sender":"Alliance"),
         line("Neutral Danish Straits",s.danish==="warships"?"Warships only":"Transports too"),
         line("Lend-lease blockade",s.approaches==="separate"?"By entrance":"By port"),
         line("Soviet Arctic line",s.arctic==="bonus"?"Bonus only":"Uncapped"),
@@ -630,6 +638,12 @@ function logPane(){
             for (const roll of r.events) {
                 box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
                     ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
+                if (roll.interdiction) {
+                    const hits=roll.interdiction.filter((r,i)=>roll.faces[i][0]<=r.target);
+                    box.append(small(zone(roll.sea)+" · "+pretty(roll.shipment)+" · "+
+                        (roll.purpose==="world_interdict_escort"?"Escort fire · "+hits.length+" hits":
+                        hits.length?"Supply cut":"No hit")));
+                }
                 if (roll.raids) for(const [i,raid] of roll.raids.entries()){
                     const a=roll.faces[2*i][0],d=roll.faces[2*i+1][0];
                     box.append(small(zone(roll.sea)+" · "+a+" + "+raid.attack+" vs "+d+" + "+raid.defense+

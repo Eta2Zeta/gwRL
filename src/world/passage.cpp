@@ -54,7 +54,9 @@ bool touches(const A& values,const Id& x) {
 bool opposite(const A& values,const Id& a,const Id& b) {
     return a!=b && touches(values,a) && touches(values,b);
 }
-bool protectedBy(const State& s,const FacilityState& f,const V& link) {
+} // namespace
+
+bool guardsCrossing(const State& s,const FacilityState& f,const V& link) {
     if (f.damage || f.type!=knownFacilityTypes(s).coastal_artillery ||
         !touches(link.require("land_ids").asArray(),zoneName(s,f.zone))) return false;
     if (protectedZone(s,f.zone)) return true;
@@ -63,6 +65,7 @@ bool protectedBy(const State& s,const FacilityState& f,const V& link) {
             return touches(link.require("blocking_sea_ids").asArray(),Id(flag.argument()));
     return true;
 }
+namespace {
 int usedShots(const State& s,const FacilityState& f) {
     return f.flags.value(mark::coastal_fire_turn)==static_cast<int>(s.clock.playerTurnSerial+1)?
         f.flags.value(mark::coastal_shots_used):0;
@@ -316,7 +319,7 @@ bool shoreGuns(State& s,const std::vector<Id>& ships,ZoneId from,ZoneId to,const
         }
         if (!across) continue;
         for (const auto& [id,f]:s.facilities) {
-            if (usedBatteries.contains(id) || !protectedBy(s,f,link) || usedShots(s,f)>=3) continue;
+            if (usedBatteries.contains(id) || !guardsCrossing(s,f,link) || usedShots(s,f)>=3) continue;
             const auto defender=s.territories.at(f.zone).possessor;
             if (!defender || !s.nations.at(*defender).player) continue;
             A units;

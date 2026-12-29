@@ -62,6 +62,7 @@ public:
     void beginTurn(State& s) const override {
         base->beginTurn(s);
         updateRaiders(s);
+        resetSupply(s);
         for (const auto& who:accounts(s)) if (who!=slot(s)) {
             Account as(s,who);
             beginEconomyTurn(s);
@@ -121,9 +122,11 @@ public:
     }
 
     void apply(State& s,const Action& a) const override {
+        if (!s.world.erase("release_shipment") && beforeShipment(s,a)) return;
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
-                !commerceAction(s,a) && !passageAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
+                !commerceAction(s,a) && !passageAction(s,a) &&
+                !shipmentAction(s,a) && !airAidAction(s,a)) throw std::runtime_error("Unknown world action: "+a.kind);
             return;
         }
         if (a.kind.starts_with("economy_")) {
@@ -161,7 +164,7 @@ public:
             const Id name=req.purpose.substr(6);
             if (!victoryRoll(s,name,faces.front()) &&
                 !relationRoll(s,name,data,faces) && !commerceRoll(s,name,data,faces) &&
-                !passageRoll(s,name,data,faces))
+                !passageRoll(s,name,data,faces) && !shipmentRoll(s,name,data,faces))
                 throw std::runtime_error("Unknown world roll: "+req.purpose);
             return;
         }
@@ -171,6 +174,7 @@ public:
 
     void finishPhase(State& s) const override {
         if (s.clock.incomeCollected) return;
+        if (s.clock.phase==Phase::PlaceUnits && supplyIncome(s)) return;
         base->finishPhase(s);
         if (s.clock.phase==Phase::CombatMovement || s.clock.phase==Phase::NonCombatMovement)
             monroeEnd(s);

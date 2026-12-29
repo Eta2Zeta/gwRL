@@ -904,13 +904,22 @@ bool navalFacilityUsable(const State &s, NationId nation, const Id &id,
 
 namespace {
 SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
-                        std::optional<NationId> recipient, bool navalUnit) {
+                        std::optional<NationId> recipient, bool navalUnit,
+                        const NumberSet<ZoneId>* excluded=nullptr) {
   SupplyRoute none;
   if (!nation.valid() || !isZone(s, destination))
     return none;
+  const bool burma=s.isWorld() && !navalUnit && isNation(s,recipient,"kmt") &&
+      zoneName(s,destination)=="land_china_yunnan" && burmaRoadOpen(s);
+  const bool ledo=burma && burmaRoadOpen(s,true);
   auto permittedLand = [&](ZoneId zone) {
     if (heldSinceTurnStart(s, nation, zone))
       return true;
+    if (s.isWorld() && recipient && s.territories.at(zone).possessor) {
+      const auto holder=*s.territories.at(zone).possessor;
+      if (world::extraAidPort(s,nation,recipient,holder) && heldSinceTurnStart(s,holder,zone,false) &&
+          (zoneName(s,zone)=="land_burma" || (ledo && zoneName(s,zone)=="land_india_bengal"))) return true;
+    }
     return recipient && zone == destination &&
            heldSinceTurnStart(s, *recipient, zone, false);
   };
@@ -937,6 +946,13 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
            (*recipient == knownNations(s).dadao && nation == knownNations(s).japan &&
             chineseHomeCountry(s, z))))
         continue;
+      if (burma && (zoneName(s,z)=="land_burma" || (ledo && zoneName(s,z)=="land_india_bengal")) &&
+          permittedLand(destination)) {
+        auto path=continuous ? arrivals.at({z,channel}) : paths.at(z);
+        if (zoneName(s,z)=="land_india_bengal") path.push_back(zoneNumber(s,"land_burma"));
+        path.push_back(destination);
+        paths.try_emplace(destination,std::move(path));
+      }
       NumberSet<ZoneId> adjacent;
       for (const auto next : mapNeighbors(s, z))
         if (s.territories.contains(next))
@@ -974,8 +990,11 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   auto usable = [&](const Id &id) {
     if (navalFacilityUsable(s, nation, id))
       return true;
-    if (!recipient)
-      return false;
+    if (!recipient) return false;
+    if (s.isWorld()) {
+      const auto holder=s.territories.at(s.facilities.at(id).zone).possessor;
+      if (holder && world::extraAidPort(s,nation,recipient,*holder) && navalFacilityUsable(s,*holder,id)) return true;
+    }
     const auto &f = s.facilities.at(id);
     return f.zone == destination &&
            s.territories.at(f.zone).possessor == *recipient &&
@@ -1038,7 +1057,7 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
     if (!port.zones.empty() && !s.territories.contains(port.zones.back()))
       starts = {port.zones.back()};
     for (const auto sea : starts)
-      if (!seaBlockaded(s, nation, sea)) {
+      if ((!excluded || !excluded->contains(sea)) && !seaBlockaded(s, nation, sea)) {
         auto path = port.zones;
         if (path.empty() || path.back() != sea)
           path.push_back(sea);
@@ -1071,7 +1090,8 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
         // Refresh while the path remains at sea; landfall is considered
         // only by the terminal land search above. A shortest path never
         // needs to revisit the same refreshing facility.
-        if (navalFacilityUsable(s, nation, id) &&
+        if ((navalFacilityUsable(s, nation, id) || (s.isWorld() && recipient &&
+             s.territories.at(f.zone).possessor && world::extraAidPort(s,nation,recipient,*s.territories.at(f.zone).possessor))) &&
             visitedPorts.insert(id).second) {
           auto facilities = port.facilities;
           facilities.push_back(id);
@@ -1096,6 +1116,7 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
         continue;
       for (const auto next : mapNeighbors(s, sea.sea)) {
         if (s.territories.contains(next) || visitedSeas.contains(next) ||
+            (excluded && excluded->contains(next)) ||
             (s.isWorld() && !world::mayPass(s,nation,sea.sea,next,nullptr,false,recipient)) ||
             seaBlockaded(s, nation, next) || !visitedSeas.insert(next).second)
           continue;
@@ -1108,6 +1129,10 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   return none;
 }
 } // namespace
+SupplyRoute world::traceWorldSupply(const State& s,NationId n,ZoneId dest,std::optional<NationId> recipient,
+                                    bool naval,const NumberSet<ZoneId>& excluded) {
+  return traceSupply(s,n,dest,recipient,naval,&excluded);
+}
 SupplyRoute supplyRoute(const State &s, NationId nation,
                         ZoneId destination) {
   return traceSupply(s, nation, destination, std::nullopt, false);

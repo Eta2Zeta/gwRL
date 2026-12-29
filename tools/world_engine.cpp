@@ -135,7 +135,8 @@ void settle(Engine& e,A& events) {
         if (s.chance) {
             auto request=*s.chance;
             V raid;
-            if (request.purpose=="world_convoy" || request.purpose=="world_convoy_defense")
+            if (request.purpose=="world_convoy" || request.purpose=="world_convoy_defense" ||
+                request.purpose=="world_interdiction" || request.purpose=="world_interdict_escort")
                 raid=pendingPolitical(s,request.continuation);
             e.resolveChance();
             const auto& event=e.state().history[e.state().history.size()-1];
@@ -144,7 +145,11 @@ void settle(Engine& e,A& events) {
             if (!raid.isNull()) {
                 details["sea"]=raid.require("sea");
                 if (request.purpose=="world_convoy") details["raids"]=raid.require("raids");
-                else details["shots"]=raid.require("shots");
+                else if (request.purpose=="world_convoy_defense") details["shots"]=raid.require("shots");
+                else {
+                    details["shipment"]=raid.require("type");
+                    details["interdiction"]=raid.require(request.purpose=="world_interdiction"?"chosen":"return_fire");
+                }
             }
             events.emplace_back(std::move(details));
         } else if (s.clock.incomeCollected && s.decisions.empty()) {

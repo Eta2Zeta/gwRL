@@ -69,10 +69,7 @@ bool validTarget(const State& s,NationId n) {
 }
 
 bool supplied(const State& s,NationId actor,NationId other) {
-    for (auto z:nationFaction(s,other).homeZones)
-        if (s.territories.at(z).possessor==other && lendLeaseSupplyRoute(s,actor,other,z).connected)
-            return true;
-    return false;
+    return diplomacyRoute(s,actor,other).connected;
 }
 
 void diplomacy(const State& s,std::vector<Action>& out) {
@@ -131,7 +128,7 @@ void diplomacyIncome(State& s) {
     int amount=0;
     for (const auto& [n,m]:s.nations)
         if (get(s,"diplomacy:"+id+":"+nationName(s,n))==2 && validTarget(s,n) &&
-            supplied(s,s.currentNation(),n)) ++amount;
+            supplySurvived(s,"diplomat:"+nationName(s,n)) && supplied(s,s.currentNation(),n)) ++amount;
     s.world["diplomacy_income:"+id]=num(amount);
 }
 

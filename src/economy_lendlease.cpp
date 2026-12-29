@@ -39,7 +39,7 @@ bool recipientHome(const State &s, NationId recipient, ZoneId zone) {
             (recipient == knownNations(s).dadao && chineseHomeCountry(s, zone)));
 }
 bool baseType(const State &s, BuildType type) {
-    return knownFacilityTypes(s).base(type.facility());
+    return type.isFacility() && knownFacilityTypes(s).base(type.facility());
 }
 bool techUnit(const State &s, const BuildProject &p) {
     if (p.type == knownUnitTypes(s).elite_airborne_infantry)
@@ -214,6 +214,7 @@ std::vector<Action> lendLeaseActions(const State &s) {
         if (p.owner != sender || !recipient || !ready(p) || !lendLeasePermitted(s, sender, *recipient) ||
             value(n.turnFlags, MarkKey(mark::lease_delivered, *recipientName)))
             continue;
+        if (s.isWorld()) world::addAidOptions(s,p,out);
         for (const auto &[zone, t] : s.territories)
             if (recipientHome(s, *recipient, zone)) {
                 const bool ship = p.type.isUnit() &&
@@ -223,7 +224,10 @@ std::vector<Action> lendLeaseActions(const State &s) {
                     continue;
                 for (const auto &[factory, location] : senderFactories(s, p)) {
                     O params{{"project", V(id)}, {"zone", V(zoneName(s, zone))}};
-                    if (s.isWorld()) params.emplace("recipient",V(*recipientName));
+                    if (s.isWorld()) {
+                        params.emplace("recipient",V(*recipientName));
+                        if (location.valid() && !nationFaction(s,sender).homeZones.contains(location)) continue;
+                    }
                     if (!factory.empty())
                         params["factory"] = V(factory);
                     if (ship) {
@@ -231,12 +235,17 @@ std::vector<Action> lendLeaseActions(const State &s) {
                         const bool sub = s.definition->catalog->unit(p.type.unit()).classes.contains(knownUnitClasses(s).submarine);
                         if (!route.facilities.empty())
                             for (const auto &sea : navalFacilitySeaZones(s, route.facilities.back())) {
+                                if (s.isWorld() && (seaBlockaded(s,sender,sea) ||
+                                    (world::option(s,"approaches").asString()=="separate" &&
+                                     seaBlockaded(s,*recipient,sea)))) continue;
                                 auto afloat = params;
                                 afloat["sea"] = V(zoneName(s, sea));
                                 out.push_back(action(s, "economy_lease_deliver", std::move(afloat)));
                             }
                         for (const auto &[fid, f] : s.facilities)
-                            if (f.zone == zone && f.damage == 0 &&
+                            if (f.zone == zone && f.damage == 0 && (!s.isWorld() ||
+                                (!facilityBlockaded(s,*recipient,fid) &&
+                                 !f.flags.value(mark::placed_this_turn))) &&
                                 (sub ? f.type == knownFacilityTypes(s).submarine_base
                                      : knownFacilityTypes(s).major(f.type) &&
                                            !knownFacilityTypes(s).factory(f.type))) {
