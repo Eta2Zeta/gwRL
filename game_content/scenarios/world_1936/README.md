@@ -24,3 +24,26 @@ and 15 in the campaign.
   use their original land except offshore territories for Home Country
   (RB p6). The [two pending map rulings](../../../docs/map_audits/full_world/uncertain.md)
   stay separate from the source map.
+
+## Table choices
+
+`loadWorld` in `src/world/setup.cpp` keeps table choices with the saved game.
+They are provisional interpretations. The printed map stays unchanged.
+
+- `islands` assigns the six colonies to FEC by default (Terrain Glossary p3).
+  Choose Great Britain for any subset (RCL-116).
+- `australia` shares Asia’s allowance by default. The alternatives are a
+  separate allowance of one or no strategic movement (RCL-117). For new
+  construction, Panama defaults to North America, with South America as
+  the other choice. East Indies and New Guinea default to Asia. The host
+  can disable strategic movement there. Hispaniola uses North America.
+- `rivers` allows a transfer within a land zone (Q-044). With continuous
+  waterways, a unit can follow Tibet–Sikang–Yunnan, but continuing to
+  Kweichow requires switching channels. The same choice applies to supply
+  (RB §§1.11 p16, 11.2 pp74–75, `traceSupply` and `validateSingleRoute`
+  in `src/movement.cpp`).
+
+[National charts](charts.json) list source pages by unit group and
+national exceptions. `world::catalog` expands the common rows of the
+[shared catalog](../../catalog/gw36_v43/build_charts.json) at load time.
+The training catalog stays fixed.

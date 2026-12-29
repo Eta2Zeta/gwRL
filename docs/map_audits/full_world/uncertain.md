@@ -4,9 +4,8 @@ Two questions are [queued for the developers](../../questions.md#open-elsewhere)
 Neither affects the Japan–China campaign. All remaining blank rail regions
 are [accounted for](implementation.md#rail-regions).
 
-[Q-044](../../questions.md#q-044-can-a-unit-change-rivers-in-a-land-zone-without-a-rail-link)
-is a separate gameplay decision. The map records the two waterways.
-The engine still allows switching between them in a land zone.
+[World table choices](../../../game_content/scenarios/world_1936/README.md#table-choices)
+cover both questions and transfers between separate waterways.
 
 - [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
   covers the six Pacific islands (Q-042, AP-094). The [world map](../../../game_content/maps/gw36_manual_map.json)

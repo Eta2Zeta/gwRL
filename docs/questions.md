@@ -625,16 +625,6 @@ ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to att
 ordered as they are now, the land zone first
 ([record](archive/records/attack_designs_2026_12_24.md)).
 
-### Q-044: Can a unit change rivers in a land zone without a rail link?
-
-[The map](../game_content/maps/authoring/river_routes.json) shows two separate
-rivers from Sikang to Yunnan. One leads from Tibet, the other to Kweichow.
-`validateSingleRoute` and `traceSupply` in `src/movement.cpp` allow the full trip
-when each link is usable. RB §§1.11 p16 and 11.2 pp74–75 allow combining
-rail and rivers but say nothing about transfers between unconnected streams.
-Keep that behavior pending clarification or require one continuous channel
-between rail legs. I recommend asking the developers before changing play.
-
 ## Open elsewhere
 
 - **To ask the game's developers.** Both questions are unsent.
@@ -663,6 +653,8 @@ between rail legs. I recommend asking the developers before changing play.
   missing evidence from the decisions above.
 
 ## Answered
+
+- **Q-044.** [River transfers](../game_content/scenarios/world_1936/README.md#table-choices) are configurable in the world game. The training campaign keeps its existing movement.
 
 An answered question is listed here with its number, the answer, the date and
 the page that now states it.

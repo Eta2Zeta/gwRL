@@ -1,4 +1,5 @@
 #include "game/movement.hpp"
+#include "game/world.hpp"
 #include "game/catalog.hpp"
 #include "game/land_combat.hpp"
 #include "game/naval.hpp"
@@ -129,7 +130,7 @@ bool gaugeChange(const State &s, ZoneId a, ZoneId b) {
   const auto *e = edge(s, a, b);
   const auto *raw = e ? e->find("gauge_change") : nullptr;
   if ((!e || !truth(*e, "railway_connection")) && !rails(s, a, b).empty()) {
-    const std::set<Id> broad{"brazil",   "spain",      "finland",
+    const std::set<Id> broad{"brazil", "spain", "spanish_nationalists", "spanish_republicans", "finland",
                              "mongolia", "tannu_tuva", "ussr"};
     return broad.contains(nationName(s, originalNation(s, a))) !=
            broad.contains(nationName(s, originalNation(s, b)));
@@ -427,13 +428,23 @@ Id railRegion(const State &s, ZoneId zoneNumber) {
   if (const auto *p = profile(s))
     if (const auto *region = p->require("rail_regions").find(zone))
       return region->asString();
+  if (s.isWorld() && rg) {
+    const auto* record = rg->require("unassigned").find(zone);
+    if (record && record->require("status").asString() == "awaiting_ruling")
+      return world::option(s, "australia").asString();
+    if (record && record->require("status").asString() == "construction_only") {
+      if (zone == "land_panama") return world::option(s, "panama").asString();
+      if (zone == "land_haiti" || zone == "land_dominican_republic") return "north_america";
+      return world::option(s, "island_rail").asString();
+    }
+  }
   throw std::runtime_error("Unreviewed rail region for " + zone);
 }
 int regionalRailCapacity(const Id &r) {
   static const std::map<Id, int> capacities{
       {"north_america", 4}, {"south_america", 1}, {"europe", 4},
       {"soviet_union", 2},  {"africa", 1},        {"middle_east", 1},
-      {"asia", 1}};
+      {"asia", 1}, {"separate", 1}, {"none", 0}};
   return capacities.at(r);
 }
 bool blitzPairValid(const State &s, const UnitState &u, ZoneId from,
@@ -454,6 +465,19 @@ bool blitzPairValid(const State &s, const UnitState &u, ZoneId from,
 bool friendlyLand(const State &s, NationId nation, ZoneId zone) {
   const auto owner = s.territories.at(zone).possessor;
   return owner && (*owner == nation || politicallyFriendly(s, nation, *owner));
+}
+
+// Empty channel name means that a rail leg or the start allows any river.
+// Parallel channels can lead to different destinations at the next border.
+static std::set<Id> waterLinks(const State& s, ZoneId a, ZoneId b) {
+  const auto* link = edge(s,a,b);
+  std::set<Id> out;
+  if (link) {
+    if (const auto* id = link->find("river_channel_id")) out.insert(id->asString());
+    if (const auto* ids = link->find("river_channel_ids"))
+      for (const auto& id : ids->asArray()) out.insert(id.asString());
+  }
+  return out;
 }
 
 static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
@@ -527,6 +551,8 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
     return fail(
         "Blitz companion must follow its paired armor to the same target");
   NumberSet<ZoneId> seen{r.path.front()};
+  const bool continuous = strategic && s.isWorld() && world::option(s,"rivers").asString()=="continuous";
+  std::set<Id> channels;
   for (std::size_t i = 1; i < r.path.size(); ++i) {
     const auto a = r.path[i - 1];
     const auto b = r.path[i];
@@ -559,6 +585,16 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       if (!river && gaugeChange(s, a, b) &&
           !hasTechnology(s, u.owner, knownTechnologies(s).improved_logistics))
         return fail("Gauge change requires Improved Logistics");
+      if (continuous) {
+        const bool rail = r.mode != MovementMode::StrategicRiver && railUndamaged(s,a,b) &&
+            (!gaugeChange(s,a,b) || hasTechnology(s,u.owner,knownTechnologies(s).improved_logistics));
+        auto next = river ? waterLinks(s,a,b) : std::set<Id>{};
+        if (!channels.empty())
+          std::erase_if(next,[&](const Id& id){return !channels.contains(id);});
+        if (rail) next.clear();
+        else if (next.empty()) return fail("No continuous waterway between rail legs");
+        channels = std::move(next);
+      }
       out.regions.insert(railRegion(s, a));
       out.regions.insert(railRegion(s, b));
     } else {
@@ -617,6 +653,7 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
   }
   if (strategic) {
     for (const auto &region : out.regions) {
+      if (region == "none") return fail("Table setting disallows strategic movement here");
       const auto counter = railCounter(s, region);
       auto used = s.nations.at(s.currentNation())
                       .turnFlags.find(MarkKey(mark::rail_used, counter));
@@ -864,14 +901,18 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
   };
   auto landPaths = [&](const std::vector<ZoneId> &starts) {
     std::map<ZoneId, std::vector<ZoneId>> paths;
-    std::deque<ZoneId> todo;
+    const bool continuous = s.isWorld() && world::option(s, "rivers").asString()=="continuous";
+    using Visit = std::pair<ZoneId, Id>;
+    std::map<Visit,std::vector<ZoneId>> arrivals;
+    std::deque<Visit> todo;
     for (const auto z : starts)
       if (permittedLand(z)) {
         paths[z] = {z};
-        todo.push_back(z);
+        if (continuous) arrivals[{z,{}}] = {z};
+        todo.emplace_back(z,Id{});
       }
     while (!todo.empty()) {
-      const auto z = todo.front();
+      const auto [z,channel] = todo.front();
       todo.pop_front();
       if (navalUnit)
         continue;
@@ -890,14 +931,28 @@ SupplyRoute traceSupply(const State &s, NationId nation, ZoneId destination,
           adjacent.insert(r.endpointB);
         else if (r.endpointB == z)
           adjacent.insert(r.endpointA);
-      for (const auto next : adjacent)
-        if (!paths.contains(next) && permittedLand(next) &&
-            (railUndamaged(s, z, next, true) ||
-             riverRouteAvailable(s, nation, z, next))) {
+      for (const auto next : adjacent) {
+        if (!continuous && paths.contains(next)) continue;
+        if (!permittedLand(next)) continue;
+        const bool rail = railUndamaged(s, z, next, true);
+        if (!rail && !riverRouteAvailable(s, nation, z, next)) continue;
+        if (!continuous) {
           paths[next] = paths.at(z);
           paths[next].push_back(next);
-          todo.push_back(next);
+          todo.emplace_back(next,Id{});
+          continue;
         }
+        for (const Id& id : rail ? std::set<Id>{""} : waterLinks(s,z,next)) {
+          if (!rail && !channel.empty() && id != channel) continue;
+          Visit visit{next,id};
+          if (arrivals.contains(visit)) continue;
+          auto path = arrivals.at({z,channel});
+          path.push_back(next);
+          paths.try_emplace(next,path);
+          arrivals.emplace(visit,std::move(path));
+          todo.push_back(visit);
+        }
+      }
     }
     return paths;
   };

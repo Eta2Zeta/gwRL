@@ -1,0 +1,28 @@
+{
+  "groups": ["infantry", "vehicle", "artillery", "air", "naval", "factory", "shipyard", "defence"],
+  "national_sheet_pages": {
+    "germany":       [5, 5, 6, 6, 7, 7, 8, 8],
+    "italy":         [3, 3, 4, 4, 5, 5, 5, 6],
+    "france":        [4, 4, 5, 5, 6, 6, 6, 7],
+    "great_britain": [5, 5, 6, 6, 7, 8, 8, 8],
+    "fec":           [2, 3, 3, 4, 4, 5, 5, 5],
+    "anzac":         [2, 3, 3, 4, 4, 5, 5, 5],
+    "usa":           [5, 6, 6, 7, 8, 8, 8, 9],
+    "ussr":          [6, 6, 7, 7, 8, 9, 9, 9],
+    "free_france":   [3, 3, 4, 4, 4, 5, 5, 5],
+    "vichy":         [3, 3, 3, 4, 4, 5, 5, 5]
+  },
+  "germany_available_1938_07": ["mechanized_infantry", "tank_destroyer", "medium_armor", "strategic_bomber"],
+  "extra_units": {
+    "colonial_infantry": {"group": "infantry", "nations": ["italy", "france", "great_britain", "fec", "anzac"], "placement": ["possessed_since_turn_start", "originally_possessed", "outside_home_country", "positive_ipp"]},
+    "foreign_legion": {"group": "infantry", "nations": ["france", "free_france", "vichy"], "placement": ["possessed_since_turn_start", "positive_ipp"]},
+    "gurkha": {"group": "infantry", "nations": ["fec"], "placement": ["possessed_since_turn_start", "borders_himalayas"]},
+    "panzergrenadier": {"group": "vehicle", "nations": ["germany"], "technology": "advanced_mechanized_infantry"},
+    "tiger_i": {"group": "vehicle", "nations": ["germany"], "technology": "heavy_armor"},
+    "t_34": {"group": "vehicle", "nations": ["ussr"], "technology": "improved_factories"},
+    "katyusha_rocket_artillery": {"group": "artillery", "nations": ["ussr"], "technology": "advanced_artillery"},
+    "b_29": {"group": "air", "nations": ["usa"], "technology": "heavy_strategic_bombers"}
+  },
+  "free_france_excluded": ["medium_factory", "major_factory", "major_dockyard", "major_shipyard", "battleship", "fleet_carrier"],
+  "himalayan_border": ["land_kashmir", "land_india_punjab", "land_india_benares", "land_india_bengal", "land_burma", "land_nepal", "land_tibet", "land_china_sikang", "land_china_yunnan", "land_china_sinkiang", "land_china_tsinghai"]
+}

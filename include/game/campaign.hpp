@@ -477,6 +477,9 @@ struct State {
     std::optional<ChanceRequest> chance;
     Marks flags;
     EventLog history;
+    // World-only accounting, treaties and events. Empty in every training position.
+    json::Value::Object world;
+    bool isWorld() const { return definition && definition->scenarioId == "world_1936"; }
     // Versioned AI action-construction state. Empty for the human/game API.
     // Public source data, included in observations, keys, clones and saves.
     json::Value actionInterface {json::Value::Object{}};

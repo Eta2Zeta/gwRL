@@ -371,6 +371,7 @@ template<class Out> void writeState(Out& out,const State& s,bool includeHistory)
         writeKey(out,"owner"); writeNation(out,nations,x.owner); writeKey(out,"route"); writeZones(out,zones,x.route);
         writeKey(out,"turn_flags"); writeIntMap(out,x.turnFlags); writeKey(out,"turn_origin"); writeZone(out,zones,x.turnOrigin);
         writeKey(out,"type"); writeUnitType(out,s,x.type); writeKey(out,"zone"); writeZone(out,zones,x.zone); out+='}'; });
+    if (!s.world.empty()) { writeKey(out,"world"); writeJson(out,V(s.world)); }
     out+='}';
 }
 }
@@ -572,8 +573,12 @@ V outcomeJson(const ChanceOutcome& o) { A a; for(const auto& faces:o.faces)a.pus
 ChanceOutcome outcomeFromJson(const V& v) { ChanceOutcome o; for(const auto& faces:v.require("faces").asArray())o.faces.push_back(readInts(faces)); return o; }
 V chanceRequestJson(const ChanceRequest& request) { return chanceJson(request); }
 State State::clone() const { return *this; }
-NationId State::currentNation() const { require(definition!=nullptr,"State has no definition"); require(clock.nationIndex>=0&&static_cast<std::size_t>(clock.nationIndex)<definition->turnNations.size(),"Invalid national turn cursor");return definition->turnNations[clock.nationIndex]; }
-const Id& State::currentNationName() const { require(definition!=nullptr,"State has no definition"); require(clock.nationIndex>=0&&static_cast<std::size_t>(clock.nationIndex)<definition->turnOrder.size(),"Invalid national turn cursor");return definition->turnOrder[clock.nationIndex]; }
+NationId State::currentNation() const {
+    if (!world.empty() && world.contains("account")) return nationNumber(*this,world.at("account").asString());
+    require(definition!=nullptr,"State has no definition"); require(clock.nationIndex>=0&&static_cast<std::size_t>(clock.nationIndex)<definition->turnNations.size(),"Invalid national turn cursor");return definition->turnNations[clock.nationIndex]; }
+const Id& State::currentNationName() const {
+    if (!world.empty() && world.contains("account")) return world.at("account").asString();
+    require(definition!=nullptr,"State has no definition"); require(clock.nationIndex>=0&&static_cast<std::size_t>(clock.nationIndex)<definition->turnOrder.size(),"Invalid national turn cursor");return definition->turnOrder[clock.nationIndex]; }
 std::optional<Id> State::decisionPlayer() const {
     if(terminal||chance)return std::nullopt;
     const auto nation=decisions.empty()?std::optional<NationId>(currentNation()):findNation(*this,decisions.back().nation);
@@ -604,6 +609,7 @@ V State::toJson(bool includeHistory) const {
     O turns; for(const auto& [id,count]:completedTurns)turns.emplace(nationTable.name(id),number(count));
     O result=fields({{"schema_version",number(1)},{"definition_fingerprint",V(definition->fingerprint)},{"nations",V(std::move(n))},{"territories",V(std::move(t))},{"units",V(std::move(u))},{"facilities",V(std::move(f))},{"rails",V(std::move(r))},{"construction",V(std::move(b))},{"repairs",V(std::move(j))},{"clock",V(fields({{"round_index",number(clock.roundIndex)},{"nation_index",number(clock.nationIndex)},{"phase",V(toString(clock.phase))},{"completed_rounds",number(clock.completedRounds)},{"player_turn_serial",V(std::to_string(clock.playerTurnSerial))},{"income_collected",V(clock.incomeCollected)}}))},{"turn_start",V(fields({{"possessions",V(std::move(snapshotPossessions))},{"units",V(std::move(snapshotUnits))}}))},{"politics",politicsJson(names(*this),politics)},{"completed_turns",V(std::move(turns))},{"decisions",V(std::move(ds))},{"battles",V(std::move(bs))},{"battle_order",strings(battleOrder)},{"chance",chance?chanceJson(*chance):V(nullptr)},{"flags",intMap(flags)},{"terminal",V(terminal)}});
     if(!actionInterface.asObject().empty()) result.emplace("action_interface",actionInterface);
+    if(!world.empty()) result.emplace("world",world);
     if(includeHistory) { for(const auto& e:history)events.emplace_back(O{{"kind",V(e.kind)},{"payload",e.payload},{"after_state_key",V(e.afterStateKey)}});result.emplace("history",V(std::move(events))); }
     return V(std::move(result));
 }
@@ -626,6 +632,7 @@ State State::fromJson(std::shared_ptr<const Definition> definition,const V& v) {
     for(const auto& [id,x]:snapshot.require("units").asObject()) { const auto& a=x.asArray();require(a.size()==2,"Snapshot unit needs owner and zone");s.turnStart.units.emplace(id,std::pair{nationOf(a[0]),zoneOf(a[1])}); }
     if(const auto* p=v.find("politics"))s.politics=readPolitics(names(s),*p);
     if(const auto* p=v.find("action_interface"))s.actionInterface=*p;
+    if(const auto* p=v.find("world"))s.world=p->asObject();
     for(const auto& [id,x]:v.require("completed_turns").asObject())s.completedTurns.emplace(nationTable.number(id),x.asInt());for(const auto& x:v.require("decisions").asArray())s.decisions.push_back(readDecision(x));
     for(const auto& [id,x]:v.require("battles").asObject())s.battles.emplace(id,BattleState{x.require("id").asString(),zoneOf(x.require("zone")),nationOf(x.require("attacker")),nationOf(x.require("defender")),x.require("stage").asString(),readStrings(x.require("attackers")),readStrings(x.require("defenders")),readIntMap(x.require("pending_hits")),readMarks(x.require("flags")),x.find("data")?x.require("data"):V(O{})});
     s.battleOrder=readStrings(v.require("battle_order"));if(!v.require("chance").isNull())s.chance=readChance(v.require("chance"));s.flags=readMarks(v.require("flags"));s.terminal=v.require("terminal").asBool();
@@ -653,6 +660,13 @@ void State::validate(std::size_t historyFrom) const {
     require(definition!=nullptr&&!definition->fingerprint.empty(),"State requires a frozen definition");
     require(actionInterface.isObject(),"Action-interface state must be an object");
     validateTrainingActionState(*this);
+    if (isWorld() || !world.empty()) {
+        require(isWorld() && !world.empty(), "World state disagrees with scenario");
+        require(clock.nationIndex >= 0 && size_t(clock.nationIndex) < definition->turnOrder.size(),
+                "Invalid world cursor");
+        require(!world.contains("account"), "An account selector cannot persist between actions");
+        for (const auto& [key, value] : world) validateJsonNumbers(value);
+    }
     const auto& nodes=definition->geography.require("nodes").asObject();
     // This runs after every move, so it reads zones from the frozen map index
     // when there is one, which gives the same answers as the map's JSON, and
