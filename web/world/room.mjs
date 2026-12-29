@@ -1,0 +1,261 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { join } from "node:path";
+import { deflateSync, inflateSync } from "node:zlib";
+import { Engine, seatFor, setup, root } from "./engine.mjs";
+import { summarize } from "./public/orders.js";
+
+const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
+const catalog = path=>read("catalog/gw36_v43/"+path+".json");
+const keyed = items=>Object.fromEntries(items.map(item=>[item.id,item]));
+const actionMeta = {
+    participants:setup.participants,
+    zones:read("maps/gw36_manual_map.json").nodes,
+    units:keyed([...catalog("land_air").units,...catalog("naval").units]),
+    facilities:keyed(catalog("facilities").facilities),tech:keyed(catalog("technologies").technologies),
+};
+
+const token = () => randomBytes(32).toString("base64url");
+const hash = value => createHash("sha256").update(value).digest();
+const seed = () => randomBytes(8).readBigUInt64BE().toString();
+const pack = value => deflateSync(JSON.stringify(value), {level: 2});
+const unpack = data => JSON.parse(inflateSync(data));
+export class RoomError extends Error {
+    constructor(status, message) { super(message); this.status = status; }
+}
+const requireThat = (ok, status, message) => {
+    if (!ok) throw new RoomError(status, message);
+};
+
+export function distribution(count) {
+    // Two seats are a house arrangement. The printed chart begins at three.
+    if (count === 2) return Object.fromEntries(Object.entries(setup.seats[3]).map(([k, n]) => [k, n === 1 ? 1 : 2]));
+    requireThat(Number.isInteger(count) && count >= 3 && count <= 6, 400, "Choose between two and six seats.");
+    return {...setup.seats[count]};
+}
+
+function assignments(count, custom) {
+    const seats = distribution(count);
+    if (custom === undefined) return seats;
+    requireThat(custom && typeof custom === "object" && !Array.isArray(custom) &&
+        Object.keys(custom).length === Object.keys(seats).length, 400, "Missing nations.");
+    for (const nation of Object.keys(seats)) {
+        requireThat(Number.isInteger(custom[nation]) && custom[nation] >= 1 && custom[nation] <= count, 400, "Invalid player number.");
+        seats[nation] = custom[nation];
+    }
+    requireThat(new Set(Object.values(seats)).size === count, 400, "Assign at least one nation to each seat.");
+    requireThat(seats.fec === seats.anzac && seats.anzac === seats.great_britain, 400, "The Commonwealth shares a seat.");
+    return seats;
+}
+
+function publicAction(action) {
+    const {kind, nation, params, type, fromType, cost, interrupt} = action;
+    return {kind, nation, params, type, fromType, cost, interrupt};
+}
+
+export class Room {
+    constructor(folder, name = "world") {
+        requireThat(typeof name==="string" && /^[a-zA-Z0-9_-]{1,48}$/.test(name), 400, "Use a short save name with letters, digits, dashes or underscores.");
+        mkdirSync(folder, {recursive: true, mode: 0o700});
+        this.name = name;
+        this.db = new DatabaseSync(join(folder, name + ".sqlite"));
+        this.db.exec(`
+            PRAGMA journal_mode=WAL;
+            PRAGMA synchronous=FULL;
+            PRAGMA busy_timeout=3000;
+            CREATE TABLE IF NOT EXISTS game(id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL, position BLOB NOT NULL,
+                                            revision INTEGER NOT NULL, key TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS journal(revision INTEGER PRIMARY KEY, entry TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS seats(id INTEGER PRIMARY KEY, invite TEXT, session BLOB, name TEXT);
+        `);
+        this.engine = null;
+        this.revision = 0;
+        this.present = new Map();
+        this.pending = Promise.resolve();
+        this.queued = 0;
+        this.hostKey = token();
+        this.cached = new Map();
+    }
+
+    async init() {
+        const row = this.db.prepare("SELECT * FROM game").get();
+        if (row) {
+            this.config = JSON.parse(row.config);
+            this.revision = row.revision;
+            await this.recover();
+        }
+    }
+
+    async recover() {
+        this.engine?.close();
+        this.engine = new Engine();
+        const row = this.db.prepare("SELECT * FROM game").get();
+        if (!row) return;
+        const fresh = await this.engine.request({op:"open", settings: this.config.settings, seed: seed()});
+        requireThat(fresh.definition === this.config.definition, 409, "Game sources changed. Resume using the saved version.");
+        const result = await this.engine.request({op:"restore", save: unpack(row.position)});
+        requireThat(result.snapshot.key === row.key, 409, "Saved position mismatch.");
+        this.revision = row.revision;
+        this.publish(result);
+    }
+
+    publish(result) {
+        this.position = result;
+        this.cached.clear();
+        this.offers = new Map();
+        if (!result.snapshot.terminal) for (const [index, a] of result.actions.entries()) {
+            const seat = seatFor(result.snapshot, a, this.config.seats);
+            if (!this.offers.has(seat)) this.offers.set(seat, new Map());
+            this.offers.get(seat).set(index,a);
+        }
+    }
+
+    exclusive(task) {
+        requireThat(this.queued < 8, 429, "Room is busy. Try again.");
+        this.queued++;
+        const running = this.pending.then(task).finally(() => this.queued--);
+        this.pending = running.catch(() => {});
+        return running;
+    }
+
+    commit(task) {
+        this.db.exec("BEGIN IMMEDIATE");
+        try { task(); this.db.exec("COMMIT"); }
+        catch (error) { this.db.exec("ROLLBACK"); throw error; }
+    }
+
+    async start({count, settings = {}, seats}) {
+        requireThat(!this.config, 409, "This save already contains a game.");
+        requireThat(settings && !Array.isArray(settings) && typeof settings === "object" &&
+            Object.keys(settings).length <= 20 && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
+            400, "Invalid table settings.");
+        const selected = assignments(count, seats);
+        const worker = new Engine();
+        try {
+            const position = await worker.request({op:"open", settings, seed: seed()});
+            const config = {seats: selected, count, settings: position.table, definition: position.definition};
+            const encoded = pack(await worker.request({op:"save"}));
+            this.commit(() => {
+                this.db.prepare("INSERT INTO game VALUES (1,?,?,?,?)")
+                    .run(JSON.stringify(config), encoded, 1, position.snapshot.key);
+                for (let i=1;i<=count;i++) this.db.prepare("INSERT INTO seats(id, invite) VALUES (?,?)").run(i, token());
+            });
+            this.engine=worker;
+            this.config=config;
+            this.revision=1;
+            this.publish(position);
+            return this.lobby();
+        } catch (error) {
+            worker.close();
+            if (error.message.startsWith("Unknown table choice:"))
+                throw new RoomError(400,"Invalid table choice.");
+            throw error;
+        }
+    }
+
+    authenticate(secret) {
+        if (typeof secret !== "string" || secret.length !== 43) return null;
+        const digest=hash(secret);
+        if (timingSafeEqual(hash(this.hostKey), digest)) return 0;
+        const row=this.db.prepare("SELECT id FROM seats WHERE session=?").get(digest);
+        if (!row) return null;
+        this.present.set(row.id, Date.now());
+        return row.id;
+    }
+
+    claim({invite, name}) {
+        requireThat(this.config && typeof invite==="string" && invite.length===43, 403, "Invalid invitation.");
+        requireThat(typeof name==="string" && name.trim().length>0 && name.length<=36 && !/[\u0000-\u001f\u007f]/u.test(name),
+            400, "Enter a name of at most 36 characters.");
+        const key=token();
+        const seat=this.db.prepare("UPDATE seats SET invite=NULL, session=?, name=? WHERE invite=? AND session IS NULL RETURNING id")
+            .get(hash(key),name.trim(),invite);
+        requireThat(seat,403,"Invitation expired or already used. Ask the host for a new link.");
+        this.present.set(seat.id,Date.now());
+        this.cached.clear();
+        return {key,seat:seat.id};
+    }
+
+    rotate(id) {
+        requireThat(Number.isInteger(id),400,"Unknown seat.");
+        const result=this.db.prepare("UPDATE seats SET name=NULL, session=NULL, invite=? WHERE id=?").run(token(),id);
+        requireThat(result.changes===1,400,"Unknown seat.");
+        this.present.delete(id);
+        this.cached.clear();
+        return this.lobby();
+    }
+
+    roster(admin=false) {
+        return this.db.prepare("SELECT id,name,invite FROM seats ORDER BY id").all().map(row => ({
+            id: row.id, name: row.name, online: Date.now()-(this.present.get(row.id) || 0)<20000,
+            ...(admin ? {invite:row.invite} : {}),
+        }));
+    }
+
+    lobby() {
+        return {room:this.name,config:this.config || null,revision:this.revision,players:this.roster(true),
+                assignments:setup.seats, islands:setup.islands_pending_ruling};
+    }
+
+    state(seat) {
+        requireThat(this.position,409,"Game has not started.");
+        if (this.cached.has(seat)) return this.cached.get(seat);
+        const {snapshot} = this.position;
+        const offers = Array.from(this.offers.get(seat)||[], ([i,a])=>({index:i,...publicAction(a)}));
+        const recent = this.db.prepare("SELECT entry FROM journal ORDER BY revision DESC LIMIT 65").all()
+            .map(row=>JSON.parse(row.entry));
+        // Expose the state of play, never an engine save or another seat's menu.
+        const body={room:this.name,seat,revision:this.revision,players:this.roster(),config:this.config,
+            actingSeat:snapshot.terminal?null:seatFor(snapshot,null,this.config.seats),
+            snapshot,offers,recent};
+        this.cached.set(seat,body);
+        return body;
+    }
+
+    async select(auth, {revision, index}) {
+        const seat=this.authenticate(auth);
+        requireThat(seat,403,"Sign in with a player invitation.");
+        requireThat(revision===this.revision,409,"The position has changed. Review the latest turn.");
+        const action=this.offers?.get(seat)?.get(index);
+        requireThat(action,403,"No such action for this seat.");
+        const before=this.position.snapshot;
+        const command={op:"select",key:before.key,id:action.id,interrupt:action.interrupt,nation:action.nation};
+        try {
+            if (this.engine.dead) await this.recover();
+            requireThat(before.key===this.position.snapshot.key,409,"The position has changed.");
+            const next=await this.engine.request(command);
+            for (const a of next.actions) seatFor(next.snapshot,a,this.config.seats);
+            const encoded=pack(await this.engine.request({op:"save"}));
+            const entry={revision:revision+1,seat,date:before.date,phase:before.phase,
+                         at:new Date().toISOString(),action:publicAction(action),events:next.events,
+                         name:this.roster().find(p=>p.id===seat).name};
+            entry.caption=summarize(actionMeta,before,entry);
+            this.commit(()=>{
+                const update=this.db.prepare("UPDATE game SET revision=?,position=?,key=? WHERE id=1 AND revision=? AND key=?")
+                    .run(revision+1,encoded,next.snapshot.key,revision,before.key);
+                requireThat(update.changes===1,409,"Another order was committed first.");
+                this.db.prepare("INSERT INTO journal VALUES(?,?)").run(revision+1,JSON.stringify(entry));
+            });
+            this.revision++;
+            this.publish(next);
+            return {revision:this.revision,events:entry.events};
+        } catch(e) {
+            await this.recover();
+            if (e instanceof RoomError) throw e;
+            console.error("Order rejected in "+before.turn+" "+before.phase+":", e.message);
+            throw new RoomError(422,"Order refused by the engine. The position did not change.");
+        }
+    }
+
+    journal(before = Number.MAX_SAFE_INTEGER) {
+        return this.db.prepare("SELECT entry FROM journal WHERE revision < ? ORDER BY revision DESC LIMIT 200")
+            .all(before).map(row=>JSON.parse(row.entry));
+    }
+
+    async close() {
+        await this.pending;
+        this.engine?.close();
+        this.db.close();
+    }
+}

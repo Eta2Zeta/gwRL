@@ -692,10 +692,10 @@ void Engine::setDiceTapeForTesting(std::vector<int> tape) {
     random_.tapePosition = 0;
 }
 
-std::string Engine::serialize() const {
+std::string Engine::serialize(bool includeHistory) const {
     requireIntact();
     return canonicalJson(V(O{{"schema_version", V(1.0)}, {"rules_id", V(rules_->id())},
-                             {"state", state_.toJson()}, {"random", random_.toJson()}}));
+                             {"state", state_.toJson(includeHistory)}, {"random", random_.toJson()}}));
 }
 
 Engine Engine::restore(std::shared_ptr<const Definition> definition, std::shared_ptr<const Rules> rules,

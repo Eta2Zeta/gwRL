@@ -1,0 +1,263 @@
+import { createServer } from "node:http";
+import { existsSync, readFileSync, createReadStream, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+import { spawn } from "node:child_process";
+import { parseArgs } from "node:util";
+import { Room, RoomError } from "./room.mjs";
+import { root, scenario, setup, engineFile } from "./engine.mjs";
+
+const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
+const files = new Map([
+    ["/","index.html"], ["/index.html","index.html"], ["/app.js","app.js"],
+    ["/style.css","style.css"], ["/board.js","board.js"], ["/orders.js","orders.js"],
+]);
+const types = {html:"text/html", js:"text/javascript", css:"text/css"};
+const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
+const read = file => JSON.parse(readFileSync(file,"utf8"));
+const defaultFolder = join(root,"output/world");
+const allowedMethods = new Set(["GET","POST"]);
+const namedOrigin = s => {
+    const url = new URL(s);
+    if (url.protocol!=="https:" || url.username || url.password || url.pathname!=="/" || url.search || url.hash)
+        throw new RoomError(400,"Public origin must be an HTTPS origin without a path.");
+    return url.origin;
+};
+
+function publicMetadata() {
+    const content = join(root, "game_content");
+    const map = read(join(content,"maps/gw36_manual_map.json"));
+    const anchors = read(join(scenario,"positions.json")).positions;
+    const catalog = file=>read(join(content,"catalog/gw36_v43",file+".json"));
+    const units = [...catalog("land_air").units,...catalog("naval").units];
+    const price = k => k.purchase_costs;
+    return {
+        participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
+        seats:setup.seats, mapOwners:setup.map_owners,
+        zones:Object.fromEntries(Object.entries(map.nodes).map(([key,node])=>[key,{
+            name:node.name,terrain:node.terrain,city:node.is_city,victory:node.is_victory_city,
+            owner:setup.map_owners[node.original_owner] || "", pos:anchors[key],
+            neighbors:node.neighbors.map(e=>[e.neighbor_id,e.passable,e.railway_connection,e.has_river,
+                e.river_crossing,e.border_terrain,e.narrow_crossings,e.canal_or_strait,e.gauge_change,
+                e.amphibious_assault_allowed!==false]),
+        }])),
+        units:Object.fromEntries(units.map(u=>[u.id,{name:u.name,classes:u.classes,cost:price(u),stats:u.states}])),
+        facilities:Object.fromEntries(catalog("facilities").facilities.map(f=>[f.id,
+            {name:f.name,cost:price(f),capacity:f.production_capacity,repairs:f.repair_capacity}])),
+        tech:Object.fromEntries(catalog("technologies").technologies.map(t=>[t.id,{name:t.name,thresholds:t.thresholds}])),
+        accesses:Object.fromEntries(Object.entries(map.facilities).map(([id,v])=>[id,v.sea_accesses])),
+        convoys:map.convoy_lines.map(r=>({id:r.id,name:r.printed_name,owner:r.beneficiary_nation_id,
+            zones:r.sea_zone_ids,cap:r.maximum_ipp_loss,endpoints:r.endpoints.map(e=>e.node_id)})),
+        routes:map.exceptional_routes, crossings:map.narrow_crossings,
+        regions:map.rail_geography.memberships,
+    };
+}
+
+function fail(status, message) { throw new RoomError(status,message); }
+
+async function body(req) {
+    if (req.headers["content-type"]?.split(";")[0]!=="application/json" || req.headers["content-encoding"])
+        fail(415,"Expected JSON.");
+    let size=0;
+    const chunks=[];
+    for await (const chunk of req) {
+        size+=chunk.length;
+        if (size>8192) fail(413,"Request too large.");
+        chunks.push(chunk);
+    }
+    let value;
+    try { value=JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+    catch { fail(400,"Invalid JSON."); }
+    if (!value || Array.isArray(value) || typeof value!=="object") fail(400,"Expected an object.");
+    return value;
+}
+
+function headers(res) {
+    res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader("X-Content-Type-Options","nosniff");
+    res.setHeader("Referrer-Policy","no-referrer");
+    res.setHeader("X-Frame-Options","DENY");
+    res.setHeader("Cross-Origin-Resource-Policy","same-origin");
+    res.setHeader("Cache-Control","no-store");
+}
+const compressed = new WeakMap();
+function send(req,res,contents,type="application/json",code=200) {
+    if (res.destroyed || res.writableEnded) return;
+    let bytes;
+    if (typeof contents==="object" && !Buffer.isBuffer(contents)) {
+        const useGzip=/\bgzip\b/.test(req.headers["accept-encoding"] || "");
+        if (useGzip && compressed.has(contents)) bytes=compressed.get(contents);
+        else {
+            bytes=Buffer.from(JSON.stringify(contents));
+            if (useGzip) {
+                bytes=gzipSync(bytes,{level:2});
+                compressed.set(contents,bytes);
+            }
+        }
+        if (useGzip) res.setHeader("Content-Encoding","gzip");
+    } else bytes=Buffer.from(contents);
+    res.writeHead(code,{"Content-Type":type+"; charset=utf-8","Content-Length":bytes.length});
+    res.end(bytes);
+}
+
+export async function serve({folder=defaultFolder, name="world",port=8341,publicOrigin="", tunnel=false}={}) {
+    if (!engineFile) throw new Error("Build world_engine before starting a room.");
+    let external=publicOrigin?namedOrigin(publicOrigin):"";
+    const room=new Room(folder,name);
+    try { await room.init(); } catch (error) { await room.close(); throw error; }
+    const board = ["output/world/board.webp","game_content/maps/gw36map_full.png"]
+        .map(p=>join(root,p)).find(existsSync);
+    const maps=publicMetadata();
+    maps.board=Boolean(board);
+    let local="",tunnelProcess;
+    const limits=new Map(),waiting=new Set();
+    let epoch=0;
+    const changed=()=>{epoch++;for (const wake of [...waiting]) wake();};
+    const localHosts=new Set();
+
+    async function api(req,res) {
+        headers(res);
+        const host=req.headers.host || "";
+        const origin=req.headers.origin;
+        const trusted=localHosts.has(host);
+        if (!trusted && (!external || "https://"+host!==external)) fail(421,"Unexpected host.");
+        const remote=!trusted || req.headers["x-forwarded-for"]!==undefined || req.headers["cf-ray"]!==undefined ||
+            req.headers["x-forwarded-host"]!==undefined || req.headers["forwarded"]!==undefined;
+        if (!allowedMethods.has(req.method)) fail(405,"Method not allowed.");
+        if (origin && origin!==(trusted?"http://"+host:external)) fail(403,"Invalid origin.");
+        if (req.headers["sec-fetch-site"]==="cross-site" && (req.method!=="GET" || req.url.startsWith("/api/")))
+            fail(403,"Cross-site request.");
+        const url=new URL(req.url,"http://local");
+        const path=url.pathname;
+        const get=req.method==="GET";
+        const reply=data=>send(req,res,data);
+        if (get && files.has(path)) {
+            const file=files.get(path);
+            return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
+        }
+        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config)});
+        if (path==="/api/claim" && !get) {
+            const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
+            const now=Date.now();
+            if (limits.size>500) for (const [addr,r] of limits) if (r.until<now) limits.delete(addr);
+            const current=limits.get(address);
+            if (current && current.until>now && current.attempts>=12) fail(429,"Too many attempts. Wait a minute.");
+            const params=await body(req);
+            try {
+                const result=room.claim(params);
+                changed();
+                return reply(result);
+            } catch (error) {
+                if (!current || current.until<=now) limits.set(address,{until:now+60000,attempts:1});
+                else current.attempts++;
+                throw error;
+            }
+        }
+        const credential=auth(req);
+        const seat=room.authenticate(credential);
+        if (seat===null || (seat===0 && remote)) fail(401,"Open your invitation from the host.");
+        if (get && path==="/api/meta") return reply(maps);
+        if (get && path==="/api/board") {
+            if(!board) fail(404,"No local artwork.");
+            const mime=board.endsWith(".png")?"image/png":"image/webp";
+            res.writeHead(200,{"Content-Type":mime,"Content-Length":statSync(board).size});
+            const stream=createReadStream(board);
+            stream.on("error",()=>res.destroy());res.on("close",()=>stream.destroy());
+            return stream.pipe(res);
+        }
+        if (get && path==="/api/status") {
+            if (Number(url.searchParams.get("revision"))===room.revision &&
+                Number(url.searchParams.get("epoch"))===epoch && waiting.size<40) {
+                await new Promise(resolve=>{
+                    const done=()=>{clearTimeout(timer);waiting.delete(done);res.off("close",done);resolve();};
+                    const timer=setTimeout(done,7500);
+                    waiting.add(done);res.on("close",done);
+                });
+            }
+            if (seat!==room.authenticate(credential)) fail(401,"Seat no longer available.");
+            return reply({revision:room.revision,epoch,players:room.roster(),external:seat===0?external:undefined});
+        }
+        if (get && path==="/api/state") return reply(room.state(seat));
+        if (get && path==="/api/journal") {
+            const before=Number(url.searchParams.get("before")||Number.MAX_SAFE_INTEGER);
+            if(!Number.isSafeInteger(before)||before<=0) fail(400,"Bad journal cursor.");
+            return reply(room.journal(before));
+        }
+        if (!get && path==="/api/order") {
+            if (seat===0) fail(403,"Use a player seat for orders.");
+            const command=await body(req);
+            const result=await room.exclusive(()=>room.select(credential,command));
+            changed();
+            return reply(result);
+        }
+        if (seat!==0) fail(403,"Only the local host can manage the room.");
+        if (get && path==="/api/lobby") return reply({...room.lobby(),external,local});
+        if (!get && path==="/api/start") {
+            const params=await body(req);
+            const result=await room.exclusive(()=>room.start(params));
+            changed();
+            return reply({...result,external,local});
+        }
+        if (!get && path==="/api/rotate") {
+            const {id}=await body(req);
+            const result=await room.exclusive(()=>room.rotate(id));
+            changed();
+            return reply({...result,external,local});
+        }
+        fail(404,"Not found.");
+    }
+
+    const server=createServer({requestTimeout:15000,headersTimeout:10000,keepAliveTimeout:6000,
+                               maxHeaderSize:8192},(req,res)=>{
+        api(req,res).catch(err=>{
+            if(res.headersSent) {res.destroy();return;}
+            const status=err.status||500;
+            if (!err.status) console.error("Room error:",err.message);
+            send(req,res,{error:err.status?err.message:"The request could not be completed."},"application/json",status);
+        });
+    });
+    server.maxConnections=96;
+    try {
+        await new Promise((resolve,reject)=>{
+            server.once("error",reject);server.listen(port,"127.0.0.1",resolve);
+        });
+    } catch(error) {await room.close();throw error;}
+    const bound=server.address().port;
+    local="http://127.0.0.1:"+bound;
+    localHosts.add("127.0.0.1:"+bound);localHosts.add("localhost:"+bound);
+    if(tunnel) {
+        tunnelProcess=spawn("cloudflared",["tunnel","--no-autoupdate","--url",local],{stdio:["ignore","ignore","pipe"]});
+        let diagnostic="";
+        tunnelProcess.stderr.on("data",chunk=>{
+            diagnostic=(diagnostic+chunk.toString()).slice(-4000);
+            const address=diagnostic.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
+            if(address && external!==address[0]){
+                external=namedOrigin(address[0]);
+                console.log("Player address",external);
+                changed();
+            }
+        });
+        tunnelProcess.on("error",()=>console.error("Could not run cloudflared. The local room stays open."));
+        tunnelProcess.on("exit",()=>{external="";changed();console.log("Tunnel closed. Local saves are intact.");});
+    }
+    return {server,room,local,adminURL:local+"/#host="+room.hostKey,close:async()=>{
+        tunnelProcess?.kill();
+        for (const wake of [...waiting]) wake();
+        server.closeAllConnections();
+        await new Promise(resolve=>server.close(resolve));
+        await room.close();
+    }};
+}
+
+if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
+    const {values}=parseArgs({options:{room:{type:"string",default:"world"},port:{type:"string",default:"8341"},
+        origin:{type:"string"},online:{type:"boolean"},open:{type:"boolean"}}});
+    if (values.online && values.origin) throw new Error("Choose --online or --origin.");
+    const app=await serve({name:values.room,port:Number(values.port),publicOrigin:values.origin,tunnel:values.online});
+    console.log("Local host controls (private)",app.adminURL);
+    if (values.open && process.platform==="darwin") spawn("open",[app.adminURL],{stdio:"ignore"});
+    let stopping=false;
+    const stop=async()=>{if(stopping)return;stopping=true;await app.close();};
+    process.on("SIGINT",stop);process.on("SIGTERM",stop);
+}

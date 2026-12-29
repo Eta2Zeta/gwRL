@@ -35,6 +35,7 @@ build/
 
 # Local viewer output
 output/campaign_viewer/
+output/world/
 
 # New training/diagnostic runs are local scratch output. Curated results stay tracked.
 studies/*/runs/

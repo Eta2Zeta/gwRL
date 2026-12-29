@@ -51,6 +51,9 @@ add_library(gw_engine STATIC
 target_include_directories(gw_engine PUBLIC include)
 target_compile_definitions(gw_engine PRIVATE GWRL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
+add_executable(world_engine tools/world_engine.cpp)
+target_link_libraries(world_engine PRIVATE gw_engine)
+
 add_executable(campaign_benchmark tools/campaign_benchmark.cpp)
 target_link_libraries(campaign_benchmark PRIVATE gw_engine)
 target_compile_definitions(campaign_benchmark PRIVATE GWRL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")

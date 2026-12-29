@@ -1,0 +1,69 @@
+# Host a world game
+
+The [July 1936 world scenario](../../game_content/scenarios/world_1936/README.md)
+uses the same C++ combat engine as training. Each person plays in a browser.
+The host runs Node.js and the engine. No model or Python environment is needed.
+
+## On this Mac
+
+Double-click [Host World.command](../../Host%20World.command) in the repository
+and choose local or online. The launcher builds the engine if necessary, opens
+a private host page and keeps this room’s saves on your Mac.
+
+1. Pick two to six seats, assign the nations and review table choices. The
+   printed seat chart starts at three (RB §2.1 p18). Two seats put the Allies
+   and Comintern under one player, with separate turns and scores.
+2. Select **Create table and invitations**. In online mode, wait for the
+   remote address. Send each person their own **Copy invite** link. Keep the
+   host URL private. Use **Join here** to take your own seat in another tab.
+3. A link works once. The browser remembers the seat on that address.
+   **Replace link** disconnects that seat and creates a new invitation.
+   This also works if the browser or public address changes.
+4. Keep the Mac awake while people play. Stop with Control-C. Run the launcher
+   again to resume. Use a new room name to start a different game.
+
+The built-in online option uses a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+It gives a temporary HTTPS address. Traffic passes through Cloudflare.
+For a stable address point an HTTPS reverse proxy at `127.0.0.1:8341`,
+preserve the public Host header and use `--origin https://your-domain.example`
+instead of `--online`. The room listens on loopback. The public origin cannot
+use the host controls.
+
+## Command line
+
+Use CMake, a C++20 compiler and Node.js 24 or later. Run from the repository root.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target world_engine --parallel 2
+node web/world/server.mjs --room world --open
+```
+
+Add `--online` to use an installed `cloudflared`. Change the port with
+`--port 8342`. The board uses the host’s local
+`game_content/maps/gw36map_full.png` or its WebP copy in `output/world`.
+Without artwork the browser draws a diagram from the
+[zone positions](../../game_content/scenarios/world_1936/positions.json) and
+the world graph.
+
+## Playing
+
+Select a zone, search by name or sea number with **/**, or select a unit stack
+to see its orders. The map wraps east to west. Hover over an order to preview
+its route. Select it to see the details, then confirm. The panel names the
+next player to act, including defenders, even when the turn belongs to someone
+else. Eligible players can interrupt with declarations and treaty offers.
+The engine rolls the dice on the host’s Mac. **Log** records the orders and results. **Score**
+shows victory cities and each objective.
+
+[The room](room.mjs) stores one SQLite database per room under
+`output/world/`. Keep it private. Back up the file after stopping the host.
+Each committed move, its dice and the current position are saved together.
+Use the same game source files when resuming. [The engine process](../../tools/world_engine.cpp)
+accepts a choice from its current menu. The browser never submits a new
+position or supplies dice.
+
+Run `node --test tests/world_room.test.mjs` after building the executable.
+Set `GWRL_LONG_GAME=1` to include the six-seat game through final scoring.
+The [China training campaign](../../studies/campaign/README.md) and its
+[viewer](../campaign_viewer/README.md) have separate launch commands.

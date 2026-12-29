@@ -1,0 +1,148 @@
+export const phases={production:"Production",combat_movement:"Combat movement",combat:"Combat",
+    non_combat_movement:"Noncombat movement",place_units:"Place units"};
+export const shortPhases=["Produce","Attack","Combat","Move","Place"];
+export const hints={
+    production:"Choose research rolls, then spend IPP and plan construction.",
+    combat_movement:"Select a starting zone to see attacks and routes.",
+    combat:"Choose a battle, then resolve its rolls and decisions.",
+    non_combat_movement:"Relocate units, land aircraft and send fleets to port.",
+    place_units:"Deploy finished pieces, deliver aid and recruit.",
+};
+export const dateLabel=value=>(value%100===1?"January":"July")+" "+Math.floor(value/100);
+export const pretty=t=>String(t??"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export const power=(m,k)=>m.participants[k]?.name || (k?pretty(k):"Unoccupied");
+export const zoneName=(m,k)=>m.zones[k]?.name ?? "";
+export const what=(m,k)=>m.units[k]?.name||m.facilities[k]?.name||m.tech[k]?.name||pretty(k);
+
+const words={
+    economy_research:"Research",economy_finish_research:"Finish research",economy_purchase:"Purchase",
+    economy_place:"Place",economy_advance:"Advance construction",economy_request_rail:"Request rail access",
+    end_phase:"End phase",politics_declare_war:"Declare war on",politics_priority_declare:"Declare first",
+    politics_priority_decline:"Pass priority",movement_route:"Move",world_annex:"Annex",
+    world_offer_pact:"Offer pact",world_diplomacy:"Send a diplomat",world_accept_pact:"Accept pact",
+    world_decline_pact:"Decline pact",world_break_pact:"Break pact",world_research:"Bonus research",
+    world_call_to_arms:"Call to Arms",world_advance_technology:"Advance technology",world_place_award:"Place award",
+    land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
+    land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
+    naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
+    air_fly:"Fly",air_land_noncombat:"Land",world_capital:"Move capital",economy_lease_declare:"Offer lend-lease",
+    world_try_game_end:"Roll for victory",world_defer_game_end:"Wait to roll",recruitment_roll:"Recruit",
+    economy_lease_upgrade:"Lend militia upgrade",economy_lease_deliver:"Deliver lend-lease",
+};
+const types=["world","naval","air","economy","politics","land","movement"];
+const removePrefix=k=>types.some(p=>k.startsWith(p+"_"))?k.slice(k.indexOf("_")+1):k;
+export const verb=kind=>words[kind] || pretty(removePrefix(kind));
+const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_river:"River",
+    narrow_crossing:"Narrow crossing",blitz:"Blitz"};
+
+function group(a,meta) {
+    const k=a.kind;
+    if(a.interrupt || k.includes("pact") || k.includes("diplom") || k.includes("politics_"))return "Diplomacy";
+    if(k.includes("research")||k.includes("technology"))return "Research";
+    if(k.startsWith("economy_lease"))return "Lend-lease";
+    if(k.includes("recruit")||k.includes("influence"))return "Recruitment";
+    if(k==="economy_purchase" || k==="economy_request_rail"){
+        if(a.fromType)return "Upgrades";
+        const u=meta.units[a.type];
+        if(!u)return "Facilities";
+        if(u.classes.includes("naval"))return "Ships";
+        return u.classes.includes("aircraft")||u.classes.includes("rocket")?"Aircraft & rockets":"Land units";
+    }
+    if(k.includes("casualty")||k.includes("retreat")||k.includes("battle"))return "Combat";
+    if(k.includes("place")||k.startsWith("economy"))return "Construction";
+    if(k.startsWith("naval_"))return "Naval orders";
+    if(k.startsWith("air_"))return "Air orders";
+    if(k==="movement_route")return a.params.combat?"Attacks":tactics[a.params.mode]||"Movement";
+    if(k.startsWith("world_"))return "National actions";
+    return "Other orders";
+}
+
+function objectNames(meta,state,value) {
+    if (Array.isArray(value)) return value.map(v=>objectNames(meta,state,v)).join(" → ");
+    if (value && typeof value==="object")
+        return Object.entries(value).map(([k,v])=>pretty(k)+" "+objectNames(meta,state,v)).join(", ");
+    if(typeof value === "boolean")return value?"yes":"no";
+    if(typeof value !== "string")return String(value);
+    if(meta.zones[value])return meta.zones[value].name;
+    if(meta.participants[value])return power(meta,value);
+    const obj=state.units[value] || state.facilities[value] || state.construction[value];
+    if(obj)return what(meta,obj.type)+(obj.zone?" in "+zoneName(meta,obj.zone):"");
+    if (state.battles[value])return zoneName(meta,state.battles[value].zone);
+    if (value.startsWith("setup_"))return pretty(value.split("_").slice(-3,-1).join("_"));
+    if (value.startsWith("rail_land_"))return value.slice(5).split("__").map(z=>zoneName(meta,z)).join(" – ");
+    return what(meta,value);
+}
+
+export function describe(meta,state,action) {
+    const a=action,p=a.params,k=a.kind;
+    const fmt=v=>objectNames(meta,state,v);
+    const path=Array.isArray(p.path)?p.path.filter(id=>meta.zones[id]):[];
+    const subject=state.units[p.unit]||state.units[p.cargo]||state.units[p.transport];
+    const fac=state.facilities[p.facility],project=state.construction[p.project];
+    const type=a.type||p.type||subject?.type||project?.type;
+    const battle=state.battles[p.battle];
+    const start=path[0]||subject?.zone||fac?.zone||project?.site;
+    const end=path.at(-1)||p.zone||p.destination||p.sea||battle?.zone||p.target;
+    const related=new Set([start,end,p.border,p.border2,fac?.zone,...path,...(Array.isArray(p.zones)?p.zones:[])].filter(id=>meta.zones[id]));
+    for (const v of Object.values(p)) if (typeof v==="string") {
+        const zone=state.units[v]?.zone||state.facilities[v]?.zone||state.battles[v]?.zone;
+        if(zone) related.add(zone);
+        if(meta.zones[v]) related.add(v);
+    }
+    let title=verb(k),detail=[],cost="",groupName=group(a,meta);
+    if(k==="economy_purchase"||k==="economy_request_rail"){
+        title=(a.fromType?what(meta,a.fromType)+" → ":"")+what(meta,type);
+        if(k==="economy_request_rail")title="Request "+title;
+        if(p.zone)detail.push([p.zone,p.border,p.border2].filter(Boolean).map(fmt).join(" ↔ "));
+        if(p.price!=="printed")detail.push(pretty(p.price));
+        if(a.cost) cost=a.cost.join(" / ")+" IPP";
+    }else if(k==="economy_research"||k==="world_research"){
+        title=what(meta,p.technology);
+        const level=state.nations[a.nation]?.technology[p.technology]||0;
+        const target=meta.tech[p.technology]?.thresholds[level];
+        detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
+        if(target)cost="≤ "+target+" / 12";
+    }else if(k==="movement_route"){
+        title=what(meta,type)+" → "+fmt(end);
+        detail.push((tactics[p.mode]||"Move")+" from "+fmt(start));
+        if(path.length>2)detail.push("via "+fmt(path.slice(1,-1)));
+        if(p.towed)detail.push("Towing "+fmt(p.towed));
+    }else if(k==="economy_advance"){
+        if(project){title="Advance "+what(meta,project.type);detail.push("Step "+project.position+" → "+(project.position-1));cost=project.remaining[0]+" IPP";}
+    }else if(k==="world_annex"){
+        title="Annex "+fmt(p.zone);detail.push(fmt(p.unit));
+    }else if(k==="politics_declare_war"){
+        title+=" "+fmt(p.target);
+    }else{
+        if(type)title+=" · "+what(meta,type);
+        if(path.length)detail.push(fmt(path));
+        else if(start)detail.push(fmt(start));
+        for (const [key,v]of Object.entries(p)){
+            if(key==="type"||key==="path"||v==null||v==="")continue;
+            if (key==="unit" && subject===state.units[p.unit] && subject) continue;
+            if (key==="project" && project) continue;
+            if (key==="facility" && fac && !path.length && !subject) {
+                detail.push(what(meta,fac.type));continue;
+            }
+            if (key==="battle" && !battle)continue;
+            if(key==="row")continue;
+            const val=fmt(v);
+            if(!val || detail.includes(val))continue;
+            detail.push(["zone","target","destination","technology","treaty","beneficiary","battle","recipient","sea","objective"].includes(key)?val:pretty(key)+" "+val);
+        }
+    }
+    if (k==="economy_lease_upgrade")cost="2 IPP";
+    if (p.spend!=null)cost=p.spend+" IPP";
+    const label=power(meta,a.nation);
+    const route=path.length?path:[start,p.zone,p.border,end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
+    const note=[...new Set(detail)].join(" · ");
+    return {action:a,title,note,cost,group:groupName,label,route,start,end,related,type,
+        query:[title,note,label,groupName,...Array.from(related).map(fmt)].join(" ").toLowerCase()};
+}
+
+export function summarize(meta,state,entry){
+    if(entry.caption)return entry.caption;
+    const a=entry.action;
+    const {label,title,note}=describe(meta,state,a);
+    return label+" · "+(a.kind==="economy_purchase"?"Buy ":"")+title+(note?" · "+note:"");
+}

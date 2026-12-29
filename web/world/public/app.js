@@ -1,0 +1,698 @@
+import {Board, ownerColor, colors} from "./board.js";
+import {phases,shortPhases,pretty,verb,power,what,zoneName,dateLabel,hints,describe,summarize} from "./orders.js";
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,...children)=>{
+    const item=document.createElement(tag);
+    if (cls)item.className=cls;
+    item.append(...children.filter(x=>x!==null && x!==undefined));return item;
+};
+const text=(v,cls)=>el("span",cls,v);
+const small=v=>el("small","",v);
+const line=(label,data)=>el("div","row",text(label),el("strong","",String(data)));
+function button(label,fn,cls=""){
+    const item=el("button",cls,label);item.type="button";
+    item.onclick=async ev=>{
+        try{await fn(ev);}catch(e){notify(e.message,true);}
+    };return item;
+}
+const empty=(node,...children)=>node.replaceChildren(...children.filter(Boolean));
+const header=(tag,title,body)=>[text(tag,"tag"),el("h1","",title),el("p","intro",body)];
+const marker=(color,cls="side")=>{const m=el("i",cls);m.style.setProperty("--c",color);return m;};
+const select=(options,value,change,aria)=>{
+    const control=el("select");control.setAttribute("aria-label",aria);
+    for(const [k,v] of Object.entries(options))control.add(new Option(v,k));
+    control.value=value;control.onchange=()=>change(control.value);
+    return control;
+};
+const label=(title,field)=>el("label","field",text(title),field);
+const details=(title,...nodes)=>el("details","",el("summary","",title),...nodes);
+let info,key,host=false,meta,record,snap,board,selected=null,tab="Orders",query="",category="",payer="",
+    orders=[],roster=[],pending=false,epoch=-1,online=true,lobby,loginName,seatFilter=null;
+let toastId,polling=false;
+const nationName=id=>power(meta,id);
+const zone=id=>zoneName(meta,id);
+const piece=id=>what(meta,id);
+const who=seat=>roster.find(p=>p.id===seat)?.name || "Seat "+seat;
+const stateKey=()=> "world."+info.room+".seat";
+function notify(message,error=false) {
+    const box=$("toast");
+    clearTimeout(toastId);box.hidden=false;box.textContent=message;box.className=error?"error":"";
+    toastId=setTimeout(()=>box.hidden=true,error?7200:2900);
+}
+function closeDialog(){ $("dialog").close();board?.preview([]); }
+function dialog(...children) {
+    empty($("dialogBody"),...children);
+    if (!$("dialog").open)$("dialog").showModal();
+    $("dialog").scrollTop=0;
+}
+function explain(title,...content){
+    dialog(el("div","spread",el("h2","",title),button("×",closeDialog,"icon")),...content);
+}
+async function api(path,data,auth=key,blob=false){
+    const response=await fetch("/api/"+path,{method:data?"POST":"GET",cache:"no-store",
+        headers:{...(auth?{Authorization:"Bearer "+auth}:{}),...(data?{"Content-Type":"application/json"}:{})},
+        body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(blob?120000:70000)});
+    if(blob&&response.ok)return response.blob();
+    const result=await response.json();
+    if(!response.ok){const error=new Error(result.error || "Request refused");error.status=response.status;throw error;}
+    return result;
+}
+
+function login(invite="",message="") {
+    $("welcome").hidden=false;$("game").hidden=true;
+    const field=el("input");field.type="text";field.autocomplete="off";field.placeholder="Paste your invitation";field.value=invite;
+    const name=el("input");name.autocomplete="nickname";name.maxLength=36;name.required=true;name.placeholder="Your name";
+    const status=el("p","muted",message);
+    const enter=el("button","primary","Join table");enter.type="submit";
+    const form=el("form","",label("Player name",name),invite?null:label("Invitation link",field),status,enter);
+    empty($("welcomeBody"),...header("July 1936 · "+info.room,invite?"Take your seat":"Join a world game",
+        invite?"Enter your name to claim this invitation.":"Ask the host for your personal seat link."),form);
+    form.onsubmit=async ev=>{
+        ev.preventDefault();enter.disabled=true;
+        try {
+            const value=field.value.trim().split("#").pop();
+            const token=new URLSearchParams(value).get("join")||value;
+            const joined=await api("claim",{name:name.value,invite:token},"");
+            key=joined.key;
+            history.replaceState(null,"",location.pathname);
+            sessionStorage.removeItem("world."+info.room+".admin");
+            localStorage.setItem(stateKey(),key);sessionStorage.setItem(stateKey(),key);
+            await openTable();
+        } catch(e){status.textContent=e.message;enter.disabled=false;}
+    };
+    name.focus();
+}
+
+function newGame(l) {
+    const settings={islands:"fec",australia:"asia",rivers:"transfer",panama:"north_america",island_rail:"asia"};
+    let slots={},count=3;
+    const mapping=el("div","fields");
+    const setupSeats=()=>{
+        slots=count===2 ? Object.fromEntries(Object.entries(l.assignments[3]).map(([k,v])=>[k,v===1?1:2]))
+                       : {...l.assignments[count]};
+        const options=Object.fromEntries(Array.from({length:count},(_,i)=>[i+1,"Seat "+(i+1)]));
+        const group=Object.keys(slots).filter(k=>k!=="anzac" && k!=="fec");
+        empty(mapping,...group.map(k=>{
+            const title=k==="great_britain"?"British Commonwealth":nationName(k);
+            return label(title,select(options,slots[k],v=>{
+                slots[k]=+v;if(k==="great_britain")slots.fec=slots.anzac=+v;
+            },title));
+        }));
+    };
+    const seats=select({2:"2 · Axis vs Allies and Comintern",3:"3 · One seat per alliance",
+        4:"4 · Separate Japanese player",5:"5 · USA and KMT together",6:"6 · Separate Italian player"},3,
+        n=>{count=+n;setupSeats();},"Players");
+    setupSeats();
+    const ruling=(k,title,cases,def=settings[k])=>label(title,select(cases,def,v=>{
+        if (v==="same")delete settings[k];else settings[k]=v;
+    },title));
+    const start=el("button","primary","Create table and invitations");
+    const error=el("small","muted");
+    const form=el("form","",
+        label("Players",seats),
+        details("Assign nations",el("p","muted","The three Commonwealth treasuries share a player. The two-seat layout is a house arrangement."),mapping),
+        el("div","fields",ruling("islands","Six Pacific colonies",{fec:"Far East Command",great_britain:"Great Britain"}),
+            ruling("australia","Australian strategic rail",{asia:"Share Asia’s allowance",separate:"Separate · 1 per turn",none:"No strategic rail"}),
+            ruling("rivers","Changing rivers within a zone",{transfer:"Allowed",continuous:"Require a through channel"})),
+        details("Other table choices",el("p","muted","These choices apply to this save only. They leave the printed map and training scenario unchanged."),
+            el("div","fields",
+                ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")),
+                ruling("panama","Rail built in Panama",{north_america:"North America",south_america:"South America"}),
+                ruling("island_rail","Rail built in the East Indies or New Guinea",{asia:"Asia",none:"No strategic rail"}))),
+        start,error);
+    form.onsubmit=async ev=>{
+        ev.preventDefault();start.disabled=true;error.textContent="Loading the full world…";
+        try{lobby=await api("start",{count,settings,seats:slots});showLobby();}catch(e){error.textContent=e.message;start.disabled=false;}
+    };
+    empty($("welcomeBody"),...header("Host · "+info.room,"July 1936","Set the players and table rulings. Each player will receive a separate invitation."),form);
+}
+
+function showLobby(){
+    if(!lobby.config) return newGame(lobby);
+    empty($("welcomeBody"),...header("Host · "+info.room,"Invite players","Send each player their own link. Keep this host page private."),
+    );
+    const address=el("p","note");address.id="address";
+    const players=el("div");players.id="players";
+    const fallback=el("div");fallback.id="copyLink";
+    $("welcomeBody").append(address,players,fallback,el("div","spread",button("Watch board",()=>openTable(),"primary"),
+        button("Table rulings",()=>explain("Table rulings",settingsView(lobby.config)))));
+    updateLobby();
+    poll();
+}
+
+async function copy(value,container) {
+    try {await navigator.clipboard.writeText(value);notify("Link copied.");}
+    catch {
+        const field=el("input","copy");field.value=value;field.readOnly=true;
+        empty(container,small("Select and copy this private link"),field);field.focus();field.select();
+    }
+}
+
+function updateLobby(){
+    if (!$("players")) return;
+    const {players,config,external,local}=lobby;
+    $("address").textContent=external?"Remote invitations are ready. The server runs on this Mac.":"Local play only. For remote invitations, start this room with --online or --origin.";
+    empty($("players"),...players.map(p=>{
+        const countries=Object.keys(config.seats).filter(k=>config.seats[k]===p.id);
+        const intro=el("div","grow",el("h3","",p.name||"Seat "+p.id),
+            small(countries.map(nationName).join(", ")));
+        const row=el("div","lobbySeat",text(p.id,"number"),intro);
+        if(p.invite) {
+            const link=(external||local)+"/#join="+p.invite;
+            const localLink=local+"/#join="+p.invite;
+            const own=el("a","","Join here");own.href=localLink;own.target="_blank";own.rel="noopener";
+            row.append(own,button("Copy invite",()=>copy(link,$("copyLink"))));
+        } else {
+            row.append(text(p.online?"Online":"Away",p.online?"online":"muted"),
+                button("Replace link",()=>dialog(el("h2","","Replace seat "+p.id+"?"),
+                    el("p","",p.name+" will lose access. Their nations and moves stay in the game."),
+                    el("div","dialogActions",button("Cancel",closeDialog),
+                    button("Replace link",async()=>{
+                        lobby=await api("rotate",{id:p.id});closeDialog();updateLobby();
+                    },"danger")))));
+        }
+        return row;
+    }));
+}
+function settingsView(config){
+    const s=config.settings;
+    return el("div","",line("Australia",s.australia==="asia"?"Shares Asia":s.australia==="none"?"Disabled":"Separate allowance"),
+        line("River transfer",s.rivers==="continuous"?"Continuous route":"Allowed"),
+        line("Panama",pretty(s.panama)),line("Island rail",pretty(s.island_rail)),
+        ...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
+}
+async function poll(){
+    if(polling)return;
+    polling=true;
+    while(key) {
+        try {
+            const revision=record?.revision??lobby?.revision??-1;
+            const update=await api("status?revision="+revision+"&epoch="+epoch);
+            epoch=update.epoch;
+            const changedPlayers=JSON.stringify(roster)!==JSON.stringify(update.players);
+            roster=update.players;
+            if(host && !$("welcome").hidden && $("players")){
+                const before=JSON.stringify(lobby);
+                lobby=await api("lobby");
+                if(before!==JSON.stringify(lobby))updateLobby();
+            } else if(record && update.revision!==record.revision && !pending)await refresh();
+            else if(record && changedPlayers && !pending && !$("dialog").open) {
+                const before=$("pane").scrollTop;
+                render();$("pane").scrollTop=before;
+            }
+            if(pending && record && update.revision!==record.revision)
+                await new Promise(r=>setTimeout(r,170));
+            online=true;
+            if(record)renderTicker();
+        } catch(e) {
+            if(e.status===401){
+                sessionStorage.removeItem(stateKey());localStorage.removeItem(stateKey());
+                key=null;closeDialog();login("","Your previous link is inactive. Request a new invitation.");break;
+            }
+            online=false;
+            if(record)renderTicker();
+            await new Promise(r=>setTimeout(r,2400));
+        }
+    }
+    polling=false;
+}
+
+async function openTable(){
+    if (!meta)meta=await api("meta");
+    $("game").hidden=false;$("welcome").hidden=true;
+    if (!board) {
+        board=new Board(meta,id=>inspect(id,false));
+        controls();
+        if(meta.board)api("board",null,key,true).then(blob=>board.artwork(blob)).catch(()=>notify("Using the zone diagram. Artwork unavailable."));
+    }
+    await refresh(true);
+    poll();
+}
+
+async function refresh(first=false) {
+    const data=await api("state");
+    if(record && record.revision>data.revision)return;
+    const previous=snap,wasCurrent=record?.actingSeat;
+    const researchChanged=record?.offers.some(a=>a.kind==="economy_finish_research") &&
+        !data.offers.some(a=>a.kind==="economy_finish_research");
+    if(record && data.revision!==record.revision && $("dialog").open) {
+        closeDialog();notify("The position changed. Review the latest orders.");
+    }
+    record=data;snap=data.snapshot;
+    if(first||!previous)roster=data.players;
+    loginName=host?"Host":who(record.seat);
+    const mine=new Set(Object.entries(record.config.seats).filter(([,v])=>v===record.seat).map(([k])=>k));
+    board.update(snap,mine);
+    if(first || !previous)board.active();
+    const handoff=previous&&(previous.turn!==snap.turn || previous.date!==snap.date);
+    if(handoff || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
+        category="";payer="";query="";seatFilter=null;
+        if(handoff||snap.prompt||snap.terminal){selected=null;board.focus(null);}
+        if(handoff && record.actingSeat===record.seat)board.active();
+        if (record.actingSeat===record.seat || snap.prompt || first)tab=record.seat?"Orders":"Nations";
+        if (snap.terminal)tab="Score";
+        $("pane").scrollTop=0;
+    }
+    orders=record.offers.map(a=>describe(meta,snap,a));
+    render();
+}
+
+
+function inspect(id,move=true) {
+    if(!meta.zones[id])return;
+    selected=id;board.focus(id);board.preview([]);
+    if(move)board.center(id);
+    if ($("gameBody").classList.contains("bigMap"))toggleMap();
+    $("layers").hidden=true;$("matches").hidden=true;
+    query="";category="";payer="";
+    tab="Zone";seatFilter=null;$("pane").scrollTop=0;render();
+}
+function showOrders(id="",stack=null) {
+    selected=id||null;board.focus(selected);
+    category="";query="";payer="";seatFilter=stack;tab="Orders";render();
+    $("pane").scrollTop=0;
+}
+function renderTicker() {
+    const latest=record.recent[0];
+    empty($("ticker"),text(latest?"#"+latest.revision+"   "+summarize(meta,snap,latest):"July 1936 · Germany opens the game"),
+        text(online?"●  Connected · "+record.revision:"Reconnecting…","tag"+(online?"":" off")));
+}
+function updateTab(next){
+    tab=next;query="";category="";payer="";seatFilter=null;
+    if (next==="Orders"&&snap.prompt) {selected=null;board.focus(null);}
+    board.preview([]);
+    render();$("pane").scrollTop=0;
+}
+function render() {
+    const mine=record.actingSeat===record.seat, yourTurn=mine&&!snap.terminal;
+    document.title=(yourTurn?"Your move · ":"")+nationName(snap.turn)+" · "+dateLabel(snap.date)+" · World";
+    $("round").textContent="Round "+snap.round;$("date").textContent=dateLabel(snap.date);
+    empty($("active"),marker(ownerColor(snap,snap.turn),"marker"),
+        el("div","grow",small(snap.terminal?"Final position":"National turn"),el("strong","",nationName(snap.turn))));
+    empty($("scores"),...["axis","allies","comintern"].map(side=>{
+        const b=button("",()=>updateTab("Score"));
+        empty(b,marker(colors[side]),text(pretty(side),"longTitle"),
+            text(({axis:"Ax",allies:"Al",comintern:"Co"})[side],"shortTitle"),el("b","",snap.score.totals[side]));
+        b.setAttribute("aria-label",pretty(side)+" "+snap.score.totals[side]+" points");return b;
+    }));
+    $("people").textContent=loginName;
+    empty($("phases"),...Object.entries(phases).map(([id,title],i)=>{
+        const item=el("div","phase"+(snap.phase===id?" now":""),el("i","",String(i+1)),
+            text(title,"longTitle"),text(shortPhases[i],"shortTitle"));
+        return item;
+    }));
+    const head=snap.terminal?pretty(snap.score.winner)+" wins":snap.prompt?pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
+    const status=snap.terminal?"Game over":(yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor);
+    const instruction=snap.terminal?"Final scores are recorded.":snap.prompt?
+        (yourTurn?"Choose how to resolve this decision.":"Waiting for "+who(record.actingSeat)+"."):
+        yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
+    empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
+    const tabs=["Orders","Zone","Nations","Score","Log"];
+    empty($("tabs"),...tabs.map(name=>{
+        const b=button(name,()=>updateTab(name),tab===name?"now":"");
+        b.setAttribute("aria-pressed",String(name===tab));return b;
+    }));
+    const selection=$("selection");
+    empty(selection);
+    if(tab==="Orders" && selected) {
+        empty(selection,el("div","spread",text("Near "+zone(selected)),button("All zones ×",()=>showOrders())));
+    }
+    const notice=$("turnNotice");
+    const activeCountry=snap.nations[snap.actor];
+    if(snap.terminal)empty(notice,text(pretty(snap.score.winner)+" won the game."));
+    else if(activeCountry?.cash!=null)empty(notice,marker(ownerColor(snap,snap.actor)),el("b","",nationName(snap.actor)),
+       text(activeCountry.cash+" IPP  ·  "+activeCountry.income+" income"));
+    else empty(notice,text(status));
+    empty($("filters"));board.preview([]);
+    if(tab==="Orders")orderFilters();
+    renderPane();
+    const phaseAction=orders.find(o=>o.action.kind==="end_phase");
+    const research=orders.filter(o=>o.action.kind==="economy_finish_research");
+    const footer=$("phaseActions");
+    if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
+    else if (!record.seat)empty(footer,button("Manage invitations",async()=>{
+        lobby=await api("lobby");$("game").hidden=true;$("welcome").hidden=false;record=null;snap=null;showLobby();
+    },"primary"));
+    else if(!mine)empty(footer,small("Waiting for "+who(record.actingSeat)),
+        orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
+    else if (phaseAction||research.length) {
+        const next=phaseAction||research[0],id=next.action.nation;
+        const title=phaseAction ? (snap.phase==="place_units"?"End turn":"End phase"):
+            "Finish research"+(id===snap.turn?"":" · "+nationName(id));
+        empty(footer,text((snap.nations[id]?.cash??"—")+" IPP"),button(title,()=>confirmOrder(next),"primary"));
+    }else empty(footer,small(snap.prompt?"Decision required":"Complete required orders first"),
+        button("View orders",()=>showOrders()));
+    if(snap.prompt && yourTurn && tab==="Orders")$("pane").scrollTop=0;
+    renderTicker();
+}
+
+function orderFilters(){
+    const available=orders.filter(v=>v.action.kind!=="end_phase" && v.action.kind!=="economy_finish_research");
+    const groups={},countries={};
+    for(const o of available) {
+        groups[o.group]=(groups[o.group]||0)+1;
+        countries[o.action.nation]=o.label;
+    }
+    if(!(category in groups))category="";
+    if(!(payer in countries))payer="";
+    if(available.length<=6&&!selected&&!query)return;
+    const search=el("input");search.type="search";search.placeholder="Find orders, units or places";search.value=query;
+    search.setAttribute("aria-label","Filter orders");
+    search.oninput=()=>{query=search.value;renderOrders();$("pane").scrollTop=0;};
+    const groupChoices=Object.fromEntries(Object.entries(groups).map(([k,n])=>[k,k+" ("+n+")"]));
+    const row=el("div","flex",
+        select({"":"All orders",...groupChoices},category,v=>{category=v;renderOrders();$("pane").scrollTop=0;},"Order category"),
+        Object.keys(countries).length>1?select({"":"All nations",...countries},payer,v=>{payer=v;renderOrders();$("pane").scrollTop=0;},"Order nation"):null);
+    empty($("filters"),row,search);
+}
+function renderOrders(){
+    const pane=$("pane");
+    const visible=orders.filter(order=>{
+        const a=order.action;
+        if (a.kind==="end_phase" || a.kind==="economy_finish_research")return false;
+        if (category&&order.group!==category)return false;
+        if (payer&&a.nation!==payer)return false;
+        if (selected&&!order.related.has(selected))return false;
+        if (seatFilter && !Object.values(a.params).flat().some(id=>seatFilter.includes(id))) return false;
+        return !query || order.query.includes(query.trim().toLowerCase());
+    });
+    empty(pane);
+    if (!visible.length){
+        pane.append(el("div","box",el("h3","","No matching orders"),
+            el("p","muted",selected||query||category||payer?"Clear the filters to see every option.":record.actingSeat!==record.seat?
+            "Other players are deciding. The board, nations and journal remain available.":"Advance the phase when ready."),
+            selected||query||category||payer?button("Reset filters",()=>showOrders()):null));
+        return;
+    }
+    const grouped=new Map();
+    for (const item of visible) {
+        const heading=item.group+(item.action.interrupt?" · interrupt":"");
+        if(!grouped.has(heading))grouped.set(heading,[]);
+        grouped.get(heading).push(item);
+    }
+    const headings=Array.from(grouped.keys()).sort((a,b)=>(a.includes("interrupt")?1:0)-(b.includes("interrupt")?1:0));
+    for(const heading of headings) {
+        const list=grouped.get(heading);
+        const box=el("section","orderGroup");
+        const h=el("h3","",heading+" · "+list.length);box.append(h);pane.append(box);
+        const compact=new Map();
+        for(const o of list){
+            const k=JSON.stringify([o.label,o.title,o.note,o.cost]);
+            if(!compact.has(k))compact.set(k,[]);
+            compact.get(k).push(o);
+        }
+        const rows=Array.from(compact.values());
+        let rendered=0;
+        const more=()=>{
+            const chunk=rows.slice(rendered,rendered+60);
+            for(const matches of chunk) {
+                const o=matches[0],a=o.action;
+                const order=button("",()=>confirmOrder(o,matches),"order");
+                const note=(a.nation!==snap.turn||a.interrupt?o.label+(o.note?" · ":""):"")+o.note;
+                empty(order,el("span","",el("b","",o.title),note?small(note):null),
+                    matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(o.cost,"cost"):null);
+                order.onmouseenter=order.onfocus=()=>board.preview(o.route);
+                order.onmouseleave=order.onblur=()=>board.preview([]);
+                box.append(order);
+            }
+            rendered+=chunk.length;
+            if(rendered<rows.length)box.append(button("Show "+Math.min(60,rows.length-rendered)+" more",ev=>{
+                ev.currentTarget.remove();more();
+            },"quiet"));
+        };
+        more();
+    }
+}
+
+function confirmOrder(order,all=[order]) {
+    if(pending)return;
+    const {action:a}=order;
+    board.preview(order.route);
+    const phase=a.kind==="end_phase";
+    const title=phase?(snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
+    const irreversible=phase||a.kind.includes("declare_war")||a.kind.includes("break_pact");
+    const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
+        "You won’t be able to return to this phase."):order.note;
+    let chosen=order;
+    const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","",title)];
+    if(note)parts.push(el("p","",note));
+    if(order.cost)parts.push(line("Price or roll",order.cost));
+    if(a.type && a.cost)parts.push(line("Treasury after payment",String(snap.nations[a.nation].cash-a.cost[0])+" IPP"));
+    if(a.kind==="movement_route") {
+        const owner=snap.land[order.end]?.owner;
+        const target=meta.zones[order.end];
+        const from=order.route.at(-2);
+        const crossing=meta.zones[from]?.neighbors.find(n=>n[0]===order.end);
+        if(owner && owner!==a.nation && !snap.nations[a.nation].friends.includes(owner) &&
+             !snap.nations[a.nation].enemies.includes(owner) && a.params.combat)
+            parts.push(el("div","note","This move may start a war with "+nationName(owner)+"."));
+        if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
+    }
+    if (a.kind==="politics_declare_war")parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
+    if (a.kind==="economy_finish_research")parts.push(el("p","muted","Unused research attempts are forfeited this turn."));
+    if (all.length>1){
+        const options=Object.fromEntries(all.map((o,i)=>{
+            const id=o.action.params.unit||o.action.params.project||o.action.params.facility;
+            const item=snap.units[id];
+            const facts=item?["Move "+item.move,item.damage?"damage "+item.damage:null,item.cargo?.length?"carrying "+item.cargo.length:null].filter(Boolean):[];
+            return [i,"Option "+(i+1)+" · "+(facts.join(", ")||String(id||"").split("_").slice(-2).join(" "))];
+        }));
+        parts.push(label("Choose one",select(options,0,i=>{chosen=all[+i];},"Choose a piece")));
+    }
+    const revision=record.revision;
+    const ok=button(phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok),
+        irreversible?"danger":"primary");
+    parts.push(el("div","dialogActions",button("Cancel",closeDialog),ok));
+    dialog(...parts);
+}
+async function submit(order,revision,control) {
+    if(pending)return;
+    pending=true;control.disabled=true;
+    try {
+        const result=await api("order",{revision,index:order.action.index});
+        closeDialog();
+        await refresh();
+        const rolls=result.events.flatMap(event=>event.faces?.flat()||[]);
+        notify(rolls.length?"Rolled "+rolls.join(", "):"Order recorded.");
+    } catch(e) {
+        closeDialog();notify(e.message,true);
+        try {await refresh();}catch{}
+    } finally {pending=false;}
+}
+
+
+function zonePane(){
+    const pane=$("pane");
+    if (!selected){
+        empty(pane,el("div","box",el("p","","Select a stack or zone on the map. You can also search by name or sea number."),
+            button("Find a zone",()=>$("find").focus())));
+        return;
+    }
+    const k=selected,t=meta.zones[k],area=snap.land[k];
+    const orderCount=orders.filter(o=>o.related.has(k)).length;
+    const heading=el("div","box",el("div","spread",el("h2","zoneName",t.name),
+        button("Centre",()=>board.center(k),"quiet")),
+        text([area?nationName(area.owner):"Sea zone",area?area.value+" IPP":"",t.city?"City":"",t.victory?"Victory city":""].filter(Boolean).join(" · "),"tag"));
+    if(area){
+        heading.append(line("Terrain",pretty(t.terrain)),line("Original nation",nationName(record.config.settings[k]||t.owner)));
+        if(area.damage||area.destroyed)heading.append(line("City",area.destroyed?"Destroyed":"Damage "+area.damage));
+    }
+    if(orderCount)heading.append(button("View "+orderCount+" orders",()=>showOrders(k),"primary"));
+    empty(pane,heading);
+    const stacks=new Map();
+    for(const [id,u]of Object.entries(snap.units))if(u.zone===k) {
+        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,JSON.stringify(u.cargo||[])].join("|");
+        if(!stacks.has(group))stacks.set(group,{u,ids:[]});
+        stacks.get(group).ids.push(id);
+    }
+    if(stacks.size)pane.append(el("h3","","Forces"));
+    for(const {u,ids} of stacks.values()){
+        const row=button("",()=>showOrders(k,ids),"stack");
+        const port=snap.facilities[u.port];
+        const stats=meta.units[u.type]?.stats?.[u.damage||0];
+        const detail=[nationName(u.owner),"Move "+u.move,stats?"A "+(stats.attack??"–")+" / D "+(stats.defense??"–"):"",
+            u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
+            u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
+            port?"In port · "+piece(port.type):""].filter(Boolean).join(" · ");
+        empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)));
+        pane.append(row);
+    }
+    const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && (meta.accesses[id]||f.borders||[]).includes(k)));
+    if(fs.length)pane.append(el("h3","","Facilities"));
+    for(const [id,f]of fs){
+        const desc=[!area?zone(f.zone):"",...(meta.accesses[id]||f.borders||[]).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
+        pane.append(el("div","stack",el("span","grow",piece(f.type),desc.length?small(desc.join(" · ")):null)));
+    }
+    const convoys=meta.convoys.filter(r=>r.zones.includes(k)||r.endpoints.includes(k));
+    if(convoys.length)pane.append(el("h3","","Convoys"));
+    for(const r of convoys) {
+        const row=button(r.name||pretty(r.id.replace(/^convoy_/,"")),()=>board.preview(r.zones),"order");
+        row.append(small(r.cap===null?"No printed cap":r.cap+" IPP"));pane.append(row);
+    }
+    const links=t.neighbors.map(([other,open,track,river,cross,terrain,narrow,canal,gauge,landing])=>{
+        const rail=Object.values(snap.railroads).find(ends=>Object.hasOwn(ends,k)&&Object.hasOwn(ends,other));
+        const effects=[!open?"Impassable":"",rail?(Object.values(rail).some(Boolean)?"Damaged rail":"Rail"):"",
+            river?"River route":"",cross?"River crossing":"",narrow?"Narrow crossing · "+narrow:"",
+            canal||"",gauge?"Gauge change":"",!landing?"No amphibious assault":"",
+            !["normal","sea","coast"].includes(terrain)?pretty(terrain):""].filter(Boolean);
+        const row=button("",()=>inspect(other),"order");
+        empty(row,el("span","grow",zone(other),effects.length?small(effects.join(" · ")):null),text("›"));
+        row.onmouseenter=()=>board.preview([k,other]);row.onmouseleave=()=>board.preview([]);
+        return row;
+    });
+    pane.append(el("h3","","Connections · "+links.length),...links);
+}
+function showPower(k){
+    const country=snap.nations[k];
+    if(!country)return;
+    const held=Object.entries(snap.land).filter(([,r])=>r.owner===k).map(([z])=>z);
+    const tech=Object.entries(country.technology);
+    const units=Object.values(snap.units).filter(u=>u.owner===k);
+    const orders=Object.entries(snap.construction).filter(([,r])=>r.owner===k);
+    const linkList=el("div","tokens",...held.map(z=>button(zone(z),()=>{closeDialog();inspect(z);})));
+    const textList=list=>list.length?list.map(nationName).join(", "):"None";
+    explain(nationName(k),
+        el("div","tag",pretty(country.power)+(country.side?" · "+pretty(country.side):"")),
+        line("Treasury",country.cash==null?"No account":country.cash+" IPP"),
+        line("Income",country.income+" IPP"),
+        ...Object.entries(country.components).map(([part,n])=>line(pretty(part),n)),
+        line("At war with",textList(country.enemies)),line("Aligned with",textList(country.friends)),
+        country.controller && country.controller!==k?line("Controlled by",nationName(country.controller)):null,
+        line("Forces",units.length+" units"),line("Territories",held.length),
+        country.capital?button("Centre on "+zone(country.capital),()=>{closeDialog();inspect(country.capital);}):null,
+        tech.length?el("h3","","Technology"):null,
+        ...tech.map(([key,n])=>line(piece(key),n===4?"Complete":n+" / 4")),
+        orders.length?el("h3","","Construction"):null,
+        ...orders.map(([id,r])=>line(piece(r.type)+(r.to?" → "+nationName(r.to):""),r.remaining.length?r.remaining.join(" / ")+" IPP":"Ready")),
+        details("Territories",linkList));
+}
+
+function nationsPane(){
+    const pane=$("pane");empty(pane);
+    const sorted=Object.entries(snap.nations).sort(([i,a],[j,b])=>Number(b.cash!=null)-Number(a.cash!=null)||nationName(i).localeCompare(nationName(j)));
+    for(const team of ["axis","comintern","allies",""]){
+        const group=sorted.filter(([,n])=>n.side===team&&!n.incorporated);
+        pane.append(el("h3","",team?pretty(team):"Other nations"));
+        for(const [k,n]of group){
+            const row=button("",()=>showPower(k),"nation");
+            const desc=n.surrendered?"Surrendered":n.controller && k!==n.controller?"Controlled by "+nationName(n.controller):
+                [pretty(n.power),n.enemies.length?"At war with "+n.enemies.map(nationName).join(", "):"At peace"].join(" · ");
+            empty(row,marker(ownerColor(snap,k)),el("span","grow",nationName(k),small(desc)),
+                n.cash!=null?el("span","",n.cash+" IPP",small("+"+n.income+"/turn")):null);
+            pane.append(row);
+        }
+    }
+}
+
+function scorePane(){
+    const pane=$("pane"),v=snap.score;
+    const banner=el("div","box",el("h2","",v.winner?pretty(v.winner)+" wins":v.sudden_death?"Sudden death":"Victory points"),
+        el("p","muted","Only active nations at war with a major power can score. Bonuses can apply earlier."));
+    for(const [k,n] of Object.entries(v.totals))banner.append(line(pretty(k),n+" VP"));
+    const last=snap.world.end_roll;
+    if (last)banner.append(line("Last game-end roll",last.face+" → "+last.modified+" (target ≤ "+last.target+")"));
+    if(!snap.terminal)banner.append(small(v.threshold?"Current target ≤ "+v.threshold+" after subtracting "+v.lost_capitals+" lost capitals.":"Game-end rolls start in July 1944."));
+    empty(pane,banner,el("h3","","Victory cities"));
+    for(const c of v.cities){
+        const row=button("",()=>inspect(c.zone),"order");
+        const n=snap.land[c.zone].owner;
+        empty(row,marker(ownerColor(snap,n)),el("span","grow",zone(c.zone),small(nationName(n))),text(c.destroyed?"Destroyed":c.points+" VP","badge"));
+        pane.append(row);
+    }
+    pane.append(el("h3","","Strategic objectives"));
+    for (const entry of v.objectives) {
+        pane.append(el("div","stack",marker(ownerColor(snap,entry.nation)),el("span","grow",entry.title,
+            small(nationName(entry.nation)+(entry.qualified&&!entry.points?" · conditions met":""))),
+            text(entry.points+" / "+entry.possible,"badge")));
+    }
+}
+function logPane(){
+    const pane=$("pane");empty(pane);
+    const add=rows=>{
+        for(const r of rows){
+            const box=el("div","event",small("#"+r.revision+" · "+dateLabel(r.date)+" · "+(r.name||who(r.seat))),el("p","",summarize(meta,snap,r)));
+            for (const roll of r.events) {
+                box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
+                    ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
+            }
+            const path=r.action.params.path;
+            if(path?.length)box.append(button("Show route",()=>{board.center(path[0]);board.preview(path);},"quiet"));
+            pane.append(box);
+        }
+        if(rows.length && rows.at(-1).revision>2)pane.append(button("Earlier orders",async ev=>{
+            const btn=ev.currentTarget;btn.disabled=true;
+            const older=await api("journal?before="+rows.at(-1).revision);
+            btn.remove();add(older);
+        }));
+    };
+    if(!record.recent.length)pane.append(el("p","muted","No orders yet."));
+    else add(record.recent);
+}
+
+function renderPane(){
+    ({Orders:renderOrders,Zone:zonePane,Nations:nationsPane,Score:scorePane,Log:logPane})[tab]();
+}
+function toggleMap(){
+    const full=$("gameBody").classList.toggle("bigMap");
+    $("mapOrders").textContent=full?"Show panel":"Full map";
+}
+function controls(){
+    $("dialog").addEventListener("close",()=>board.preview([]));
+    $("mapOrders").textContent="Full map";$("mapOrders").onclick=toggleMap;
+    const find=$("find"),matches=$("matches");
+    const search=()=>{
+        const q=find.value.toLowerCase().trim();
+        const zones=Object.keys(meta.zones).filter(z=>!q || (zone(z)+" "+z.replaceAll("_"," ")).toLowerCase().includes(q))
+            .sort((a,b)=>Number(zone(b).toLowerCase().startsWith(q))-Number(zone(a).toLowerCase().startsWith(q))||
+                zone(a).localeCompare(zone(b),undefined,{numeric:true})).slice(0,9);
+        empty(matches,...zones.map(z=>button(zone(z),()=>{inspect(z);find.value="";find.blur();})));
+        if(!zones.length)matches.append(small("No matching zone"));
+        matches.hidden=false;
+    };
+    find.oninput=search;find.onfocus=search;
+    find.onkeydown=e=>{if(e.key==="Enter")matches.querySelector("button")?.click();
+        if(e.key==="Escape"){find.blur();matches.hidden=true;}};
+    document.addEventListener("pointerdown",e=>{
+        if(!e.target.closest(".finder"))matches.hidden=true;
+        if(!e.target.closest("#layers,[data-view=layers]"))$("layers").hidden=true;
+    });
+    window.addEventListener("keydown",e=>{
+        if(e.key==="/"&&!$("dialog").open&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){
+            e.preventDefault();find.focus();
+        }
+    });
+    $("people").onclick=()=>explain("Players",
+        ...roster.map(p=>el("div","stack",el("span","grow",who(p.id),small(Object.keys(record.config.seats)
+            .filter(k=>record.config.seats[k]===p.id).map(nationName).join(", "))),text(p.online?"Online":"Away","badge"))),
+        details("Table rulings",settingsView(record.config)),
+        !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
+    $("help").onclick=()=>explain("Playing a turn",
+        el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
+        el("p","","Select a zone to inspect its pieces and borders. Select a stack to filter the legal orders. Hover over a route for a preview. Every order requires confirmation."),
+        el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
+        el("p","","The host rolls the dice automatically. Log shows moves and results. Each accepted order is saved on the host’s computer."),
+        el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
+}
+
+async function boot(){
+    const params=new URLSearchParams(location.hash.slice(1));
+    const invite=params.get("join");
+    const hostToken=params.get("host");
+    info=await api("info",null,"");
+    if(hostToken){
+        sessionStorage.setItem("world."+info.room+".admin",hostToken);
+        history.replaceState(null,"",location.pathname);
+    }
+    host=!!hostToken || (!invite && !!sessionStorage.getItem("world."+info.room+".admin"));
+    if(host){
+        key=hostToken||sessionStorage.getItem("world."+info.room+".admin");
+        lobby=await api("lobby");meta=await api("meta");showLobby();return;
+    }
+    if(invite) {login(invite);return;}
+    key=sessionStorage.getItem(stateKey()) || localStorage.getItem(stateKey());
+    if(!key||!info.started){login();return;}
+    try {await openTable();}
+    catch(e) {if(e.status!==401)throw e;login("","Seat expired. Request a new link.");}
+}
+boot().catch(e=>empty($("welcomeBody"),...header("World table","Unable to join",e.message),button("Try again",()=>location.reload())));

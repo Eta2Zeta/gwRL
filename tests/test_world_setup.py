@@ -27,6 +27,17 @@ class WorldSetupTests(unittest.TestCase):
         cls.units = {u["id"]: u for f in ("land_air", "naval") for u in read(catalog / (f + ".json"))["units"]}
         cls.facilities = {f["id"] for f in read(catalog / "facilities.json")["facilities"]}
 
+    def test_every_zone_has_a_distinct_display_point(self):
+        board = read(WORLD / "positions.json")
+        self.assertEqual(set(board["positions"]), set(self.map["nodes"]))
+        self.assertEqual(len({tuple(p) for p in board["positions"].values()}), len(self.map["nodes"]))
+        for zone, (x, y) in board["positions"].items():
+            self.assertTrue(0 <= x < board["width"] and 0 <= y < board["height"], zone)
+        marks = read(CONTENT / "maps/authoring/land_marks.json")
+        for z, (x, y, _) in marks["ipp_labels"].items():
+            a, b = board["positions"][z]
+            self.assertLess((x-a)**2 + (y-b)**2, 75**2, z)
+
     def test_original_possession_and_accounts(self):
         totals = Counter()
         for key, node in self.map["nodes"].items():

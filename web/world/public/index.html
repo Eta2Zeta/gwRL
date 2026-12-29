@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>World table · July 1936</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%20%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23102834%22%2F%3E%0A%20%20%3Cg%20stroke%3D%22%23f5d69f%22%20fill%3D%22none%22%20stroke-width%3D%221.75%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2216%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%228%22%20ry%3D%2216%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M8%2024h32M11%2015q13%205%2026%200M11%2033q13-5%2026%200%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22m32%209-5%2018L11%2037l10-17z%22%20fill%3D%22%23e7ad5f%22%20stroke%3D%22%23102834%22%2F%3E%0A%3C%2Fsvg%3E%0A">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="welcome">
+ <main class="start">
+  <header class="brand"><span class="brandIcon" aria-hidden="true"></span> gwRL <span>World table</span></header>
+  <div id="welcomeBody"><h1>Opening the table…</h1></div>
+ </main>
+</div>
+<div id="game" hidden>
+ <header id="header">
+  <div class="brand"><span class="brandIcon" aria-hidden="true"></span><span>World table</span></div>
+  <div class="date"><small id="round"></small><strong id="date"></strong></div>
+  <div id="active"></div>
+  <div id="scores"></div>
+  <button class="quiet" id="people" title="Players and settings"></button>
+  <button class="icon" id="help" aria-label="How to play">?</button>
+ </header>
+ <section id="phases" aria-label="Phase of this turn"></section>
+ <main id="gameBody">
+  <section id="map" aria-label="Interactive world map">
+   <canvas id="board" tabindex="0" aria-label="World board. Drag to pan, use plus or minus to zoom, or search by zone name."></canvas>
+   <div id="mapTop">
+    <div class="finder"><span aria-hidden="true">⌕</span><input id="find" type="search" placeholder="Find a zone or sea" aria-label="Find a zone or sea" autocomplete="off"><kbd>/</kbd>
+     <div id="matches" hidden></div></div>
+    <div id="viewTools">
+     <button data-view="turn" title="Centre on the active nation">Active nation</button>
+     <button data-view="world" title="Fit the world to the screen">World</button>
+     <button data-view="layers" title="Map layers" aria-label="Map layers">Layers</button>
+    </div>
+   </div>
+   <div id="layers" hidden></div>
+   <aside id="scale"><button data-view="plus" aria-label="Zoom in">+</button><button data-view="minus" aria-label="Zoom out">−</button></aside>
+   <div id="hover" hidden></div>
+   <div id="turnNotice" role="status"></div>
+   <button id="mapOrders">Orders</button>
+  </section>
+  <section id="panel">
+   <div id="panelHeading"></div>
+   <nav id="tabs" aria-label="Table information"></nav>
+   <div id="selection"></div>
+   <div id="filters"></div>
+   <div id="pane"></div>
+   <footer id="phaseActions"></footer>
+  </section>
+ </main>
+ <footer id="ticker"></footer>
+</div>
+<dialog id="dialog"><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

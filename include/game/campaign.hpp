@@ -621,7 +621,7 @@ class Engine {
     // does, so that tests reach the code that keeps a failed move's position.
     // A serialized engine does not carry it.
     void failTransitionsForTesting() { failTransitionsForTesting_ = true; }
-    std::string serialize() const;
+    std::string serialize(bool includeHistory = true) const;
     static Engine restore(std::shared_ptr<const Definition>, std::shared_ptr<const Rules>, const std::string&);
     static Engine replay(std::shared_ptr<const Definition>, std::shared_ptr<const Rules>,
                          const std::string& checkpoint, const std::vector<Event>& events);

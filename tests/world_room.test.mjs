@@ -1,0 +1,166 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { request } from "node:http";
+import { serve } from "../web/world/server.mjs";
+import { Room, distribution } from "../web/world/room.mjs";
+import { seatFor } from "../web/world/engine.mjs";
+
+const options={timeout:90000};
+
+function call(base,path,key,data,headers={}) {
+    return new Promise((resolve,reject)=>{
+        const req=request(base+path,{method:data?"POST":"GET",timeout:20000,headers:{
+            ...(data?{"Content-Type":"application/json"}:{}),
+            ...(key?{Authorization:"Bearer "+key}:{}),...headers,
+        }},res=>{
+            let text="";
+            res.setEncoding("utf8");
+            res.on("data",chunk=>text+=chunk);
+            res.on("end",()=>resolve({status:res.statusCode,data:JSON.parse(text)}));
+        });
+        req.on("error",reject);
+        req.on("timeout",()=>req.destroy(new Error("Request timed out.")));
+        req.end(data?JSON.stringify(data):undefined);
+    });
+}
+
+test("Only player invitations reach the public origin and a seat is claimed once",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-http-"));
+    const app=await serve({port:0,folder,publicOrigin:"https://board.example"});
+    t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
+    const {local}=app, admin=app.adminURL.split("=")[1];
+    const playerRoute={Host:"board.example",Origin:"https://board.example"};
+    assert.equal((await call(local,"/api/lobby",admin,null,playerRoute)).status,401);
+    assert.equal((await call(local,"/api/lobby",admin,null,{"X-Forwarded-For":"127.0.0.1"})).status,401);
+    assert.equal((await call(local,"/api/state")).status,401);
+    assert.equal((await call(local,"/api/board")).status,401);
+    assert.equal((await call(local,"/api/claim",null,{invite:"nope",name:"G"})).status,403);
+    assert.equal((await call(local,"/api/lobby",admin,null,{Host:"unknown.example"})).status,421);
+    assert.equal((await call(local,"/api/start",admin,{count:3},{Origin:"https://unrelated.example"})).status,403);
+    assert.equal((await call(local,"/api/start",admin,{count:7})).status,400);
+    assert.throws(()=>new Room(folder,"../table"));
+    assert.equal((await call(local,"/api/start",admin,{count:3,seats:{...distribution(3),fec:1}})).status,400);
+    assert.equal((await call(local,"/api/start",admin,{count:3,settings:{unknown:"x"}})).status,400);
+    assert.equal((await call(local,"/api/lobby",admin)).data.config,null);
+    const lobby=await call(local,"/api/start",admin,{count:4,settings:{australia:"separate"}});
+    assert.equal(lobby.status,200);
+    const invitation=lobby.data.players[0].invite;
+    const claim=await call(local,"/api/claim",null,{invite:invitation,name:"Anna"},playerRoute);
+    assert.equal(claim.data.seat,1);
+    const first=claim.data.key;
+    assert.equal((await call(local,"/api/claim",null,{invite:invitation,name:"B"})).status,403);
+    assert.equal((await call(local,"/api/lobby",first)).status,403);
+    assert.equal((await call(local,"/api/rotate",first,{id:1})).status,403);
+    assert.equal((await call(local,"/api/start",admin,{count:5})).status,409);
+    const other=await call(local,"/api/claim",null,{invite:lobby.data.players[1].invite,name:"B"},playerRoute);
+    const view=await call(local,"/api/state",first,null,playerRoute);
+    assert.equal(view.data.actingSeat,1);
+    assert.equal(view.data.config.settings.australia,"separate");
+    assert.equal(view.data.snapshot.turn,"germany");
+    assert.equal(view.data.snapshot.nations.germany.cash,20);
+    assert.equal(view.data.offers.some(o=>o.nation==="japan"),false);
+    assert.equal(view.data.offers.some(o=>o.nation==="germany"),true);
+    assert.equal(view.data.players.some(p=>Object.hasOwn(p,"invite")),false);
+    for (const privateValue of [admin,first,other.data.key,lobby.data.players[2].invite,'"random"','"test_tape"'])
+        assert(!JSON.stringify(view.data).includes(privateValue));
+    const otherView=await call(local,"/api/state",other.data.key,null,playerRoute);
+    assert(otherView.data.offers.every(o=>o.interrupt && ["ccp","ussr"].includes(o.nation)));
+    const research=view.data.offers.find(o=>o.kind==="economy_research");
+    const order={revision:view.data.revision,index:research.index};
+    assert.equal((await call(local,"/api/order",other.data.key,order,playerRoute)).status,403);
+    assert.equal((await call(local,"/api/order",admin,order)).status,403);
+    const replies=await Promise.all([1,2].map(()=>call(local,"/api/order",first,order,playerRoute)));
+    assert.deepEqual(replies.map(x=>x.status).sort(),[200,409]);
+    const die=replies.find(x=>x.status===200).data.events[0];
+    assert.equal(die.kind,"roll");
+    assert(die.faces[0][0]>=1 && die.faces[0][0]<=12);
+    const journal=(await call(local,"/api/journal",first)).data;
+    assert.equal(journal.length,1);
+    assert.deepEqual(journal[0].events[0],die);
+    const replacement=await call(local,"/api/rotate",admin,{id:1});
+    assert.equal(replacement.status,200);
+    assert.equal((await call(local,"/api/state",first)).status,401);
+    const again=await call(local,"/api/claim",null,{invite:replacement.data.players[0].invite,name:"Anna"});
+    assert.equal((await call(local,"/api/state",again.data.key)).data.revision,2);
+});
+
+test("Treaty consent crosses seats. Restart restores both players and their exact decision",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-room-"));
+    let room=new Room(folder);
+    t.after(async()=>{await room.close();rmSync(folder,{force:true,recursive:true});});
+    const lobby=await room.start({count:6});
+    const keys=[null,...lobby.players.map(p=>room.claim({invite:p.invite,name:"Player "+p.id}).key)];
+    const move=(seat,kind)=>{
+        const action=room.state(seat).offers.find(a=>a.kind===kind);
+        assert(action,kind);
+        return room.select(keys[seat],{index:action.index,revision:room.revision});
+    };
+    await move(2,"world_offer_pact");
+    const before=room.state(4);
+    assert.equal(before.actingSeat,4);
+    assert.equal(before.snapshot.actor,"japan");
+    assert(!room.state(1).offers.length);
+    const oldHost=room.hostKey;
+    await room.close();
+    room=new Room(folder);
+    await room.init();
+    assert.equal(room.authenticate(oldHost),null);
+    assert.equal(room.authenticate(keys[4]),4);
+    assert.equal(room.state(4).snapshot.key,before.snapshot.key);
+    assert.deepEqual(room.state(4).offers,before.offers);
+    await move(4,"world_accept_pact");
+    assert.equal(room.state(1).snapshot.world["pact:nonaggression"],1);
+    assert.equal(room.state(1).actingSeat,1);
+    assert.equal(seatFor(room.position.snapshot,{nation:"spanish_republicans"},room.config.seats),2);
+    assert.equal(seatFor(room.position.snapshot,{nation:"siam"},room.config.seats),4);
+    room.engine.close();
+    await move(1,"economy_finish_research");
+    assert.equal(room.revision,4);
+    assert.equal(room.journal().length,3);
+});
+
+test("All six seats reach the end roll and reopen the final score", {
+    skip: !process.env.GWRL_LONG_GAME, timeout: 900000,
+}, async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-calendar-"));
+    let room=new Room(folder);
+    t.after(async()=>{await room.close();rmSync(folder,{force:true,recursive:true});});
+    const {players}=await room.start({count:6});
+    const keys=[null,...players.map(p=>room.claim({invite:p.invite,name:"Seat "+p.id}).key)];
+    const played=new Set();
+    async function reopen(){
+        const {snapshot,revision}=room.state(0);
+        await room.close();
+        room=new Room(folder);
+        await room.init();
+        assert.equal(room.state(0).snapshot.key,snapshot.key);
+        assert.equal(room.revision,revision);
+    }
+    // Declaring war activates scoring. Decline optional actions so this exercises
+    // the calendar, automatic rolls, seat changes and storage with a small journal.
+    const priority=["end_phase","economy_finish_research","economy_place","world_try_game_end"];
+    for(let i=0;!room.state(0).snapshot.terminal;i++) {
+        assert(i<1800,"Expected an end roll with a sole leader.");
+        const {actingSeat,revision,snapshot}=room.state(0);
+        const {offers}=room.state(actingSeat);
+        const actions=offers.filter(a=>!a.interrupt);
+        const action=i===0 ? offers.find(a=>a.kind==="politics_declare_war" &&
+            a.nation==="germany" && a.params.target==="great_britain")
+            : priority.map(k=>actions.find(a=>a.kind===k)).find(Boolean) || actions[0];
+        assert(action,snapshot.actor+" needs an order in "+snapshot.phase);
+        await room.select(keys[actingSeat],{index:action.index,revision});
+        played.add(actingSeat);
+        if(i===100||i===728)await reopen();
+    }
+    assert.equal(played.size,6);
+    await reopen();
+    const final=room.state(0);
+    assert.equal(final.actingSeat,null);
+    assert(final.snapshot.score.winner);
+    assert.equal(final.snapshot.score.winner,final.snapshot.score.leader);
+    assert.equal(room.journal()[0].revision,final.revision);
+    for(const seat of played)assert.equal(room.state(seat).offers.length,0);
+});
