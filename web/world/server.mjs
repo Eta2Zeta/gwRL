@@ -53,7 +53,11 @@ function tableChoices(content) {
         if(!id)continue;
         const note=entries.get(id);
         if(!note?.body)throw new Error("Missing rules reader entry for "+id);
-        item.note=note;
+        if(item.follow_up){
+            const extra=entries.get(item.follow_up);
+            if(!extra || extra.related!==id)throw new Error("Missing follow-up for "+id);
+            item.note={...note,related:item.follow_up,body:note.body+"\n\n"+extra.body};
+        }else item.note=note;
     }
     return choices;
 }

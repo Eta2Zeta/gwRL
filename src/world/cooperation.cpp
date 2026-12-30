@@ -1,6 +1,7 @@
 #include "internal.hpp"
 #include "game/air.hpp"
 #include "game/naval.hpp"
+#include "game/world_battle.hpp"
 
 namespace game::campaign::world {
 namespace {
@@ -133,6 +134,20 @@ void recordCoalition(State& s,BattleState& b,const std::vector<Id>& members) {
 bool jointConquest(const State& s,NationId n,ZoneId z) {
     return (overlord(s,z) && americanOrBritish(s,n)) ||
         (slot(s)=="great_britain" && commonwealth(s,n) && text(s,"operation:"+zoneName(s,z))=="joint");
+}
+
+// RCL-024. A controlled minor and its controller never fight two attacks
+// in the same sea. A port strike targets the ships in the port instead.
+const BattleState* partnerSeaAttack(const State& s,NationId mover,ZoneId water) {
+    if (!s.isWorld()) return nullptr;
+    for (const auto& [id,b]:s.battles) {
+        if (b.zone!=water || b.stage!="naval_declared" || b.data.find(battle::standDown) ||
+            b.data.find("port_evacuation") || !b.data.find("context") ||
+            !in(b.data.require("context").asString(),{"standard","screening"})) continue;
+        if (!sharesTurn(s,mover,b.attacker) &&
+            (controlledBy(s,mover,b.attacker) || controlledBy(s,b.attacker,mover))) return &b;
+    }
+    return nullptr;
 }
 
 void alliedActions(const State& s,std::vector<Action>& out) {

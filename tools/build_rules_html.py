@@ -209,7 +209,7 @@ def developer_questions(entries, notes, output):
             paragraphs = "".join(f"<p>{esc(clean(p))}</p>" for p in draft.split("\n\n"))
             reference = qid if qid in later else issue
             defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'
-                               for r in settings.values() if r["source"] == reference)
+                               for r in settings.values() if r["source"] == reference or r.get("follow_up") == reference)
             answer = ""
             if qid in later:
                 answer = '<p class="player-answer">The linked ruling covers the earlier question. This follow-up is open.</p>'

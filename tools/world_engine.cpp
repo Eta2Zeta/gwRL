@@ -190,6 +190,17 @@ V snapshot(const Engine& e) {
             battle["path"]=r->require("path");
             battle["fleet"]=r->require("units");
         }
+        A waiting;
+        auto addWaiting=[&](const V* group) {
+            if (group) for (const auto& u:group->asArray())
+                if (s.units.contains(u.asString())) waiting.push_back(u);
+        };
+        addWaiting(b.data.find("air_screening_continuing"));
+        if (const auto* move=b.data.find("naval_movement"))
+            addWaiting(move->find("continuing"));
+        if (const auto* more=b.data.find(world::battle::screeningRoutes))
+            for (const auto& route:more->asArray()) addWaiting(route.find("continuing"));
+        if (!waiting.empty()) battle["waiting"]=std::move(waiting);
         if (!s.decisions.empty() && s.decisions.back().continuation==id) result["decisionBattle"]=id;
         battles[id]=std::move(battle);
     }

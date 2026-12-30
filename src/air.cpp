@@ -1,5 +1,6 @@
 #include "game/air.hpp"
 #include "game/world.hpp"
+#include "game/world_battle.hpp"
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
 #include "game/land_combat.hpp"
@@ -372,6 +373,8 @@ void useScramble(State &s, BattleState &b, const Id &id, const Id &source) {
     u.commitments.insert(MarkKey(mark::air_scramble_source, source));
     u.zone = b.zone;
     u.turnFlags[mark::scrambled] = 1;
+    if (s.isWorld() && !marked(b.flags,mark::air_mission) && world::option(s,"scramble_return").asString()=="battle")
+        s.world["scramble:"+id]=b.id;
     stamp(s, u);
     u.commitments.insert(MarkKey(mark::air_battle, b.id));
     if (std::find(b.defenders.begin(), b.defenders.end(), id) == b.defenders.end())
@@ -1217,6 +1220,17 @@ bool mayBeGivenUp(const State &s, const UnitState &u) {
 bool airLandingPlanReachable(const State &s) {
     return reachablePlan(s);
 }
+bool canRecoverAttacker(const State &s,const UnitState &carrier,ZoneId destination) {
+    const PositionScope scope(s);
+    const int capacity=catalogStats(s,carrier.type,carrier.damage,carrier.owner,destination).carrierCapacity.value_or(0);
+    if (!capacity) return false;
+    for (const auto &[id,u]:s.units) {
+        if (!marked(u.turnFlags,mark::air_in_flight) || !u.commitments.contains(mark::air_combat) ||
+            !carrierEligible(s,u,carrier) || carrierSlots(s,u)>capacity) continue;
+        if (ownReturnZones(s,u).contains(destination)) return true;
+    }
+    return false;
+}
 int airLandingShortfall(const State &s) {
     return reachableShortfall(s);
 }
@@ -1320,12 +1334,14 @@ void prepareLandAirborneDrop(State &s, const Id &id) {
 void finishAirCombat(State &s, const Id &id) {
     auto &b = s.battles.at(id);
     A queue;
+    const bool turnBack=s.isWorld() && b.data.find("air_screening_continuing") &&
+        world::option(s,"mixed_screen").asString()=="together" && failedNavalScreen(s,b);
     for (const auto &entry : array(b, "air_screening_continuing")) {
         const auto unit = entry.asString();
         if (!s.units.contains(unit)) continue;
         auto &u = s.units.at(unit);
         u.turnFlags.erase(mark::air_screening_wait);
-        if (enemyFighter(s, u.owner, b.zone)) {
+        if (turnBack || enemyFighter(s, u.owner, b.zone)) {
             stamp(s, u);
             queue.emplace_back(unit);
         } else {
@@ -2340,46 +2356,68 @@ void AirRules::beginTurn(State &s) const {
         }
     }
 }
-void AirRules::finishPhase(State &s) const {
-    enforcePatrolLandingAvailability(s);
-    if (s.clock.phase == Phase::Combat) {
-        std::vector<Id> returners;
-        for (const auto &[id, u] : s.units)
-            if (marked(u.turnFlags, mark::scrambled))
+void returnScrambledAircraft(State &s, bool finishedBattlesOnly) {
+    std::vector<Id> returners;
+    if (s.isWorld()) {
+        // Use the actual scramble battle. A plane may have older battle
+        // commitments, and strategic interception follows RB §10.6.3.
+        for (auto it=s.world.lower_bound("scramble:");it!=s.world.end() && it->first.starts_with("scramble:");) {
+            if (finishedBattlesOnly && s.battles.contains(it->second.asString())) { ++it; continue; }
+            const auto id=it->first.substr(9);
+            if (finishedBattlesOnly && s.units.contains(id) && marked(s.units.at(id).turnFlags,mark::scrambled))
                 returners.push_back(id);
-        for (const auto &id : returners) {
-            if (!s.units.contains(id))
-                continue;
-            auto &u = s.units.at(id);
-            Id originName, source;
-            for (const auto c : u.commitments) {
-                if (c.base() == mark::air_scramble_origin)
-                    originName = std::string(c.argument());
-                if (c.base() == mark::air_scramble_source)
-                    source = std::string(c.argument());
-            }
-            const auto origin = findZone(s, originName);
-            bool available = false;
-            if (origin && s.territories.contains(*origin)) {
-                // The return location is the land zone. Damage to its airbase
-                // does not destroy that location or prevent ordinary landing.
-                const auto owner = s.territories.at(*origin).possessor;
-                available = owner && friendly(s, u.owner, *owner);
-            } else
-                available = origin && s.units.contains(source) && s.units.at(source).zone == *origin &&
-                            airLandingAvailable(s, id, source);
-            if (!available || originName.empty())
-                eraseAirUnit(s, id);
-            else {
-                u.zone = *origin;
-                u.turnFlags.erase(mark::scrambled);
-                u.commitments.erase(MarkKey(mark::air_scramble_origin, originName));
-                u.commitments.erase(MarkKey(mark::air_scramble_source, source));
-                if (s.units.contains(source))
-                    attachCargo(s, source, id);
-            }
+            it=s.world.erase(it);
         }
     }
+    if (!finishedBattlesOnly)
+        for (const auto &[id,u]:s.units)
+            if (marked(u.turnFlags,mark::scrambled)) returners.push_back(id);
+    // A failed landing stays cancelled even when the surviving defender goes home.
+    if (finishedBattlesOnly) for (const auto& id:returners) {
+        const auto z=s.units.at(id).zone;
+        if (s.territories.contains(z)) continue;
+        for (auto& [key,b]:s.battles) {
+            if (!b.flags.value(mark::amphibious_preparation) || b.stage!="amphibious_declared" ||
+                str(b,"sea")!=zoneName(s,z) || !hostile(s,b.attacker,s.units.at(id).owner)) continue;
+            if (assaultCalledOff(s,b)) put(b,world::battle::standDown,true);
+        }
+    }
+    for (const auto &id : returners) {
+        if (!s.units.contains(id))
+            continue;
+        auto &u = s.units.at(id);
+        Id originName, source;
+        for (const auto c : u.commitments) {
+            if (c.base() == mark::air_scramble_origin)
+                originName = std::string(c.argument());
+            if (c.base() == mark::air_scramble_source)
+                source = std::string(c.argument());
+        }
+        const auto origin = findZone(s, originName);
+        bool available = false;
+        if (origin && s.territories.contains(*origin)) {
+            // The return location is the land zone. Damage to its airbase
+            // does not destroy that location or prevent ordinary landing.
+            const auto owner = s.territories.at(*origin).possessor;
+            available = owner && friendly(s, u.owner, *owner);
+        } else
+            available = origin && s.units.contains(source) && s.units.at(source).zone == *origin &&
+                        airLandingAvailable(s, id, source);
+        if (!available || originName.empty())
+            eraseAirUnit(s, id);
+        else {
+            u.zone = *origin;
+            u.turnFlags.erase(mark::scrambled);
+            u.commitments.erase(MarkKey(mark::air_scramble_origin, originName));
+            u.commitments.erase(MarkKey(mark::air_scramble_source, source));
+            if (s.units.contains(source))
+                attachCargo(s, source, id);
+        }
+    }
+}
+void AirRules::finishPhase(State &s) const {
+    enforcePatrolLandingAvailability(s);
+    if (s.clock.phase == Phase::Combat) returnScrambledAircraft(s,false);
     if (gameplay_)
         gameplay_->finishPhase(s);
 }

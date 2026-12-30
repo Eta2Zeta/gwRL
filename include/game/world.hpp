@@ -68,6 +68,7 @@ bool vacantTurn(const State&);
 bool canEnter(const State&,NationId,ZoneId,bool combat,bool aircraft=false);
 bool allies(const State&,NationId,NationId);
 bool sharesTurn(const State&,NationId,NationId);
+const BattleState* partnerSeaAttack(const State&,NationId,ZoneId);
 bool diplomacyAccess(const State&,NationId,NationId);
 bool railAccess(const State&,NationId traveller,NationId holder);
 bool protectedZone(const State&,ZoneId);

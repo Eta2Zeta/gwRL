@@ -616,10 +616,42 @@
     "group": "Naval movement",
     "label": "Combat sailing to a quiet sea",
     "source": "RB §9.1 p54, RCL-115",
+    "follow_up": "Q-076",
     "default": "printed",
     "options": {
       "printed": "Allow under the printed movement rules",
-      "restricted": "Require combat, possible war or a supporting task"
+      "restricted": "Require combat, possible war or support, including a future landing",
+      "committed": "Same restriction, but a recovery flight must already be committed"
+    }
+  },
+  "landing_screen": {
+    "group": "Naval combat",
+    "label": "Screening for a controlled minor or its controller",
+    "source": "Q-071",
+    "default": "own",
+    "options": {
+      "own": "Each nation must clear its own approach",
+      "separate": "One may clear the sea for the other’s landing"
+    }
+  },
+  "mixed_screen": {
+    "group": "Naval combat",
+    "label": "Aircraft and ships waiting behind the same screen",
+    "source": "Q-074",
+    "default": "separate",
+    "options": {
+      "separate": "Let aircraft continue once enemy fighters are gone",
+      "together": "Turn aircraft back too if the naval screen fails"
+    }
+  },
+  "scramble_return": {
+    "group": "Air combat",
+    "label": "Return of surviving scrambled aircraft",
+    "source": "Q-075",
+    "default": "phase",
+    "options": {
+      "phase": "After the Combat Phase",
+      "battle": "After their battle, with no second defense"
     }
   },
   "blocked_advance": {

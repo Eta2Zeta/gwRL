@@ -71,6 +71,8 @@ void enforcePatrolLandingAvailability(State &);
 void beginAirDefence(State &, const Id &battle);
 void prepareLandAirborneDrop(State &, const Id &battle);
 void finishAirCombat(State &, const Id &battle);
+void returnScrambledAircraft(State &, bool finishedBattlesOnly);
+bool canRecoverAttacker(const State &, const UnitState &carrier, ZoneId destination);
 // RB10.2: carpet bombers return immediately after round one while the rest of
 // the land battle pauses. The pending return choices live in BattleState.data.
 void returnCarpetBombers(State &, const Id &battle, const std::vector<Id> &bombers);

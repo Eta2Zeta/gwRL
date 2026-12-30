@@ -798,7 +798,7 @@ std::vector<Action> navalOperationActions(const State &s) {
           if (found == paths->end() || !landingAfter(s, id, found->second))
             continue;
           const auto &path = found->second;
-          if (enemy && catalogStats(s, u.type, u.damage, u.owner).attack)
+          if (enemy && !world::partnerSeaAttack(s,u.owner,zone) && catalogStats(s, u.type, u.damage, u.owner).attack)
             out.push_back(action(
                 s, s.currentNation(), "naval_air_attack",
                 {{"unit", V(id)}, {"path", ids(zoneNames(s, path))}, {"sea", V(zoneName(s, zone))}}));
@@ -878,7 +878,7 @@ std::vector<Action> navalOperationActions(const State &s) {
           if (v.zone == u.zone && ship(s, v) && hostile(s, u.owner, v.owner) &&
               (!s.isWorld() || (!flag(v.turnFlags,mark::submerged) && !flag(v.gameFlags,mark::submerged))))
             enemy = true;
-        if (enemy)
+        if (enemy && !world::partnerSeaAttack(s,u.owner,u.zone))
           out.push_back(action(s, s.currentNation(), "naval_patrol_attack",
                                {{"unit", V(id)}}));
       }

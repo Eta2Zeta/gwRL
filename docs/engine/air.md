@@ -54,7 +54,7 @@ All are declared in Combat Movement, as a flight to the target.
 | `air_escort` | fighters | Joins a bombing mission to fight interceptors |
 | `air_start_patrol` | any aircraft | A Maritime Air Patrol over a sea zone ([section 5](#5-maritime-air-patrol)) |
 | `air_assault` | transports and strategic bombers | Drops Airborne Infantry into a battle |
-| `air_screen_continue` | fighters and bombers | Fights the enemy fighters in a zone on the way to a battle there; an aircraft that wins may fly on to further attacks with the range it has left, and one that loses must turn back |
+| `air_screen_continue` | continuing aircraft | Waits while other units fight. Once the enemy fighters are gone it may fly on to another attack. It cannot make an airborne assault (RB §9.4.2 p58, `finishAirCombat`). |
 | `air_rocket_attack` | Strategic Rockets | A rocket strike, once per rocket |
 | `air_artillery_city_bomb` | Advanced Artillery | Bombards a neighbouring city without moving (RCL-013) |
 
@@ -88,8 +88,10 @@ decides before the first combat round:
 
 In the battle, fighters and anti-aircraft artillery fire first in the first
 combat round ([land combat](land_combat.md)). Carpet bombers fly home after the
-first combat round. When the battle is over, every surviving aircraft lands:
-its owner chooses where (`air_land`).
+first combat round. After combat the attacker chooses where to land
+(`air_land`). Surviving scramblers return to their origin at phase end
+(`returnScrambledAircraft`, RB §10.4 p63). The [world game](../../game_content/scenarios/world_1936/README.md#joint-landings)
+also offers an earlier return and a choice for a mixed screen.
 
 **Airborne assault.** The transports fly in with their Airborne Infantry. Both
 sides' fighters and anti-aircraft artillery fire first, and a transport that is

@@ -417,6 +417,7 @@ export function describe(meta,state,action) {
         }).join(", ");
         title=(strategic?"Strategic move":"Sail")+" to "+fmt(end);
         detail.push(fleet,fmt(path));
+        if(p.screened_by)detail.push("Wait for "+power(meta,p.screened_by)+" to clear the sea before landing");
         if(destination_facility)detail.push(fmt(destination_facility));
     }else if(k==="world_convoy_raid"){
         title="Raid with "+what(meta,type)+" · "+fmt(p.sea);

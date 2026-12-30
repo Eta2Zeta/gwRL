@@ -742,6 +742,15 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
             }
             if (const auto* defenders = options.find("defenders"))
                 for (const auto& id : readIds(*defenders)) if (std::find(existing.defenders.begin(), existing.defenders.end(), id) == existing.defenders.end()) existing.defenders.push_back(id);
+            // RCL-017. A patrol that let ships pass must face a new armed
+            // air attack, even when the ships already declared this battle.
+            if (s.isWorld() && context=="standard" && !options.find("defenders") &&
+                std::any_of(attackers.begin(),attackers.end(),[&](const Id& id) {return plane(s,s.units.at(id));}) &&
+                attackAircraftPresent(s,attacker,zone))
+                for (const auto& [id,u]:s.units)
+                    if (u.zone==zone && hostile(s,attacker,u.owner) && onMaritimeAirPatrol(s,u) &&
+                        std::find(existing.defenders.begin(),existing.defenders.end(),id)==existing.defenders.end())
+                        existing.defenders.push_back(id);
             if (s.isWorld() && context=="screening") put(existing,"context",V("screening"));
             includeDeckAircraft(s,existing);
             if (s.isWorld() && s.clock.phase==Phase::CombatMovement && !immediateBattle(existing))

@@ -2,6 +2,7 @@
 from collections import Counter
 import hashlib
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -49,6 +50,10 @@ class WorldSetupTests(unittest.TestCase):
         for line in register.splitlines():
             if line.startswith("| [RCL-") and "| Open |" in line:
                 self.assertIn(line.split("]")[0][3:], covered)
+        questions = (ROOT / "docs/questions.md").read_text(encoding="utf-8")
+        followups = set(re.findall(r"^- \[(Q-\d+) · RCL-\d+\]", questions, re.MULTILINE))
+        linked = {v["follow_up"] for v in choices.values() if "follow_up" in v}
+        self.assertEqual(followups, linked | {q for q in covered if q.startswith("Q-")})
 
     def test_national_guides_cover_all_treasuries_and_french_successors(self):
         guide = read(WORLD / "nations.json")

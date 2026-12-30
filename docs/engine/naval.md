@@ -119,7 +119,7 @@ where it is, and it is fought in the Combat Phase when the attacker begins it
 Before the first combat round the defender's side decides:
 
 - **Aircraft at a base next to the sea zone** may scramble into the battle
-  (`naval_scramble`, `naval_decline_scramble`).
+  (`air_scramble`, `air_decline_scramble`, RB §10.4 p63).
 - **Each submarine** takes part or stays out (`naval_sub_protected`,
   `naval_sub_unprotected`, `naval_sub_decline`).
 - **A patrol plane** takes part or stays out ([section 5](#5-patrol-planes-and-ships)).

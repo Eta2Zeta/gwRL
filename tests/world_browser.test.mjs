@@ -64,6 +64,7 @@ test("Review one unsent question offline, with the table choice kept out of the 
         await picker.selectOption(id);
         assert.equal(await current.getAttribute("id"),id);
         assert.equal(new URL(page.url()).hash,"#"+id);
+        if(id.startsWith("Q-"))assert.equal(await current.locator(".table-answer").count(),1,id);
         await queue.getByText("Copy question",{exact:true}).click();
         const copied=await page.evaluate(()=>window.testCopy);
         assert.equal(copied,"Global War 1936 v4.3\n\n"+await current.locator(".draft p").evaluateAll(
@@ -230,6 +231,34 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await host.getByLabel("Australian strategic rail",{exact:true}).selectOption("separate");
     await photo(host,"setup-rulings");
     await railNote.locator("summary").click();
+    const lookup=host.getByLabel("Filter table rulings");
+    const passage=host.getByRole("group",{name:"Soviet and German ships in neutral Danish Straits"});
+    await lookup.fill("Q-047");
+    await lookup.press("Enter");
+    assert.equal(app.room.revision,0);
+    assert.equal(await host.locator("form .ruling:visible").count(),1);
+    assert(await passage.getByLabel("Warships only").isChecked());
+    await passage.getByLabel("Allow transports too").check();
+    await host.locator("form .ruleNote:visible summary").click();
+    assert.match(await host.locator("form").innerText(),/A12[\s\S]*Warship definition/);
+    await photo(host,"setup-denmark");
+    await lookup.fill("absent topic");
+    await host.getByText("No matching rulings.").waitFor();
+    await lookup.fill("RCL-118");
+    assert(await passage.getByLabel("Allow transports too").isChecked());
+    await passage.getByLabel("Warships only").check();
+    await lookup.fill("Q-076");
+    await host.setViewportSize({width:390,height:844});
+    const sailing=host.getByRole("group",{name:"Combat sailing to a quiet sea"});
+    await sailing.getByLabel(/a recovery flight/).check();
+    await host.locator("form .ruleNote:visible summary").click();
+    assert.match(await host.locator("form").innerText(),/Q-076 open[\s\S]*A42/);
+    assert(await host.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await photo(host,"setup-recovery");
+    await host.setViewportSize({width:1440,height:910});
+    await lookup.fill("");
+    assert(!await passage.isVisible());
+    assert.equal(await host.getByLabel("Australian strategic rail",{exact:true}).inputValue(),"separate");
     const combat=host.getByRole("checkbox",{name:"Resolve forced combat steps automatically"});
     await host.getByText("Individual island assignments",{exact:true}).click();
     await host.getByLabel("Fiji",{exact:true}).selectOption("great_britain");
@@ -244,6 +273,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await players.selectOption("2");
     await click(host,"Create table and invitations");
     await host.waitForSelector("#players .lobbySeat");
+    assert.equal(app.room.config.settings.naval_purpose,"committed");
     const readInvite=async (host,id)=>{
         // Read what the user actually copies, never print the link.
         await host.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
@@ -296,6 +326,14 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await filter.fill("Q-073");
     await rules.locator("summary:visible").click();
     assert.match(await rules.innerText(),/absorbing power[\s\S]*Spanish Nationalists/);
+    for(const [id,pattern] of [["Q-071",/Germany controls Vichy/],["Q-074",/bombers may fly on/],
+        ["Q-075",/fighter scrambles from London/],["Q-076",/fighter launches from a carrier/]]){
+        await filter.fill(id);
+        assert.equal(await rules.locator("summary:visible").count(),1);
+        await rules.locator("summary:visible").click();
+        assert.match(await rules.innerText(),pattern);
+        assert(await rules.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    }
     await filter.fill("NoSuchRuling");
     assert.match(await rules.innerText(),/No matching rulings/);
     await filter.fill("RCL-118");

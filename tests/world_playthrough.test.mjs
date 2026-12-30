@@ -89,7 +89,11 @@ test(count+" connected seats order production and combat through final scoring",
         assert.equal(res.status,200,body?.error||path);
         return body;
     }
-    const {players}=await call("start",app.room.hostKey,{count,quickCombat});
+    const settings=process.env.GWRL_TEST_RULINGS==="followups"?{
+        naval_purpose:"committed",landing_screen:"separate",mixed_screen:"together",scramble_return:"battle",
+        blocked_advance:"wait",delivered_upgrade:"expire",danish:"western",
+    }:{};
+    const {players}=await call("start",app.room.hostKey,{count,quickCombat,settings});
     const keys=[null];
     for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
     const meta=await call("meta",keys[1]);
@@ -106,6 +110,7 @@ test(count+" connected seats order production and combat through final scoring",
         assert.equal(after.snapshot.key,snapshot.key);
         assert.equal(after.actingSeat,actingSeat);
         assert.deepEqual(after.layout,layout);
+        for(const [key,value] of Object.entries(settings))assert.equal(after.config.settings[key],value);
     };
     let turn="",steps=0,turns=0,round=0,automatic=0;
     while(!app.room.position.snapshot.terminal){

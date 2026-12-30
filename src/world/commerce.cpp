@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include "game/air.hpp"
 #include "game/naval.hpp"
 
 #include <limits>
@@ -245,7 +246,9 @@ bool standardCombatant(const State& s,const UnitState& u) {
 bool supportsCombat(const State& s,const UnitState& u,ZoneId to) {
     const auto& c=knownUnitClasses(s);
     const auto& ship=s.definition->catalog->unit(u.type);
-    if (unitClass(s,u,c.carrier) || jointSea(s,to) || usMonroeTarget(s,u.owner,to)) return true;
+    if (jointSea(s,to) || usMonroeTarget(s,u.owner,to)) return true;
+    if (unitClass(s,u,c.carrier) &&
+        (option(s,"naval_purpose").asString()!="committed" || canRecoverAttacker(s,u,to))) return true;
     if (unitClass(s,u,c.surface_ship) && side(s,u.owner,"axis") && major(s,u.owner) &&
         !war(s,nationName(s,u.owner),"usa") && monroeSea(s,to)) return true;
     if (unitClass(s,u,c.naval_transport) || (isNation(s,u.owner,"japan") && u.type==knownUnitTypes(s).destroyer) ||

@@ -257,8 +257,30 @@ Allied powers cannot use those carriers (RB §4.6 p28).
 The default allows ordinary combat sailing under v4.3. Hosts can limit
 it to routes with a possible encounter, declaration, carrier landing,
 amphibious or bombardment support, convoy duty or Monroe Doctrine
-trigger (RB §9.1 p54, RCL-115). This checks the opportunity to fight
-or support a move. It does not require a later attack.
+trigger (RB §9.1 p54, RCL-115). A third setting requires a compatible attack
+flight in range before a carrier sails solely to recover it. Launch the
+fighter first, then sail to its landing zone before ending Combat Movement
+([Q-076](../../rules/html/index.html#Q-076), RB §9.3 p55,
+`canRecoverAttacker` in [air.cpp](../../../src/air.cpp)).
+
+By default a controlled minor and its controller must each clear their
+own approach. If the host allows separate battles, declare the sea attack
+first, then sail the other nation’s loaded transports there. They wait
+without fighting. A win permits a landing. A loss sends them back with
+their cargo ([Q-071](../../rules/html/index.html#Q-071), RB §§7.1 p43
+and 10.8.1 p70, `landingBehindPartner` in [naval_movement.cpp](../../../src/naval_movement.cpp)).
+
+In A23, removing the British fighter frees waiting German bombers even
+if a destroyer survives (RB §9.4.2 p58). With ships waiting too, the
+default still tests each group separately. Hosts can have a failed naval
+screen turn both groups back ([Q-074](../../rules/html/index.html#Q-074),
+`finishAirCombat` in [air.cpp](../../../src/air.cpp)).
+
+Scrambled aircraft normally return at the end of Combat. The alternative
+returns them after their battle. They cannot defend again. Losing their
+base can cost them either way ([Q-075](../../rules/html/index.html#Q-075),
+RB §§10.1 p61 and 10.4 p63, `returnScrambledAircraft`). Strategic
+interception retains its own rule (§10.6.3 pp67–68).
 
 A new enemy in a zone under attack joins its defenders. In the Combat
 Phase a different alliance can no longer join a naval battle this way.

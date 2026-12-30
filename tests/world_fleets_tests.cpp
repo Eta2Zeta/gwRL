@@ -1,5 +1,7 @@
 #include "world_helpers.hpp"
 #include "game/air.hpp"
+#include "game/land_combat.hpp"
+#include "game/politics.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -232,6 +234,235 @@ void optionalSailing(State s,bool restricted) {
     check(offered(e,"naval_entry_peaceful"),"War window missing after quiet first step");
 }
 
+void recoveryFlight(State s,bool commitment) {
+    const Id target="sea_a33",pickup="sea_a35";
+    const auto deck=addUnit(s,"germany","light_carrier",origin,"recovery");
+    const auto plane=addUnit(s,"germany","fighter",origin,"strike");
+    attachCargo(s,deck,plane);
+    addUnit(s,"great_britain","destroyer",target,"defender");
+    startAtSea(s);
+    const auto route=zoneNumbers(s,{origin,water,pickup});
+    check(validateNavalRoute(s,{{deck},route,true}).allowed!=commitment,"Wrong Q-076 order before takeoff");
+    Engine e(s,worldRules(),6);
+    play(e,"naval_air_attack","germany",{{"unit",plane},{"sea",target}});
+    const auto& inFlight=e.state();
+    check(inFlight.units.at(plane).movementRemaining==1 && !offered(e,"end_phase"),"A33 fighter could land too soon");
+    check(validateNavalRoute(inFlight,{{deck},route,true}).allowed,"Attacking aircraft could not get a deck");
+    if (commitment) {
+        check(!validateNavalRoute(inFlight,{{deck},zoneNumbers(s,{origin,water}),true}).allowed,
+              "A43 was out of range of the returning fighter");
+        auto wrongOwner=inFlight;
+        wrongOwner.units.at(plane).owner=nationNumber(s,"italy");
+        check(!canRecoverAttacker(wrongOwner,wrongOwner.units.at(deck),zoneNumber(s,pickup)),"Foreign deck offered");
+    }
+    auto save=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    sail(save,deck,{origin,water,pickup});
+    check(airLandingPlanAvailable(save.state()) && offered(save,"end_phase"),"A35 recovery did not enable combat");
+    auto spots=airLandingSpots(save.state(),plane);
+    check(spots==std::vector<Id>{deck},"Wrong recovery options at A33");
+}
+
+void emptyArea(State& s,const std::vector<Id>& locations) {
+    const auto zones=zoneNumbers(s,locations);
+    std::set<Id> present;
+    for (const auto& [id,u]:s.units) if (std::find(zones.begin(),zones.end(),u.zone)!=zones.end()) present.insert(id);
+    removePoliticalUnits(s,present);
+}
+
+void withdrawOrWin(Engine& e,const Id& casualty,const Id& scramble={}) {
+    play(e,"naval_begin_battle");
+    for (int i=0;i<36;++i) {
+        if (e.state().chance) e.resolveChance();
+        else if (offered(e,"naval_take_casualty",casualty)) play(e,"naval_take_casualty","",{{"unit",casualty}});
+        else if (offered(e,"naval_progress_battle")) play(e,"naval_progress_battle");
+        else if (offered(e,"naval_retreat_begin")) play(e,"naval_retreat_begin");
+        else if (offered(e,"naval_retreat_unit")) play(e,"naval_retreat_unit");
+        else if (offered(e,"naval_finish_battle")) play(e,"naval_finish_battle");
+        else if (!scramble.empty() && offered(e,"air_scramble",scramble)) play(e,"air_scramble","",{{"unit",scramble}});
+        else if (offered(e,"air_decline_scramble")) play(e,"air_decline_scramble");
+        else if (offered(e,"naval_decline_scramble")) play(e,"naval_decline_scramble");
+        else if (offered(e,"air_land")) play(e,"air_land");
+        else if (std::none_of(e.state().battles.begin(),e.state().battles.end(),[](const auto& row){
+            return row.second.flags.value(mark::naval_battle);
+        })) return;
+        else throw std::runtime_error("Unfinished sea combat at "+e.state().battles.begin()->second.stage+
+            (e.legalActions().empty()?"":" "+e.legalActions().front().kind));
+    }
+    throw std::runtime_error("Sea combat did not finish");
+}
+
+void mixedScreen(State s,bool shipsWait,bool together) {
+    const Id start="sea_a11",sea="sea_a23",airfield="land_ger_western_germany";
+    emptyArea(s,{start,sea,"land_gbr_london","land_gbr_southern_england"});
+    const auto guard=addUnit(s,"great_britain","destroyer",sea,"destroyer");
+    const auto patrol=addUnit(s,"great_britain","fighter",sea,"patrol");
+    s.units.at(patrol).gameFlags[mark::on_map]=1;
+    s.units.at(patrol).gameFlags[mark::map_range]=1;
+    const auto fighter=addUnit(s,"germany","fighter",airfield,"fighter");
+    const auto bomber=addUnit(s,"germany","strategic_bomber",airfield,"bomber");
+    const auto cruiser=addUnit(s,"germany","heavy_cruiser",start,"cruiser");
+    const auto transport=addUnit(s,"germany","naval_transport",start,"invasion");
+    const auto troops=addUnit(s,"germany","infantry",start,"land");
+    attachCargo(s,transport,troops);
+    startAtSea(s);
+    s.world["supply:sea:combat_movement:germany:"+start]=num(1);
+    Engine e(s,worldRules(),59);
+    play(e,"naval_start_move","germany",{{"unit",cruiser}});
+    if (shipsWait) play(e,"naval_force_add","germany",{{"unit",transport}});
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(A{start,sea}))) {
+        e.step(a);
+        break;
+    }
+    play(e,"naval_reaction_decline","great_britain");
+    if (shipsWait) {
+        play(e,"naval_screen_add","germany",{{"unit",cruiser}});
+        play(e,"naval_screen_confirm","germany");
+    }
+    // A fresh air attack engages the fighter even though it let the ships pass.
+    play(e,"naval_air_attack","germany",{{"unit",fighter},{"sea",sea}});
+    const auto& defenders=e.state().battles.begin()->second.defenders;
+    check(std::find(defenders.begin(),defenders.end(),patrol)!=defenders.end(),"A23 patrol missed the new air attack");
+    play(e,"air_screen_continue","germany",{{"unit",bomber}});
+    play(e,"end_phase");
+    auto restored=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    restored.setDiceTapeForTesting({1,12,12,12,12,12});
+    withdrawOrWin(restored,patrol);
+    const auto& after=restored.state();
+    check(!after.units.contains(patrol) && after.units.contains(guard),"A23 needed a surviving destroyer alone");
+    check(!shipsWait || after.units.at(transport).zone==zoneNumber(s,start),"Transport stayed with the destroyer");
+    const bool fly=!(shipsWait && together);
+    check(after.units.at(bomber).turnFlags.value(mark::air_screening_ready)==int(fly) &&
+          offered(restored,"air_bomb",bomber)==fly,"Wrong Q-074 release of waiting bomber");
+    if (fly) play(restored,"air_bomb","germany",{{"unit",bomber},{"target","setup_great_britain_land_gbr_london_major_factory_1"}});
+    else check(!after.units.at(bomber).turnFlags.value(mark::air_in_flight),"Blocked bomber stayed airborne");
+}
+
+void scrambleTiming(State s,bool immediate) {
+    const Id start="sea_a11",sea="sea_a23",base="land_gbr_london";
+    emptyArea(s,{start,sea,base,"land_gbr_southern_england"});
+    const auto fighter=addUnit(s,"great_britain","fighter",base,"london");
+    s.units.at(fighter).commitments.insert(MarkKey(mark::air_battle,"air_mission_1"));
+    const auto ship=addUnit(s,"germany","heavy_cruiser",start,"attack");
+    addUnit(s,"great_britain","destroyer",sea,"screen");
+    startAtSea(s);
+    s.world["supply:sea:combat_movement:germany:"+start]=num(1);
+    const auto invader=addUnit(s,"germany","infantry",base,"invader");
+    registerLandBattle(s,zoneNumber(s,base),nationNumber(s,"germany"),{invader},
+                       {{invader,zoneNumber(s,"land_gbr_southern_england")}});
+    Engine e(s,worldRules(),9);
+    sail(e,ship,{start,sea});
+    play(e,"end_phase");
+    e.setDiceTapeForTesting(std::vector<int>(12,12));
+    withdrawOrWin(e,"",fighter);
+    auto restored=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    const auto& plane=restored.state().units.at(fighter);
+    check(plane.turnFlags.value(mark::air_battle_turn)==int(s.clock.playerTurnSerial+1),"Fighter did not defend");
+    check(!restored.state().world.contains("scramble:"+fighter) &&
+          plane.zone==zoneNumber(s,immediate?base:sea) && bool(plane.turnFlags.value(mark::scrambled))!=immediate,
+          "Wrong return timing after scramble");
+    auto defended=restored.state();
+    defended.facilities.at("facility_gbr_london_airfield").damage=1;
+    AirRules{}.finishPhase(defended);
+    check(defended.units.at(fighter).zone==zoneNumber(s,base),"Battle damage destroyed a returning fighter");
+    play(restored,"land_begin_battle");
+    for (int i=0;i<12 && !restored.state().battles.empty();++i) {
+        check(!offered(restored,"air_defend",fighter) && !offered(restored,"air_scramble",fighter),
+              "A returned aircraft got a second defense");
+        if (offered(restored,"land_progress_battle")) play(restored,"land_progress_battle");
+        else if (offered(restored,"world_capital")) play(restored,"world_capital","great_britain");
+        else if (offered(restored,"land_keep_crew")) play(restored,"land_keep_crew");
+        else if (restored.state().chance) restored.resolveChance();
+        else throw std::runtime_error("London capture stalled "+restored.state().battles.begin()->second.stage+
+            (restored.legalActions().empty()?"":" "+restored.legalActions().front().kind));
+    }
+    check(restored.state().territories.at(zoneNumber(s,base)).possessor==nationNumber(s,"germany") &&
+          restored.state().units.contains(fighter)!=immediate,"Wrong fate of grounded aircraft in captured London");
+    auto fallen=restored.state();
+    AirRules{}.finishPhase(fallen);
+    check(!fallen.units.contains(fighter),"Scrambled fighter returned to captured London");
+}
+
+void controlledLanding(State s,bool separate,bool intercept=false) {
+    const Id start="sea_m1",approach="sea_m2",beach="land_tunisia";
+    const auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france");
+    const auto vichy=nationNumber(s,"vichy"),free=nationNumber(s,"free_france");
+    moveClock(s,0,0,Phase::Combat);
+    declareWar(s,germany,france,DeclarationMode::MajorPowerDeclaration);
+    changePossession(s,zoneNumber(s,"land_fra_paris"),germany,PossessionCause::Capture);
+    worldRules()->settle(s);
+    Engine succession(s,worldRules(),45);
+    while (succession.state().chance && succession.state().chance->purpose=="world_income") succession.resolveChance();
+    check(succession.state().chance && succession.state().chance->purpose=="world_french_surrender","Expected succession");
+    succession.setDiceTapeForTesting(std::vector<int>(succession.state().chance->dice.size(),9));
+    succession.resolveChance();
+    play(succession,"world_capital","free_france");
+    while (offered(succession,"world_french_stay")) play(succession,"world_french_stay");
+    s=succession.state();
+    emptyArea(s,{start,approach,beach});
+    s.territories.at(zoneNumber(s,beach)).possessor=free;
+    const auto guard=addUnit(s,"free_france","destroyer",approach,"watch");
+    if (intercept) addUnit(s,"free_france","submarine",approach,"hidden");
+    const auto cruiser=addUnit(s,"germany","heavy_cruiser",start,"cover");
+    const auto minorShip=addUnit(s,"vichy","destroyer",start,"armed");
+    const auto lift=addUnit(s,"vichy","naval_transport",start,"lift");
+    const auto troops=addUnit(s,"vichy","infantry",start,"troops");
+    attachCargo(s,lift,troops);
+    moveClock(s,5,0,Phase::CombatMovement);
+    s.world["supply:sea:combat_movement:germany:"+start]=num(1);
+    Engine e(s,worldRules(),12);
+    sail(e,cruiser,{start,approach});
+    if (intercept) play(e,"naval_reaction_decline","free_france");
+    const auto route=zoneNumbers(s,{start,approach});
+    check(!validateNavalRoute(e.state(),{{minorShip},route,true}).allowed,"Vichy attacked Germany’s sea target too");
+    check(validateNavalRoute(e.state(),{{lift},route,true}).allowed==separate,"Wrong Q-071 landing ruling");
+    if (!separate) return;
+    play(e,"naval_start_move","vichy",{{"unit",lift}});
+    play(e,"naval_route","vichy",{{"screened_by","germany"}});
+    if (intercept) play(e,"naval_reaction_decline","free_france");
+    check(waitingOnScreening(e.state(),lift) && !offered(e,"naval_start_move",lift) &&
+          e.state().battles.size()==1 && e.state().battles.begin()->second.attackers==std::vector<Id>{cruiser},
+          "Vichy joined the sea battle or did not wait");
+    play(e,"end_phase");
+    if (intercept) {
+        e.setDiceTapeForTesting({1,12,1,12});
+        play(e,"naval_begin_battle");
+        play(e,"naval_sub_decline","free_france");
+        for (int i=0;i<16 && !offered(e,"naval_reaction_engage");++i) {
+            if (e.state().chance) e.resolveChance();
+            else if (offered(e,"naval_take_casualty",guard)) play(e,"naval_take_casualty","",{{"unit",guard}});
+            else if (offered(e,"naval_progress_battle")) play(e,"naval_progress_battle");
+            else throw std::runtime_error("No submarine reaction after winning the naval screen");
+        }
+        auto saved=Engine::restore(s.definition,worldRules(),e.serialize());
+        play(saved,"naval_reaction_decline","free_france");
+        play(saved,"naval_declare_assault","",{{"transport",lift},{"zone",beach}});
+        play(e,"naval_reaction_engage","free_france");
+        check(e.state().battles.begin()->second.attacker==vichy,"Wrong fleet intercepted");
+        for (int i=0;i<18 && !e.state().battles.empty();++i) {
+            if (e.state().chance) e.resolveChance();
+            else if (offered(e,"naval_take_casualty",lift)) play(e,"naval_take_casualty","",{{"unit",lift}});
+            else if (offered(e,"naval_progress_battle")) play(e,"naval_progress_battle");
+            else throw std::runtime_error("Submarine failed to finish its reaction");
+        }
+        check(!e.state().units.contains(lift) && !e.state().units.contains(troops) && e.state().units.contains(cruiser),
+              "Interception hit the screening force or spared the transport");
+        return;
+    }
+    auto failed=e.clone();
+    failed.setDiceTapeForTesting({12,12});
+    withdrawOrWin(failed,guard);
+    for (const auto& id:{lift,troops})
+        check(failed.state().units.at(id).zone==route.front(),"Vichy stayed after Germany failed");
+    auto won=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    won.setDiceTapeForTesting({1,12});
+    withdrawOrWin(won,guard);
+    check(!won.state().units.contains(guard) && !waitingOnScreening(won.state(),lift) &&
+          !offered(won,"naval_start_move",lift),"Vichy gained movement from a German battle");
+    play(won,"naval_declare_assault","",{{"zone",beach},{"transport",lift},{"cargo",troops}});
+    check(won.state().battles.begin()->second.attacker==vichy,"Landing lost Vichy ownership");
+}
+
 void lateDeclaration(State s,bool inCombat,bool responds) {
     const auto german=nationNumber(s,"germany"),russia=nationNumber(s,"ussr"),france=nationNumber(s,"france");
     const auto ship=addUnit(s,"germany","heavy_cruiser",water,"german");
@@ -408,6 +639,18 @@ int main() {
         coastalEntry(s,true);
         optionalSailing(s,false);
         optionalSailing(loadWorld(directory,{{"naval_purpose","restricted"}}),true);
+        recoveryFlight(loadWorld(directory,{{"naval_purpose","restricted"}}),false);
+        recoveryFlight(loadWorld(directory,{{"naval_purpose","committed"}}),true);
+        controlledLanding(s,false);
+        auto partner=loadWorld(directory,{{"landing_screen","separate"}});
+        controlledLanding(partner,true);
+        controlledLanding(partner,true,true);
+        scrambleTiming(s,false);
+        scrambleTiming(loadWorld(directory,{{"scramble_return","battle"}}),true);
+        mixedScreen(s,true,false);
+        auto together=loadWorld(directory,{{"mixed_screen","together"}});
+        mixedScreen(together,true,true);
+        mixedScreen(together,false,true);
         screen(s);
         multipleScreens(s,true);
         multipleScreens(s,false);

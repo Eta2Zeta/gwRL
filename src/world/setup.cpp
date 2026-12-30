@@ -14,7 +14,8 @@ namespace {
 
 // Saves made before these choices existed already used these outcomes.
 // Only a differing choice needs to change the saved definition.
-const O implicitChoices{{"blocked_advance","lose"},{"delivered_upgrade","transfer"}};
+const O implicitChoices{{"blocked_advance","lose"},{"delivered_upgrade","transfer"},
+    {"landing_screen","own"},{"mixed_screen","separate"},{"scramble_return","phase"}};
 
 std::string bytes(const std::filesystem::path& path) {
     std::ifstream in(path, std::ios::binary);

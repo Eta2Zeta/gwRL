@@ -183,13 +183,18 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(meta.rulings.danish.note.related,"Q-047");
     assert.deepEqual(meta.rulings.danish.note.zones,["sea_a12","sea_a10","land_denmark"]);
     assert.match(meta.rulings.naval_purpose.note.body,/Carriers/);
+    assert.equal(meta.rulings.naval_purpose.note.related,"Q-076");
+    assert.deepEqual(meta.rulings.landing_screen.note.zones,["sea_m1","sea_m2","land_tunisia"]);
+    assert.deepEqual(meta.rulings.mixed_screen.note.zones,["sea_a23","land_gbr_london","land_gbr_southern_england"]);
+    assert.match(meta.rulings.scramble_return.note.body,/§10.4 p63/);
     assert.match(meta.rulings.blocked_advance.note.body,/Call to Arms lets Britain/);
     assert.equal(meta.rulings.blocked_advance.note.related,"RCL-028");
     assert.equal(meta.rulings.blocked_advance.note.status,"Open");
     assert.match(meta.rulings.delivered_upgrade.note.body,/Spanish Nationalists/);
     const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
     const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one",
-        delivered_upgrade:"expire",blocked_advance:"wait"}});
+        delivered_upgrade:"expire",blocked_advance:"wait",naval_purpose:"committed",mixed_screen:"together",
+        landing_screen:"separate",scramble_return:"battle"}});
     assert.equal(lobby.status,200);
     assert.equal(lobby.data.network,"online");
     assert.equal(lobby.data.external,"https://board.example");
@@ -208,6 +213,10 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(view.data.config.settings.australia,"separate");
     assert.equal(view.data.config.settings.delivered_upgrade,"expire");
     assert.equal(view.data.config.settings.blocked_advance,"wait");
+    assert.equal(view.data.config.settings.naval_purpose,"committed");
+    assert.equal(view.data.config.settings.mixed_screen,"together");
+    assert.equal(view.data.config.settings.landing_screen,"separate");
+    assert.equal(view.data.config.settings.scramble_return,"battle");
     const supply=(nation,zone,revision=1,key=first)=>call(local,"/api/supply",key,{nation,zone,revision},playerRoute);
     assert.equal((await supply("germany","sea_a12",1,null)).status,401);
     assert.equal((await supply("germany","land_iraq")).status,400);

@@ -12,7 +12,9 @@ a private host page and keeps this room’s saves on your Mac.
 
 1. Pick two to nine seats, assign the nations and review the
    [table choices](../../game_content/scenarios/world_1936/rulings.json).
-   Open a question or RCL number to read the [case and its status](../../game_content/rules/clarifications.md#issue-index).
+   Search **Table rulings** by topic or number. For example, type
+   **Q-047** or **RCL-118** and open the [Danish Straits case](../../game_content/rules/html/index.html#Q-047).
+   Clearing the search keeps your selections.
    The selected option governs the game even if the question is open.
    Three to six seats follow the printed chart. Additional players take
    the CCP, KMT and France in that order by default (RB §2.1 p18).
@@ -122,7 +124,7 @@ search technologies, units and facilities. Search by class, too.
 **Warships** includes submarines and excludes transports. **Surface Ships**
 includes transports and excludes submarines. **Surface Warships** excludes
 both (RB §0.2 pp7–8). Select your name and **Table rulings**
-to look up this game’s choices by topic or RCL number. A geography question
+to look up this game’s choices by topic, question or RCL number. A geography question
 links to the places in its example. Select **A12** to see the fleet, then
 open **Table rulings for A12** for the Danish Straits.
 
@@ -147,6 +149,8 @@ For a full game with purchases, diplomacy, invasions, air and sea combat,
 run `GWRL_ACTIVE_GAME=1 node --max-old-space-size=320 --test tests/world_playthrough.test.mjs`.
 Set `GWRL_TEST_SEATS` to change the default of six players or
 `GWRL_TEST_AUTOMATIC=1` to exercise automatic combat.
+Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
+choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` for two browsers
 behind a temporary local HTTPS proxy. It never opens a public tunnel.

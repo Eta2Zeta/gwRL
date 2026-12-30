@@ -152,7 +152,8 @@ function login(invite="",message="") {
 function ruleNote(item,locate=false){
     if(!item.note)return small(item.source);
     const {status,question,body,related}=item.note;
-    const note=details([item.source,related,status].filter(Boolean).join(" · "),el("p","",el("b","",question)),
+    const heading=item.follow_up?[item.source,status,related+" open"]:[item.source,related,status];
+    const note=details(heading.filter(Boolean).join(" · "),el("p","",el("b","",question)),
         ...body.split("\n\n").map(p=>el("p","",p)));
     if(locate && item.note.zones)
         note.append(el("div","tokens",...item.note.zones.map(z=>button(zone(z),()=>{
@@ -161,6 +162,32 @@ function ruleNote(item,locate=false){
         }))));
     note.className="ruleNote";
     return note;
+}
+
+function rulingSearch(rows,sections=[]){
+    const search=el("input");
+    search.type="search";
+    search.placeholder="Topic, question or RCL number";
+    search.setAttribute("aria-label","Filter table rulings");
+    search.onkeydown=e=>{if(e.key==="Enter")e.preventDefault();};
+    const status=el("small");
+    status.setAttribute("role","status");
+    const open=new Set();
+    let filtering=false;
+    search.oninput=()=>{
+        const q=search.value.toLowerCase().trim();
+        if(q && !filtering)for(const section of sections)if(section.open)open.add(section);
+        filtering=!!q;
+        for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);
+        for(const section of sections){
+            section.hidden=filtering && !rows.some(row=>!row.hidden && section.contains(row));
+            section.open=filtering?!section.hidden:open.has(section);
+        }
+        if(!q)open.clear();
+        const count=rows.filter(row=>!row.hidden).length;
+        status.textContent=!q?"":count?count+(count===1?" match":" matches"):"No matching rulings.";
+    };
+    return [search,status];
 }
 
 function newGame(l) {
@@ -189,22 +216,31 @@ function newGame(l) {
     const groups=new Map();
     for(const [id,item] of Object.entries(meta.rulings)){
         if(!groups.has(item.group))groups.set(item.group,[]);
-        const control=ruling(id,item.label,item.options);
+        const control=item.group==="Map"?ruling(id,item.label,item.options):
+            el("fieldset","choices",el("legend","",item.label),...Object.entries(item.options).map(([value,title])=>{
+                const radio=el("input");
+                radio.type="radio";radio.name=id;radio.value=value;radio.checked=settings[id]===value;
+                radio.onchange=()=>{if(radio.checked)settings[id]=value;};
+                return el("label","",radio,text(title));
+            }));
         groups.get(item.group).push(el("div","ruling",control,ruleNote(item)));
     }
     const quick=el("input");quick.type="checkbox";
     const start=el("button","primary","Create table and invitations");
     const error=el("small","muted");
+    const sections=Array.from(groups,([group,rows])=>group==="Map"?null:details(group,el("div","fields",...rows))).filter(Boolean);
+    const choices=details("Other table choices",el("p","muted","These apply only to this game."),...sections);
+    const islandRows=l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same"));
+    const islands=details("Individual island assignments",el("div","fields",...islandRows));
+    const [search,status]=rulingSearch([...groups.values()].flat().concat(islandRows),[islands,choices,...sections]);
     const form=el("form","",
         label("Players",seats),
         details("Assign nations",el("p","muted","The three Commonwealth treasuries share a player. The two-seat layout is a house arrangement."),mapping),
+        el("div","rulingSearch",label("Table rulings",search),status),
         el("div","fields",...groups.get("Map")),
-        details("Individual island assignments",el("div","fields",
-            ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")))),
+        islands,choices,
         el("div","",el("label","quickCombat",quick,"Resolve forced combat steps automatically"),
             small("Includes casualties with just one legal target. Stops for any choice or interruption. All rolls stay in the log.")),
-        details("Other table choices",el("p","muted","These apply to this save only. They leave map data and training unchanged."),
-            ...Array.from(groups,([group,controls])=>group==="Map"?null:details(group,el("div","fields",...controls)))),
         start,error);
     form.onsubmit=async ev=>{
         ev.preventDefault();start.disabled=true;error.textContent="Loading the full world…";
@@ -341,22 +377,11 @@ function savedRuling(id,item,settings,locate,place){
 
 function settingsView(config){
     const s=config.settings;
-    const search=el("input");
-    search.type="search";
-    search.placeholder="Topic, question or RCL number";
-    search.setAttribute("aria-label","Filter table rulings");
     const rows=[line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
         ...Object.entries(meta.rulings).flatMap(([id,item])=>[
             savedRuling(id,item,s,!!board && $("welcome").hidden),
             ...(id==="islands"?meta.islands.map(z=>line(zone(z),nationName(s[z]))):[])])];
-    const none=el("p","muted","No matching rulings.");
-    none.hidden=true;
-    search.oninput=()=>{
-        const q=search.value.toLowerCase().trim();
-        for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);
-        none.hidden=rows.some(row=>!row.hidden);
-    };
-    return el("div","tableRules",search,...rows,none);
+    return el("div","tableRules",...rulingSearch(rows),...rows);
 }
 async function poll(){
     if(polling)return;
@@ -561,6 +586,7 @@ function combatSummary(b) {
         if(list.length)box.append(forces(label,list));
     }
     if(b.amphibious_waiting?.length)box.append(forces("Aboard",b.amphibious_waiting));
+    if(b.waiting?.length)box.append(forces("Waiting for the screen",b.waiting));
     const id=snap.decisionBattle;
     if(id && snap.battles[id]===b) {
         const rolls=record.recent.flatMap(entry=>entry.events).filter(r=>r.battle===id &&

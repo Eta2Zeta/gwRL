@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include "game/air.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/position_facts.hpp"
 
@@ -251,6 +252,8 @@ public:
         if (!s.chance) nextIncrease(s);
         if (!s.chance && s.decisions.empty()) settleEvents(s);
         base->settle(s);
+        if (s.clock.phase==Phase::Combat && option(s,"scramble_return").asString()=="battle")
+            returnScrambledAircraft(s,true);
         if (!s.chance && s.decisions.empty() && s.battles.empty()) {
             if (recallExcessDiplomats(s)) return;
             reviewExpeditions(s);
