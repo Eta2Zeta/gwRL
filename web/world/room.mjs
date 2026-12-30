@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
@@ -59,7 +59,9 @@ export class Room {
         requireThat(typeof name==="string" && /^[a-zA-Z0-9_-]{1,48}$/.test(name), 400, "Use a short save name with letters, digits, dashes or underscores.");
         mkdirSync(folder, {recursive: true, mode: 0o700});
         this.name = name;
-        this.db = new DatabaseSync(join(folder, name + ".sqlite"));
+        const file=join(folder,name+".sqlite");
+        this.db=new DatabaseSync(file);
+        if (process.platform!=="win32") chmodSync(file,0o600);
         this.db.exec(`
             PRAGMA journal_mode=WAL;
             PRAGMA synchronous=FULL;

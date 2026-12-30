@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "node:http";
@@ -33,6 +33,8 @@ test("Only player invitations reach the public origin and a seat is claimed once
     t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
     const {local}=app, admin=app.adminURL.split("=")[1];
     const playerRoute={Host:"board.example",Origin:"https://board.example"};
+    assert.equal((await call(local,"/api/info",null,null,playerRoute)).data.hostAvailable,false);
+    assert.equal((await call(local,"/api/info")).data.hostAvailable,true);
     assert.equal((await call(local,"/api/lobby",admin,null,playerRoute)).status,401);
     assert.equal((await call(local,"/api/lobby",admin,null,{"X-Forwarded-For":"127.0.0.1"})).status,401);
     assert.equal((await call(local,"/api/state")).status,401);
@@ -49,6 +51,8 @@ test("Only player invitations reach the public origin and a seat is claimed once
     const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
     const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one"}});
     assert.equal(lobby.status,200);
+    assert.equal(lobby.data.network,"online");
+    assert.equal(lobby.data.external,"https://board.example");
     const invitation=lobby.data.players[0].invite;
     const claim=await call(local,"/api/claim",null,{invite:invitation,name:"Anna"},playerRoute);
     assert.equal(claim.data.seat,1);
@@ -82,6 +86,11 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.deepEqual(replies.map(x=>x.status).sort(),[200,409]);
     const die=replies.find(x=>x.status===200).data.events[0];
     assert.equal(die.kind,"roll");
+    assert.equal(die.technology,research.params.technology);
+    assert.equal(die.high,true);
+    assert.equal(die.stage,1);
+    assert.equal(die.threshold,meta.tech[die.technology].thresholds[0]);
+    assert.equal(die.values[0],die.faces[0].at(-1));
     assert(die.faces[0][0]>=1 && die.faces[0][0]<=12);
     const journal=(await call(local,"/api/journal",first)).data;
     assert.equal(journal.length,1);
@@ -91,6 +100,43 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/state",first)).status,401);
     const again=await call(local,"/api/claim",null,{invite:replacement.data.players[0].invite,name:"Anna"});
     assert.equal((await call(local,"/api/state",again.data.key)).data.revision,2);
+});
+
+test("A local tunnel stand-in reports pending, ready and disconnected without exposing host commands",{
+    ...options,skip:process.platform==="win32",
+},async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-tunnel-"));
+    const executable=join(folder,"cloudflared");
+    // The child only emits a local test address. No tunnel or DNS request is made.
+    writeFileSync(executable,`#!${process.execPath}
+const send=()=>process.stderr.write("https://friends-table.trycloudflare.com");
+process.stderr.write("starting");
+setTimeout(send,900);
+setTimeout(()=>process.exit(0),4800);
+`,{mode:0o700});
+    const oldPath=process.env.PATH;
+    process.env.PATH=folder;
+    let app;
+    try {app=await serve({folder,port:0,tunnel:true});}
+    finally {process.env.PATH=oldPath;}
+    t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
+    const key=app.room.hostKey;
+    const lobby=async()=> (await call(app.local,"/api/lobby",key)).data;
+    const first=await lobby();
+    assert.equal(first.network,"starting");
+    assert(!first.external);
+    if (process.platform!=="win32") assert.equal(statSync(join(folder,"world.sqlite")).mode&0o777,0o600);
+    let epoch=0;
+    for (const state of ["online","offline"]) {
+        const response=await call(app.local,"/api/status?revision=0&epoch="+epoch,key);
+        assert.equal(response.status,200);
+        epoch=response.data.epoch;
+        const result=await lobby();
+        assert.equal(result.network,state);
+        assert.equal(result.external,state==="online"?"https://friends-table.trycloudflare.com":"");
+        assert.equal((await call(app.local,"/api/lobby",key,null,{Host:"friends-table.trycloudflare.com"})).status,
+            state==="online"?401:421);
+    }
 });
 
 test("Treaty consent crosses seats. Restart restores both players and their exact decision",options,async t=>{

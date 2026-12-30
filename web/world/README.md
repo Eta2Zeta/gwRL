@@ -17,6 +17,7 @@ a private host page and keeps this room’s saves on your Mac.
 2. Select **Create table and invitations**. In online mode, wait for the
    remote address. Send each person their own **Copy invite** link. Keep the
    host URL private. Use **Join here** to take your own seat in another tab.
+   **Copy local link** works only on the host computer.
 3. A link works once. The browser remembers the seat on that address.
    **Replace link** disconnects that seat and creates a new invitation.
    This also works if the browser or public address changes.
@@ -58,8 +59,9 @@ If a different alliance declares war, each eligible nation in the active
 alliance gets a separate chance to declare first (RB §5.1 p35).
 For a joint defense, each affected player can accept or dispute a casualty
 proposal. A disputed choice goes to the high roller (RB §§0.3–0.4 pp8–9).
-The engine rolls the dice on the host’s Mac. **Log** records the orders and results. **Score**
-shows victory cities and each objective.
+The engine rolls the dice on the host’s Mac. **Log** records orders, research
+results and the firing units, thresholds and rolls in combat. **Score** shows
+victory cities and each objective.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Back up the file after stopping the host.
@@ -70,5 +72,9 @@ position or supplies dice.
 
 Run `node --test tests/world_room.test.mjs` after building the executable.
 Set `GWRL_LONG_GAME=1` to include the six-seat game through final scoring.
+With Playwright, Chromium and OpenSSL installed, run
+`GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` for two browsers
+behind a temporary local HTTPS proxy. It never opens a public tunnel.
+Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.
 The [China training campaign](../../studies/campaign/README.md) and its
 [viewer](../campaign_viewer/README.md) have separate launch commands.

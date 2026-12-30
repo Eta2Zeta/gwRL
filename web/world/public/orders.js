@@ -95,7 +95,7 @@ export function describe(meta,state,action) {
     const subject=state.units[p.unit]||state.units[p.cargo]||state.units[p.transport];
     const fac=state.facilities[p.facility],project=state.construction[p.project];
     const type=a.type||p.type||subject?.type||project?.type;
-    const battle=state.battles[p.battle];
+    const battle=state.battles[p.battle||p.plan];
     const start=path[0]||subject?.zone||fac?.zone||project?.site;
     const end=path.at(-1)||p.zone||p.destination||p.sea||battle?.zone||p.target;
     const related=new Set([start,end,p.border,p.border2,fac?.zone,...path,...(Array.isArray(p.zones)?p.zones:[])].filter(id=>meta.zones[id]));
@@ -117,6 +117,14 @@ export function describe(meta,state,action) {
         const target=meta.tech[p.technology]?.thresholds[level];
         detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
         if(target)cost=(state.highResearch?"≥ ":"≤ ")+target+" / 12";
+    }else if(["air_choose_casualty","land_take_casualty","naval_take_casualty","naval_shore_casualty","world_raid_casualty"].includes(k)){
+        const damaged=subject?.hitsLeft>1;
+        title=(damaged?"Damage ":p.targeted?"Target ":"Lose ")+what(meta,type);
+        if(subject)detail.push(power(meta,subject.owner));
+        if(battle)detail.push(fmt(battle.zone));
+        if(damaged)detail.push(subject.hitsLeft-1+" hit"+(subject.hitsLeft===2?"":"s")+" left");
+        else if(subject?.cargo?.length)detail.push("Carrying "+subject.cargo.map(fmt).join(", "));
+        if(p.targeted)detail.push("Target selection");
     }else if(k==="world_propose_overlord"){
         title="Operation Overlord · "+fmt(p.zone);
         detail.push("Invite the British Commonwealth to a joint landing");
@@ -207,6 +215,7 @@ export function describe(meta,state,action) {
         title+=" "+fmt(p.target);
     }else{
         if(type)title+=" · "+what(meta,type);
+        if(p.plan && battle?.zone)detail.push(fmt(battle.zone));
         if(path.length)detail.push(fmt(path));
         else if(start)detail.push(fmt(start));
         for (const [key,v]of Object.entries(p)){
@@ -217,7 +226,7 @@ export function describe(meta,state,action) {
                 detail.push(what(meta,fac.type));continue;
             }
             if (key==="battle" && !battle)continue;
-            if(["row","port_order","selected","declined"].includes(key))continue;
+            if(["row","port_order","selected","declined","plan"].includes(key))continue;
             const val=fmt(v);
             if(!val || detail.includes(val))continue;
             detail.push(["zone","target","destination","technology","treaty","beneficiary","battle","recipient","sea","objective"].includes(key)?val:pretty(key)+" "+val);

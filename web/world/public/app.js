@@ -111,7 +111,8 @@ function newGame(l) {
     for(const [id,item] of Object.entries(meta.rulings)){
         if(!groups.has(item.group))groups.set(item.group,[]);
         const control=ruling(id,item.label,item.options);
-        control.append(small(item.source));
+        const unresolved=["islands","australia"].includes(id);
+        control.append(small((unresolved?"Awaiting developer ruling · ":"")+item.source));
         groups.get(item.group).push(control);
     }
     const start=el("button","primary","Create table and invitations");
@@ -155,8 +156,13 @@ async function copy(value,container) {
 
 function updateLobby(){
     if (!$("players")) return;
-    const {players,config,external,local}=lobby;
-    $("address").textContent=external?"Remote invitations are ready. The server runs on this Mac.":"Local play only. For remote invitations, start this room with --online or --origin.";
+    const {players,config,external,local,network}=lobby;
+    const remote=network!=="local";
+    $("address").textContent=external?"Player address · "+external:
+        network==="starting"?"Connecting to Cloudflare… Remote invitations will unlock when an address is ready.":
+        network==="offline"?"The tunnel closed. Restart this room in online mode, then replace any links that used the old address.":
+        "Local play only. Relaunch this room in online mode to invite other computers.";
+    empty($("copyLink"));
     empty($("players"),...players.map(p=>{
         const countries=Object.keys(config.seats).filter(k=>config.seats[k]===p.id);
         const intro=el("div","grow",el("h3","",p.name||"Seat "+p.id),
@@ -166,7 +172,9 @@ function updateLobby(){
             const link=(external||local)+"/#join="+p.invite;
             const localLink=local+"/#join="+p.invite;
             const own=el("a","","Join here");own.href=localLink;own.target="_blank";own.rel="noopener";
-            row.append(own,button("Copy invite",()=>copy(link,$("copyLink"))));
+            const copyInvite=button(remote?"Copy invite":"Copy local link",()=>copy(link,$("copyLink")));
+            copyInvite.disabled=remote&&!external;
+            row.append(own,copyInvite);
         } else {
             row.append(text(p.online?"Online":"Away",p.online?"online":"muted"),
                 button("Replace link",()=>dialog(el("h2","","Replace seat "+p.id+"?"),
@@ -209,8 +217,12 @@ async function poll(){
             if(record)renderTicker();
         } catch(e) {
             if(e.status===401){
-                sessionStorage.removeItem(stateKey());localStorage.removeItem(stateKey());
-                key=null;closeDialog();login("","Your previous link is inactive. Request a new invitation.");break;
+                if (localStorage.getItem(stateKey())===key) localStorage.removeItem(stateKey());
+                sessionStorage.removeItem(stateKey());
+                if (host) sessionStorage.removeItem("world."+info.room+".admin");
+                const expired=host?"Reopen the host page from the launcher.":"Your previous link is inactive. Request a new invitation.";
+                key=null;host=false;record=null;snap=null;orders=[];lobby=null;
+                closeDialog();login("",expired);break;
             }
             online=false;
             if(record)renderTicker();
@@ -234,7 +246,7 @@ async function openTable(){
 
 async function refresh(first=false) {
     const data=await api("state");
-    if(record && record.revision>data.revision)return;
+    if(!key || (record && record.revision>data.revision))return;
     const previous=snap,wasCurrent=record?.actingSeat;
     const researchChanged=record?.offers.some(a=>a.kind==="economy_finish_research") &&
         !data.offers.some(a=>a.kind==="economy_finish_research");
@@ -245,21 +257,98 @@ async function refresh(first=false) {
     if(first||!previous)roster=data.players;
     loginName=host?"Host":who(record.seat);
     const mine=new Set(Object.entries(record.config.seats).filter(([,v])=>v===record.seat).map(([k])=>k));
+    for(const [name,n] of Object.entries(snap.nations))
+        if(mine.has(n.defender || n.controller))mine.add(name);
     board.update(snap,mine);
     if(first || !previous)board.active();
     const handoff=previous&&(previous.turn!==snap.turn || previous.date!==snap.date);
-    if(handoff || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
+    if(first || handoff || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
         category="";payer="";query="";seatFilter=null;
-        if(handoff||snap.prompt||snap.terminal){selected=null;board.focus(null);}
+        if(first||handoff||snap.prompt||snap.terminal){selected=null;board.focus(null);}
         if(handoff && record.actingSeat===record.seat)board.active();
         if (record.actingSeat===record.seat || snap.prompt || first)tab=record.seat?"Orders":"Nations";
         if (snap.terminal)tab="Score";
         $("pane").scrollTop=0;
     }
     orders=record.offers.map(a=>describe(meta,snap,a));
+    const focus=decisionZone();
+    if (focus && (first || snap.prompt!==previous?.prompt || snap.decisionBattle!==previous?.decisionBattle ||
+        record.actingSeat!==wasCurrent)) board.center(focus);
     render();
 }
 
+
+function decisionZone() {
+    const battle=snap.battles[snap.decisionBattle];
+    if(battle && !battle.plan)return battle.zone;
+    if(!snap.prompt || !orders.length)return null;
+    const only=new Set(orders.map(o=>o.action.params.sea||o.start||o.end));
+    const first=only.values().next().value;
+    if(only.size===1 && meta.zones[first])return first;
+    return battle?.zone;
+}
+
+const decisions={
+    land_casualty:"Choose a casualty",naval_casualty:"Choose a ship or aircraft",
+    air_casualty:"Choose an aircraft",land_retreat_or_continue:"Continue or retreat?",
+    air_landing:"Land aircraft",air_scramble:"Scramble aircraft?",air_ground_or_defend:"Commit aircraft?",
+    land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
+    naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
+    naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
+    naval_entry_intent:"Declare war on entry?",naval_entry_response:"React to fleet entry",
+    naval_screening_continuation:"Continue sailing?",politics_declaration_priority:"Declare first?",
+    world_home_fleet:"Place the captured ship",world_vichy_fleet:"Place a Vichy ship",
+    world_allied_exit:"Withdraw from French territory",world_axis_exit:"Withdraw from Vichy",
+    world_resistance:"Place resistance militia",world_relocation:"Choose a capital",
+    world_controller:"Transfer control",world_leave_port:"Leave port",
+};
+
+function decisionHint(prompt) {
+    if (prompt.endsWith("_casualty")) return orders.some(o=>o.action.params.targeted)?
+        "Target selection. Choose which enemy unit takes the hit.":"Choose which unit takes this hit.";
+    return ({
+        naval_force_selection:"Add ships, then choose a route. You can still cancel.",
+        naval_screening_force:"Only the selected ships fight. The rest wait for the sea to clear.",
+        land_port_crew:"A lost militia leaves the ship in port until its crew is replaced.",
+        naval_evacuation_flight:"Each aircraft can fight only one of these battles.",
+        air_landing:"Choose a landing within your remaining range.",
+        politics_declaration_priority:"Declare war first or pass priority to the next nation.",
+    })[prompt] || "Select an order to review it before confirming.";
+}
+function forceText(ids) {
+    const totals=new Map();
+    for(const id of ids) {
+        const u=snap.units[id];
+        if(!u)continue;
+        const label=piece(u.type)+(u.damage?" (damaged)":"");
+        totals.set(label,(totals.get(label)||0)+1);
+    }
+    return Array.from(totals,([name,n])=>n>1?n+" × "+name:name).join(", ");
+}
+function combatSummary(b) {
+    const who=b.invasion ? b.cargo : b.attackers;
+    const dead=new Set([...(b.pending_dead||[]),...(b.naval_pending_dead||[]),...(b.retreated_units||[])]);
+    const present=id=>!dead.has(id) && !b.naval_excluded?.[id] && !b.grounded?.[id];
+    const title=[zone(b.zone),b.round?"Round "+b.round:null,b.surprise?"Surprise attack":null,
+        b.landing?"Landing":null,b.airborne?"Airborne":null,b.attrition?"Attrition":null,
+        b.context==="port_attack"?"Port attack":null].filter(Boolean).join(" · ");
+    const box=el("div","battleBox",el("div","spread",el("b","",title),
+        button("Locate",()=>{if($("dialog").open)closeDialog();board.center(b.zone);},"quiet")));
+    if(b.plan) {
+        const screening=b.screening || [];
+        const ships=b.fleet || b.selected || b.attackers;
+        box.append(small((screening.length?"Screening · ":"Selected · ")+(forceText(screening.length?screening:ships)||"None")));
+        if(screening.length)box.append(small("Continuing · "+(forceText(ships.filter(id=>!screening.includes(id)))||"None")));
+        if(b.path)box.append(small(b.path.map(zone).join(" → ")));
+        return box;
+    }
+    for (const [label,ids] of [["Attack",who],["Defense",b.defenders]]) {
+        const list=ids?.filter(present)||[];
+        if(list.length)box.append(small(label+" · "+forceText(list)));
+    }
+    if(b.amphibious_waiting?.length)box.append(small("Aboard · "+forceText(b.amphibious_waiting)));
+    return box;
+}
 
 function inspect(id,move=true) {
     if(!meta.zones[id])return;
@@ -304,12 +393,13 @@ function render() {
             text(title,"longTitle"),text(shortPhases[i],"shortTitle"));
         return item;
     }));
-    const head=snap.terminal?pretty(snap.score.winner)+" wins":snap.prompt?pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
+    const head=snap.terminal?pretty(snap.score.winner)+" wins":snap.prompt?
+        decisions[snap.prompt]||pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
     const status=snap.terminal?"Game over":(yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
     const instruction=snap.terminal?"Final scores are recorded.":snap.prompt?
-        (yourTurn?"Choose how to resolve this decision.":"Waiting for "+who(record.actingSeat)+"."):
+        (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
     empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
     const tabs=["Orders","Zone","Nations","Score","Log"];
@@ -382,6 +472,11 @@ function renderOrders(){
         return !query || order.query.includes(query.trim().toLowerCase());
     });
     empty(pane);
+    const b=snap.battles[snap.decisionBattle];
+    if(b)pane.append(combatSummary(b));
+    const due=Object.keys(snap.world).filter(key=>key.startsWith("landing_due:"));
+    if (due.length && snap.actor==="japan" && snap.phase==="combat_movement")
+        pane.append(el("div","note","Declare the surprise landing first · "+[...new Set(due.map(id=>zone(snap.world[id])))].join(", ")));
     if (!visible.length){
         pane.append(el("div","box",el("h3","","No matching orders"),
             el("p","muted",selected||query||category||payer?"Clear the filters to see every option.":record.actingSeat!==record.seat?
@@ -413,7 +508,9 @@ function renderOrders(){
             for(const matches of chunk) {
                 const o=matches[0],a=o.action;
                 const order=button("",()=>confirmOrder(o,matches),"order");
-                const note=(a.nation!==snap.turn||a.interrupt?o.label+(o.note?" · ":""):"")+o.note;
+                order.dataset.order=a.kind;
+                const includeName=(a.nation!==snap.turn||a.interrupt) && !o.note.startsWith(o.label+" · ");
+                const note=(includeName?o.label+(o.note?" · ":""):"")+o.note;
                 empty(order,el("span","",el("b","",o.title),note?small(note):null),
                     matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(o.cost,"cost"):null);
                 order.onmouseenter=order.onfocus=()=>board.preview(o.route);
@@ -443,15 +540,18 @@ function confirmOrder(order,all=[order]) {
     let chosen=order;
     const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","",title)];
     if(note)parts.push(el("p","",note));
+    const combat=snap.battles[a.params.battle];
+    if (combat && !snap.prompt) parts.push(combatSummary(combat));
     if(order.cost)parts.push(line("Price or roll",order.cost));
     if(a.type && a.cost)parts.push(line("Treasury after payment",String(snap.nations[a.nation].cash-a.cost[0])+" IPP"));
-    if(a.kind==="movement_route") {
+    if(["movement_route","naval_declare_assault","air_assault"].includes(a.kind)) {
+        const actor=snap.units[a.params.unit||a.params.transport]?.owner || a.nation;
         const owner=snap.land[order.end]?.owner;
         const target=meta.zones[order.end];
         const from=order.route.at(-2);
         const crossing=meta.zones[from]?.neighbors.find(n=>n[0]===order.end);
-        if(owner && owner!==a.nation && !snap.nations[a.nation].friends.includes(owner) &&
-             !snap.nations[a.nation].enemies.includes(owner) && a.params.combat)
+        if(owner && owner!==actor && !snap.nations[actor].friends.includes(owner) &&
+             !snap.nations[actor].enemies.includes(owner) && a.params.combat!==false)
             parts.push(el("div","note","This move may start a war with "+nationName(owner)+"."));
         if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
     }
@@ -477,10 +577,12 @@ async function submit(order,revision,control) {
     pending=true;control.disabled=true;
     try {
         const result=await api("order",{revision,index:order.action.index});
+        online=true;
         closeDialog();
         await refresh();
-        const rolls=result.events.flatMap(event=>event.faces?.flat()||[]);
-        notify(rolls.length?"Rolled "+rolls.join(", "):"Order recorded.");
+        const count=result.events.length;
+        if(count)notify(rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
+        else notify("Order recorded.");
     } catch(e) {
         closeDialog();notify(e.message,true);
         try {await refresh();}catch{}
@@ -516,8 +618,8 @@ function zonePane(){
     for(const {u,ids} of stacks.values()){
         const row=button("",()=>showOrders(k,ids),"stack");
         const port=snap.facilities[u.port];
-        const stats=meta.units[u.type]?.stats?.[u.damage||0];
-        const detail=[nationName(u.owner),"Move "+u.move,stats?"A "+(stats.attack??"–")+" / D "+(stats.defense??"–"):"",
+        const detail=[nationName(u.owner),"Move "+u.move,"A "+(u.attack??"–")+" / D "+(u.defense??"–"),
+            u.skeleton?"Skeleton crew":"",snap.world["landing_due:"+ids[0]]?"Surprise landing required":"",
             u.escort?"Escort":"",u.raider?"Raider":"",u.patrol?"Maritime air patrol":"",u.submerged?"Submerged":"",
             snap.world["raid_order:"+ids[0]]?"Raiding convoy":"",
             snap.world["overlord_unit:"+ids[0]]?"Operation Overlord":"",
@@ -629,13 +731,39 @@ function scorePane(){
             text(entry.points+" / "+entry.possible,"badge")));
     }
 }
+function rollLabel(roll){
+    const values=roll.values || roll.faces.map(f=>f.at(-1));
+    if(roll.technology){
+        const success=roll.high?values[0]>=roll.threshold:values[0]<=roll.threshold;
+        return piece(roll.technology)+" · "+values[0]+" · "+(success?"Stage "+roll.stage+" reached":"No advance");
+    }
+    if(roll.fire){
+        const count=roll.fire.filter((shot,i)=>values[i]<=shot.threshold+(shot.asw_sub_bonus||0)).length;
+        const shooters=[...new Set(roll.fire.map(shot=>shot.nation))];
+        return (shooters.length===1 && shooters[0]?nationName(shooters[0]):zone(roll.zone))+
+            " · "+count+" "+(count===1?"hit":"hits")+" on "+roll.fire.length+(roll.fire.length===1?" die":" dice");
+    }
+    return pretty(roll.purpose.replace(/^world_/,"").split(":")[0])+" · "+values.slice(0,8).join(", ")+(values.length>8?"…":"");
+}
+
+function firingLine(shot,value){
+    const result=value<=shot.threshold?"Hit":shot.low_morale&&value>=10?"Low morale":
+        shot.asw_sub_bonus && value<=shot.threshold+shot.asw_sub_bonus?"Submarine hit":"Miss";
+    const source=[shot.nation?nationName(shot.nation):null,shot.type?piece(shot.type):null].filter(Boolean).join(" · ");
+    return el("div","shot",text(source),text(value+" vs "+shot.threshold,"dice"),text(result,result==="Hit"?"hit":"muted"));
+}
+
 function logPane(){
     const pane=$("pane");empty(pane);
     const add=rows=>{
         for(const r of rows){
             const box=el("div","event",small("#"+r.revision+" · "+dateLabel(r.date)+" · "+(r.name||who(r.seat))),el("p","",summarize(meta,snap,r)));
             for (const roll of r.events) {
-                box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
+                if(roll.fire){
+                    box.append(el("b","fireHead",rollLabel(roll)));
+                    roll.fire.forEach((shot,i)=>box.append(firingLine(shot,roll.values[i])));
+                }else if(roll.technology)box.append(small(rollLabel(roll)));
+                else box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
                     ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
                 if (roll.interdiction) {
                     const hits=roll.interdiction.filter((r,i)=>roll.faces[i][0]<=r.target);
@@ -711,11 +839,20 @@ function controls(){
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
 }
 
+// A new invitation can be opened in a tab that already has this same page.
+window.addEventListener("hashchange",()=>{
+    const params=new URLSearchParams(location.hash.slice(1));
+    if (params.has("join") || params.has("host")) location.reload();
+});
 async function boot(){
     const params=new URLSearchParams(location.hash.slice(1));
     const invite=params.get("join");
     const hostToken=params.get("host");
     info=await api("info",null,"");
+    if(hostToken && !info.hostAvailable) {
+        history.replaceState(null,"",location.pathname);
+        login("","Host controls are only available on the host computer.");return;
+    }
     if(hostToken){
         sessionStorage.setItem("world."+info.room+".admin",hostToken);
         history.replaceState(null,"",location.pathname);

@@ -36,7 +36,8 @@ export class Board {
     update(snapshot,myPowers) {
         this.state=snapshot;this.myPowers=myPowers;
         this.totals=new Map();
-        this.war=new Set(Object.values(snapshot.battles).map(b=>b.zone));
+        this.war=new Set(Object.values(snapshot.battles).filter(b=>!b.plan).map(b=>b.zone));
+        this.contested=snapshot.battles[snapshot.decisionBattle]?.zone;
         for (const unit of Object.values(snapshot.units)) {
             const place=this.totals.get(unit.zone) || {};
             place[unit.owner]=(place[unit.owner]||0)+1;
@@ -71,7 +72,7 @@ export class Board {
     active() {
         const who=this.state.actor,home=this.state.nations[who]?.capital;
         const first=Object.keys(this.state.land).find(z=>this.state.land[z].owner===who);
-        this.center(home || first || Object.values(this.state.units).find(u=>u.owner===who)?.zone,true);
+        this.center(this.contested || home || first || Object.values(this.state.units).find(u=>u.owner===who)?.zone,true);
     }
     zoom(factor,x=this.w/2,y=this.h/2) {
         const next=clamp(this.scale*factor,this.minScale,2.1);
@@ -195,8 +196,9 @@ export class Board {
                         }
                     }
                 }
-                if (selected || pointed || arrow || (!dot && (this.options.names || !drawArt) && (s>.29 || major || own)))
-                    labels.push({x,y:y+r+12,name:z.name,primary:selected||pointed||arrow,major});
+                const focus=id===this.contested;
+                if (selected || pointed || arrow || focus || (!dot && (this.options.names || !drawArt) && (s>.29 || major || own)))
+                    labels.push({x,y:y+r+12,name:z.name,primary:selected||pointed||arrow||focus,major});
             }
         }
         // Primary labels win collisions. Overlays never change a click target.

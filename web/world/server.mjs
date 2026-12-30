@@ -104,7 +104,9 @@ function send(req,res,contents,type="application/json",code=200) {
 
 export async function serve({folder=defaultFolder, name="world",port=8341,publicOrigin="", tunnel=false}={}) {
     if (!engineFile) throw new Error("Build world_engine before starting a room.");
+    if (tunnel && publicOrigin) throw new RoomError(400,"Choose one public address.");
     let external=publicOrigin?namedOrigin(publicOrigin):"";
+    let network=tunnel?"starting":external?"online":"local";
     const room=new Room(folder,name);
     try { await room.init(); } catch (error) { await room.close(); throw error; }
     const board = ["output/world/board.webp","game_content/maps/gw36map_full.png"]
@@ -112,6 +114,7 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
     const maps=publicMetadata();
     maps.board=Boolean(board);
     let local="",tunnelProcess;
+    const invitations=data=>({...data,external,local,network});
     const limits=new Map(),waiting=new Set();
     let epoch=0;
     const changed=()=>{epoch++;for (const wake of [...waiting]) wake();};
@@ -137,14 +140,15 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
             const file=files.get(path);
             return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
         }
-        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config)});
+        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote});
         if (path==="/api/claim" && !get) {
             const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
-            const now=Date.now();
-            if (limits.size>500) for (const [addr,r] of limits) if (r.until<now) limits.delete(addr);
-            const current=limits.get(address);
-            if (current && current.until>now && current.attempts>=12) fail(429,"Too many attempts. Wait a minute.");
             const params=await body(req);
+            const now=Date.now();
+            if (limits.size>=500) for (const [addr,r] of limits) if (r.until<=now) limits.delete(addr);
+            const current=limits.get(address);
+            if ((!current && limits.size>=500) || (current && current.until>now && current.attempts>=12))
+                fail(429,"Too many attempts. Wait a minute.");
             try {
                 const result=room.claim(params);
                 changed();
@@ -193,18 +197,18 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
             return reply(result);
         }
         if (seat!==0) fail(403,"Only the local host can manage the room.");
-        if (get && path==="/api/lobby") return reply({...room.lobby(),external,local});
+        if (get && path==="/api/lobby") return reply(invitations(room.lobby()));
         if (!get && path==="/api/start") {
             const params=await body(req);
             const result=await room.exclusive(()=>room.start(params));
             changed();
-            return reply({...result,external,local});
+            return reply(invitations(result));
         }
         if (!get && path==="/api/rotate") {
             const {id}=await body(req);
             const result=await room.exclusive(()=>room.rotate(id));
             changed();
-            return reply({...result,external,local});
+            return reply(invitations(result));
         }
         fail(404,"Not found.");
     }
@@ -230,17 +234,22 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
     if(tunnel) {
         tunnelProcess=spawn("cloudflared",["tunnel","--no-autoupdate","--url",local],{stdio:["ignore","ignore","pipe"]});
         let diagnostic="";
+        const unavailable=()=>{
+            network="offline";external="";changed();
+            console.log("Remote invitations unavailable. Local saves are intact.");
+        };
         tunnelProcess.stderr.on("data",chunk=>{
             diagnostic=(diagnostic+chunk.toString()).slice(-4000);
             const address=diagnostic.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
             if(address && external!==address[0]){
                 external=namedOrigin(address[0]);
+                network="online";
                 console.log("Player address",external);
                 changed();
             }
         });
-        tunnelProcess.on("error",()=>console.error("Could not run cloudflared. The local room stays open."));
-        tunnelProcess.on("exit",()=>{external="";changed();console.log("Tunnel closed. Local saves are intact.");});
+        tunnelProcess.on("error",unavailable);
+        tunnelProcess.on("exit",unavailable);
     }
     return {server,room,local,adminURL:local+"/#host="+room.hostKey,close:async()=>{
         tunnelProcess?.kill();

@@ -50,6 +50,12 @@ V snapshot(const Engine& e) {
         O row{{"owner",nationName(s,u.owner)},{"zone",zoneName(s,u.zone)},{"type",unitTypeName(s,u.type)},
               {"move",num(u.movementRemaining.value_or(0))}};
         if(u.damage) row["damage"]=num(u.damage);
+        const auto stats=catalogStats(s,u.type,u.damage,u.owner,u.zone);
+        row["attack"]=stats.attack?num(*stats.attack):V(nullptr);
+        row["defense"]=stats.defense?num(*stats.defense):V(nullptr);
+        row["hitsLeft"]=num(s.definition->catalog->unit(u.type).maxHits-u.damage);
+        if (u.gameFlags.value(mark::skeleton_crew_until_own_turn) || u.gameFlags.value(mark::skeleton_crew))
+            row["skeleton"]=true;
         if(escorting(u)) row["escort"]=true;
         if(u.gameFlags.value(mark::raider)) row["raider"]=true;
         if(u.gameFlags.value(mark::on_map)) row["patrol"]=true;
@@ -83,8 +89,25 @@ V snapshot(const Engine& e) {
         A attacking,defending;
         for (const auto& u:b.attackers) attacking.emplace_back(u);
         for (const auto& u:b.defenders) defending.emplace_back(u);
-        battles[id]=O{{"zone",zoneName(s,b.zone)},{"stage",b.stage},{"attacker",nationName(s,b.attacker)},
+        O battle{{"zone",zoneName(s,b.zone)},{"stage",b.stage},{"attacker",nationName(s,b.attacker)},
             {"defender",nationName(s,b.defender)},{"attackers",attacking},{"defenders",defending}};
+        for (const auto& k:{"round","context","target_kind","facility","sea","rolling_phase","result","selected",
+                           "screening","pending_dead","naval_pending_dead","grounded","retreated_units",
+                           "amphibious_waiting","cargo","bombarding","naval_excluded","air_landing_queue"})
+            if (const auto* v=b.data.find(k)) battle[k]=*v;
+        if (b.flags.value(mark::naval_movement_plan)) battle["plan"]=true;
+        if (b.flags.value(mark::amphibious_preparation)) battle["invasion"]=true;
+        if (b.flags.value(mark::air_mission)) battle["raid"]=true;
+        if (b.flags.value(mark::japanese_surprise_attack)) battle["surprise"]=true;
+        if (b.flags.value(mark::amphibious_assault)) battle["landing"]=true;
+        if (b.flags.value(mark::airborne_assault)) battle["airborne"]=true;
+        if (b.flags.value(mark::attrition)) battle["attrition"]=true;
+        if (const auto* r=b.data.find("request")) {
+            battle["path"]=r->require("path");
+            battle["fleet"]=r->require("units");
+        }
+        if (!s.decisions.empty() && s.decisions.back().continuation==id) result["decisionBattle"]=id;
+        battles[id]=std::move(battle);
     }
     for (const auto& [id,b]:s.construction) {
         A costs; for (int c:b.remainingPayments) costs.push_back(num(c));
@@ -139,6 +162,59 @@ V menu(const Engine& e) {
     return list;
 }
 
+// Capture firing units before casualties alter the battle. A die belongs to its
+// firing nation even when an opposing player started the combat.
+O rollContext(const State& s,const ChanceRequest& request) {
+    O info;
+    if (request.purpose.starts_with("economy_research:")) {
+        auto n=nationNumber(s,request.nation);
+        const auto tech=technologyNumber(s,request.continuation);
+        const auto& stages=s.nations.at(n).technologyStages;
+        int stage=stages.contains(tech)?stages.at(tech):0;
+        if (stage<4) {
+            info["technology"]=request.continuation;
+            info["stage"]=num(stage+1);
+            info["threshold"]=num(s.definition->catalog->technology(tech).thresholds[stage]);
+            info["high"]=option(s,"research").asString()=="high";
+        }
+    }
+    const auto battle=s.battles.find(request.continuation);
+    if (battle==s.battles.end()) return info;
+    const auto& b=battle->second;
+    info["zone"]=zoneName(s,b.zone);
+    if (auto r=b.data.find("round")) info["round"]=*r;
+    const Id key=request.purpose=="land_combat_roll"?"shots":request.purpose=="naval_combat_roll"?"naval_shots":
+        request.purpose=="air_interception_roll"?"air_shots":request.purpose=="naval_shore_roll"?"shore_shots":"";
+    if (key.empty() || !b.data.find(key)) return info;
+    A lines;
+    for (const auto& shot:b.data.require(key).asArray()) {
+        O line{{"threshold",shot.require("threshold")}};
+        if (const auto* country=shot.find("nation")) line["nation"]=*country;
+        if (const auto* shooter=shot.find("unit")) {
+            const auto& id=shooter->asString();
+            if (s.units.contains(id)) {
+                const auto& u=s.units.at(id);
+                line["type"]=unitTypeName(s,u.type);
+                line["nation"]=nationName(s,u.owner);
+            } else if (s.facilities.contains(id)) line["type"]=facilityTypeName(s,s.facilities.at(id).type);
+            else if (id=="kamikaze") line["type"]="kamikaze";
+        }
+        if (!line.contains("nation") && key=="shore_shots") {
+            const bool incoming=shot.require("owner").asString()==nationName(s,b.attacker);
+            line["nation"]=nationName(s,incoming?b.defender:b.attacker);
+            line["type"]=incoming?(shot.find("target")?"kamikaze":"coastal_artillery"):"shore_bombardment";
+        } else if (key=="air_shots") {
+            line["nation"]=nationName(s,shot.require("target").asString()=="attacker"?b.defender:b.attacker);
+            line["type"]="interception";
+        }
+        for (const auto& k:{"low_morale","asw_sub_bonus","target"})
+            if (const auto* v=shot.find(k);v && !v->isString()) line[k]=*v;
+        lines.emplace_back(std::move(line));
+    }
+    if (lines.size()==request.dice.size()) info["fire"]=std::move(lines);
+    return info;
+}
+
 void settle(Engine& e,A& events) {
     for (int steps=0;steps<1024;++steps) {
         const auto& s=e.state();
@@ -149,10 +225,19 @@ void settle(Engine& e,A& events) {
             if (request.purpose=="world_convoy" || request.purpose=="world_convoy_defense" ||
                 request.purpose=="world_interdiction" || request.purpose=="world_interdict_escort")
                 raid=pendingPolitical(s,request.continuation);
+            auto details=rollContext(s,request);
             e.resolveChance();
             const auto& event=e.state().history[e.state().history.size()-1];
-            O details{{"kind","roll"},{"purpose",request.purpose},{"nation",request.nation},
-                      {"faces",event.payload.require("outcome").require("faces")}};
+            const auto& outcome=event.payload.require("outcome");
+            details["kind"]="roll";
+            details["purpose"]=request.purpose;
+            details["nation"]=request.nation;
+            details["faces"]=outcome.require("faces");
+            if (details.contains("fire") || details.contains("threshold")) {
+                A values;
+                for (auto v:effectiveResults(request,outcomeFromJson(outcome))) values.push_back(num(v));
+                details["values"]=std::move(values);
+            }
             if (!raid.isNull()) {
                 details["sea"]=raid.require("sea");
                 if (request.purpose=="world_convoy") details["raids"]=raid.require("raids");

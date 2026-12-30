@@ -1,0 +1,209 @@
+// Optional local browser test. The TLS proxy listens only on loopback.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { request } from "node:http";
+import { createServer } from "node:https";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { serve } from "../web/world/server.mjs";
+
+const enabled=process.env.GWRL_BROWSER_TEST==="1";
+const require=createRequire(import.meta.url);
+
+test("A local host and remote players can fight, reconnect and replace a seat",{
+    skip:!enabled,timeout:150000,
+},async t=>{
+    const {chromium}=require("playwright");
+    const folder=mkdtempSync(join(tmpdir(),"world-browser-"));
+    const key=join(folder,"test.key"),cert=join(folder,"test.crt");
+    let app, browser;
+    const failures=[],requests=[];
+    t.after(async()=>{
+        await browser?.close();
+        await app?.close();
+        rmSync(folder,{recursive:true,force:true});
+    });
+    execFileSync("openssl",["req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj",
+        "/CN=localhost","-keyout",key,"-out",cert],{timeout:10000,stdio:"ignore"});
+    const proxy=createServer({cert:readFileSync(cert),key:readFileSync(key)},(req,res)=>{
+        requests.push(req.url);
+        if (!app) {res.writeHead(503).end();return;}
+        const upstream=request(app.local+req.url,{method:req.method,headers:{
+            ...req.headers,"x-forwarded-for":"127.0.0.1","x-forwarded-proto":"https",
+        }},reply=>{
+            res.writeHead(reply.statusCode,reply.headers);
+            reply.pipe(res);
+        });
+        upstream.on("error",()=>res.destroy());
+        res.on("close",()=>upstream.destroy());
+        req.pipe(upstream);
+    });
+    await new Promise((resolve,reject)=>proxy.once("error",reject).listen(0,"127.0.0.1",resolve));
+    t.after(async()=>{
+        proxy.closeAllConnections();
+        await new Promise(resolve=>proxy.close(resolve));
+    });
+    const publicOrigin="https://127.0.0.1:"+proxy.address().port;
+    const start=()=>serve({folder,port:0,publicOrigin});
+    app=await start();
+    browser=await chromium.launch({channel:process.env.GWRL_BROWSER_CHANNEL || undefined,headless:true,
+        timeout:18000,args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    const open=async (mobile=false)=>{
+        const context=await browser.newContext({ignoreHTTPSErrors:true,
+            viewport:mobile?{width:390,height:844}:{width:1440,height:910},isMobile:mobile,hasTouch:mobile});
+        const p=await context.newPage();
+        p.setDefaultTimeout(12500);
+        p.on("pageerror",e=>failures.push(e.message));
+        return p;
+    };
+    const photo=async(p,id)=>{
+        if(process.env.GWRL_BROWSER_SHOTS)
+            await p.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,id+".png"),timeout:6500});
+    };
+    const click=async(p,name)=>p.getByRole("button",{name,exact:true}).first().click();
+    const active=p=>p.waitForSelector("#game:not([hidden]) #active strong");
+    const accept=async(p,link,name)=>{
+        await p.goto(link);
+        await p.getByRole("heading",{name:"Take your seat"}).waitFor();
+        await p.getByLabel("Player name").fill(name);
+        await click(p,"Join table");
+        await active(p);
+        assert.equal(new URL(p.url()).hash,"");
+        assert.equal(await p.locator("#people").innerText(),name);
+    };
+    const revision=async(p,n)=>p.waitForFunction(v=>document.querySelector("#ticker").innerText.includes("#"+v+" "),n);
+    const confirm=async(p,selector)=>{
+        const next=app.room.revision+1;
+        await selector.click();
+        await p.locator("dialog .dialogActions button:last-child").click();
+        await revision(p,next);
+    };
+    const order=(p,fragment)=>p.locator("#pane button.order").filter({hasText:fragment}).first();
+    const end=p=>confirm(p,p.locator("#phaseActions button.primary"));
+    const host=await open();
+    await host.goto(app.adminURL);
+    await host.waitForSelector("form");
+    await photo(host,"host");
+    await host.getByRole("combobox",{name:"Players",exact:true}).selectOption("2");
+    await click(host,"Create table and invitations");
+    await host.waitForSelector("#players .lobbySeat");
+    const readInvite=async (host,id)=>{
+        // Read what the user actually copies, never print the link.
+        await host.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+            configurable:true,value:{writeText:async text=>{window.copiedInvite=text;}},
+        }));
+        await host.locator(".lobbySeat").nth(id-1).getByRole("button",{name:"Copy invite"}).click();
+        const link=await host.evaluate(()=>window.copiedInvite);
+        assert(new URL(link).origin===publicOrigin && link.includes("/#join="));
+        return link;
+    };
+    const a=await open(),b=await open(true);
+    const link=await readInvite(host,1);
+    assert(!link.includes(app.room.hostKey));
+    await accept(a,link,"Ada");
+    await accept(b,await readInvite(host,2),"Bo");
+    await a.waitForSelector('#pane button.order:has-text("Advanced Artillery")');
+    const contained=async p=>{
+        const overflow=await p.evaluate(()=>["header","pane","phaseActions","mapOrders","ticker","tabs","gameBody"].filter(id=>{
+            const r=document.getElementById(id).getBoundingClientRect();
+            return r.right>innerWidth+1 || r.left< -1 || r.bottom>innerHeight+1;
+        }));
+        assert.deepEqual(overflow,[]);
+    };
+    await contained(a);await contained(b);
+    await photo(a,"opening"); await photo(b,"phone");
+    await confirm(a,order(a,"Advanced Artillery"));
+    await end(a);
+    const find=a.getByLabel("Find a zone or sea");
+    await find.fill("Eastern Germany");await find.press("Enter");
+    await a.waitForSelector(".zoneName");
+    await photo(a,"sector");
+    await click(a,"Orders");
+    await a.locator("#selection button").first().click();
+    await a.getByLabel("Filter orders").fill("infantry");
+    await confirm(a,order(a,/^Infantry3 IPP/));
+    await end(a);
+    await a.getByLabel("Filter orders").fill("West Poland");
+    await photo(a,"attack");
+    await confirm(a,order(a,"Infantry → West Poland"));
+    await revision(b,6);
+    assert(app.room.state(1).snapshot.nations.germany.enemies.includes("poland"));
+    await contained(b);await photo(b,"defender");
+    await a.reload();
+    await active(a);
+    assert.equal(await a.locator("#people").innerText(),"Ada");
+    const select=async(p,which)=>confirm(p,p.locator('[data-order="'+which+'"]').first());
+    // Off-turn consent is guaranteed, unlike casualties on a random combat roll.
+    await select(b,"world_offer_pact");
+    await revision(a,7);
+    assert.equal(app.room.state(0).snapshot.actor,"japan");
+    const restart=async()=>{
+        const previous=app.room.revision;
+        const saved=app.room.state(1).snapshot.key;
+        const old=app;
+        app=null;
+        await old.close();
+        app=await start();
+        assert.equal(app.room.revision,previous);
+        assert.equal(app.room.state(1).snapshot.key,saved);
+        await b.reload();
+        await active(b);
+        assert.equal(await b.locator("#people").innerText(),"Bo");
+    };
+    await restart();
+    await select(a,"world_accept_pact");
+    await a.waitForFunction(()=>document.querySelector("#ticker").textContent.includes("Connected"));
+    assert.equal(app.room.state(0).snapshot.world["pact:nonaggression"],1);
+    await end(a);
+    await select(a,"land_begin_battle");
+    const actions=[];
+    for (let n=0;n<45;++n){
+        const {snapshot,actingSeat,revision:r}=app.room.state(0);
+        if(snapshot.phase!=="combat" || !Object.keys(snapshot.battles).length&&!snapshot.prompt) break;
+        const p=actingSeat===1?a:b;
+        await revision(p,r);
+        await contained(p);
+        if(snapshot.decisionBattle) {
+            const area=p.locator("#pane .battleBox");
+            await area.waitFor();
+            assert.match(await area.innerText(),/West Poland/);
+            if (p===b) await photo(p,"response");
+            else await photo(p,"combat");
+        }
+        const options=app.room.state(actingSeat).offers.filter(o=>!o.interrupt);
+        const priority=["air_decline_scramble","air_ground","land_finish_pairing","land_continue",
+            "land_take_casualty","land_progress_battle","land_finish_battle"];
+        const which=priority.find(k=>options.some(o=>o.kind===k))||options[0]?.kind;
+        assert(which,"No way to finish the battle");
+        if (which==="end_phase") break;
+        actions.push(which);
+        await select(p,which);
+    }
+    assert(!app.room.state(0).snapshot.prompt);
+    assert(app.room.state(1).offers.some(o=>o.kind==="end_phase"),"Battle stalled");
+    const shots=app.room.journal().flatMap(entry=>entry.events).filter(e=>e.purpose==="land_combat_roll");
+    assert(shots.length>0);
+    for(const shot of shots){
+        assert.equal(shot.zone,"land_pol_west_poland");
+        assert.equal(shot.fire.length,shot.values.length);
+        assert(shot.fire.every(d=>["poland","germany"].includes(d.nation) && d.type && d.threshold>0));
+    }
+    t.diagnostic("Combat choices "+actions.join(", "));
+    const host2=await open();
+    await host2.goto(app.adminURL);
+    await host2.locator(".lobbySeat").nth(1).getByRole("button",{name:"Replace link"}).click();
+    await host2.locator("dialog button.danger").click();
+    await b.waitForSelector("#welcome:not([hidden]) form");
+    await accept(b,await readInvite(host2,2),"Bo again");
+    await click(b,"Log");await contained(b);await photo(b,"phoneLog");
+    assert((await b.locator(".event").count())>6);
+    assert.equal(await b.locator(".shot").count(),shots.reduce((n,r)=>n+r.fire.length,0));
+    for (const size of [[320,660],[375,810],[768,1024],[844,390],[1024,760]]){
+        await b.setViewportSize({width:size[0],height:size[1]});await contained(b);
+    }
+    assert.deepEqual(failures,[]);
+    assert(!requests.some(url=>url.includes("join=")||url.includes("host=")||url.includes(link.split("=")[1])));
+});
