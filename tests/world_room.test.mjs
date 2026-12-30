@@ -53,6 +53,10 @@ test("The log connects captures and losses with the changes in score",options,()
         "France surrenders","Allies score 2 → 0","France · Vive 1 → 0 VP",
     ]);
     assert.deepEqual(outcomes(meta,after,after),{highlight:false,changes:[]});
+    for(const [winner,text] of Object.entries({allies:"Allied victory",axis:"Axis victory",comintern:"Comintern victory"})){
+        const final={...after,terminal:true,score:{...after.score,winner}};
+        assert.deepEqual(outcomes(meta,after,final),{highlight:true,changes:[{text}]});
+    }
     before.world={liberated_france:8};
     before.nations.france.technology={radar:4};
     meta.tech={radar:{name:"Radar"}};

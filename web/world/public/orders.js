@@ -10,6 +10,7 @@ export const hints={
 };
 export const dateLabel=value=>(value%100===1?"January":"July")+" "+Math.floor(value/100);
 export const pretty=t=>String(t??"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export const victoryLabel=id=>({allies:"Allied victory",axis:"Axis victory",comintern:"Comintern victory"})[id];
 export const railName=id=>id==="separate"?"Australia":pretty(id);
 export const treatyName=id=>({molotov:"Molotov–Ribbentrop",nonaggression:"Japanese–Soviet non-aggression",
     moscow:"Moscow peace",truce:"Chinese truce"})[id] || pretty(id);

@@ -1,4 +1,4 @@
-import { dateLabel, power, pretty, what, zoneName } from "./public/orders.js";
+import { dateLabel, power, pretty, victoryLabel, what, zoneName } from "./public/orders.js";
 
 // Compare public positions. One order can trigger several effects after rolls,
 // including diplomacy, surrender or an automatic award in a different theatre.
@@ -12,7 +12,7 @@ export function outcomes(meta,before,after) {
     const nation=id=>power(meta,id);
     const delta=(from,to)=>from+" → "+to;
     const area=id=>zoneName(meta,id);
-    if(after.terminal)report(pretty(after.score.winner)+" wins",null,true);
+    if(after.terminal)report(victoryLabel(after.score.winner),null,true);
     else if(before.turn!==after.turn || before.date!==after.date)
         report(dateLabel(after.date)+" · "+nation(after.turn)+" begins its turn",null,true);
     if(after.score.sudden_death && !before.score.sudden_death)report("Sudden death begins",null,true);

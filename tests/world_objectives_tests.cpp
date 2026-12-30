@@ -11,10 +11,13 @@ void cards(const State& s) {
     const auto data=game::json::parseFile(directory/"objectives.json");
     const auto table=score(s);
     std::set<Id> titles;
+    std::map<Id,int> possible;
     int checked=0;
     for (const auto& item:table.require("objectives").asArray()) {
         const auto& title=item.require("title").asString();
         titles.insert(title);
+        const auto n=nationNumber(s,item.require("nation").asString());
+        possible[s.nations.at(n).alliance.value()]+=item.require("possible").asInt();
         const auto& card=data.require(title);
         check(!card.require("requirement").asString().empty() && !card.require("reward").asString().empty(),title);
         if (const auto* alt=card.find("alternate"))
@@ -33,7 +36,60 @@ void cards(const State& s) {
         ++checked;
     }
     check(titles.size()==data.asObject().size() && checked==26,"Objective descriptions drifted");
+    check(possible==std::map<Id,int>{{"axis",10},{"allies",10},{"comintern",10}},
+          "Each alliance must have ten objective points available");
     check(table.require("fleets").require("japan").asInt()>0,"Missing Pacific fleet comparison");
+}
+
+// All three alliances must be able to win an ordinary game or break
+// a tie. Victory cities count only for a nation at war with a major.
+void finishWithLeader(State s,const Id& side,bool sudden) {
+    const auto rules=worldRules();
+    const Id winner=side=="axis"?"germany":side=="allies"?"usa":"ussr";
+    const auto power=nationNumber(s,winner);
+    conflict(s,winner,side=="axis"?"ussr":"germany");
+    const auto city=zoneNumber(s,side=="axis"?"land_usr_moscow":"land_ger_berlin");
+    s.territories.at(city).possessor=power;
+    if (side=="axis"){
+        s.territories.at(zoneNumber(s,"land_usr_stalingrad")).possessor=power;
+        s.politics.capitals[nationNumber(s,"ussr")]=zoneNumber(s,"land_usr_leningrad");
+    }
+    if (side=="allies") s.world["income:usa"]=num(63);
+    s.construction.clear();
+    moveClock(s,16,sudden?7:8,Phase::PlaceUnits);
+    if(sudden)s.world["sudden_death"]=num(1);
+    rules->settle(s);
+    check(!s.chance && s.decisions.empty(),"Pending pre-scoring work in "+side);
+    const auto tally=score(s);
+    check(tally.require("leader").asString()==side,"Unexpected leader in the "+side+" fixture");
+    check(tally.require("cities").asArray().size()==10 &&
+          tally.require("totals").require(side).asInt()>=1,"Missing victory city");
+    const auto lost=tally.require("lost_capitals").asInt();
+    check(lost==1,"Wrong number of enemy-held starting capitals");
+    auto ruined=s;
+    ruined.territories.at(city).flags[mark::city_destroyed]=1;
+    check(score(ruined).require("totals").require(side).asInt()==tally.require("totals").require(side).asInt()-1,
+          "Destroyed capital retained its city point");
+    Engine game(s,rules,120);
+    play(game,"end_phase");
+    if(sudden) {
+        check(game.state().decisionPlayer()==side,"Wrong sudden-death player");
+        play(game,"world_try_game_end",winner);
+    }
+    check(game.state().chance && game.state().chance->purpose=="world_game_end","No end roll");
+    auto missed=game.clone();
+    missed.setDiceTapeForTesting({2+lost});
+    missed.resolveChance();
+    check(!missed.state().terminal && !missed.state().world.contains("winner"),
+          "A roll above the threshold ended the game");
+    game.setDiceTapeForTesting({1+lost});
+    game.resolveChance();
+    const auto& ended=game.state();
+    check(ended.terminal && text(ended,"winner")==side && ended.world.at("end_roll").require("modified").asInt()==1,
+          "Modified game-end roll failed for "+side);
+    auto resume=Engine::restore(s.definition,rules,game.serialize(false));
+    check(score(resume.state()).require("winner").asString()==side && resume.legalActions().empty() &&
+          resume.legalInterrupts().empty(),"Finished game did not reopen as read-only");
 }
 
 void eastAfrica(State s,bool immediate,bool split) {
@@ -99,6 +155,8 @@ int main() {
         using namespace world_test;
         auto standard=loadWorld(directory);
         cards(standard);
+        for(const Id side:{"axis","allies","comintern"})
+            for(bool sudden:{false,true})finishWithLeader(standard,side,sudden);
         eastAfrica(standard,true,true);
         eastAfrica(loadWorld(directory,{{"award_timing","placement"},{"east_africa_militia","together"}}),false,false);
         bufferZone(standard);

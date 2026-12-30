@@ -1,6 +1,6 @@
 import {Board, ownerColor, colors} from "./board.js";
 import {applyUpdate} from "./updates.js";
-import {phases,shortPhases,pretty,railName,treatyName,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
+import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,...children)=>{
@@ -564,7 +564,8 @@ function updateTab(next){
 }
 function render() {
     const mine=record.actingSeat===record.seat, yourTurn=mine&&!snap.terminal;
-    document.title=(yourTurn?"Your move · ":"")+nationName(snap.turn)+" · "+dateLabel(snap.date)+" · World";
+    const title=snap.terminal?victoryLabel(snap.score.winner):(yourTurn?"Your move · ":"")+nationName(snap.turn);
+    document.title=title+" · "+dateLabel(snap.date)+" · World";
     $("round").textContent="Round "+snap.round;$("date").textContent=dateLabel(snap.date);
     empty($("active"),marker(ownerColor(snap,snap.turn),"marker"),
         el("div","grow",small(snap.terminal?"Final position":"National turn"),el("strong","",nationName(snap.turn))));
@@ -580,7 +581,7 @@ function render() {
             text(title,"longTitle"),text(shortPhases[i],"shortTitle"));
         return item;
     }));
-    const head=snap.terminal?pretty(snap.score.winner)+" wins":snap.prompt?
+    const head=snap.terminal?victoryLabel(snap.score.winner):snap.prompt?
         decisions[snap.prompt]||pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
@@ -605,7 +606,7 @@ function render() {
     }
     const notice=$("turnNotice");
     const activeCountry=snap.nations[snap.actor];
-    if(snap.terminal)empty(notice,text(pretty(snap.score.winner)+" won the game."));
+    if(snap.terminal)empty(notice,text(victoryLabel(snap.score.winner)));
     else if(activeCountry?.cash!=null)empty(notice,marker(ownerColor(snap,snap.actor)),el("b","",nationName(snap.actor)),
        text(activeCountry.cash+" IPP  ·  "+activeCountry.income+" income"));
     else empty(notice,text(status));
@@ -1297,7 +1298,7 @@ function objectiveButton(entry) {
 
 function scorePane(){
     const pane=$("pane"),v=snap.score;
-    const banner=el("div","box",el("h2","",v.winner?pretty(v.winner)+" wins":v.sudden_death?"Sudden death":"Victory points"),
+    const banner=el("div","box",el("h2","",v.winner?victoryLabel(v.winner):v.sudden_death?"Sudden death":"Victory points"),
         el("p","muted","Only active nations at war with a major power can score. Bonuses can apply earlier."));
     for(const [k,n] of Object.entries(v.totals))banner.append(line(pretty(k),n+" VP"));
     const last=snap.world.end_roll;
