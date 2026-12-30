@@ -1,6 +1,7 @@
 // Line-delimited JSON between the local room server and a single world game.
 // Clients may select a menu entry. Dice, private state and checkpoints stay here.
 #include "game/world.hpp"
+#include "game/world_battle.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/naval.hpp"
 #include "game/zone_orders.hpp"
@@ -108,6 +109,7 @@ V snapshot(const Engine& e) {
                            "screening","entry_nation","entry_zone","reaction_units","reaction_context","pending_dead","naval_pending_dead","grounded","retreated_units",
                            "amphibious_waiting","cargo","bombarding","naval_excluded","air_landing_queue"})
             if (const auto* v=b.data.find(k)) battle[k]=*v;
+        if (b.data.find(world::battle::standDown)) battle["cancelled"]=true;
         if (b.flags.value(mark::naval_movement_plan)) battle["plan"]=true;
         if (b.flags.value(mark::amphibious_preparation)) battle["invasion"]=true;
         if (b.flags.value(mark::air_mission)) battle["raid"]=true;

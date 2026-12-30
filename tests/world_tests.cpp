@@ -1728,6 +1728,47 @@ void alliedEvacuation(State s) {
     check(capital.state().politics.capitals.at(france)==zoneNumber(s,paris),"No return to Paris");
 }
 
+void liberationDuringCombat(State s) {
+    const auto french=nationNumber(s,"france"),free=nationNumber(s,"free_france");
+    const auto vichy=nationNumber(s,"vichy"),germany=nationNumber(s,"germany");
+    const auto home=zoneNumber(s,"land_fra_paris"),coast=zoneNumber(s,"land_dahomey");
+    const auto enemy=zoneNumber(s,"land_fra_aquitaine"),sea=zoneNumber(s,"sea_a43");
+    const auto source=zoneNumber(s,"land_niger");
+    const auto troops=addUnit(s,"free_france","foreign_legion","land_dahomey","legion");
+    const auto local=addUnit(s,"vichy","infantry","land_dahomey","guard");
+    const auto advance=addUnit(s,"free_france","infantry","land_fra_aquitaine","advance");
+    const auto attacker=addUnit(s,"free_france","destroyer","sea_a43","destroyer");
+    const auto other=addUnit(s,"vichy","submarine","sea_a43","submarine");
+    moveClock(s,6,5,Phase::Combat);
+    s.territories.at(coast).possessor=vichy;
+    s.territories.at(enemy).possessor=germany;
+    check(s.nations.at(free).atWarWith.contains(vichy),"Missing internal French war");
+    const auto cancelled=registerLandBattle(s,coast,free,{troops},{{troops,source}});
+    const auto ongoing=registerLandBattle(s,enemy,free,{advance},{{advance,home}});
+    const auto fleet=registerNavalBattle(s,sea,free,{attacker},{},V(O{{"defenders",A{other}}}));
+    s.territories.at(home).possessor=free;
+    auto rules=worldRules();
+    rules->settle(s);
+    Engine e(s,rules,13);
+    for (int i=0;i<4;++i)play(e,"world_resistance","france",{{"zone","land_fra_paris"}});
+    e=Engine::restore(s.definition,rules,e.serialize(false));
+    const auto& land=e.state().battles.at(cancelled);
+    check(land.attacker==french && land.defenders.empty() && e.state().units.at(local).owner==french,
+          "Vichy garrison still an enemy after liberation");
+    check(e.state().battles.at(ongoing).attacker==french && e.state().battles.at(ongoing).defender==germany,
+          "Lost the remaining French attack");
+    play(e,"land_begin_battle","france",{{"battle",cancelled}});
+    check(!e.state().chance && e.state().territories.at(coast).possessor==french &&
+        e.state().units.contains(troops) && e.state().units.contains(local),"French fought each other after liberation");
+    if (offered(e,"land_progress_battle"))play(e,"land_progress_battle","",{{"battle",cancelled}});
+    play(e,"naval_begin_battle","",{{"battle",fleet}});
+    check(!e.state().chance && e.state().units.at(other).owner==french,"Vichy fleet attacked after liberation");
+    if(offered(e,"naval_finish_battle"))play(e,"naval_finish_battle");
+    play(e,"land_begin_battle","",{{"battle",ongoing}});
+    for (int i=0;i<8 && e.state().chance;++i)e.resolveChance();
+    check(e.state().territories.at(enemy).possessor==french,"France did not complete its remaining land capture");
+}
+
 void frenchSurrender(State s) {
     auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france");
     moveClock(s,0,0,Phase::Combat);
@@ -1761,6 +1802,7 @@ void frenchSurrender(State s) {
         else play(game,"world_french_stay");
     }
     check(portChoices>0 && game.state().decisions.empty(),"Missing French dispositions");
+    liberationDuringCombat(game.state());
     auto formation=game.state();
     formation.clock.phase=Phase::NonCombatMovement;
     Engine firstMove(formation,worldRules(),4);

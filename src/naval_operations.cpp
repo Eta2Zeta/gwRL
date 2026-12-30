@@ -1242,7 +1242,8 @@ bool applyNavalOperationChance(State &s, const ChanceRequest &r,
 bool assaultCalledOff(const State &s, const BattleState &b) {
   return s.clock.phase == Phase::Combat && b.stage == "amphibious_declared" &&
          flag(b.flags, mark::amphibious_preparation) &&
-         (occupiedForAssault(s, b.attacker, zoneNumber(s, b.data.require("sea").asString()),
+         (b.data.find(world::battle::standDown) ||
+          occupiedForAssault(s, b.attacker, zoneNumber(s, b.data.require("sea").asString()),
                              assaultTransports(s, b)) ||
           assaultCargo(s, b).empty());
 }

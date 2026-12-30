@@ -30,7 +30,7 @@ function call(base,path,key,data,headers={}) {
 }
 
 test("The log connects captures and losses with the changes in score",options,()=>{
-    const meta={participants:{},units:{infantry:{name:"Infantry"}},zones:{capital:{name:"Paris"}}};
+    const meta={participants:{},facilities:{},units:{infantry:{name:"Infantry"}},zones:{capital:{name:"Paris"}}};
     const unit={owner:"france",type:"infantry",zone:"capital"};
     const before={turn:"germany",date:194001,nations:{france:{enemies:["germany"],cash:4,income:6,technology:{}}},
         land:{capital:{owner:"france"}},score:{totals:{allies:2},objectives:[{title:"Vive",nation:"france",points:1}]},
@@ -50,6 +50,12 @@ test("The log connects captures and losses with the changes in score",options,()
         "France surrenders","Allies score 2 → 0","France · Vive 1 → 0 VP",
     ]);
     assert.deepEqual(outcomes(meta,after,after),{highlight:false,changes:[]});
+    before.world={liberated_france:8};
+    before.nations.france.technology={radar:4};
+    meta.tech={radar:{name:"Radar"}};
+    const restored=outcomes(meta,after,before).changes;
+    assert.equal(restored.filter(c=>c.text.includes("returns to play")).length,1);
+    assert(restored.some(c=>c.text==="France · Radar complete"));
 });
 
 test("Only a local host can branch a game, with a separate history and fresh keys",options,async t=>{

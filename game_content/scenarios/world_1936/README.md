@@ -121,6 +121,8 @@ engine with these world-specific decisions.
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73). Each player
   handles their [ship placements and withdrawals](../../../src/world/french_moves.cpp).
   After encirclement, use **Occupy encircled Paris** in Noncombat Movement.
+  After liberation, France takes over pending Free French attacks.
+  Orders against former Vichy defenders stand down if no enemy remains.
   A relocated capital can return in Production. Britain and FEC can
   surrender while ANZAC continues on the same turn. Each defeated nation
   resolves its own ship queue (RB §5.7 pp38–39).

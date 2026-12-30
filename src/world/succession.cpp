@@ -1,6 +1,7 @@
 #include "internal.hpp"
 #include "game/air.hpp"
 #include "game/naval.hpp"
+#include "game/world_battle.hpp"
 
 namespace game::campaign::world {
 namespace {
@@ -54,6 +55,41 @@ void readyVichy(State& s) {
         u.turnOrigin=u.zone;
         u.movementAllowance=catalogStats(s,u.type,u.damage,u.owner,u.zone).movement;
         u.movementRemaining=u.movementAllowance;
+    }
+}
+
+// A battle elsewhere can still be waiting when Paris changes hands.
+// Follow the transferred armies, and release missions against a new friend.
+void frenchBattles(State& s) {
+    const auto french=nation(s,"france"),free=nation(s,"free_france"),vichy=nation(s,"vichy");
+    const auto successor=active(s,french)?french:free;
+    const auto involved=[&](NationId n){return n==french || n==free || n==vichy;};
+    for (auto& [id,b]:s.battles) {
+        if (!in(b.stage,{"awaiting_combat_rules","amphibious_declared","air_declared","naval_declared"})) continue;
+        if (!involved(b.attacker) && !involved(b.defender) &&
+            std::none_of(b.defenders.begin(),b.defenders.end(),[&](const Id& uid){
+                return involved(s.units.at(uid).owner);
+            })) continue;
+        const auto oldAttacker=b.attacker;
+        if (involved(b.attacker) && !active(s,b.attacker)) b.attacker=successor;
+        const bool land=s.territories.contains(b.zone);
+        const auto hostile=[&](NationId n){
+            return s.nations.at(b.attacker).atWarWith.contains(n) || (land && localDefender(s,b.attacker,n,b.zone));
+        };
+        std::erase_if(b.defenders,[&](const Id& uid){
+            return !hostile(s.units.at(uid).owner);
+        });
+        const auto holder=land?s.territories.at(b.zone).possessor:std::nullopt;
+        if (holder && hostile(*holder)) b.defender=*holder;
+        else if (!b.defenders.empty()) b.defender=s.units.at(b.defenders.front()).owner;
+        else {
+            // Keep the old defender as a historical reference. Air missions
+            // already recheck the target before launching the raid.
+            auto data=b.data.asObject();
+            data[battle::standDown]=true;
+            b.data=std::move(data);
+            if (b.attacker==b.defender) b.defender=oldAttacker;
+        }
     }
 }
 
@@ -177,6 +213,7 @@ void franceFalls(State& s) {
                      {{"ships",shipIds},{"projects",projects},{"territories",rolls},
                       {"victor",nationName(s,conqueror)},{"vichy",creates}});
     else {
+        frenchBattles(s);
         readyVichy(s);
         prepareFrenchMoves(s,{},{});
         refreshAlliances(s);
@@ -212,6 +249,7 @@ void restoreFrance(State& s) {
     for (auto n:{free,vichy}) if (s.nations.contains(n)) s.nations.at(n).treasury=0;
     s.world["resistance"]=num(4);
     s.world["liberated_france"]=num(round(s));
+    frenchBattles(s);
     refreshAlliances(s);
 }
 
@@ -437,6 +475,7 @@ bool successionRoll(State& s,const Id& kind,const V& context,const std::vector<i
         auto recipient=results.at(i++)<=6 ? free:nation(s,group.require("recipient").asString());
         for (const auto& z:group.require("zones").asArray()) assignFrench(s,zone(s,z.asString()),recipient);
     }
+    frenchBattles(s);
     readyVichy(s);
     prepareFrenchMoves(s,homeFleet,vichyFleet);
     refreshAlliances(s);

@@ -126,7 +126,10 @@ export function describe(meta,state,action) {
         if(meta.zones[v]) related.add(v);
     }
     let title=verb(k),detail=[],cost="",groupName=group(a,meta);
-    if(k==="economy_purchase"||k==="economy_request_rail"){
+    if(battle?.cancelled && (k==="land_begin_battle"||k==="naval_begin_battle")){
+        title="Stand down in "+fmt(battle.zone);
+        detail.push("No enemy remains after France changed hands");
+    }else if(k==="economy_purchase"||k==="economy_request_rail"){
         title=(a.fromType?what(meta,a.fromType)+" → ":"")+what(meta,type);
         if(k==="economy_request_rail")title="Request "+title;
         if(p.zone)detail.push([p.zone,p.border,p.border2].filter(Boolean).map(fmt).join(" ↔ "));

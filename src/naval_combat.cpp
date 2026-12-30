@@ -798,6 +798,10 @@ void beginNavalBattle(State& s, const Id& id) {
     auto& b = s.battles.at(id);
     require(marked(b.flags, mark::naval_battle) && b.stage == "naval_declared" && !s.chance && s.decisions.empty(),
             "Naval battle cannot begin now");
+    if (s.isWorld() && b.data.find(world::battle::standDown)) {
+        finishBattle(s,b,world::battle::cancelled);
+        return;
+    }
     if (s.isWorld() && string(b,"context")=="port_attack") {
         const auto& port=string(b,"facility");
         std::erase_if(b.defenders,[&](const Id& name){

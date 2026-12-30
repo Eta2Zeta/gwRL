@@ -1354,6 +1354,11 @@ void beginLandBattle(State &s, const Id &id) {
         if (other != id && !marked(x.flags, mark::finished) && x.stage != "awaiting_combat_rules" &&
             x.stage != "air_declared" && x.stage != "naval_declared" && x.stage != "amphibious_declared")
             throw std::runtime_error("Another battle is in progress");
+    if (s.isWorld() && b.data.find(world::battle::standDown)) {
+        put(b,"result",world::battle::cancelled);
+        finishPostBattle(s,b);
+        return;
+    }
     if (marked(b.flags, mark::attrition)) {
         setStage(b, "attrition_fire");
         advance(s, b);

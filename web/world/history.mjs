@@ -16,12 +16,15 @@ export function outcomes(meta,before,after) {
     else if(before.turn!==after.turn || before.date!==after.date)
         report(dateLabel(after.date)+" · "+nation(after.turn)+" begins its turn",null,true);
     if(after.score.sudden_death && !before.score.sudden_death)report("Sudden death begins",null,true);
+    if(!before.world?.liberated_france && after.world?.liberated_france)
+        report("Paris liberated · France returns to play","land_fra_paris",true);
     if(before.truce!==after.truce)report("Chinese truce "+(after.truce?"begins":"ends"),null,true);
     for (const [id,n] of Object.entries(after.nations)) {
         const was=before.nations[id];
         if (!was)continue;
         const title=nation(id);
-        if(n.surrendered!==was.surrendered)report(title+(n.surrendered?" surrenders":" returns to play"),null,true);
+        if(n.surrendered!==was.surrendered && (n.surrendered || id!=="france"))
+            report(title+(n.surrendered?" surrenders":" returns to play"),null,true);
         if(n.power!==was.power)report(title+" · "+pretty(n.power),null,true);
         if(n.side!==was.side)report(title+(n.side?" joins "+pretty(n.side):" leaves "+pretty(was.side)),null,true);
         if(n.controller!==was.controller)report(title+" · "+(n.controller?"controlled by "+nation(n.controller):"control released"),null,true);
@@ -59,7 +62,7 @@ export function outcomes(meta,before,after) {
         if(rows.length)report(nation(id)+" · "+rows.join(", ")+" IPP");
         for (const [key,stage] of Object.entries(n.technology))
             if(stage && stage!==old.technology[key])
-                report(nation(id)+" · "+what(meta,key)+" step "+stage,null,stage===3);
+                report(nation(id)+" · "+what(meta,key)+(stage===4?" complete":" stage "+stage),null,stage===4);
     }
     const pieces=new Map();
     const note=(piece,action)=>{
