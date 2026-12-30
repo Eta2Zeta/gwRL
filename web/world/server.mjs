@@ -209,6 +209,11 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
         }
         if (seat!==0) fail(403,"Only the local host can manage the room.");
         if (get && path==="/api/lobby") return reply(invitations(room.lobby()));
+        if (get && path==="/api/saves") return reply(room.saves());
+        if (!get && path==="/api/copy") {
+            const params=await body(req);
+            return reply(await room.exclusive(()=>room.copy(params)));
+        }
         if (!get && path==="/api/start") {
             const params=await body(req);
             const result=await room.exclusive(()=>room.start(params));

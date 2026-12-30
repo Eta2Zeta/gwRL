@@ -70,8 +70,12 @@ current progress and scoring conditions. Select a territory there to locate it.
 Open **?** for a searchable technology, unit and facility reference.
 
 [The room](room.mjs) stores one SQLite database per room under
-`output/world/`. Keep it private. Back up the file after stopping the host.
-Each committed move, its dice and the current position are saved together.
+`output/world/`. Keep it private. Only one host can open the room at a time.
+Each order saves its dice and the position. To recover an earlier turn or
+make a backup during play, use **Save a copy** in the host lobby. Choose
+the current position or a turn start and give the copy a new room name.
+Opening that room restores the log and positions through that point. Send
+fresh invitations. The original game continues unchanged.
 Use the same game source files when resuming. [The engine process](../../tools/world_engine.cpp)
 accepts a choice from its current menu. The browser never submits a new
 position or supplies dice.

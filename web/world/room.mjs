@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { chmodSync, mkdirSync, readFileSync } from "node:fs";
+import { chmodSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
@@ -60,18 +60,31 @@ export class Room {
         requireThat(typeof name==="string" && /^[a-zA-Z0-9_-]{1,48}$/.test(name), 400, "Use a short save name with letters, digits, dashes or underscores.");
         mkdirSync(folder, {recursive: true, mode: 0o700});
         this.name = name;
-        const file=join(folder,name+".sqlite");
-        this.db=new DatabaseSync(file);
-        if (process.platform!=="win32") chmodSync(file,0o600);
-        this.db.exec(`
-            PRAGMA journal_mode=WAL;
-            PRAGMA synchronous=FULL;
-            PRAGMA busy_timeout=3000;
-            CREATE TABLE IF NOT EXISTS game(id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL, position BLOB NOT NULL,
-                                            revision INTEGER NOT NULL, key TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS journal(revision INTEGER PRIMARY KEY, entry TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS seats(id INTEGER PRIMARY KEY, invite TEXT, session BLOB, name TEXT);
-        `);
+        this.folder = folder;
+        this.file = join(folder,name+".sqlite");
+        this.db=new DatabaseSync(this.file);
+        try {
+            if (process.platform!=="win32") chmodSync(this.file,0o600);
+            // One process owns the engine and the seat cache for this file.
+            this.db.exec(`
+                PRAGMA locking_mode=EXCLUSIVE;
+                PRAGMA journal_mode=WAL;
+                PRAGMA synchronous=FULL;
+                BEGIN EXCLUSIVE;
+                CREATE TABLE IF NOT EXISTS game(id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL, position BLOB NOT NULL,
+                                                revision INTEGER NOT NULL, key TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS journal(revision INTEGER PRIMARY KEY, entry TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS seats(id INTEGER PRIMARY KEY, invite TEXT, session BLOB, name TEXT);
+                CREATE TABLE IF NOT EXISTS turns(revision INTEGER PRIMARY KEY, date INTEGER NOT NULL,
+                    turn TEXT NOT NULL, phase TEXT NOT NULL, position BLOB NOT NULL, key TEXT NOT NULL);
+                COMMIT;
+            `);
+        } catch (error) {
+            this.db.close();
+            if (error.errcode===5 || error.errcode===6)
+                throw new RoomError(409,"This room is already open. Stop the other host before resuming.");
+            throw error;
+        }
         this.engine = null;
         this.revision = 0;
         this.present = new Map();
@@ -145,7 +158,8 @@ export class Room {
             this.commit(() => {
                 this.db.prepare("INSERT INTO game VALUES (1,?,?,?,?)")
                     .run(JSON.stringify(config), encoded, 1, position.snapshot.key);
-                for (let i=1;i<=count;i++) this.db.prepare("INSERT INTO seats(id, invite) VALUES (?,?)").run(i, token());
+                this.newInvites(count);
+                this.saveTurn(1,position.snapshot,encoded);
             });
             this.engine=worker;
             this.config=config;
@@ -158,6 +172,56 @@ export class Room {
                 throw new RoomError(400,"Invalid table choice.");
             throw error;
         }
+    }
+
+    newInvites(count) {
+        const add=this.db.prepare("INSERT INTO seats(id, invite) VALUES (?,?)");
+        for (let i=1;i<=count;i++) add.run(i, token());
+    }
+
+    saveTurn(revision,snapshot,encoded) {
+        const {date,turn,phase,key}=snapshot;
+        this.db.prepare("INSERT INTO turns VALUES(?,?,?,?,?,?)").run(revision,date,turn,phase,encoded,key);
+    }
+
+    saves() {
+        requireThat(this.position,409,"Start a game first.");
+        const {date,turn,phase}=this.position.snapshot;
+        return [{revision:this.revision,date,turn,phase,current:true},
+            ...this.db.prepare("SELECT revision,date,turn,phase FROM turns WHERE revision<? ORDER BY revision DESC")
+                .all(this.revision)];
+    }
+
+    async copy({name,revision}) {
+        requireThat(this.position && Number.isSafeInteger(revision) && revision>0,400,"Choose a saved position.");
+        const game=this.db.prepare("SELECT * FROM game").get();
+        const selected=revision===game.revision?game:
+            this.db.prepare("SELECT * FROM turns WHERE revision=?").get(revision);
+        requireThat(selected,409,"That position is no longer current. Reopen the list of saves.");
+        requireThat(typeof name==="string" && name.length>0,400,"Name the new room.");
+        const staging=mkdtempSync(join(this.folder,".copy-"));
+        try {
+            const copy=new Room(staging,name);
+            try {
+                copy.commit(()=>{
+                    copy.db.prepare("INSERT INTO game VALUES(1,?,?,?,?)").run(game.config,selected.position,revision,selected.key);
+                    const order=copy.db.prepare("INSERT INTO journal VALUES(?,?)");
+                    for (const row of this.db.prepare("SELECT * FROM journal WHERE revision<=?").iterate(revision))
+                        order.run(row.revision,row.entry);
+                    for (const row of this.db.prepare("SELECT * FROM turns WHERE revision<=?").iterate(revision))
+                        copy.saveTurn(row.revision,row,row.position);
+                    copy.newInvites(this.config.count);
+                });
+                copy.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+            } finally { await copy.close(); }
+            // Publish the complete file in one step, never replacing an existing room.
+            try { linkSync(copy.file,join(this.folder,name+".sqlite")); }
+            catch (e) {
+                if (e.code==="EEXIST") throw new RoomError(409,"This name is taken. Choose a new room name.");
+                throw e;
+            }
+            return {name,revision};
+        } finally { rmSync(staging,{recursive:true,force:true}); }
     }
 
     authenticate(secret) {
@@ -276,6 +340,8 @@ export class Room {
                     .run(revision+1,encoded,next.snapshot.key,revision,before.key);
                 requireThat(update.changes===1,409,"Another order was committed first.");
                 this.db.prepare("INSERT INTO journal VALUES(?,?)").run(revision+1,JSON.stringify(entry));
+                if (!next.snapshot.terminal && (next.snapshot.turn!==before.turn || next.snapshot.date!==before.date))
+                    this.saveTurn(revision+1,next.snapshot,encoded);
             });
             this.revision++;
             this.publish(next);

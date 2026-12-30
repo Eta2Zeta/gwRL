@@ -140,10 +140,35 @@ function showLobby(){
     const address=el("p","note");address.id="address";
     const players=el("div");players.id="players";
     const fallback=el("div");fallback.id="copyLink";
-    $("welcomeBody").append(address,players,fallback,el("div","spread",button("Watch board",()=>openTable(),"primary"),
+    $("welcomeBody").append(address,players,fallback,el("div","spread lobbyActions",button("Watch board",()=>openTable(),"primary"),
+        button("Save a copy",saveCopy),
         button("Table rulings",()=>explain("Table rulings",settingsView(lobby.config)))));
     updateLobby();
     poll();
+}
+
+async function saveCopy() {
+    const saves=await api("saves");
+    const choices=el("select");
+    for(const {revision,date,turn,phase,current} of saves){
+        const where=(current?"Current · ":"")+dateLabel(date)+" · "+nationName(turn)+" · "+phases[phase];
+        choices.add(new Option("#"+revision+" · "+where,String(revision)));
+    }
+    const name=el("input");name.required=true;name.maxLength=48;
+    name.placeholder="New room name";name.autocomplete="off";
+    const error=el("p","error");
+    const save=button("Save copy",async()=>{
+        save.disabled=true;
+        try {
+            const data=await api("copy",{name:name.value.trim(),revision:Number(choices.value)});
+            explain("Copy saved",el("p","","Open ",el("strong","",data.name),
+                " in the launcher to continue from #"+data.revision+". Send new invitations from that room."),
+                el("p","muted","This table is still running."),button("Done",closeDialog,"primary"));
+        } catch(e){error.textContent=e.message;save.disabled=false;}
+    },"primary");
+    explain("Save a copy",el("p","","Copy this position or the start of a turn to another room. The original keeps running. Only the new room gets fresh links."),
+        el("div","saveFields",label("Position",choices),label("Room name",name)),error,
+        el("div","dialogActions",button("Cancel",closeDialog),save));
 }
 
 async function copy(value,container) {

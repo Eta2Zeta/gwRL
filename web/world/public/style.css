@@ -166,6 +166,9 @@ details .fields{margin:14px 0 3px}
 #welcomeBody .intro{color:#536560;max-width:60ch}
 #welcomeBody form{display:grid;gap:16px}
 #welcomeBody h1{margin:8px 0 10px}
+.lobbyActions{flex-wrap:wrap}
+.saveFields{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.saveFields select,.saveFields input{width:100%;min-width:0}
 .fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .start .primary{min-height:45px}
 .lobbySeat{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}

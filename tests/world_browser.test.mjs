@@ -258,6 +258,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     t.diagnostic("Combat choices "+actions.join(", "));
     const host2=await open();
     await host2.goto(app.adminURL);
+    await click(host2,"Save a copy");
+    await host2.getByLabel("Room name").fill("backup");
+    await photo(host2,"backup");
+    await click(host2,"Save copy");
+    await host2.getByRole("heading",{name:"Copy saved"}).waitFor();
+    await click(host2,"Done");
     await host2.locator(".lobbySeat").nth(1).getByRole("button",{name:"Replace link"}).click();
     await host2.locator("dialog button.danger").click();
     await b.waitForSelector("#welcome:not([hidden]) form");

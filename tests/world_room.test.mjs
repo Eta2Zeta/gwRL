@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "node:http";
@@ -26,6 +27,77 @@ function call(base,path,key,data,headers={}) {
         req.end(data?JSON.stringify(data):undefined);
     });
 }
+
+test("Only a local host can branch a game, with a separate history and fresh keys",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-copy-"));
+    const app=await serve({port:0,folder,publicOrigin:"https://board.example"});
+    const {local,room}=app;
+    const others=[];
+    t.after(async()=>{
+        for (const r of others) await r.close();
+        await app.close();
+        rmSync(folder,{force:true,recursive:true});
+    });
+    assert.throws(()=>new Room(folder),{status:409});
+    const {players}=await room.start({count:2});
+    const duplicate=spawnSync(process.execPath,["--input-type=module","-e",
+        'import {Room} from "./web/world/room.mjs"; try { new Room(process.argv[1]); } catch(e){ process.exit(e.status===409?0:1); } process.exit(2);',
+        folder],{timeout:10000});
+    assert.equal(duplicate.status,0);
+    const {key}=room.claim({invite:players[0].invite,name:"Player one"});
+    const second=room.claim({invite:players[1].invite,name:"Player two"}).key;
+    const initial=room.state(1);
+    const save=(name,revision,auth=room.hostKey,headers)=>call(local,"/api/copy",auth,{name,revision},headers);
+    const list=async()=> (await call(local,"/api/saves",room.hostKey)).data;
+    assert.equal((await call(local,"/api/saves",key)).status,403);
+    assert.equal((await save("public",1,room.hostKey,{Host:"board.example"})).status,401);
+    assert.equal((await save("player",1,key)).status,403);
+    assert.equal((await save("../table",1)).status,400);
+    assert.equal((await save("world",1)).status,409);
+    assert.equal((await list()).length,1);
+    assert.throws(()=>new Room(folder),{status:409});
+    const move=async kind=>{
+        const {actingSeat,revision}=room.state(0);
+        const options=room.state(actingSeat).offers.filter(a=>!a.interrupt);
+        const action=kind?options.find(a=>a.kind===kind):options.find(a=>a.kind==="end_phase")||options[0];
+        assert(action,kind);
+        await room.select(actingSeat===1?key:second,{index:action.index,revision});
+    };
+    await move("economy_research");
+    const progress=room.state(1);
+    assert.deepEqual((await save("research",progress.revision)).data,{name:"research",revision:2});
+    assert.equal((await save("research",1)).status,409);
+    await move("economy_finish_research");
+    assert.equal((await save("late",progress.revision)).status,409);
+    while (room.position.snapshot.turn==="germany") {
+        assert(room.revision<15);
+        await move();
+    }
+    const handoff=room.state(0);
+    assert.equal(handoff.snapshot.turn,"ccp");
+    await move();
+    const points=await list();
+    assert.deepEqual(points.map(r=>r.revision),[room.revision,handoff.revision,initial.revision]);
+    for (const [name,expected] of [["research",progress],["start",initial],["handoff",handoff]]){
+        if (name!=="research")assert.equal((await save(name,expected.revision)).status,200);
+        const copy=new Room(folder,name);
+        others.push(copy);
+        await copy.init();
+        assert.deepEqual(copy.state(0).snapshot,expected.snapshot);
+        assert.deepEqual(copy.journal(),expected.recent);
+        assert.equal(copy.revision,expected.revision);
+        assert.equal(copy.authenticate(key),null);
+        assert.equal(copy.authenticate(room.hostKey),null);
+        assert.throws(()=>copy.claim({invite:players[1].invite,name:"New"}),{status:403});
+        for(const p of copy.lobby().players) {
+            assert(!p.name && !p.online);
+            assert.equal(copy.claim({invite:p.invite,name:"New "+p.id}).seat,p.id);
+        }
+    }
+    assert.equal(room.authenticate(key),1);
+    assert.equal(room.authenticate(second),2);
+    assert.equal(room.revision,handoff.revision+1);
+});
 
 test("Only player invitations reach the public origin and a seat is claimed once",options,async t=>{
     const folder=mkdtempSync(join(tmpdir(),"world-http-"));
