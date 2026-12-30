@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, createReadStream, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -113,7 +114,8 @@ function send(req,res,contents,type="application/json",code=200) {
     res.end(bytes);
 }
 
-export async function serve({folder=defaultFolder, name="world",port=8341,publicOrigin="", tunnel=false}={}) {
+export async function serve({folder=defaultFolder,name="world",port=8341,publicOrigin="",tunnel=false,
+    connector="cloudflared",probeLink=fetch}={}) {
     if (!engineFile) throw new Error("Build world_engine before starting a room.");
     if (tunnel && publicOrigin) throw new RoomError(400,"Choose one public address.");
     let external=publicOrigin?namedOrigin(publicOrigin):"";
@@ -124,7 +126,7 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
         .map(p=>join(root,p)).find(existsSync);
     const maps=publicMetadata();
     maps.board=Boolean(board);
-    let local="",tunnelProcess;
+    let local="",tunnelProcess,announced="",health,stopping=false;
     const invitations=data=>({...data,external,local,network});
     const limits=new Map(),waiting=new Set();
     let epoch=0;
@@ -136,7 +138,8 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
         const host=req.headers.host || "";
         const origin=req.headers.origin;
         const trusted=localHosts.has(host);
-        if (!trusted && (!external || "https://"+host!==external)) fail(421,"Unexpected host.");
+        const probe=req.method==="GET" && req.url==="/api/health" && announced && "https://"+host===announced;
+        if (!trusted && !probe && (!external || "https://"+host!==external)) fail(421,"Unexpected host.");
         const remote=!trusted || req.headers["x-forwarded-for"]!==undefined || req.headers["cf-ray"]!==undefined ||
             req.headers["x-forwarded-host"]!==undefined || req.headers["forwarded"]!==undefined;
         if (!allowedMethods.has(req.method)) fail(405,"Method not allowed.");
@@ -151,6 +154,7 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
             const file=files.get(path);
             return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
         }
+        if (probe) return reply({health});
         if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote});
         if (path==="/api/claim" && !get) {
             const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
@@ -192,7 +196,7 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
                 });
             }
             if (seat!==room.authenticate(credential)) fail(401,"Seat no longer available.");
-            return reply({revision:room.revision,epoch,players:room.roster(),external:seat===0?external:undefined});
+            return reply({revision:room.revision,epoch,players:room.roster(),network:seat===0?network:undefined});
         }
         if (get && path==="/api/state") return reply(room.state(seat));
         if (get && path==="/api/journal") {
@@ -209,6 +213,12 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
         }
         if (seat!==0) fail(403,"Only the local host can manage the room.");
         if (get && path==="/api/lobby") return reply(invitations(room.lobby()));
+        if (!get && path==="/api/reconnect") {
+            await body(req);
+            if (!tunnel || network!=="offline" || stopping) fail(409,"No disconnected tunnel.");
+            connect();
+            return reply(invitations(room.lobby()));
+        }
         if (get && path==="/api/saves") return reply(room.saves());
         if (!get && path==="/api/copy") {
             const params=await body(req);
@@ -247,27 +257,54 @@ export async function serve({folder=defaultFolder, name="world",port=8341,public
     const bound=server.address().port;
     local="http://127.0.0.1:"+bound;
     localHosts.add("127.0.0.1:"+bound);localHosts.add("localhost:"+bound);
-    if(tunnel) {
-        tunnelProcess=spawn("cloudflared",["tunnel","--no-autoupdate","--url",local],{stdio:["ignore","ignore","pipe"]});
-        let diagnostic="";
+    function connect() {
+        const child=spawn(connector,["tunnel","--no-autoupdate","--url",local],{stdio:["ignore","ignore","pipe"]});
+        tunnelProcess=child;
+        if(network!=="starting"){network="starting";changed();}
+        health=randomUUID();
+        let diagnostic="",retry;
         const unavailable=()=>{
-            network="offline";external="";changed();
+            clearTimeout(retry);
+            clearTimeout(deadline);
+            if(stopping || tunnelProcess!==child)return;
+            external=announced="";
+            network="offline";
+            tunnelProcess=undefined;
+            changed();
             console.log("Remote invitations unavailable. Local saves are intact.");
         };
-        tunnelProcess.stderr.on("data",chunk=>{
+        const deadline=setTimeout(()=>{unavailable();child.kill();},60000);
+        deadline.unref();
+        async function check(){
+            let ok=false;
+            try {
+                // This public, single-purpose probe carries no seat or host credential.
+                const res=await probeLink(announced+"/api/health",{redirect:"error",signal:AbortSignal.timeout(5000)});
+                ok=res.ok && (await res.json()).health===health;
+                if (!res.ok) await res.body?.cancel();
+            } catch { /* DNS or the relay may still be starting. */ }
+            if(stopping || tunnelProcess!==child)return;
+            if(!ok) {retry=setTimeout(check,1500).unref();return;}
+            clearTimeout(deadline);
+            external=announced;
+            network="online";
+            console.log("Player address",external);
+            changed();
+        }
+        child.stderr.on("data",chunk=>{
+            if(stopping || tunnelProcess!==child || announced)return;
             diagnostic=(diagnostic+chunk.toString()).slice(-4000);
             const address=diagnostic.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
-            if(address && external!==address[0]){
-                external=namedOrigin(address[0]);
-                network="online";
-                console.log("Player address",external);
-                changed();
-            }
+            if(!address)return;
+            announced=namedOrigin(address[0]);
+            check();
         });
-        tunnelProcess.on("error",unavailable);
-        tunnelProcess.on("exit",unavailable);
+        child.once("error",unavailable);
+        child.once("exit",unavailable);
     }
+    if(tunnel)connect();
     return {server,room,local,adminURL:local+"/#host="+room.hostKey,close:async()=>{
+        stopping=true;
         tunnelProcess?.kill();
         for (const wake of [...waiting]) wake();
         server.closeAllConnections();

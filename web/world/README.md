@@ -15,12 +15,13 @@ a private host page and keeps this room’s saves on your Mac.
    printed seat chart starts at three (RB §2.1 p18). Two seats put the Allies
    and Comintern under one player, with separate turns and scores.
 2. Select **Create table and invitations**. In online mode, wait for the
-   remote address. Send each person their own **Copy invite** link. Keep the
+   connection check to finish. Send each person their own **Copy invite** link. Keep the
    host URL private. Use **Join here** to take your own seat in another tab.
    **Copy local link** works only on the host computer.
 3. A link works once. The browser remembers the seat on that address.
    **Replace link** disconnects that seat and creates a new invitation.
-   This also works if the browser or public address changes.
+   If the internet link closes, select **Reconnect** in the lobby.
+   Replace claimed links when the browser or public address changes.
 4. Keep the Mac awake while people play. Stop with Control-C. Run the launcher
    again to resume. Use a new room name to start a different game.
 

@@ -296,26 +296,47 @@ process.stderr.write("starting");
 setTimeout(send,900);
 setTimeout(()=>process.exit(0),4800);
 `,{mode:0o700});
-    const oldPath=process.env.PATH;
-    process.env.PATH=folder;
-    let app;
-    try {app=await serve({folder,port:0,tunnel:true});}
-    finally {process.env.PATH=oldPath;}
+    const probes=[];
+    const probeLink=async (address,options)=>{
+        probes.push([address,options]);
+        if (probes.length===1)return Response.json({health:"other-room"});
+        const endpoint=new URL(address);
+        const result=await call(app.local,endpoint.pathname,null,null,{Host:endpoint.host});
+        return Response.json(result.data,{status:result.status});
+    };
+    const app=await serve({folder,port:0,tunnel:true,connector:executable,probeLink});
     t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
     const key=app.room.hostKey;
+    const {players}=await app.room.start({count:2});
+    const seat=app.room.claim({invite:players[0].invite,name:"Host player"});
+    const position=app.room.position.snapshot.key;
     const lobby=async()=> (await call(app.local,"/api/lobby",key)).data;
     const first=await lobby();
     assert.equal(first.network,"starting");
     assert(!first.external);
     if (process.platform!=="win32") assert.equal(statSync(join(folder,"world.sqlite")).mode&0o777,0o600);
     let epoch=0;
-    for (const state of ["online","offline"]) {
-        const response=await call(app.local,"/api/status?revision=0&epoch="+epoch,key);
+    for (const state of ["online","offline","starting","online"]) {
+        if(state==="starting") {
+            assert.equal((await call(app.local,"/api/reconnect",seat.key,{})).status,403);
+            assert.equal((await call(app.local,"/api/reconnect",key,{})).status,200);
+            assert.equal((await call(app.local,"/api/reconnect",key,{})).status,409);
+        }
+        const response=await call(app.local,"/api/status?revision=1&epoch="+epoch,key);
         assert.equal(response.status,200);
         epoch=response.data.epoch;
         const result=await lobby();
         assert.equal(result.network,state);
+        assert.equal(response.data.network,state);
         assert.equal(result.external,state==="online"?"https://friends-table.trycloudflare.com":"");
+        assert.equal(app.room.position.snapshot.key,position);
+        assert.equal(app.room.authenticate(seat.key),1);
+        if(state==="online") {
+            assert(probes.length>=2);
+            assert.equal((await call(app.local,"/api/reconnect",key,{}, {Host:"friends-table.trycloudflare.com"})).status,401);
+            assert(probes.every(([url,options])=>url==="https://friends-table.trycloudflare.com/api/health" &&
+                !options.headers && options.redirect==="error"));
+        }
         assert.equal((await call(app.local,"/api/lobby",key,null,{Host:"friends-table.trycloudflare.com"})).status,
             state==="online"?401:421);
     }

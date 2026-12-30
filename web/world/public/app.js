@@ -184,9 +184,14 @@ function updateLobby(){
     const {players,config,external,local,network}=lobby;
     const remote=network!=="local";
     $("address").textContent=external?"Player address · "+external:
-        network==="starting"?"Connecting to Cloudflare… Remote invitations will unlock when an address is ready.":
-        network==="offline"?"The tunnel closed. Restart this room in online mode, then replace any links that used the old address.":
+        network==="starting"?"Testing the internet link… Remote invitations will unlock when the room responds.":
+        network==="offline"?"Internet link unavailable. Reconnect, then replace any links sent for the previous address. ":
         "Local play only. Relaunch this room in online mode to invite other computers.";
+    if(network==="offline")$("address").append(button("Reconnect",async e=>{
+        const retry=e.currentTarget;retry.disabled=true;
+        try{lobby=await api("reconnect",{});updateLobby();}
+        finally{retry.disabled=false;}
+    }));
     empty($("copyLink"));
     empty($("players"),...players.map(p=>{
         const countries=Object.keys(config.seats).filter(k=>config.seats[k]===p.id);
@@ -227,6 +232,10 @@ async function poll(){
             epoch=update.epoch;
             const changedPlayers=JSON.stringify(roster)!==JSON.stringify(update.players);
             roster=update.players;
+            if(host && record && update.network && update.network!==lobby.network){
+                lobby.network=update.network;
+                if(update.network==="offline")notify("Remote link closed. Reconnect in Manage invitations.",true);
+            }
             if(host && !$("welcome").hidden && $("players")){
                 const before=JSON.stringify(lobby);
                 lobby=await api("lobby");
