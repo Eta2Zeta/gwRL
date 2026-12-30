@@ -57,6 +57,96 @@ void carriers(State s,bool sailIn,bool fly) {
     }
 }
 
+void groundedRecovery(State s) {
+    const auto deck=addUnit(s,"great_britain","light_carrier",water,"lost");
+    const auto plane=addUnit(s,"great_britain","fighter",water,"ground");
+    const auto relief=addUnit(s,"great_britain","light_carrier",water,"relief");
+    const auto ship=addUnit(s,"germany","destroyer",water,"bow");
+    attachCargo(s,deck,plane);
+    startAtSea(s);
+    s.clock.phase=Phase::Combat;
+    registerNavalBattle(s,zoneNumber(s,water),nationNumber(s,"germany"),{ship},{},
+                        V(O{{"defenders",A{deck,relief}}}));
+    Engine e(s,worldRules(),8);
+    e.setDiceTapeForTesting({1,1,1,1});
+    play(e,"naval_begin_battle");
+    play(e,"air_ground","great_britain");
+    for (int i=0;i<16 && !offered(e,"naval_carrier_land");++i) {
+        if(e.state().chance)e.resolveChance();
+        else if(offered(e,"naval_take_casualty")) {
+            const auto victim=e.state().units.contains(deck) && offered(e,"naval_take_casualty",deck)?deck:ship;
+            play(e,"naval_take_casualty","",{{"unit",victim}});
+        } else play(e,"naval_progress_battle");
+    }
+    check(!e.state().units.contains(deck) && !e.state().units.contains(ship) && offered(e,"naval_carrier_land",plane),
+          "A grounded fighter did not get a landing after winning");
+    auto restored=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    play(restored,"naval_carrier_land","great_britain",{{"unit",plane},{"destination",relief}});
+    check(restored.state().units.at(plane).carriedBy==relief && !offered(restored,"naval_carrier_land"),
+        "Grounded aircraft did not return to the relief carrier exactly once");
+}
+
+void submarineAmbush(State s) {
+    const auto surface=addUnit(s,"germany","destroyer",origin,"column");
+    const auto hunter=addUnit(s,"great_britain","advanced_submarine",water,"hunter");
+    startAtSea(s);
+    Engine e(s,worldRules(),13);
+    sail(e,surface,{origin,water});
+    play(e,"naval_reaction_engage","great_britain");
+    check(e.state().chance && e.state().chance->dice.size()==1,"Moving ship cannot defend against a submarine");
+    const auto& shots=e.state().battles.at(e.state().chance->continuation).data.require("naval_shots").asArray();
+    check(shots.front().require("unit").asString()==surface &&
+          shots.front().require("eligible").asArray().front().asString()==hunter,
+          "Ship unable to return fire against submarine ambush");
+}
+
+void advancedSubmarines(State s,bool moving) {
+    const Id a=moving?"great_britain":"germany", d=moving?"germany":"great_britain";
+    const auto ordinary=addUnit(s,d,"submarine",water,"ordinary");
+    const auto advanced=addUnit(s,d,"advanced_submarine",water,"advanced");
+    const auto hunter=addUnit(s,a,"destroyer",water,"hunter");
+    const auto plane=addUnit(s,a,"seaplane",water,"patrol");
+    s.units.at(plane).gameFlags[mark::on_map]=1;
+    s.units.at(plane).gameFlags[mark::map_range]=1;
+    startAtSea(s);
+    const auto zone=zoneNumber(s,water);
+    const auto germany=nationNumber(s,"germany");
+    if (!moving) {
+        s.clock.phase=Phase::Combat;
+        auto noPlane=s;
+        removePoliticalUnits(noPlane,{plane});
+        registerNavalBattle(noPlane,zone,germany,{hunter},{},V(O{{"defenders",A{advanced}},{"no_scramble",true}}));
+        Engine alone(noPlane,worldRules(),42);
+        play(alone,"naval_begin_battle");
+        check(offered(alone,"naval_sub_protected") && offered(alone,"naval_sub_decline") &&
+              !offered(alone,"naval_sub_unprotected"),"Advanced submarine offered ordinary hits");
+    }
+    const auto battle=moving?
+        registerNavalBattle(s,zone,germany,{ordinary,advanced},{},V(O{{"defenders",A{plane}},
+            {"no_scramble",true},{"context","movement_map"}})):
+        registerNavalBattle(s,zone,germany,{hunter,plane},{},V(O{{"defenders",A{advanced,ordinary}},{"no_scramble",true}}));
+    if (moving)beginNavalBattle(s,battle);
+    Engine e(s,worldRules(),12);
+    if (!moving)play(e,"naval_begin_battle");
+    play(e,"naval_pair_destroyer",a);
+    if(!moving)play(e,"naval_sub_protected",d,{{"unit",ordinary}});
+    if(moving) {
+        check(e.state().chance.has_value(),"Moving submarines unable to defend");
+        e.setDiceTapeForTesting(std::vector<int>(e.state().chance->dice.size(),12));
+        e.resolveChance();
+    }
+    check(e.state().chance && e.state().chance->dice.size()==2,"Expected one patrol and one destroyer roll");
+    bool patrol=false,paired=false;
+    for(const auto& shot:e.state().battles.at(battle).data.require("naval_shots").asArray()) {
+        const auto& list=shot.require("eligible").asArray();
+        const auto has=[&](const Id& key){return std::any_of(list.begin(),list.end(),
+            [&](const V& entry){return entry.asString()==key;});};
+        if(shot.require("unit").asString()==plane)patrol=has(ordinary) && has(advanced);
+        if(shot.require("unit").asString()==hunter)paired=has(ordinary) && !has(advanced);
+    }
+    check(patrol && paired,"Paired destroyer and aircraft had the same submarine targets");
+}
+
 void coastalEntry(State s,bool declare) {
     const Id from="sea_i12",to="sea_p50";
     const auto japan=nationNumber(s,"japan"),uk=nationNumber(s,"great_britain"),fec=nationNumber(s,"fec");
@@ -238,6 +328,11 @@ int main() {
         auto s=loadWorld(directory);
         carriers(s,true,true);
         carriers(s,false,false);
+        groundedRecovery(s);
+        submarineAmbush(s);
+        advancedSubmarines(s,false);
+        advancedSubmarines(loadWorld(directory,{{"subs","exposed"}}),false);
+        advancedSubmarines(s,true);
         surfaceDefense(s);
         coastalEntry(s,false);
         coastalEntry(s,true);

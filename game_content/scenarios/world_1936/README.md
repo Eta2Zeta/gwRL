@@ -217,6 +217,13 @@ amphibious or bombardment support, convoy duty or Monroe Doctrine
 trigger (RB §9.1 p54, RCL-115). This checks the opportunity to fight
 or support a move. It does not require a later attack.
 
+Only patrol aircraft may hit a defending Advanced Submarine, even when
+a destroyer pairs against an ordinary submarine alongside it. Ships
+defend normally if the submarine initiates combat. Aircraft may attack
+it in port (RB pp49, 57, 68, 91). A grounded aircraft on a sunk carrier
+is lost on defeat. Otherwise it gets one move to land after the battle
+(RB §10.7 p69).
+
 ## Ports and coastal defense
 
 [Port operations](../../../src/naval_operations.cpp) allow aircraft to attack

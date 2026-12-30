@@ -128,7 +128,7 @@ void removeUnit(State& s, BattleState& b, const Id& id) {
                 std::find(b.defenders.begin(), b.defenders.end(), uid) != b.defenders.end()) aircraft.push_back(uid);
         const auto grounded=object(b,"grounded");
         for (const auto& uid : aircraft) {
-            if (s.isWorld() && (grounded.contains(uid) || pendingDead(b,uid))) continue;
+            if (s.isWorld() && pendingDead(b,uid)) continue;
             auto& u = s.units.at(uid);
             if (u.carriedBy) {
                 auto& cargo = s.units.at(*u.carriedBy).cargo;
@@ -137,6 +137,9 @@ void removeUnit(State& s, BattleState& b, const Id& id) {
             }
             u.commitments.erase(MarkKey(mark::air_defending_carrier, id));
             u.movementRemaining = 1;
+            // Deck aircraft outside combat stay grounded until the result
+            // decides whether they are lost or may use the one-space landing.
+            if (s.isWorld() && grounded.contains(uid)) continue;
             if (!listed(rescue, uid)) rescue.emplace_back(uid);
             auto excluded = object(b, "naval_excluded"); excluded[uid] = V(true); put(b, "naval_excluded", V(excluded));
         }
@@ -181,12 +184,18 @@ std::vector<Id> targetsFor(const State& s, const BattleState& b, const Id& firin
             candidates.push_back(id);
         }
     }
+    const bool intercept=s.isWorld() && string(b,"context")=="movement_map";
     const auto protectedSubs = object(b, "naval_protected_submarines");
     const auto pairs = object(b, "naval_destroyer_pairs");
     candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [&](const Id& id) {
         const auto& target = s.units.at(id);
         if (sub(s, shooter) && plane(s, target)) return true;
         if (shooter.type == knownUnitTypes(s).seaplane && !sub(s, target) && !transport(s, target)) return true;
+        // Moving submarines are listed as attackers even when a patrol
+        // initiates the interception (RB §§8.2.1, 9.4, 13.1 pp49, 57, 91).
+        if (s.isWorld() && target.type==knownUnitTypes(s).advanced_submarine && !port && !subsInitiated &&
+            (!victimAttacker || intercept))
+            return !plane(s,shooter) || !onMap(s,firing);
         if (!sub(s, target) || victimAttacker || port || subsInitiated || !protectedSubs.contains(id)) return false;
         if (plane(s, shooter) && onMap(s, firing)) return false;
         if (shooter.type == knownUnitTypes(s).destroyer && pairs.contains(firing) && target.type != knownUnitTypes(s).advanced_submarine) return false;
@@ -365,6 +374,22 @@ void finishBattle(State& s, BattleState& b, const Id& result) {
         const auto grounded = object(b, "grounded");
         for (const auto& [id, _] : grounded) if (s.units.contains(id)) removePoliticalUnits(s, {id});
     }
+    if (s.isWorld() && b.data.find("grounded") && string(b,"context")!="port_attack") {
+        auto rescue=array(b,"naval_carrier_landing_queue");
+        auto excluded=object(b,"naval_excluded");
+        for (const auto& [id,_]:object(b,"grounded")) {
+            if (!s.units.contains(id) || excluded.contains(id)) continue;
+            const auto& u=s.units.at(id);
+            if (!u.carriedBy && u.zone==b.zone && plane(s,u)) {
+                rescue.emplace_back(id);
+                excluded[id]=true;
+            }
+        }
+        if (!rescue.empty()) {
+            put(b,"naval_excluded",excluded);
+            put(b,"naval_carrier_landing_queue",rescue);
+        }
+    }
     // Aircraft that launched from a surviving defending carrier return to that
     // carrier without receiving their full normal movement as an extra flight.
     for (const auto& id : b.defenders)
@@ -454,9 +479,12 @@ void prepareSubmarines(State& s, BattleState& b) {
             if (operational(s, b, id) && sub(s, s.units.at(id)) && !object(b, "naval_submarine_choices").contains(id)) {
                 std::vector<Action> options;
                 if (!mapPresent) options.push_back(action(s, s.units.at(id).owner, "naval_sub_decline", {{"battle", V(b.id)}, {"unit", V(id)}}));
-                if (!s.isWorld() || world::option(s,"subs").asString()=="protected" || mapPresent)
+                const bool advanced=s.isWorld() && s.units.at(id).type==knownUnitTypes(s).advanced_submarine;
+                if (advanced && mapPresent) continue; // Compulsory combat, only patrol hits are valid.
+                if (advanced || !s.isWorld() || world::option(s,"subs").asString()=="protected" || mapPresent)
                     options.push_back(action(s, s.units.at(id).owner, "naval_sub_protected", {{"battle", V(b.id)}, {"unit", V(id)}}));
-                options.push_back(action(s, s.units.at(id).owner, "naval_sub_unprotected", {{"battle", V(b.id)}, {"unit", V(id)}}));
+                if (!advanced)
+                    options.push_back(action(s, s.units.at(id).owner, "naval_sub_unprotected", {{"battle", V(b.id)}, {"unit", V(id)}}));
                 decision(s, b, s.units.at(id).owner, "naval_submarine_participation", std::move(options)); return;
             }
     if (string(b, "context") != "movement_submarines" && string(b, "context") != "movement_map")
