@@ -1,4 +1,7 @@
 #include "world_helpers.hpp"
+#include "game/movement.hpp"
+#include "game/economy.hpp"
+#include "game/politics.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -6,6 +9,74 @@
 
 namespace {
 using namespace world_test;
+
+bool hasOrder(const Engine& e,const Id& kind,const Id& field,const Id& value) {
+    for (const auto& a:*e.legalActionMenu()) {
+        if (a.kind!=kind)continue;
+        const auto* param=a.parameters.find(field);
+        if (param && param->asString()==value)return true;
+    }
+    return false;
+}
+
+void railwayAndRoad(State s,bool communist) {
+    const Id who=communist?"ccp":"kmt",place=communist?"land_china_shensi":"land_china_yunnan";
+    const Id row=who+"_minor_artillery",aa=who+"_minor_anti_aircraft_artillery";
+    const auto actor=nationNumber(s,who),soviet=nationNumber(s,"ussr");
+    const auto recipient=zoneNumber(s,place);
+    const int turn=communist?1:7;
+    auto prepare=[&](State& p){
+        moveClock(p,4,turn);
+        p.nations.at(actor).treasury=8;
+        beginEconomyTurn(p);
+    };
+    conflict(s,who,"japan");
+    prepare(s);
+    Engine closed(s,worldRules(),17);
+    check(!hasOrder(closed,"economy_purchase","row",row) && !hasOrder(closed,"economy_purchase","row",aa),
+          "Purchase without the required route for "+who);
+    if (communist) {
+        const auto border=zoneNumber(s,"land_china_hopeh");
+        s.territories.at(border).possessor=soviet;
+        s.territories.at(zoneNumber(s,"land_china_tsinghai")).possessor=actor;
+        prepare(s);
+        check(ccpSovietRailConnected(s,recipient) && !incomeRate(s,actor).components.contains("soviet_rail"),
+              "Rail to Soviet possession confused with rail to Home Country");
+        auto damaged=s;
+        for(auto& [id,r]:damaged.rails)if (r.endpointA==recipient || r.endpointB==recipient)
+            r.damageByEndpoint[recipient]=1;
+        check(!hasOrder(Engine(damaged,worldRules(),18),"economy_purchase","row",row),
+              "A broken railroad unlocked Comintern Brothers");
+        auto home=s;
+        for(const auto z:{"land_china_beiping","land_manchuria_rehe","land_manchuria_eastern"})
+            home.territories.at(zoneNumber(s,z)).possessor=soviet;
+        check(!incomeRate(home,actor).components.contains("soviet_rail"),"CCP collected via a new route");
+        prepare(home);
+        check(incomeRate(home,actor).components.at("soviet_rail")==2,"Missing CCP rail bonus to Soviet Home Country");
+    } else {
+        moveClock(s,2,turn,Phase::PlaceUnits);
+        incorporateNation(s,nationNumber(s,"warlord_yunnan"),actor);
+        prepare(s);
+        check(burmaRoadOpen(s),"Burma Road did not open");
+        auto early=s;
+        moveClock(early,3,turn);
+        check(!hasOrder(Engine(early,worldRules(),21),"economy_purchase","row",row),
+              "A January 1938 Burma Road opened early");
+    }
+    Engine e(s,worldRules(),17);
+    play(e,"economy_purchase",who,{{"row",row}});
+    play(e,"economy_purchase",who,{{"row",aa}});
+    check(e.state().nations.at(actor).treasury==0,"Special artillery price");
+    auto placement=e.state();
+    placement.clock.phase=Phase::PlaceUnits;
+    Engine placeUnits(placement,worldRules(),19);
+    for (int i=0;i<2;i++) {
+        for (const auto& a:*placeUnits.legalActionMenu()) if (a.kind=="economy_place" && a.nation==who)
+            check(a.parameters.require("zone").asString()==place,"Artillery offered outside connected territory");
+        play(placeUnits,"economy_place",who,{{"zone",place}});
+    }
+    check(!hasOrder(placeUnits,"economy_place","zone",place),"Placed too many artillery units");
+}
 
 void threshold(State s,const Id& who,int turn,int limit,int factories) {
     const auto n=nationNumber(s,who);
@@ -161,6 +232,8 @@ int main() {
         threshold(s,"ussr",2,15,3);
         antiDiplomacy(s,false);
         antiDiplomacy(loadWorld(directory,{{"anti_diplomacy","supply"}}),true);
+        railwayAndRoad(s,true);
+        railwayAndRoad(s,false);
         recapture(s,true);
         fleetPrices(s,true);
         wartimeProduction(s,true);

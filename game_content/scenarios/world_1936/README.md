@@ -93,6 +93,11 @@ engine with these world-specific decisions.
   discount to entire new orders (USSR p5). National placement exceptions follow RB
   §§1.12 p17 and 13.1 p84. Repairing a city normally restores the income
   lost to its current damage (RCL-073).
+- Before becoming major powers, the KMT can buy and place artillery and
+  anti-aircraft artillery in Yunnan while the Burma Road is open. The CCP
+  needs undamaged rail to Soviet land for these purchases. Its 2 IPP
+  income bonus requires a link to Soviet Home Country since turn start
+  (KMT p3, CCP pp2–3, RCL-004).
 - [Lend-lease](../../../src/economy_lendlease.cpp) starts at the producing
   factory or shipyard, even on a detour (RCL-035). Free France receives at
   its capital (sheet p1). Germany can fund one Vichy ship payment in lieu
