@@ -176,19 +176,24 @@ stay aboard from turn to turn.
 
 **A ship that unloads moves no further that turn** (rulebook 9.4.3, page 58,
 and 11.4.1, page 76; for Japan's destroyers, Japan's national rule sheet,
-page 4, "Destroyer Transports"). Declaring an amphibious assault is unloading:
-`naval_declare_assault` sets the ship's remaining movement to 0 and marks it
-unloaded (`applyNavalOperationAction` in `src/naval_operations.cpp`), as going
-ashore does (`unloadCargo` in `src/naval_movement.cpp`), and `available` in
-`src/naval_movement.cpp` then offers the ship no fleet order for the rest of
-the turn, Noncombat Movement included. A ship that is to end its turn
-elsewhere must sail there before its cargo lands. Other cargo still aboard may
-land from it in the same Combat Movement, but may not go ashore in Noncombat
-Movement: it stays aboard until the next turn (rulebook 10.8.3, page 71;
-`canUnload`). In Noncombat Movement a ship may put its units ashore in one or
-more of the land zones next to it.
+page 4, "Destroyer Transports"). The first landing declaration ends the
+ship’s movement. **Move 0** still allows another passenger to join the
+assault or attack another adjacent coast in Combat Movement. Cargo left
+out must stay aboard through Noncombat Movement (RB §10.8.3 p71).
+Without an assault, a ship can unload into several adjacent friendly
+zones in Noncombat Movement. See `applyNavalOperationAction` in
+`src/naval_operations.cpp` and `available`, `unloadCargo` and `canUnload` in
+`src/naval_movement.cpp`.
 
-**An amphibious assault** is a landing against enemy land.
+**A landing declared in Combat Movement goes ashore in Combat**
+(RB §§9.1 p54 and 10.1 p61). In the [world game](../../web/world/README.md#playing),
+the Spanish Nationalists can attack Basque Country from A28. Each **Land**
+order commits one passenger. Once both infantry and artillery are committed,
+neither has another landing order. Both still appear aboard. After the other
+combat moves, choose **End phase**, then **Begin landing** under **Orders**.
+The French fleet in A29 is outside the launching sea
+([`navalOperationActions` and `occupiedForAssault`](../../src/naval_operations.cpp),
+[map](../../game_content/maps/gw36_manual_map.json), RB §10.8.1 p70).
 
 1. **Declared** in Combat Movement (`naval_declare_assault`): the transport,
    its cargo and the land zone. The declaration is the attack on the zone:
@@ -214,11 +219,13 @@ more of the land zones next to it.
 4. **Shore fire.** The bombarding ships and the defender's Coastal Artillery
    fire first. Casualties are chosen by the side that was hit
    (`naval_shore_casualty`).
-5. **The land battle** follows ([land combat](land_combat.md)), together with
-   any units attacking the same zone overland or from the air, declared before
-   or after the landing: the landed units join the nation's land battle in the
-   zone (`beginAssaultLand`), and that battle waits for them. Units that landed
-   cannot retreat.
+5. **The land battle** combines the landing with attacks by the same nation
+   from land or air. Against defenders, a regular Naval Transport lands
+   infantry-class units first. Artillery joins in round two if an attacking
+   land unit survives round one. An Attack Naval Transport or an undefended
+   coast allows both ashore immediately. Landed units cannot retreat
+   (RB §10.8.3 pp70–71, `beginAssaultLand` and `releaseAmphibiousReserves`
+   in `src/naval_operations.cpp`, [land combat](land_combat.md)).
 
 An assault is called off when Combat comes and enemy surface ships or aircraft
 still hold its sea zone, or no cargo is left aboard: the units stay on their
