@@ -5,6 +5,8 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "node:http";
+import { gzipSync } from "node:zlib";
+import { applyUpdate } from "../web/world/public/updates.js";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
@@ -239,7 +241,8 @@ test("Only player invitations reach the public origin and a seat is claimed once
     const otherView=await call(local,"/api/state",other.data.key,null,playerRoute);
     assert(otherView.data.offers.every(o=>o.interrupt && ["ccp","ussr"].includes(o.nation)));
     const research=view.data.offers.find(o=>o.kind==="economy_research");
-    const order={revision:view.data.revision,index:research.index};
+    const order={revision:view.data.revision,index:research.index,position:view.data.snapshot.key};
+    assert.equal((await call(local,"/api/order",first,{...order,position:"old"},playerRoute)).status,409);
     assert.equal((await call(local,"/api/order",other.data.key,order,playerRoute)).status,403);
     assert.equal((await call(local,"/api/order",admin,order)).status,403);
     assert.equal((await call(local,"/api/preview",admin,order)).status,403);
@@ -252,7 +255,26 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.deepEqual(purchase.payments,[{nation:"germany",cash:-3}]);
     const replies=await Promise.all([1,2].map(()=>call(local,"/api/order",first,order,playerRoute)));
     assert.deepEqual(replies.map(x=>x.status).sort(),[200,409]);
-    const die=replies.find(x=>x.status===200).data.events[0];
+    const {events,update}=replies.find(x=>x.status===200).data;
+    const current=async(key,since="")=>(await call(local,"/api/state"+since,key,null,playerRoute)).data;
+    const since="?since=1&position="+encodeURIComponent(order.position);
+    const own=await current(first);
+    const otherKey=other.data.key;
+    const waiting=await current(otherKey),delta=await current(otherKey,since);
+    assert(!update.snapshot && !delta.snapshot && !delta.config);
+    assert.deepEqual(applyUpdate(view.data,update),own);
+    assert.deepEqual(applyUpdate(otherView.data,delta),waiting);
+    assert.equal(applyUpdate(view.data,delta),null);
+    assert.equal(applyUpdate(waiting,delta),null);
+    assert.deepEqual(await current(otherKey,since+"x"),waiting);
+    assert(!delta.offers.some(a=>a.nation==="germany"));
+    const size=x=>gzipSync(JSON.stringify(x),{level:2}).length;
+    t.diagnostic("Research, gzip bytes. Active seat "+size(own)+" to "+size(update)+
+        ", waiting seat "+size(waiting)+" to "+size(delta));
+    assert(size(delta)<size(waiting)/3 && size(update)<size(own));
+    await app.room.recover();
+    assert.deepEqual(await current(first,since),own);
+    const die=events[0];
     assert.equal(die.kind,"roll");
     assert.equal(die.technology,research.params.technology);
     assert.equal(die.high,true);
@@ -288,12 +310,17 @@ test("Quantities recheck each piece, bill and seat and stop for war or dice",opt
     for (const invalid of [0,1.2,"2",null,-4,7,65]) assert.equal((await order(buy,invalid)).status,400);
     assert.equal((await order(buy,3,second)).status,403);
     assert.equal(room.revision,2);
+    const before=state();
     const replies=await Promise.all([order(buy,4),order(buy,4)]);
     assert.deepEqual(replies.map(r=>r.status).sort(),[200,409]);
     assert.equal(replies.find(r=>r.status===200).data.completed,4);
     assert.equal(room.revision,6);
     assert.equal(state().snapshot.nations.germany.cash,8);
+    const batch=room.update(1,before.revision,before.snapshot.key);
+    assert.equal(batch.recent.length,4);
+    assert.deepEqual(applyUpdate(before,batch),state());
     assert.equal((await order("end_phase")).status,200);
+    assert.deepEqual(room.update(1,before.revision,before.snapshot.key),state());
     const attack=from=>optionsFor("movement_route").find(a=>a.params.path[0]===from &&
         a.params.path.at(-1)==="land_pol_west_poland" && state().snapshot.units[a.params.unit].type==="infantry");
     const eastern=attack("land_ger_eastern_germany");
@@ -356,7 +383,8 @@ test("Forced combat matches manual play without passing an interrupt, choice or 
     } finally {Engine.prototype.request=request;}
     let automatic=0;
     async function step(kind,match=()=>true) {
-        const {revision,actingSeat}=quick.state(0);
+        const watcher=quick.state(0);
+        const {revision,actingSeat}=watcher;
         const a=quick.state(actingSeat).offers.find(o=>o.kind===kind && match(o));
         assert(a,kind);
         const submit=(r,seat,index)=>r.select(keys.get(r)[seat],{revision:r.revision,index});
@@ -376,6 +404,7 @@ test("Forced combat matches manual play without passing an interrupt, choice or 
             automatic++;
         }
         assert.deepEqual(events,result.events);
+        assert.deepEqual(applyUpdate(watcher,quick.update(0,revision,watcher.snapshot.key)),quick.state(0));
         assert.equal(quick.revision,manual.revision);
         assert.equal(quick.position.snapshot.key,manual.position.snapshot.key);
     }

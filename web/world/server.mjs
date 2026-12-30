@@ -12,7 +12,7 @@ import { root, scenario, setup, engineFile } from "./engine.mjs";
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const files = new Map([
     ["/","index.html"], ["/index.html","index.html"], ["/app.js","app.js"],
-    ["/style.css","style.css"], ["/board.js","board.js"], ["/orders.js","orders.js"],
+    ["/style.css","style.css"], ["/board.js","board.js"], ["/orders.js","orders.js"], ["/updates.js","updates.js"],
 ]);
 const types = {html:"text/html", js:"text/javascript", css:"text/css"};
 const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
@@ -198,7 +198,8 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             if (seat!==room.authenticate(credential)) fail(401,"Seat no longer available.");
             return reply({revision:room.revision,epoch,players:room.roster(),network:seat===0?network:undefined});
         }
-        if (get && path==="/api/state") return reply(room.state(seat));
+        if (get && path==="/api/state")
+            return reply(room.update(seat,Number(url.searchParams.get("since")),url.searchParams.get("position")));
         if (get && path==="/api/journal") {
             const before=Number(url.searchParams.get("before")||Number.MAX_SAFE_INTEGER);
             if(!Number.isSafeInteger(before)||before<=0) fail(400,"Bad journal cursor.");
@@ -216,7 +217,12 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
         if (!get && path==="/api/order") {
             if (seat===0) fail(403,"Use a player seat for orders.");
             const command=await body(req);
-            const result=await room.exclusive(()=>room.select(credential,command));
+            const result=await room.exclusive(async()=>{
+                const result=await room.select(credential,command);
+                if(typeof command.position==="string")
+                    result.update=room.update(seat,command.revision,command.position);
+                return result;
+            });
             changed();
             return reply(result);
         }

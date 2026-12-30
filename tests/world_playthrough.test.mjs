@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Engine } from "../web/world/engine.mjs";
+import { applyUpdate } from "../web/world/public/updates.js";
 import { serve } from "../web/world/server.mjs";
 import { describe, quantityLimit, stackKey } from "../web/world/public/orders.js";
 
@@ -21,7 +22,9 @@ const priority={
     air_support:460,air_assault:450,air_ground_attack:440,air_land_noncombat:240,air_bomb:420,
     naval_air_attack:420,naval_port_attack:390,world_resolve_convoy:615,end_phase:100,
 };
-function choose(offers,played,units,random) {
+function choose(offers,played,units,random,required) {
+    const landing=new Set(required.filter(r=>["flight","deck","screen"].includes(r.reason)).map(r=>r.unit));
+    const militia=new Set(required.filter(r=>r.reason==="militia").map(r=>r.unit));
     let best=-Infinity,choice;
     for(const a of offers) {
         if(a.interrupt)continue;
@@ -35,6 +38,13 @@ function choose(offers,played,units,random) {
         if (k==="world_convoy_raid" && count<2) weight=520;
         if (k==="world_escort" && !count) weight=360;
         if (k==="movement_route" && count<(a.params.combat?7:9)) weight=410;
+        // Repeated transfers between two decks in a sea zone can be
+        // reversed indefinitely. A new flight still needs a landing.
+        if (k==="air_land_noncombat" && played.has(k+":"+a.params.unit)) weight=70;
+        if (landing.has(a.params.unit) && ["air_land_noncombat","air_failed_landing","air_screen_continue"].includes(k))
+            weight=k==="air_failed_landing"?180:810;
+        if ((k==="naval_unload" && militia.has(a.params.unit)) ||
+            (k==="air_unload" && militia.has(a.params.cargo))) weight=720;
         if (k==="naval_force_add") weight=played.has(a.params.plan)?-300:540;
         if (k==="naval_start_move" && count<2 && !units.has(a.params.unit)) weight=450;
         if (k==="naval_load" && count<2) weight=320;
@@ -103,7 +113,10 @@ test("Six connected seats order production and combat through final scoring",{
             turn=s.round+" "+s.turn;turns++;steps=0;played.clear();units.clear();
             if (turns===10 || turns===87) await reopen();
         }
-        assert(++steps<=750,"Stalled in "+turn+" "+s.phase+" "+s.prompt);
+        if(++steps>750){
+            t.diagnostic(JSON.stringify({required:s.required,orders:app.room.journal().slice(0,5).map(r=>r.caption)}));
+            assert.fail("Stalled in "+turn+" "+s.phase+" "+s.prompt);
+        }
         let seat=actingSeat,action;
         if(!s.prompt && wars.length) {
             const [who,target]=wars.shift();
@@ -116,7 +129,7 @@ test("Six connected seats order production and combat through final scoring",{
         const {offers}=view;
         assert.equal(view.revision,revision);
         assert(offers.length,turn+" needs "+s.actor+" for "+s.prompt);
-        action??=choose(offers,played,units,random);
+        action??=choose(offers,played,units,random,s.required);
         assert(action,turn+" seat "+seat+" has only interruptions");
         let count=0;
         const stack=stackKey(s,action);
@@ -129,14 +142,24 @@ test("Six connected seats order production and combat through final scoring",{
         const quantity=Math.min(quantityLimit(s,action,count||1),2);
         const k=action.kind;
         let result;
-        try {result=await call("order",keys[seat],{revision,index:action.index,quantity});}
+        try {result=await call("order",keys[seat],{revision,index:action.index,quantity,position:s.key});}
         catch(e) {
             t.diagnostic(JSON.stringify({revision,turn,seat,phase:s.phase,prompt:s.prompt,action,quantity}));
             throw e;
         }
         assert.equal(result.revision,revision+(result.completed??1));
+        const updated=applyUpdate(view,result.update);
+        assert(updated && result.update.patch);
+        assert.equal(updated.revision,result.revision);
+        assert.deepEqual(updated.snapshot,app.room.position.snapshot);
+        if(steps===1 || revision%75===0){
+            const full=await call("state",keys[seat]);
+            assert.deepEqual(updated.offers,full.offers);
+            assert.deepEqual(updated.recent,full.recent);
+        }
         assert(!result.stopped,result.stopped);
         for (const e of result.events)rolls.add(e.purpose);
+        if(k==="air_land_noncombat")played.set(k+":"+action.params.unit,1);
         if(k==="naval_start_move")units.add(action.params.unit);
         if(k==="naval_force_add")played.set(action.params.plan,1);
         played.set(k,(played.get(k)||0)+1);kinds.add(k);seats.add(seat);

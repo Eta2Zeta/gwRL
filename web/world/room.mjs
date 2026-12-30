@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { Engine, seatFor, setup, root } from "./engine.mjs";
 import { outcomes } from "./history.mjs";
+import { changes } from "./public/updates.js";
 import { quantityLimit, stackKey, summarize } from "./public/orders.js";
 
 const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
@@ -131,6 +132,7 @@ export class Room {
     }
 
     publish(result) {
+        this.previous=null;
         this.position = result;
         this.cached.clear();
         this.offers = new Map();
@@ -296,7 +298,24 @@ export class Room {
         return body;
     }
 
-    async select(auth, params) {
+    update(seat,revision,key) {
+        const view=this.state(seat);
+        const from=this.previous;
+        if(!from || from.revision!==revision || from.snapshot.key!==key)return view;
+        from.patch??=changes(from.snapshot,view.snapshot);
+        const {config,snapshot,recent,...player}=view;
+        // Never derive orders from a previous seat or a client-supplied list.
+        return {...player,base:{revision,key},patch:from.patch,recent:recent.filter(r=>r.revision>revision)};
+    }
+
+    async select(auth,params) {
+        const previous={revision:this.revision,snapshot:this.position?.snapshot};
+        const result=await this.play(auth,params);
+        this.previous=previous;
+        return result;
+    }
+
+    async play(auth, params) {
         const result=await this.manual(auth,params);
         if (!this.config.quickCombat || result.stopped)return result;
         const start=result.revision;
@@ -321,10 +340,11 @@ export class Room {
         return result;
     }
 
-    choice(auth,{revision,index}) {
+    choice(auth,{revision,index,position}) {
         const seat=this.authenticate(auth);
         requireThat(seat,403,"Sign in with a player invitation.");
-        requireThat(revision===this.revision,409,"The position has changed. Review the latest turn.");
+        requireThat(revision===this.revision && (position===undefined || position===this.position.snapshot.key),
+            409,"The position has changed. Review the latest turn.");
         const action=this.offers?.get(seat)?.get(index);
         requireThat(action,403,"No such action for this seat.");
         return {seat,action};
@@ -354,8 +374,8 @@ export class Room {
         }
     }
 
-    async manual(auth, {revision, index, quantity=1}) {
-        const {seat,action}=this.choice(auth,{revision,index});
+    async manual(auth, {revision, index, quantity=1, position}) {
+        const {seat,action}=this.choice(auth,{revision,index,position});
         const start=this.position.snapshot;
         requireThat(Number.isInteger(quantity) && quantity>0 && quantity<=64,400,"Invalid quantity.");
         if (quantity===1) return this.record(seat,action);

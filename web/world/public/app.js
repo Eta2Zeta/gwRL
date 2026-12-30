@@ -1,4 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
+import {applyUpdate} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
@@ -42,6 +43,7 @@ function notify(message,error=false) {
 }
 function closeDialog(){ $("dialog").close();board?.preview([]); }
 function dialog(...children) {
+    delete $("dialog").dataset.reference;
     empty($("dialogBody"),...children);
     if (!$("dialog").open)$("dialog").showModal();
     $("dialog").scrollTop=0;
@@ -57,6 +59,18 @@ async function api(path,data,auth=key,blob=false){
     const result=await response.json();
     if(!response.ok){const error=new Error(result.error || "Request refused");error.status=response.status;throw error;}
     return result;
+}
+
+async function openSeat(){
+    try {await openTable();}
+    catch(e){
+        if(e.status===401)return login("","Seat expired. Request a new link.");
+        $("game").hidden=true;
+        $("welcome").hidden=false;
+        const retry=button("Reconnect",()=>{retry.disabled=true;return openSeat();},"primary");
+        empty($("welcomeBody"),...header("World table · "+info.room,"Seat saved",
+            "The board didn’t load. Reconnect with this seat when the host is available."),retry);
+    }
 }
 
 function login(invite="",message="") {
@@ -78,8 +92,8 @@ function login(invite="",message="") {
             history.replaceState(null,"",location.pathname);
             sessionStorage.removeItem("world."+info.room+".admin");
             localStorage.setItem(stateKey(),key);sessionStorage.setItem(stateKey(),key);
-            await openTable();
-        } catch(e){status.textContent=e.message;enter.disabled=false;}
+        } catch(e){status.textContent=e.message;enter.disabled=false;return;}
+        await openSeat();
     };
     name.focus();
 }
@@ -276,19 +290,25 @@ async function openTable(){
     if (!board) {
         board=new Board(meta,pickZone);
         controls();
-        if(meta.board)api("board",null,key,true).then(blob=>board.artwork(blob)).catch(()=>notify("Using the zone diagram. Artwork unavailable."));
     }
     await refresh(true);
+    if(meta.board && !board.image)api("board",null,key,true).then(blob=>board.artwork(blob))
+        .catch(()=>notify("Using the zone diagram. Artwork unavailable."));
     poll();
 }
 
-async function refresh(first=false) {
-    const data=await api("state");
-    if(!key || (record && record.revision>data.revision))return;
+async function refresh(first=false,reply=null) {
+    const auth=key;
+    const base=!first && record?"?since="+record.revision+"&position="+encodeURIComponent(record.snapshot.key):"";
+    const message=reply||await api("state"+base);
+    if(!key || key!==auth || (record && record.revision>message.revision))return;
+    const data=applyUpdate(record,message)||await api("state");
+    if(!key || key!==auth || (record && record.revision>data.revision))return;
     const previous=snap,wasCurrent=record?.actingSeat;
     const researchChanged=record?.offers.some(a=>a.kind==="economy_finish_research") &&
         !data.offers.some(a=>a.kind==="economy_finish_research");
-    if(record && data.revision!==record.revision && $("dialog").open) {
+    if(record && data.revision!==record.revision && $("dialog").open &&
+        (!$("dialog").dataset.reference || data.actingSeat===data.seat || data.snapshot.terminal)) {
         closeDialog();notify("The position changed. Review the latest orders.");
     }
     record=data;snap=data.snapshot;
@@ -771,6 +791,7 @@ function referenceBook(){
     search.oninput=repaint;
     repaint();
     explain("Reference",label("Search reference",search),body);
+    $("dialog").dataset.reference="true";
     search.focus();
 }
 
@@ -789,7 +810,7 @@ async function showConsequences(order,revision,box,ok) {
     empty(box,small("Checking immediate effects…"));
     const current=()=>$("dialog").open && box.isConnected && box.dataset.index===String(index) && revision===record?.revision;
     try {
-        const result=await api("preview",{revision,index});
+        const result=await api("preview",{revision,index,position:snap.key});
         if(!current())return;
         const {wars,payments,rolls,responder,decision}=result;
         const signed=n=>(n>0?"+":"")+n;
@@ -903,10 +924,10 @@ async function submit(order,revision,control,quantity) {
     if(pending)return;
     pending=true;control.disabled=true;
     try {
-        const result=await api("order",{revision,index:order.action.index,quantity});
+        const result=await api("order",{revision,index:order.action.index,quantity,position:snap.key});
         online=true;
         closeDialog();
-        await refresh();
+        await refresh(false,result.update);
         const count=result.events.length;
         const status=(quantity>1?result.completed+" of "+quantity+" orders recorded. ":"")+
             (result.automatic?result.automatic+" automatic combat step"+(result.automatic===1?"":"s")+". ":"");
@@ -1418,7 +1439,6 @@ async function boot(){
     if(invite) {login(invite);return;}
     key=sessionStorage.getItem(stateKey()) || localStorage.getItem(stateKey());
     if(!key||!info.started){login();return;}
-    try {await openTable();}
-    catch(e) {if(e.status!==401)throw e;login("","Seat expired. Request a new link.");}
+    await openSeat();
 }
 boot().catch(e=>empty($("welcomeBody"),...header("World table","Unable to join",e.message),button("Try again",()=>location.reload())));

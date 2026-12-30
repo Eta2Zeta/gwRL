@@ -65,11 +65,18 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     };
     const click=async(p,name)=>p.getByRole("button",{name,exact:true}).first().click();
     const active=p=>p.waitForSelector("#game:not([hidden]) #active strong");
-    const accept=async(p,link,name)=>{
+    const accept=async(p,link,name,disconnect=false)=>{
         await p.goto(link);
         await p.getByRole("heading",{name:"Take your seat"}).waitFor();
         await p.getByLabel("Player name").fill(name);
+        if(disconnect)await p.route("**/api/state",r=>r.fulfill({status:503,json:{error:"Paused"}}),{times:1});
         await click(p,"Join table");
+        if(disconnect){
+            await p.getByRole("heading",{name:"Seat saved"}).waitFor();
+            assert.equal(new URL(p.url()).hash,"");
+            assert(app.room.roster().some(r=>r.name===name));
+            await click(p,"Reconnect");
+        }
         await active(p);
         assert.equal(new URL(p.url()).hash,"");
         assert.equal(await p.locator("#people").innerText(),name);
@@ -119,7 +126,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const link=await readInvite(host,1);
     assert(!link.includes(app.room.hostKey));
     await accept(a,link,"Ada");
-    await accept(b,await readInvite(host,2),"Bo");
+    await accept(b,await readInvite(host,2),"Bo",true);
     await a.waitForSelector('#pane button.order:has-text("Advanced Artillery")');
     const contained=async p=>{
         const overflow=await p.evaluate(()=>["header","pane","phaseActions","mapOrders","ticker","tabs","gameBody"].filter(id=>{
@@ -188,7 +195,13 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.match(await a.locator("#dialog").innerText(),/attrition/);
     await photo(a,"research");
     await click(a,"Cancel");
+    await click(b,"How to play");await click(b,"Technology, units and facilities");
+    await b.getByLabel("Search reference").fill("armour");
     await confirm(a,order(a,"Advanced Artillery"));
+    await revision(b,2);
+    assert.equal(await b.getByLabel("Search reference").inputValue(),"armour");
+    await b.locator("dialog .icon").click();
+    await b.locator("dialog").waitFor({state:"hidden"});
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
@@ -351,6 +364,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     for (const size of [[320,660],[375,810],[768,1024],[844,390],[1024,760]]){
         await b.setViewportSize({width:size[0],height:size[1]});await contained(b);
     }
+    assert(requests.some(url=>url.includes("/api/state?since=")));
     assert.deepEqual(failures,[]);
     assert(!requests.some(url=>url.includes("join=")||url.includes("host=")||url.includes(link.split("=")[1])));
 });

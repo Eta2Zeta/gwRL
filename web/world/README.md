@@ -24,6 +24,7 @@ a private host page and keeps this room’s saves on your Mac.
    host URL private. Use **Join here** to take your own seat in another tab.
    **Copy local link** works only on the host computer.
 3. A link works once. The browser remembers the seat on that address.
+   If the board fails to load after joining, select **Reconnect**.
    **Replace link** disconnects that seat and creates a new invitation.
    If the internet link closes, select **Reconnect** in the lobby.
    Replace claimed links when the browser or public address changes.
@@ -103,9 +104,10 @@ make a backup during play, use **Save a copy** in the host lobby. Choose
 the current position or a turn start and give the copy a new room name.
 Opening that room restores the log and positions through that point. Send
 fresh invitations. The original game continues unchanged.
-Use the same game source files when resuming. [The engine process](../../tools/world_engine.cpp)
-accepts a choice from its current menu. The browser never submits a new
-position or supplies dice.
+Use the same game source files when resuming. The browser submits a
+choice from the [engine’s menu](../../tools/world_engine.cpp). The
+[room](room.mjs) checks the seat and position, rolls on the host and
+sends changed rows. A missed update or restart loads the full board.
 
 Run `node --test tests/world_room.test.mjs` after building the executable.
 Set `GWRL_LONG_GAME=1` to include a six-seat game through final scoring.
