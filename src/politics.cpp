@@ -170,14 +170,17 @@ bool ownCapital(const State& s,NationId nation) {
     const auto it=s.politics.capitals.find(nation);
     return it!=s.politics.capitals.end()&&s.territories.at(it->second).possessor==nation;
 }
-void commitDeclaration(State& s,NationId actor,NationId target) {
+void startWar(State& s,NationId actor,NationId target,bool sameDeclaration=false) {
     if(actor== knownNations(s).japan&&s.nations.at(target).alliance=="allies"&&s.nations.at(target).powerStatus=="major"&&!marked(s.nations.at(actor).gameFlags,mark::first_allies_major_war_declared)) {
         s.nations.at(actor).gameFlags[mark::first_allies_major_war_declared]=1;
         s.nations.at(actor).turnFlags[mark::surprise_attack_available]=1;
         s.nations.at(actor).turnFlags[MarkKey(mark::surprise_attack_target, nationName(s,target))]=1;
     }
     warPair(s,actor,target);
-    if (s.isWorld()) world::onDeclaration(s,actor,target);
+    if (s.isWorld()) world::onDeclaration(s,actor,target,sameDeclaration);
+}
+void commitDeclaration(State& s,NationId actor,NationId target) {
+    startWar(s,actor,target);
     // Sharing an alliance alone grants neither passage nor combined defense.
     // Its separate alignment condition is a common Major-Power enemy.
     for(auto& [id,n]:s.nations) {
@@ -686,7 +689,7 @@ void noteLandAttack(State& s,NationId attacker,ZoneId zone) {
     for(const auto& [id,n]:s.nations)shared=shared||(id!=attacker&&movementController(s,id));
     if(shared)s.nations.at(attacker).turnFlags[MarkKey(mark::land_attack,zoneName(s,zone))]=1;
 }
-static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment) {
+static void recordAttack(State& s,NationId attacker,ZoneId zone,std::optional<Bombardment> bombardment) {
     require(s.territories.contains(zone),"Land attack target is not land");
     const auto defender=s.territories.at(zone).possessor;
     require(defender!=attacker,"Cannot attack one's own possession");
@@ -708,7 +711,8 @@ static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment
            !s.nations.at(attacker).atWarWith.contains(*china))
             newChinaDeclaration=true;
     }
-    if(defender&&*defender!=attacker&&!s.nations.at(attacker).atWarWith.contains(*defender))declareWar(s,attacker,*defender,DeclarationMode::LandAttack);
+    const bool direct=defender && !s.nations.at(attacker).atWarWith.contains(*defender);
+    if(direct)declareWar(s,attacker,*defender,DeclarationMode::LandAttack);
     if (s.isWorld() && isNation(s,attacker,"japan")) world::japaneseOriginalAttack(s,originalNation(s,zone),false);
     if(defender&&warlord(s,*defender)) {
         if(attacker== knownNations(s).kmt) {incorporateNation(s,*defender,nationNumber(s, "ccp"));refreshPoliticalState(s);}
@@ -723,14 +727,24 @@ static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment
     }
     if(isNation(s, defender, "dadao")&&!chinese(s,attacker))s.politics.pending["dadao_attacked_by"]=V(nationName(s,attacker));
     if (s.isWorld() && attacker==knownNations(s).japan && !atWarWithMajor(s,attacker) &&
-            world::get(s,"oil_turn")!=s.clock.roundIndex+1) {
+            bombardment!=Bombardment::RemoteFire && world::get(s,"oil_turn")!=s.clock.roundIndex+1) {
         s.world["oil_turn"]=world::num(s.clock.roundIndex+1);
         s.world["oil_lost"]=world::num(std::min(3,world::get(s,"oil_lost")+1));
     }
     if(invasion) {
-        if (s.isWorld() && isNation(s,attacker,"japan") && !world::get(s,"japan_china_war") &&
-            (newChinaDeclaration || world::option(s,"china_income").asString()=="attack"))
-            world::japaneseChinaBonus(s);
+        if (s.isWorld()) {
+            bool counted=direct && chinese(s,*defender);
+            // RCL-022 applies even if the holder is already at war or is
+            // foreign. A warlord is part of China for this declaration.
+            for(const auto& id:{knownNations(s).kmt,knownNations(s).ccp}) {
+                if (!id || !chinaInvasionTarget(s,attacker,*id,s.nations.at(*id)) ||
+                    s.nations.at(attacker).atWarWith.contains(*id)) continue;
+                startWar(s,attacker,*id,counted);
+                counted=true;
+            }
+            if (isNation(s,attacker,"japan") && world::option(s,"china_income").asString()=="attack")
+                world::japaneseChinaBonus(s);
+        }
         s.politics.foreignChinaWarPending=true;s.politics.chinaInvader=attacker;
         bool truce=newChinaDeclaration;
         if (s.isWorld() && s.nations.at(attacker).powerStatus=="major") {
@@ -740,17 +754,24 @@ static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment
             s.world[key]=world::num(1);
         }
         if(truce)s.politics.pending["truce_foreign_declaration"]=V(true);
-        for(auto& [id,n]:s.nations)if(chinaInvasionTarget(s,attacker,id,n))warPair(s,attacker,id);
+        for(auto& [id,n]:s.nations)if(chinaInvasionTarget(s,attacker,id,n)) {
+            warPair(s,attacker,id);
+            if(s.isWorld() && world::commonwealth(s,attacker))
+                for(const auto& [partner,member]:s.nations)
+                    if(world::sharesTurn(s,attacker,partner) && !s.politics.surrendered.contains(partner))
+                        warPair(s,partner,id);
+        }
+        if(s.isWorld())refreshAlliances(s);
     }
 }
 void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
-    recordAttack(s,attacker,zone,false);
+    recordAttack(s,attacker,zone,std::nullopt);
 }
 
-void recordBombing(State& s,NationId attacker,ZoneId zone) {
-    // RCL-040 triggers the invasion. RCL-024 still permits a partner to attack the garrison.
-    if (s.isWorld() && invadesChina(s,attacker,zone)) recordAttack(s,attacker,zone,true);
-    else if (s.isWorld() && isNation(s,attacker,"japan")) world::japaneseOriginalAttack(s,originalNation(s,zone),false);
+void recordBombing(State& s,NationId attacker,ZoneId zone,Bombardment attack) {
+    // The mission targets the zone. Registering an attrition battle also
+    // marks the garrison as attacked. Strategic raids leave it available.
+    if (s.isWorld()) recordAttack(s,attacker,zone,attack);
 }
 
 void surrenderNation(State& s,NationId nation,NationId attacker) {

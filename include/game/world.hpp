@@ -121,7 +121,7 @@ void startSpecialSailing(State&,const Id&,ZoneId);
 bool sphere(const State&,ZoneId);
 void inheritMinors(State&,NationId defeated);
 void tookLand(State&,ZoneId,std::optional<NationId>,NationId,PossessionCause);
-void onDeclaration(State&,NationId,NationId);
+void onDeclaration(State&,NationId,NationId,bool sameDeclaration=false);
 PoliticalPermission permission(const State&, NationId,NationId,DeclarationMode);
 
 std::shared_ptr<const Catalog> catalog(const std::filesystem::path& directory, const V& sources);

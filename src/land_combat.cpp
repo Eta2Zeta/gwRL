@@ -1518,8 +1518,7 @@ void LandCombatRules::apply(State &s, const Action &a) const {
         auto id = a.parameters.require("unit").asString();
         const auto z=zoneNumber(s,a.parameters.require("zone").asString());
         const auto n=s.units.at(id).owner;
-        if (s.isWorld() && s.territories.at(z).possessor && !opposing(s,n,*s.territories.at(z).possessor))
-            recordLandAttack(s,n,z);
+        if (s.isWorld()) recordBombing(s,n,z,Bombardment::RemoteFire);
         registerAttritionBattle(s,z,n,{id});
         return;
     }

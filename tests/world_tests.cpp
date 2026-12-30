@@ -764,6 +764,61 @@ void worldAirMissions(State s) {
     play(invasion,"air_rocket_attack","japan",{{"unit",missile},{"kind","city"},{"zone","land_china_nanking"}});
     check(invasion.state().nations.at(nationNumber(s,"japan")).atWarWith.contains(nationNumber(s,"ccp")),
           "Strategic attack on Chinese land did not trigger the wider war");
+    check(income(invasion.state(),"great_britain")==13 && !get(invasion.state(),"oil_lost"),
+          "Rocket fire should trigger the wider war without moving into land");
+}
+
+void chinaDeclarations(State s) {
+    const auto japan=nationNumber(s,"japan"),ccp=nationNumber(s,"ccp"),kmt=nationNumber(s,"kmt");
+    const auto city=zoneNumber(s,"land_china_nanking"),hopeh=zoneNumber(s,"land_china_hopeh");
+    moveClock(s,1,3,Phase::CombatMovement);
+    const auto single=[&](const State& state) {
+        for (const auto& [who,n]:state.nations)
+            if (who==kmt || who==ccp || isWarlord(nationName(state,who)))
+                check(n.atWarWith.contains(japan),"Missing Chinese belligerent");
+        check(income(state,"great_britain")==13 && income(state,"fec")==7 && income(state,"anzac")==5 &&
+              income(state,"france")==7 && income(state,"usa")==11,"One Japanese declaration on China");
+        check(get(state,"aggression:japan") && get(state,"declared:japan:ccp"),"Automatic declaration missing");
+    };
+    for (auto target:{city,hopeh}) {
+        auto first=s;
+        recordLandAttack(first,japan,target);
+        single(first);
+        recordLandAttack(first,japan,zoneNumber(s,"land_china_shensi"));
+        single(first);
+        check(get(first,"oil_lost")==1,"Oil trade lost twice in one turn");
+    }
+    auto declared=s;
+    declareWar(declared,kmt,japan,DeclarationMode::MajorPowerDeclaration);
+    check(!get(declared,"aggression:japan") && income(declared,"usa")==6,"KMT declaration raised US income");
+    auto air=declared;
+    recordBombing(air,japan,city);
+    single(air);
+    check(get(air,"oil_lost")==1,"A bomber moved into Chinese land without affecting oil");
+    const Id piece=addUnit(declared,"japan","advanced_artillery","land_china_shantung","gun");
+    moveClock(declared,2,3,Phase::CombatMovement);
+    Engine gun(declared,worldRules(),4);
+    play(gun,"land_declare_attrition","japan",{{"unit",piece},{"zone","land_china_nanking"}});
+    single(gun.state());
+    check(!get(gun.state(),"oil_lost"),"Stationary artillery charged a land move");
+    auto indirect=s;
+    indirect.territories.at(city).possessor=nationNumber(s,"siam");
+    conflict(indirect,"japan","siam");
+    indirect.nations.at(kmt).powerStatus="major";
+    recordLandAttack(indirect,japan,city);
+    single(indirect);
+    check(indirect.nations.at(japan).turnFlags.value(MarkKey(mark::surprise_attack_target,"kmt")),
+          "Automatic war with a major missed the first Allied target");
+    auto british=s;
+    moveClock(british,1,4,Phase::CombatMovement);
+    british.territories.at(city).possessor=japan;
+    conflict(british,"great_britain","japan");
+    recordLandAttack(british,nationNumber(s,"great_britain"),city);
+    for(const auto who:{"great_britain","anzac","fec"}) {
+        const auto& other=british.nations.at(nationNumber(s,who)).atWarWith;
+        check(other.contains(ccp) && !other.contains(kmt) && other.contains(originalNation(s,hopeh)),
+              "Incorrect Commonwealth or Allied scope of the wider war");
+    }
 }
 
 void japaneseAttacks(State s) {
@@ -1973,6 +2028,8 @@ void tableRulings(State s,bool alternate) {
     moveClock(pacific,2,3,Phase::CombatMovement);
     recordLandAttack(pacific,japan,zoneNumber(s,"land_china_nanking"));
     check(income(pacific,"usa")==6+(alternate?5:0),"China declaration bonus");
+    check(income(pacific,"france")==6 && income(pacific,"great_britain")==11,
+          "Japan counted a second declaration against a country already at war");
     const auto& rules=*s.definition->catalog;
     for (const Id id:{"radar","improved_logistics","strategic_rockets"}) {
         const auto tech=technologyNumber(s,id);
@@ -2108,6 +2165,7 @@ int main() {
         coveringFire(s);
         targetedLanding(s);
         worldAirMissions(s);
+        chinaDeclarations(s);
         japaneseAttacks(s);
         nationalOperations(s);
         sovietDefense(s);

@@ -1852,7 +1852,7 @@ void AirRules::apply(State &s, const Action &a) const {
         const auto id = p.require("unit").asString();
         const auto zone = zoneNumber(s, p.require("zone").asString());
         auto &u = s.units.at(id);
-        recordBombing(s,u.owner,zone);
+        recordBombing(s,u.owner,zone,Bombardment::RemoteFire);
         u.commitments.insert(mark::attrition);u.movementRemaining = 0;
         BattleState b;
         b.id = "air_mission_" + std::to_string(++s.flags[mark::air_mission_sequence]);
@@ -2091,7 +2091,7 @@ void AirRules::apply(State &s, const Action &a) const {
         b.attackers = {id};
         b.stage = "air_declared";
         b.flags[mark::air_mission] = 1;
-        recordBombing(s,u.owner,b.zone);
+        recordBombing(s,u.owner,b.zone,Bombardment::RemoteFire);
         b.flags[mark::rocket_mission] = 1;
         put(b, "target_kind", p.require("kind"));
         put(b, "target", p.require("target"));

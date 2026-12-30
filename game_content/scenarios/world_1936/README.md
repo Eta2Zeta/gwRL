@@ -79,6 +79,8 @@ engine with these world-specific decisions.
   Japan’s attack on an originally neutral country counts even after it
   aligns. The East Indies trigger one US roll for the Netherlands (RCL-025,
   103). The host can count one per country per turn instead.
+  Japan loses one US oil IPP per peacetime turn that it moves into land
+  to attack. Artillery and rocket fire leave the unit in place (Japan p2).
 - [Production](../../../src/world/production.cpp) keeps separate treasuries
   on shared turns. A British research attempt counts for all three
   constituents. US and Soviet factory research require 10 and 15 IPP
@@ -149,8 +151,13 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   can select troops arriving by land during a landing (RCL-074). Under
   Airborne Doctrine, forts can still fire at the ground column. Dropped
   Elite Airborne attack at 3 before other modifiers (RB §8.2.1 p47).
-- [Bombing](../../../src/air.cpp) Chinese land can start a wider war
-  (RCL-040). Resolve a raid before taking its target or recall it
+- An attack on original Chinese land, including [bombing](../../../src/air.cpp)
+  and attrition, brings the remaining Chinese opponents into the war
+  (RB §§4.9 p30, 10.5.3 p65, RCL-022, 040). If Japan attacks the KMT
+  after the KMT declared first, a new war with the CCP still raises
+  British, FEC and ANZAC production by 2 each, French by 1 and US by 5.
+  Count the declaration once across China (Japan p2).
+  Resolve a raid before taking its target or recall it
   (RCL-047). Damage uses the bombed side of the rail (RCL-076).
   City guns hit heavy bombers on 3 (RCL-106). By default, the ten
   victory cities take 60 damage and other cities take 45. Hosts can

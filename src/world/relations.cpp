@@ -270,7 +270,7 @@ PoliticalPermission permission(const State& s,NationId actor,NationId target,Dec
     return answer(!neutral || x.treasury.value_or(0)>=10,"Cannot pay declaration penalty");
 }
 
-void onDeclaration(State& s,NationId actor,NationId target) {
+void onDeclaration(State& s,NationId actor,NationId target,bool sameDeclaration) {
     const auto& a=nationName(s,actor);
     const auto& b=nationName(s,target);
     const auto& other=s.nations.at(target);
@@ -296,8 +296,14 @@ void onDeclaration(State& s,NationId actor,NationId target) {
         s.world["control:"+b]=who;
     }
     if (isWarlord(b)) s.politics.pending["warlord_defense_player:"+b]="allies";
-    if ((major(s,actor) || a=="free_france") && !(isWarlord(b) && get(s,"declared:"+a+":kmt")))
-        declarationBonuses(s,primary(a),primary(b));
+    if (sameDeclaration) {
+        // RB §4.9 starts several wars with one declaration. Each major under
+        // attack still mobilizes, but the income charts apply only once.
+        if (major(s,actor) && major(s,target)) {
+            raiseFull(s,b);
+            if (commonwealth(a)) raiseFull(s,"great_britain");
+        }
+    } else if (major(s,actor) || a=="free_france") declarationBonuses(s,primary(a),primary(b));
     if (a=="ussr" && in(b,{"sweden","norway","denmark"}) && !other.controllerNation)
         s.world["sweden_alignment"]=num(1);
     if (a=="germany" && b=="poland") s.world["poland_attacked"]=num(1);

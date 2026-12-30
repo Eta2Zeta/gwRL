@@ -94,7 +94,8 @@ void declareWar(State&, NationId actor, NationId target, DeclarationMode);
 // that attack, Mongolia too (RCL-022: the developers' answer).
 bool invadesChina(const State&, NationId attacker, ZoneId zone);
 void recordLandAttack(State&, NationId attacker, ZoneId zone);
-void recordBombing(State&, NationId attacker, ZoneId zone);
+enum class Bombardment { AirRaid, RemoteFire };
+void recordBombing(State&, NationId attacker, ZoneId zone, Bombardment attack=Bombardment::AirRaid);
 // Rule 7.1 (page 43): a controlled Minor Power shares the Player Turn of its
 // Controlling Major Power, and the two "may not attack together". RCL-024
 // reads it as: of the nations that move in one Player Turn, only the first to
