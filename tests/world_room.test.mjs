@@ -625,6 +625,7 @@ test("A local tunnel stand-in reports pending, ready and disconnected without ex
     // The child only emits a local test address. No tunnel or DNS request is made.
     writeFileSync(executable,`#!${process.execPath}
 const send=()=>process.stderr.write("https://friends-table.trycloudflare.com");
+if(require("node:fs").realpathSync(process.env.HOME)!==__dirname || process.env.TUNNEL_TOKEN)process.exit(2);
 process.stderr.write("starting");
 setTimeout(send,900);
 setTimeout(()=>process.exit(0),4800);
@@ -637,7 +638,15 @@ setTimeout(()=>process.exit(0),4800);
         const result=await call(app.local,endpoint.pathname,null,null,{Host:endpoint.host});
         return Response.json(result.data,{status:result.status});
     };
-    const app=await serve({folder,port:0,tunnel:true,connector:executable,probeLink});
+    const previous=process.env.TUNNEL_TOKEN;
+    process.env.TUNNEL_TOKEN="unrelated-test-connector";
+    t.after(()=>{
+        if(previous===undefined)delete process.env.TUNNEL_TOKEN;
+        else process.env.TUNNEL_TOKEN=previous;
+    });
+    // The first hostname is announced before the deadline, but the
+    // successful retry comes later. Replacing it would restart DNS setup.
+    const app=await serve({folder,port:0,tunnel:true,connector:executable,probeLink,announcementTimeoutMs:2000});
     t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
     const key=app.room.hostKey;
     const {players}=await app.room.start({count:2});

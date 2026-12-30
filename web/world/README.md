@@ -23,9 +23,11 @@ a private host page and keeps this room’s saves on your Mac.
    Optionally automate forced combat steps, including a casualty with
    only one legal target. A choice or possible interruption stops this.
    Automatic steps appear in the log and never end a phase.
-2. Select **Create table and invitations**. In online mode, wait for the
-   connection check to finish. Send each person their own **Copy invite** link. Keep the
-   host URL private. Use **Join here** to take your own seat in another tab.
+2. Select **Create table and invitations**. In online mode, leave the
+   launcher running while the new address becomes reachable. This can
+   take several minutes. When **Copy invite** becomes available, send
+   each person their own link. Keep the host URL private.
+   Use **Join here** to take your own seat in another tab.
    **Copy local link** works only on the host computer.
 3. Each invite can be claimed once. Reopen it in the same browser
    and choose **Resume saved seat**. If the board fails to load after

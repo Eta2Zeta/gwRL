@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { resolve4, resolve6 } from "node:dns/promises";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, createReadStream, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -151,8 +152,16 @@ function send(req,res,contents,type="application/json",code=200) {
     res.end(bytes);
 }
 
+// A lookup before publication can leave macOS caching the missing hostname
+// long after DNS has it. Check the configured resolver before the first fetch.
+async function probeTunnel(address,options) {
+    const {hostname}=new URL(address);
+    await Promise.any([resolve4(hostname),resolve6(hostname)]);
+    return fetch(address,options);
+}
+
 export async function serve({folder=defaultFolder,name="world",port=8341,publicOrigin="",tunnel=false,
-    connector="cloudflared",probeLink=fetch}={}) {
+    connector="cloudflared",probeLink=probeTunnel,announcementTimeoutMs=60000}={}) {
     if (!engineFile) throw new Error("Build world_engine before starting a room.");
     if (tunnel && publicOrigin) throw new RoomError(400,"Choose one public address.");
     let external=publicOrigin?namedOrigin(publicOrigin):"";
@@ -318,11 +327,15 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
     local="http://127.0.0.1:"+bound;
     localHosts.add("127.0.0.1:"+bound);localHosts.add("localhost:"+bound);
     function connect() {
-        const child=spawn(connector,["tunnel","--no-autoupdate","--url",local],{stdio:["ignore","ignore","pipe"]});
+        // A Quick Tunnel must not pick up a named tunnel's ~/.cloudflared
+        // configuration or credentials from the host's login environment.
+        const env={...process.env,HOME:resolve(folder)};
+        for(const name of Object.keys(env))if(name.startsWith("TUNNEL_"))delete env[name];
+        const child=spawn(connector,["tunnel","--no-autoupdate","--url",local],{env,stdio:["ignore","ignore","pipe"]});
         tunnelProcess=child;
         if(network!=="starting"){network="starting";changed();}
         health=randomUUID();
-        let diagnostic="",retry;
+        let diagnostic="",retry,delay=1500;
         const unavailable=()=>{
             clearTimeout(retry);
             clearTimeout(deadline);
@@ -333,7 +346,9 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             changed();
             console.log("Remote invitations unavailable. Local saves are intact.");
         };
-        const deadline=setTimeout(()=>{unavailable();child.kill();},60000);
+        // Only time out a missing announcement. Restarting an active tunnel
+        // changes the hostname and restarts DNS propagation.
+        const deadline=setTimeout(()=>{unavailable();child.kill();},announcementTimeoutMs);
         deadline.unref();
         async function check(){
             let ok=false;
@@ -344,8 +359,11 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
                 if (!res.ok) await res.body?.cancel();
             } catch { /* DNS or the relay may still be starting. */ }
             if(stopping || tunnelProcess!==child)return;
-            if(!ok) {retry=setTimeout(check,1500).unref();return;}
-            clearTimeout(deadline);
+            if(!ok) {
+                retry=setTimeout(check,delay).unref();
+                delay=Math.min(delay*2,10000);
+                return;
+            }
             external=announced;
             network="online";
             console.log("Player address",external);
@@ -356,6 +374,7 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             diagnostic=(diagnostic+chunk.toString()).slice(-4000);
             const address=diagnostic.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
             if(!address)return;
+            clearTimeout(deadline);
             announced=namedOrigin(address[0]);
             check();
         });
