@@ -301,7 +301,7 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
 }
 bool aircraftFlightAccess(const State &s, NationId nation, ZoneId zone,
                           bool combat) {
-  if (s.isWorld() && !world::canEnter(s,nation,zone,combat)) return false;
+  if (s.isWorld() && !world::canEnter(s,nation,zone,combat,true)) return false;
   if (!chineseMovementAllowed(s, nation, zone))
     return false;
   if (!s.territories.contains(zone)) {

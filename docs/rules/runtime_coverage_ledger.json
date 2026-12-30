@@ -3,15 +3,15 @@
   "scope": "Evidence index for all rows of the core rules ledger. A listed focused fixture exercises the named mechanic; it is not a claim that every clause or legal position has exhaustive coverage. Full initial-state campaign traces are separately recorded.",
   "ledger_sha256": "d492cd4cc8ed71cfecdbb9870a7b7d530f2008f27f9eef77322252870153ff2b",
   "evidence_file_sha256": {
-    "src/air.cpp": "6adb863255b2435b8ec0b95cb37654b72f4577de2ad00d6ee7efcfd64d174585",
+    "src/air.cpp": "4bcc2f9565b0df38b9812a54e808964d9fca2e993197a5cc6d7900eb7c0a66fc",
     "src/campaign_objective.cpp": "2bd3113cbe9d9f9923e53b473d83ef4a1eefd9dce0a9a9eeccac4abffea53541",
     "src/campaign_runtime.cpp": "271deaa852a5b47554855465b750f7e58e32a2b6473fb7a1cfd975780e42d44e",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "5f32645322ce60b8e8d7b1fa7cc03148a52ad6300ecf928a0356044185a4009d",
     "src/economy.cpp": "59bcd286651590c776fcf3761109362c4b20984a45d4449e51c6d0e229607a43",
     "src/economy_lendlease.cpp": "de8f685e94938b1fc1c7ae6ac597b080db7c8551bcc5fb2fdc6a96810fc6fc04",
-    "src/land_combat.cpp": "47998bbd1a2048900cf13cf18dd5933be51d75d04528ee135a3d5cf6cd3f5152",
-    "src/movement.cpp": "24fd0148a3dd5e488dab3e43aa5b2b776aa97a9d508687ee01c12bccc79bf964",
+    "src/land_combat.cpp": "49a2990b8229bc39da3e48d1adb82f813c9a8f1350499dc8db500a12d0eaaf37",
+    "src/movement.cpp": "1429110303b32973f94baccaf9d4d7d3a9e86e35b1e8cafeeb5aa128d4067f59",
     "src/naval_combat.cpp": "0af1816d774a7158d0906306ee4d44011428ecc96ca26becf0c256b3ad915279",
     "src/naval_movement.cpp": "44f6fad591d22595f03fd1b593792807e679e4c21d0b21a38dace771805d2348",
     "src/naval_operations.cpp": "c35b67c2707488e40d8a30bd7ee15575dfc4b7914ac88602f8304a1e8bb26750",
@@ -2260,7 +2260,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         },
         {
           "file": "src/naval_combat.cpp",
@@ -2447,7 +2447,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/land_combat.cpp",
@@ -2817,12 +2817,12 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         },
         {
           "file": "src/land_combat.cpp",
@@ -3429,7 +3429,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/land_combat.cpp",
@@ -4286,7 +4286,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         }
       ],
       "fixtures": [
@@ -4360,7 +4360,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/land_combat.cpp",
@@ -4450,7 +4450,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         }
       ],
       "fixtures": [
@@ -4499,7 +4499,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         }
       ],
       "fixtures": [
@@ -4536,7 +4536,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         }
       ],
       "fixtures": [
@@ -4567,7 +4567,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::applyChance",
-          "line": 2229
+          "line": 2230
         }
       ],
       "fixtures": [
@@ -4659,7 +4659,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/air.cpp",
@@ -5117,7 +5117,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/air.cpp",
@@ -6049,7 +6049,7 @@
         {
           "file": "src/air.cpp",
           "symbol": "AirRules::apply",
-          "line": 1825
+          "line": 1826
         },
         {
           "file": "src/land_combat.cpp",

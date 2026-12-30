@@ -1600,7 +1600,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 for (const auto &zone : neighbors(s, u.zone))
                     if (s.territories.contains(zone) && passableLandBorder(s, u.zone, zone) &&
                         s.territories.at(zone).possessor && hostile(s, u.owner, *s.territories.at(zone).possessor) &&
-                        !targets(s, zone, "city").empty())
+                        (!s.isWorld() || world::canEnter(s,u.owner,zone,true)) && !targets(s, zone, "city").empty())
                         out.push_back(action(s, s.currentNation(), "air_artillery_city_bomb",
                                              {{"unit", V(id)}, {"zone", V(zoneName(s, zone))}}));
     if (!combat)
@@ -1767,6 +1767,7 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 const bool partnerAttacked = landAttackedByPartner(s, u.owner, zone);
                 landZoneOrders(s, id, zone, path, partnerAttacked, out);
                 if (!u.commitments.contains(mark::air_screening_continued) && !u.cargo.empty() && !partnerAttacked &&
+                    (!s.isWorld() || world::canEnter(s,u.owner,zone,true)) &&
                     (transport(s, u) || has(s, u, knownUnitClasses(s).strategic_bomber)) &&
                     std::all_of(u.cargo.begin(), u.cargo.end(), [&](const Id &c) {
                         const auto &cargo = s.units.at(c);

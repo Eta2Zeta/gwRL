@@ -105,7 +105,9 @@ engine with these world-specific decisions.
   [diplomacy](../../../src/world/diplomacy.cpp) handle declarations, treaties,
   control, alignment and annexations (RB §§4–6 pp26–42, 8.8 p53). A neutral
   defender gets a player for battle decisions before control changes.
-  The closest Axis homeland is measured in map steps. By default, a common
+  A controlled minor can counterattack its enemies across the border,
+  including Turkey against the USSR (RB §4.5 p27). The closest Axis
+  homeland is measured in map steps. By default, a common
   war permanently aligns major allies (RCL-087). Major powers at war block
   aid between their alliances (RB §5.1 p36). Losing a major factory can
   force a recall. Damage alone only costs the roll (RB §8.8 p53, RCL-059).
@@ -115,7 +117,9 @@ engine with these world-specific decisions.
   major’s stages with one neutral. Hosts can require war and supply for
   this roll (RB §§8.2.1, 8.8 pp49, 53). Breaking the Moscow
   peace defaults to resuming the war. Hosts can require a fresh attack
-  instead (RB §6.5 p42).
+  instead (RB §6.5 p42). When the USSR attacks Bulgaria, Hungary or
+  Romania, only the one attacked aligns with Germany, including if
+  already controlled (RB §4.7 p28, RCL-089, 101).
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,
   the fleet and territory rolls, Vichy, Free France, liberation and capital
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73). Each player
@@ -182,7 +186,10 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   and the USSR require the named borders and no non-aggression pact.
   The German–French border requires the Polish attack and, by default,
   a signed Molotov–Ribbentrop Pact (RB §§6.4 p41, 10.5.2 pp64–65,
-  Germany and France p1, RCL-009). The Maginot Line applies only on
+  Germany and France p1, RCL-009). Slow Mobilization bars French land
+  attacks into German or Italian Home Country, including airborne
+  assaults, until France has started and ended a turn at war. Aircraft
+  can still bomb those zones (France p3). The Maginot Line applies only on
   its original approach (RB §13.2.6 p97, RCL-102).
 - For a Soviet militia attack, send another land unit into the same
   homeland battle first. Scorched Earth removes a facility or rail

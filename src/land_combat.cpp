@@ -1471,8 +1471,8 @@ std::vector<Action> LandCombatRules::actions(const State &s) const {
                         (opposing(s, u.owner, *s.territories.at(zone).possessor) ||
                          (s.isWorld() && world::option(s,"attrition_dow").asString()=="yes" &&
                           s.nations.at(*s.territories.at(zone).possessor).powerStatus=="minor" &&
-                          mayDeclareWar(s,u.owner,*s.territories.at(zone).possessor,DeclarationMode::LandAttack).allowed &&
-                          world::canEnter(s,u.owner,zone,true))) &&
+                          mayDeclareWar(s,u.owner,*s.territories.at(zone).possessor,DeclarationMode::LandAttack).allowed)) &&
+                        (!s.isWorld() || world::canEnter(s,u.owner,zone,true)) &&
                         passableLandBorder(s, u.zone, zone) && !landAttackedByPartner(s, u.owner, zone))
                         out.push_back(action(s, s.currentNation(), "land_declare_attrition",
                                              {{"unit", V(id)}, {"zone", V(zoneName(s, zone))}}));

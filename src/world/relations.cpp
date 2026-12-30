@@ -193,7 +193,7 @@ bool protectedZone(const State& s,ZoneId z) {
         in(zoneName(s,z),{"land_panama","land_british_malaya","land_usr_crimea"});
 }
 
-bool canEnter(const State& s,NationId n,ZoneId z,bool combat) {
+bool canEnter(const State& s,NationId n,ZoneId z,bool combat,bool aircraft) {
     const auto& id=nationName(s,n);
     if (spanishWar(s)) {
         if (spanish(id)) {
@@ -210,8 +210,9 @@ bool canEnter(const State& s,NationId n,ZoneId z,bool combat) {
     if (possessor==n) return true;
     if (id=="abyssinia" && combat && place!="land_eritrea") return false;
     if (id=="vichy" && combat && possessor!=nation(s,"free_france")) return false;
-    if (id=="france" && combat && possessor && (*possessor==nation(s,"germany") || *possessor==nation(s,"italy")) &&
-        home(s,*possessor,z) && get(s,"france_war_turns")==0) return false;
+    if (id=="france" && combat && !aircraft && get(s,"france_war_turns")==0 &&
+        (!possessor || !politicallyFriendly(s,n,*possessor)) &&
+        (home(s,nation(s,"germany"),z) || home(s,nation(s,"italy"),z))) return false;
     if (id=="ussr" && treaty(s,"molotov")) {
         const auto& orig=nationName(s,originalNation(s,z));
         if (in(orig,{"bulgaria","hungary"}) || place=="land_rom_central_romania") return false;
@@ -221,8 +222,6 @@ bool canEnter(const State& s,NationId n,ZoneId z,bool combat) {
     }
     if (id=="germany" && treaty(s,"molotov") && in(place,{"land_pol_podlachia","land_pol_lubelskie","land_pol_east_poland"}) &&
         !heldSinceTurnStart(s,n,zone(s,"land_pol_warsaw"),false)) return false;
-    if (combat && naturalMinor(s,n) && !spanish(id) && s.nations.at(n).controllerNation &&
-        originalNation(s,z)!=n && !s.nations.at(n).alliance && !isNation(s,n,"finland")) return false;
     return true;
 }
 
@@ -291,7 +290,7 @@ void onDeclaration(State& s,NationId actor,NationId target,bool sameDeclaration)
     if (commonwealth(a)) for (auto c:{"great_britain","fec","anzac"}) if (active(s,c)) pairWar(s,nation(s,c),target);
     if (naturalMinor(s,target) && !other.controllerNation && !other.player) {
         Id who=defenderOf(s,actor,target);
-        if (a=="ussr" && treaty(s,"molotov") && b=="finland") who="germany";
+        if (a=="ussr" && get(s,"signed:molotov") && b=="finland") who="germany";
         s.nations.at(target).player=s.nations.at(nation(s,who)).player;
         s.world["control:"+b]=who;
     }
@@ -358,8 +357,9 @@ void afterCombat(State& s) {
             auto controller=nation(s,text(s,"control:"+minor));
             setControl(s,n,controller);
             s.world.erase("control:"+minor);
-            if (war(s,"ussr",minor) && in(minor,{"bulgaria","romania","hungary"})) align(s,minor,"germany");
         }
+        if (in(minor,{"bulgaria","romania","hungary"}) && get(s,"declared:ussr:"+minor) && war(s,"ussr",minor))
+            align(s,minor,"germany");
         if (spanish(minor) && !spanishWar(s) && m.atWarWith.size() && active(s,n))
             align(s,minor,minor=="spanish_nationalists"?"germany":"ussr");
     }
