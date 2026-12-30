@@ -65,7 +65,8 @@ Select a unit stack to see its orders. Select a green destination to review a mo
 routes. The map wraps east to west. Hover over an order to preview
 its route. Select it to see details, then confirm. Before an attack,
 check which wars start immediately, who pays and which income rolls
-follow. The preview stops before dice or another player’s reply.
+follow. For recruitment and influence, check the success range before
+rolling. The preview stops before dice or another player’s reply.
 **Quantity** repeats
 matching purchases, placements, moves and fleet selections. Each order
 is checked and saved separately. A roll, new war, new decision or loss of
@@ -79,6 +80,8 @@ proposal. A disputed choice goes to the high roller (RB §§0.3–0.4 pp8–9).
 In Noncombat Movement open **Strategic moves left** to see the rail
 allowance by region. Choose **Request rail access** to cross another
 player’s aligned territory. They can also grant it from their own orders.
+Building track across a border needs separate consent. The receiving
+player sees the builder and both ends of the proposed line.
 
 The engine rolls the dice on the host’s Mac. **Log** records orders,
 income, losses and combat rolls. Filter by **Highlights** for turn changes,

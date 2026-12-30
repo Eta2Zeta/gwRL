@@ -1,5 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
-import {phases,shortPhases,pretty,railName,verb,power,what,zoneName,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
+import {phases,shortPhases,pretty,railName,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,...children)=>{
@@ -323,6 +323,7 @@ async function refresh(first=false) {
 function decisionZone() {
     const battle=snap.battles[snap.decisionBattle];
     if(battle && !battle.plan)return battle.zone;
+    if(snap.trackRequest)return snap.trackRequest.border;
     if(!snap.prompt || !orders.length)return null;
     const only=new Set(orders.map(o=>o.action.params.sea||o.start||o.end));
     const first=only.values().next().value;
@@ -332,6 +333,8 @@ function decisionZone() {
 
 const decisions={
     land_casualty:"Choose a casualty",naval_casualty:"Choose a ship or aircraft",
+    land_casualty_consent:"Agree to the casualty?",naval_casualty_consent:"Agree to the casualty?",
+    recruitment_choice:"Choose a recruitment benefit",
     air_casualty:"Choose an aircraft",land_retreat_or_continue:"Continue or retreat?",
     air_landing:"Land aircraft",air_scramble:"Scramble aircraft?",air_ground_or_defend:"Commit aircraft?",
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
@@ -342,6 +345,12 @@ const decisions={
     naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
     naval_entry_intent:"Declare war on entry?",naval_entry_response:"React to fleet entry",
     naval_screening_continuation:"Continue sailing?",politics_declaration_priority:"Declare first?",
+    world_treaty_response:"Respond to a treaty",world_canal_permission:"Allow passage?",
+    economy_rail_permission:"Approve a railroad?",world_winter_war:"Make peace with Finland?",
+    politics_evolution:"Choose a capital",politics_chinese_liberation:"Who keeps this territory?",
+    naval_retreat_or_continue:"Continue or retreat?",naval_scramble:"Scramble ships?",
+    land_artillery_pairing:"Assign artillery support",land_blitz_pairing:"Choose blitz pairs",
+    world_game_end_choice:"Roll for victory?",world_technology_bonus:"Advance a technology",
     world_home_fleet:"Place the captured ship",world_vichy_fleet:"Place a Vichy ship",
     world_allied_exit:"Withdraw from French territory",world_axis_exit:"Withdraw from Vichy",
     world_resistance:"Place resistance militia",world_relocation:"Choose a capital",
@@ -349,6 +358,7 @@ const decisions={
 };
 
 function decisionHint(prompt) {
+    if (prompt.endsWith("_casualty_consent"))return "A dispute triggers a roll. The highest roller chooses the casualty.";
     if (prompt.endsWith("_casualty")) return orders.some(o=>o.action.params.targeted)?
         "Target selection. Choose which enemy unit takes the hit.":"Choose which unit takes this hit.";
     return ({
@@ -359,15 +369,19 @@ function decisionHint(prompt) {
         land_port_crew:"A lost militia leaves the ship in port until its crew is replaced.",
         naval_evacuation_flight:"Each aircraft can fight only one of these battles.",
         air_landing:"Choose a landing within your remaining range.",
-        politics_declaration_priority:"Declare war first or pass priority to the next nation.",
+        politics_declaration_priority:snap.declaration?
+            nationName(snap.declaration.from)+" proposes war on "+nationName(snap.declaration.target)+". Declare first or pass.":
+            "Declare war first or pass priority to the next nation.",
+        economy_rail_permission:"The requesting nation pays for this railroad. Permission applies to construction only.",
     })[prompt] || "Select an order to review it before confirming.";
 }
 function forceText(ids) {
     const totals=new Map();
+    const mixed=new Set(ids.map(id=>snap.units[id]?.owner).filter(Boolean)).size>1;
     for(const id of ids) {
         const u=snap.units[id];
         if(!u)continue;
-        const label=piece(u.type)+(u.damage?" (damaged)":"");
+        const label=(mixed?nationName(u.owner)+" ":"")+piece(u.type)+(u.damage?" (damaged)":"");
         totals.set(label,(totals.get(label)||0)+1);
     }
     return Array.from(totals,([name,n])=>n>1?n+" × "+name:name).join(", ");
@@ -396,6 +410,19 @@ function combatSummary(b) {
         if(list.length)box.append(small(label+" · "+forceText(list)));
     }
     if(b.amphibious_waiting?.length)box.append(small("Aboard · "+forceText(b.amphibious_waiting)));
+    const id=snap.decisionBattle;
+    if(id && snap.battles[id]===b) {
+        const rolls=record.recent.flatMap(entry=>entry.events).filter(r=>r.battle===id &&
+            (r.fire || r.contestants) && r.round===b.round);
+        if(rolls.length){
+            const dice=details(b.round?"Round "+b.round+" rolls":"Battle rolls");
+            for(const r of rolls){
+                dice.append(el("b","fireHead",rollLabel(r)));
+                r.fire?.forEach((shot,i)=>dice.append(firingLine(shot,r.values[i])));
+            }
+            box.append(dice);
+        }
+    }
     return box;
 }
 
@@ -753,7 +780,8 @@ const previewOrders=new Set(["politics_declare_war","politics_priority_declare",
     "naval_entry_declare","naval_entry_defender_declare","naval_entry_peaceful","world_annex",
     "world_break_pact","air_assault","air_bomb","air_rocket_attack","air_artillery_city_bomb","air_blitz",
     "air_ground_attack","naval_declare_assault","naval_route","naval_port_attack","land_declare_attrition",
-    "world_special_sailing","world_accept_pact","world_vichy_income","world_moscow_treaty"]);
+    "world_special_sailing","world_accept_pact","world_vichy_income","world_moscow_treaty",
+    "recruitment_roll","influence_roll"]);
 async function showConsequences(order,revision,box,ok) {
     const {index}=order.action;
     box.dataset.index=index;
@@ -775,6 +803,12 @@ async function showConsequences(order,revision,box,ok) {
             rows.push(line(nationName(nation),values.join(" · ")+" IPP"));
         }
         for(const roll of rolls)rows.push(line(nationName(roll.nation)+" income",roll.dice+"D"+roll.sides));
+        if(result.attempt){
+            const {threshold,spend}=result.attempt;
+            const target=spend==null?Math.min(threshold,12):Math.min(threshold+spend,11);
+            rows.push(line("Success on a D12",target===1?"1":"1–"+target));
+            if(spend!=null)rows.push(small("Base "+threshold+" + "+spend+" IPP"));
+        }
         if(decision==="politics_declaration_priority")
             rows.push(el("p","",nationName(responder)+" gets a chance to declare first. The war is still pending."));
         if(rows.length) {
@@ -911,10 +945,10 @@ function supplyPanel(k,stacks) {
             const jumps=el("div","tokens",...path.map((id,i)=>
                 button((i+1)+" · "+zone(id),()=>{board.center(id);board.preview(path);})
             ));
-            const ports=info.ports.map(id=>snap.facilities[id]).filter(Boolean);
+            const ports=info.ports.filter(id=>snap.facilities[id]);
             empty(output,result,info.region?line("Rail region",info.region==="none"?"No strategic rail":railName(info.region)):null,
                 path.length>1?jumps:null,
-                ports.length?small("Via "+ports.map(p=>piece(p.type)+" in "+zone(p.zone)).join(", ")):null,
+                ports.length?small("Via "+ports.map(id=>facilityName(meta,id,snap.facilities[id])+" in "+zone(snap.facilities[id].zone)).join(", ")):null,
                 small(hint));
             if(path.length>1)board.preview(path);
         }catch(e){if(seq===version)empty(output,small(e.message));}
@@ -962,7 +996,7 @@ function zonePane(){
             snap.world["overlord_unit:"+ids[0]]?"Operation Overlord":"",
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
-            port?"In port · "+piece(port.type):""].filter(Boolean).join(" · ");
+            port?"In port · "+facilityName(meta,u.port,port)+" "+facing(meta,u.port,port).map(zone).join(" / "):""].filter(Boolean).join(" · ");
         empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),canAct?text("Orders ›","badge"):null);
         pane.append(row);
     }
@@ -971,12 +1005,11 @@ function zonePane(){
     if (snap.world.overlord_target===k && snap.world.overlord_round===snap.round)
         pane.append(el("div","note","Operation Overlord · joint landing"));
     if (meta.monroe.includes(k))pane.append(el("div","note","Monroe Doctrine · Axis surface ships ending movement here trigger war with the USA."));
-    const facing=(id,f)=>[...new Set([...(meta.accesses[id]||[]),...(f.borders||[])])];
-    const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && facing(id,f).includes(k)));
+    const fs=Object.entries(snap.facilities).filter(([id,f])=>f.zone===k||(!area && facing(meta,id,f).includes(k)));
     if(fs.length)pane.append(el("h3","","Facilities"));
     for(const [id,f]of fs){
-        const desc=[!area?zone(f.zone):"",...facing(id,f).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
-        pane.append(el("div","stack",el("span","grow",piece(f.type),desc.length?small(desc.join(" · ")):null)));
+        const desc=[!area?zone(f.zone):"",...facing(meta,id,f).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
+        pane.append(el("div","stack",el("span","grow",facilityName(meta,id,f),desc.length?small(desc.join(" · ")):null)));
     }
     const convoys=meta.convoys.filter(r=>r.zones.includes(k)||r.endpoints.includes(k));
     if(convoys.length)pane.append(el("h3","","Convoys"));
@@ -1141,6 +1174,17 @@ function rollLabel(roll){
         return nationName(roll.rival||roll.nation)+" in "+nationName(roll.target)+" · "+values[0]+" · "+
             (change?"Stage "+roll.stage+" → "+to:"Stayed at stage "+roll.stage);
     }
+    if(roll.contestants){
+        const winners=roll.contestants.filter((_,i)=>values[i]===Math.max(...values));
+        const result=winners.length===1?nationName(winners[0])+" chooses":"Tie · roll again";
+        return roll.contestants.map((n,i)=>nationName(n)+" "+values[i]).join(", ")+" · "+result;
+    }
+    if(roll.purpose==="influence_roll" && roll.threshold!=null){
+        const result=values[0]===12?"Joins the KMT":values[0]<=roll.threshold+roll.spend?"Success":"No change";
+        return "Influence "+nationName(roll.target)+" · "+values[0]+" · "+result;
+    }
+    if(roll.purpose==="recruitment_roll" && roll.threshold!=null)
+        return nationName(roll.nation)+" recruitment · "+values[0]+" · "+(values[0]<=roll.threshold?"Success":"No recruits");
     if(roll.technology){
         const success=roll.high?values[0]>=roll.threshold:values[0]<=roll.threshold;
         return piece(roll.technology)+" · "+values[0]+" · "+(success?"Stage "+roll.stage+" reached":"No advance");
@@ -1190,7 +1234,7 @@ function logPane(){
                 if(roll.fire){
                     box.append(el("b","fireHead",rollLabel(roll)));
                     roll.fire.forEach((shot,i)=>box.append(firingLine(shot,roll.values[i])));
-                }else if(roll.technology || roll.purpose==="world_diplomacy" || roll.purpose==="world_anti_diplomacy")
+                }else if(roll.technology || roll.contestants || roll.threshold!=null)
                     box.append(small(rollLabel(roll)));
                 else box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
                     ...roll.faces.map(f=>text(f.join(" → "),"dice"))));

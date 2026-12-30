@@ -172,7 +172,7 @@ V snapshot(const Engine& e) {
         for (const auto& u:b.defenders) defending.emplace_back(u);
         O battle{{"zone",zoneName(s,b.zone)},{"stage",b.stage},{"attacker",nationName(s,b.attacker)},
             {"defender",nationName(s,b.defender)},{"attackers",attacking},{"defenders",defending}};
-        for (const auto& k:{"round","context","target_kind","facility","sea","rolling_phase","result","selected",
+        for (const auto& k:{"round","context","target_kind","target","facility","sea","rolling_phase","result","selected",
                            "screening","entry_nation","entry_zone","reaction_units","reaction_context","pending_dead","naval_pending_dead","grounded","retreated_units",
                            "amphibious_waiting","cargo","bombarding","naval_excluded","air_landing_queue"})
             if (const auto* v=b.data.find(k)) battle[k]=*v;
@@ -205,6 +205,18 @@ V snapshot(const Engine& e) {
             if (b.flags.argumentAfter(mark::target)) row["type"]="ship_payment";
         }
         builds[id]=std::move(row);
+    }
+    if (!s.decisions.empty()) {
+        const auto& pending=s.decisions.back();
+        if (pending.kind=="economy_rail_permission") {
+            const auto& request=pendingPolitical(s,pending.continuation);
+            const auto& leg=request.require("parameters");
+            result["trackRequest"]=O{{"from",request.require("sender")},{"zone",leg.require("zone")},
+                {"border",leg.require("border")},{"placing",leg.find("project")!=nullptr}};
+        } else if (pending.kind=="politics_declaration_priority") {
+            const auto& declaration=pendingPolitical(s,pending.continuation);
+            result["declaration"]=O{{"from",declaration.require("actor")},{"target",declaration.require("target")}};
+        }
     }
     result["required"]=requiredWork(e);
     result["world"]=s.world;
@@ -311,11 +323,23 @@ O rollContext(const State& s,const ChanceRequest& request) {
         info["threshold"]=num(2);
         if (const auto* who=context.find("rival")) info["rival"]=*who;
     }
+    if (request.purpose=="recruitment_roll" || request.purpose=="influence_roll") {
+        const auto& parameters=pendingPolitical(s,request.continuation);
+        info["threshold"]=parameters.require("threshold");
+        if (const auto* target=parameters.find("target")) {
+            info["target"]=*target;
+            info["spend"]=parameters.require("spend");
+        }
+    }
     const auto battle=s.battles.find(request.continuation);
     if (battle==s.battles.end()) return info;
     const auto& b=battle->second;
+    info["battle"]=b.id;
     info["zone"]=zoneName(s,b.zone);
     if (auto r=b.data.find("round")) info["round"]=*r;
+    if (request.purpose=="naval_casualty_dispute" || request.purpose=="land_casualty_dispute")
+        info["contestants"]=b.data.require(request.purpose=="naval_casualty_dispute"?
+            "naval_disputing_nations":"disputing_nations");
     const Id key=request.purpose=="land_combat_roll"?"shots":request.purpose=="naval_combat_roll"?"naval_shots":
         request.purpose=="air_interception_roll"?"air_shots":request.purpose=="naval_shore_roll"?"shore_shots":"";
     if (key.empty() || !b.data.find(key)) return info;
@@ -459,6 +483,8 @@ V preview(const State& before,const State& after) {
     if (after.world.contains("increases"))
         for (const auto& r:after.world.at("increases").asArray())rolls.push_back(r);
     O result{{"wars",std::move(wars)},{"payments",std::move(payments)},{"rolls",std::move(rolls)}};
+    if (after.chance && (after.chance->purpose=="influence_roll" || after.chance->purpose=="recruitment_roll"))
+        result["attempt"]=rollContext(after,*after.chance);
     if (!after.decisions.empty()) {
         result["decision"]=after.decisions.back().kind;
         result["responder"]=after.decisions.back().nation;

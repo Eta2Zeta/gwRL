@@ -39,15 +39,15 @@ earlier, removed work found.
 | `game_content/catalog/` | Shared unit, facility, technology and national build definitions |
 | `game_content/maps/` | Global map data and its authoring files |
 | `game_content/rules/` | Official PDFs, rules profiles and the clarification register |
-| `game_content/scenarios/` | The Japan–China 1936 campaign scenario |
+| `game_content/scenarios/` | July 1936 world and Japan–China training scenarios |
 | `include/game/` | C++ public headers and game rules |
 | `src/` | C++ implementation and Python bindings |
 | `studies/campaign/` | Zone network, search, self-play, training and evaluation |
 | `studies/shared/` | Campaign adapter, multi-player search and frozen JSON |
-| `tests/` | C++ engine suites and Python checks |
+| `tests/` | C++ engine, Python, room and browser checks |
 | `docs/` | The documentation: its guide, the learning design, the engine, rules and data, and the archive |
 | `tools/` | Training supervisor, recording, checks, benchmarks and map builders |
-| `web/` | Campaign Observatory, and the page for playing a network |
+| `web/` | World table, Campaign Observatory and the page for playing a network |
 
 Runs write into `studies/campaign/runs/`, which git ignores, one folder per run;
 the [list of runs](docs/archive/runs.md) says what each was. Games a person

@@ -28,13 +28,40 @@ const words={
     land_muster_crew:"Defend ashore as militia",land_keep_crew:"Keep crew aboard",
     land_begin_battle:"Begin battle",land_progress_battle:"Continue battle",naval_start_move:"Assemble fleet",
     land_take_casualty:"Take casualty",air_start_patrol:"Begin air patrol",air_ground_attack:"Air attack",
+    land_continue_fighting:"Fight another round",naval_continue_fighting:"Fight another round",
+    land_retreat_begin:"Begin retreat",naval_retreat_begin:"Begin retreat",land_finish_blitz_pairing:"Finish blitz pairs",
+    naval_begin_battle:"Begin naval battle",naval_progress_battle:"Continue naval battle",naval_finish_battle:"Finish naval battle",
+    naval_engage_force:"Engage ships here",naval_cancel_move:"Cancel fleet move",naval_begin_assault:"Begin landing",
+    naval_screen_add:"Add to screening force",naval_screen_remove:"Remove from screening force",
+    naval_select_bombardment:"Add shore bombardment",naval_finish_shore_selection:"Finish shore selection",
+    naval_air_attack:"Attack ships",naval_port_attack:"Attack ships in port",naval_roll_capture:"Roll for captured ship",
+    air_intercept:"Intercept",air_decline_intercept:"Stay out of interception",air_scramble:"Scramble",
+    air_decline_scramble:"Stay at base",air_ground:"Keep grounded",air_defend:"Join air defense",
+    air_support:"Join attack",air_screen_continue:"Continue the screened flight",air_assault:"Airborne assault",
+    air_escort:"Escort bombers",air_blitz:"Continue blitz",air_start_screening:"Begin air screening",
+    world_escort:"Escort convoy",world_end_escort:"Leave escort duty",world_resolve_convoy:"Resolve raids",
+    world_engage_escorts:"Include escorts in combat",world_ignore_escorts:"Let escorts pass",
+    world_cancel_convoy_raid:"Cancel raid",world_hold_fire:"Hold fire",world_resistance:"Place resistance militia",
+    world_continue_winter_war:"Continue the Winter War",world_moscow_treaty:"Sign peace with Finland",
+    world_decline_technology:"Decline remaining technology advances",world_place_in_britain:"Place in Britain",
+    truce_break:"Break the Chinese truce",truce_offer:"Offer a Chinese truce",truce_reject:"Reject truce",
+    truce_decline_offer:"Continue the civil war",truce_accept:"Accept truce",
     naval_fight_together:"Fight with the whole fleet",naval_screen_confirm:"Send screening force",
     naval_sub_decline:"Stay out and remain surfaced",naval_sub_protected:"Defend and refuse ordinary hits",
     naval_sub_unprotected:"Defend and accept ordinary hits",naval_pair_destroyer:"Pair destroyer with patrol aircraft",
     naval_decline_pair:"Keep destroyer unpaired",naval_carrier_land:"Land after carrier loss",
     naval_intercept_evacuation:"Attack evacuating ships",naval_keep_port_attack:"Continue port attack",
     naval_designate_raider:"Designate raider",naval_enter_port:"Enter port",naval_load:"Load transport",
-    air_recall_mission:"Call off raid · target unavailable",
+    air_recall_mission:"Call off raid · target unavailable",air_resume_bombing:"Resume raid",
+    air_load:"Load aircraft",air_unload:"Unload aircraft",air_allied_load:"Embark on allied aircraft",
+    air_allied_unload:"Leave allied aircraft",air_choose_rail_border:"Choose a railroad to bomb",
+    air_end_patrol:"End air patrol",air_failed_landing:"Lose aircraft · no landing",
+    naval_scramble:"Scramble from port",naval_decline_scramble:"Remain in port",
+    naval_discover_raider:"Search for raider",naval_ignore_raider:"Ignore raider",
+    naval_raider_slip:"Slip past patrol",naval_remove_raider:"End raider duty",
+    naval_patrol_attack:"Attack on patrol",naval_raider_stay:"Stay and fight",
+    naval_patrol_decline:"Stay on patrol",naval_patrol_engage:"Engage from patrol",
+    land_select_surprise_zone:"Choose land surprise attack",naval_select_surprise_zone:"Choose naval surprise attack",
     air_fly:"Fly",air_land_noncombat:"Land",world_capital:"Move capital",economy_lease_declare:"Offer lend-lease",
     world_french_berth:"Move to port",world_french_sail:"Move to sea",world_french_stay:"Stay here",
     world_french_control:"Take control",world_french_board:"Evacuate aboard",world_french_withdraw:"Withdraw",
@@ -58,6 +85,7 @@ function group(a,meta) {
     if(k.includes("passage")||k==="world_special_sailing")return "Canals and straits";
     if(k.includes("convoy")||k.includes("raid_casualty")||k.startsWith("world_")&&k.includes("escort"))return "Convoys";
     if(k.includes("research")||k.includes("technology"))return "Research";
+    if(k.startsWith("truce_") || ["economy_approve_rail","economy_decline_rail"].includes(k))return "Diplomacy";
     if(k.startsWith("economy_lease"))return "Lend-lease";
     if(k.includes("recruit")||k.includes("influence"))return "Recruitment";
     if(k==="economy_purchase" || k==="economy_request_rail"){
@@ -76,6 +104,16 @@ function group(a,meta) {
     return "Other orders";
 }
 
+export function facing(meta,id,facility) {
+    return [...new Set([...(meta.accesses?.[id]||[]),...(facility.borders||[])])];
+}
+
+// Both Honshu yards face P15. Their map symbols, capacities and damage are separate.
+export function facilityName(meta,id,facility) {
+    const coast={facility_honshu_northwest_major_shipyard:"Northwest",facility_honshu_south_major_shipyard:"South"}[id];
+    return (coast?coast+" ":"")+what(meta,facility.type);
+}
+
 function objectNames(meta,state,value) {
     if (Array.isArray(value)) return value.map(v=>objectNames(meta,state,v)).join(" → ");
     if (value && typeof value==="object")
@@ -84,7 +122,12 @@ function objectNames(meta,state,value) {
     if(typeof value !== "string")return String(value);
     if(meta.zones[value])return meta.zones[value].name;
     if(meta.participants[value])return power(meta,value);
-    const obj=state.units[value] || state.facilities[value] || state.construction[value];
+    const site=state.facilities[value];
+    if(site) {
+        const borders=facing(meta,value,site).map(z=>zoneName(meta,z));
+        return facilityName(meta,value,site)+" in "+zoneName(meta,site.zone)+(borders.length?" ("+borders.join(", ")+")":"");
+    }
+    const obj=state.units[value] || state.construction[value];
     if(obj)return what(meta,obj.type)+(obj.zone?" in "+zoneName(meta,obj.zone):"");
     if (state.battles[value])return zoneName(meta,state.battles[value].zone);
     if (value.startsWith("setup_"))return pretty(value.split("_").slice(-3,-1).join("_"));
@@ -122,7 +165,7 @@ export function describe(meta,state,action) {
     const type=a.type||p.type||subject?.type||project?.type;
     const battle=state.battles[p.battle||p.plan];
     const start=path[0]||subject?.zone||fac?.zone||project?.site;
-    const end=path.at(-1)||p.zone||p.destination||p.sea||battle?.zone||p.target;
+    const end=path.at(-1)||p.zone||state.units[p.destination]?.zone||p.destination||p.sea||battle?.zone||p.target;
     const related=new Set([start,end,p.border,p.border2,fac?.zone,...path,...(Array.isArray(p.zones)?p.zones:[])].filter(id=>meta.zones[id]));
     for (const v of Object.values(p)) if (typeof v==="string") {
         const zone=state.units[v]?.zone||state.facilities[v]?.zone||state.battles[v]?.zone;
@@ -139,6 +182,68 @@ export function describe(meta,state,action) {
         if(p.zone)detail.push([p.zone,p.border,p.border2].filter(Boolean).map(fmt).join(" ↔ "));
         if(p.price!=="printed")detail.push(pretty(p.price));
         if(a.cost) cost=a.cost.join(" / ")+" IPP";
+    }else if((k==="economy_approve_rail" || k==="economy_decline_rail") && state.trackRequest){
+        const {from,zone,border,placing}=state.trackRequest;
+        title=(k==="economy_approve_rail"?"Allow ":"Decline ")+(placing?"track placement":"new track");
+        detail.push(fmt(from),fmt(zone)+" ↔ "+fmt(border));
+        path.push(zone,border);related.add(zone);related.add(border);
+    }else if(k==="politics_priority_decline"){
+        title="Pass priority";
+        detail.push(fmt(p.actor)+" wants to declare war on "+fmt(p.target));
+    }else if(k==="politics_priority_declare"){
+        title="Declare war on "+fmt(p.target)+" first";
+    }else if(k==="politics_choose_capital"){
+        title="Choose "+fmt(p.zone)+" as capital";
+        detail.push(p.factory?"Add a "+((meta.zones[p.zone].city??meta.zones[p.zone].is_city)?"major":"medium")+" factory":"No factory");
+    }else if(k==="politics_give_capture"||k==="politics_keep_capture"){
+        title=(p.recipient?"Give "+fmt(p.zone)+" to "+fmt(p.recipient):"Keep "+fmt(p.zone));
+        if(p.requires_withdrawal)detail.push("Withdraw in noncombat movement unless this transfer brings alignment");
+    }else if(k==="politics_relocate_neutral"){
+        title="Move "+what(meta,type)+" to "+fmt(p.zone);
+        detail.push("Withdraw from "+fmt(start));
+    }else if(k==="world_offer_pact" || k==="world_accept_pact" || k==="world_decline_pact" || k==="world_break_pact"){
+        title=verb(k);
+        const name={molotov:"Molotov–Ribbentrop",nonaggression:"Japanese–Soviet non-aggression",moscow:"Moscow peace"}[p.treaty];
+        detail.push(name || pretty(p.treaty));
+        if(p.to)detail.push("To "+fmt(p.to));
+        if(p.from)detail.push("From "+fmt(p.from));
+        if(p.cost)cost=p.cost+" IPP";
+    }else if(p.passage && k.endsWith("_passage")){
+        const name={route_northern_sea:"Northern Sea Route",canal_turkish_straits:"Turkish Straits",
+            canal_st_lawrence:"St. Lawrence Seaway",canal_baltic_white_sea:"Baltic–White Sea Canal",
+            canal_kaiser_wilhelm:"Kaiser Wilhelm Canal"}[p.passage] || pretty(p.passage.replace(/^canal_/,""))+" Canal";
+        if(k==="world_request_passage")title="Request passage from "+fmt(p.from);
+        else title=(k==="world_grant_passage"?"Allow ":k==="world_deny_passage"?"Refuse ":"Revoke access for ")+fmt(p.user);
+        detail.push(name);
+    }else if(k==="economy_repair"){
+        title="Repair "+fmt(p.target);
+        detail.push("Remove "+p.damage+" damage");
+        if(p.facility)detail.push("At "+fmt(p.facility));
+        if(p.endpoint)detail.push("At "+fmt(p.endpoint));
+        if(!state.units[p.target])cost=p.damage+" IPP";
+    }else if(k==="influence_roll"){
+        title="Influence "+fmt(p.target);
+        detail.push("A natural 12 always gives control to the KMT");
+    }else if(k==="recruitment_roll"){
+        title="Recruit for "+fmt(p.beneficiary);
+    }else if(k==="recruitment_place_infantry"){
+        title="Place "+(p.beneficiary==="vichy"?"Foreign Legion":"infantry")+" in "+fmt(p.zone);
+    }else if(k==="recruitment_place_militia"){
+        const [first,second]=p.zones;
+        title="Place two militia";
+        detail.push(first===second?"Both in "+fmt(first):"One each in "+fmt(first)+" and "+fmt(second));
+    }else if(k==="recruitment_advance_ship"){
+        title="Advance "+fmt(p.project);
+        detail.push("One construction step at no cost");
+    }else if(k==="recruitment_repair_facility"){
+        title="Repair "+fmt(p.facility);
+        detail.push("Remove all damage");
+    }else if(k==="world_advance_technology"){
+        title="Advance "+fmt(p.technology);
+        detail.push("Stage "+((state.nations[a.nation]?.technology[p.technology]||0)+1));
+    }else if(k==="world_brigade"){
+        title=a.nation==="germany"?"Place the Blue Division":"Place the International Brigade";
+        detail.push("Infantry in "+fmt(p.zone));
     }else if(k==="economy_research"||k==="world_research"){
         title=what(meta,p.technology);
         const level=state.nations[a.nation]?.technology[p.technology]||0;
@@ -209,6 +314,44 @@ export function describe(meta,state,action) {
     }else if(k==="world_scorch_facility"||k==="world_scorch_rail"){
         title="Scorched Earth · "+(p.facility?fmt(p.facility):fmt(path));
         detail.push("Destroy permanently");
+    }else if(k==="air_bomb" || k==="air_rocket_attack" || k==="air_begin_bombing"){
+        const kind=p.kind||battle?.target_kind,site=p.target||battle?.target;
+        title=(k==="air_begin_bombing"?"Resolve raid":k==="air_bomb"?"Bomb":"Launch rocket")+" · "+
+            (kind==="facility"||kind==="construction"?fmt(site):pretty(kind)+" in "+fmt(site||end));
+        if(type)detail.push(what(meta,type));
+        if(path.length)detail.push(fmt(path));
+        else if(battle)detail.push(fmt(battle.zone));
+    }else if(k==="air_land" || k==="air_land_noncombat" || k==="naval_carrier_land"){
+        title="Land "+what(meta,type)+(state.units[p.destination]?" aboard ":" in ")+fmt(p.destination);
+        detail.push("From "+fmt(start));
+        if(k==="naval_carrier_land")detail.push("After carrier loss");
+    }else if(["air_load","air_unload","air_allied_load","air_allied_unload"].includes(k)){
+        const unload=k.endsWith("unload");
+        title=(unload?"Unload ":"Load ")+what(meta,state.units[p.cargo]?.type);
+        detail.push((unload?"From ":"Aboard ")+fmt(p.unit));
+        if(k.includes("allied"))detail.push("Transport provided by "+fmt(subject.owner));
+    }else if(k==="naval_load"){
+        title="Load "+what(meta,type)+" from "+fmt(start);
+        detail.push("Aboard "+fmt(p.transport));
+        const ship=state.units[p.transport];
+        if(ship?.cargo?.length)detail.push("Carrying "+ship.cargo.map(id=>what(meta,state.units[id]?.type)).join(", "));
+    }else if(k==="naval_enter_port"){
+        title="Dock "+what(meta,type)+" in "+fmt(fac.zone);
+        detail.push("From "+fmt(start),fmt(p.facility));
+        if(subject?.cargo?.length)detail.push(p.unload?"Unload cargo":"Keep cargo on board");
+    }else if(k==="naval_evacuate_port" || k==="naval_decline_evacuation" || k==="naval_finish_evacuation"){
+        title=p.unit?"Evacuate "+what(meta,type)+" to "+fmt(p.sea):
+            k==="naval_decline_evacuation"?"Stay in port":"Finish selecting ships";
+        detail.push(fmt(p.facility),(p.moved+p.selected.length)+" of 3 ships selected");
+    }else if(k==="naval_declare_assault"){
+        title="Land "+what(meta,state.units[p.cargo]?.type)+" in "+fmt(p.zone);
+        detail.push("From "+fmt(p.transport));
+    }else if(k==="land_pair_artillery" || k==="land_pair_blitz"){
+        title=(p.artillery?"Support ":"Blitz with ")+what(meta,state.units[p.companion||p.unit]?.type);
+        detail.push(fmt(p.artillery||p.armor));
+    }else if(k==="land_retreat_unit" || k==="naval_retreat_unit" || k==="naval_unload"){
+        title=(k==="naval_unload"?"Unload ":"Retreat with ")+what(meta,type)+" to "+fmt(p.zone);
+        detail.push(p.transport?fmt(p.transport):fmt(start));
     }else if(k==="world_red_aid"){
         title="International Red Aid · "+fmt(p.zone);
         detail.push("Militia upgrade · "+fmt(path));
@@ -286,8 +429,18 @@ export function describe(meta,state,action) {
         detail.push((tactics[p.mode]||"Move")+" from "+fmt(start));
         if(path.length>2)detail.push("via "+fmt(path.slice(1,-1)));
         if(p.towed)detail.push("Towing "+fmt(p.towed));
-    }else if(k==="economy_place" && project && !p.target){
-        title="Place "+what(meta,project.type)+" in "+fmt(p.zone);
+    }else if(k==="economy_lease_declare" || k==="economy_lease_deliver"){
+        title=(p.zone?"Deliver ":"Offer ")+what(meta,project?.type)+" to "+fmt(p.recipient);
+        if(p.factory)detail.push("From "+fmt(p.factory));
+        if(p.zone)detail.push(p.port?"In port at "+fmt(p.port):fmt(p.zone)+(p.sea?" · deploy at sea in "+fmt(p.sea):""));
+    }else if((k==="economy_place" || k==="economy_lease_place") && p.target){
+        title="Upgrade "+fmt(p.target);
+        if(k==="economy_lease_place")detail.push("Lend-lease");
+        else if(project)detail.push("To "+what(meta,project.type));
+    }else if((k==="economy_place" || k==="economy_lease_place" || k==="world_place_in_britain") && project){
+        title="Place "+what(meta,project.type)+(p.in_port?" in port at ":" in ")+fmt(p.zone);
+        if(p.border)detail.push("Facing "+[p.border,p.border2].filter(Boolean).map(fmt).join(" and "));
+        if(k==="economy_lease_place")detail.push("Lend-lease");
         if(fac)detail.push(fmt(p.facility));
         if(a.capacity!=null)detail.push(a.capacity+" production slot"+(a.capacity===1?"":"s")+" left");
     }else if(k==="naval_force_add" || k==="naval_force_remove"){
@@ -311,7 +464,7 @@ export function describe(meta,state,action) {
             if (key==="unit" && subject===state.units[p.unit] && subject) continue;
             if (key==="project" && project) continue;
             if (key==="facility" && fac && !path.length && !subject) {
-                detail.push(what(meta,fac.type));continue;
+                detail.push(fmt(p.facility));continue;
             }
             if (key==="battle" && !battle)continue;
             if(["row","port_order","selected","declined","plan"].includes(key))continue;

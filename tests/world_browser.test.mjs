@@ -240,6 +240,8 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         assert.equal(await b.locator("#people").innerText(),"Bo");
     };
     await restart();
+    const consent=a.locator('[data-order="world_accept_pact"]').first();
+    assert.match(await consent.innerText(),/Japanese–Soviet non-aggression.*From USSR/);
     await select(a,"world_accept_pact");
     await a.waitForFunction(()=>document.querySelector("#ticker").textContent.includes("Connected"));
     assert.equal(app.room.state(0).snapshot.world["pact:nonaggression"],1);
@@ -256,6 +258,15 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
             const area=p.locator("#pane .battleBox");
             await area.waitFor();
             assert.match(await area.innerText(),/West Poland/);
+            const battle=snapshot.battles[snapshot.decisionBattle];
+            const rolls=app.room.state(0).recent.flatMap(r=>r.events).filter(e=>e.fire &&
+                e.battle===snapshot.decisionBattle && e.round===battle.round);
+            if(rolls.length){
+                const recap=area.locator("details");
+                await recap.locator("summary").click();
+                assert.equal(await recap.locator(".shot").count(),rolls.reduce((n,r)=>n+r.fire.length,0));
+                await contained(p);
+            }
             if (p===b) await photo(p,"response");
             else await photo(p,"combat");
         }
@@ -274,6 +285,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert(shots.length>0);
     for(const shot of shots){
         assert.equal(shot.zone,"land_pol_west_poland");
+        assert.match(shot.battle,/^land_battle_/);
         assert.equal(shot.fire.length,shot.values.length);
         assert(shot.fire.every(d=>["poland","germany"].includes(d.nation) && d.type && d.threshold>0));
     }

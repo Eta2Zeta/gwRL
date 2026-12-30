@@ -11,9 +11,10 @@ const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
 const settingCount=Object.keys(read("scenarios/world_1936/rulings.json")).length + setup.islands_pending_ruling.length;
 const catalog = path=>read("catalog/gw36_v43/"+path+".json");
 const keyed = items=>Object.fromEntries(items.map(item=>[item.id,item]));
+const map=read("maps/gw36_manual_map.json");
 const actionMeta = {
-    participants:setup.participants,
-    zones:read("maps/gw36_manual_map.json").nodes,
+    participants:setup.participants,zones:map.nodes,
+    accesses:Object.fromEntries(Object.entries(map.facilities).map(([id,v])=>[id,v.sea_accesses])),
     units:keyed([...catalog("land_air").units,...catalog("naval").units]),
     facilities:keyed(catalog("facilities").facilities),tech:keyed(catalog("technologies").technologies),
 };

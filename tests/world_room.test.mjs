@@ -8,6 +8,7 @@ import { request } from "node:http";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
+import { describe } from "../web/world/public/orders.js";
 import { Engine,seatFor,setup } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
@@ -197,6 +198,15 @@ test("Only player invitations reach the public origin and a seat is claimed once
     }
     assert.equal(view.data.config.settings.istanbul,"one");
     assert(!view.data.snapshot.facilities.facility_istanbul_major_port_black_sea);
+    // A player must be able to tell separate repair targets apart, even
+    // when both yards serve P15. A combined Istanbul port serves both seas.
+    const site=target=>describe(meta,view.data.snapshot,
+        {kind:"economy_repair",nation:"japan",params:{target,damage:1}}).title;
+    assert.match(site("facility_istanbul_major_port_aegean"),/M7, M10/);
+    assert.match(site("facility_western_germany_major_shipyard_east"),/A12/);
+    assert.match(site("facility_western_germany_major_shipyard_west"),/A11/);
+    assert.match(site("facility_honshu_northwest_major_shipyard"),/Northwest.*P15/);
+    assert.match(site("facility_honshu_south_major_shipyard"),/South.*P15/);
     assert.equal(view.data.snapshot.turn,"germany");
     assert.equal(view.data.snapshot.highResearch,true);
     assert.equal(view.data.snapshot.nations.germany.cash,20);
@@ -398,6 +408,69 @@ test("A separate player grants transit to an ally and the permission survives a 
     assert(!room.state(6).offers.some(a=>a.kind==="world_grant_rail"));
 });
 
+test("A builder requests track across a named border and pays only after the other seat agrees",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-construction-"));
+    const app=await serve({folder,port:0});
+    t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
+    const {room}=app;
+    const {players}=await room.start({count:6});
+    const keys=[null,...players.map(p=>room.claim({invite:p.invite,name:"Seat "+p.id}).key)];
+    const meta=(await call(app.local,"/api/meta",keys[1])).data;
+    const submit=(seat,action)=>room.select(keys[seat],{revision:room.revision,index:action.index});
+    const attempts=new Set();
+    for(let i=0;i<30;i++){
+        const {actingSeat:seat,snapshot:s}=room.state(0);
+        const menu=room.state(seat).offers.filter(a=>!a.interrupt);
+        if(s.turn==="ussr"){
+            const action=menu.find(a=>a.kind==="economy_request_rail" && s.land[a.params.border].owner==="japan");
+            if(action){
+                const {zone,border}=action.params;
+                assert.equal(seat,2);
+                const before=s.nations;
+                await submit(seat,action);
+                assert.equal(room.state(0).snapshot.prompt,"economy_rail_permission");
+                await room.recover();
+                const {snapshot,actingSeat,offers}=room.state(4);
+                assert.equal(actingSeat,4);
+                assert.deepEqual(snapshot.trackRequest,{from:"ussr",zone,border,placing:false});
+                assert.equal(snapshot.nations.ussr.cash,before.ussr.cash);
+                const accept=offers.find(a=>a.kind==="economy_approve_rail");
+                const card=describe(meta,snapshot,accept);
+                assert.deepEqual(card.route,[zone,border]);
+                for(const name of [meta.participants.ussr.name,meta.zones[zone].name,meta.zones[border].name])
+                    assert(card.note.includes(name),card.note);
+                await assert.rejects(submit(seat,accept),{status:403});
+                await submit(4,accept);
+                const result=room.state(2).snapshot;
+                assert.equal(result.trackRequest,undefined);
+                assert.equal(result.nations.ussr.cash,before.ussr.cash-action.cost[0]);
+                assert.equal(result.nations.japan.cash,before.japan.cash);
+                assert.deepEqual([...attempts].sort(),["influence_roll","recruitment_roll"]);
+                return;
+            }
+        }
+        const attempt=menu.find(a=>s.turn==="ccp" && !attempts.has(a.kind) &&
+            (a.kind==="recruitment_roll" || a.kind==="influence_roll" && !a.params.spend));
+        if(attempt){
+            const {attempt:odds}=await room.preview(keys[seat],{revision:room.revision,index:attempt.index});
+            assert(odds.threshold>0);
+            assert.equal(odds.target,attempt.params.target);
+            assert.equal(odds.spend,attempt.params.spend);
+            assert.equal(room.state(0).snapshot.key,s.key);
+            const {events}=await submit(seat,attempt);
+            const roll=events.find(e=>e.purpose===attempt.kind);
+            for(const k in odds)assert.equal(roll[k],odds[k]);
+            assert(roll.values[0]>=1 && roll.values[0]<=12);
+            attempts.add(attempt.kind);
+        } else {
+            const a=menu.find(a=>a.kind==="end_phase")||menu.find(a=>a.kind==="economy_finish_research")||menu[0];
+            assert(a,"No progress at "+s.turn+" "+s.phase);
+            await submit(seat,a);
+        }
+    }
+    assert.fail("No Soviet request reached the Japanese player");
+});
+
 test("A placement quantity fits the selected factory and leaves the rest in the queue",options,async t=>{
     const folder=mkdtempSync(join(tmpdir(),"world-capacity-"));
     const room=new Room(folder);
@@ -539,6 +612,7 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     const answers=new Set();
     while(room.state(0).snapshot.prompt==="politics_declaration_priority"){
         const {actingSeat,snapshot}=room.state(0);
+        assert.deepEqual(snapshot.declaration,{from:"ccp",target:"japan"});
         assert(!answers.has(actingSeat));
         answers.add(actingSeat);
         for(const a of room.state(actingSeat).offers) {

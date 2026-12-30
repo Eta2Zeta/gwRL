@@ -122,7 +122,8 @@ test("Six connected seats order production and combat through final scoring",{
         const stack=stackKey(s,action);
         for (const a of offers) {
             const order=describe(meta,s,a);
-            assert(order.title && !order.title.includes("undefined"),a.kind);
+            const text=order.title+" · "+order.note+" · "+order.cost;
+            assert(order.title && !/undefined|NaN|\[object Object\]/.test(text),a.kind+" · "+text);
             if(stack && stack===stackKey(s,a))count++;
         }
         const quantity=Math.min(quantityLimit(s,action,count||1),2);
@@ -151,9 +152,12 @@ test("Six connected seats order production and combat through final scoring",{
     for(let cursor=final.revision+1;cursor>2;) {
         const rows=app.room.journal(cursor);
         assert(rows.length);
-        for(const r of rows)for (const {text,zone} of r.changes) {
-            assert(!/undefined|NaN|null/.test(text),text);
-            if(zone)assert(meta.zones[zone],zone);
+        for(const r of rows){
+            assert(!/undefined|NaN|\[object Object\]/.test(r.caption),r.caption);
+            for(const {text,zone} of r.changes) {
+                assert(!/undefined|NaN|null/.test(text),text);
+                if(zone)assert(meta.zones[zone],zone);
+            }
         }
         cursor=rows.at(-1).revision;
     }
