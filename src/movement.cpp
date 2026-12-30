@@ -1270,7 +1270,9 @@ bool burmaRoadOpen(const State &s, bool ledo) {
     const auto z = findZone(s, name);
     const auto i = z ? s.territories.find(*z) : s.territories.end();
     return i != s.territories.end() && i->second.possessor &&
-           s.nations.at(*i->second.possessor).alliance == "allies";
+           s.nations.at(*i->second.possessor).alliance=="allies" &&
+           (!s.isWorld() || world::option(s,"burma_timing").asString()=="now" ||
+            heldSinceTurnStart(s,*i->second.possessor,*z,false));
   };
   const auto yunnan = findZone(s, "land_china_yunnan");
   const auto y = yunnan ? s.territories.find(*yunnan) : s.territories.end();

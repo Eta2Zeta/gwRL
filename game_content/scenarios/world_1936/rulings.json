@@ -471,5 +471,65 @@
       "resume": "Resume war with Finland",
       "declare": "Require a fresh attack"
     }
+  },
+  "one_china": {
+    "group": "Victory",
+    "label": "One China when the CCP has no land",
+    "source": "RCL-034",
+    "default": "land",
+    "options": {
+      "land": "Require CCP land when the KMT loses its last zone",
+      "printed": "Only check the remaining KMT territories"
+    }
+  },
+  "world_power": {
+    "group": "Victory",
+    "label": "Two points for A World Power",
+    "source": "RCL-067",
+    "default": "paris",
+    "options": {
+      "paris": "Require Paris and war with an Axis major",
+      "war": "Require war with an Axis major only"
+    }
+  },
+  "neutral_ports": {
+    "group": "Naval combat",
+    "label": "Enemy ships based in a country at peace with the attacker",
+    "source": "RCL-111",
+    "default": "protected",
+    "options": {
+      "protected": "Respect the port owner’s neutrality",
+      "ships": "Allow attacks on enemy ships"
+    }
+  },
+  "burma_timing": {
+    "group": "Supply",
+    "label": "Burma and Ledo roads after a change of control",
+    "source": "RCL-094",
+    "default": "held",
+    "options": {
+      "held": "Require Allied control since turn start",
+      "now": "Use current control"
+    }
+  },
+  "factory_awards": {
+    "group": "Victory",
+    "label": "Factory awards when a city already has a factory",
+    "source": "RB §13.2.1 p93",
+    "default": "add",
+    "options": {
+      "add": "Allow another factory",
+      "empty": "Use an empty site"
+    }
+  },
+  "pacific_expansion": {
+    "group": "Victory",
+    "label": "Soviet Pacific Expansion after first qualification",
+    "source": "USSR p3",
+    "default": "opponent",
+    "options": {
+      "opponent": "Keep until an enemy alliance holds all Manchukuo",
+      "hold": "Require all territories continuously"
+    }
   }
 }

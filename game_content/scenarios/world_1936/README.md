@@ -192,7 +192,9 @@ switch to that battle. The default excludes units that already fought
 (RCL-014, 032). Ship owners may keep crews aboard instead of supplying
 temporary militia. Captured ships go to the final land holder (RCL-052,
 056). The host can change approach, scramble, crew and repeat-combat
-rulings.
+rulings. Spanish bases are protected during the civil war. By default,
+other ports at peace with the attacker also shelter visiting enemy ships
+(RCL-111).
 
 Bombard from any adjacent sea. Each coastal battery targets only ships
 on the coast it covers (RB §1.10 p16, RCL-057). A defending submarine
@@ -262,7 +264,9 @@ interdiction stops future aid from the sender alone (RB §8.7 p52).
 
 The Soviet transport must be able to fly to the CCP and back. This
 special delivery does not enable US **Contain Communism** aid (USSR p5,
-USA p5). Other Soviet deliveries to the CCP do.
+USA p5). Other Soviet deliveries to the CCP do. By default, the Allies
+must hold Burma and, for the Ledo extension, Bengal from the start of
+the turn (RCL-094).
 
 An unsupplied strategic transport loses one zone of range. The route
 runs between eligible naval facilities (RCL-066). Italy’s Impero
@@ -278,8 +282,16 @@ start a war (RB §15.5 p106).
 [Scoring](../../../src/world/victory.cpp) separates qualifying for a bonus
 from scoring points. Each alliance’s total includes the victory cities and
 objectives of its active nations at war with a major power (RB §§3.1–3.3
-pp20–24). Destroyed victory cities score zero. The Soviet and German
-two-point objectives can retain one point after a loss.
+pp20–24). Destroyed cities still count for objectives but score no city
+points (RB §10.6.2 p67). Germany may add a factory to an industrial city,
+with each bonus factory in a different city (RB pp21, 93). Technological
+Supremacy awards use no production capacity (RCL-110).
+
+By default, One China requires CCP land, and France needs Paris for both
+points (RCL-034, 067). Pacific Expansion lasts until one opposing alliance
+holds all Manchukuo (USSR p3). Hosts may instead require continuous
+possession. The German and Soviet two-point objectives can each retain
+one point after a loss.
 
 From July 1944 the US turn ends with a game-end roll (RB §§3.4–3.4.1
 pp24–25). A successful roll with a tie for first starts sudden death.

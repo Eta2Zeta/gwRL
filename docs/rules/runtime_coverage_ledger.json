@@ -11,10 +11,10 @@
     "src/economy.cpp": "d565bcce01c2c7ae9cf7d9f905a6d196322498a13f680051dd979d1f00e18eea",
     "src/economy_lendlease.cpp": "b830723f3e5434ff3dfd0f95d8a6d2aa6a161cf33ec3bb31ae4a9692edd37777",
     "src/land_combat.cpp": "a19c72e2b7e597f2080bbd4374ac05177373071c15a37513059f9ee6f89042ba",
-    "src/movement.cpp": "3d3830cb5f86107d13665154de0fb2fd7e521e3ab8bbf43444f7f6a7f951b6f9",
+    "src/movement.cpp": "24fd0148a3dd5e488dab3e43aa5b2b776aa97a9d508687ee01c12bccc79bf964",
     "src/naval_combat.cpp": "ddc47525a747a64c79b9e7211280ab86ad1f03d7185df55f822f7d72bcdd50ac",
     "src/naval_movement.cpp": "68c3fcb2182a74c4cc0c0a0df25ee695db232fb33a42359c9b0fe28774167bd3",
-    "src/naval_operations.cpp": "495d0f0a3fdcc29635b950ae5bede7a375adff9ed06def8d816b61fdfd5cdf55",
+    "src/naval_operations.cpp": "03d3cbd9f6da109cd88e43ddf019b9c210b21f060f43ce9b93999a50aec1221e",
     "src/politics.cpp": "1d3f5a4251dff851cd9525ebbba03def8314c830891f0f499c4d8a01b3511d28",
     "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
@@ -2532,7 +2532,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         },
         {
           "file": "src/land_combat.cpp",
@@ -3660,7 +3660,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         }
       ],
       "fixtures": [
@@ -4616,7 +4616,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         },
         {
           "file": "src/naval_combat.cpp",
@@ -4777,7 +4777,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         },
         {
           "file": "src/land_combat.cpp",
@@ -4834,7 +4834,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         },
         {
           "file": "src/land_combat.cpp",
@@ -5248,12 +5248,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1369
+          "line": 1378
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 899
+          "line": 908
         }
       ],
       "fixtures": [
@@ -5317,7 +5317,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1319
+          "line": 1328
         }
       ],
       "fixtures": [
@@ -5564,12 +5564,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1364
+          "line": 1373
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1153
+          "line": 1162
         }
       ],
       "fixtures": [
@@ -6452,7 +6452,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1153
+          "line": 1162
         }
       ],
       "fixtures": [

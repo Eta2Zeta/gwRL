@@ -1775,6 +1775,125 @@ void frenchSurrender(State s) {
 }
 
 
+int objective(const State& s,const Id& who,const Id& goal,const Id& key="qualified") {
+    const auto table=score(s);
+    for (const auto& item:table.require("objectives").asArray())
+        if (item.require("title").asString()==goal && item.require("nation").asString()==who)
+            return item.require(key).asInt();
+    throw std::runtime_error("Missing objective "+goal);
+}
+
+void victoryRules(State s,bool alternate) {
+    auto place=[&](const Id& z,const Id& country){s.territories.at(zoneNumber(s,z)).possessor=nationNumber(s,country);};
+    auto rules=worldRules();
+    const auto germany=nationNumber(s,"germany");
+    auto road=s;
+    conflict(s,"germany","ussr");
+    moveClock(s,4,0,Phase::PlaceUnits);
+    for (const auto& z:{"land_usr_kiev","land_usr_smolensk","land_usr_stalingrad"}) place(z,"germany");
+    const auto city=zoneNumber(s,"land_usr_stalingrad");
+    s.territories.at(city).flags[mark::city_destroyed]=1;
+    rules->settle(s);
+    const auto points=score(s);
+    for (const auto& c:points.require("cities").asArray()) if (c.require("zone").asString()=="land_usr_stalingrad")
+        check(c.require("points").asInt()==0 && c.require("destroyed").asBool(),"Ruined victory city scored a point");
+    check(objective(s,"germany","Lebensraum","points")==2,"Destroyed Soviet city lost strategic value");
+    Engine factories(s,rules,4);
+    check(offered(factories,"world_place_award")!=alternate,"Second factory in an occupied Soviet city");
+    if (!alternate) {
+        play(factories,"world_place_award","germany",{{"zone","land_usr_stalingrad"}});
+        for (const auto& a:factories.legalActions()) if (a.kind=="world_place_award")
+            check(a.parameters.require("zone").asString()!="land_usr_stalingrad","Two bonus factories in one city");
+        play(factories,"world_place_award","germany");
+        check(!offered(factories,"world_place_award"),"Extra factory award");
+    }
+    place("land_usr_kiev","ussr");
+    rules->settle(s);
+    check(objective(s,"germany","Lebensraum","points")==1,"Lebensraum permanent point");
+    for (const auto& z:{"land_usr_south_sakhalin","land_manchuria_eastern","land_manchuria_northern",
+                       "land_manchuria_western","land_manchuria_rehe"}) place(z,"ussr");
+    conflict(s,"ussr","japan");
+    rules->settle(s);
+    check(objective(s,"ussr","Pacific Expansion")==1 && get(s,"movement_bonus:ussr")==1,"Pacific Expansion");
+    place("land_manchuria_rehe","japan");
+    rules->settle(s);
+    check(bool(objective(s,"ussr","Pacific Expansion"))!=alternate,"Pacific Expansion partial loss");
+    for (const auto& z:{"land_manchuria_eastern","land_manchuria_northern","land_manchuria_western"})
+        place(z,"japan");
+    rules->settle(s);
+    check(!objective(s,"ussr","Pacific Expansion") && !get(s,"movement_bonus:ussr"),
+          "Manchukuo fell but the USSR kept its objective");
+
+    s.world["france_fell"]=num(1);
+    s.world["liberated_france"]=num(2);
+    conflict(s,"france","germany");
+    place("land_fra_paris","germany");
+    check(objective(s,"france","A World Power","points")==1+int(alternate),"World Power after recapture");
+    const auto kmt=nationNumber(s,"kmt"),ccp=nationNumber(s,"ccp");
+    for (auto& [z,t]:s.territories) if (t.possessor==ccp || t.possessor==kmt) t.possessor=germany;
+    s.nations.at(ccp).gameFlags[mark::objective_one_china]=1;
+    s.politics.surrendered.insert(kmt);
+    check(objective(s,"ccp","One China")==int(alternate),"Landless One China entitlement");
+
+    conflict(road,"japan","kmt");
+    road.territories.at(zoneNumber(road,"land_china_yunnan")).possessor=kmt;
+    const auto burma=zoneNumber(road,"land_burma");
+    road.territories.at(burma).possessor=nationNumber(road,"japan");
+    moveClock(road,6,7);
+    road.territories.at(burma).possessor=nationNumber(road,"fec");
+    check(burmaRoadOpen(road)==alternate,"New Burma possession timing");
+    moveClock(road,7,7);
+    check(burmaRoadOpen(road,true),"Burma Road failed to reopen");
+}
+
+void victoryBonuses(State s) {
+    const auto usa=nationNumber(s,"usa"),ussr=nationNumber(s,"ussr"),gb=nationNumber(s,"great_britain");
+    auto rules=worldRules();
+    auto tech=s;
+    moveClock(tech,7,2);
+    beginEconomyTurn(tech);
+    const Id factory="setup_ussr_land_usr_moscow_major_factory_1";
+    const int capacity=facilityCapacity(tech,ussr,factory);
+    tech.nations.at(ussr).technologyStages[technologyNumber(s,"jet_fighters")]=4;
+    tech.nations.at(ussr).technologyStages[technologyNumber(s,"strategic_rockets")]=4;
+    rules->settle(tech);
+    Engine awards(tech,rules,2);
+    for (const Id kind:{"jet_fighter","strategic_rocket"})
+        play(awards,"world_supremacy_unit","ussr",{{"type",kind},{"facility",factory}});
+    check(!offered(awards,"world_supremacy_unit") && capacity>0 &&
+          facilityCapacity(awards.state(),ussr,factory)==capacity,"Supremacy consumed factory capacity");
+    auto calls=s;
+    conflict(calls,"germany","great_britain");
+    moveClock(calls,8,4);
+    const auto plane=addUnit(calls,"fec","fighter","land_india_calcutta","carrier");
+    const auto range=calls.units.at(plane).movementRemaining.value();
+    calls.nations.at(gb).technologyStages[technologyNumber(s,"long_range_aircraft")]=3;
+    rules->beginTurn(calls);
+    rules->settle(calls);
+    Engine call(calls,rules,4);
+    while (call.state().chance) call.resolveChance();
+    play(call,"world_advance_technology","great_britain",{{"technology","long_range_aircraft"}});
+    check(call.state().units.at(plane).movementRemaining==range+1,"Free technology left the FEC fleet out of date");
+    auto draft=s;
+    moveClock(draft,9,8);
+    conflict(draft,"usa","germany");
+    rules->beginTurn(draft);
+    const auto& cat=*s.definition->catalog;
+    const auto ctx=catalogContext(draft,usa);
+    check(cat.priceOptions("usa_major_infantry",ctx).front().payments.front()==2 &&
+          cat.priceOptions("usa_major_militia_to_infantry",ctx).front().payments.front()==2,
+          "I Want You discount was applied to an upgrade");
+    auto navy=s;
+    std::set<Id> all;
+    for (const auto& [id,u]:navy.units) if (navy.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).capital_ship))
+        all.insert(id);
+    removePoliticalUnits(navy,all);
+    check(!objective(navy,"usa","Big Blue Fleet"),"Fleet objective counted zero ships");
+    addUnit(navy,"usa","heavy_battleship","sea_p30","capital");
+    addUnit(navy,"japan","fleet_carrier","sea_p15","fleet");
+    check(objective(navy,"usa","Big Blue Fleet")==1,"Heavy capital ship did not count twice");
+}
+
 void treatyAndVictory(State s) {
     check(score(s).require("objectives").asArray().size()==26,"Incomplete objective list");
     const auto rules=worldRules();
@@ -1855,6 +1974,7 @@ void tableRulings(State s,bool alternate) {
     aidRulings(s,alternate);
     airRulings(s,alternate);
     portScenarios(s,alternate);
+    victoryRules(s,alternate);
     const auto hk=zoneNumber(s,"land_hong_kong");
     const auto japan=nationNumber(s,"japan"),kmt=nationNumber(s,"kmt");
     const auto germany=nationNumber(s,"germany");
@@ -2006,6 +2126,7 @@ int main() {
         politicsAndControl(s);
         frenchSurrender(s);
         alliedEvacuation(s);
+        victoryBonuses(s);
         treatyAndVictory(s);
         firstRound(s);
         std::cout<<"World tests passed\n";

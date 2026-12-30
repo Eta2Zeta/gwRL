@@ -188,8 +188,21 @@ void relationActions(const State& s,std::vector<Action>& out,bool interrupts) {
         !get(s,"madrid_lost") &&
         ((id=="germany" && text(s,"spain")=="spanish_nationalists") ||
          (id=="ussr" && text(s,"spain")=="spanish_republicans"))) {
-        for (const auto& z:{Id("land_esp_madrid"),zoneName(s,s.politics.capitals.at(s.currentNation()))})
-            if (owns(s,id,z) || owns(s,text(s,"spain"),z)) out.push_back(choice(s,id,"brigade",{{"zone",z}}));
+        const auto capital=s.politics.capitals.find(s.currentNation());
+        std::set<Id> places{"land_esp_madrid"};
+        if (capital!=s.politics.capitals.end()) places.insert(zoneName(s,capital->second));
+        for (const auto& place:places) {
+            if (!owns(s,id,place) && !owns(s,text(s,"spain"),place)) continue;
+            bool found=false;
+            for (const auto& [key,f]:s.facilities)
+                if (zoneName(s,f.zone)==place && knownFacilityTypes(s).factory(f.type) &&
+                    s.territories.at(f.zone).possessor==s.currentNation()) {
+                    found=true;
+                    if (facilityCapacity(s,s.currentNation(),key)>0)
+                        out.push_back(choice(s,id,"brigade",{{"zone",place},{"facility",key}}));
+                }
+            if (!found && place=="land_esp_madrid") out.push_back(choice(s,id,"brigade",{{"zone",place}}));
+        }
     }
 }
 
@@ -227,6 +240,8 @@ bool relationAction(State& s,const Action& a) {
         s.world["german_vichy_income"]=num(field(a,"recipient")=="germany");
     } else if (kind=="world_brigade") {
         used(s,"brigade");
+        if (const auto* f=a.parameters.find("facility"))
+            ++s.nations.at(nation(s,who)).turnFlags[MarkKey(mark::economy_used,f->asString())];
         putPieces(s,nation(s,who),zone(s,field(a,"zone")),V(O{{"infantry",num(1)}}),unique(s,"volunteers"));
     } else if (kind=="world_diplomacy" || kind=="world_recall_diplomat") {
         const auto& target=field(a,"target");

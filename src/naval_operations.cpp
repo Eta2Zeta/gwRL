@@ -167,6 +167,15 @@ std::vector<Id> portDefenders(const State &s, const Id &facility,
   std::vector<Id> out;
   const auto &f = s.facilities.at(facility);
   const auto site=s.territories.at(f.zone).possessor;
+  if (s.isWorld() && site) {
+    const auto& host=nationName(s,*site);
+    if (!s.world.contains("spain") && host.starts_with("spanish_") &&
+        !nationName(s,owner).starts_with("spanish_")) return {};
+    const bool catapult=isNation(s,owner,"great_britain") && isNation(s,site,"vichy");
+    const bool civilConflict=isNation(s,owner,"vichy") && world::option(s,"vichy_ports").asString()!="forbid";
+    if (!catapult && !civilConflict && !hostile(s,owner,*site) &&
+        world::option(s,"neutral_ports").asString()=="protected") return {};
+  }
   if (s.isWorld() && isNation(s,owner,"vichy") && !isNation(s,site,"free_france") &&
       world::option(s,"vichy_ports").asString()=="forbid") return {};
   if (s.isWorld() && world::option(s,"port_patrol").asString()!="ignore")

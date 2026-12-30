@@ -132,6 +132,11 @@ void putPieces(State& s,NationId nation,ZoneId zone,const V& pieces,const Id& pr
             } else {
                 FacilityState f;
                 f.id=id; f.zone=zone; f.type=type.facility();
+                if (prefix!="setup") {
+                    f.flags[mark::placed_this_turn]=1;
+                    f.flags[MarkKey(mark::original_owner,who)]=1;
+                    f.flags[MarkKey(mark::original_type,kind)]=1;
+                }
                 if (prefix == "setup" && (kind=="coastal_artillery" || kind=="fortification")) {
                     if (const auto* dst=setup(s).require(kind+"_facing").find(where)) {
                         if (!mapEdge(s,zone,zoneNumber(s,dst->asString()))) throw std::runtime_error("Nonadjacent defence");
