@@ -1,11 +1,11 @@
 # World map review
 
-Two questions are [queued for the developers](../../questions.md#open-elsewhere).
-Neither affects the Japan–China campaign. All remaining blank rail regions
-are [accounted for](implementation.md#rail-regions).
-
-[World table choices](../../../game_content/scenarios/world_1936/README.md#table-choices)
-cover both questions and transfers between separate waterways.
+Two [starting map questions](../../questions.md#starting-map) remain open.
+Neither affects the Japan–China campaign. For later play see the questions on
+[ships and ports](../../questions.md#ships-and-ports) and
+[routes and supply](../../questions.md#routes-and-supply). The
+[world table](../../../game_content/scenarios/world_1936/README.md#table-choices)
+keeps these rulings separate from the map.
 
 - [RCL-116](../../../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands)
   covers the six Pacific islands (Q-042, AP-094). The [world map](../../../game_content/maps/gw36_manual_map.json)

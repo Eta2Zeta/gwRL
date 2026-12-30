@@ -75,8 +75,8 @@ and `rail_geography.unassigned` explain every blank.
   border, a zone needs no capacity. Narrow crossings cannot carry strategic
   rail movement (RB §1.9 p16).
 - **Construction only.** Panama, Hispaniola, Borneo, New Guinea and Timor
-  would need a ruling if a railway were built. Candidates are recorded
-  separately. The canal divides Panama inside the tile.
+  have no printed tracks. [RCL-126 and RCL-127](../../questions.md#routes-and-supply)
+  ask which allowance a new line would use. The canal divides Panama inside the tile.
 - **Australia.** [RCL-117](../../../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia)
   is the only open allowance affecting printed routes.
 

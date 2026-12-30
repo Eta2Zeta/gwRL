@@ -2,7 +2,7 @@
   "schema_version": 2,
   "review": {
     "date_label": "26 August 2025–27 December 2026",
-    "coverage_note": "Each note is an entry of the project’s register of rule clarifications, which covers the whole v4_3-general-discussion channel of the game’s Discord server, 10,651 messages. A question that the rulebook or a national sheet answers has no note. Global War ’36 Enthusiast, the editor of v4.3, and The Warden, who leads the game’s design, hold the channel’s Developer role; what other members say is no ruling. The links to messages open for members of the server."
+    "coverage_note": "The register covers the 10,651 messages reviewed in the game’s v4_3-general-discussion channel. Global War ’36 Enthusiast and The Warden hold the Developer role. Members can open the linked messages. Questions marked unsent come from this project’s review."
   },
   "annotations": [
     {
@@ -850,7 +850,7 @@
     },
     {
       "id": "RCL-114",
-      "body": "At once, says The Warden, when Japan is at war with both China and a Major Power. RB 4.7 prints the end of the Japanese Combat Phase, which the answer does not mention. The user has not chosen for this project yet.",
+      "body": "At once, says The Warden, when Japan is at war with both China and a Major Power. RB 4.7 prints the end of the Japanese Combat Phase, which the answer does not mention.",
       "section_ids": [
         "rb-4-7",
         "rb-15-4",
@@ -880,6 +880,208 @@
       "section_ids": [
         "rb-11-2",
         "gw36_nrs_anzac_v4_3-p001"
+      ]
+    },
+    {
+      "id": "RCL-118",
+      "body": "Germany starts with a destroyer and a transport in A12. Page 14 names German and Soviet Warships for passage to A10. Transports are Surface Ships but fall outside the Warship definition (pp7–8). The closure list names neither nation.",
+      "section_ids": [
+        "rb-1-8",
+        "rb-0-2",
+        "gw36_nrs_germany_v4_3_iron_cross_version-p008"
+      ]
+    },
+    {
+      "id": "RCL-119",
+      "body": "A carrier must enter port without aircraft (RB §11.5 p77). The issue is whether it can recover a fighter on a later turn while still berthed. Both choices let it sail out to pick up aircraft.",
+      "section_ids": [
+        "rb-11-5",
+        "rb-11-3"
+      ]
+    },
+    {
+      "id": "RCL-120",
+      "body": "An enemy submarine on this line can cost the USSR its 2 IPP wartime bonus (USSR p3). The board gives no number for the separate raid limit required by RB §10.9 p72.",
+      "section_ids": [
+        "rb-1-5",
+        "rb-10-9",
+        "gw36_nrs_ussr_v4_3_1-p003"
+      ]
+    },
+    {
+      "id": "RCL-121",
+      "body": "The destroyer has already fought a regular naval battle. RB §11.5 p78 calls in all enemies when ships leave a bombed port. RB §10.1 p61 normally limits each unit to one battle.",
+      "section_ids": [
+        "rb-11-5",
+        "rb-10-1"
+      ]
+    },
+    {
+      "id": "RCL-122",
+      "body": "A Japanese port attack targets the ships alone (RB §10.6.4 p68). They are in a land zone under §11.5 p78. Bombing Nanking itself triggers §4.9, but the developers differed on striking ships there.",
+      "section_ids": [
+        "rb-4-9",
+        "rb-10-6-4"
+      ]
+    },
+    {
+      "id": "RCL-123",
+      "body": "Britain can reach the sea next to an Italian base containing German submarines. The ships are enemies. The Italian base that would fire back is at peace with Britain (RB pp68, 78). Spain’s civil war has its own rule.",
+      "section_ids": [
+        "rb-10-6-4",
+        "rb-11-5"
+      ]
+    },
+    {
+      "id": "RCL-124",
+      "body": "A raider can interdict (RB §12.5 p80) and must first be discovered to be engaged (p69). RCL-064 stops attacked submarines and patrol aircraft from interdicting. It leaves the raider case open.",
+      "section_ids": [
+        "rb-9-4-4",
+        "rb-12-5"
+      ]
+    },
+    {
+      "id": "RCL-125",
+      "body": "Tibet–Sikang–Yunnan follows one waterway. Reaching Kweichow takes a second channel in Yunnan. RB §§1.11 and 11.2 let rail and river mix. Do two rivers have to meet within the zone?",
+      "section_ids": [
+        "rb-1-11",
+        "rb-11-2"
+      ]
+    },
+    {
+      "id": "RCL-126",
+      "body": "The red boundary runs through Panama. If Panama is in North America, a train from Central America uses only that region’s capacity. If it is in South America, the same train also uses South America’s one move (RB §11.2 p74).",
+      "section_ids": [
+        "rb-11-2",
+        "rb-13-2-8"
+      ]
+    },
+    {
+      "id": "RCL-127",
+      "body": "Borneo, Timor, New Guinea and Hispaniola can have track across a land border. The region figure on p74 leaves them unlabeled. The East Indies and New Guinea choice only matters after construction.",
+      "section_ids": [
+        "rb-11-2",
+        "rb-13-2-8"
+      ]
+    },
+    {
+      "id": "RCL-128",
+      "body": "A Soviet submarine unsuccessfully tries to stop British aid. RB §8.7 bars aid to a nation that has attempted interdiction. When the USSR later fights Germany, does the ban cover only Britain, all Allied senders or everyone?",
+      "section_ids": [
+        "rb-8-7",
+        "rb-12-5"
+      ]
+    },
+    {
+      "id": "RCL-129",
+      "body": "Both national sheets p1 mention an attack on Poland. The border clash table on p65 also names the Molotov–Ribbentrop Pact. The case is a German attack on Poland without a pact.",
+      "section_ids": [
+        "rb-10-5-2",
+        "rb-6-4",
+        "gw36_nrs_germany_v4_3_iron_cross_version-p001",
+        "gw36_nrs_france_v4_3-p001"
+      ]
+    },
+    {
+      "id": "RCL-130",
+      "body": "Breaking the treaty costs 5 IPP. While Germany and the USSR remain at peace, does Finland immediately resume the war, including its recruitment and aid rights, or is a new attack necessary?",
+      "section_ids": [
+        "rb-6-5",
+        "rb-4-7"
+      ]
+    },
+    {
+      "id": "RCL-131",
+      "body": "Japan attacks Nanking while already at war with both factions. Section 4.9 counts the attack as a declaration against all China. Sections 6.6 and 14.3 tie the truce to a foreign declaration. Does an existing war change the timing?",
+      "section_ids": [
+        "rb-4-9",
+        "rb-6-6",
+        "rb-14-3"
+      ]
+    },
+    {
+      "id": "RCL-132",
+      "body": "Vichy may roll when formed (p34), but land placements require possession since turn start (p82). With no exception, only advancing a ship or repairing a facility could use the roll.",
+      "section_ids": [
+        "rb-4-11-2",
+        "rb-12-7"
+      ]
+    },
+    {
+      "id": "RCL-133",
+      "body": "France can surrender immediately to Italy (RB §4.11.1). Vichy’s rolls specify Germany’s turn. The general surrender rule excepts French units, leaving the fate of the Normandy garrison and other survivors unclear.",
+      "section_ids": [
+        "rb-4-11-1",
+        "rb-4-11-2",
+        "rb-5-7",
+        "gw36_nrs_free_france_v4_3-p001"
+      ]
+    },
+    {
+      "id": "RCL-134",
+      "body": "Japan surrenders while Siam is still controlled. Both Germany and Italy survive. RB §5.7 requires another alliance member to take over but gives no selection order. Section 4.11.2 refers controlled French minors to the same rule.",
+      "section_ids": [
+        "rb-5-7",
+        "rb-4-11-2",
+        "rb-4-7"
+      ]
+    },
+    {
+      "id": "RCL-135",
+      "body": "Germany holds Washington, Chicago and New York. Japan takes San Francisco last. The USA surrenders on its own turn. RB §5.7 p39 awards an unfinished ship to the attacking player on 8–12, without identifying which attacker.",
+      "section_ids": [
+        "rb-5-7"
+      ]
+    },
+    {
+      "id": "RCL-136",
+      "body": "Improved Logistics gives a roll to erase another power’s progress (p49). Normal diplomacy needs war with a major power, supply and factory capacity (p53). Both table choices treat the roll as separate from a factory’s regular roll.",
+      "section_ids": [
+        "rb-8-2-1",
+        "rb-8-8"
+      ]
+    },
+    {
+      "id": "RCL-137",
+      "body": "A Fleet Carrier costs 5 IPP per stage (p90). Big Blue Fleet applies only during its second payment in this example. Charging the current price saves 1 IPP. Keeping the original schedule saves nothing.",
+      "section_ids": [
+        "rb-3-3",
+        "rb-8-2-1",
+        "rb-8-3"
+      ]
+    },
+    {
+      "id": "RCL-138",
+      "body": "The USSR advances one Battleship and orders another this phase. For the Motherland (USSR p5) discounts units for one phase. A Battleship has three payments of 6 IPP. Which unpaid stages qualify?",
+      "section_ids": [
+        "rb-15-3",
+        "rb-8-3",
+        "gw36_nrs_ussr_v4_3_1-p005"
+      ]
+    },
+    {
+      "id": "RCL-139",
+      "body": "Losing 3 IPP of original Soviet land reduces income from 30 to 27 and the ceiling from 46 to 43 (RB p37). Retaking it restores the ceiling. Does Soviet Inefficiency (p104) delay recovery of the lost 3 IPP?",
+      "section_ids": [
+        "rb-5-2",
+        "rb-15-3",
+        "gw36_nrs_ussr_v4_3_1-p001"
+      ]
+    },
+    {
+      "id": "RCL-140",
+      "body": "The USSR first needs South Sakhalin and all of Manchukuo. The special loss clause names one enemy alliance holding all of Manchukuo (USSR p3). The difference matters as soon as Japan takes one territory back.",
+      "section_ids": [
+        "rb-3-3",
+        "gw36_nrs_ussr_v4_3_1-p003"
+      ]
+    },
+    {
+      "id": "RCL-141",
+      "body": "Italy earns two Militia, an Airbase and a Minor Factory. The list gives three locations (RB p22). The host choice affects the two Militia. Both settings let Italy place the facilities separately.",
+      "section_ids": [
+        "rb-3-3",
+        "gw36_nrs_italy_v4_3-p002"
       ]
     }
   ]

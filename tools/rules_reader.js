@@ -89,6 +89,44 @@
     const open = document.body.classList.toggle('nav-open'); navToggle.setAttribute('aria-expanded', String(open));
   });
   document.getElementById('scrim').addEventListener('click', closeNav);
+  const queue = document.getElementById('developer-questions');
+  function showQuestion(index, updateHash = true) {
+    const picker = queue.querySelector('select');
+    const cards = all('.question-card', queue);
+    picker.selectedIndex = index;
+    cards.forEach((card, i) => { card.hidden = i !== index; });
+    const card = cards[index];
+    const group = picker.options[index].parentElement;
+    const position = all('option', group).indexOf(picker.options[index]) + 1;
+    document.getElementById('draft-number').textContent =
+      group.label + ' · ' + position + ' of ' + group.childElementCount + ' · ' +
+      (card.id === card.dataset.issue ? card.id : card.id + ' / ' + card.dataset.issue);
+    document.getElementById('previous-question').disabled = index === 0;
+    document.getElementById('next-question').disabled = index === cards.length - 1;
+    document.getElementById('copy-status').textContent = '';
+    if (updateHash) history.replaceState(null, '', '#' + card.id);
+  }
+  if (queue) {
+    const picker = queue.querySelector('select');
+    picker.addEventListener('change', () => showQuestion(picker.selectedIndex));
+    document.getElementById('previous-question').onclick = () => showQuestion(picker.selectedIndex - 1);
+    document.getElementById('next-question').onclick = () => showQuestion(picker.selectedIndex + 1);
+    document.getElementById('copy-question').onclick = async () => {
+      const draft = queue.querySelector('.question-card:not([hidden]) .draft');
+      const report = document.getElementById('copy-status');
+      const body = all('p', draft).map(p => p.textContent).join('\n\n');
+      try {
+        await navigator.clipboard.writeText('Global War 1936 v4.3\n\n' + body);
+        if (!draft.closest('[hidden]')) report.textContent = 'Copied';
+      } catch {
+        if (!draft.closest('[hidden]')) {
+          window.getSelection().selectAllChildren(draft);
+          report.textContent = 'Text selected. Use Copy.';
+        }
+      }
+    };
+    showQuestion(0, false);
+  }
   all('.toc nav a').forEach(link => link.addEventListener('click', () => {
     const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     if (target?.hidden) resetFilters();
@@ -98,6 +136,12 @@
     let target;
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return; }
     if (!target) return;
+    if (queue && (target === queue || target.matches('.question-card'))) {
+      queue.open = true;
+      if (target !== queue) showQuestion(all('.question-card', queue).indexOf(target), false);
+      queue.scrollIntoView({behavior:'instant'});
+      return;
+    }
     const section = target.closest('.rule-section');
     if (section?.hidden || target.closest('.annotation')?.hidden) resetFilters();
     const tocLink = all('.toc nav a').find(link => section && link.hash === '#' + section.id);

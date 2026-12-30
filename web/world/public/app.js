@@ -149,6 +149,15 @@ function login(invite="",message="") {
     name.focus();
 }
 
+function ruleNote(item){
+    if(!item.note)return small(item.source);
+    const {status,question,body}=item.note;
+    const note=details(item.source+" · "+status,el("p","",el("b","",question)),
+        ...body.split("\n\n").map(p=>el("p","",p)));
+    note.className="ruleNote";
+    return note;
+}
+
 function newGame(l) {
     const settings=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
     let slots={},count=3;
@@ -176,9 +185,7 @@ function newGame(l) {
     for(const [id,item] of Object.entries(meta.rulings)){
         if(!groups.has(item.group))groups.set(item.group,[]);
         const control=ruling(id,item.label,item.options);
-        const unresolved=["islands","australia"].includes(id);
-        control.append(small((unresolved?"Awaiting developer ruling · ":"")+item.source));
-        groups.get(item.group).push(control);
+        groups.get(item.group).push(el("div","ruling",control,ruleNote(item)));
     }
     const quick=el("input");quick.type="checkbox";
     const start=el("button","primary","Create table and invitations");
@@ -321,9 +328,22 @@ function updateLobby(){
 }
 function settingsView(config){
     const s=config.settings;
-    return el("div","",line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
-        ...Object.entries(meta.rulings).map(([id,item])=>
-        line(item.label,item.options[s[id]]??"—")),...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
+    const search=el("input");
+    search.type="search";
+    search.placeholder="Filter by topic or RCL number";
+    search.setAttribute("aria-label","Filter table rulings");
+    const rows=[line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
+        ...Object.entries(meta.rulings).flatMap(([id,item])=>[
+            el("div","ruling",line(item.label,item.options[s[id]]??"—"),ruleNote(item)),
+            ...(id==="islands"?meta.islands.map(z=>line(zone(z),nationName(s[z]))):[])])];
+    const none=el("p","muted","No matching rulings.");
+    none.hidden=true;
+    search.oninput=()=>{
+        const q=search.value.toLowerCase().trim();
+        for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);
+        none.hidden=rows.some(row=>!row.hidden);
+    };
+    return el("div","tableRules",search,...rows,none);
 }
 async function poll(){
     if(polling)return;

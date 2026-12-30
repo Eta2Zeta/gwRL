@@ -18,14 +18,15 @@
 <div class="workspace">
 <header class="topbar">
   <button class="mobile-nav icon-button" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open contents">☰</button>
-  <div class="breadcrumb">RULES LIBRARY <span>/</span> Discord reviews</div>
+  <div class="breadcrumb">RULES LIBRARY <span>/</span> Clarifications</div>
   <div class="topbar-actions"><a href="#source-register">Sources</a><button id="print-button" class="quiet-button">Print / PDF</button></div>
 </header>
 <main>
 <section class="overview" id="overview">
   <div class="eyebrow"><span class="edition-label">V4.3 SOURCE EDITION</span><span class="review-label">DISCORD REVIEWS</span></div>
   <h1>The rules, with context.</h1>
-  <p class="intro">Read the original rule text and the relevant Discord discussion together. Every note shows its status.</p>
+  <p class="intro">Read the rules alongside developer rulings, player discussions and open questions.</p>
+  {{QUESTIONS}}
   <div class="coverage-banner"><span class="coverage-icon" aria-hidden="true">◷</span><div><strong>Discussion review: {{WINDOW}}</strong><p>{{COVERAGE}}</p></div></div>
   <div class="reader-stats"><div><strong>{{SOURCE_COUNT}}</strong><span>source documents</span></div><div><strong>{{SECTION_COUNT}}</strong><span>rule sections</span></div><div><strong>{{NOTE_COUNT}}</strong><span>reference annotations</span></div></div>
   <div class="legend" aria-label="Annotation categories"><span class="legend-item clarification"><b>i</b>Developer answered <small>How the v4.3 rule is meant</small></span><span class="legend-item fix"><b>✓</b>Fix in v4.4 <small>The text will change</small></span><span class="legend-item unresolved"><b>?</b>Open <small>Nobody has settled it</small></span><span class="legend-item players"><b>“</b>Players answered <small>No developer’s ruling</small></span>{{PROJECT_LEGEND}}</div>

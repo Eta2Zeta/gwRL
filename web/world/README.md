@@ -12,6 +12,8 @@ a private host page and keeps this room’s saves on your Mac.
 
 1. Pick two to nine seats, assign the nations and review the
    [table choices](../../game_content/scenarios/world_1936/rulings.json).
+   Open an RCL number to read the [question and its status](../../game_content/rules/clarifications.md#issue-index).
+   The selected option governs the game even if the question is open.
    Three to six seats follow the printed chart. Additional players take
    the CCP, KMT and France in that order by default (RB §2.1 p18).
    Two seats put the Allies and Comintern under one player, with separate
@@ -116,7 +118,8 @@ current progress and scoring conditions. Select a territory there to locate it.
 In **Nations**, select a country to check its national rules, active
 pacts, Home Country and eligibility to declare war. An available
 declaration opens the same confirmation as **Orders**. Open **?** to
-search technologies, units and facilities.
+search technologies, units and facilities. Select your name and **Table rulings**
+to look up this game's choices by topic or RCL number.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.

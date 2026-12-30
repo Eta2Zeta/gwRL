@@ -117,6 +117,69 @@ def register_entries():
     return entries, re.search(r"^Updated: (.+)\.$", text, re.MULTILINE)[1]
 
 
+def developer_questions(entries, notes):
+    """Keep the unsent drafts distinct from questions already discussed."""
+    questions = (ROOT / "docs/questions.md").read_text()
+    queue = re.findall(r"^- \[(Q-\d+) / (RCL-\d+)\]\(", questions, re.MULTILINE)
+    pending = {k for k, v in entries.items() if "Not yet sent." in v["source"]}
+    if len(queue) != len(pending) or {k for _, k in queue} != pending or len({q for q, _ in queue}) != len(queue):
+        raise ValueError("The developer list must name each unsent question once")
+    register = REGISTER.read_text()
+    settings = json.loads((ROOT / "game_content/scenarios/world_1936/rulings.json").read_text())
+    notes = {n["id"]: n for n in notes}
+
+    def discussions(category):
+        return [(k, k) for k, v in entries.items() if k not in pending and v["category"] == category]
+
+    cards, groups = [], []
+    for status, rows in [("Unsent", queue), ("Discussed · Open", discussions("unresolved")),
+                         ("Players answered", discussions("players"))]:
+        options = []
+        for qid, issue in rows:
+            entry = entries[issue]
+            note = notes[issue]
+            body = register.split("## " + issue + ": ", 1)[1].split("\n## ", 1)[0]
+            if issue in pending:
+                match = re.search(r"\*\*Question:\*\* (.*?)\n\n\*\*Sources:\*\*", body, re.DOTALL)
+                if entry["category"] != "unresolved" or not match:
+                    raise ValueError(f"{issue} needs an open question followed by its sources")
+                draft = match[1]
+                entry["qid"] = qid
+            else:
+                case = re.search(r"\*\*Question:\*\* (.*?)\n\n", body, re.DOTALL)[1]
+                source = re.search(r"\*\*Sources:\*\* (.*?)\n\n", body, re.DOTALL)[1].split("; [RCL-")[0]
+                draft = case[0].upper() + case[1:] + "\n\n" + source.rstrip(".") + "."
+                draft = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", draft).replace("; ", " · ")
+            paragraphs = "".join(f"<p>{esc(clean(p))}</p>" for p in draft.split("\n\n"))
+            defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'
+                               for r in settings.values() if r["source"] == issue)
+            answer = ""
+            if defaults:
+                answer = f'<div class="table-answer"><strong>World table default</strong><ul>{defaults}</ul></div>'
+            elif entry["category"] == "unresolved":
+                raise ValueError(f"{issue} has no world table setting")
+            if entry["category"] == "players":
+                answer = f'<p class="player-answer"><b>Player interpretation</b> · {esc(note["body"])}</p>' + answer
+            options.append(f'<option value="{qid}">{qid} · {esc(entry["title"])}</option>')
+            link = f'#note-{issue}-{esc(note["section_ids"][0])}'
+            cards.append(f'''<article id="{qid}" class="question-card" data-issue="{issue}" hidden>
+              <h3>{esc(entry["title"])}</h3>
+              <div class="draft">{paragraphs}</div>{answer}
+              <a href="{link}">Read {issue} beside the rule</a></article>''')
+        if options:
+            groups.append(f'<optgroup label="{status}">{"".join(options)}</optgroup>')
+    if not cards:
+        return ""
+    return f'''<details id="developer-questions">
+      <summary>Questions for the developers <span>{len(queue)} unsent</span></summary>
+      <div class="question-picker"><select aria-label="Choose a question">{"".join(groups)}</select>
+        <button type="button" class="quiet-button" id="previous-question">Previous</button>
+        <button type="button" class="quiet-button" id="next-question">Next</button></div>
+      <div id="draft-number" role="status"></div>{"".join(cards)}
+      <button type="button" class="quiet-button" id="copy-question">Copy question</button>
+      <span role="status" id="copy-status"></span></details>'''
+
+
 def annotation_html(note, entry, instance, output):
     category = entry["category"]
     label, icon = CATEGORIES[category]
@@ -124,6 +187,8 @@ def annotation_html(note, entry, instance, output):
     title, source = (text[0].upper() + text[1:] for text in (entry["title"], entry["source"]))
     source = re.sub(r"\[([^\]]+)\]\((https://[^)]+)\)", rf'<a href="\2" {outside}>\1 <span aria-hidden="true">↗</span></a>', esc(source))
     paragraphs = "".join(f"<p>{esc(p)}</p>" for p in note["body"].split("\n\n"))
+    if "qid" in entry:
+        source += f' <a href="#{entry["qid"]}">Read {entry["qid"]}</a>'
     return f'''<aside class="annotation {category}" id="note-{esc(note['id'])}-{instance}" data-category="{category}" data-note-id="{esc(note['id'])}" aria-label="{label}: {esc(note['id'])}">
       <div class="annotation-kicker"><span class="note-symbol" aria-hidden="true">{icon}</span>{label}<span class="annotation-id">{esc(note["id"])}</span></div>
       <h3>{esc(title)}</h3><p class="annotation-question">{esc(entry["question"])}</p>{paragraphs}
@@ -186,6 +251,7 @@ def render(sources, sections, annotation_data, output):
     without_entry = sorted({note["id"] for note in notes} ^ set(entries))
     if without_entry:
         raise ValueError("Every register entry needs one note and every note an entry: " + ", ".join(without_entry))
+    questions = developer_questions(entries, notes)
     known_sections = {s["id"] for s in sections}
     by_section = defaultdict(list)
     unplaced = []
@@ -247,6 +313,7 @@ def render(sources, sections, annotation_data, output):
         articles.append('<article class="rule-section unplaced" id="unplaced-discussions" data-source="" data-note-count="' + str(len(unplaced)) + '"><header class="section-header"><h2>Discussions awaiting a rule anchor</h2><p>These reviewed messages are retained here until their source section is identified.</p></header>' + ''.join(annotation_html(n, entries[n["id"]], 'unplaced', output) for n in unplaced) + '</article>')
     sources_summary = "".join(f'<li><div><a href="{file_link(s["file_path"], output)}">{esc(s["title"])}</a>' + (f'<small class="source-caveat">{esc(s["historical_scope_note"])}</small>' if s.get("historical_scope_note") else "") + f'<span>{esc(s.get("version", ""))} · {esc(s.get("pages", ""))} PDF pages</span></div></li>' for s in sources.values())
     context = {
+        "QUESTIONS": questions,
         "CSS": (ROOT / "tools/rules_reader.css").read_text(), "JS": (ROOT / "tools/rules_reader.js").read_text(),
         "TOC": "".join(toc), "ARTICLES": "".join(articles), "OPTIONS": "".join(source_options),
         "COVERAGE": esc(review["coverage_note"]), "WINDOW": esc(review["date_label"]), "SOURCE_COUNT": str(len(sources)),

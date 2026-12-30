@@ -25,8 +25,8 @@ code.
   records it, and a number by the dated record in the
   [archive](archive/README.md) that says how it was measured.
 
-Other open things stay in the pages that own them, and
-[Open elsewhere](#open-elsewhere) lists them.
+See [questions for the developers](#questions-for-the-developers) for unsent
+cases and [Open elsewhere](#open-elsewhere) for existing discussions.
 
 ## Open questions
 
@@ -629,24 +629,68 @@ ordered by numbers of identical units, but only 0.8 ± 0.5 and 0.2 ± 0.4 to att
 ordered as they are now, the land zone first
 ([record](archive/records/attack_designs_2026_12_24.md)).
 
+## Questions for the developers
+
+**Unsent.** Each link opens a position, the applicable text and the question.
+The [offline reader](../game_content/rules/html/index.html#developer-questions)
+shows one at a time. [Table choices](../game_content/scenarios/world_1936/README.md#table-choices)
+keep games moving while the rules are open.
+
+### Starting map
+
+- [Q-042 / RCL-116](../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands) — Who starts with the six Pacific islands?
+- [Q-043 / RCL-117](../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia) — Does a rail move in India use up Australia's allowance too?
+
+### Ships and ports
+
+- [Q-047 / RCL-118](../game_content/rules/clarifications.md#rcl-118-german-and-soviet-transports-in-the-danish-straits) — May German and Soviet naval transports cross the Danish Straits while Denmark is neutral?
+- [Q-048 / RCL-119](../game_content/rules/clarifications.md#rcl-119-landing-on-a-carrier-already-in-port) — Can aircraft land on a carrier that entered port empty and stayed there?
+- [Q-049 / RCL-120](../game_content/rules/clarifications.md#rcl-120-raiding-the-soviet-arctic-line) — Can a raid on the Soviet Arctic Line take IPP in addition to denying the Soviet bonus?
+- [Q-050 / RCL-121](../game_content/rules/clarifications.md#rcl-121-a-second-battle-against-ships-leaving-a-damaged-port) — Must a ship that already fought fight again when ships leave a damaged port?
+- [Q-051 / RCL-122](../game_content/rules/clarifications.md#rcl-122-attacking-ships-in-a-chinese-port) — Does attacking only the ships in a Chinese port bring all of China into the war?
+- [Q-052 / RCL-123](../game_content/rules/clarifications.md#rcl-123-enemy-ships-in-a-third-country-at-peace) — Can Britain attack German ships in an Italian port while at peace with Italy?
+- [Q-053 / RCL-124](../game_content/rules/clarifications.md#rcl-124-interdiction-by-an-attacked-raiding-battlecruiser) — Can a raiding battlecruiser interdict after an enemy fleet declares an attack on it?
+
+### Routes and supply
+
+- [Q-054 / RCL-125](../game_content/rules/clarifications.md#rcl-125-changing-rivers-within-a-land-zone) — Can strategic movement or supply switch between disconnected rivers in the same zone?
+- [Q-055 / RCL-126](../game_content/rules/clarifications.md#rcl-126-a-railway-built-into-panama) — Does a new railway between Central America and Panama use South America’s allowance too?
+- [Q-056 / RCL-127](../game_content/rules/clarifications.md#rcl-127-new-railways-on-islands-without-a-region-label) — Which strategic rail allowance covers new track on Borneo, New Guinea, Timor or Hispaniola?
+- [Q-057 / RCL-128](../game_content/rules/clarifications.md#rcl-128-who-stops-lending-after-interdiction) — After attempted interdiction, who must stop sending aid to the interdictor?
+
+### War and treaties
+
+- [Q-058 / RCL-129](../game_content/rules/clarifications.md#rcl-129-the-pact-and-a-border-clash-in-bavaria) — Can France and Germany clash on their border if Germany attacked Poland without signing the Molotov–Ribbentrop Pact?
+- [Q-059 / RCL-130](../game_content/rules/clarifications.md#rcl-130-breaking-the-moscow-peace-treaty) — Does paying 5 IPP to break the Moscow Peace Treaty immediately restart the Winter War?
+- [Q-060 / RCL-131](../game_content/rules/clarifications.md#rcl-131-chinese-truce-after-both-factions-declare-war-first) — Can the CCP and KMT agree to a truce if both declared war on Japan first?
+
+### Surrender and succession
+
+- [Q-061 / RCL-132](../game_content/rules/clarifications.md#rcl-132-recruiting-on-the-turn-vichy-forms) — Can Vichy place recruits on its creation turn?
+- [Q-062 / RCL-133](../game_content/rules/clarifications.md#rcl-133-france-falls-outside-the-german-turn) — If Italy takes Paris on its turn, which French forces and territories pass to Free France?
+- [Q-063 / RCL-134](../game_content/rules/clarifications.md#rcl-134-choosing-a-new-controller-after-surrender) — Who chooses the next controller of a surrendered power’s controlled minor?
+- [Q-064 / RCL-135](../game_content/rules/clarifications.md#rcl-135-ships-under-construction-after-a-joint-conquest) — Who gets an unfinished ship when several attackers trigger one surrender?
+
+### Diplomacy and production
+
+- [Q-065 / RCL-136](../game_content/rules/clarifications.md#rcl-136-conditions-for-an-anti-diplomacy-roll) — Does anti-diplomacy require a war and a Supply Path?
+- [Q-066 / RCL-137](../game_content/rules/clarifications.md#rcl-137-discounts-on-unfinished-construction) — Does gaining or losing a discount change the unpaid stages of an existing project?
+- [Q-067 / RCL-138](../game_content/rules/clarifications.md#rcl-138-for-the-motherland-and-multi-turn-ships) — Which ship payments get the Soviet first-war discount?
+- [Q-068 / RCL-139](../game_content/rules/clarifications.md#rcl-139-soviet-income-after-retaking-home-territory) — Does recapturing Soviet home territory restore lost income before Full Production?
+
+### Objectives
+
+- [Q-069 / RCL-140](../game_content/rules/clarifications.md#rcl-140-losing-pacific-expansion) — When does the USSR lose the Pacific Expansion point and movement bonuses?
+- [Q-070 / RCL-141](../game_content/rules/clarifications.md#rcl-141-dividing-the-italian-east-africa-award) — Can Italy split the two Militia awarded for Africa Orientale Italiana?
+
 ## Open elsewhere
 
-- **To ask the game's developers.** Both questions are unsent.
-  - [Q-042 / RCL-116](../game_content/rules/clarifications.md#rcl-116-starting-possession-of-six-pacific-islands) — Who starts with the six Pacific islands?
-  - [Q-043 / RCL-117](../game_content/rules/clarifications.md#rcl-117-strategic-rail-movement-in-australia) — Does a rail move in India use up Australia's allowance too?
-- **Printed rules waiting for the game's developers.** Six can matter in this
-  campaign; each entry says what the engine does until they answer: [RCL-010](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease),
-  where Japanese lend-lease to Dadao may be delivered; [RCL-015](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination), what happens to
-  neutral units with no friendly land to go to; [RCL-077](../game_content/rules/clarifications.md#rcl-077-the-militia-limit-and-decentralized-production), how many Militia the
-  KMT and the CCP may place in Chinese land not originally theirs; [RCL-078](../game_content/rules/clarifications.md#rcl-078-submarines-that-choose-to-fight-when-their-sea-zone-is-attacked),
-  which hits a submarine may refuse when its sea zone is attacked; [RCL-079](../game_content/rules/clarifications.md#rcl-079-an-attrition-attack-on-a-minor-power-at-peace),
-  whether an attrition attack can start a war with a Minor Power; and [RCL-112](../game_content/rules/clarifications.md#rcl-112-an-enemy-fighter-in-the-sea-zone-from-which-a-port-is-attacked),
-  whether an Enemy Fighter at sea must be cleared before aircraft attack a port
-  from there. Outside this campaign: [RCL-049](../game_content/rules/clarifications.md#rcl-049-units-that-cannot-leave-a-land-zone-they-must-give-back), units that take a land zone they
-  must give back and cannot leave, and [RCL-081 to RCL-085](../game_content/rules/clarifications.md#issue-index).
-- **Rules questions that only players answered:** [RCL-080](../game_content/rules/clarifications.md#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters), how to screen a sea
-  zone that holds ships and Fighters, and [RCL-086 to RCL-096](../game_content/rules/clarifications.md#issue-index). No developer has
-  confirmed the answers.
+- [Already raised in Discord](../game_content/rules/html/index.html#RCL-049)
+  separates open cases from [answers by players](../game_content/rules/html/index.html#RCL-080).
+  Each entry links to the original discussion.
+- The owner settled [Dadao aid](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease)
+  and [stranded neutral units](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination)
+  for this project. Both still lack a developer answer.
 - **What is not built or not measured yet:**
   [open work](plans/japan_china_full_rules_plan.md#5-open-work) on the campaign
   and [known gaps](design/README.md#known-gaps) of the learning system.

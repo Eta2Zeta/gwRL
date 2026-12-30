@@ -27,10 +27,12 @@ and 15 in the campaign.
 
 ## Table choices
 
-[Table rulings](rulings.json) lists each default, alternative and source
-reference. `loadWorld` checks these choices and keeps them with the save.
-Each open entry in the [clarification register](../../rules/clarifications.md)
-has a setting. The printed map stays unchanged.
+The host picks [table rulings](rulings.json) when starting the game.
+`loadWorld` checks them and keeps them with the save.
+Open an RCL number during setup or under **Table rulings** to read the
+[clarification](../../rules/clarifications.md#issue-index). The
+[unsent questions](../../rules/html/index.html#developer-questions) give
+examples. A default governs only this game.
 
 - `islands` assigns the six colonies to FEC by default (Terrain Glossary p3).
   Choose Great Britain for any subset (RCL-116).
@@ -38,8 +40,9 @@ has a setting. The printed map stays unchanged.
   separate allowance of one or no strategic movement (RCL-117). For new
   construction, Panama defaults to North America, with South America as
   the other choice. East Indies and New Guinea default to Asia. The host
-  can disable strategic movement there. Hispaniola uses North America.
-- `rivers` allows a transfer within a land zone (Q-044). With continuous
+  can disable strategic movement there. Hispaniola uses North America
+  (RCL-126, 127).
+- `rivers` allows a transfer within a land zone (Q-044, RCL-125). With continuous
   waterways, a unit can follow Tibet–Sikang–Yunnan, but continuing to
   Kweichow requires switching channels. The same choice applies to supply
   (RB §§1.11 p16, 11.2 pp74–75, `traceSupply` and `validateSingleRoute`
@@ -54,7 +57,7 @@ The world game treats 7+, 8+ and 9+ as minimum research rolls (RB p45).
 The [research guide](technologies.json) summarizes each benefit in play.
 The host can reverse that comparison. The first invasion by a foreign
 major power opens Chinese truce negotiations even when China declared
-war first. The campaign keeps its existing comparison and truce trigger
+war first (RCL-131). The campaign keeps its existing comparison and truce trigger
 (Q-027, Q-028).
 
 Other disputed defaults keep the printed Istanbul ports separate, enforce
@@ -77,7 +80,7 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   12.9 p82 and each national sheet’s income tables. Rearmament rolls change
   the income rate. The treasury receives it at the end of the turn.
   By default, retaking Soviet home territory restores only the production
-  lost there. Hosts may require new rolls instead.
+  lost there. Hosts may require new rolls instead (RCL-139).
   Japan’s attack on an originally neutral country counts even after it
   aligns. The East Indies trigger one US roll for the Netherlands (RCL-025,
   103). The host can count one per country per turn instead.
@@ -92,8 +95,9 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   combining stages precludes the Improved Construction discount. For the
   Motherland reduces Soviet payments only during the first wartime
   Production phase. Hosts can lock prices at purchase or apply the Soviet
-  discount to entire new orders (USSR p5). National placement exceptions follow RB
-  §§1.12 p17 and 13.1 p84. Repairing a city normally restores the income
+  discount to entire new orders (USSR p5, RCL-137, 138).
+  National placement exceptions follow RB §§1.12 p17 and 13.1 p84.
+  Repairing a city normally restores the income
   lost to its current damage (RCL-073).
 - Before becoming major powers, the KMT can buy and place artillery and
   anti-aircraft artillery in Yunnan while the Burma Road is open. The CCP
@@ -104,7 +108,7 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   factory or shipyard, even on a detour (RCL-035). Free France receives at
   its capital (sheet p1). Germany can fund one Vichy ship payment in lieu
   of other aid that turn (RB §4.11 p33, §8.7 p52). The table defaults to
-  facility repairs only (RCL-106). If the recipient ceases to exist,
+  facility repairs only (RB §§8.6–8.7 pp51–52). If the recipient ceases to exist,
   undelivered pieces return to the sender next turn (RCL-072). The table
   refunds unspent aid payments at the same time. Hosts can keep both in
   the queue under RB §12.4 p80.
@@ -122,9 +126,9 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   ports must arrive empty by default (RCL-062, 098). Improved Logistics
   gives one anti-diplomacy roll in Production. A 1 or 2 clears another
   major’s stages with one neutral. Hosts can require war and supply for
-  this roll (RB §§8.2.1, 8.8 pp49, 53). Breaking the Moscow
+  this roll (RCL-136). Breaking the Moscow
   peace defaults to resuming the war. Hosts can require a fresh attack
-  instead (RB §6.5 p42). When the USSR attacks Bulgaria, Hungary or
+  instead (RCL-130). When the USSR attacks Bulgaria, Hungary or
   Romania, only the one attacked aligns with Germany, including if
   already controlled (RB §4.7 p28, RCL-089, 101).
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,
@@ -142,15 +146,16 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
 
 For a joint conquest, the occupier of the printed capital gets captured
 ship projects by default. The host can select the occupier of the last
-required site taken. Outside France, a defeated player chooses among
+required site taken (RCL-135). Outside France, a defeated player chooses among
 surviving major allies to control each minor. If none remain, surviving
-allied turns qualify. Hosts can use the first eligible turn instead.
+allied turns qualify. Hosts can use the first eligible turn instead
+(RCL-134).
 
 The French defaults give Britain first claim to control of remaining
 minors and apply capture rolls to other Allied ships in home ports
-(RCL-090). Vichy can recruit at home when formed and move in the first
-movement sequence only (RB pp34, 82, RCL-070). If France falls outside
-Germany’s turn, surviving forces join Free France without Vichy. Hosts
+(RCL-134, 090). Vichy can recruit at home when formed and move in the first
+movement sequence only (RCL-132, 070). If France falls outside Germany’s
+turn, surviving forces join Free France without Vichy (RCL-133). Hosts
 can change these choices in **France**.
 
 See [naval passage](../../../docs/rules/naval_geography.md#world-game)
@@ -195,7 +200,7 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   and the USSR require the named borders and no non-aggression pact.
   The German–French border requires the Polish attack and, by default,
   a signed Molotov–Ribbentrop Pact (RB §§6.4 p41, 10.5.2 pp64–65,
-  Germany and France p1, RCL-009). Slow Mobilization bars French land
+  Germany and France p1, RCL-009, 129). Slow Mobilization bars French land
   attacks into German or Italian Home Country, including airborne
   assaults, until France has started and ended a turn at war. Aircraft
   can still bomb those zones (France p3). The Maginot Line applies only on
@@ -260,21 +265,21 @@ is lost on defeat. Otherwise it gets one move to land after the battle
 
 Carriers enter port empty (RB §11.5 p77). The default keeps their decks
 closed until they sail. The host may allow aircraft to land on a carrier
-already in port. Both choices allow an empty carrier to sail out for a pickup.
+already in port (RCL-119). Both choices let it sail out for a pickup.
 
 [Port operations](../../../src/naval_operations.cpp) allow aircraft to attack
 from the port’s land zone or an approach sea. Only local fighters defend
 a land approach by default (RCL-031, 092). An attack on ships alone does
-not widen the war in China by default (RCL-040).
+not widen the war in China by default (RCL-122).
 
 If bombing forces ships out, a waiting plane in the encounter sea can
 switch to that battle. The default excludes units that already fought
-(RCL-014, 032). Ship owners may keep crews aboard instead of supplying
+(RCL-014, 032, 121). Ship owners may keep crews aboard instead of supplying
 temporary militia. Captured ships go to the final land holder (RCL-052,
 056). The host can change approach, scramble, crew and repeat-combat
 rulings. Spanish bases are protected during the civil war. By default,
 other ports at peace with the attacker also shelter visiting enemy ships
-(RCL-111).
+(RCL-111, 123).
 
 Bombard from any adjacent sea. Each coastal battery targets only ships
 on the coast it covers (RB §1.10 p16, RCL-057). A defending submarine
@@ -333,7 +338,7 @@ raiding submarine (RB p46, RCL-050). US patrols protect Allied lines
 from 35 IPP (RCL-036).
 
 The Soviet Arctic line has no printed loss number. `arctic` defaults to
-its income effect only (USSR p3). The alternative allows uncapped raids.
+its income effect only (RCL-120). The alternative allows uncapped raids.
 `escort_blockade` excludes escorts from the three ships making a
 blockade (RCL-033). The printed v4.3 option includes them.
 
@@ -350,9 +355,9 @@ escort duty, once per nation, starting sea and phase (RCL-026, 037, 043,
 Movement (RCL-064).
 
 The host can change four interpretations. By default an attacked raiding
-battlecruiser can interdict (RCL-064), Free France cannot do so at peace
+battlecruiser can interdict (RCL-124), Free France cannot do so at peace
 (RCL-082), an escort fires once per encounter (RCL-086) and an attempted
-interdiction stops future aid from the sender alone (RB §8.7 p52).
+interdiction stops future aid from the sender alone (RCL-128).
 
 The Soviet transport must be able to fly to the CCP and back. This
 special delivery does not enable US **Contain Communism** aid (USSR p5,
@@ -379,14 +384,14 @@ pp20–24). Destroyed cities still count for objectives but score no city
 points (RB §10.6.2 p67). Each turn’s recurring pieces go in Place Units.
 By default, a one-time territorial award prompts for its sites once
 the action and its battles resolve. Hosts can move those choices to
-Place Units or keep Italy’s two East Africa militia together.
+Place Units or keep Italy’s two East Africa militia together (RCL-141).
 Germany may add a factory to an industrial city,
 with each bonus factory in a different city (RB pp21, 93). Technological
 Supremacy awards use no production capacity (RCL-110).
 
 By default, One China requires CCP land, and France needs Paris for both
 points (RCL-034, 067). Pacific Expansion lasts until one opposing alliance
-holds all Manchukuo (USSR p3). Hosts may instead require continuous
+holds all Manchukuo (RCL-140). Hosts may instead require continuous
 possession. The German and Soviet two-point objectives can each retain
 one point after a loss.
 

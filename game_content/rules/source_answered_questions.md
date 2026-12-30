@@ -114,6 +114,10 @@ These notes prevent earlier misunderstandings from returning as open questions.
 
 | Topic | Source-backed conclusion |
 | --- | --- |
+| Naval transports | A transport is a Surface Ship. RB §0.2 pp7–8 expressly excludes it from Warships. [RCL-118](clarifications.md#rcl-118-german-and-soviet-transports-in-the-danish-straits) asks only about passage. |
+| Extra factories from objectives | A zone may have several factories (RB §13.2.1 p93). Lebensraum places its two Minor Factories in different qualifying cities (§3.3 p21). Neither needs to be empty. |
+| Lend-lease for a city repair | RB §8.6 p51 distinguishes cities and facilities. Section 8.7 p52 allows aid for a facility repair. [RCL-106](clarifications.md#rcl-106-heavy-strategic-bombers-and-a-citys-anti-aircraft-artillery) confirms a city is outside that class. |
+| Research rolls | RB §8.2 p45 prints minimum rolls. An 8+ succeeds on 8 through 12. [Q-028](../../docs/questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints) concerns the training engine. |
 | AAA attack and facility/city distinction | Movable AAA attacks and defends (RB §13.1.4 p87). Facility AA is not an airborne defense; city AA is expressly separate (RB §10.6.1 p66, §§10.6.2/10.6.4, §13.2). The duplicate-step issue is closed by the developer correction in RCL-001. |
 | Chinese Major strategic naval capacity | KMT/CCP p1 explicitly grant capacity 1 after evolution; this is a national exception to the generic table in RB §11.4.2 p76, not an unknown zero-versus-one choice. |
 | Japan lending to Dadao | The explicit permission in Japan p4 and RB §8.7 p52 must not be suppressed by the condensed Japan p3 table. |

@@ -35,11 +35,18 @@ chooses coastal targets. Each battery shares its three shots with shore
 defense (RB §§1.8–1.9 pp14–16, 13.2.7 p98, RCL-093).
 
 A newly taken canal carries supply immediately and ships next turn.
-A strait allows both immediately (RCL-038). Host choices cover German
-and Soviet transports while Denmark is neutral and the two entrances to
-a partially blockaded port (RCL-099). Defaults limit those nations to
-warships and test each entrance. The Baltic–White Sea Canal and Northern
-Sea Route each allow one full move per player turn (RB §§1.8 p15, 1.13
+A strait allows both immediately (RCL-038). Each entrance to a partially
+blockaded port is tested separately by default (RCL-099).
+
+With Denmark neutral, Germany’s starting Torpedo Boat Destroyer can
+sail directly from A12 to A10. Its Naval Transport cannot by default.
+`mayPass` in [passage.cpp](../../src/world/passage.cpp) lets the host
+permit German and Soviet transports too. This changes only passage.
+A transport is a Surface Ship and the glossary excludes it from Warships
+(RB pp7–8, 14, [RCL-118](../../game_content/rules/clarifications.md#rcl-118-german-and-soviet-transports-in-the-danish-straits)).
+
+The Baltic–White Sea Canal and Northern Sea Route each allow one full
+move per player turn (RB §§1.8 p15, 1.13
 p17). The reef prevents assaults on Queensland from P64, P71 and P72
 (RB §1.14 p17).
 

@@ -14,6 +14,63 @@ import { areasFor,arrangeForces } from "../web/world/public/placement.js";
 const enabled=process.env.GWRL_BROWSER_TEST==="1";
 const require=createRequire(import.meta.url);
 
+test("Review one unsent question offline, with the table choice kept out of the draft",{
+    skip:!enabled,timeout:42000,
+},async t=>{
+    const {chromium}=require("playwright");
+    const browser=await chromium.launch({channel:process.env.GWRL_BROWSER_CHANNEL||undefined,headless:true,
+        timeout:14000,args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    t.after(()=>browser.close());
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce",offline:true});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    page.setDefaultTimeout(4500);
+    await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{
+        value:{writeText:async value=>{window.testCopy=value;}},
+    }));
+    await page.goto(new URL("../game_content/rules/html/index.html#Q-047",import.meta.url).href);
+    const queue=page.locator("#developer-questions");
+    const current=queue.locator(".question-card:visible");
+    assert.equal(await current.getAttribute("data-issue"),"RCL-118");
+    assert.match(await current.innerText(),/Warships only/);
+    await queue.getByText("Copy question",{exact:true}).click();
+    const draft=await page.evaluate(()=>window.testCopy);
+    assert.match(draft,/v4.3[\s\S]*A12[\s\S]*A10[\s\S]*§1.8[\s\S]*pp7–8/);
+    assert.doesNotMatch(draft,/Warships only|default|RCL-/i);
+    const photo=async name=>{
+        if(process.env.GWRL_BROWSER_SHOTS)
+            await queue.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,name+".png")});
+    };
+    await photo("danish-phone");
+    const picker=queue.getByLabel("Choose a question");
+    for(const id of await picker.locator("option").evaluateAll(opts=>opts.map(o=>o.value))){
+        await picker.selectOption(id);
+        assert.equal(await current.getAttribute("id"),id);
+        assert.equal(new URL(page.url()).hash,"#"+id);
+        assert(await queue.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+        assert.equal(await page.locator(await current.locator("a").getAttribute("href")).count(),1);
+    }
+    assert(await queue.getByText("Next",{exact:true}).isDisabled());
+    await picker.selectOption("RCL-049");
+    assert.match(await queue.locator("#draft-number").innerText(),/Discussed · Open/);
+    assert.match(await current.innerText(),/Hong Kong/);
+    await picker.selectOption("RCL-086");
+    assert.match(await current.innerText(),/Player interpretation/);
+    await queue.getByText("Copy question",{exact:true}).click();
+    assert.doesNotMatch(await page.evaluate(()=>window.testCopy),/Player interpretation|World table|\]\(/);
+    await picker.selectOption("Q-042");
+    assert(await queue.getByText("Previous",{exact:true}).isDisabled());
+    await queue.getByText("Next",{exact:true}).click();
+    assert.equal(await current.getAttribute("id"),"Q-043");
+    await queue.getByText("Next",{exact:true}).click();
+    await page.setViewportSize({width:1400,height:920});
+    await photo("danish-desktop");
+    await current.locator("a").click();
+    await page.locator("#note-RCL-118-rb-1-8").getByText("Read Q-047").click();
+    assert.equal(await current.getAttribute("id"),"Q-047");
+    assert.deepEqual(errors,[]);
+});
+
 test("A local host and remote players can fight, reconnect and replace a seat",{
     skip:!enabled,timeout:150000,
 },async t=>{
@@ -102,6 +159,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await host.goto(app.adminURL);
     await host.waitForSelector("form");
     await photo(host,"host");
+    const railNote=host.locator("form .ruleNote").filter({hasText:"RCL-117"});
+    await railNote.locator("summary").click();
+    assert.match(await railNote.innerText(),/Open[\s\S]*Commonwealth[\s\S]*Sydney/);
+    await host.getByLabel("Australian strategic rail",{exact:true}).selectOption("separate");
+    await photo(host,"setup-rulings");
+    await railNote.locator("summary").click();
     const combat=host.getByRole("checkbox",{name:"Resolve forced combat steps automatically"});
     assert.equal(await combat.isChecked(),false);
     await combat.check();
@@ -146,6 +209,23 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await contained(a);await contained(b);
     assert.match(await a.locator("#pane").innerText(),/3 research rolls left/);
     await photo(a,"opening"); await photo(b,"phone");
+    await b.locator("#people").click();
+    await b.getByText("Table rulings",{exact:true}).click();
+    const rules=b.locator(".tableRules");
+    const filter=rules.getByLabel("Filter table rulings");
+    await filter.fill("rcl-117");
+    assert.equal(await rules.locator(".ruling:visible").count(),1);
+    assert.match(await rules.innerText(),/Separate · 1 per turn/);
+    await rules.locator("summary:visible").click();
+    assert.match(await rules.innerText(),/Sydney/);
+    assert(await rules.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    await photo(b,"phone-rulings");
+    await filter.fill("RCL-099");
+    assert.match(await rules.innerText(),/Fix in v4.4/);
+    await filter.fill("NoSuchRuling");
+    assert.match(await rules.innerText(),/No matching rulings/);
+    await b.keyboard.press("Escape");
+    if(await b.locator("dialog").isVisible())await b.keyboard.press("Escape");
     await click(b,"Nations");
     const showNation=async(p,id)=>{
         await p.locator("#pane button.nation").filter({hasText:new RegExp("^"+id)}).first().click();

@@ -1,6 +1,6 @@
 # GW36 v4.3 rule clarifications and open questions
 
-Updated: 29 December 2026.
+Updated: 30 December 2026.
 
 This is the project's shared register of **unclear official rules**, including
 interpretations adopted after discussion. It is **not publisher-issued errata**.
@@ -49,6 +49,9 @@ checking definitions, examples, cross-references and national exceptions.
 
 **Source** links the question or answer, or names who queued an unsent question.
 GWE is Global War '36 Enthusiast, the editor of v4.3.
+The [unsent list](../../docs/questions.md#questions-for-the-developers)
+links to the cases below. [World table choices](../scenarios/world_1936/README.md#table-choices)
+let a game proceed while a question is open.
 
 | ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Status | Question | Conclusion | Source |
 | --- | --- | --- | --- | --- |
@@ -163,6 +166,30 @@ GWE is Global War '36 Enthusiast, the editor of v4.3.
 | [RCL-115](#rcl-115-moves-in-the-combat-movement-phase-that-lead-to-no-combat) | Fix in v4.4 | May units move in the Combat Movement Phase when neither combat nor a declaration of war can follow? | No, as intended; v4.3 as written allows it. | GWE, [24 Mar 2026](https://discord.com/channels/876158750870863964/1409991574292795392/1485996503867855132) |
 | [RCL-116](#rcl-116-starting-possession-of-six-pacific-islands) | Open | Does Far East Command (FEC) start with all six Pacific islands listed on p3 of the Terrain Glossary, or does Great Britain start with any of them? | Pending. | queued by the user, 28 Dec 2026. Not yet sent. |
 | [RCL-117](#rcl-117-strategic-rail-movement-in-australia) | Open | Does a strategic rail move in Australia use the Commonwealth's allowance for Asia? | Pending. | queued by the user, 29 Dec 2026. Not yet sent. |
+| [RCL-118](#rcl-118-german-and-soviet-transports-in-the-danish-straits) | Open | May German and Soviet naval transports cross the Danish Straits while Denmark is neutral? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-119](#rcl-119-landing-on-a-carrier-already-in-port) | Open | Can aircraft land on a carrier that entered port empty and stayed there? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-120](#rcl-120-raiding-the-soviet-arctic-line) | Open | Can a raid on the Soviet Arctic Line take IPP in addition to denying the Soviet bonus? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-121](#rcl-121-a-second-battle-against-ships-leaving-a-damaged-port) | Open | Must a ship that already fought fight again when ships leave a damaged port? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-122](#rcl-122-attacking-ships-in-a-chinese-port) | Open | Does attacking only the ships in a Chinese port bring all of China into the war? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-123](#rcl-123-enemy-ships-in-a-third-country-at-peace) | Open | Can Britain attack German ships in an Italian port while at peace with Italy? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-124](#rcl-124-interdiction-by-an-attacked-raiding-battlecruiser) | Open | Can a raiding battlecruiser interdict after an enemy fleet declares an attack on it? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-125](#rcl-125-changing-rivers-within-a-land-zone) | Open | Can strategic movement or supply switch between disconnected rivers in the same zone? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-126](#rcl-126-a-railway-built-into-panama) | Open | Does a new railway between Central America and Panama use South America’s allowance too? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-127](#rcl-127-new-railways-on-islands-without-a-region-label) | Open | Which strategic rail allowance covers new track on Borneo, New Guinea, Timor or Hispaniola? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-128](#rcl-128-who-stops-lending-after-interdiction) | Open | After attempted interdiction, who must stop sending aid to the interdictor? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-129](#rcl-129-the-pact-and-a-border-clash-in-bavaria) | Open | Can France and Germany clash on their border if Germany attacked Poland without signing the Molotov–Ribbentrop Pact? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-130](#rcl-130-breaking-the-moscow-peace-treaty) | Open | Does paying 5 IPP to break the Moscow Peace Treaty immediately restart the Winter War? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-131](#rcl-131-chinese-truce-after-both-factions-declare-war-first) | Open | Can the CCP and KMT agree to a truce if both declared war on Japan first? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-132](#rcl-132-recruiting-on-the-turn-vichy-forms) | Open | Can Vichy place recruits on its creation turn? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-133](#rcl-133-france-falls-outside-the-german-turn) | Open | If Italy takes Paris on its turn, which French forces and territories pass to Free France? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-134](#rcl-134-choosing-a-new-controller-after-surrender) | Open | Who chooses the next controller of a surrendered power’s controlled minor? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-135](#rcl-135-ships-under-construction-after-a-joint-conquest) | Open | Who gets an unfinished ship when several attackers trigger one surrender? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-136](#rcl-136-conditions-for-an-anti-diplomacy-roll) | Open | Does anti-diplomacy require a war and a Supply Path? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-137](#rcl-137-discounts-on-unfinished-construction) | Open | Does gaining or losing a discount change the unpaid stages of an existing project? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-138](#rcl-138-for-the-motherland-and-multi-turn-ships) | Open | Which ship payments get the Soviet first-war discount? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-139](#rcl-139-soviet-income-after-retaking-home-territory) | Open | Does recapturing Soviet home territory restore lost income before Full Production? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-140](#rcl-140-losing-pacific-expansion) | Open | When does the USSR lose the Pacific Expansion point and movement bonuses? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
+| [RCL-141](#rcl-141-dividing-the-italian-east-africa-award) | Open | Can Italy split the two Militia awarded for Africa Orientale Italiana? | Pending. | queued by the user, 30 Dec 2026. Not yet sent. |
 
 ## Discord discussion reviews
 
@@ -174,7 +201,8 @@ contradicts itself. One that the rulebook or a national sheet answers is in the
 from the channel links to its message, and the quotations were compared with the
 messages.
 
-Where the program differs from a ruling, the entry says so. [Q-037](../../docs/questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now) asks which
+Implementation notes refer to the China training campaign unless they specify
+the world game. [Q-037](../../docs/questions.md#q-037-which-of-the-developers-rulings-should-the-engine-follow-now) asks which
 rulings to build, [Q-034](../../docs/questions.md#q-034-may-a-japanese-destroyer-take-a-marine-aboard-after-moving-farther-than-it-may-move-with-one), [Q-035](../../docs/questions.md#q-035-does-the-dadao-government-align-with-japan-at-once-or-at-the-end-of-japans-combat-phase) and [Q-036](../../docs/questions.md#q-036-may-ships-sail-in-combat-movement-when-neither-a-fight-nor-a-declaration-of-war-can-follow) explain three of them.
 
 - **Authority.** Global War '36 Enthusiast, the editor of v4.3 (RB p4), and The
@@ -1314,7 +1342,7 @@ the attacker chooses for each of these aircraft whether it fights the leaving
 ships or makes the port attack. The leaving ships are fought at all only if the
 attacker has a Surface Warship in that sea zone.
 
-**Not settled:** whether enemy units that have already fought a battle this turn
+**Not settled** ([RCL-121](#rcl-121-a-second-battle-against-ships-leaving-a-damaged-port)): whether enemy units that have already fought a battle this turn
 fight the leaving ships. RB 11.5 says all Enemy units, RB 10.1 allows one
 battle. Global War '36 Enthusiast first thought they fight again and gave no
 ruling (15 October 2025, [7:46 AM](https://discord.com/channels/876158750870863964/1409991574292795392/1428001045761757326)); The Warden holds to one battle (17 November
@@ -1510,7 +1538,7 @@ Chinese nations of [RCL-022](#rcl-022-an-attack-on-land-that-was-chinese-at-the-
 combat move (RB 5.1), so the case needs a Chinese faction that declared war
 first.
 
-**Not settled:** a port attack. Global War '36 Enthusiast held that it should
+**Not settled** ([RCL-122](#rcl-122-attacking-ships-in-a-chinese-port)): a port attack. Global War '36 Enthusiast held that it should
 count by intent but is unclear as written ([5:34 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1489030148031516823)), and ended inclined to leave
 it as it is ([6:14 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1489040245403156480)). The Warden counts it ([6:01 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1489036927930994749)).
 
@@ -2102,7 +2130,7 @@ that an attacked unit cannot interdict. Is that what stops it?
 or an aircraft on Maritime Air Patrol cannot interdict for the rest of the Combat
 Movement Phase. v4.4 adds the sentence to RB 12.5.
 
-**Not settled:** whether the same holds for a Battlecruiser designated as a
+**Not settled** ([RCL-124](#rcl-124-interdiction-by-an-attacked-raiding-battlecruiser)): whether the same holds for a Battlecruiser designated as a
 raider, which must first be discovered to be engaged (RB 10.7 p69). MadManDan
 (Commander) held that it may still interdict, 7 November 2025, [3:39 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1436470184293695681), and 28
 April 2026, [11:23 AM](https://discord.com/channels/876158750870863964/1409991574292795392/1498721333218115716), when Jambaaro (member) asked, [10:57 AM](https://discord.com/channels/876158750870863964/1409991574292795392/1498714793500999783). Shadow10ac
@@ -3019,11 +3047,12 @@ city's?
 **Clarified rule:** no. A city is not a facility, and its Anti-aircraft
 Artillery stays at 3.
 
-**What the program does:** it takes 2 for every target, cities too
-(`aaThreshold`, `src/air.cpp`).
+**What the program does:** against Heavy Strategic Bombers,
+`aaThreshold` in [air.cpp](../../src/air.cpp) uses 3 for cities in the
+world game and 2 in training.
 
-**Not settled:** whether IPP can then be lent to repair a city, as RB 8.7 p52
-speaks of a facility (Shadow10ac, member, 23 June 2026, [12:27 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1519031234053800109)).
+Shadow10ac's [separate question](https://discord.com/channels/876158750870863964/1409991574292795392/1519031234053800109)
+on repairs follows from [RB §§8.6–8.7](source_answered_questions.md#closed-after-checking-not-new-official-errata).
 
 **Evidence:** Laker (member) asked, 23 June 2026, [9:23 AM](https://discord.com/channels/876158750870863964/1409991574292795392/1518984727074308116); The Veteran (member)
 said no, [10:03 AM](https://discord.com/channels/876158750870863964/1409991574292795392/1518994921326121100); MadManDan (Commander) read the bombing sequence the other
@@ -3138,7 +3167,7 @@ aircraft attack the submarines there, from the sea zone?
 with Japanese ships in them, and a Chinese faction at war with Japan may attack
 Dadao too.
 
-**Not settled:** German submarines in an Italian base when the attacker is at
+**Not settled** ([RCL-123](#rcl-123-enemy-ships-in-a-third-country-at-peace)): German submarines in an Italian base when the attacker is at
 peace with Italy, asked in the same discussion, [9:00 PM](https://discord.com/channels/876158750870863964/1409991574292795392/1516986034292785304), and Free French ships
 in a British port ([RCL-085](#rcl-085-vichy-and-free-french-ships-in-a-british-port)).
 
@@ -3254,35 +3283,439 @@ players agree.
 
 **Status: Open.** Queued by the user, 28 December 2026. Not yet sent to the developers.
 
-**Question:** In Global War 1936 v4.3, does Far East Command (FEC) start
+**Question:** Does Far East Command (FEC) start
 with Fiji, New Hebrides, the Solomon Islands, the Gilbert Islands, the Line
 Islands and Pitcairn Island? If Great Britain starts with any of them, which
 ones? The Terrain Glossary (p3) lists all six under FEC. Their roundels are
 dark blue, while Hong Kong's is red. Does that color difference matter?
+For example, which treasury could pay for a Militia in Fiji if the holder
+keeps it from turn start (RB §§12.1 p79, 13.1.1 p83)?
 
 **Sources:** [Terrain Glossary p3](GW1936_Terrain_Glossary_v1.pdf), RB §0.2
 p7, §1.3 p10 and §10.10.1 p73. Neither setup lists units on the six islands
 ([FEC p6](<GW36 - NRS - FEC v4.3.pdf>), [Great Britain p4](<GW36 - NRS - Great Britain v4.3.1.pdf>)).
 
-The [map review](../../docs/map_audits/full_world/uncertain.md) keeps the
-existing values pending a ruling. The campaign excludes these islands.
+The [map review](../../docs/map_audits/full_world/uncertain.md) preserves the
+source values. The training campaign excludes these islands.
 
 ## RCL-117: Strategic Rail Movement in Australia
 
 **Status: Open.** Queued by the user, 29 December 2026. Not yet sent to the developers.
 
-**Question:** In v4.3, which rail region covers mainland Australia? Without
-Improved Logistics, if FEC moves one unit by rail in India, can ANZAC also
-move one by rail from Sydney to New South Wales that turn? If Australia has
-a separate allowance, how many units can it move?
+**Question:** Without Improved Logistics, if FEC moves one unit by rail in
+India, can ANZAC also move one by rail from Sydney to New South Wales that
+turn? If Australia has a separate allowance, how many units can it move?
 
-**Sources:** RB §11.2 p74 gives Asia one unit per player turn. The table has
-no Australia row and the map leaves Australia unlabeled. [ANZAC p1](<GW36 - NRS - ANZAC v4.3.pdf>)
-says the Commonwealth shares rail capacity. Improved Logistics adds one unit
-per region (RB p49).
+The Commonwealth shares rail capacity (ANZAC p1). RB §11.2 p74 gives Asia
+one unit per player turn. The table has no Australia row and leaves the
+mainland unlabeled on the map. Which region covers Australia?
+
+**Sources:** [ANZAC p1](<GW36 - NRS - ANZAC v4.3.pdf>) and RB §§8.2.1 p49
+and 11.2 p74. Improved Logistics adds one unit per region.
 
 The [region list](../maps/authoring/rail_regions.json) leaves Australia
-unassigned. The campaign excludes Australia.
+unassigned. The training campaign excludes Australia.
+
+## RCL-118: German and Soviet transports in the Danish Straits
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Germany starts with a Torpedo Boat Destroyer and a Naval
+Transport in A12 (Germany p8). Can both sail directly to A10 while
+Denmark is neutral? Would a Soviet transport have the same right?
+
+RB §1.8 p14 treats a strait like a sea border. Its closure list names British
+Commonwealth, French, Free French and US Surface Ships. It separately permits
+Soviet and German Warships. A transport is a Surface Ship, but the definition
+of Warship excludes it (RB §0.2 pp7–8). Does naming Warships bar the
+transport even though neither country appears on the closure list?
+
+**Sources:** [Germany p8](<GW36 - NRS - Germany v4.3 Iron Cross Version.pdf>)
+shows the starting fleet. The
+[crossing](../../docs/rules/naval_geography.md#world-game) is the direct
+A12–A10 border, distinct from Germany’s canal to A11.
+
+## RCL-119: Landing on a carrier already in port
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** A fleet carrier entered port empty last turn. Its own fighter
+can reach it this turn. Can the fighter land on its deck while the ship stays
+in port, or must the carrier sail first?
+
+RB §11.5 pp77–78 requires an empty deck on entry. It places the ship in the
+land zone and lists what it can do there. RB §11.3 p75 allows a return to a
+carrier without addressing a berthed deck.
+
+**Sources:** See also RB §§9.3–9.3.1 pp55–56, 10.10 p73 and 13.1.6 pp90–91.
+
+## RCL-120: Raiding the Soviet Arctic Line
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The USSR holds Kola, is at war with Germany and is at peace with
+the Allied major powers. A German submarine on the Soviet Arctic Line denies
+the 2 IPP bonus. Can it also raid the line for IPP? If so, what is the maximum
+loss?
+
+The line has no printed loss number. RB §1.5 p10 says a number is usual. RB
+§10.9 pp71–72 caps losses at the line’s value. The USSR sheet p3 describes the
+bonus separately.
+
+**Sources:** [USSR p3](<GW36 - NRS - USSR v4.3.1.pdf>) and the
+[board line](../../docs/map_audits/full_world/evidence/root_convoy_arctic.jpg),
+recorded as `convoy_soviet_arctic_line` in the
+[map](../maps/gw36_manual_map.json).
+
+## RCL-121: A second battle against ships leaving a damaged port
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** A British destroyer has finished a normal naval battle. A later
+bombing damages a German port and German ships come out into the destroyer’s
+sea zone. Does the British destroyer fight again?
+
+RB §11.5 p78 calls for combat with all enemy units if an enemy Surface Warship
+is present. RB §10.1 p61 allows one battle per turn with specific exceptions.
+Does the evacuation override that limit?
+
+**Sources:**
+[RCL-032](#rcl-032-ships-leaving-a-damaged-port-and-the-aircraft-attacking-it)
+resolves the case of aircraft still waiting for a port attack. Here the
+destroyer has already fought.
+
+## RCL-122: Attacking ships in a Chinese port
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The KMT has declared war on Japan. The CCP has not. Japan
+attacks only KMT ships in port at Nanking from the adjacent sea, without
+bombing the city or port. Does that count as attacking a Chinese land zone,
+bringing the CCP and warlords into the war?
+
+RB §4.9 p30 uses the land zone as the trigger. RB §10.6.4 p68 targets ships,
+which §11.5 p78 locates in the land zone.
+
+**Sources:** [RCL-040](#rcl-040-strategic-bombing-of-chinese-land) records the
+developers’ differing views on ships. The answer for strategic bombing of a
+city or facility is yes.
+
+## RCL-123: Enemy ships in a third country at peace
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Britain is at war with Germany and at peace with Italy. German
+submarines are in an Italian submarine base. May British aircraft reaching the
+adjacent sea attack just the submarines without declaring war on Italy?
+
+RB §10.6.4 p68 permits attacks on enemy ships in port. Under §11.5 p78 the
+ships are in Italy’s land zone and its facility provides anti-aircraft fire.
+
+**Sources:**
+[RCL-111](#rcl-111-enemy-ships-in-the-port-of-a-nation-that-may-not-be-attacked)
+covers the Spanish Civil War’s special protection.
+[RCL-085](#rcl-085-vichy-and-free-french-ships-in-a-british-port) covers
+Vichy’s separate restrictions.
+
+## RCL-124: Interdiction by an attacked raiding battlecruiser
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** A British fleet declares an attack on a German battlecruiser
+designated as a raider. Another British fleet then traces supply through that
+sea. Can the raider interdict? Does the answer change when it is discovered?
+
+RB §12.5 p80 lists raiders as interdictors. RB §§9.4.4 pp58–59 and 10.7 p69
+require discovery to engage them. The clarification on attacked submarines and
+patrol aircraft does not name raiders.
+
+**Sources:**
+[RCL-064](#rcl-064-interdiction-by-a-unit-that-is-itself-attacked) records the
+developer’s answer for submarines and aircraft, and a player’s view on
+raiders.
+
+## RCL-125: Changing rivers within a land zone
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Assume one nation has held Tibet, Sikang, Yunnan and Kweichow
+since turn start. A river route reaches Yunnan through Sikang. Continuing to
+Kweichow requires changing to a separate channel in Yunnan. With no connecting
+railroad, is the whole route legal for Strategic Rail Movement? For a Supply
+Path?
+
+RB §§1.7.6 p12, 1.11 p16 and 11.2 pp74–75 allow rivers and railroads in one
+path. Do the waterways have to meet on the map?
+
+**Sources:** [RCL-042](#rcl-042-rivers-in-a-supply-path) settles supply along
+a bank. The [channel records](../maps/authoring/river_routes.json) distinguish
+the two rivers.
+
+## RCL-126: A railway built into Panama
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** A player holds Central America and Panama and has built track
+across their shared border. One unit travels only between them. Does this
+consume just North American capacity, or South American capacity too? What
+about a move from Panama to Colombia?
+
+RB §11.2 p74 charges both regions on a crossing. The red line runs inside
+Panama along the canal. The roundel is on the North American side. Which
+region covers the land zone?
+
+**Sources:** RB §13.2.8 p98 permits new track. The
+[region review](../maps/authoring/rail_regions.json) distinguishes these
+borders from printed track.
+
+## RCL-127: New railways on islands without a region label
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The Commonwealth has held both halves of New Guinea since turn
+start and has an undamaged railway between them. If FEC uses Asia’s only rail
+move in India, can ANZAC still use that line without Improved Logistics?
+Would track across Borneo or Timor use the same region? Does the
+Haiti–Dominican Republic border use North America?
+
+RB §13.2.8 p98 permits construction across ordinary land borders. The capacity
+map in §11.2 p74 leaves these islands unlabeled and lists no island allowance.
+
+**Sources:** [ANZAC p1](<GW36 - NRS - ANZAC v4.3.pdf>) and the
+[region review](../maps/authoring/rail_regions.json). Narrow crossings
+cannot carry strategic rail movement (RB §1.9 p16).
+
+## RCL-128: Who stops lending after interdiction
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** At Full Production and at peace with Britain, the USSR tries
+and fails to interdict British aid to Spain. Later the USSR is fighting
+Germany, and Britain and France would otherwise both be able to lend to it.
+Is Britain alone barred, all the Allies, or every potential sender?
+How long does the bar last?
+
+RB §8.7 p52 bars aid to a nation that has attempted interdiction or is at war
+with a member of the sender’s alliance. RB §12.5 pp80–81 refers to the sending
+nation. Does the alliance wording apply to both conditions?
+
+**Sources:** RB §§5.1 p36, 8.7 pp52–53 and 12.5 pp80–81. Assume there is no
+war between Allied and Comintern major powers.
+
+## RCL-129: The pact and a border clash in Bavaria
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Germany has attacked Poland but never signed the
+Molotov–Ribbentrop Pact. France and Germany are still at peace. May French
+units in Alsace-Lorraine attack German units in Bavaria for one round without
+declaring war?
+
+Both national sheets p1 name the attack on Poland and refer to RB §10.5.2 p65.
+Its table also requires the pact. Does the table impose a second condition?
+
+**Sources:** [France p1](<GW36 - NRS - France v4.3.pdf>),
+[Germany p1](<GW36 - NRS - Germany v4.3 Iron Cross Version.pdf>) and RB §§6.4
+p41, 10.5.2 pp64–65.
+
+## RCL-130: Breaking the Moscow Peace Treaty
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The USSR took Viipuri and signed peace with Finland. Germany and
+the USSR are still at peace. If the Soviet player pays 5 IPP to break the
+treaty without moving a unit into Finland, are Finland and the USSR
+immediately at war again? Can Finland recruit and receive aid again before any
+new attack?
+
+RB §6.5 p42 gives the cost. Section 4.7 p29 addresses Finnish alignment when
+Germany and the USSR are at war. What happens before that war?
+
+**Sources:** RB §§4.7 p29, 5.1 p35, 6.4–6.5 pp41–42.
+
+## RCL-131: Chinese Truce after both factions declare war first
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The CCP and KMT have both declared war on Japan. Japan’s first
+invasion of Chinese land is an attack on KMT-held Nanking. Can the two
+factions agree to a truce at the end of this Combat Phase? If they decline,
+can a later attack trigger another offer?
+
+RB §4.9 p30 treats an attack on originally Chinese land as a declaration
+against all China. Sections 6.6 p42 and 14.3 p101 require a foreign
+declaration. Does the attack count even though Japan was already at war with
+both factions?
+
+**Sources:** [CCP p2](<GW36 - NRS - CCP v4.3.pdf>) and
+[KMT p2](<GW36 - NRS - KMT v4.3.pdf>).
+[Q-027](../../docs/questions.md#q-027-is-the-chinese-truce-offered-when-both-chinese-factions-declared-war-on-japan-first)
+covers the training campaign.
+[RCL-084](#rcl-084-the-usas-income-when-the-chinese-declared-war-on-japan-first)
+concerns US income.
+
+## RCL-132: Recruiting on the turn Vichy forms
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Germany creates Vichy during its turn. Vichy succeeds on its
+first recruitment roll. Can it place a Foreign Legion in Southern France or
+Militia in its new territories? If land placement is barred, can the roll only
+advance a ship or repair a facility?
+
+RB §4.11.2 p34 specifically allows the roll that turn. Section 12.7 p82
+requires land held since the turn began, including for the Foreign Legion.
+Vichy then held no land.
+
+**Sources:** [Vichy p1](<GW36 - NRS - Vichy v4.3.pdf>) identifies its home
+territory.
+[RCL-070](#rcl-070-vichy-units-and-the-second-sequence-of-blitzkrieg) concerns
+movement.
+
+## RCL-133: France falls outside the German turn
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Italy takes Paris on the Italian turn. French infantry still
+hold Normandy, a French garrison remains overseas and a French ship is at sea.
+Do all three join Free France? Does the removal of home garrisons still apply?
+What happens to unoccupied territories and ships under construction?
+
+RB §§4.11.1–2 pp31–34 put the French player in charge of Free France. The
+Vichy procedure starts with surrender on Germany’s turn. Section 5.7 p38
+excepts France from normal unit removal.
+
+**Sources:** [Free France p1](<GW36 - NRS - Free France v4.3.pdf>) assumes
+Vichy has been created when the Free French capital is chosen.
+
+## RCL-134: Choosing a new controller after surrender
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Japan surrenders before Siam aligns in January 1939. Germany and
+Italy are both still playing. Who chooses which of them controls Siam? If
+France surrenders while Abyssinia is still controlled, does Britain have
+priority over other eligible Allies?
+
+RB §5.7 p38 transfers control to another member of the alliance. Section
+4.11.2 p34 sends controlled French minors to this rule and treats already
+aligned minors separately. Is there a priority order, or does a player choose?
+
+**Sources:** RB §§4.3 p26, 4.5 p27, 4.7 p29, 14.2 p100. The examples assume
+Siam and Abyssinia remain controlled.
+
+## RCL-135: Ships under construction after a joint conquest
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Germany holds Washington, Chicago and New York. Japan takes San
+Francisco last. The USA surrenders at the end of its turn, and a ship on its
+build queue rolls 10. Does Germany get it for holding the capital, Japan for
+taking the last required city, or does someone choose?
+
+RB §5.7 p39 awards a roll of 8–12 to the attacking player. Here the surrender
+condition depends on both attackers and neither is taking a turn when the roll
+occurs.
+
+**Sources:** RB §5.7 pp38–39.
+[RCL-056](#rcl-056-who-receives-ships-captured-in-port) concerns completed
+ships in a captured port.
+
+## RCL-136: Conditions for an anti-diplomacy roll
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Britain has reached diplomacy stage 2 in Ireland. Germany has
+Improved Logistics. Can Germany try to reset Britain’s progress while Germany
+is at peace? Once at war with a major power, can it do so without a Supply
+Path to Ireland? Does it use a factory’s diplomacy roll?
+
+RB §8.2.1 p49 gives one anti-diplomacy roll per turn. Section 8.8 p53 places
+war, supply and factory limits on diplomacy rolls. Which of those apply to
+this technology?
+
+**Sources:** RB §§8.2.1 p49 and 8.8 p53 use different names for the two rolls.
+
+## RCL-137: Discounts on unfinished construction
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The USA paid 5 IPP to start a Fleet Carrier. Before its next
+payment the USA qualifies for Big Blue Fleet, then loses the objective before
+the final payment. With no other discounts, does the middle stage cost 4 IPP
+or the original 5? Does completing Improved Construction also affect existing
+projects?
+
+RB §3.3 pp20–22 makes bonuses effective immediately. Sections 8.2–8.3 pp45–46,
+50 describe per-stage discounts and per-turn prices. When is the price of an
+unpaid stage fixed?
+
+**Sources:** RB §13.1.6 p90 lists the carrier’s three payments. The example
+uses separate stages throughout.
+
+## RCL-138: For the Motherland and multi-turn ships
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** During the USSR’s first Production Phase at war with a major
+power, it advances a Battleship already in the queue and starts another. Does
+each 6 IPP payment made now cost 5, with later payments back at 6? Or does the
+discount attach to the newly purchased ship, and if so for how many stages?
+
+For the Motherland reduces unit costs by 1 IPP in that phase (USSR p5,
+RB §15.3 p104). A Battleship has three separate payments (p90). Other
+bonuses explicitly say “per stage” (pp21–22).
+
+**Sources:** [USSR p5](<GW36 - NRS - USSR v4.3.1.pdf>) and RB §§15.3 p104, 8.3
+p50, 13.1.6 p90 and 3.3 pp21–22.
+
+## RCL-139: Soviet income after retaking home territory
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The USSR declared war first. Germany took Soviet land worth 3
+IPP, dropping Soviet income from 30 to 27 and Full Production from 46 to 43.
+The USSR retakes all of it before its next increase. Is income now 30, or is
+it still 27 with only the ceiling restored to 46?
+
+RB §5.2 p37 gives the loss example. Section 10.10 p73 adjusts income on
+capture. Section 15.3 p104 delays Soviet income from captured land. Does that
+delay include retaking Soviet home territory?
+
+**Sources:** [USSR pp1–2, 5](<GW36 - NRS - USSR v4.3.1.pdf>) defines Full
+Production, rearmament and Inefficiency.
+
+## RCL-140: Losing Pacific Expansion
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** The USSR held South Sakhalin and all of Manchukuo. Japan retakes
+only South Sakhalin or just one Manchurian territory. Does the USSR keep the
+victory point and the extra rail and naval moves? What if the Axis and Allies
+divide Manchukuo between them?
+
+RB §3.3 pp20, 23 generally requires current possession but specifically
+mentions losing this objective when an enemy alliance holds all of Manchukuo.
+Is that the only loss condition?
+
+**Sources:** [USSR p3](<GW36 - NRS - USSR v4.3.1.pdf>) gives the same
+condition and both movement bonuses.
+
+## RCL-141: Dividing the Italian East Africa award
+
+**Status: Open.** Queued by the user, 30 December 2026. Not yet sent to the developers.
+
+**Question:** Italy holds Eritrea, Abyssinia and Italian Somaliland. Can it
+put one bonus Militia in Eritrea and the other in Abyssinia? Must the Airbase
+and Minor Factory also share the same zone?
+
+RB §3.3 p22 lists all four pieces together and names the three destinations
+joined by “or”. Is that a choice per piece or one location for the whole
+award?
+
+**Sources:** [Italy p2](<GW36 - NRS - Italy v4.3.pdf>) repeats the list.
+[RCL-110](#rcl-110-the-units-of-technological-supremacy-and-the-factorys-capacity)
+addresses timing and capacity.
 
 ## Maintenance
 

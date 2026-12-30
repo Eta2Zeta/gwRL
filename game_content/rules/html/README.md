@@ -8,7 +8,16 @@ generated HTML. Original PDFs and Discord messages are links; neither is loaded
 to display the reader. The banner says which discussion has been read, and
 edition caveats stand beside the affected sources.
 
-Build it again after a change of the register or of a note:
+Open [Questions for the developers](index.html#developer-questions) to review
+one case at a time. Unsent drafts come first. The picker also lists questions
+[already raised](index.html#RCL-049) and [answered only by players](index.html#RCL-080).
+**Copy question** leaves the table default and player opinions out. Nothing is sent.
+
+The reader takes the [unsent list](../../../docs/questions.md#questions-for-the-developers)
+from the questions page, the text between **Question** and **Sources** from
+each register entry and the defaults from the
+[world scenario](../../scenarios/world_1936/rulings.json). Rebuild it after
+changing any of these or an annotation.
 
 ```sh
 python3 tools/build_rules_html.py \
@@ -17,7 +26,7 @@ python3 tools/build_rules_html.py \
   --strict
 ```
 
-`tests/test_documentation.py` fails while the reader is older than either.
+`tests/test_documentation.py` checks that the reader is current.
 
 `source_index.json` retains extracted paragraphs, headings, tables and page
 references. National-sheet column layouts remain searchable fixed-width text;

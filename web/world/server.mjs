@@ -30,6 +30,25 @@ const namedOrigin = s => {
     return url.origin;
 };
 
+// Reuse the same questions and short answers as the annotated rules reader.
+function tableChoices(content) {
+    const rules=join(content,"rules");
+    const register=readFileSync(join(rules,"clarifications.md"),"utf8");
+    const notes=new Map(read(join(rules,"html/annotations.json")).annotations.map(a=>[a.id,a.body]));
+    const entries=new Map();
+    for(const [,id,status,question] of register.matchAll(/^\| \[(RCL-\d+)\]\(#[^)]+\) \| ([^|]+) \| ([^|]+) \|/gm))
+        entries.set(id,{status,question,body:notes.get(id)});
+    const choices=read(join(scenario,"rulings.json"));
+    for(const item of Object.values(choices)){
+        const [id]=item.source.match(/RCL-\d+/) || [];
+        if(!id)continue;
+        const note=entries.get(id);
+        if(!note?.body)throw new Error("Missing rules reader entry for "+id);
+        item.note=note;
+    }
+    return choices;
+}
+
 function publicMetadata() {
     const content = join(root, "game_content");
     const map = read(join(content,"maps/gw36_manual_map.json"));
@@ -43,7 +62,7 @@ function publicMetadata() {
     return {
         outlines,symbols:symbols(map),
         participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
-        monroe:setup.monroe_seas,rulings:read(join(scenario,"rulings.json")),
+        monroe:setup.monroe_seas,rulings:tableChoices(content),
         objectives:read(join(scenario,"objectives.json")),nations:read(join(scenario,"nations.json")),
         seats:setup.seats, mapOwners:setup.map_owners,
         zones:Object.fromEntries(Object.entries(map.nodes).map(([key,node])=>[key,{

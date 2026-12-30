@@ -72,6 +72,36 @@ void riverChoice(State s, bool continuous) {
           "Single river link rejected");
 }
 
+void danishTransports(State s,bool allow) {
+    const auto baltic=zoneNumber(s,"sea_a12"),north=zoneNumber(s,"sea_a10");
+    const Id escort="setup_germany_sea_a12_torpedo_boat_destroyer_1";
+    const Id ship="setup_germany_sea_a12_naval_transport_1";
+    moveClock(s,0,0,Phase::NonCombatMovement);
+    check(!unitClass(s,s.units.at(ship),knownUnitClasses(s).surface_warship),"Transport became a warship");
+    check(validateNavalRoute(s,{{escort},{baltic,north}}).allowed,"German warship blocked");
+    const auto together=validateNavalRoute(s,{{escort,ship},{baltic,north}});
+    check(together.allowed==allow,"Mixed fleet ignored the Danish ruling: "+together.reason);
+    Engine sailing(s,worldRules(),15);
+    play(sailing,"naval_start_move","germany",{{"unit",ship}});
+    const V direct=A{"sea_a12","sea_a10"};
+    bool available=false;
+    for(const auto& a:sailing.legalActions()) if(a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(direct)) {
+        available=true;
+        sailing.step(a);
+        break;
+    }
+    check(available==allow && sailing.state().units.at(ship).zone==(allow?north:baltic),"Danish movement order");
+    for(const Id nationId:{"germany","ussr","great_britain"}) {
+        const auto n=nationNumber(s,nationId);
+        const auto id=addUnit(s,nationId,"naval_transport","sea_a10","danish_"+nationId);
+        const auto& u=s.units.at(id);
+        const bool permitted=allow && nationId!="great_britain";
+        check(mayPass(s,n,north,baltic,&u,false)==permitted && mayPass(s,n,baltic,north,&u,true)==permitted,
+              "Transport rule changed with direction or movement type for "+nationId);
+    }
+}
+
 void passages(State s) {
     auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
     const auto uk=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany"),su=nationNumber(s,"ussr");
@@ -1462,6 +1492,27 @@ void lendLeaseTests(State s) {
           "Burma/Ledo Road failed to reach Yunnan");
 }
 
+void arcticLine(State s,bool uncapped) {
+    const auto soviet=nationNumber(s,"ussr");
+    conflict(s,"germany","ussr");
+    moveClock(s,2,0,Phase::CombatMovement);
+    s.nations.at(soviet).treasury=5;
+    check(incomeRate(s,soviet).components.at("arctic")==2,"Missing Arctic bonus on a clear line");
+    const auto sub=addUnit(s,"germany","submarine","sea_a8","raider");
+    check(!incomeRate(s,soviet).components.contains("arctic"),"Arctic bonus survived an enemy submarine");
+    const Id line="convoy_soviet_arctic_line";
+    Engine game(s,worldRules(),8);
+    check(offered(game,"world_convoy_raid",sub)==uncapped,"Soviet Arctic raid setting ignored");
+    if(!uncapped)return;
+    play(game,"world_convoy_raid","germany",{{"unit",sub},{"lines",A{line}}});
+    play(game,"end_phase");
+    game.setDiceTapeForTesting({6,1});
+    play(game,"world_resolve_convoy");
+    game.resolveChance();
+    check(game.state().nations.at(soviet).treasury==0 && get(game.state(),"convoy_loss:"+line)==5,
+          "An uncapped raid must stop at the cash in hand");
+}
+
 void convoyRaids(State s) {
     conflict(s,"germany","great_britain");
     const auto gb=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany");
@@ -2142,6 +2193,27 @@ void firstRound(const State& s) {
 
 
 void tableRulings(State s,bool alternate) {
+    danishTransports(s,alternate);
+    arcticLine(s,alternate);
+    auto region=[&](const Id& name){return railRegion(s,zoneNumber(s,name));};
+    check(region("land_panama")==Id(alternate?"south_america":"north_america"),"Panama rail region");
+    for(const Id z:{"land_borneo","land_sarawak","land_new_guinea","land_dutch_new_guinea",
+                    "land_lesser_sunda_islands","land_timor"})
+        check(region(z)==Id(alternate?"none":"asia"),"Island allowance ignored in "+z);
+    check(region("land_haiti")=="north_america" && region("land_dominican_republic")=="north_america",
+          "East Indies ruling changed Hispaniola");
+    auto border=s;
+    moveClock(border,4,0,Phase::CombatMovement);
+    check(!offered(Engine(border,worldRules(),1),"world_border_clash"),"Clash before attacking Poland");
+    border.world["poland_attacked"]=num(1);
+    check(offered(Engine(border,worldRules(),1),"world_border_clash")==alternate,"Missing pact was ignored");
+    auto aid=s;
+    conflict(aid,"ussr","germany");
+    const auto britain=nationNumber(s,"great_britain"),france=nationNumber(s,"france"),ussr=nationNumber(s,"ussr");
+    check(lendLease(aid,britain,ussr) && lendLease(aid,france,ussr),"Allied aid to USSR unavailable");
+    aid.world["interdict:ussr:great_britain"]=num(1);
+    aid.world["interdict_alliance:ussr:allies"]=num(1);
+    check(!lendLease(aid,britain,ussr) && lendLease(aid,france,ussr)!=alternate,"Interdiction changed the wrong sender");
     italianVictory(s,alternate);
     internationalPolicy(s,alternate);
     aidRulings(s,alternate);

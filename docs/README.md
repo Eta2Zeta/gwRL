@@ -19,6 +19,7 @@ No run has yet shown robust playing strength.
 | How the rules engine works | [The rules engine](engine/README.md) |
 | What the campaign is, what the agents play for and what work is open | [Objective, decisions and open work](plans/japan_china_full_rules_plan.md) |
 | What is waiting for the owner's decision, and what was decided | [Questions waiting for a decision](questions.md) |
+| Unsent questions with examples and page references | [Developer list](questions.md#questions-for-the-developers) or [one at a time](../game_content/rules/html/index.html#developer-questions) |
 | Which printed rules are implemented, how unclear ones were settled and where the scenario's numbers come from | [Rules and data](rules/README.md) |
 | How to train, resume a run and evaluate networks | [Campaign learning guide](../studies/campaign/README.md) |
 | How to watch a recorded game | [Campaign Observatory](../web/campaign_viewer/README.md) |

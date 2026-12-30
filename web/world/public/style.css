@@ -199,6 +199,16 @@ details{border-top:1px solid var(--line);padding-block:13px}
 summary{cursor:pointer;font-weight:600}
 details p{margin-top:10px}
 details .fields{margin:14px 0 3px}
+.ruling{min-width:0}
+.ruling select,.tableRules input{width:100%}
+.ruling>.row{border:0}
+.ruleNote{border:0;padding:0;margin-top:4px;font-size:13px}
+.ruleNote summary{padding:3px 0;color:var(--teal);font-size:12px}
+.ruleNote[open]{background:#edf1e8;padding:6px 12px;border-radius:6px}
+.ruleNote p{line-height:1.42}
+.tableRules .ruling{padding:5px 0 9px;border-bottom:1px solid var(--line)}
+.tableRules .ruleNote{margin-top:0}
+.tableRules input{position:sticky;top:0;z-index:1;margin:3px 0 8px}
 #welcome{min-height:100dvh;display:grid;place-items:center;padding:30px 13px;background-color:#102834;background-image:radial-gradient(ellipse at 83% 14%,#2b5b63,transparent 61%),repeating-linear-gradient(90deg,#ffffff05,#ffffff05 1px,transparent 1px,transparent 55px),repeating-linear-gradient(0deg,#ffffff05,#ffffff05 1px,transparent 1px,transparent 55px)}
 .start{width:min(669px,100%);margin:auto;min-width:0}
 .start .brand{color:var(--page);margin-bottom:16px;font-size:16px}

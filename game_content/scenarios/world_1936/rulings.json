@@ -23,7 +23,7 @@
   "rivers": {
     "group": "Map",
     "label": "River transfers within a zone",
-    "source": "Q-044",
+    "source": "RCL-125",
     "default": "transfer",
     "options": {
       "transfer": "Allow transfers",
@@ -33,7 +33,7 @@
   "panama": {
     "group": "Transport",
     "label": "Rail built in Panama",
-    "source": "RB §11.2 p74",
+    "source": "RCL-126",
     "default": "north_america",
     "options": {
       "north_america": "North America",
@@ -43,7 +43,7 @@
   "island_rail": {
     "group": "Transport",
     "label": "East Indies and New Guinea rail",
-    "source": "RB §11.2 p74",
+    "source": "RCL-127",
     "default": "asia",
     "options": {
       "asia": "Asia",
@@ -53,7 +53,7 @@
   "danish": {
     "group": "Transport",
     "label": "Soviet and German ships in neutral Danish Straits",
-    "source": "RB §1.8 p14",
+    "source": "RCL-118",
     "default": "warships",
     "options": {
       "warships": "Warships only",
@@ -103,7 +103,7 @@
   "attacked_raider": {
     "group": "Supply",
     "label": "Attacked raiding battlecruiser",
-    "source": "RCL-064",
+    "source": "RCL-124",
     "default": "eligible",
     "options": {
       "eligible": "May interdict",
@@ -123,7 +123,7 @@
   "interdiction": {
     "group": "Supply",
     "label": "Who stops sending aid after interdiction?",
-    "source": "RB §8.7 p52",
+    "source": "RCL-128",
     "default": "sender",
     "options": {
       "sender": "The sender",
@@ -133,7 +133,7 @@
   "arctic": {
     "group": "Naval combat",
     "label": "Soviet Arctic convoy line",
-    "source": "USSR p3",
+    "source": "RCL-120",
     "default": "bonus",
     "options": {
       "bonus": "Income bonus only",
@@ -204,7 +204,7 @@
   "rhine_clash": {
     "group": "Land combat",
     "label": "German–French border clashes",
-    "source": "RB §10.5.2 p65",
+    "source": "RCL-129",
     "default": "pact",
     "options": {
       "pact": "Pact and attack on Poland",
@@ -264,7 +264,7 @@
   "research": {
     "group": "Production",
     "label": "Research succeeds on",
-    "source": "Q-028 · RB p45",
+    "source": "RB §8.2 p45 · Q-028",
     "default": "high",
     "options": {
       "high": "Chart threshold or higher",
@@ -274,7 +274,7 @@
   "truce": {
     "group": "China",
     "label": "Offer the Chinese truce",
-    "source": "Q-027",
+    "source": "RCL-131",
     "default": "first",
     "options": {
       "first": "First foreign invasion",
@@ -295,7 +295,7 @@
   "city_aid": {
     "group": "Supply",
     "label": "Lend-lease to repair a city",
-    "source": "RCL-106",
+    "source": "RB §§8.6–8.7 pp51–52",
     "default": "no",
     "options": {
       "no": "Facilities only",
@@ -365,7 +365,7 @@
   "port_repeat": {
     "group": "Naval combat",
     "label": "Ships evacuating into a fleet that already fought",
-    "source": "RCL-032",
+    "source": "RCL-121",
     "default": "once",
     "options": {
       "once": "Exclude units that fought",
@@ -375,7 +375,7 @@
   "port_china": {
     "group": "China",
     "label": "Attacking ships in a Chinese port",
-    "source": "RCL-040",
+    "source": "RCL-122",
     "default": "no",
     "options": {
       "no": "Only attack the ships",
@@ -385,7 +385,7 @@
   "vichy_recruitment": {
     "group": "France",
     "label": "Recruitment when Vichy forms",
-    "source": "RB §§4.11.2 p34, 12.7 p82",
+    "source": "RCL-132",
     "default": "home",
     "options": {
       "home": "Allow placements in Vichy home territory",
@@ -405,7 +405,7 @@
   "france_outside_germany": {
     "group": "France",
     "label": "French forces if France falls outside Germany’s turn",
-    "source": "RB §§4.11.1–2 pp31–32",
+    "source": "RCL-133",
     "default": "free",
     "options": {
       "free": "Survivors join Free France",
@@ -415,7 +415,7 @@
   "france_control": {
     "group": "France",
     "label": "Control of French minors after surrender",
-    "source": "RB §5.7 p38",
+    "source": "RCL-134",
     "default": "britain",
     "options": {
       "britain": "Transfer to Britain when available",
@@ -465,7 +465,7 @@
   "winter_war": {
     "group": "Diplomacy",
     "label": "After the Soviet Union breaks the Moscow peace",
-    "source": "RB §6.5 p42",
+    "source": "RCL-130",
     "default": "resume",
     "options": {
       "resume": "Resume war with Finland",
@@ -495,7 +495,7 @@
   "neutral_ports": {
     "group": "Naval combat",
     "label": "Enemy ships based in a country at peace with the attacker",
-    "source": "RCL-111",
+    "source": "RCL-123",
     "default": "protected",
     "options": {
       "protected": "Respect the port owner’s neutrality",
@@ -525,7 +525,7 @@
   "pacific_expansion": {
     "group": "Victory",
     "label": "Soviet Pacific Expansion after first qualification",
-    "source": "USSR p3",
+    "source": "RCL-140",
     "default": "opponent",
     "options": {
       "opponent": "Keep until an enemy alliance holds all Manchukuo",
@@ -545,7 +545,7 @@
   "east_africa_militia": {
     "group": "Victory",
     "label": "Italy’s two East Africa militia",
-    "source": "RB §3.3 p22",
+    "source": "RCL-141",
     "default": "separate",
     "options": {
       "separate": "Choose a site for each militia",
@@ -555,7 +555,7 @@
   "minor_transfer": {
     "group": "Diplomacy",
     "label": "Controlled minors after a non-French surrender",
-    "source": "RB §5.7 pp38–39",
+    "source": "RCL-134",
     "default": "choose",
     "options": {
       "choose": "Defeated player chooses another active alliance member",
@@ -565,7 +565,7 @@
   "surrender_ships": {
     "group": "Naval combat",
     "label": "Several countries occupy the surrender sites",
-    "source": "RB §5.7 p39",
+    "source": "RCL-135",
     "default": "capital",
     "options": {
       "capital": "Use the occupier of the printed capital",
@@ -575,7 +575,7 @@
   "stage_discounts": {
     "group": "Production",
     "label": "Ships and facilities already in the queue",
-    "source": "RB §3.3 pp21–22, §§8.2–8.3 pp46, 50",
+    "source": "RCL-137",
     "default": "current",
     "options": {
       "current": "Apply current discounts to unpaid stages",
@@ -585,7 +585,7 @@
   "soviet_war_price": {
     "group": "Production",
     "label": "For the Motherland discount on ships",
-    "source": "USSR p5",
+    "source": "RCL-138",
     "default": "phase",
     "options": {
       "phase": "Reduce stages paid in the first wartime Production phase",
@@ -595,7 +595,7 @@
   "soviet_recapture": {
     "group": "Production",
     "label": "Recaptured Soviet home income",
-    "source": "RB §5.2 p37, USSR pp1–2",
+    "source": "RCL-139",
     "default": "restore",
     "options": {
       "restore": "Restore lost production when regained",
@@ -605,7 +605,7 @@
   "anti_diplomacy": {
     "group": "Diplomacy",
     "label": "Improved Logistics anti-diplomacy roll",
-    "source": "RB §§8.2.1, 8.8 pp49, 53",
+    "source": "RCL-136",
     "default": "technology",
     "options": {
       "technology": "One independent roll during Production",
@@ -625,7 +625,7 @@
   "carrier_port": {
     "group": "Naval movement",
     "label": "Landing aircraft on a carrier already in port",
-    "source": "RB §11.5 p77",
+    "source": "RCL-119",
     "default": "empty",
     "options": {
       "empty": "Land ashore until the carrier sails",

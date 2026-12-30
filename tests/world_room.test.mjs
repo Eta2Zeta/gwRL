@@ -165,6 +165,18 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/start",admin,{count:3,settings:{unknown:"x"}})).status,400);
     assert.equal((await call(local,"/api/lobby",admin)).data.config,null);
     const meta=(await call(local,"/api/meta",admin)).data;
+    for(const {note,source} of Object.values(meta.rulings)) {
+        if(!source.includes("RCL-"))continue;
+        assert(note.status && note.question && note.body,source);
+        assert(!JSON.stringify(note).includes("discord.com"));
+    }
+    assert.equal(meta.rulings.islands.note.status,"Open");
+    assert.equal(meta.rulings.neutral_ports.note.status,"Open");
+    assert.equal(meta.rulings.repair_income.note.status,"Fix in v4.4");
+    assert.equal(meta.rulings.dadao_timing.note.status,"Developer answered");
+    assert.equal(meta.rulings.escort_fire.note.status,"Players answered");
+    assert.match(meta.rulings.danish.note.body,/A12/);
+    assert.match(meta.rulings.naval_purpose.note.body,/Carriers/);
     const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
     const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one"}});
     assert.equal(lobby.status,200);
