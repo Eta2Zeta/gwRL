@@ -98,7 +98,11 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.equal(await combat.isChecked(),false);
     await combat.check();
     await combat.uncheck();
-    await host.getByRole("combobox",{name:"Players",exact:true}).selectOption("2");
+    const players=host.getByRole("combobox",{name:"Players",exact:true});
+    await players.selectOption("9");
+    assert.equal(await host.getByLabel("France",{exact:true}).inputValue(),"9");
+    assert.equal(await host.getByLabel("CCP",{exact:true}).inputValue(),"7");
+    await players.selectOption("2");
     await click(host,"Create table and invitations");
     await host.waitForSelector("#players .lobbySeat");
     const readInvite=async (host,id)=>{

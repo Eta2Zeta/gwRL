@@ -33,8 +33,11 @@ const requireThat = (ok, status, message) => {
 export function distribution(count) {
     // Two seats are a house arrangement. The printed chart begins at three.
     if (count === 2) return Object.fromEntries(Object.entries(setup.seats[3]).map(([k, n]) => [k, n === 1 ? 1 : 2]));
-    requireThat(Number.isInteger(count) && count >= 3 && count <= 6, 400, "Choose between two and six seats.");
-    return {...setup.seats[count]};
+    requireThat(Number.isInteger(count) && count >= 3 && count <= 9, 400, "Choose between two and nine seats.");
+    const result={...setup.seats[Math.min(count,6)]};
+    // RB §2.1 suggests these additional seats after the six-player chart.
+    for (const [i,id] of ["ccp","kmt","france"].entries()) if(count>=7+i)result[id]=7+i;
+    return result;
 }
 
 function assignments(count, custom) {
@@ -273,7 +276,8 @@ export class Room {
 
     lobby() {
         return {room:this.name,config:this.config || null,revision:this.revision,players:this.roster(true),
-                assignments:setup.seats, islands:setup.islands_pending_ruling};
+                assignments:Object.fromEntries(Array.from({length:8},(_,i)=>[i+2,distribution(i+2)])),
+                islands:setup.islands_pending_ruling};
     }
 
     state(seat) {

@@ -145,7 +145,7 @@ void assignSeats(State& s,const O& assignments) {
     const auto& powers=setup(s).require("seats").require("6").asObject();
     if (powers.size()!=assignments.size()) throw std::runtime_error("Missing seat assignment");
     for (const auto& [id,v]:assignments)
-        if (!powers.contains(id) || v.asInt()<1 || v.asInt()>6 ||
+        if (!powers.contains(id) || v.asInt()<1 || v.asInt()>9 ||
             (commonwealth(id) && v.asInt()!=assignments.at("great_britain").asInt()))
             throw std::runtime_error("Invalid seat assignment");
     s.world["player_seats"]=assignments;

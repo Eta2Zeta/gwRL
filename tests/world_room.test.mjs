@@ -144,7 +144,7 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/claim",null,{invite:"nope",name:"G"})).status,403);
     assert.equal((await call(local,"/api/lobby",admin,null,{Host:"unknown.example"})).status,421);
     assert.equal((await call(local,"/api/start",admin,{count:3},{Origin:"https://unrelated.example"})).status,403);
-    assert.equal((await call(local,"/api/start",admin,{count:7})).status,400);
+    assert.equal((await call(local,"/api/start",admin,{count:10})).status,400);
     assert.equal((await call(local,"/api/start",admin,{count:3,quickCombat:"yes"})).status,400);
     assert.throws(()=>new Room(folder,"../table"));
     assert.equal((await call(local,"/api/start",admin,{count:3,seats:{...distribution(3),fec:1}})).status,400);
@@ -549,6 +549,42 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     }
     assert.deepEqual([...answers].sort(),[1,4,6]);
     assert(room.state(4).snapshot.nations.japan.enemies.includes("ccp"));
+});
+
+test("Extra seats separate China and France without splitting the Commonwealth",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-seats-"));
+    let room=new Room(folder);
+    t.after(async()=>{await room.close();rmSync(folder,{force:true,recursive:true});});
+    for(let count=2;count<=9;count++) {
+        const seats=distribution(count);
+        assert.deepEqual(seats,room.lobby().assignments[count]);
+        assert.equal(new Set(Object.values(seats)).size,count);
+        assert(seats.great_britain===seats.fec && seats.fec===seats.anzac);
+    }
+    const {players}=await room.start({count:9});
+    const keys=[null,...players.map(p=>room.claim({name:"Seat "+p.id,invite:p.invite}).key)];
+    const expected=[1,7,2,4,3,9,6,8,5];
+    const seen=new Set();
+    for(let i=0;room.position.snapshot.round===1;i++) {
+        assert(i<150,"First calendar turn stalled");
+        const {snapshot,revision,actingSeat}=room.state(0);
+        if(!snapshot.prompt && !seen.has(snapshot.turn)){
+            assert.equal(actingSeat,expected[seen.size],snapshot.turn);
+            seen.add(snapshot.turn);
+        }
+        const options=room.state(actingSeat).offers.filter(a=>!a.interrupt);
+        const a=options.find(a=>a.kind==="end_phase") || options.find(a=>a.kind==="economy_finish_research") || options[0];
+        assert(a,snapshot.turn+" has no order");
+        await room.select(keys[actingSeat],{revision,index:a.index});
+    }
+    assert.equal(seen.size,9);
+    await room.close();
+    room=new Room(folder);
+    await room.init();
+    for (const [n,id] of Object.entries(distribution(9)))
+        assert.equal(seatFor(room.position.snapshot,{nation:n},room.config.seats),id);
+    assert.equal(room.authenticate(keys[9]),9);
+    assert.equal(room.state(9).actingSeat,1);
 });
 
 test("All six seats reach the end roll and reopen the final score", {

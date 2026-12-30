@@ -89,8 +89,7 @@ function newGame(l) {
     let slots={},count=3;
     const mapping=el("div","fields");
     const setupSeats=()=>{
-        slots=count===2 ? Object.fromEntries(Object.entries(l.assignments[3]).map(([k,v])=>[k,v===1?1:2]))
-                       : {...l.assignments[count]};
+        slots={...l.assignments[count]};
         const options=Object.fromEntries(Array.from({length:count},(_,i)=>[i+1,"Seat "+(i+1)]));
         const group=Object.keys(slots).filter(k=>k!=="anzac" && k!=="fec");
         empty(mapping,...group.map(k=>{
@@ -101,7 +100,8 @@ function newGame(l) {
         }));
     };
     const seats=select({2:"2 · Axis vs Allies and Comintern",3:"3 · One seat per alliance",
-        4:"4 · Separate Japanese player",5:"5 · USA and KMT together",6:"6 · Separate Italian player"},3,
+        4:"4 · Separate Japanese player",5:"5 · USA and KMT together",6:"6 · Separate Italian player",
+        7:"7 · Separate CCP player",8:"8 · Separate KMT and CCP players",9:"9 · One player per national turn"},3,
         n=>{count=+n;setupSeats();},"Players");
     setupSeats();
     const ruling=(k,title,cases,def=settings[k])=>label(title,select(cases,def,v=>{
