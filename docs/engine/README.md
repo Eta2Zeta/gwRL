@@ -271,6 +271,14 @@ campaign, is in [Rules and data](../rules/README.md).
 A campaign save rejects [world-only battle fields and results](../../include/game/world_battle.hpp).
 They are kept out of the training inputs.
 
+To reopen a serialized China position, use the code and game data from the
+revision that saved it. Even a new question can change the
+[register hash](../../game_content/rules/gw36_politics_v43.json) in the
+campaign definition. `State::fromJson` checks the fingerprint made by
+`freezeDefinition` in [campaign_state.cpp](../../src/campaign_state.cpp).
+World saves use the [selected table options](../../src/world/setup.cpp).
+Editing their explanations leaves those options intact.
+
 | Operation | What it gives | Used for |
 | --- | --- | --- |
 | `clone` | An independent copy of the game | Playing on from a state without touching it |
