@@ -335,7 +335,7 @@ export class Room {
         const {snapshot}=this.position;
         const country=snapshot.nations[nation];
         requireThat(typeof nation==="string" && Object.hasOwn(snapshot.nations,nation) &&
-            !country.surrendered && !country.incorporated && typeof zone==="string" &&
+            !country.surrendered && !country.incorporated && !country.eliminated && typeof zone==="string" &&
             Object.hasOwn(actionMeta.zones,zone),400,"Choose an active nation and a zone.");
         if (this.engine.dead)await this.recover();
         return this.engine.request({op:"supply",key:snapshot.key,nation,zone});

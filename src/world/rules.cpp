@@ -6,6 +6,14 @@
 
 namespace game::campaign {
 namespace world {
+bool vacantTurn(const State& s) {
+    const auto n=s.currentNation();
+    if (!s.politics.surrendered.contains(n)) return false;
+    for (const auto& [other,member]:s.nations)
+        if (member.controllerNation==n && controlledBy(s,other,n)) return false;
+    return true;
+}
+
 namespace {
 
 // An additional treasury shares the same phase. Selecting a payer is local
@@ -98,7 +106,7 @@ public:
     }
 
     std::vector<Action> actions(const State& s) const override {
-        if (s.clock.incomeCollected) return {};
+        if (s.clock.incomeCollected || vacantTurn(s)) return {};
         auto out=base->actions(s);
         const bool economic=s.clock.phase==Phase::Production || s.clock.phase==Phase::PlaceUnits;
         if (economic) {
@@ -133,7 +141,7 @@ public:
     }
 
     bool phaseComplete(const State& s) const override {
-        if (s.clock.incomeCollected) return true;
+        if (s.clock.incomeCollected || vacantTurn(s)) return true;
         if (s.clock.phase==Phase::Combat && rangingRaids(s)) return false;
         if (s.clock.phase==Phase::PlaceUnits && mandatoryExpedition(s)) return false;
         if (s.clock.phase==Phase::NonCombatMovement) {

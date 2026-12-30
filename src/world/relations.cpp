@@ -123,6 +123,29 @@ void endSpain(State& s) {
     }
 }
 
+// A Danish ship still at sea keeps Denmark in play after its last land
+// zone is lost. Wait until all related battles are resolved (RCL-088).
+void retireMinors(State& s) {
+    NumberSet<NationId> present;
+    for (const auto& [id,u]:s.units) present.insert(u.owner);
+    for (const auto& [z,t]:s.territories) if (t.possessor) present.insert(*t.possessor);
+    for (const auto& [id,p]:s.construction) if (p.type.isUnit()) present.insert(p.owner);
+    for (auto& [n,m]:s.nations) {
+        if (present.contains(n) || !active(s,n) || m.powerStatus!="minor" || m.treasury) continue;
+        const auto& name=nationName(s,n);
+        // Dadao can acquire new land through influence. Spain ends its
+        // civil war by the six mainland zones, independently of fleet losses.
+        if (name=="dadao" || (spanish(name) && spanishWar(s)))continue;
+        s.world["eliminated:"+name]=num(1);
+        for (const auto enemy:m.atWarWith)s.nations.at(enemy).atWarWith.erase(n);
+        m.atWarWith.clear();
+        m.controllerNation.reset();
+        m.player.reset();
+        s.world.erase("control:"+name);
+        for (const auto& actor:s.definition->turnOrder) s.world.erase("diplomacy:"+actor+":"+name);
+    }
+}
+
 void ordinaryAlignments(State& s) {
     for (const auto& [n,m]:s.nations) {
         const auto& name=nationName(s,n);
@@ -399,6 +422,7 @@ void mobilize(State& s) {
 }
 
 void afterCombat(State& s) {
+    retireMinors(s);
     for (const auto& [n,m]:s.nations) {
         const auto& minor=nationName(s,n);
         if (s.world.contains("control:"+minor)) {

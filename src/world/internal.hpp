@@ -18,7 +18,8 @@ inline bool in(const Id& id, std::initializer_list<std::string_view> names) {
 }
 inline bool active(const State& s, NationId n) {
     return s.nations.contains(n) && !s.politics.surrendered.contains(n) &&
-           !s.nations.at(n).gameFlags.value(mark::incorporated);
+           !s.nations.at(n).gameFlags.value(mark::incorporated) &&
+           (s.nations.at(n).powerStatus!="minor" || !s.world.contains("eliminated:"+nationName(s,n)));
 }
 inline bool active(const State& s,const Id& id) { return active(s,nation(s,id)); }
 inline bool war(const State& s,const Id& a,const Id& b) {

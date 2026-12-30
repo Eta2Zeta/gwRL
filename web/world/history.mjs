@@ -23,11 +23,12 @@ export function outcomes(meta,before,after) {
         const was=before.nations[id];
         if (!was)continue;
         const title=nation(id);
+        if(n.eliminated && !was.eliminated)report(title+" is eliminated",null,true);
         if(n.surrendered!==was.surrendered && (n.surrendered || id!=="france"))
             report(title+(n.surrendered?" surrenders":" returns to play"),null,true);
         if(n.power!==was.power)report(title+" · "+pretty(n.power),null,true);
         if(n.side!==was.side)report(title+(n.side?" joins "+pretty(n.side):" leaves "+pretty(was.side)),null,true);
-        if(n.controller!==was.controller)report(title+" · "+(n.controller?"controlled by "+nation(n.controller):"control released"),null,true);
+        if(!n.eliminated && n.controller!==was.controller)report(title+" · "+(n.controller?"controlled by "+nation(n.controller):"control released"),null,true);
         if(n.capital && n.capital!==was.capital)report(title+" moves its capital to "+area(n.capital),n.capital,true);
         // Each belligerent lists the other. Show each pair once.
         for(const other of n.enemies)

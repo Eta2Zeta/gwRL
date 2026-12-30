@@ -1803,6 +1803,9 @@ void frenchSurrender(State s) {
     }
     check(portChoices>0 && game.state().decisions.empty(),"Missing French dispositions");
     liberationDuringCombat(game.state());
+    auto successor=game.state();
+    moveClock(successor,2,5);
+    check(!vacantTurn(successor),"Surrender of France skipped Free France");
     auto formation=game.state();
     formation.clock.phase=Phase::NonCombatMovement;
     Engine firstMove(formation,worldRules(),4);

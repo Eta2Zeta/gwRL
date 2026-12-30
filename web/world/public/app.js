@@ -887,7 +887,7 @@ async function submit(order,revision,control,quantity) {
 
 
 function supplyPanel(k,stacks) {
-    const available=Object.keys(snap.nations).filter(n=>!snap.nations[n].surrendered && !snap.nations[n].incorporated);
+    const available=Object.keys(snap.nations).filter(n=>!snap.nations[n].surrendered && !snap.nations[n].incorporated && !snap.nations[n].eliminated);
     const first=[snap.land[k]?.owner,...Array.from(stacks.values(),s=>s.u.owner),snap.turn].find(n=>available.includes(n));
     const options=Object.fromEntries(available.sort((a,b)=>nationName(a).localeCompare(nationName(b))).map(n=>[n,nationName(n)]));
     const output=el("div","supplyResult");
@@ -1047,7 +1047,7 @@ function nationsPane(){
         pane.append(el("h3","",team?pretty(team):"Other nations"));
         for(const [k,n]of group){
             const row=button("",()=>showPower(k),"nation");
-            const desc=n.surrendered?"Surrendered":n.controller && k!==n.controller?"Controlled by "+nationName(n.controller):
+            const desc=n.eliminated?"Eliminated":n.surrendered?"Surrendered":n.controller && k!==n.controller?"Controlled by "+nationName(n.controller):
                 [pretty(n.power),n.enemies.length?"At war with "+n.enemies.map(nationName).join(", "):"At peace"].join(" · ");
             empty(row,marker(ownerColor(snap,k)),el("span","grow",nationName(k),small(desc)),
                 n.cash!=null?el("span","",n.cash+" IPP",small("+"+n.income+"/turn")):null);

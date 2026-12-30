@@ -90,7 +90,9 @@ Open **?** for a searchable technology, unit and facility reference.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.
-Each order saves its dice and the position. To recover an earlier turn or
+Each order saves its dice and the position. The host automatically
+passes empty turns after a surrender, keeping any surviving nation
+on a shared turn in play. To recover an earlier turn or
 make a backup during play, use **Save a copy** in the host lobby. Choose
 the current position or a turn start and give the copy a new room name.
 Opening that room restores the log and positions through that point. Send

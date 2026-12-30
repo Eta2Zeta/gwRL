@@ -302,6 +302,10 @@ void checkVictory(State& s) {
         if (slot(s)=="usa") roll(s,"usa","game_end");
     } else if (!leader.empty() && !done(s,"end_attempt:"+leader)) {
         Id who=leader=="axis"?"germany":leader=="allies"?"usa":"ussr";
+        if (!active(s,who)) {
+            for (const auto& candidate:{"great_britain","anzac","france","free_france","kmt"})
+                if (active(s,candidate)) {who=candidate;break;}
+        }
         offer(s,who,"game_end_choice",{
             choice(s,who,"try_game_end",{{"alliance",leader}}),
             choice(s,who,"defer_game_end",{{"alliance",leader}})});

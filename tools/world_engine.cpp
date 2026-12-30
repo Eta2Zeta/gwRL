@@ -108,6 +108,7 @@ V snapshot(const Engine& e) {
             {"friends",friends},{"technology",technologies},{"income",num(rate.total)},
             {"controller",t.controllerNation?nationName(s,*t.controllerNation):Id{}},
             {"incorporated",bool(t.gameFlags.value(mark::incorporated))},
+            {"eliminated",s.world.contains("eliminated:"+id)},
             {"surrendered",s.politics.surrendered.contains(n)},{"components",components}};
         if (t.treasury) {
             entry["cash"]=num(*t.treasury);
@@ -380,7 +381,7 @@ void settle(Engine& e,A& events) {
                 }
             }
             events.emplace_back(std::move(details));
-        } else if (s.clock.incomeCollected && s.decisions.empty()) {
+        } else if ((s.clock.incomeCollected || vacantTurn(s)) && s.decisions.empty()) {
             auto m=e.legalActionMenu();
             if (m->size()!=1 || m->front().kind!="end_phase") throw std::runtime_error("Missing turn handoff");
             e.step(m->front());

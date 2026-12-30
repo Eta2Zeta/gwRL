@@ -64,6 +64,7 @@ bool extraAidPort(const State&,NationId,std::optional<NationId>,NationId);
 void refreshSailingOrders(State&,const Id&);
 void addAidOptions(const State&,const BuildProject&,std::vector<Action>&);
 bool controlsEconomy(const State&,NationId);
+bool vacantTurn(const State&);
 bool canEnter(const State&,NationId,ZoneId,bool combat,bool aircraft=false);
 bool allies(const State&,NationId,NationId);
 bool sharesTurn(const State&,NationId,NationId);

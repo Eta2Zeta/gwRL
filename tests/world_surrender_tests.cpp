@@ -1,4 +1,5 @@
 #include "world_helpers.hpp"
+#include "game/politics.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -92,6 +93,7 @@ void commonwealth(State s,bool all) {
     }
     advanceTo(e,"great_britain");
     while (e.state().chance) e.resolveChance();
+    check(vacantTurn(e.state())==all,"Skipped surviving ANZAC or retained an empty turn");
     if (!all) {
         check(e.state().units.at(fresh).movementRemaining>0,"Surviving ANZAC army never refreshed");
         check(movementController(e.state(),anzac),"British turn lost remaining ANZAC moves");
@@ -139,6 +141,48 @@ void transfer(State s,bool choice) {
     advanceTo(e,"great_britain");
 }
 
+void alliedRoll(State s) {
+    const auto germany=nationNumber(s,"germany"),usa=nationNumber(s,"usa");
+    for (const auto who:{"great_britain","france","fec","anzac"}) conflict(s,"germany",who);
+    s.politics.surrendered.insert(usa);
+    s.world["sudden_death"]=num(1);
+    s.world["income:great_britain"]=num(25);
+    s.world["income:france"]=num(18);
+    for(auto& [z,t]:s.territories)
+        if (t.possessor==germany && mapNode(s,z).require("is_victory_city").asBool())
+            t.possessor=nationNumber(s,"great_britain");
+    moveClock(s,17,0,Phase::PlaceUnits);
+    s.clock.incomeCollected=true;
+    check(score(s).require("leader").asString()=="allies","Allies need to lead this fixture");
+    worldRules()->settle(s);
+    Engine game(s,worldRules(),121);
+    play(game,"world_defer_game_end","great_britain");
+    check(!game.state().terminal && !game.state().chance && game.state().decisions.empty(),
+        "Deferring the roll kept requesting a decision");
+}
+
+void denmark(State s) {
+    const auto dk=nationNumber(s,"denmark"),germany=nationNumber(s,"germany"),britain=nationNumber(s,"great_britain");
+    conflict(s,"germany","denmark");
+    s.nations.at(dk).controllerNation=britain;
+    s.nations.at(dk).player="allies";
+    for(auto& [id,t]:s.territories) if(t.possessor==dk)t.possessor=germany;
+    std::set<Id> troops,ships;
+    for (const auto& [id,u]:s.units)if (u.owner==dk)(s.territories.contains(u.zone)?troops:ships).insert(id);
+    check(!ships.empty(),"Missing Danish fleet");
+    removePoliticalUnits(s,troops);
+    moveClock(s,2,0,Phase::Combat);
+    worldRules()->finishPhase(s);
+    check(controlledBy(s,dk,britain) && !get(s,"eliminated:denmark"),"Danish ships were abandoned");
+    removePoliticalUnits(s,ships);
+    moveClock(s,2,1,Phase::Combat);
+    worldRules()->finishPhase(s);
+    check(get(s,"eliminated:denmark") && !s.politics.surrendered.contains(dk) &&
+        !s.nations.at(germany).atWarWith.contains(dk) && !controlledBy(s,dk,britain),
+        "Elimination did not end control and war or counted as a surrender");
+    check(!get(s,"eliminated:tannu_tuva"),"An unarmed country with land was removed");
+}
+
 void individual(State s,const Id& who,int turn,const std::vector<Id>& places) {
     const auto enemy=who=="usa"?"japan":"usa";
     moveClock(s,5,turn,Phase::PlaceUnits);
@@ -149,7 +193,14 @@ void individual(State s,const Id& who,int turn,const std::vector<Id>& places) {
     resolveQueues(e,1);
     requireSurrender(e.state(),who);
     advanceTo(e,who);
-    advanceTo(e,turn==8?"germany":turn==6?"kmt":"great_britain");
+    check(vacantTurn(e.state()),"A surrendered seat still has a turn");
+    for (int step=0;step<5;++step) {
+        const auto actions=e.legalActions();
+        check(actions.size()==1 && actions.front().kind=="end_phase","A surrendered nation issued an order");
+        play(e,"end_phase");
+    }
+    check(e.state().currentNationName()==(turn==8?"germany":turn==6?"kmt":"great_britain"),
+        "Vacant turn skipped a surviving power");
 }
 }
 
@@ -157,6 +208,8 @@ int main() {
     try {
         using namespace world_test;
         const auto s=loadWorld(directory);
+        alliedRoll(s);
+        denmark(s);
         transfer(s,true);
         sharedConquest(s,false);
         auto other=loadWorld(directory,{{"minor_transfer","automatic"},{"surrender_ships","last"}});

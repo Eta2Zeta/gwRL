@@ -134,7 +134,9 @@ engine with these world-specific decisions.
   Orders against former Vichy defenders stand down if no enemy remains.
   A relocated capital can return in Production. Britain and FEC can
   surrender while ANZAC continues on the same turn. Each defeated nation
-  resolves its own ship queue (RB §5.7 pp38–39).
+  resolves its own ship queue (RB §5.7 pp38–39). An ordinary minor
+  with no territory remains in play while any unit survives (RCL-088).
+  Check this after combat, before transferring control or aligning nations.
 
 For a joint conquest, the occupier of the printed capital gets captured
 ship projects by default. The host can select the occupier of the last
@@ -379,5 +381,7 @@ one point after a loss.
 From July 1944 the US turn ends with a game-end roll (RB §§3.4–3.4.1
 pp24–25). A successful roll with a tie for first starts sudden death.
 A sole leader may then request a roll after any national turn, once per
-alliance per calendar turn. This clock and score never replace the training
+alliance per calendar turn. Germany, the USA and the USSR normally make
+that choice for their alliances. If the USA surrendered, the first
+surviving Allied seat in turn order makes it. This clock and score never replace the training
 campaign’s fixed horizon or wealth objective.

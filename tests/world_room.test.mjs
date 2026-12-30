@@ -8,7 +8,7 @@ import { request } from "node:http";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
-import { Engine,seatFor } from "../web/world/engine.mjs";
+import { Engine,seatFor,setup } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
 
@@ -549,6 +549,33 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     }
     assert.deepEqual([...answers].sort(),[1,4,6]);
     assert(room.state(4).snapshot.nations.japan.enemies.includes("ccp"));
+});
+
+test("A surrendered nation passes its national turn without a player, including the US end roll",options,async t=>{
+    const engine=new Engine();
+    t.after(()=>engine.close());
+    await engine.request({op:"open",seats:setup.seats[6],seed:"512"});
+    const initial=await engine.request({op:"save"});
+    for(const [country,next] of [["italy","kmt"],["usa","germany"]]) {
+        const save=structuredClone(initial),state=save.state;
+        const index=setup.turn_order.indexOf(country),round=country==="usa"?16:0;
+        Object.assign(state.clock,{nation_index:index,player_turn_serial:String(round*9+index),
+            round_index:round,completed_rounds:round});
+        for(const [i,name] of setup.turn_order.entries())state.completed_turns[name]=round+Number(i<index);
+        state.politics.surrendered.push(country);
+        state.nations[country].game_flags.surrendered=1;
+        state.nations[country].treasury=0;
+        for(const site of Object.values(state.territories))if(site.possessor===country)site.possessor=null;
+        for(const group of [state.units,state.construction])
+            for(const [id,piece] of Object.entries(group))if(piece.owner===country)delete group[id];
+        const handoff=await engine.request({op:"restore",save});
+        assert.equal(handoff.snapshot.turn,next);
+        assert.equal(handoff.snapshot.phase,"production");
+        assert.equal(handoff.events.some(e=>e.purpose==="world_game_end"),country==="usa");
+        const resume=await engine.request({op:"restore",save:await engine.request({op:"save"})});
+        assert.equal(resume.snapshot.key,handoff.snapshot.key);
+        assert.deepEqual(resume.events,[]);
+    }
 });
 
 test("Extra seats separate China and France without splitting the Commonwealth",options,async t=>{
