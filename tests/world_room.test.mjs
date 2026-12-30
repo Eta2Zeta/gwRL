@@ -192,12 +192,24 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.deepEqual(gulf.data.path,["land_ger_eastern_germany","sea_a12","land_ger_konigsberg"]);
     assert.equal((await supply("germany","land_usa_washington_dc")).data.connected,false);
     assert.equal((await supply("anzac","land_aus_sydney")).data.region,"separate");
+    const ask=(nation,revision=1,key=first)=>call(local,"/api/declarations",key,{nation,revision},playerRoute);
+    assert.equal((await ask("germany",1,null)).status,401);
+    assert.equal((await ask("ussr",2)).status,409);
+    assert.equal((await ask("constructor")).status,400);
+    assert.equal((await ask("free_france")).status,400);
+    const {targets,home}=(await ask("germany")).data;
+    assert.equal(targets.italy,"Same alliance");
+    assert.equal(targets.usa,"");
+    assert(!Object.hasOwn(targets,"poland"));
+    assert(home.includes("land_ger_berlin") && home.length===4);
+    assert.match((await ask("usa")).data.targets.japan,/wartime income/);
+    assert.match((await ask("ussr")).data.targets.japan,/19/);
     assert.equal(app.room.revision,1);
     assert.equal(app.room.journal().length,0);
     for (const zone of Object.keys(meta.zones)) {
         const nation=view.data.snapshot.land[zone]?.owner ||
             Object.values(view.data.snapshot.units).find(u=>u.zone===zone)?.owner || "japan";
-        const route=await app.room.supply(first,{revision:1,nation,zone});
+        const route=await app.room.inspect(first,"supply",{revision:1,nation,zone});
         assert.equal(route.connected,!!route.path.length);
         if(route.connected)assert.equal(route.path.at(-1),zone);
         assert(route.path.every(id=>meta.zones[id]));
@@ -622,6 +634,8 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     assert.deepEqual(room.state(4).offers,before.offers);
     await move(4,"world_accept_pact");
     assert.equal(room.state(1).snapshot.world["pact:nonaggression"],1);
+    const status=await room.inspect(keys[4],"declarations",{nation:"japan",revision:room.revision});
+    assert.equal(status.targets.ussr,"Non-aggression pact");
     assert.equal(room.state(1).actingSeat,1);
     assert.equal(seatFor(room.position.snapshot,{nation:"spanish_republicans"},room.config.seats),2);
     assert.equal(seatFor(room.position.snapshot,{nation:"siam"},room.config.seats),4);

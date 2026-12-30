@@ -50,6 +50,14 @@ class WorldSetupTests(unittest.TestCase):
             if line.startswith("| [RCL-") and "| Open |" in line:
                 self.assertIn(line.split("]")[0][3:], covered)
 
+    def test_national_guides_cover_all_treasuries_and_french_successors(self):
+        guide = read(WORLD / "nations.json")
+        participants = {n for n, row in self.nations.items() if "starting_ipp" in row}
+        self.assertEqual(set(guide), participants | {"free_france", "vichy"})
+        for nation, rules in guide.items():
+            self.assertTrue(rules["source"] and rules["surrender"] and rules["abilities"], nation)
+            self.assertTrue(all(rules["abilities"].values()), nation)
+
     def test_each_technology_has_a_player_summary_and_known_unlocks(self):
         catalog = CONTENT / "catalog/gw36_v43"
         tech = read(catalog / "technologies.json")["technologies"]

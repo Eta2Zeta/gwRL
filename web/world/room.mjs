@@ -330,16 +330,17 @@ export class Room {
         return {seat,action};
     }
 
-    async supply(auth,{revision,nation,zone}) {
+    async inspect(auth,op,{revision,nation,zone}) {
         requireThat(this.authenticate(auth)!==null,401,"Session expired.");
-        requireThat(this.position && revision===this.revision,409,"Position changed. Check supply again.");
+        requireThat(this.position && revision===this.revision,409,"Position changed. Check the latest position.");
         const {snapshot}=this.position;
         const country=snapshot.nations[nation];
         requireThat(typeof nation==="string" && Object.hasOwn(snapshot.nations,nation) &&
-            !country.surrendered && !country.incorporated && !country.eliminated && typeof zone==="string" &&
-            Object.hasOwn(actionMeta.zones,zone),400,"Choose an active nation and a zone.");
+            !country.surrendered && !country.incorporated && !country.eliminated,400,"Choose an active nation.");
+        if(op==="supply")requireThat(typeof zone==="string" && Object.hasOwn(actionMeta.zones,zone),400,"Choose a zone.");
+        else requireThat(op==="declarations",400,"Unknown question.");
         if (this.engine.dead)await this.recover();
-        return this.engine.request({op:"supply",key:snapshot.key,nation,zone});
+        return this.engine.request({op,key:snapshot.key,nation,zone:op==="supply"?zone:undefined});
     }
 
     async preview(auth,params) {

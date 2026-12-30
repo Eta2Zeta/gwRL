@@ -463,6 +463,22 @@ V trace(const State& s,const V& input) {
     return report;
 }
 
+// Eligibility and timing differ. The seat menu owns the actual declaration
+// button, including priority windows. This read-only query explains the rule.
+V declarations(const State& s,const V& input) {
+    const auto who=nationNumber(s,input.require("nation").asString());
+    O result;
+    for (const auto& [n,other]:s.nations) {
+        if (n==who || other.powerStatus!="major" || s.politics.surrendered.contains(n) ||
+            other.gameFlags.value(mark::incorporated)) continue;
+        const auto check=mayDeclareWar(s,who,n);
+        result[nationName(s,n)]=check.allowed ? Id{} : check.reason;
+    }
+    A home;
+    for (const auto z:nationFaction(s,who).homeZones) home.emplace_back(zoneName(s,z));
+    return O{{"targets",std::move(result)},{"home",std::move(home)}};
+}
+
 // Stop at the next chance node or response. Never reveal a die face, a
 // proposed response menu, a private key or any part of the random stream.
 V preview(const State& before,const State& after) {
@@ -521,9 +537,10 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
         return result;
     }
     if (op=="read") return response(*current,{});
-    if (op=="supply") {
-        if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale supply query");
-        return trace(current->state(),input);
+    if (op=="supply" || op=="declarations") {
+        const auto& state=current->state();
+        if (input.require("key").asString()!=state.planningKey()) throw std::runtime_error("Stale position query");
+        return op=="supply" ? trace(state,input) : declarations(state,input);
     }
     if (op!="select" && op!="preview") throw std::runtime_error("Unknown command");
     if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale order");

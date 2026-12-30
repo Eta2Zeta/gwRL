@@ -69,7 +69,9 @@ compulsorily liberated territory are eliminated (RCL-049, 077–079,
 ## National turns
 
 `worldRules` in [rules.cpp](../../../src/world/rules.cpp) runs the shared
-engine with these world-specific decisions.
+engine with these world-specific decisions. The browser pairs the
+[national summaries](nations.json) with the current declaration restrictions
+from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
 
 - [Income](../../../src/world/economy.cpp) follows RB §§5.1–5.4 pp35–37,
   12.9 p82 and each national sheet’s income tables. Rearmament rolls change

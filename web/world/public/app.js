@@ -1,5 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
-import {phases,shortPhases,pretty,railName,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
+import {phases,shortPhases,pretty,railName,treatyName,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,...children)=>{
@@ -548,10 +548,10 @@ function render() {
     const phaseAction=orders.find(o=>o.action.kind==="end_phase");
     const research=orders.filter(o=>o.action.kind==="economy_finish_research");
     const footer=$("phaseActions");
-    if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
-    else if (!record.seat)empty(footer,button("Manage invitations",async()=>{
+    if (!record.seat)empty(footer,button("Manage invitations",async()=>{
         lobby=await api("lobby");$("game").hidden=true;$("welcome").hidden=false;record=null;snap=null;showLobby();
     },"primary"));
+    else if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
     else if(!mine)empty(footer,small("Waiting for "+who(record.actingSeat)),
         orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
     else if (phaseAction||research.length) {
@@ -1036,6 +1036,81 @@ function zonePane(){
     });
     pane.append(el("h3","","Connections · "+links.length),...links);
 }
+// Each explanation comes from the same position as the displayed orders.
+// Only an order already offered to this player can open a confirmation.
+function nationalRules(k,country,links) {
+    const guide=meta.nations[k];
+    if(!guide)return [];
+    const changes={
+        "Below wartime income":"Reach "+country.full+" IPP in production.",
+        "Soviet income below 19":"Reach 19 IPP in production.",
+        "US income or Comintern condition missing":snap.nations.usa.production<63?"The USA must reach 63 IPP.":
+            "The Comintern must meet an aggression or occupation condition.",
+        "Axis condition missing":"This Axis power has not met a war, occupation, aid or interdiction condition.",
+        "Target below full production":"The target must reach full production.",
+        "Target has no presence in Chinese Home Country":"The target has no forces or land in Chinese Home Country.",
+        "Use Chinese Truce termination":"Break the Chinese truce in combat.",
+        "Non-aggression pact":"The Japanese–Soviet pact is in force."
+    };
+    const effects=el("div","abilities");
+    for(const [name,rule] of Object.entries(guide.abilities))effects.append(el("p","",el("b","",name+". "),rule));
+    if(k==="anzac"){
+        const setting=meta.rulings.australia;
+        effects.append(el("p","",el("b","","Rail. "),setting.options[record.config.settings.australia]+" · "+setting.source));
+    }
+    effects.append(el("p","",el("b","","Surrender. "),guide.surrender),small(guide.source));
+    const rules=details("National rules",effects);
+    if(country.surrendered || country.eliminated || snap.terminal)return [rules];
+    const status=el("div","relations");
+    const summary=details("War declarations and Home Country",status);
+    let loaded=false;
+    summary.ontoggle=async()=>{
+        if(!summary.open || loaded || !summary.isConnected)return;
+        const revision=record.revision;
+        empty(status,small("Checking the current position…"));
+        try{
+            const response=await api("declarations",{revision,nation:k});
+            if(!summary.isConnected || revision!==record?.revision)return;
+            loaded=true;
+            const active=Object.entries(response.targets).filter(([id])=>
+                !country.enemies.includes(id) && country.side!==snap.nations[id].side);
+            const fields=[];
+            if(k==="vichy")fields.push(el("p","","Vichy cannot make an independent declaration."));
+            else if(k==="anzac"||k==="fec")fields.push(el("p","","Britain handles Commonwealth declarations."));
+            else {
+                for(const [id,why] of active){
+                    const offer=orders.find(o=>o.action.nation===k && o.action.params.target===id &&
+                        ["politics_declare_war","politics_priority_declare"].includes(o.action.kind));
+                    if (offer)fields.push(button(offer.title,()=>confirmOrder(offer),"order"));
+                    else fields.push(line(nationName(id),why?(changes[why]||why):
+                        snap.prompt?"Eligible after this decision":"Eligible"));
+                }
+                if(!active.length)fields.push(el("p","","No opposing major powers remain at peace with you."));
+                fields.push(small("Minor powers require land combat movement. Rulebook §5.1 pp35–36."));
+            }
+            fields.push(el("h3","","Home Country"),response.home.length?links(response.home):small("No Home Country"));
+            empty(status,...fields);
+        }catch(e){if(summary.isConnected)empty(status,small(e.message));}
+    };
+    return [rules,summary];
+}
+
+function pacts(k) {
+    const list=[];
+    for(const [id,participants,terms] of [
+        ["nonaggression",["japan","ussr"],"No attacks, clashes or aid to each other’s enemies. Either side can pay 5 IPP to withdraw."],
+        ["molotov",["germany","ussr"],"No mutual attacks. Holding all original Polish land together enables trade. Either side may withdraw."],
+        ["moscow",["ussr","finland"],"Finland stops recruiting and receiving aid. The USSR can pay 5 IPP to withdraw."],
+        ["truce",["ccp","kmt"],"The two factions may share land and defend together. The truce ends when either becomes a major power."]
+    ]){
+        if(!participants.includes(k))continue;
+        const active=id==="truce"?snap.truce:snap.world["pact:"+id];
+        if(active)list.push(el("div","note",el("b","",treatyName(id)),small(terms+" Rulebook ch. 6.")));
+        else if(snap.world["signed:"+id])list.push(line(treatyName(id),"Ended"));
+    }
+    return list;
+}
+
 function showPower(k){
     const country=snap.nations[k];
     if(!country)return;
@@ -1051,7 +1126,7 @@ function showPower(k){
         const [,source,target]=key.split(":");
         if (source===k || target===k) diplomatic.push(line(nationName(source===k?target:source),"Stage "+stage+" / 2"));
     }
-    const linkList=el("div","tokens",...held.map(z=>button(zone(z),()=>{closeDialog();inspect(z);})));
+    const links=zones=>el("div","tokens",...zones.map(z=>button(zone(z),()=>{closeDialog();inspect(z);})));
     const textList=list=>list.length?list.map(nationName).join(", "):"None";
     explain(nationName(k),
         el("div","tag",pretty(country.power)+(country.side?" · "+pretty(country.side):"")),
@@ -1060,6 +1135,8 @@ function showPower(k){
         country.full!=null && !country.surrendered?line("Production level",country.production+" / "+country.full+" IPP"):null,
         country.research!=null?line("Factory rolls left",country.research):null,
         k==="japan"?line("Kamikaze",snap.kamikaze.remaining+" available · "+snap.kamikaze.spent+" of 6 used"):null,
+        ...pacts(k),
+        ...nationalRules(k,country,links),
         ...Object.entries(country.components).map(([part,n])=>line(pretty(part),n)),
         line("At war with",textList(country.enemies)),line("Aligned with",textList(country.friends)),
         country.controller && country.controller!==k?line("Controlled by",nationName(country.controller)):null,
@@ -1070,7 +1147,7 @@ function showPower(k){
         ...tech.map(([key,n])=>line(piece(key),n===4?"Complete":n+" / 4")),
         orders.length?el("h3","","Construction"):null,
         ...orders.map(([id,r])=>line(piece(r.type)+(r.to?" → "+nationName(r.to):""),r.remaining.length?r.remaining.join(" / ")+" IPP":"Ready")),
-        details("Territories",linkList),
+        details("Territories",links(held)),
         ...snap.score.objectives.filter(o=>o.nation===k).map(objectiveButton));
 }
 

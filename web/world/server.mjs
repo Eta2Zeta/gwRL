@@ -39,7 +39,7 @@ function publicMetadata() {
     return {
         participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
         monroe:setup.monroe_seas,rulings:read(join(scenario,"rulings.json")),
-        objectives:read(join(scenario,"objectives.json")),
+        objectives:read(join(scenario,"objectives.json")),nations:read(join(scenario,"nations.json")),
         seats:setup.seats, mapOwners:setup.map_owners,
         zones:Object.fromEntries(Object.entries(map.nodes).map(([key,node])=>[key,{
             name:node.name,terrain:node.terrain,city:node.is_city,victory:node.is_victory_city,
@@ -204,9 +204,10 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             if(!Number.isSafeInteger(before)||before<=0) fail(400,"Bad journal cursor.");
             return reply(room.journal(before,url.searchParams.get("mode")||"all"));
         }
-        if (!get && path==="/api/supply") {
+        if (!get && (path==="/api/supply" || path==="/api/declarations")) {
             const params=await body(req);
-            return reply(await room.exclusive(()=>room.supply(credential,params)));
+            const op=path==="/api/supply"?"supply":"declarations";
+            return reply(await room.exclusive(()=>room.inspect(credential,op,params)));
         }
         if (!get && path==="/api/preview") {
             const params=await body(req);

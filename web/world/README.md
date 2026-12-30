@@ -89,7 +89,10 @@ wars, conquests and scoring, or **Rolls** for dice. Select a linked result
 to locate it on the map. **Score** shows
 victory cities and each objective. Select an objective to see its bonus,
 current progress and scoring conditions. Select a territory there to locate it.
-Open **?** for a searchable technology, unit and facility reference.
+In **Nations**, select a country to check its national rules, active
+pacts, Home Country and eligibility to declare war. An available
+declaration opens the same confirmation as **Orders**. Open **?** to
+search technologies, units and facilities.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.

@@ -137,6 +137,11 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 .badge.met{background:#dcece2;color:#115043}
 .objectiveBonus{margin:16px 0;padding:12px 14px;border-radius:7px;background:#f5e9ce}
 .objectiveBonus p{margin:3px 0 0}
+.relations,.abilities{margin-top:10px;font-size:14px;line-height:1.45}
+.relations .row span{flex-shrink:0;max-width:36%}
+.relations .row strong{text-align:right;font-weight:450}
+.relations button.order{color:var(--teal)}
+.relations small,.abilities small,.note small{display:block;margin-top:7px}
 #dialogBody .order .badge{max-width:50%;white-space:normal}
 #dialogBody .field+p{margin-top:7px}
 .badge{display:inline-block;border-radius:4px;padding:2px 6px;background:#e6ece5;font-size:11px;color:var(--ink);font-weight:550}

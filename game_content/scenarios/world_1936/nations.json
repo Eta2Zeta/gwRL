@@ -1,0 +1,126 @@
+{
+  "germany": {
+    "source": "Germany pp1, 3–4 · RB §§5.6, 15.1",
+    "abilities": {
+      "Expansion": "Annex one of Austria, Bohemia or Slovakia per turn. Each raises British and French income by 1.",
+      "Blitzkrieg": "Before July 1941, take a second movement and combat sequence once. Reserve strategic rail for that sequence.",
+      "Barbarossa": "Declare first against the USSR to use this once. Germany’s land and air attacks gain 1 and Soviet defense loses 1 during the operation.",
+      "Expeditions": "Pay 5 IPP for a Condor Legion fighter during the Spanish Civil War. Once Italy fights an Allied major, the Afrika Korps costs 1 per unit, up to 5."
+    },
+    "surrender": "Germany never surrenders."
+  },
+  "ccp": {
+    "source": "CCP pp1, 3 · RB §14.3",
+    "abilities": {
+      "Before 13 territorial IPP": "Stay in Chinese Home Country and adjacent seas. Place infantry and cavalry without a factory in eligible territories. Roll for recruits and warlord influence in Place units.",
+      "Soviet rail": "An intact rail link to Soviet land permits artillery and anti-aircraft purchases for that location.",
+      "At 13 territorial IPP": "Choose a capital and optionally take a free factory. Recruitment and influence end. Local production lasts through your turn if you become a major then."
+    },
+    "surrender": "The CCP never surrenders."
+  },
+  "ussr": {
+    "source": "USSR pp1–2, 4–5 · RB §§4.8, 6.4",
+    "abilities": {
+      "15 IPP": "Research through major factories. The pact and objective can grant earlier rolls.",
+      "19 IPP": "Normal declarations become possible. Border clashes and pact actions have separate conditions.",
+      "Full production": "Collect income from aligned and captured territory. Annexed land contributes immediately.",
+      "Wartime": "In the first Production phase at war with a major, units cost 1 IPP less. You may move factories by rail while at war with a major. Pair each attacking militia at home with another land unit.",
+      "Scorched Earth": "During Combat, destroy a facility or rail link you have held since turn start."
+    },
+    "surrender": "The USSR never surrenders."
+  },
+  "japan": {
+    "source": "Japan pp1–2, 4 · RB §15.4",
+    "abilities": {
+      "Oil trade": "At peace with major powers, earn up to 3 IPP. Each turn you enter land in Combat movement reduces the bonus by 1.",
+      "Surprise attack": "When first declaring war on an Allied major, select one target. Japanese aircraft have first strike. The enemy loses 1 defense in the first round and cannot scramble in.",
+      "Home defense": "Japanese infantry-class units gain 1 defense at home. Once the USA reaches 63 IPP, up to two kamikazes are available per round, six per game.",
+      "Marines": "A destroyer can carry one marine at a cost of one movement point. Unloading ends its move."
+    },
+    "surrender": "Japan surrenders if an enemy holds Tokyo at the end of Japan’s turn."
+  },
+  "great_britain": {
+    "source": "Great Britain pp1, 3 · RB §§5.1, 15.5",
+    "abilities": {
+      "Commonwealth": "Share a turn, wars, technology and strategic movement with FEC and ANZAC. Spend the three treasuries separately.",
+      "25 IPP": "Wartime income. The target still has to qualify for a declaration.",
+      "Call to Arms": "In the first Production phase at war with an Axis major, place up to two militia at home and two colonial infantry. Advance two eligible technologies one stage each.",
+      "Catapult": "Attack Vichy ships in port without declaring war.",
+      "Canada": "Receive US aid there and build larger factories, dockyards and shipyards."
+    },
+    "surrender": "Enemies hold London, Cape Town, Ottawa, Sydney and Calcutta at the end of the Commonwealth turn."
+  },
+  "fec": {
+    "source": "FEC p1 · RB §1.12",
+    "abilities": {
+      "Commonwealth": "Use your own treasury. Britain handles diplomacy. Share research limits, technology, wars and strategic movement with Britain and ANZAC.",
+      "Capital": "Losing Calcutta costs the treasury. Income and eligible purchases can continue.",
+      "Burma Road": "Allied control of Burma helps open the Yunnan route. Bengal extends it to the Ledo Road."
+    },
+    "surrender": "FEC surrenders with Great Britain."
+  },
+  "anzac": {
+    "source": "ANZAC p1 · RB §§5.7, 11.2",
+    "abilities": {
+      "Commonwealth": "Use your own treasury. Britain handles diplomacy. Share research limits, technology, wars and strategic movement with Britain and FEC.",
+      "Capital": "Losing Sydney costs the treasury. Income and eligible purchases can continue."
+    },
+    "surrender": "Enemies hold Sydney and all of New Zealand at the end of the Commonwealth turn."
+  },
+  "france": {
+    "source": "France pp1, 3 · RB §§4.11, 5.1",
+    "abilities": {
+      "18 IPP": "Wartime income. To attack German or Italian Home Country by land, first start and finish a turn at war. Border clashes are an exception.",
+      "Maginot Line": "The Alsace-Lorraine defense faces Bavaria. France cannot fortify its border with neutral Belgium.",
+      "Succession": "After surrender, play Free France. Liberation of Paris restores France and grants four resistance militia."
+    },
+    "surrender": "An enemy takes Paris or enemies hold all surrounding land. France surrenders only once."
+  },
+  "italy": {
+    "source": "Italy pp1–2 · RB §§4.7, 14.2",
+    "abilities": {
+      "Abyssinia": "Start at war. Take Abyssinia to win the campaign. Abyssinia wins if it takes Eritrea.",
+      "Expansion": "Annex Albania by moving a land unit into it. Italian troops next to neutral or British-controlled Iraq can bring it into Italy at the start of Production.",
+      "Air supply": "Completing Impero Italiano opens permanent supply links between airbases. Enemy fighters block the path."
+    },
+    "surrender": "Italy surrenders if an enemy holds Rome at the end of Italy’s turn."
+  },
+  "kmt": {
+    "source": "KMT pp1, 3 · RB §14.3",
+    "abilities": {
+      "Before 13 territorial IPP": "Stay in Chinese Home Country and adjacent seas. Deploy infantry and cavalry locally. On attack, regular infantry and cavalry retreat on a 10 or higher.",
+      "Burma Road": "From July 1938, war with Japan, KMT control of Yunnan and Allied control of Burma can open the road. Buy artillery and anti-aircraft units in Yunnan while open.",
+      "At 13 territorial IPP": "Choose a capital and optionally take a free factory. Low morale ends. Local production lasts through your turn if you become a major then."
+    },
+    "surrender": "The KMT surrenders when it holds no land."
+  },
+  "usa": {
+    "source": "USA pp1–2, 5 · RB §§5.1, 15.8",
+    "abilities": {
+      "10 IPP": "Research technology at major factories.",
+      "15 IPP": "Send eligible lend-lease. Aid to the KMT can open earlier after qualifying Soviet aid to the CCP.",
+      "35 IPP": "Move ships, ending beside US land. Limited Atlantic escort duty opens. Panama stays closed to US ships.",
+      "63 IPP": "Use Panama and declare war on eligible nations.",
+      "Monroe Doctrine": "Comintern forces in the Americas and adjacent waters can be attacked without a declaration. Axis incursions can trigger war.",
+      "Overlord": "From January 1943, invite eligible Commonwealth forces to a joint landing on German-held territory along the Atlantic. Use once.",
+      "I Want You!": "In the first Production phase at war with a major, infantry-class units cost 1 IPP less."
+    },
+    "surrender": "Enemies hold Washington, D.C., Chicago, New York and San Francisco at the end of the US turn."
+  },
+  "free_france": {
+    "source": "Free France p1 · RB §4.11",
+    "abilities": {
+      "Capital": "Choose one remaining territory as your capital. Receive lend-lease there. You cannot send aid or research.",
+      "Production": "No Home Country. Minor factories work without supply. Larger factories, major yards and capital ships are unavailable."
+    },
+    "surrender": "Free France never surrenders. Liberate Paris to restore France."
+  },
+  "vichy": {
+    "source": "Vichy p1 · RB §4.11",
+    "abilities": {
+      "Control": "Germany decides each turn whether Germany or Vichy receives Vichy income. Vichy can receive German aid but cannot send aid or research.",
+      "Production": "Place militia, Foreign Legion and facilities in eligible territories without a factory."
+    },
+    "surrender": "Liberating Paris ends Vichy and transfers its remaining territories and units to France."
+  }
+}

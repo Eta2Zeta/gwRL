@@ -11,6 +11,8 @@ export const hints={
 export const dateLabel=value=>(value%100===1?"January":"July")+" "+Math.floor(value/100);
 export const pretty=t=>String(t??"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 export const railName=id=>id==="separate"?"Australia":pretty(id);
+export const treatyName=id=>({molotov:"Molotov–Ribbentrop",nonaggression:"Japanese–Soviet non-aggression",
+    moscow:"Moscow peace",truce:"Chinese truce"})[id] || pretty(id);
 export const power=(m,k)=>m.participants[k]?.name || (k?pretty(k):"Unoccupied");
 export const zoneName=(m,k)=>m.zones[k]?.name ?? "";
 export const what=(m,k)=>m.units[k]?.name||m.facilities[k]?.name||m.tech[k]?.name||pretty(k);
@@ -203,8 +205,7 @@ export function describe(meta,state,action) {
         detail.push("Withdraw from "+fmt(start));
     }else if(k==="world_offer_pact" || k==="world_accept_pact" || k==="world_decline_pact" || k==="world_break_pact"){
         title=verb(k);
-        const name={molotov:"Molotov–Ribbentrop",nonaggression:"Japanese–Soviet non-aggression",moscow:"Moscow peace"}[p.treaty];
-        detail.push(name || pretty(p.treaty));
+        detail.push(treatyName(p.treaty));
         if(p.to)detail.push("To "+fmt(p.to));
         if(p.from)detail.push("From "+fmt(p.from));
         if(p.cost)cost=p.cost+" IPP";
