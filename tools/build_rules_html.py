@@ -153,12 +153,17 @@ def map_views(views, board, places, nodes):
 
 def developer_questions(entries, notes, output):
     """Keep the unsent drafts distinct from questions already discussed."""
-    questions = (ROOT / "docs/questions.md").read_text()
-    queue = re.findall(r"^- \[(Q-\d+) / (RCL-\d+)\]\(", questions, re.MULTILINE)
+    questions = (ROOT / "docs/questions.md").read_text().split("## Questions for the developers\n", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^- \[(Q-\d+) / (RCL-\d+)\]\([^)]+\) — (.+)$", questions, re.MULTILINE)
+    queue = [(q, k) for q, k, _ in rows]
     pending = {k for k, v in entries.items() if "Not yet sent." in v["source"]}
     if len(queue) != len(pending) or {k for _, k in queue} != pending or len({q for q, _ in queue}) != len(queue):
         raise ValueError("The developer list must name each unsent question once")
-    register = REGISTER.read_text()
+    followups = re.findall(r"^- \[(Q-\d+) · (RCL-\d+)\]\([^)]+\) — ([^\n]+)\n\n((?:  .+\n)+)", questions, re.MULTILINE)
+    later = {q: (issue, title, text) for q, issue, title, text in followups}
+    if len(later) != len(re.findall(r"^- \[Q-\d+ · RCL-", questions, re.MULTILINE)) or later.keys() & {q for q, _ in queue}:
+        raise ValueError("A developer follow-up is missing its example or has a repeated number")
+    bodies = dict(re.findall(r"^## (RCL-\d+): (.*?)(?=^## |\Z)", REGISTER.read_text(), re.MULTILINE | re.DOTALL))
     scenario = ROOT / "game_content/scenarios/world_1936"
     settings = json.loads((scenario / "rulings.json").read_text())
     places = json.loads((scenario / "positions.json").read_text())["positions"]
@@ -170,20 +175,28 @@ def developer_questions(entries, notes, output):
     def discussions(category):
         return [(k, k) for k, v in entries.items() if k not in pending and v["category"] == category]
 
+    adopted = [(k, k) for k, _ in discussions("project") if "**The question for the developers.**" in bodies[k]]
     cards, groups = [], []
-    for status, rows in [("Unsent", queue), ("Discussed · Open", discussions("unresolved")),
+    for status, rows in [("Unsent", queue), ("Unsent follow-ups", [(q, f[0]) for q, f in later.items()]),
+                         ("Project answer only", adopted), ("Discussed · Open", discussions("unresolved")),
                          ("Players answered", discussions("players"))]:
         options = []
         for qid, issue in rows:
             entry = entries[issue]
             note = notes[issue]
-            body = register.split("## " + issue + ": ", 1)[1].split("\n## ", 1)[0]
-            if issue in pending:
+            body = bodies[issue]
+            title = entry["title"]
+            if qid in later:
+                _, title, draft = later[qid]
+                entry["qid"] = qid
+            elif issue in pending:
                 match = re.search(r"\*\*Question:\*\* (.*?)\n\n\*\*Sources:\*\*", body, re.DOTALL)
                 if entry["category"] != "unresolved" or not match:
                     raise ValueError(f"{issue} needs an open question followed by its sources")
                 draft = match[1]
                 entry["qid"] = qid
+            elif entry["category"] == "project":
+                draft = body.split("**The question for the developers.** ", 1)[1].split("\n\n")[0]
             else:
                 case = re.search(r"\*\*Question:\*\* (.*?)\n\n", body, re.DOTALL)[1]
                 source = re.search(r"\*\*Sources:\*\* (.*?)\n\n", body, re.DOTALL)[1].split("; [RCL-")[0]
@@ -193,17 +206,21 @@ def developer_questions(entries, notes, output):
             defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'
                                for r in settings.values() if r["source"] == issue)
             answer = ""
-            if defaults:
+            if qid in later:
+                answer = '<p class="player-answer">The linked ruling covers the earlier question. This follow-up is open.</p>'
+            elif defaults:
                 answer = f'<div class="table-answer"><strong>World table default</strong><ul>{defaults}</ul></div>'
             elif entry["category"] == "unresolved":
                 raise ValueError(f"{issue} has no world table setting")
-            if entry["category"] == "players":
+            if qid not in later and entry["category"] == "players":
                 answer = f'<p class="player-answer"><b>Player interpretation</b> · {esc(note["body"])}</p>' + answer
-            options.append(f'<option value="{qid}">{qid} · {esc(entry["title"])}</option>')
+            if entry["category"] == "project":
+                answer = f'<p class="player-answer"><b>Project ruling</b> · {esc(note["body"])}</p>'
+            options.append(f'<option value="{qid}">{qid} · {esc(title)}</option>')
             link = f'#note-{issue}-{esc(note["section_ids"][0])}'
             views = map_views(note.get("map_views"), board, places, nodes)
             cards.append(f'''<article id="{qid}" class="question-card" data-issue="{issue}" hidden>
-              <h3>{esc(entry["title"])}</h3>
+              <h3>{esc(title)}</h3>
               <div class="draft">{paragraphs}</div>{views}{answer}
               <a href="{link}">Read {issue} beside the rule</a></article>''')
         if options:
@@ -212,7 +229,7 @@ def developer_questions(entries, notes, output):
         return ""
     return f'''<details id="developer-questions" data-board="{file_link(board["source"], output)}"
       data-width="{board["width"]}" data-height="{board["height"]}">
-      <summary>Questions for the developers <span>{len(queue)} unsent</span></summary>
+      <summary>Questions for the developers <span>{len(queue) + len(later)} unsent</span></summary>
       <div class="question-picker"><select aria-label="Choose a question">{"".join(groups)}</select>
         <button type="button" class="quiet-button" id="previous-question">Previous</button>
         <button type="button" class="quiet-button" id="next-question">Next</button></div>

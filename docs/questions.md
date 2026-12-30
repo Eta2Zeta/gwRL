@@ -683,6 +683,60 @@ keep games moving while the rules are open.
 - [Q-069 / RCL-140](../game_content/rules/clarifications.md#rcl-140-losing-pacific-expansion) — When does the USSR lose the Pacific Expansion point and movement bonuses?
 - [Q-070 / RCL-141](../game_content/rules/clarifications.md#rcl-141-dividing-the-italian-east-africa-award) — Can Italy split the two Militia awarded for Africa Orientale Italiana?
 
+### Unsent follow-ups
+
+These questions concern a part of an earlier discussion that remains open.
+The linked RCL records what was answered.
+
+- [Q-071 · RCL-024](../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller) — Screening for a controlled minor
+
+  Germany and Vichy are both at war with Free France. A German fleet clears
+  Free French ships from a sea zone. May Vichy then land its own troops
+  from that sea zone in the same turn? Germany sends no units ashore.
+  Does this count as attacking together under RB §7.1 p43, or are the
+  screening battle and the landing separate under §§9.4.2 p58 and 10.8.1 p70?
+
+- [Q-072 · RCL-028](../game_content/rules/clarifications.md#rcl-028-call-to-arms-winter-war-and-the-july-1939-limit-on-stage-iii) — An advance blocked until July 1939
+
+  Britain gets Call to Arms in January 1939. Two of the three listed
+  technologies are already at Stage II. Britain advances the third.
+  Since §8.2 p45 bars Stage III until July, is the unused advance lost
+  or saved until July? Does the same apply to the USSR’s Winter War
+  reward (RB §§15.5 p106 and 3.3 p23)?
+
+- [Q-073 · RCL-072](../game_content/rules/clarifications.md#rcl-072-lend-lease-for-a-nation-that-no-longer-exists) — An upgrade already delivered
+
+  Italy delivered a Militia upgrade to the Spanish Nationalists. It is
+  already in their Place Units box. Before they use it, they win the civil
+  war and later align with Germany. May Germany use the upgrade? What if
+  the Nationalists lose the war instead? RB §12.4 p80 covers delivery,
+  §4.6 p28 transfers units and land, and §14.1 p100 removes the losing
+  faction’s units. Which applies to an unspent upgrade?
+
+- [Q-074 · RCL-080](../game_content/rules/clarifications.md#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters) — A fighter and a ship in one sea zone
+
+  A screening force eliminates the defending fighter but an enemy destroyer
+  survives. Can the waiting bombers fly on to their target while the waiting
+  ships retreat? RB §9.4.2 p58 requires the sea force to clear surface
+  warships and aircraft. The air rule requires it to clear fighters. Which
+  test applies to the bombers after a mixed battle?
+
+- [Q-075 · RCL-100](../game_content/rules/clarifications.md#rcl-100-scrambled-units-whose-base-or-port-is-bombed-before-they-return) — When a scrambled fighter returns
+
+  A fighter scrambles to defend a fleet. The sea battle ends, then the
+  enemy captures the fighter’s original airbase in a second battle that
+  phase. Is the fighter already home when that battle starts (RB §10.10
+  p73), or does it wait until the end of the Combat Phase and then lose
+  its landing place (§10.4 p63)?
+
+- [Q-076 · RCL-115](../game_content/rules/clarifications.md#rcl-115-moves-in-the-combat-movement-phase-that-lead-to-no-combat) — A carrier sailing only to recover aircraft
+
+  A fighter can attack only if a friendly carrier sails to an empty sea zone
+  to recover it. No declaration of war or combat is possible there. Under the
+  proposed change to RB §9.1 p54, may that carrier still move during Combat
+  Movement to secure the landing spot required by §9.3 p55? Must the fighter
+  already be committed?
+
 ## Open elsewhere
 
 - [Already raised in Discord](../game_content/rules/html/index.html#RCL-049)

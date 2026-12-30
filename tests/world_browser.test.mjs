@@ -71,6 +71,16 @@ test("Review one unsent question offline, with the table choice kept out of the 
         }
     }
     assert(await queue.getByText("Next",{exact:true}).isDisabled());
+    await picker.selectOption("Q-072");
+    assert.match(await current.innerText(),/Call to Arms[\s\S]*Stage II[\s\S]*unused advance/);
+    assert.equal(await current.locator(".table-answer").count(),0);
+    await picker.selectOption("Q-073");
+    await queue.getByText("Copy question",{exact:true}).click();
+    const upgrade=await page.evaluate(()=>window.testCopy);
+    assert.match(upgrade,/Italy delivered a Militia upgrade/);
+    assert.doesNotMatch(upgrade,/linked ruling|Return pieces/);
+    await picker.selectOption("RCL-010");
+    assert.match(await current.innerText(),/Dadao[\s\S]*Project ruling/);
     await picker.selectOption("RCL-049");
     assert.match(await queue.locator("#draft-number").innerText(),/Discussed · Open/);
     assert.match(await current.innerText(),/Hong Kong/);

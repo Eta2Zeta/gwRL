@@ -9,9 +9,10 @@ to display the reader. The banner says which discussion has been read, and
 edition caveats stand beside the affected sources.
 
 Open [Questions for the developers](index.html#developer-questions) to review
-one case at a time. Unsent drafts come first. The picker also lists questions
-[already raised](index.html#RCL-049) and [answered only by players](index.html#RCL-080).
-**Copy question** leaves the table default and player opinions out. Nothing is sent.
+one case at a time. New cases and [follow-ups](index.html#Q-071) come first.
+The picker also lists [project rulings awaiting confirmation](index.html#RCL-010),
+[questions already raised](index.html#RCL-049) and [answers from players](index.html#RCL-080).
+**Copy question** leaves out defaults and opinions. Nothing is sent.
 
 Choose **Show on map** to see the places in a question. **Tile outlines**
 lets you compare the trace with the printed board. Without the local board
@@ -19,8 +20,9 @@ image, the outlines and key still work. The optional `map_views` in a note
 names each view and its [tile IDs](../../maps/gw36_outlines.json).
 
 The reader takes the [unsent list](../../../docs/questions.md#questions-for-the-developers)
-from the questions page, the text between **Question** and **Sources** from
-each register entry and the defaults from the
+and follow-up examples from the questions page. The other drafts come from
+the register. A new entry’s draft runs from **Question** to **Sources**.
+The defaults come from the
 [world scenario](../../scenarios/world_1936/rulings.json). Rebuild it after
 changing any of these or an annotation.
 
