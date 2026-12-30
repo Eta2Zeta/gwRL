@@ -294,6 +294,7 @@ const decisions={
     air_landing:"Land aircraft",air_scramble:"Scramble aircraft?",air_ground_or_defend:"Commit aircraft?",
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
     naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
+    world_objective_award:"Place an objective bonus",
     naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
     naval_entry_intent:"Declare war on entry?",naval_entry_response:"React to fleet entry",
     naval_screening_continuation:"Continue sailing?",politics_declaration_priority:"Declare first?",
@@ -307,6 +308,7 @@ function decisionHint(prompt) {
     if (prompt.endsWith("_casualty")) return orders.some(o=>o.action.params.targeted)?
         "Target selection. Choose which enemy unit takes the hit.":"Choose which unit takes this hit.";
     return ({
+        world_objective_award:"Choose where to put the new pieces. Each bonus can be taken once.",
         naval_force_selection:"Add ships, then choose a route. You can still cancel.",
         naval_screening_force:"Only the selected ships fight. The rest wait for the sea to clear.",
         land_port_crew:"A lost militia leaves the ship in port until its crew is replaced.",

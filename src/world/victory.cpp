@@ -274,15 +274,15 @@ bool buildingAt(const State& s,ZoneId z,FacilityTypeId type,const Id& border={})
     return false;
 }
 
-void awards(const State& s,std::vector<Action>& out,const Id& name,const Id& piece,const std::vector<Id>& locations,
+void awards(const State& s,std::vector<Action>& out,const Id& who,const Id& name,const Id& piece,const std::vector<Id>& locations,
             bool annual=false,bool own=true) {
-    const Id who=slot(s);
     if (annual ? done(s,"award:"+name) : get(s,"award:"+name)) return;
     auto type=buildTypeNumber(s,piece);
     for (const auto& target:locations) {
         auto z=zone(s,target);
         if (own && !owns(s,who,target)) continue;
-        O p{{"objective",name},{"type",piece},{"zone",target},{"annual",annual}};
+        const int count=(name=="East Africa militia" || name=="European Buffer Zone infantry")?2:1;
+        O p{{"objective",name},{"type",piece},{"zone",target},{"annual",annual},{"count",num(count)}};
         if (type.isFacility()) {
             auto facility=type.facility();
             if (piece=="airbase" && (buildingAt(s,z,facility) || std::any_of(s.construction.begin(),
@@ -315,6 +315,46 @@ void awards(const State& s,std::vector<Action>& out,const Id& name,const Id& pie
             }
         }
         out.push_back(choice(s,who,"place_award",p));
+    }
+}
+
+void oneTimeAwards(const State& s,std::vector<Action>& out,const Id& who) {
+    const auto n=nation(s,who);
+    if (who=="germany" && get(s,"permanent:lebensraum") && get(s,"lebensraum_factories")<2)
+        awards(s,out,who,"Lebensraum "+std::to_string(1+get(s,"lebensraum_factories")),
+               "minor_factory",sovietCities(s,"germany"));
+    if (who=="japan" && get(s,"earned:Asia for Asians")) {
+        awards(s,out,who,"Asia for Asians factory","minor_factory",indochina);
+        awards(s,out,who,"Asia for Asians base","airbase",indochina);
+    }
+    if (who=="italy") {
+        if (get(s,"italian_air_supply")) {
+            std::vector<Id> cities;
+            for (auto z:possessedLand(s,n)) if(mapNode(s,z).require("is_city").asBool())cities.push_back(zoneName(s,z));
+            awards(s,out,who,"Impero Italiano","airbase",cities);
+        }
+        if (get(s,"earned:Africa Orientale Italiana")) {
+            if (option(s,"east_africa_militia").asString()=="together")
+                awards(s,out,who,"East Africa militia","militia",eastAfrica);
+            else
+                for (const auto key:{"East Africa militia 1","East Africa militia 2"})
+                    awards(s,out,who,key,"militia",eastAfrica);
+            awards(s,out,who,"East Africa airbase","airbase",eastAfrica);
+            awards(s,out,who,"East Africa factory","minor_factory",eastAfrica);
+        }
+    }
+    if (who=="great_britain" && (get(s,"african_rail") || get(s,"earned:African Colonialism"))) {
+        std::vector<Id> africa;
+        for (auto& [z,t]:s.territories) {
+            if (!t.possessor || !commonwealth(s,*t.possessor)) continue;
+            const auto& r=s.definition->geography.require("rail_geography").require("memberships").require(zoneName(s,z));
+            if (r.isString() && r.asString()=="africa") africa.push_back(zoneName(s,z));
+        }
+        awards(s,out,who,"African Colonialism","airbase",africa,false,false);
+    }
+    if (who=="ussr" && get(s,"permanent:europe")) {
+        awards(s,out,who,"European Buffer Zone fortification","fortification",{"land_pol_warsaw"});
+        awards(s,out,who,"European Buffer Zone infantry","infantry",{"land_rom_central_romania"});
     }
 }
 
@@ -374,57 +414,32 @@ void awardActions(const State& s,std::vector<Action>& out) {
                     out.push_back(choice(s,who,"place_in_britain",{{"project",id},{"facility",fid},{"zone",zoneName(s,f.zone)}}));
         }
     }
-    if (who=="germany") {
-        if (get(s,"atlantic_wall"))
-            for (auto piece:{"coastal_artillery","fortification"}) awards(s,out,"Atlantic Wall",piece,atlantic,true);
-        if (get(s,"permanent:lebensraum") && get(s,"lebensraum_factories")<2)
-            awards(s,out,"Lebensraum "+std::to_string(1+get(s,"lebensraum_factories")),
-                   "minor_factory",sovietCities(s,"germany"));
-    }
-    if (who=="japan") {
-        if (holds(s,who,pacific))
-            for (auto piece:{"coastal_artillery","fortification"}) awards(s,out,"Pacific Buffer Zone",piece,pacific,true);
-        if (get(s,"earned:Asia for Asians") || holds(s,who,indochina)) {
-            awards(s,out,"Asia for Asians factory","minor_factory",indochina);
-            awards(s,out,"Asia for Asians base","airbase",indochina);
-        }
-    }
-    if (who=="italy") {
-        if (get(s,"italian_air_supply")) {
-            std::vector<Id> cities;
-            for (auto z:possessedLand(s,n)) if(mapNode(s,z).require("is_city").asBool())cities.push_back(zoneName(s,z));
-            awards(s,out,"Impero Italiano","airbase",cities);
-        }
-        if (get(s,"earned:Africa Orientale Italiana") || holds(s,"italy",eastAfrica)) {
-            awards(s,out,"East Africa infantry","militia",eastAfrica);
-            awards(s,out,"East Africa airbase","airbase",eastAfrica);
-            awards(s,out,"East Africa factory","minor_factory",eastAfrica);
-        }
-    }
-    if (who=="great_britain" && (get(s,"african_rail") || get(s,"earned:African Colonialism"))) {
-        std::vector<Id> africa;
-        for (auto& [z,t]:s.territories) {
-            if (!t.possessor || !commonwealth(s,*t.possessor)) continue;
-            const auto& r=s.definition->geography.require("rail_geography").require("memberships").require(zoneName(s,z));
-            if (r.isString() && r.asString()=="africa") africa.push_back(zoneName(s,z));
-        }
-        awards(s,out,"African Colonialism","airbase",africa,false,false);
-    }
+    if (who=="germany" && get(s,"atlantic_wall"))
+        for (auto piece:{"coastal_artillery","fortification"}) awards(s,out,who,"Atlantic Wall",piece,atlantic,true);
+    if (who=="japan" && holds(s,who,pacific))
+        for (auto piece:{"coastal_artillery","fortification"}) awards(s,out,who,"Pacific Buffer Zone",piece,pacific,true);
     if (who=="france" && (option(s,"world_power").asString()=="war" || owns(s,"france","land_fra_paris")) &&
         fighting(s,"france","axis")) {
         std::vector<Id> zones;
         for (auto z:possessedLand(s,n))
             if (heldSinceTurnStart(s,n,z,false) && effectiveTerritorialIpp(s,z)>0) zones.push_back(zoneName(s,z));
-        awards(s,out,"A World Power","foreign_legion",zones,true);
+        awards(s,out,who,"A World Power","foreign_legion",zones,true);
     }
-    if (who=="ussr" && get(s,"permanent:europe")) {
-        awards(s,out,"European Buffer Zone fortification","fortification",{"land_pol_warsaw"});
-        awards(s,out,"European Buffer Zone infantry","infantry",{"land_rom_central_romania"});
-    }
+    if (option(s,"award_timing").asString()=="placement") oneTimeAwards(s,out,who);
 }
 
 void grantAwards(State& s) {
-    if (s.clock.incomeCollected) return;
+    if (s.clock.incomeCollected || s.chance || !s.decisions.empty()) return;
+    if (option(s,"award_timing").asString()=="immediate") {
+        for (const Id who:{"germany","japan","italy","great_britain","ussr"}) {
+            if (!active(s,who)) continue;
+            std::vector<Action> options;
+            oneTimeAwards(s,options,who);
+            if (options.empty()) continue;
+            offer(s,who,"objective_award",std::move(options));
+            return;
+        }
+    }
     if (owns(s,"ussr","land_fin_helsinki") && once(s,"winter_awarded")) s.world["winter_tech"]=num(2);
     if (get(s,"winter_tech")>0) {
         bonusTechnology(s,"ussr","winter_tech",{"advanced_artillery","advanced_mechanized_infantry","heavy_armor"});
@@ -480,6 +495,7 @@ bool awardChoice(State& s,const Action& a) {
         request.dice.push_back(DieSpec{12,0,{},0});
         s.chance=std::move(request);
     } else if (a.kind=="world_place_award") {
+        if (a.decision) release(s,a);
         const Id key=field(a,"objective"), piece=field(a,"type");
         if (a.parameters.require("annual").asBool()) used(s,"award:"+key);
         else s.world["award:"+key]=num(1);
@@ -488,7 +504,7 @@ bool awardChoice(State& s,const Action& a) {
             s.world["lebensraum:"+field(a,"zone")]=num(1);
         }
         const auto z=zone(s,field(a,"zone"));
-        const int count=(key=="East Africa infantry" || key=="European Buffer Zone infantry")?2:1;
+        const int count=a.parameters.require("count").asInt();
         const auto prefix=unique(s,"award");
         const auto pieceOwner=key=="African Colonialism"?s.territories.at(z).possessor.value_or(n):n;
         putPieces(s,pieceOwner,z,V(O{{piece,num(count)}}),prefix);

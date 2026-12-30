@@ -1,4 +1,4 @@
-#include "game/world.hpp"
+#include "world_helpers.hpp"
 
 #include "game/catalog.hpp"
 #include "game/economy.hpp"
@@ -12,13 +12,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace game::campaign;
-using namespace game::campaign::world;
-const auto directory = std::filesystem::path(GWRL_SOURCE_DIR) / "game_content/scenarios/world_1936";
+using namespace world_test;
 
-void check(bool valid, const std::string& explanation) {
-    if (!valid) throw std::runtime_error(explanation);
-}
 void setupAndRestore(const State& s) {
     check(s.definition->geography.require("nodes").asObject().size()==539 && s.territories.size()==381,
           "World scenario must use the full map");
@@ -77,58 +72,6 @@ void riverChoice(State s, bool continuous) {
           "Single river link rejected");
 }
 
-Action matching(const std::vector<Action>& menu, const Id& kind, const Id& who="", const O& params={}) {
-    for (const auto& a:menu) {
-        if (a.kind!=kind || (!who.empty() && a.nation!=who)) continue;
-        bool ok=true;
-        for(const auto& [k,v]:params)
-            if (!a.parameters.find(k) || canonicalJson(a.parameters.require(k))!=canonicalJson(v)) ok=false;
-        if (ok) return a;
-    }
-    throw std::runtime_error("No "+who+" "+kind+" "+canonicalJson(V(params)));
-}
-
-void play(Engine& e,const Id& kind,const Id& who="",const O& params={}) {
-    try {
-        e.step(matching(*e.legalActionMenu(),kind,who,params));
-    } catch(const std::exception& error) {
-        const auto& s=e.state();
-        throw std::runtime_error(s.currentNationName()+" "+toString(s.clock.phase)+" "+
-            (s.chance ? s.chance->purpose : !s.decisions.empty() ? s.decisions.back().kind : "")+" "+error.what());
-    }
-}
-void interrupt(Engine& e,const Id& kind,const Id& who,const O& params={}) {
-    e.interrupt(matching(*e.legalInterruptMenu(),kind,who,params));
-}
-void moveClock(State& s,int r,int turn,Phase phase=Phase::Production) {
-    s.clock.roundIndex=s.clock.completedRounds=r;
-    s.clock.nationIndex=turn;
-    s.clock.phase=phase;
-    s.clock.playerTurnSerial=r*9+turn;
-    for (int i=0;i<9;++i) s.completedTurns[s.definition->turnNations.at(i)]=r+(i<turn);
-    s.captureTurnStart();
-}
-
-Id addUnit(State& s,const Id& who,const Id& type,const Id& where,const Id& prefix) {
-    putPieces(s,nationNumber(s,who),zoneNumber(s,where),V(O{{type,num(1)}}),prefix);
-    for(auto& [id,u]:s.units) if (id.starts_with(prefix+"_")) {
-        u.turnFlags.clear();
-        u.movementRemaining=u.movementAllowance;
-        return id;
-    }
-    throw std::runtime_error("Missing test piece "+prefix);
-}
-
-void conflict(State& s,const Id& a,const Id& b) {
-    const auto n=nationNumber(s,a),m=nationNumber(s,b);
-    s.nations.at(n).atWarWith.insert(m);
-    s.nations.at(m).atWarWith.insert(n);
-}
-bool offered(const Engine& e,const Id& kind,const Id& id="") {
-    for (const auto& a:*e.legalActionMenu()) if (a.kind==kind &&
-        (id.empty() || (a.parameters.find("unit") && a.parameters.require("unit").asString()==id))) return true;
-    return false;
-}
 void sail(Engine& e,const Id& ship,const A& path) {
     play(e,"naval_start_move","",{{"unit",ship}});
     for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
@@ -1851,6 +1794,7 @@ void victoryRules(State s,bool alternate) {
         check(c.require("points").asInt()==0 && c.require("destroyed").asBool(),"Ruined victory city scored a point");
     check(objective(s,"germany","Lebensraum","points")==2,"Destroyed Soviet city lost strategic value");
     Engine factories(s,rules,4);
+    check((!factories.state().decisions.empty())!=alternate,"Expected an immediate factory decision");
     check(offered(factories,"world_place_award")!=alternate,"Second factory in an occupied Soviet city");
     if (!alternate) {
         play(factories,"world_place_award","germany",{{"zone","land_usr_stalingrad"}});
@@ -1858,6 +1802,7 @@ void victoryRules(State s,bool alternate) {
             check(a.parameters.require("zone").asString()!="land_usr_stalingrad","Two bonus factories in one city");
         play(factories,"world_place_award","germany");
         check(!offered(factories,"world_place_award"),"Extra factory award");
+        s=factories.state();
     }
     place("land_usr_kiev","ussr");
     rules->settle(s);

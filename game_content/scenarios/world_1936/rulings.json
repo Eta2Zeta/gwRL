@@ -531,5 +531,25 @@
       "opponent": "Keep until an enemy alliance holds all Manchukuo",
       "hold": "Require all territories continuously"
     }
+  },
+  "award_timing": {
+    "group": "Victory",
+    "label": "One-time facilities and troops from territorial objectives",
+    "source": "RB §3.3 pp20–24, RCL-110",
+    "default": "immediate",
+    "options": {
+      "immediate": "Choose eligible sites after resolving the action",
+      "placement": "Wait for the nation’s Place Units phase"
+    }
+  },
+  "east_africa_militia": {
+    "group": "Victory",
+    "label": "Italy’s two East Africa militia",
+    "source": "RB §3.3 p22",
+    "default": "separate",
+    "options": {
+      "separate": "Choose a site for each militia",
+      "together": "Place both in one territory"
+    }
   }
 }

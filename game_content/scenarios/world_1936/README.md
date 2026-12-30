@@ -287,7 +287,11 @@ start a war (RB §15.5 p106).
 from scoring points. Each alliance’s total includes the victory cities and
 objectives of its active nations at war with a major power (RB §§3.1–3.3
 pp20–24). Destroyed cities still count for objectives but score no city
-points (RB §10.6.2 p67). Germany may add a factory to an industrial city,
+points (RB §10.6.2 p67). Each turn’s recurring pieces go in Place Units.
+By default, a one-time territorial award prompts for its sites once
+the action and its battles resolve. Hosts can move those choices to
+Place Units or keep Italy’s two East Africa militia together.
+Germany may add a factory to an industrial city,
 with each bonus factory in a different city (RB pp21, 93). Technological
 Supremacy awards use no production capacity (RCL-110).
 

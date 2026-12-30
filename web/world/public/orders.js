@@ -198,6 +198,10 @@ export function describe(meta,state,action) {
     }else if(k==="world_include_in_shipment"){
         title="Add "+what(meta,project?.type)+" to shipment";
         detail.push(fmt(p.zone),String(p.count)+" already selected");
+    }else if(k==="world_place_award"){
+        title="Place "+(p.count>1?p.count+" × ":"")+what(meta,p.type)+" in "+fmt(p.zone);
+        detail.push(p.objective,p.annual?"Per turn":"Once per game");
+        if(p.border)detail.push("Facing "+fmt(p.border));
     }else if(k==="world_dispatch_shipment"){
         title="Send "+p.count+(p.count===1?" unit":" units");
         detail.push(fmt(p.facility));
