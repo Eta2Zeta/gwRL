@@ -710,6 +710,53 @@ function referenceBook(){
     search.focus();
 }
 
+// A preview is a single engine action on a copy, stopped before the first
+// die roll or response. Other players can still change the position.
+const previewOrders=new Set(["politics_declare_war","politics_priority_declare","politics_priority_decline",
+    "naval_entry_declare","naval_entry_defender_declare","naval_entry_peaceful","world_annex",
+    "world_break_pact","air_assault","air_bomb","air_rocket_attack","air_artillery_city_bomb","air_blitz",
+    "air_ground_attack","naval_declare_assault","naval_route","naval_port_attack","land_declare_attrition",
+    "world_special_sailing","world_accept_pact","world_vichy_income","world_moscow_treaty"]);
+async function showConsequences(order,revision,box,ok) {
+    const {index}=order.action;
+    box.dataset.index=index;
+    ok.disabled=true;
+    empty(box,small("Checking immediate effects…"));
+    const current=()=>$("dialog").open && box.isConnected && box.dataset.index===String(index) && revision===record?.revision;
+    try {
+        const result=await api("preview",{revision,index});
+        if(!current())return;
+        const {wars,payments,rolls,responder,decision}=result;
+        const signed=n=>(n>0?"+":"")+n;
+        const rows=[];
+        if(wars.length){
+            rows.push(el("b","","War begins on confirmation"));
+            for(const w of wars)rows.push(line(nationName(w.nation),"vs "+w.enemies.map(nationName).join(", ")));
+        }
+        for(const {nation,cash,production} of payments){
+            const values=[cash?"Treasury "+signed(cash):"",production?"Production "+signed(production):""].filter(Boolean);
+            rows.push(line(nationName(nation),values.join(" · ")+" IPP"));
+        }
+        for(const roll of rolls)rows.push(line(nationName(roll.nation)+" income",roll.dice+"D"+roll.sides));
+        if(decision==="politics_declaration_priority")
+            rows.push(el("p","",nationName(responder)+" gets a chance to declare first. The war is still pending."));
+        if(rows.length) {
+            box.className="note preview"+(wars.length?" war":"");
+            rows.push(small("Immediate effects of the first order. Dice and responses follow confirmation."));
+        } else box.className="";
+        empty(box,...rows);
+        ok.classList.toggle("danger",wars.length>0||ok.dataset.danger==="true");
+        ok.classList.toggle("primary",!ok.classList.contains("danger"));
+        ok.textContent=wars.length?"Confirm war":"Confirm";
+        ok.disabled=false;
+    } catch(e) {
+        if(!current())return;
+        box.className="note preview";
+        empty(box,text(e.message),button("Retry",()=>showConsequences(order,revision,box,ok)));
+        if(e.status===409)try{await refresh();}catch{/* The status poll will retry. */}
+    }
+}
+
 function confirmOrder(order,all=[order]) {
     if(pending)return;
     const {action:a}=order;
@@ -746,17 +793,12 @@ function confirmOrder(order,all=[order]) {
     }
     if(order.cost){total();parts.push(price);}
     if(["movement_route","naval_declare_assault","air_assault"].includes(a.kind)) {
-        const actor=snap.units[a.params.unit||a.params.transport]?.owner || a.nation;
-        const owner=snap.land[order.end]?.owner;
         const target=meta.zones[order.end];
         const from=order.route.at(-2);
         const crossing=meta.zones[from]?.neighbors.find(n=>n[0]===order.end);
-        if(owner && owner!==actor && !snap.nations[actor].friends.includes(owner) &&
-             !snap.nations[actor].enemies.includes(owner) && a.params.combat!==false)
-            parts.push(el("div","note","This move may start a war with "+nationName(owner)+"."));
         if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
     }
-    if (declaration)parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
+    const preview=previewOrders.has(a.kind) || (a.kind==="movement_route" && a.params.combat)?el("div"):null;
     if (a.kind==="economy_finish_research"){
         const remaining=snap.nations[a.nation].research;
         parts.push(el("p","muted",remaining?"You will give up "+remaining+" unused factory roll"+(remaining===1?"":"s")+
@@ -773,13 +815,18 @@ function confirmOrder(order,all=[order]) {
             const facts=item?["Move "+item.move,item.damage?"damage "+item.damage:null,item.cargo?.length?"carrying "+item.cargo.length:null].filter(Boolean):[];
             return [i,"Option "+(i+1)+" · "+(facts.join(", ")||String(id||"").split("_").slice(-2).join(" "))];
         }));
-        parts.push(label("Choose one",select(options,0,i=>{chosen=all[+i];},"Choose a piece")));
+        parts.push(label("Choose one",select(options,0,i=>{
+            chosen=all[+i];
+            if(preview)showConsequences(chosen,revision,preview,ok);
+        },"Choose a piece")));
     }
     const revision=record.revision;
     const ok=button(phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
         irreversible?"danger":"primary");
-    parts.push(el("div","dialogActions",button("Cancel",closeDialog),ok));
+    ok.dataset.danger=String(irreversible);
+    parts.push(preview,el("div","dialogActions",button("Cancel",closeDialog),ok));
     dialog(...parts);
+    if(preview)showConsequences(chosen,revision,preview,ok);
 }
 async function submit(order,revision,control,quantity) {
     if(pending)return;

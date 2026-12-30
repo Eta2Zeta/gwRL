@@ -316,12 +316,28 @@ export class Room {
         return result;
     }
 
-    async manual(auth, {revision, index, quantity=1}) {
+    choice(auth,{revision,index}) {
         const seat=this.authenticate(auth);
         requireThat(seat,403,"Sign in with a player invitation.");
         requireThat(revision===this.revision,409,"The position has changed. Review the latest turn.");
         const action=this.offers?.get(seat)?.get(index);
         requireThat(action,403,"No such action for this seat.");
+        return {seat,action};
+    }
+
+    async preview(auth,params) {
+        const {action}=this.choice(auth,params);
+        if(this.engine.dead)await this.recover();
+        try {
+            return await this.engine.request({op:"preview",key:this.position.snapshot.key,id:action.id,
+                interrupt:action.interrupt,nation:action.nation});
+        } catch {
+            throw new RoomError(422,"Preview unavailable. Review the latest position.");
+        }
+    }
+
+    async manual(auth, {revision, index, quantity=1}) {
+        const {seat,action}=this.choice(auth,{revision,index});
         const start=this.position.snapshot;
         requireThat(Number.isInteger(quantity) && quantity>0 && quantity<=64,400,"Invalid quantity.");
         if (quantity===1) return this.record(seat,action);

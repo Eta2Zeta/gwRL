@@ -191,6 +191,10 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await a.keyboard.press("Escape");
     await pick(dx,dy);
     await a.locator("#dialog h2").filter({hasText:"Infantry → West Poland"}).waitFor();
+    await a.locator("dialog .preview.war").filter({hasText:"Poland"}).waitFor();
+    assert.match(await a.locator("dialog").innerText(),/2D12/);
+    assert(await a.getByRole("button",{name:"Confirm war"}).isEnabled());
+    await photo(a,"declaration");
     assert.equal(app.room.revision,7);
     await click(a,"Cancel");
     await a.getByLabel("Filter orders").fill("West Poland");

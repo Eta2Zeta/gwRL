@@ -350,6 +350,40 @@ std::uint64_t seedOf(const V& input) {
     return n;
 }
 
+// Stop at the next chance node or response. Never reveal a die face, a
+// proposed response menu, a private key or any part of the random stream.
+V preview(const State& before,const State& after) {
+    A wars,payments,rolls;
+    for (const auto& [id,n]:after.nations) {
+        if (!before.nations.contains(id)) continue;
+        const auto& old=before.nations.at(id);
+        const auto& who=nationName(after,id);
+        A enemies;
+        for (const auto enemy:n.atWarWith) {
+            if (old.atWarWith.contains(enemy) || id>=enemy) continue;
+            enemies.push_back(nationName(after,enemy));
+        }
+        if (!enemies.empty())wars.emplace_back(O{{"nation",who},{"enemies",std::move(enemies)}});
+        if (!n.treasury || !old.treasury)continue;
+        O bill{{"nation",who}};
+        if (*n.treasury!=*old.treasury)bill["cash"]=num(*n.treasury-*old.treasury);
+        const int growth=income(after,who)-income(before,who);
+        if (growth)bill["production"]=num(growth);
+        if (bill.size()>1)payments.emplace_back(std::move(bill));
+    }
+    if (after.chance && after.chance->purpose=="world_income")
+        rolls.emplace_back(O{{"nation",after.chance->nation},{"dice",num(static_cast<int>(after.chance->dice.size()))},
+                             {"sides",num(after.chance->dice.front().sides)}});
+    if (after.world.contains("increases"))
+        for (const auto& r:after.world.at("increases").asArray())rolls.push_back(r);
+    O result{{"wars",std::move(wars)},{"payments",std::move(payments)},{"rolls",std::move(rolls)}};
+    if (!after.decisions.empty()) {
+        result["decision"]=after.decisions.back().kind;
+        result["responder"]=after.decisions.back().nation;
+    }
+    return result;
+}
+
 V transact(std::optional<Engine>& current,const std::filesystem::path& folder,const V& input) {
     const auto& op=input.require("op").asString();
     if (op=="open") {
@@ -372,7 +406,7 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
         return result;
     }
     if (op=="read") return response(*current,{});
-    if (op!="select") throw std::runtime_error("Unknown command");
+    if (op!="select" && op!="preview") throw std::runtime_error("Unknown command");
     if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale order");
     const auto interrupts=input.require("interrupt").asBool();
     const auto& id=input.require("id").asString();
@@ -382,6 +416,7 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
     if (item->nation!=input.require("nation").asString()) throw std::runtime_error("Nation mismatch");
     auto next=current->clone();
     if (interrupts) next.interrupt(*item); else next.step(*item);
+    if (op=="preview") return preview(current->state(),next.state());
     auto result=response(next,{});
     current=std::move(next);
     return result;

@@ -57,7 +57,10 @@ the world graph.
 Select a zone, search by name or sea number with **/**, or select a unit stack
 to see its orders. Select a green destination to review a move or compare
 routes. The map wraps east to west. Hover over an order to preview
-its route. Select it to see the details, then confirm. **Quantity** repeats
+its route. Select it to see details, then confirm. Before an attack,
+check which wars start immediately, who pays and which income rolls
+follow. The preview stops before dice or another player’s reply.
+**Quantity** repeats
 matching purchases, placements, moves and fleet selections. Each order
 is checked and saved separately. A roll, new war, new decision or loss of
 eligibility stops the sequence. The panel names the

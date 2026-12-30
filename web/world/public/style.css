@@ -125,6 +125,8 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 .outcomes details{margin-top:5px}
 .event .dice,.dice{display:inline-block;background:#e7eddf;border:1px solid #c9d5be;padding:3px 7px;margin:3px 3px 0 0;border-radius:4px;color:var(--ink);font-weight:650}
 .note{font-size:13px;padding:12px;border-radius:7px;background:#e5eee5;color:#26554e;margin-bottom:10px}
+.preview{margin-top:12px}.preview.war{background:#f7e4dc;color:#753522}.preview.war small{color:#764c41}
+.preview small{display:block;margin-top:7px}
 .badge.met{background:#dcece2;color:#115043}
 .objectiveBonus{margin:16px 0;padding:12px 14px;border-radius:7px;background:#f5e9ce}
 .objectiveBonus p{margin:3px 0 0}

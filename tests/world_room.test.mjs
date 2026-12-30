@@ -185,6 +185,14 @@ test("Only player invitations reach the public origin and a seat is claimed once
     const order={revision:view.data.revision,index:research.index};
     assert.equal((await call(local,"/api/order",other.data.key,order,playerRoute)).status,403);
     assert.equal((await call(local,"/api/order",admin,order)).status,403);
+    assert.equal((await call(local,"/api/preview",admin,order)).status,403);
+    const quote=async a=>(await call(local,"/api/preview",first,{revision:1,index:a.index},playerRoute)).data;
+    const war=await quote(view.data.offers.find(a=>a.kind==="politics_declare_war" && a.params.target==="great_britain"));
+    assert.equal(war.wars.flatMap(w=>w.enemies).length,3);
+    assert(war.payments.some(p=>p.nation==="usa" && p.production===5));
+    assert(war.payments.some(p=>p.nation==="great_britain" && p.production===14));
+    const purchase=await quote(view.data.offers.find(a=>a.kind==="economy_purchase" && a.type==="infantry" && !a.fromType));
+    assert.deepEqual(purchase.payments,[{nation:"germany",cash:-3}]);
     const replies=await Promise.all([1,2].map(()=>call(local,"/api/order",first,order,playerRoute)));
     assert.deepEqual(replies.map(x=>x.status).sort(),[200,409]);
     const die=replies.find(x=>x.status===200).data.events[0];
@@ -233,7 +241,21 @@ test("Quantities recheck each piece, bill and seat and stop for war or dice",opt
         a.params.path.at(-1)==="land_pol_west_poland" && state().snapshot.units[a.params.unit].type==="infantry");
     const eastern=attack("land_ger_eastern_germany");
     assert.equal((await order(eastern,3)).status,400);
+    const preview=(revision,auth=first)=>call(local,"/api/preview",auth,{revision,index:eastern.index});
+    const saved=await room.engine.request({op:"save"});
+    assert.equal((await preview(7,second)).status,403);
+    assert.equal((await preview(6)).status,409);
+    const check=await preview(7);
+    assert.equal(check.status,200);
+    const pairs=check.data.wars.flatMap(w=>w.enemies.map(n=>[w.nation,n].sort()));
+    assert(pairs.some(p=>p.join(" ")==="germany poland"));
+    assert.deepEqual(check.data.rolls.map(d=>[d.nation,d.dice,d.sides]),[["great_britain",2,12],["france",2,12]]);
+    assert(!/faces|random|secret|options/.test(JSON.stringify(check.data)));
+    assert.deepEqual(await preview(7),check);
+    assert.deepEqual(await room.engine.request({op:"save"}),saved);
+    assert.equal(room.journal().length,6);
     const partial=await order(eastern,2);
+    assert.equal((await preview(7)).status,409);
     assert.equal(partial.data.completed,1);
     assert(partial.data.events.some(e=>e.purpose==="world_income"));
     assert(state().snapshot.nations.germany.enemies.includes("poland"));
@@ -478,6 +500,10 @@ test("Treaty consent crosses seats. Restart restores both players and their exac
     const interrupt=room.state(2).offers.find(a=>a.kind==="politics_declare_war" &&
         a.nation==="ccp" && a.params.target==="japan");
     assert(interrupt);
+    const forecast=await room.preview(keys[2],{revision:room.revision,index:interrupt.index});
+    assert.equal(forecast.decision,"politics_declaration_priority");
+    assert.equal(forecast.responder,"germany");
+    assert(!forecast.wars.length);
     await room.select(keys[2],{revision:room.revision,index:interrupt.index});
     const answers=new Set();
     while(room.state(0).snapshot.prompt==="politics_declaration_priority"){
