@@ -57,6 +57,58 @@ void carriers(State s,bool sailIn,bool fly) {
     }
 }
 
+void coastalEntry(State s,bool declare) {
+    const Id from="sea_i12",to="sea_p50";
+    const auto japan=nationNumber(s,"japan"),uk=nationNumber(s,"great_britain"),fec=nationNumber(s,"fec");
+    std::set<Id> present;
+    for (const auto& [id,u]:s.units) if (u.zone==zoneNumber(s,to)) present.insert(id);
+    removePoliticalUnits(s,present);
+    const auto hull=addUnit(s,"japan","destroyer",from,"crossing");
+    const auto submarine=addUnit(s,"japan","submarine",from,"silent");
+    s.world["income:great_britain"]=num(25);
+    s.world["aggression:japan"]=num(1);
+    moveClock(s,5,3,Phase::NonCombatMovement);
+    const auto path=zoneNumbers(s,{from,to});
+    check(!validateNavalRoute(s,{{hull},path,false}).allowed,"Forgot the battery without a fleet");
+    check(validateNavalRoute(s,{{submarine},path,false}).allowed,"Battery blocked a submarine");
+    s.clock.phase=Phase::CombatMovement;
+    Engine before(s,worldRules(),9);
+    sail(before,hull,{from,to});
+    check(before.state().units.at(hull).zone==path[0],"Crossed before asking the moving side");
+    play(before,"naval_entry_peaceful","japan");
+    auto e=Engine::restore(s.definition,worldRules(),before.serialize(false));
+    check(e.state().decisions.back().nation=="great_britain","Commonwealth declaration sent to FEC");
+    if (!declare) {
+        play(e,"naval_entry_neutral","great_britain");
+        check(e.state().units.at(hull).zone==path[1] && e.state().battles.empty() && !e.state().chance &&
+            e.state().decisions.empty(),"Neutral battery fired anyway");
+        return;
+    }
+    play(e,"naval_entry_defender_declare","great_britain");
+    while (e.state().chance) e.resolveChance();
+    check(e.state().nations.at(japan).atWarWith.contains(uk) && e.state().nations.at(japan).atWarWith.contains(fec),
+        "War did not reach the battery owner");
+    play(e,"world_coastal_fire","fec",{{"unit",hull}});
+    e.setDiceTapeForTesting({3});
+    e.resolveChance();
+    check(!e.state().units.contains(hull) && e.state().battles.empty(),"A sunk destroyer kept moving");
+}
+
+void optionalSailing(State s,bool restricted) {
+    const auto ship=addUnit(s,"germany","destroyer",origin,"bow");
+    const auto carrier=addUnit(s,"germany","light_carrier",origin,"deck");
+    moveClock(s,3,0,Phase::CombatMovement);
+    auto path=zoneNumbers(s,{origin,water});
+    check(validateNavalRoute(s,{{ship},path,true}).allowed!=restricted,"Wrong treatment of a quiet sea");
+    check(validateNavalRoute(s,{{carrier},path,true}).allowed,"Removed carrier recovery route");
+    addUnit(s,"great_britain","destroyer","sea_a35","target");
+    path.push_back(zoneNumber(s,"sea_a35"));
+    check(validateNavalRoute(s,{{ship},path,true}).allowed,"Quiet first step removed a later war window");
+    Engine e(s,worldRules(),4);
+    sail(e,ship,{origin,water,"sea_a35"});
+    check(offered(e,"naval_entry_peaceful"),"War window missing after quiet first step");
+}
+
 void surfaceDefense(State s) {
     const auto attacker=addUnit(s,"germany","battleship",origin,"bow");
     const auto guard=addUnit(s,"great_britain","light_cruiser",water,"guard");
@@ -187,6 +239,10 @@ int main() {
         carriers(s,true,true);
         carriers(s,false,false);
         surfaceDefense(s);
+        coastalEntry(s,false);
+        coastalEntry(s,true);
+        optionalSailing(s,false);
+        optionalSailing(loadWorld(directory,{{"naval_purpose","restricted"}}),true);
         screen(s);
         multipleScreens(s,true);
         multipleScreens(s,false);

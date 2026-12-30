@@ -470,6 +470,54 @@ void routeChoices(State &, BattleState &);
 bool canLoad(const State &, const Id &, const Id &);
 void continueRoute(State &, const Id &);
 void encounter(State &, const Id &);
+NationId entryNation(const State& s,NationId holder) {
+  if (s.isWorld() && world::commonwealth(s,holder)) {
+    const auto uk=nationNumber(s,"great_britain");
+    if (!s.politics.surrendered.contains(uk)) return uk;
+  }
+  return holder;
+}
+
+// A defended crossing can open a declaration even with no opposing fleet
+// in the destination sea (RB §9.1). A sortie can cross a battery as well.
+NumberSet<NationId> coastalEntry(const State& s,const NavalRouteRequest& r,std::size_t index) {
+  NumberSet<NationId> result;
+  if (!s.isWorld() || r.strategic) return result;
+  const auto water=r.path.at(index);
+  for (const auto& ship:r.units) {
+    if (!s.units.contains(ship)) continue;
+    const auto& u=s.units.at(ship);
+    if (!has(s,u,knownUnitClasses(s).surface_ship)) continue;
+    const auto dock=port(u);
+    if (!index && dock.empty()) continue;
+    const auto from=index?r.path[index-1]:u.zone;
+    for (auto n:world::coastalDefenders(s,from,water,index?Id{}:dock)) result.insert(entryNation(s,n));
+    if (index) break;
+  }
+  return result;
+}
+bool entryMayStartWar(const State& s,NationId actor,NationId other) {
+  return actor!=other && (!s.isWorld() || s.nations.at(other).player) && !hostile(s,actor,other) &&
+      s.nations.at(actor).alliance!=s.nations.at(other).alliance &&
+      (mayDeclareWar(s,actor,other).allowed || mayDeclareWar(s,other,actor).allowed);
+}
+constexpr const char* noCombatPurpose="Quiet sailing belongs in Noncombat Movement";
+bool combatRoute(const State& s,const NavalRouteRequest& r,NationId actor) {
+  const auto end=r.path.back();
+  for (const auto& id:r.units)
+    if (world::supportsCombat(s,s.units.at(id),end)) return true;
+  for (std::size_t i=0;i<r.path.size();++i) {
+    if (!i && std::none_of(r.units.begin(),r.units.end(),[&](const Id& id){return !port(s.units.at(id)).empty();})) continue;
+    if (i && world::closedStrait(s,actor,r.path[i-1],r.path[i])) return true;
+    for (auto n:coastalEntry(s,r,i))
+      if (hostile(s,actor,n) || entryMayStartWar(s,actor,n)) return true;
+    for (const auto& [id,u]:s.units) {
+      if (u.zone!=r.path[i] || u.carriedBy || submerged(s,u)) continue;
+      if (hostile(s,actor,u.owner) || entryMayStartWar(s,actor,entryNation(s,u.owner))) return true;
+    }
+  }
+  return false;
+}
 bool peaceEntryWindow(State &s, BattleState &b, ZoneId zone) {
   const auto r = readRequest(s, b.data.require("request"));
   if (!r.combat || r.strategic)
@@ -480,16 +528,14 @@ bool peaceEntryWindow(State &s, BattleState &b, ZoneId zone) {
                              ? readIds(b.data.require("entry_processed"))
                              : std::vector<Id>{};
   NumberSet<NationId> nations;
-  for (const auto &[id, u] : s.units)
-    if (u.zone == zone && u.owner != b.attacker &&
-        !hostile(s, b.attacker, u.owner) &&
-        s.nations.at(u.owner).alliance != s.nations.at(b.attacker).alliance &&
-        s.nations.at(u.owner).player &&
-        std::find(processed.begin(), processed.end(), nationName(s, u.owner)) ==
-            processed.end() &&
-        (mayDeclareWar(s, b.attacker, u.owner).allowed ||
-         mayDeclareWar(s, u.owner, b.attacker).allowed))
-      nations.insert(u.owner);
+  const auto consider=[&](NationId holder) {
+    const auto n=entryNation(s,holder);
+    if (s.nations.at(n).player && std::find(processed.begin(),processed.end(),nationName(s,n))==processed.end() &&
+        entryMayStartWar(s,b.attacker,n)) nations.insert(n);
+  };
+  for (const auto& [id,u]:s.units) if (u.zone==zone) consider(u.owner);
+  const std::size_t next=b.data.find("waiting_ports")?0:b.data.require("cursor").asInt()+1;
+  for (const auto n:coastalEntry(s,r,next)) consider(n);
   if (nations.empty())
     return false;
   const auto target = *nations.begin();
@@ -1057,7 +1103,7 @@ bool visitNavalRoutes(const State &s, const std::vector<Id> &selected,
           } else if (valid.reason=="US income or destination" || valid.reason=="Overlord requires the selected coast") {
             if (static_cast<int>(path.size())>allowance(s,s.units.at(selected.front()),r.combat,path.back(),start))
               return false;
-          } else if (valid.reason != militiaStranded) {
+          } else if (valid.reason != militiaStranded && valid.reason!=noCombatPurpose) {
             // Militia may likewise reach their Home Country's coast further on.
             return false;
           }
@@ -1519,6 +1565,9 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
                                            spent(s, u)))
       return fail("Insufficient naval movement");
   }
+  if (s.isWorld() && r.combat && s.clock.phase==Phase::CombatMovement &&
+      world::option(s,"naval_purpose").asString()=="restricted" && !combatRoute(s,r,fleetLeader(s,n)))
+    return fail(noCombatPurpose);
   if (r.strategic) {
     const bool shortened=s.isWorld() && std::any_of(r.units.begin(),r.units.end(),[&](const auto& id){
       const auto country=s.units.at(id).owner;
@@ -1585,14 +1634,15 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
                     [&](const Id &id) { return !port(s.units.at(id)).empty(); })
             ? 0
             : 1;
-    for (std::size_t i = entered; i < r.path.size(); ++i)
-      for (const auto &[id, u] : s.units)
-        if (u.zone == r.path[i] && !hostile(s, n, u.owner) && u.owner != n &&
-            s.nations.at(u.owner).alliance != s.nations.at(n).alliance &&
-            (mayDeclareWar(s, n, u.owner).allowed ||
-             mayDeclareWar(s, u.owner, n).allowed))
-          return fail(
-              "Potential declaration of war requires Combat Movement entry");
+    for (std::size_t i=entered;i<r.path.size();++i) {
+      const auto actor=fleetLeader(s,n);
+      for (const auto& [id,u]:s.units)
+        if (u.zone==r.path[i] && entryMayStartWar(s,actor,entryNation(s,u.owner)))
+          return fail("Potential declaration of war requires Combat Movement entry");
+      for (auto target:coastalEntry(s,r,i))
+        if (entryMayStartWar(s,actor,target))
+          return fail("A coastal battery can declare war during Combat Movement");
+    }
     bool surface = false;
     for (const auto &id : r.units)
       surface |= has(s, s.units.at(id), knownUnitClasses(s).surface_ship);
@@ -1931,7 +1981,7 @@ bool applyNavalMovementAction(State &s, const Action &a) {
       if (s.isWorld()) {
         const auto where=zoneNumber(s,text(b,"entry_zone"));
         for (const auto& [id,u]:s.units)
-          if (u.zone==where && u.owner==target && has(s,u,knownUnitClasses(s).surface_ship)) {
+          if (u.zone==where && entryNation(s,u.owner)==target && has(s,u,knownUnitClasses(s).surface_ship)) {
             put(b,world::battle::warStop,V(zoneName(s,where)));
             break;
           }

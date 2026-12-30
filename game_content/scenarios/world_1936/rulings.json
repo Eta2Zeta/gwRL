@@ -611,5 +611,15 @@
       "technology": "One independent roll during Production",
       "supply": "Also require war with a major and a supply path to the neutral"
     }
+  },
+  "naval_purpose": {
+    "group": "Naval movement",
+    "label": "Combat sailing to a quiet sea",
+    "source": "RB §9.1 p54, RCL-115",
+    "default": "printed",
+    "options": {
+      "printed": "Allow under the printed movement rules",
+      "restricted": "Require combat, possible war or a supporting task"
+    }
   }
 }

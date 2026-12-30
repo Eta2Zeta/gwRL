@@ -240,6 +240,36 @@ bool standardCombatant(const State& s,const UnitState& u) {
 }
 } // namespace
 
+// The narrower table choice still allows staging a landing, supplying a
+// landing deck, shore support, escorts and raids (RB §§9.3–9.4, RCL-115).
+bool supportsCombat(const State& s,const UnitState& u,ZoneId to) {
+    const auto& c=knownUnitClasses(s);
+    const auto& ship=s.definition->catalog->unit(u.type);
+    if (unitClass(s,u,c.carrier) || jointSea(s,to) || usMonroeTarget(s,u.owner,to)) return true;
+    if (unitClass(s,u,c.surface_ship) && side(s,u.owner,"axis") && major(s,u.owner) &&
+        !war(s,nationName(s,u.owner),"usa") && monroeSea(s,to)) return true;
+    if (unitClass(s,u,c.naval_transport) || (isNation(s,u.owner,"japan") && u.type==knownUnitTypes(s).destroyer) ||
+        ship.states.at(u.damage).bombardment)
+        for (auto land:mapNeighbors(s,to)) {
+            if (!s.territories.contains(land) || !mayLand(s,to,land)) continue;
+            const auto owner=s.territories.at(land).possessor;
+            if (owner && (s.nations.at(u.owner).atWarWith.contains(*owner) ||
+                mayDeclareWar(s,u.owner,*owner,DeclarationMode::LandAttack).allowed || limitedAttack(s,u.owner,land))) return true;
+        }
+    for (const auto& line:routes(s)) {
+        if (!crosses(line,zoneName(s,to))) continue;
+        if (canRaid(s,u) && open(s,line,u.owner)) return true;
+        const auto n=nation(s,beneficiary(line));
+        if (unitClass(s,u,c.surface_warship) && s.nations.at(u.owner).alliance &&
+            side(s,n,*s.nations.at(u.owner).alliance)) {
+            auto arrived=u;
+            arrived.zone=to;
+            if (mayEscort(s,arrived)) return true;
+        }
+    }
+    return false;
+}
+
 bool mayEscort(const State& s,const UnitState& u) {
     if (!unitClass(s,u,knownUnitClasses(s).surface_warship) || u.gameFlags.value(mark::raider) ||
         u.gameFlags.value(mark::naval_raider)) return false;

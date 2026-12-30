@@ -217,6 +217,13 @@ bool specialSailing(const State& s,const UnitState& u,ZoneId to) {
                 (!hostile(s,u.owner,v.owner) && (mayDeclareWar(s,v.owner,u.owner).allowed ||
                  mayDeclareWar(s,u.owner,v.owner).allowed)))) return false;
     if (!usShipMove(s,u,to,false)) return false;
+    if (s.clock.phase==Phase::CombatMovement && option(s,"naval_purpose").asString()=="restricted" &&
+        !supportsCombat(s,u,to) && std::none_of(s.units.begin(),s.units.end(),[&](const auto& item) {
+            const auto& other=item.second;
+            return other.zone==to && !other.carriedBy && !submerged(other) &&
+                (hostile(s,u.owner,other.owner) || mayDeclareWar(s,u.owner,other.owner).allowed ||
+                 mayDeclareWar(s,other.owner,u.owner).allowed);
+        })) return false;
     if (unitClass(s,u,knownUnitClasses(s).carrier)) {
         auto probe=s.clone();
         probe.units.at(u.id).zone=to;
@@ -291,10 +298,39 @@ void closePassages(State& s,ZoneId z) {
         }
 }
 
-bool shoreGuns(State& s,const std::vector<Id>& ships,ZoneId from,ZoneId to,const Id& facility,O resume) {
-    if (ships.empty()) return false;
+namespace {
+std::map<Id,NationId> crossingBatteries(const State& s,ZoneId from,ZoneId to,const Id& facility) {
     const auto& a=zoneName(s,from);
     const auto& b=zoneName(s,to);
+    std::map<Id,NationId> batteries;
+    for (const auto& link:s.definition->geography.require("narrow_crossings").asArray()) {
+        bool across=false;
+        for (const auto& t:link.require("naval_transit_paths").asArray()) {
+            if (facility.empty()) {
+                if (const auto* pair=t.find("sea_zone_ids");pair && opposite(pair->asArray(),a,b)) across=true;
+            } else if (t.find("facility_id") && t.require("facility_id").asString()==facility &&
+                       (t.require("sea_id").asString()==a || t.require("sea_id").asString()==b)) across=true;
+        }
+        if (!across) continue;
+        for (const auto& [id,f]:s.facilities) {
+            if (!guardsCrossing(s,f,link) || usedShots(s,f)>=3) continue;
+            const auto defender=s.territories.at(f.zone).possessor;
+            if (!defender || !s.nations.at(*defender).player) continue;
+            batteries.emplace(id,*defender);
+        }
+    }
+    return batteries;
+}
+}
+
+NumberSet<NationId> coastalDefenders(const State& s,ZoneId from,ZoneId to,const Id& facility) {
+    NumberSet<NationId> nations;
+    for (const auto& [id,owner]:crossingBatteries(s,from,to,facility)) nations.insert(owner);
+    return nations;
+}
+
+bool shoreGuns(State& s,const std::vector<Id>& ships,ZoneId from,ZoneId to,const Id& facility,O resume) {
+    if (ships.empty()) return false;
     A batteries;
     if (facility.empty()) {
         const auto n=s.units.at(ships.front()).owner;
@@ -310,31 +346,15 @@ bool shoreGuns(State& s,const std::vector<Id>& ships,ZoneId from,ZoneId to,const
             }
         }
     }
-    std::set<Id> usedBatteries;
-    for (const auto& link:s.definition->geography.require("narrow_crossings").asArray()) {
-        bool across=false;
-        for (const auto& t:link.require("naval_transit_paths").asArray()) {
-            if (facility.empty()) {
-                if (const auto* pair=t.find("sea_zone_ids");pair && opposite(pair->asArray(),a,b)) across=true;
-            } else if (t.find("facility_id") && t.require("facility_id").asString()==facility &&
-                       (t.require("sea_id").asString()==a || t.require("sea_id").asString()==b)) across=true;
+    for (const auto& [id,defender]:crossingBatteries(s,from,to,facility)) {
+        A units;
+        for (const auto& ship:ships) {
+            if (!s.units.contains(ship)) continue;
+            const auto& u=s.units.at(ship);
+            if (unitClass(s,u,knownUnitClasses(s).surface_ship) && hostile(s,u.owner,defender))
+                units.emplace_back(ship);
         }
-        if (!across) continue;
-        for (const auto& [id,f]:s.facilities) {
-            if (usedBatteries.contains(id) || !guardsCrossing(s,f,link) || usedShots(s,f)>=3) continue;
-            const auto defender=s.territories.at(f.zone).possessor;
-            if (!defender || !s.nations.at(*defender).player) continue;
-            A units;
-            for (const auto& ship:ships) {
-                if (!s.units.contains(ship)) continue;
-                const auto& u=s.units.at(ship);
-                if (unitClass(s,u,knownUnitClasses(s).surface_ship) && hostile(s,u.owner,*defender))
-                    units.emplace_back(ship);
-            }
-            if (units.empty()) continue;
-            usedBatteries.insert(id);
-            batteries.emplace_back(O{{"facility",id},{"nation",nationName(s,*defender)},{"ships",units}});
-        }
+        if (!units.empty()) batteries.emplace_back(O{{"facility",id},{"nation",nationName(s,defender)},{"ships",units}});
     }
     if (batteries.empty()) return false;
     resume["batteries"]=std::move(batteries);

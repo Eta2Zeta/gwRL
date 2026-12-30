@@ -204,6 +204,12 @@ is checked separately for each constituent, even in one fleet
 (RB §7.1 p43, RCL-026). They share decks with one another. Other
 Allied powers cannot use those carriers (RB §4.6 p28).
 
+The default allows ordinary combat sailing under v4.3. Hosts can limit
+it to routes with a possible encounter, declaration, carrier landing,
+amphibious or bombardment support, convoy duty or Monroe Doctrine
+trigger (RB §9.1 p54, RCL-115). This checks the opportunity to fight
+or support a move. It does not require a later attack.
+
 ## Ports and coastal defense
 
 [Port operations](../../../src/naval_operations.cpp) allow aircraft to attack

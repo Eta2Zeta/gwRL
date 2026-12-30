@@ -28,7 +28,9 @@ it cannot take surface ships in port (RB §§11.5, 13.2.3–5).
 holds it, permission and the type of ship. Use **Request passage** in
 Production. Permission lasts until revoked or the owner changes.
 Submarines can use closed straits. Combat moves of surface ships can
-force them with a separate defense roll at 3 per ship. The defender then
+force them with a separate defense roll at 3 per ship. A battery guarding
+a narrow crossing also opens a declaration window for surface ships,
+even if the next sea is empty (RB §9.1 p54). The defender then
 chooses coastal targets. Each battery shares its three shots with shore
 defense (RB §§1.8–1.9 pp14–16, 13.2.7 p98, RCL-093).
 

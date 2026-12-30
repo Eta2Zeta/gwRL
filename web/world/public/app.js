@@ -667,7 +667,9 @@ function confirmOrder(order,all=[order]) {
     board.preview(order.route);
     const phase=a.kind==="end_phase";
     const title=phase?(snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
-    const irreversible=phase||a.kind.includes("declare_war")||a.kind.includes("break_pact")||
+    const declaration=["politics_declare_war","naval_entry_declare","naval_entry_defender_declare",
+        "politics_priority_declare"].includes(a.kind);
+    const irreversible=phase||declaration||a.kind.includes("break_pact")||
         a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa"||
         a.kind==="world_form_condor"||a.kind==="world_form_dak";
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
@@ -705,7 +707,7 @@ function confirmOrder(order,all=[order]) {
             parts.push(el("div","note","This move may start a war with "+nationName(owner)+"."));
         if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
     }
-    if (a.kind==="politics_declare_war")parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
+    if (declaration)parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
     if (a.kind==="economy_finish_research"){
         const remaining=snap.nations[a.nation].research;
         parts.push(el("p","muted",remaining?"You will give up "+remaining+" unused factory roll"+(remaining===1?"":"s")+

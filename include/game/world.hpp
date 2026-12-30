@@ -103,6 +103,8 @@ bool mayPass(const State&,NationId,ZoneId,ZoneId,const UnitState*,bool strategic
 bool mayFlyOver(const State&,NationId,ZoneId,ZoneId);
 bool closedStrait(const State&,NationId,ZoneId,ZoneId);
 bool balticDelivery(const State&,NationId);
+bool supportsCombat(const State&,const UnitState&,ZoneId);
+NumberSet<NationId> coastalDefenders(const State&,ZoneId from,ZoneId to,const Id& facility={});
 bool shoreGuns(State&,const std::vector<Id>&,ZoneId from,ZoneId to,const Id& facility,O resume);
 void resumeTransit(State&,const Id&,bool sortie);
 void enterPort(State&,const Id&,const Id&,bool);

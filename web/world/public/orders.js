@@ -213,6 +213,12 @@ export function describe(meta,state,action) {
     }else if(k==="world_include_in_shipment"){
         title="Add "+what(meta,project?.type)+" to shipment";
         detail.push(fmt(p.zone),String(p.count)+" already selected");
+    }else if(k.startsWith("naval_entry_") && battle){
+        const guest=k==="naval_entry_neutral" || k==="naval_entry_defender_declare";
+        const target=power(meta,guest?battle.attacker:battle.entry_nation);
+        title=k==="naval_entry_peaceful"?"Enter peacefully":k==="naval_entry_neutral"?"Remain neutral":"Declare war on "+target;
+        detail.push(fmt(battle.entry_zone),guest?"Incoming fleet from "+target:"Encounter with "+target);
+        if(battle.entry_zone)related.add(battle.entry_zone);
     }else if(k==="naval_reaction_engage" || k==="naval_reaction_decline"){
         title=k==="naval_reaction_engage"?"Fight one round":"Let the fleet pass";
         if(battle)detail.push(fmt(battle.zone),battle.reaction_context==="movement_map"?"Air patrol":"Submarines",
