@@ -145,6 +145,18 @@ test("Six connected seats order production and combat through final scoring",{
     assert.equal(seats.size,6);
     assert.equal(final.actingSeat,null);
     assert(final.snapshot.score.winner);
+    const results=app.room.journal(Number.MAX_SAFE_INTEGER,"highlights");
+    assert.equal(results[0].revision,final.revision);
+    assert(results.some(row=>row.changes.some(change=>change.zone)));
+    for(let cursor=final.revision+1;cursor>2;) {
+        const rows=app.room.journal(cursor);
+        assert(rows.length);
+        for(const r of rows)for (const {text,zone} of r.changes) {
+            assert(!/undefined|NaN|null/.test(text),text);
+            if(zone)assert(meta.zones[zone],zone);
+        }
+        cursor=rows.at(-1).revision;
+    }
     assert.equal(final.snapshot.score.winner,final.snapshot.score.leader);
     for (const kind of ["economy_research","economy_purchase","economy_place","movement_route",
          "naval_route","land_begin_battle","naval_begin_battle"]) assert(kinds.has(kind),kind);
