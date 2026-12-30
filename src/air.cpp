@@ -1598,7 +1598,8 @@ std::vector<Action> AirRules::actions(const State &s) const {
     const bool combat = s.clock.phase != Phase::NonCombatMovement;
     if (s.clock.phase == Phase::CombatMovement)
         for (const auto &[id, u] : s.units)
-            if ((u.type == knownUnitTypes(s).advanced_artillery || u.type == knownUnitTypes(s).advanced_self_propelled_artillery) &&
+            if ((s.isWorld() ? s.definition->catalog->unit(u.type).abilities.contains("advanced_artillery_bombing") :
+                 u.type == knownUnitTypes(s).advanced_artillery || u.type == knownUnitTypes(s).advanced_self_propelled_artillery) &&
                 movementController(s, u.owner) && !u.carriedBy && u.route.empty() &&
                 !marked(u.turnFlags, mark::placed_this_turn) && !u.commitments.contains(mark::attrition) &&
                 !u.commitments.contains(mark::combat_move) && !u.commitments.contains(mark::combat) &&

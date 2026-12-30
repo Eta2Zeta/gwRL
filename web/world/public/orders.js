@@ -316,6 +316,11 @@ export function describe(meta,state,action) {
         title="Scorched Earth · "+(p.facility?fmt(p.facility):fmt(path));
         const edge=path.length===2 && meta.zones[path[0]].neighbors.find(n=>n[0]===path[1]);
         detail.push(edge&&!edge[1]?"This crossing cannot be rebuilt.":"Remove now. Repairs cannot restore it.");
+    }else if(k==="air_artillery_city_bomb" || k==="land_declare_attrition"){
+        const city=k==="air_artillery_city_bomb";
+        title=(city?"Bombard ":"Attrition attack on ")+fmt(p.zone);
+        detail.push(fmt(p.unit),city?"1D6 city damage":"One round against units","No return fire or further movement");
+        groupName="Attacks";
     }else if(k==="air_bomb" || k==="air_rocket_attack" || k==="air_begin_bombing"){
         const kind=p.kind||battle?.target_kind,site=p.target||battle?.target;
         title=(k==="air_begin_bombing"?"Resolve raid":k==="air_bomb"?"Bomb":"Launch rocket")+" · "+

@@ -770,6 +770,8 @@ void finishPostBattle(State &s, BattleState &b) {
                 s.units.at(id).turnFlags[mark::blitz_eligible] = 1;
         std::vector<Action> options;
         for (const auto &tank : armor) {
+            // Panzergrenadiers blitz independently but are not armor (RB pp64, 85).
+            if (s.isWorld() && s.units.at(tank).type==knownUnitTypes(s).panzergrenadier) continue;
             int usedCapacity = 0;
             if (pairs.contains(tank))
                 for (const auto &id : pairs.at(tank).asArray())
@@ -777,10 +779,12 @@ void finishPostBattle(State &s, BattleState &b) {
             for (const auto &id : living(s, b, true)) {
                 const auto &u = s.units.at(id);
                 bool advanced = u.type == knownUnitTypes(s).advanced_mechanized_infantry;
-                bool companion = advanced || u.type == knownUnitTypes(s).mechanized_infantry ||
-                                 u.type == knownUnitTypes(s).self_propelled_artillery ||
-                                 u.type == knownUnitTypes(s).advanced_self_propelled_artillery || fighter(s, u) ||
-                                 u.type == knownUnitTypes(s).tactical_bomber;
+                const bool companion = s.isWorld() ?
+                    s.definition->catalog->unit(u.type).abilities.contains("pair_with_blitzing_armor") :
+                    advanced || u.type == knownUnitTypes(s).mechanized_infantry ||
+                    u.type == knownUnitTypes(s).self_propelled_artillery ||
+                    u.type == knownUnitTypes(s).advanced_self_propelled_artillery || fighter(s, u) ||
+                    u.type == knownUnitTypes(s).tactical_bomber;
                 if (!companion || used.contains(id) || !u.movementRemaining || *u.movementRemaining < 1 ||
                     marked(u.turnFlags, mark::crossed_enemy_fortification) || airborne(u) || amphibious(u) ||
                     usedCapacity + (advanced ? 1 : 2) > 2)
@@ -1465,7 +1469,9 @@ std::vector<Action> LandCombatRules::actions(const State &s) const {
                 (u.type == knownUnitTypes(s).advanced_artillery || u.type == knownUnitTypes(s).advanced_self_propelled_artillery ||
                  (s.isWorld() && u.type==knownUnitTypes(s).katyusha_rocket_artillery)) &&
                 u.route.empty() && !u.commitments.contains(mark::attrition) &&
-                !u.commitments.contains(mark::combat) && s.turnStart.units.contains(id))
+                !u.commitments.contains(mark::combat) && s.turnStart.units.contains(id) &&
+                (!s.isWorld() || (s.turnStart.units.at(id).second==u.zone &&
+                    !u.commitments.contains(mark::combat_move) && !u.carriedBy && !marked(u.turnFlags,mark::placed_this_turn))))
                 for (const auto zone : mapNeighbors(s, u.zone)) {
                     if (s.territories.contains(zone) && s.territories.at(zone).possessor &&
                         (opposing(s, u.owner, *s.territories.at(zone).possessor) ||

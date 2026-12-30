@@ -248,6 +248,92 @@ void nationalOperations(State s) {
     check(!offered(Engine(s,worldRules(),1),"world_blitzkrieg"),"Blitzkrieg after June 1941");
 }
 
+void sovietArtillery(State s) {
+    const Id origin="land_usr_western_ukraine",city="land_usr_kiev",front="land_pol_east_poland";
+    const auto ussr=nationNumber(s,"ussr"),germany=nationNumber(s,"germany");
+    const auto target=zoneNumber(s,city),captured=zoneNumber(s,front);
+    conflict(s,"ussr","germany");
+    const auto gun=addUnit(s,"ussr","katyusha_rocket_artillery",origin,"katyusha");
+    const auto tank=addUnit(s,"ussr","t_34",origin,"support");
+    s.nations.at(ussr).technologyStages[technologyNumber(s,"advanced_artillery")]=4;
+    s.nations.at(ussr).technologyStages[knownTechnologies(s).improved_factories]=4;
+    s.territories.at(target).possessor=germany;
+    s.territories.at(captured).possessor=germany;
+    s.territories.at(zoneNumber(s,"land_pol_lubelskie")).possessor=germany;
+    std::set<Id> clear;
+    for (const auto& [id,u]:s.units)
+        if (u.zone==target || u.zone==captured || u.zone==zoneNumber(s,"land_pol_lubelskie")) clear.insert(id);
+    removePoliticalUnits(s,clear);
+    moveClock(s,10,2,Phase::CombatMovement);
+    auto moved=s;
+    moved.units.at(gun).zone=zoneNumber(s,"land_usr_eastern_ukraine");
+    Engine displaced(moved,worldRules(),34);
+    check(!offered(displaced,"land_declare_attrition",gun) && !offered(displaced,"air_artillery_city_bomb",gun),
+          "Relocated Katyusha fired from a different border");
+    Engine fire(s,worldRules(),54);
+    check(offered(fire,"land_declare_attrition",gun),"Missing Katyusha attrition attack");
+    play(fire,"air_artillery_city_bomb","ussr",{{"unit",gun},{"zone",city}});
+    check(!offered(fire,"movement_route",gun) && !offered(fire,"land_declare_attrition",gun),
+          "Katyusha moved or attacked after firing");
+    play(fire,"end_phase");
+    play(fire,"air_begin_bombing");
+    check(fire.state().chance && fire.state().chance->purpose=="air_bomb_damage" &&
+          fire.state().chance->dice.size()==1 && fire.state().chance->dice[0].sides==6,
+          "Katyusha must cause one die of city damage without return fire");
+    fire.setDiceTapeForTesting({4});
+    fire.resolveChance();
+    check(fire.state().territories.at(target).flags.value(mark::city_damage)==4 &&
+          fire.state().units.at(gun).zone==zoneNumber(s,origin) && fire.state().battles.empty(),
+          "Katyusha city bombardment changed its position or lost damage");
+
+    Engine attack(s,worldRules(),27);
+    for(const auto& id:{tank,gun})
+        play(attack,"movement_route","ussr",{{"unit",id},{"path",A{origin,front}}});
+    check(!offered(attack,"air_artillery_city_bomb",gun),"A moving Katyusha bombarded a city");
+    play(attack,"end_phase");
+    play(attack,"land_begin_battle");
+    for(int i=0;i<10 && !offered(attack,"land_pair_blitz",gun);++i){
+        if(attack.state().chance)attack.resolveChance();
+        else if(offered(attack,"land_pair_artillery"))play(attack,"land_pair_artillery");
+        else if(offered(attack,"land_progress_battle"))play(attack,"land_progress_battle");
+        else break;
+    }
+    play(attack,"land_pair_blitz","ussr",{{"unit",gun},{"armor",tank}});
+    check(attack.state().units.at(gun).turnFlags.value(mark::blitz_eligible) &&
+          attack.state().units.at(gun).commitments.contains(MarkKey(mark::blitz_with,tank)),
+          "A surviving Katyusha could not follow blitzing armor");
+    drain(attack);
+    auto follow=Engine::restore(s.definition,worldRules(),attack.serialize(false));
+    const Id next="land_pol_lubelskie";
+    check(!offered(follow,"movement_route",gun),"Blitz companion moved ahead of the tank");
+    for(const auto& id:{tank,gun})
+        play(follow,"movement_route","ussr",{{"unit",id},{"mode","blitz"},{"path",A{front,next}}});
+    check(follow.state().units.at(gun).zone==zoneNumber(s,next),"Blitz did not move the gun");
+}
+
+void panzergrenadiers(State s) {
+    const Id origin="land_ger_eastern_germany",front="land_pol_west_poland";
+    const auto z=zoneNumber(s,front);
+    auto n=nationNumber(s,"germany");
+    s.nations.at(n).technologyStages[technologyNumber(s,"advanced_mechanized_infantry")]=4;
+    const auto leader=addUnit(s,"germany","panzergrenadier",origin,"foot");
+    const auto companion=addUnit(s,"germany","mechanized_infantry",origin,"rider");
+    std::set<Id> clear;
+    for(const auto& [id,u]:s.units)if(u.zone==z)clear.insert(id);
+    removePoliticalUnits(s,clear);
+    conflict(s,"germany","poland");
+    moveClock(s,10,0,Phase::CombatMovement);
+    Engine e(s,worldRules(),41);
+    for(const auto& id:{leader,companion})
+        play(e,"movement_route","germany",{{"unit",id},{"path",A{origin,front}}});
+    play(e,"end_phase");
+    play(e,"land_begin_battle");
+    check(!offered(e,"land_pair_blitz",companion),"Panzergrenadier gave mechanized infantry an armor pairing");
+    drain(e);
+    check(e.state().units.at(leader).turnFlags.value(mark::blitz_eligible) &&
+          !e.state().units.at(companion).turnFlags.value(mark::blitz_eligible),"Independent blitz lost");
+}
+
 void sovietDefense(State s) {
     const auto su=nationNumber(s,"ussr"),germany=nationNumber(s,"germany");
     conflict(s,"ussr","germany");
@@ -2213,6 +2299,8 @@ int main() {
         chinaDeclarations(s);
         japaneseAttacks(s);
         nationalOperations(s);
+        sovietArtillery(s);
+        panzergrenadiers(s);
         sovietDefense(s);
         politicsAndControl(s);
         frenchSurrender(s);

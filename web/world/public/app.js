@@ -450,6 +450,7 @@ function combatSummary(b) {
 // previews an existing order. A player still chooses the path and quantity.
 const routed=new Set(["movement_route","air_fly","air_support","air_ground_attack","air_assault",
     "air_land","air_land_noncombat","air_bomb","air_start_patrol","air_blitz","naval_declare_assault",
+    "air_artillery_city_bomb","land_declare_attrition",
     "naval_route","naval_air_attack","naval_port_attack","naval_carrier_land","naval_unload","air_unload",
     "naval_retreat_unit","land_retreat_unit","world_special_sailing","world_border_clash","world_annex"]);
 let destinationOrders=new Map();

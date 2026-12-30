@@ -200,6 +200,11 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   assaults, until France has started and ended a turn at war. Aircraft
   can still bomb those zones (France p3). The Maginot Line applies only on
   its original approach (RB §13.2.6 p97, RCL-102).
+- Soviet Katyushas may bombard an adjacent city for 1D6 damage or use
+  attrition against units. Both require staying put. A moving Katyusha
+  may pair with blitzing armor. German Panzergrenadiers can blitz
+  independently but cannot lead a pair (RB §§10.5.1 p64, 13.1.2–3
+  pp85–86, RCL-013).
 - For a Soviet militia attack, send another land unit into the same
   homeland battle first. Scorched Earth removes a facility or a rail
   link in Combat. Clear berthed ships before destroying a port. Only
