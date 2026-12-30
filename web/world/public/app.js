@@ -1,5 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
-import {phases,shortPhases,pretty,verb,power,what,zoneName,dateLabel,hints,describe,summarize} from "./orders.js";
+import {phases,shortPhases,pretty,verb,power,what,zoneName,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,...children)=>{
@@ -497,7 +497,7 @@ function renderOrders(){
         const h=el("h3","",heading+" · "+list.length);box.append(h);pane.append(box);
         const compact=new Map();
         for(const o of list){
-            const k=JSON.stringify([o.label,o.title,o.note,o.cost]);
+            const k=stackKey(snap,o.action) || JSON.stringify([o.label,o.title,o.note,o.cost]);
             if(!compact.has(k))compact.set(k,[]);
             compact.get(k).push(o);
         }
@@ -537,13 +537,25 @@ function confirmOrder(order,all=[order]) {
         a.kind==="world_form_condor"||a.kind==="world_form_dak";
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
         "You won’t be able to return to this phase."):order.note;
-    let chosen=order;
+    let chosen=order,quantity=1;
+    const limit=quantityLimit(snap,a,all.length);
     const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","",title)];
     if(note)parts.push(el("p","",note));
     const combat=snap.battles[a.params.battle];
     if (combat && !snap.prompt) parts.push(combatSummary(combat));
-    if(order.cost)parts.push(line("Price or roll",order.cost));
-    if(a.type && a.cost)parts.push(line("Treasury after payment",String(snap.nations[a.nation].cash-a.cost[0])+" IPP"));
+    const price=el("div");
+    const total=()=>{
+        if(!order.cost)return;
+        const due=a.type && a.cost?.map(cost=>cost*quantity);
+        empty(price,line(due?"Payment"+(due.length>1?" schedule":""):"Price or roll",due?due.join(" / ")+" IPP":order.cost),
+            due?line("Treasury after payment",String(snap.nations[a.nation].cash-due[0])+" IPP"):null);
+    };
+    if(limit>1){
+        const options=Object.fromEntries(Array.from({length:limit},(_,i)=>[i+1,String(i+1)]));
+        parts.push(label("Quantity",select(options,1,value=>{quantity=Number(value);total();},"Quantity")),
+            el("p","muted","Stops at the first roll, new decision, declaration or limit. Each order is saved."));
+    }
+    if(order.cost){total();parts.push(price);}
     if(["movement_route","naval_declare_assault","air_assault"].includes(a.kind)) {
         const actor=snap.units[a.params.unit||a.params.transport]?.owner || a.nation;
         const owner=snap.land[order.end]?.owner;
@@ -557,7 +569,7 @@ function confirmOrder(order,all=[order]) {
     }
     if (a.kind==="politics_declare_war")parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
     if (a.kind==="economy_finish_research")parts.push(el("p","muted","Unused research attempts are forfeited this turn."));
-    if (all.length>1){
+    if (all.length>1 && limit===1){
         const options=Object.fromEntries(all.map((o,i)=>{
             const id=o.action.params.unit||o.action.params.project||o.action.params.facility;
             const item=snap.units[id];
@@ -567,22 +579,24 @@ function confirmOrder(order,all=[order]) {
         parts.push(label("Choose one",select(options,0,i=>{chosen=all[+i];},"Choose a piece")));
     }
     const revision=record.revision;
-    const ok=button(phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok),
+    const ok=button(phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
         irreversible?"danger":"primary");
     parts.push(el("div","dialogActions",button("Cancel",closeDialog),ok));
     dialog(...parts);
 }
-async function submit(order,revision,control) {
+async function submit(order,revision,control,quantity) {
     if(pending)return;
     pending=true;control.disabled=true;
     try {
-        const result=await api("order",{revision,index:order.action.index});
+        const result=await api("order",{revision,index:order.action.index,quantity});
         online=true;
         closeDialog();
         await refresh();
         const count=result.events.length;
-        if(count)notify(rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
-        else notify("Order recorded.");
+        const status=quantity>1?result.completed+" of "+quantity+" orders recorded. ":"";
+        if(result.stopped)notify(status+result.stopped,true);
+        else if(count)notify(status+rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
+        else notify(status||"Order recorded.");
     } catch(e) {
         closeDialog();notify(e.message,true);
         try {await refresh();}catch{}

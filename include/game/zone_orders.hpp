@@ -27,6 +27,10 @@ struct UnitGroup {
     std::vector<Action> orders;  // The single orders, one or more for each unit.
 };
 
+// Equal when the unit's state and type match, ignoring its id. Loaded units
+// stay separate so a quantity choice never picks someone else's cargo.
+std::string unitStackKey(const State&, const UnitState&);
+
 // The single orders in groups: land units before aircraft, which may support an
 // attack only once it is under way, then by unit type and where they start.
 std::vector<UnitGroup> unitGroups(const State&, std::vector<Action> orders);

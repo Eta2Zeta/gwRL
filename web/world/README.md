@@ -52,7 +52,10 @@ the world graph.
 
 Select a zone, search by name or sea number with **/**, or select a unit stack
 to see its orders. The map wraps east to west. Hover over an order to preview
-its route. Select it to see the details, then confirm. The panel names the
+its route. Select it to see the details, then confirm. **Quantity** repeats
+matching purchases, placements, moves and fleet selections. Each order
+is checked and saved separately. A roll, new war, new decision or loss of
+eligibility stops the sequence. The panel names the
 next player to act, including defenders, even when the turn belongs to someone
 else. Eligible players can interrupt with declarations and treaty offers.
 If a different alliance declares war, each eligible nation in the active

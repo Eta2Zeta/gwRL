@@ -102,6 +102,75 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/state",again.data.key)).data.revision,2);
 });
 
+test("Quantities recheck each piece, bill and seat and stop for war or dice",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-orders-"));
+    const app=await serve({folder,port:0});
+    t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
+    const {room,local}=app;
+    const {players}=await room.start({count:2});
+    const [first,second]=players.map(p=>room.claim({invite:p.invite,name:"Seat "+p.id}).key);
+    const state=()=>room.state(1);
+    const optionsFor=k=>state().offers.filter(a=>!a.interrupt && a.kind===k);
+    const order=(a,quantity,key=first,revision=room.revision)=>call(local,"/api/order",key,{
+        revision,index:(typeof a==="string"?optionsFor(a)[0]:a).index,quantity,
+    });
+    assert.equal((await order("economy_research",2)).status,400);
+    assert.equal((await order("economy_finish_research",1)).status,200);
+    const buy=optionsFor("economy_purchase").find(a=>a.type==="infantry" && !a.fromType);
+    for (const invalid of [0,1.2,"2",null,-4,7,65]) assert.equal((await order(buy,invalid)).status,400);
+    assert.equal((await order(buy,3,second)).status,403);
+    assert.equal(room.revision,2);
+    const replies=await Promise.all([order(buy,4),order(buy,4)]);
+    assert.deepEqual(replies.map(r=>r.status).sort(),[200,409]);
+    assert.equal(replies.find(r=>r.status===200).data.completed,4);
+    assert.equal(room.revision,6);
+    assert.equal(state().snapshot.nations.germany.cash,8);
+    assert.equal((await order("end_phase")).status,200);
+    const attack=from=>optionsFor("movement_route").find(a=>a.params.path[0]===from &&
+        a.params.path.at(-1)==="land_pol_west_poland" && state().snapshot.units[a.params.unit].type==="infantry");
+    const eastern=attack("land_ger_eastern_germany");
+    assert.equal((await order(eastern,3)).status,400);
+    const partial=await order(eastern,2);
+    assert.equal(partial.data.completed,1);
+    assert(partial.data.events.some(e=>e.purpose==="world_income"));
+    assert(state().snapshot.nations.germany.enemies.includes("poland"));
+    const other=attack("land_ger_konigsberg");
+    assert.equal((await order(other,2)).data.completed,2);
+    const moves=room.journal().slice(0,3);
+    assert.equal(new Set(moves.map(entry=>entry.action.params.unit)).size,3);
+    assert.equal(moves[0].action.params.path[0],"land_ger_konigsberg");
+    assert.equal(moves[1].action.params.path[0],"land_ger_konigsberg");
+    assert.equal(room.revision,10);
+    await room.recover();
+    assert.equal(room.state(2).revision,10);
+    assert.equal(Object.values(state().snapshot.battles)[0].attackers.length,3);
+});
+
+test("A placement quantity fits the selected factory and leaves the rest in the queue",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-capacity-"));
+    const room=new Room(folder);
+    t.after(async()=>{await room.close();rmSync(folder,{force:true,recursive:true});});
+    const {players}=await room.start({count:2});
+    const key=room.claim({invite:players[0].invite,name:"First"}).key;
+    const order=(kind,quantity=1,match=()=>true)=>{
+        const a=room.state(1).offers.find(item=>item.kind===kind && match(item));
+        assert(a,kind);
+        return room.select(key,{index:a.index,quantity,revision:room.revision});
+    };
+    await order("economy_finish_research");
+    await order("economy_purchase",6,a=>a.type==="infantry" && !a.fromType);
+    for (let i=0;i<4;i++) await order("end_phase");
+    const factory=a=>a.params.zone==="land_ger_eastern_germany";
+    await assert.rejects(order("economy_place",4,factory),{status:400});
+    assert.equal((await order("economy_place",3,factory)).completed,3);
+    const infantry=()=>Object.values(room.position.snapshot.construction).filter(b=>b.owner==="germany" && b.type==="infantry");
+    assert.equal(infantry().length,3);
+    await room.recover();
+    assert(!room.state(1).offers.some(a=>a.kind==="economy_place" && factory(a)));
+    assert.equal((await order("economy_place",3,a=>a.params.zone==="land_ger_bavaria")).completed,3);
+    assert.equal(infantry().length,0);
+});
+
 test("A local tunnel stand-in reports pending, ready and disconnected without exposing host commands",{
     ...options,skip:process.platform==="win32",
 },async t=>{

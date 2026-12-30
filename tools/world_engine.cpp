@@ -3,6 +3,8 @@
 #include "game/world.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/naval.hpp"
+#include "game/zone_orders.hpp"
+#include "game/economy.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -138,14 +140,45 @@ V snapshot(const Engine& e) {
 V menu(const Engine& e) {
     const auto& s=e.state();
     A list;
+    std::map<Id,Id> stack;
+    std::map<std::pair<NationId,Id>,int> capacity;
     auto append=[&](const auto& source,bool interrupt) {
         for (const auto& a:*source) {
             O row{{"kind",a.kind},{"nation",a.nation},{"player",a.player},{"params",a.parameters},
                   {"id",a.id},{"interrupt",interrupt}};
+            if (a.kind=="movement_route" || a.kind=="naval_force_add" || a.kind=="naval_force_remove" ||
+                a.kind=="air_support" || a.kind=="air_ground_attack") {
+                const auto& id=a.parameters.require("unit").asString();
+                const auto& unit=s.units.at(id);
+                if (!unit.carriedBy && unit.cargo.empty() && !a.parameters.find("towed")) {
+                    if (!stack.contains(id)) {
+                        auto key=unitStackKey(s,unit);
+                        for (const Id prefix:{"overlord_unit:","dak:","escort_move:","raid_order:","raided:"})
+                            if (s.world.contains(prefix+id)) key+="|"+prefix+canonicalJson(s.world.at(prefix+id));
+                        stack[id]=contentDigest(key);
+                    }
+                    row["stack"]=stack.at(id);
+                }
+            } else if (a.kind=="economy_place" && !a.parameters.find("target")) {
+                const auto& id=a.parameters.require("project").asString();
+                const auto& b=s.construction.at(id);
+                if (b.type.isUnit() && !b.flags.argumentAfter(mark::lend_to)) {
+                    O flags;
+                    for (const auto& [k,v]:b.flags) flags[k.name()]=num(v);
+                    row["stack"]=contentDigest(canonicalJson(V(flags)));
+                    if (const auto f=a.parameters.find("facility")) {
+                        const auto key=std::make_pair(b.owner,f->asString());
+                        if (!capacity.contains(key)) capacity[key]=facilityCapacity(s,b.owner,key.second);
+                        row["capacity"]=num(capacity.at(key));
+                    }
+                }
+            }
             if (auto r=a.parameters.find("row")) {
                 const auto& catalog=*s.definition->catalog;
                 const auto& offer=catalog.row(r->asString());
                 row["type"]=catalog.buildTypeName(offer.type);
+                if (a.kind=="economy_purchase" && offer.type.isUnit() && !offer.upgradesFrom)
+                    row["stack"]=offer.id;
                 if (offer.upgradesFrom) row["fromType"]=catalog.buildTypeName(*offer.upgradesFrom);
                 auto context=catalogContext(s,nationNumber(s,a.nation));
                 for (const auto& price:catalog.priceOptions(offer.id,context))

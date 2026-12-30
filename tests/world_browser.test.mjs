@@ -75,9 +75,16 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         assert.equal(await p.locator("#people").innerText(),name);
     };
     const revision=async(p,n)=>p.waitForFunction(v=>document.querySelector("#ticker").innerText.includes("#"+v+" "),n);
-    const confirm=async(p,selector)=>{
-        const next=app.room.revision+1;
+    const confirm=async(p,selector,quantity=1,completed=quantity)=>{
+        const next=app.room.revision+completed;
         await selector.click();
+        if(quantity>1) {
+            await p.getByLabel("Quantity").selectOption(String(quantity));
+            if (app.room.position.snapshot.phase==="production"){
+                assert.match(await p.locator("dialog").innerText(),/11 IPP/);
+                await photo(p,"quantity");
+            }
+        }
         await p.locator("dialog .dialogActions button:last-child").click();
         await revision(p,next);
     };
@@ -124,12 +131,13 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await click(a,"Orders");
     await a.locator("#selection button").first().click();
     await a.getByLabel("Filter orders").fill("infantry");
-    await confirm(a,order(a,/^Infantry3 IPP/));
+    await confirm(a,order(a,/^Infantry3 IPP/),3);
+    assert.equal(app.room.state(1).snapshot.nations.germany.cash,11);
     await end(a);
     await a.getByLabel("Filter orders").fill("West Poland");
     await photo(a,"attack");
-    await confirm(a,order(a,"Infantry → West Poland"));
-    await revision(b,6);
+    await confirm(a,order(a,"Infantry → West Poland"),2,1);
+    await revision(b,8);
     assert(app.room.state(1).snapshot.nations.germany.enemies.includes("poland"));
     await contained(b);await photo(b,"defender");
     await a.reload();
@@ -138,7 +146,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const select=async(p,which)=>confirm(p,p.locator('[data-order="'+which+'"]').first());
     // Off-turn consent is guaranteed, unlike casualties on a random combat roll.
     await select(b,"world_offer_pact");
-    await revision(a,7);
+    await revision(a,9);
     assert.equal(app.room.state(0).snapshot.actor,"japan");
     const restart=async()=>{
         const previous=app.room.revision;

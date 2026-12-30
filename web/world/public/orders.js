@@ -87,6 +87,24 @@ function objectNames(meta,state,value) {
     return what(meta,value);
 }
 
+// The engine supplies stack only for pieces with the same history and flags.
+// A quantity still requires identical orders, including the route and price.
+export function stackKey(state,a) {
+    if (!a.stack || a.interrupt || (state.prompt && state.prompt!=="naval_force_selection")) return null;
+    const {unit,project,...params}=a.params;
+    return JSON.stringify([a.nation,a.kind,a.stack,params,a.cost,
+        unit && state.units[unit],project && state.construction[project]]);
+}
+
+export function quantityLimit(state,a,pieces) {
+    if (!stackKey(state,a)) return 1;
+    if (a.kind==="economy_purchase") {
+        const cost=a.cost?.[0];
+        return cost>0?Math.max(1,Math.min(64,Math.floor(state.nations[a.nation].cash/cost))):1;
+    }
+    return Math.max(1,Math.min(64,pieces,a.capacity??64));
+}
+
 export function describe(meta,state,action) {
     const a=action,p=a.params,k=a.kind;
     const fmt=v=>objectNames(meta,state,v);
@@ -211,6 +229,14 @@ export function describe(meta,state,action) {
         detail.push((tactics[p.mode]||"Move")+" from "+fmt(start));
         if(path.length>2)detail.push("via "+fmt(path.slice(1,-1)));
         if(p.towed)detail.push("Towing "+fmt(p.towed));
+    }else if(k==="economy_place" && project && !p.target){
+        title="Place "+what(meta,project.type)+" in "+fmt(p.zone);
+        if(fac)detail.push(fmt(p.facility));
+        if(a.capacity!=null)detail.push(a.capacity+" production slot"+(a.capacity===1?"":"s")+" left");
+    }else if(k==="naval_force_add" || k==="naval_force_remove"){
+        title=(k==="naval_force_add"?"Add ":"Remove ")+what(meta,type);
+        detail.push(power(meta,subject.owner),fmt(start),"Move "+subject.move);
+        if(subject.cargo?.length)detail.push("Carrying "+subject.cargo.map(fmt).join(", "));
     }else if(k==="economy_advance"){
         if(project){title="Advance "+what(meta,project.type);detail.push("Step "+project.position+" → "+(project.position-1));cost=project.remaining[0]+" IPP";}
     }else if(k==="world_annex"){

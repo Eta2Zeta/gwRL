@@ -4,9 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { Engine, seatFor, setup, root } from "./engine.mjs";
-import { summarize } from "./public/orders.js";
+import { quantityLimit, stackKey, summarize } from "./public/orders.js";
 
 const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
+const settingCount=Object.keys(read("scenarios/world_1936/rulings.json")).length + setup.islands_pending_ruling.length;
 const catalog = path=>read("catalog/gw36_v43/"+path+".json");
 const keyed = items=>Object.fromEntries(items.map(item=>[item.id,item]));
 const actionMeta = {
@@ -51,7 +52,7 @@ function assignments(count, custom) {
 
 function publicAction(action) {
     const {kind, nation, params, type, fromType, cost, interrupt} = action;
-    return {kind, nation, params, type, fromType, cost, interrupt};
+    return {kind, nation, params, type, fromType, cost, interrupt, stack:action.stack, capacity:action.capacity};
 }
 
 export class Room {
@@ -133,7 +134,7 @@ export class Room {
     async start({count, settings = {}, seats}) {
         requireThat(!this.config, 409, "This save already contains a game.");
         requireThat(settings && !Array.isArray(settings) && typeof settings === "object" &&
-            Object.keys(settings).length <= 64 && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
+            Object.keys(settings).length <= settingCount && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
             400, "Invalid table settings.");
         const selected = assignments(count, seats);
         const worker = new Engine();
@@ -218,13 +219,47 @@ export class Room {
         return body;
     }
 
-    async select(auth, {revision, index}) {
+    async select(auth, {revision, index, quantity=1}) {
         const seat=this.authenticate(auth);
         requireThat(seat,403,"Sign in with a player invitation.");
         requireThat(revision===this.revision,409,"The position has changed. Review the latest turn.");
         const action=this.offers?.get(seat)?.get(index);
         requireThat(action,403,"No such action for this seat.");
-        const before=this.position.snapshot;
+        const start=this.position.snapshot;
+        requireThat(Number.isInteger(quantity) && quantity>0 && quantity<=64,400,"Invalid quantity.");
+        if (quantity===1) return this.record(seat,action);
+        const group=stackKey(start,action);
+        const buy=action.kind==="economy_purchase";
+        const queue=[action];
+        if (group && !buy) for (const other of this.offers.get(seat).values()) {
+            if (other!==action && other.kind===action.kind && stackKey(start,other)===group) queue.push(other);
+        }
+        requireThat(quantity<=quantityLimit(start,action,queue.length),400,"These orders cannot be combined.");
+        // A repeat can only use another original piece, offered again by the
+        // engine to the same player at the same price. Each order is durable.
+        const wars=s=>JSON.stringify(Object.entries(s.nations).map(([id,n])=>[id,n.enemies]));
+        const original=wars(start);
+        let result;
+        for (let i=0;i<quantity;i++) {
+            const now=this.position.snapshot;
+            if (i && (result.events.length || now.terminal || now.prompt!==start.prompt || now.actor!==start.actor ||
+                now.turn!==start.turn || now.date!==start.date || now.phase!==start.phase || wars(now)!==original)) break;
+            const expected=queue[buy?0:i];
+            const next=i===0?action:Array.from(this.offers.get(seat)?.values()||[]).find(a=>
+                a.id===expected.id && a.nation===expected.nation && stackKey(now,a)===group);
+            if (!next) break;
+            try { result=await this.record(seat,next); }
+            catch(error) {
+                if (result && error instanceof RoomError && error.status===422)
+                    return {...result,completed:i,stopped:"The next order was refused. See the log before continuing."};
+                throw error;
+            }
+        }
+        return {...result,completed:this.revision-revision};
+    }
+
+    async record(seat,action) {
+        const before=this.position.snapshot,revision=this.revision;
         const command={op:"select",key:before.key,id:action.id,interrupt:action.interrupt,nation:action.nation};
         try {
             if (this.engine.dead) await this.recover();

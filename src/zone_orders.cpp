@@ -291,6 +291,12 @@ void giveNumber(State& s, const Rules& core, ZoneOrder order, const Action& acti
 }
 }  // namespace
 
+std::string unitStackKey(const State& s, const UnitState& u) {
+    std::string key = unitTypeName(s,u.type);
+    describe(s,u,key);
+    return key;
+}
+
 std::vector<UnitGroup> unitGroups(const State& s, std::vector<Action> orders) {
     std::map<std::string, std::vector<Action>> groups;
     for (auto& order : orders) groups[groupKey(s, order)].push_back(std::move(order));
