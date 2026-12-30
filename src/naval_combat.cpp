@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "game/naval.hpp"
 #include "game/world.hpp"
 #include "game/air.hpp"
@@ -244,14 +245,14 @@ void shoot(State& s, BattleState& b, const Id& stage) {
                                      {"asw_sub_bonus", num(attacking && u.type == knownUnitTypes(s).seaplane && onMap(s, id) && hasTechnology(s, u.owner, knownTechnologies(s).anti_submarine_warfare) ? 2 : 0)}});
         }
     }
-    if (first && round==1 && s.isWorld() && integer(b,"kamikaze")>0) {
+    if (first && round==1 && s.isWorld() && integer(b,world::battle::kamikaze)>0) {
         const bool defense=b.attacker!=knownNations(s).japan;
         std::vector<Id> eligible;
         for (const auto& id:living(s,b,defense))
             if (has(s,s.units.at(id),knownUnitClasses(s).surface_ship) &&
                 hostile(s,nationNumber(s,"japan"),s.units.at(id).owner)) eligible.push_back(id);
         const auto& profile=s.definition->rules.require("geography").require("rules").require("japan_kamikaze");
-        if (!eligible.empty()) for (int i=0;i<integer(b,"kamikaze");++i)
+        if (!eligible.empty()) for (int i=0;i<integer(b,world::battle::kamikaze);++i)
             shots.emplace_back(O{{"unit","kamikaze"},{"nation","japan"},{"victim_attacker",defense},
                 {"threshold",profile.require("attack")},{"target",profile.require("target_selection").asArray().at(1)},
                 {"target_classes",A{V("surface_ship")}},{"eligible",ids(eligible)},{"air_priority",false}});
@@ -499,7 +500,7 @@ void stayOut(State& s, BattleState& b, const Id& id) {
         const auto fleet=readIds(movement->require("request").require("units"));
         ships.insert(ships.end(),fleet.begin(),fleet.end());
     }
-    if (const auto* more=b.data.find("screening_routes"))
+    if (const auto* more=b.data.find(world::battle::screeningRoutes))
         for (const auto& route:more->asArray()) {
             const auto others=readIds(route.require("request").require("units"));
             ships.insert(ships.end(),others.begin(),others.end());
@@ -604,7 +605,7 @@ void advance(State& s, BattleState& b) {
     if (b.stage == "naval_first_strike" || b.stage == "naval_air_superiority" ||
         b.stage == "naval_attacker_fire" || b.stage == "naval_defender_fire") {
         if (b.stage=="naval_first_strike" && s.isWorld() && world::offerKamikaze(s,b,false)) return;
-        const bool solo=b.stage=="naval_first_strike" && integer(b,"kamikaze")>0 &&
+        const bool solo=b.stage=="naval_first_strike" && integer(b,world::battle::kamikaze)>0 &&
                         b.attacker==knownNations(s).japan && !living(s,b,false).empty();
         if (!solo && b.stage != "naval_defender_fire" && endIfOver(s, b)) return;
         shoot(s, b, b.stage); return;
@@ -780,7 +781,7 @@ void beginNavalBattle(State& s, const Id& id) {
         if (std::none_of(b.defenders.begin(),b.defenders.end(),[&](const Id& name){
             return has(s,s.units.at(name),knownUnitClasses(s).naval);
         })) {
-            finishBattle(s,b,"port_empty");
+            finishBattle(s,b,world::battle::portEmpty);
             return;
         }
     }
@@ -792,7 +793,7 @@ void beginNavalBattle(State& s, const Id& id) {
         s.nations.at(nationNumber(s, "japan")).turnFlags[mark::surprise_attack_used] = 1;
         if (string(b, "context") != "port_attack") s.nations.at(nationNumber(s, "japan")).turnFlags[MarkKey(mark::surprise_attack_naval_sea, zoneName(s, b.zone))] = 1;
     }
-    b.stage = s.isWorld() && b.attackers.empty() && integer(b,"kamikaze")>0 ?
+    b.stage = s.isWorld() && b.attackers.empty() && integer(b,world::battle::kamikaze)>0 ?
         "naval_first_strike":"naval_patrol_choices";
     advance(s, b);
 }
@@ -827,7 +828,7 @@ bool applyNavalCombatAction(State& s, const Action& a) {
         release(s,a);
         const auto count=a.parameters.require("count").asInt();
         world::commitKamikaze(s,count);
-        put(b,"kamikaze",num(count));
+        put(b,world::battle::kamikaze,num(count));
         advance(s,b);
         return true;
     }

@@ -184,7 +184,8 @@ CatalogStats Catalog::stats(UnitTypeId type,int damage,const CatalogContext& c) 
         const int add=m.require("add").asInt();const auto& stat=m.require("stat").asString();
         const auto apply=[&](std::optional<int>& n){if(n)*n+=add;};
         if(stat=="attack")apply(s.attack);else if(stat=="defense")apply(s.defense);else if(stat=="movement")apply(s.movement);else if(stat=="bombardment")apply(s.bombardment);else if(stat=="cargo_capacity")apply(s.cargoCapacity);else if(stat=="carrier_capacity")apply(s.carrierCapacity);else if(stat=="attack_dice")s.attackDice+=add;else if(stat=="defense_dice")s.defenseDice+=add;else throw std::runtime_error("Unknown stat modifier: "+stat);
-    }return s;
+    }
+    return s;
 }
 std::vector<CatalogMode> Catalog::modes(UnitTypeId type,const CatalogContext& c,int damage) const {
     const auto current=stats(type,damage,c);

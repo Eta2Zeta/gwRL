@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "game/air.hpp"
 #include "game/catalog.hpp"
 #include "game/land_combat.hpp"
@@ -103,7 +104,7 @@ bool landingPermitted(const State& s,const UnitState& hull,ZoneId land) {
   if (it==s.world.end()) return true;
   const auto target=zoneNumber(s,it->second.asString());
   if (s.territories.contains(target)) return land==target;
-  if (s.world.contains("surprise_beach")) return world::text(s,"surprise_beach")==zoneName(s,land);
+  if (s.world.contains("surprise_beach")) return s.world.at("surprise_beach").asString()==zoneName(s,land);
   const auto holder=s.territories.at(land).possessor;
   return holder && hostile(s,hull.owner,*holder) &&
          flag(s.nations.at(hull.owner).turnFlags,MarkKey(mark::surprise_attack_target,nationName(s,*holder)));
@@ -316,7 +317,7 @@ void beginAssaultLand(State &s, const Id &id) {
                    entry.first.base() == mark::surprise_attack_linked_land;
           });
       if (!alreadyLinked && (!s.isWorld() || !s.world.contains("surprise_beach") ||
-          world::text(s,"surprise_beach")==zoneName(s,prep.zone)) &&
+          s.world.at("surprise_beach").asString()==zoneName(s,prep.zone)) &&
           (seaUsed || (selected && !flag(flags, mark::surprise_attack_used)))) {
         flags[mark::surprise_attack_used] = 1;
         flags[MarkKey(mark::surprise_attack_linked_land, zoneName(s, prep.zone))] = 1;
@@ -431,7 +432,7 @@ void rollShore(State &s, BattleState &b) {
   for (const auto &c : assaultCargo(s, b))
     attackingShips.insert(*s.units.at(c).carriedBy);
   std::vector<Id> targets(attackingShips.begin(), attackingShips.end());
-  if (const auto* count=b.data.find("kamikaze");count && count->asInt()>0 && !targets.empty()) {
+  if (const auto* count=b.data.find(world::battle::kamikaze);count && count->asInt()>0 && !targets.empty()) {
     const auto& profile=s.definition->rules.require("geography").require("rules").require("japan_kamikaze");
     for (int i=0;i<count->asInt();++i)
       shots.emplace_back(O{{"threshold",profile.require("attack")},{"owner",nationName(s,b.attacker)},
@@ -529,7 +530,7 @@ bool evacuationAttacker(const State& s,const UnitState& u) {
 
 bool divertPortAircraft(State& s,BattleState& seaBattle) {
   if (!s.isWorld()) return false;
-  const auto* answers=seaBattle.data.find("diversions");
+  const auto* answers=seaBattle.data.find(world::battle::diversions);
   for (const auto& [bid,b]:s.battles) {
     if (b.stage!="naval_declared" || !b.data.find("context") ||
         b.data.require("context").asString()!="port_attack") continue;
@@ -1039,7 +1040,7 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     release(s,a);
     auto& b=s.battles.at(a.parameters.require("battle").asString());
     world::commitKamikaze(s,a.parameters.require("count").asInt());
-    put(b,"kamikaze",a.parameters.require("count"));
+    put(b,world::battle::kamikaze,a.parameters.require("count"));
     rollShore(s,b);
     return true;
   }
@@ -1129,10 +1130,10 @@ bool applyNavalOperationAction(State &s, const Action &a) {
     release(s,a);
     const auto& unit=a.parameters.require("unit").asString();
     auto& encounter=s.battles.at(a.parameters.require("battle").asString());
-    auto answers=encounter.data.find("diversions")?encounter.data.require("diversions").asObject():O{};
+    auto answers=encounter.data.find(world::battle::diversions)?encounter.data.require(world::battle::diversions).asObject():O{};
     const bool intercept=a.kind=="naval_intercept_evacuation";
     answers[unit]=intercept;
-    put(encounter,"diversions",V(std::move(answers)));
+    put(encounter,world::battle::diversions,V(std::move(answers)));
     if (intercept) {
       const auto& id=a.parameters.require("port_order").asString();
       auto& ordered=s.battles.at(id);
@@ -1332,7 +1333,7 @@ void preparePortLandDefence(State &s, const Id &id) {
   auto &b = s.battles.at(id);
   if (flag(b.flags, mark::port_crew_prepared))
     return;
-  const auto choices=b.data.find("port_crews");
+  const auto choices=b.data.find(world::battle::portCrews);
   std::vector<UnitState> crews;
   for (const auto &[shipId, u] : s.units)
     if (u.zone == b.zone && !berth(u).empty() &&

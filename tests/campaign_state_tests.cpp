@@ -1,4 +1,5 @@
 #include "game/campaign.hpp"
+#include "game/world_battle.hpp"
 #include "game/campaign_actions.hpp"
 #include "game/catalog.hpp"
 
@@ -111,6 +112,16 @@ void cloneIsolationAndKeys() {
     copy=original.clone();copy.history.push_back(Event{"another",V(nullptr),"other"});check(copy.planningKey()==key,"History polluted planning identity");check(copy.serialize()!=before,"Exact state serialization omitted history");
     check(!original.observation().find("history")&&!original.observation().find("definition_fingerprint"),"Policy observation leaked execution/provenance fields");
     auto unknown=definition();unknown.factions.at("japan").homeCountryKnown=false;check(freezeDefinition(unknown)->fingerprint!=original.definition->fingerprint,"Known vs unknown homeland omitted from definition identity");
+}
+void worldBattleIsolation() {
+    auto regional=fixture();
+    const auto refuse=[&](O data) {
+        regional.battles.at("battle").data=V(std::move(data));
+        const auto saved=regional.toJson();
+        rejects([&]{State::fromJson(regional.definition,saved);},"World-only battle data in a regional save");
+    };
+    for (auto key:world::battle::fields) refuse({{Id(key),true}});
+    for (auto outcome:world::battle::outcomes) refuse({{"result",Id(outcome)}});
 }
 void invalidReferencesAndCargo() {
     const auto original=fixture();const std::vector<std::function<void(State&)>> bad={
@@ -350,4 +361,4 @@ void directTextMatchesJsonTree() {
     }
 }
 }
-int main(){try{digestsAndCanonicalJson();completeRoundTrip();cloneIsolationAndKeys();invalidReferencesAndCargo();consistentClockProgression();nationalityRoutingCalendarAndSnapshot();immutableIndexedGeometry();everyFreeFormPayloadRetainsFiniteValidation();transitionsReadOnlyTheHistoryTheyAdd();canonicalStringsEscapeEveryByte();directTextMatchesJsonTree();std::cout<<"campaign state tests passed\n";return 0;}catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
+int main(){try{digestsAndCanonicalJson();completeRoundTrip();cloneIsolationAndKeys();worldBattleIsolation();invalidReferencesAndCargo();consistentClockProgression();nationalityRoutingCalendarAndSnapshot();immutableIndexedGeometry();everyFreeFormPayloadRetainsFiniteValidation();transitionsReadOnlyTheHistoryTheyAdd();canonicalStringsEscapeEveryByte();directTextMatchesJsonTree();std::cout<<"campaign state tests passed\n";return 0;}catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

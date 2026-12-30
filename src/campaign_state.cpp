@@ -1,4 +1,5 @@
 #include "game/campaign.hpp"
+#include "game/world_battle.hpp"
 #include "game/campaign_actions.hpp"
 #include "game/catalog.hpp"
 #include "game/politics.hpp"
@@ -637,7 +638,16 @@ State State::fromJson(std::shared_ptr<const Definition> definition,const V& v) {
     for(const auto& [id,x]:v.require("battles").asObject())s.battles.emplace(id,BattleState{x.require("id").asString(),zoneOf(x.require("zone")),nationOf(x.require("attacker")),nationOf(x.require("defender")),x.require("stage").asString(),readStrings(x.require("attackers")),readStrings(x.require("defenders")),readIntMap(x.require("pending_hits")),readMarks(x.require("flags")),x.find("data")?x.require("data"):V(O{})});
     s.battleOrder=readStrings(v.require("battle_order"));if(!v.require("chance").isNull())s.chance=readChance(v.require("chance"));s.flags=readMarks(v.require("flags"));s.terminal=v.require("terminal").asBool();
     if(const auto* events=v.find("history"))for(const auto& x:events->asArray())s.history.push_back(Event{x.require("kind").asString(),x.require("payload"),x.require("after_state_key").asString()});
-    s.validate();return s;
+    s.validate();
+    if (!s.isWorld()) for (const auto& [id,b]:s.battles) {
+        const auto& data=b.data.asObject();
+        for (const auto key:world::battle::fields)
+            require(!data.contains(Id(key)), "World battle field in a regional save");
+        if (const auto* result=b.data.find("result");result && result->isString())
+            for (const auto outcome:world::battle::outcomes)
+                require(result->asString()!=outcome, "World battle result in a regional save");
+    }
+    return s;
 }
 std::string State::serialize() const { validate();std::string out;out.reserve(1<<17);writeState(out,*this,true);return out; }
 // Each key is the digest of its form of the position, written into a buffer

@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "internal.hpp"
 
 namespace game::campaign::world {
@@ -36,7 +37,7 @@ void commitKamikaze(State& s,int count) {
 }
 
 bool offerKamikaze(State& s,BattleState& b,bool shore) {
-    if (!s.isWorld() || b.data.find("kamikaze") || b.attacker==knownNations(s).japan ||
+    if (!s.isWorld() || b.data.find(world::battle::kamikaze) || b.attacker==knownNations(s).japan ||
         !s.nations.at(nation(s,"japan")).atWarWith.contains(b.attacker)) return false;
     const auto left=kamikazeAvailable(s);
     if (!left) return false;
@@ -73,7 +74,7 @@ void japaneseActions(const State& s,std::vector<Action>& out) {
     for (auto z:targets) {
         int allocated=0;
         for (const auto& [bid,b]:s.battles)
-            if (b.zone==z && b.data.find("kamikaze")) allocated+=b.data.require("kamikaze").asInt();
+            if (b.zone==z && b.data.find(world::battle::kamikaze)) allocated+=b.data.require(world::battle::kamikaze).asInt();
         out.push_back(choice(s,"japan","kamikaze",{{"sea",zoneName(s,z)},{"count",num(allocated+1)}}));
     }
 }
@@ -87,7 +88,7 @@ bool japaneseAction(State& s,const Action& a) {
         if (b.zone!=z || b.stage!="naval_declared" || b.attacker!=japan ||
             !b.data.find("context") || b.data.require("context").asString()!="standard") continue;
         auto data=b.data.asObject();
-        data["kamikaze"]=num(1+(b.data.find("kamikaze")?b.data.require("kamikaze").asInt():0));
+        data[world::battle::kamikaze]=num(1+(b.data.find(world::battle::kamikaze)?b.data.require(world::battle::kamikaze).asInt():0));
         for (const auto& [ship,u]:s.units)
             if (u.zone==z && target(s,u) && std::find(b.defenders.begin(),b.defenders.end(),ship)==b.defenders.end())
                 b.defenders.push_back(ship);
@@ -97,7 +98,7 @@ bool japaneseAction(State& s,const Action& a) {
     BattleState b;
     b.id=unique(s,"kamikaze");b.attacker=japan;b.zone=z;b.stage="naval_declared";
     b.flags[mark::naval_battle]=1;
-    b.data=O{{"kamikaze",num(1)},{"context","standard"},{"origins",O{}},{"naval_entry_origins",A{}},{"round",num(1)}};
+    b.data=O{{world::battle::kamikaze,num(1)},{"context","standard"},{"origins",O{}},{"naval_entry_origins",A{}},{"round",num(1)}};
     for (const auto& [id,u]:s.units) if (u.zone==z && target(s,u)) {
         b.defenders.push_back(id);
         if (!b.defender.valid()) b.defender=u.owner;

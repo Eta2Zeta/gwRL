@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "game/land_combat.hpp"
 #include "game/world.hpp"
 #include "game/air.hpp"
@@ -1016,7 +1017,7 @@ void advance(State &s, BattleState &b) {
         pruneUnits(s, b);
         if (integer(b, "round", 1) == 1 && marked(b.flags, mark::amphibious_assault))
             releaseAmphibiousReserves(s, b.id);
-        if (world::clash(s,b)) { finishBattle(s,b,"clash_complete");return; }
+        if (world::clash(s,b)) { finishBattle(s,b,world::battle::clashComplete);return; }
         if (marked(b.flags, mark::attrition)) {
             finishBattle(s, b, "attrition_complete");
             return;
@@ -1526,9 +1527,9 @@ void LandCombatRules::apply(State &s, const Action &a) const {
     auto &b = s.battles.at(id);
     if (a.kind=="land_muster_crew" || a.kind=="land_keep_crew") {
         release(s,a);
-        auto choices=object(b,"port_crews");
+        auto choices=object(b,world::battle::portCrews);
         choices[a.parameters.require("unit").asString()]=a.kind=="land_muster_crew";
-        put(b,"port_crews",V(std::move(choices)));
+        put(b,world::battle::portCrews,V(std::move(choices)));
         beginLandBattle(s,id);
         return;
     }

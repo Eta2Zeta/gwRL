@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "internal.hpp"
 #include "game/air.hpp"
 #include "game/land_combat.hpp"
@@ -5,7 +6,7 @@
 
 namespace game::campaign::world {
 
-bool clash(const State& s,const BattleState& b) { return s.isWorld() && b.data.find("border_clash"); }
+bool clash(const State& s,const BattleState& b) { return s.isWorld() && b.data.find(world::battle::borderClash); }
 bool secondSequence(const State& s) {
     return slot(s)=="germany" && get(s,"blitzkrieg")==round(s) && get(s,"sequence_two")==round(s);
 }
@@ -160,7 +161,7 @@ void addClash(State& s,const Action& a) {
         b.zone=z;
         b.attacker=u.owner;
         b.defender=defender;
-        b.data=O{{"border_clash",true},{"round",num(1)},{"attack_pairs",O{}},{"defense_pairs",O{}},
+        b.data=O{{world::battle::borderClash,true},{"round",num(1)},{"attack_pairs",O{}},{"defense_pairs",O{}},
                  {"air_defence_ready",true},{"origins",O{}},{"grounded",O{}}};
         for (const auto& [other,v]:s.units)
             if (v.owner==defender && v.zone==z && !v.carriedBy && (isAircraft(s,v) || unitClass(s,v,knownUnitClasses(s).land)))

@@ -1,3 +1,4 @@
+#include "game/world_battle.hpp"
 #include "game/air.hpp"
 #include "game/catalog.hpp"
 #include "game/naval.hpp"
@@ -329,7 +330,7 @@ std::vector<Id> blockers(const State &s, NationId n, ZoneId z,
     if (u.zone == z && !u.carriedBy && hostile(s, n, u.owner) &&
         port(u).empty())
       if ((has(s, u, knownUnitClasses(s).surface_warship) &&
-           (!raider(u) && !escort(u) || includeOptional)) ||
+           ((!raider(u) && !escort(u)) || includeOptional)) ||
           (isAircraft(s, u) && patrol(u)))
         out.push_back(id);
   return out;
@@ -551,9 +552,9 @@ void beginBattleFromPlan(State &s, const Id &planId,
     if (context == "screening")
       data["continuing"] = V(ids(continuing));
     if (s.isWorld() && context=="screening" && b.data.find("naval_movement")) {
-      auto more=b.data.find("screening_routes")?b.data.require("screening_routes").asArray():A{};
+      auto more=b.data.find(world::battle::screeningRoutes)?b.data.require(world::battle::screeningRoutes).asArray():A{};
       more.emplace_back(std::move(data));
-      put(b,"screening_routes",std::move(more));
+      put(b,world::battle::screeningRoutes,std::move(more));
     } else put(b, "naval_movement", V(std::move(data)));
     if (context != "screening")
       b.flags[mark::naval_movement_immediate] = 1;
@@ -604,7 +605,7 @@ void screenChoice(State &s, BattleState &b) {
                       ? readIds(b.data.require("screening"))
                       : std::vector<Id>{};
   std::vector<Action> options;
-  const bool spare=s.isWorld() && b.data.find("landing_screen") &&
+  const bool spare=s.isWorld() && b.data.find(world::battle::landingScreen) &&
       std::any_of(r.units.begin(),r.units.end(),[&](const Id& id){return s.units.contains(id) &&
         !s.world.contains("landing_due:"+id);});
   for (const auto &id : r.units)
@@ -615,7 +616,7 @@ void screenChoice(State &s, BattleState &b) {
               ? "naval_screen_add"
               : "naval_screen_remove",
           {{"plan", V(b.id)}, {"unit", V(id)}}));
-  if (s.isWorld() && b.data.find("landing_screen") && (!spare ||
+  if (s.isWorld() && b.data.find(world::battle::landingScreen) && (!spare ||
       std::none_of(r.units.begin(),r.units.end(),[&](const Id& id){return s.world.contains("landing_due:"+id);})))
     options.push_back(action(s,b.attacker,"naval_fight_together",{{"plan",b.id},{"sea",zoneName(s,b.zone)}}));
   if (!selected.empty())
@@ -647,7 +648,7 @@ void encounter(State &s, const Id &id) {
     if (peaceEntryWindow(s, b, b.zone))
       return;
     if (s.isWorld()) {
-      auto checked=b.data.find("coastal_ports") ? b.data.require("coastal_ports").asObject() : O{};
+      auto checked=b.data.find(world::battle::coastalPorts) ? b.data.require(world::battle::coastalPorts).asObject() : O{};
       const auto waiting=b.data.require("waiting_ports").asObject();
       for (const auto& [facilityId,v]:waiting) {
         const auto facility=v.asString();
@@ -658,7 +659,7 @@ void encounter(State &s, const Id &id) {
         checked[facility]=true;
         const auto plan=b.id;
         const auto water=b.zone;
-        put(b,"coastal_ports",V(checked));
+        put(b,world::battle::coastalPorts,V(checked));
         if (world::shoreGuns(s,leaving,s.facilities.at(facility).zone,water,facility,{{"task","sortie"},{"plan",plan}}))
           return;
       }
@@ -669,7 +670,7 @@ void encounter(State &s, const Id &id) {
     std::erase_if(opposing, [&](const Id &unit) {
       return !has(s, s.units.at(unit), knownUnitClasses(s).surface_warship);
     });
-    if (surface && !opposing.empty() && !(s.isWorld() && text(b,"war_stop")==zoneName(s,b.zone))) {
+    if (surface && !opposing.empty() && !(s.isWorld() && text(b,world::battle::warStop)==zoneName(s,b.zone))) {
       b.stage = "naval_screen_selection";
       put(b, "screening", V(A{}));
       screenChoice(s, b);
@@ -682,7 +683,7 @@ void encounter(State &s, const Id &id) {
     data.erase("waiting_ports");
     b.data = V(std::move(data));
   }
-  if (s.isWorld() && text(b,"war_stop")==zoneName(s,b.zone)) {
+  if (s.isWorld() && text(b,world::battle::warStop)==zoneName(s,b.zone)) {
     std::vector<Id> enemies;
     for (const auto& [id,u]:s.units)
       if (u.zone==b.zone && !u.carriedBy && hostile(s,n,u.owner) &&
@@ -756,7 +757,7 @@ void encounter(State &s, const Id &id) {
               (carrier.owner==knownNations(s).japan && carrier.type==knownUnitTypes(s).destroyer));
         });
     if (onward || landAfter) {
-      if (landAfter) put(b,"landing_screen",true);
+      if (landAfter) put(b,world::battle::landingScreen,true);
       b.stage = "naval_screen_selection";
       put(b, "screening", V(A{}));
       screenChoice(s, b);
@@ -843,7 +844,7 @@ void continueRoute(State &s, const Id &id) {
   const auto next = r.path[static_cast<std::size_t>(cursor + 1)];
   if (peaceEntryWindow(s, b, next))
     return;
-  if (s.isWorld() && !r.strategic && !b.data.find("special")) {
+  if (s.isWorld() && !r.strategic && !b.data.find(world::battle::specialSailing)) {
     // A hit on a Capital Ship immediately reduces its remaining reach.
     std::erase_if(r.units,[&](const Id& unit) {
       auto& u=s.units.at(unit);
@@ -859,7 +860,7 @@ void continueRoute(State &s, const Id &id) {
   put(b, "declined", V(A{}));
   put(b, "entry_processed", V(A{}));
   b.flags.erase(mark::slip_attempted);
-  if (b.data.find("special")) endVoyage(s,r.units);
+  if (b.data.find(world::battle::specialSailing)) endVoyage(s,r.units);
   if (s.isWorld() && world::shoreGuns(s,r.units,r.path.at(cursor),next,"",{{"task","route"},{"plan",id}}))
     return;
   if (r.strategic) {
@@ -902,7 +903,7 @@ void execute(State &s, const NavalRouteRequest &r,bool special=false) {
   b.data = V(O{{"request", requestJson(s, r)},
                {"cursor", number(0)},
                {"declined", V(A{})}});
-  if (special) put(b,"special",V(true));
+  if (special) put(b,world::battle::specialSailing,V(true));
   if (blockedSortie)
     put(b, "waiting_ports", V(std::move(waitingPorts)));
   const auto id = b.id;
@@ -1781,7 +1782,7 @@ bool waitingOnScreening(const State &s, const Id &ship) {
     for (const auto &entry : continuing->asArray())
       if (entry.isString() && entry.asString() == ship)
         return true;
-    if (const auto* more=b.data.find("screening_routes"))
+    if (const auto* more=b.data.find(world::battle::screeningRoutes))
       for (const auto& route:more->asArray())
         for (const auto& entry:route.require("continuing").asArray())
           if (entry.asString()==ship) return true;
@@ -1931,7 +1932,7 @@ bool applyNavalMovementAction(State &s, const Action &a) {
         const auto where=zoneNumber(s,text(b,"entry_zone"));
         for (const auto& [id,u]:s.units)
           if (u.zone==where && u.owner==target && has(s,u,knownUnitClasses(s).surface_ship)) {
-            put(b,"war_stop",V(zoneName(s,where)));
+            put(b,world::battle::warStop,V(zoneName(s,where)));
             break;
           }
       }
@@ -2179,7 +2180,7 @@ void resumeRoute(State& s,const BattleState& b,O data) {
   if (kind == "screening")
     for (const auto &unit : continuing)
       s.units.at(unit).turnFlags[mark::naval_screening_continuing] = 1;
-  if (s.isWorld() && kind=="screening" && data.contains("landing_screen")) return;
+  if (s.isWorld() && kind=="screening" && data.contains(world::battle::landingScreen)) return;
   data["request"] = requestJson(s, r);
   if (!data.contains("declined"))
     data["declined"] = V(A{});
@@ -2206,21 +2207,24 @@ void resumeRoute(State& s,const BattleState& b,O data) {
   s.battles.emplace(next, std::move(plan));
   s.battleOrder.push_back(next);
   s.flags[mark::immediate_naval_battles] = 1;
-  if (kind=="screening") put(s.battles.at(next),"resume_screen",true);
-  else encounter(s,next);
+  if (kind!="screening") encounter(s,next);
+  else if (s.isWorld()) put(s.battles.at(next),world::battle::resumeScreen,true);
+  else decision(s,s.battles.at(next),b.attacker,"naval_screening_continuation",
+        {action(s,b.attacker,"naval_screen_continue_route",{{"plan",next}}),
+         action(s,b.attacker,"naval_screen_stop_route",{{"plan",next}})});
 }
 } // namespace
 
 void offerScreeningContinuation(State& s) {
   if (s.chance || !s.decisions.empty() || !marked(s.flags,mark::immediate_naval_battles)) return;
   for (const auto& [key,b]:s.battles)
-    if (marked(b.flags,mark::naval_movement_immediate) && !b.data.find("resume_screen") && !marked(b.flags,mark::finished))
+    if (marked(b.flags,mark::naval_movement_immediate) && !b.data.find(world::battle::resumeScreen) && !marked(b.flags,mark::finished))
       return;
   for (const auto& id:s.battleOrder) {
     auto& plan=s.battles.at(id);
-    if (!plan.data.find("resume_screen")) continue;
+    if (!plan.data.find(world::battle::resumeScreen)) continue;
     auto data=plan.data.asObject();
-    data.erase("resume_screen");
+    data.erase(world::battle::resumeScreen);
     plan.data=std::move(data);
     decision(s,plan,plan.attacker,"naval_screening_continuation",
              {action(s,plan.attacker,"naval_screen_continue_route",{{"plan",id}}),
@@ -2237,8 +2241,8 @@ void continueNavalMovement(State& s,const Id& id) {
   if (!continuation) return;
   erasePlan(s,id);
   resumeRoute(s,battle,continuation->asObject());
-  if (const auto* more=battle.data.find("screening_routes"))
+  if (const auto* more=battle.data.find(world::battle::screeningRoutes))
     for (const auto& route:more->asArray()) resumeRoute(s,battle,route.asObject());
-  offerScreeningContinuation(s);
+  if (s.isWorld()) offerScreeningContinuation(s);
 }
 } // namespace game::campaign

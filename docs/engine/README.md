@@ -268,6 +268,9 @@ campaign, is in [Rules and data](../rules/README.md).
 
 ## 8. Copies, saved games and replays
 
+A campaign save rejects [world-only battle fields and results](../../include/game/world_battle.hpp).
+They are kept out of the training inputs.
+
 | Operation | What it gives | Used for |
 | --- | --- | --- |
 | `clone` | An independent copy of the game | Playing on from a state without touching it |
