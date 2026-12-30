@@ -118,7 +118,10 @@ current progress and scoring conditions. Select a territory there to locate it.
 In **Nations**, select a country to check its national rules, active
 pacts, Home Country and eligibility to declare war. An available
 declaration opens the same confirmation as **Orders**. Open **?** to
-search technologies, units and facilities. Select your name and **Table rulings**
+search technologies, units and facilities. Search by class, too.
+**Warships** includes submarines and excludes transports. **Surface Ships**
+includes transports and excludes submarines. **Surface Warships** excludes
+both (RB §0.2 pp7–8). Select your name and **Table rulings**
 to look up this game’s choices by topic or RCL number. A geography question
 links to the places in its example. Select **A12** to see the fleet, then
 open **Table rulings for A12** for the Danish Straits.

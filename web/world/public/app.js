@@ -885,6 +885,19 @@ function technologyInfo(id,nation){
         small("Rulebook §8.2.1 p"+tech.page+" · Stage III from "+dateLabel(Number(tech.from.replace("-","")))));
     return detail;
 }
+function unitClasses(unit){
+    const groups=unit?.classes||[];
+    if(groups.includes("naval") && !groups.includes("naval_transport"))return [...groups,"warship"];
+    return groups;
+}
+function shipClass(unit) {
+    const groups=unitClasses(unit);
+    if(groups.includes("surface_warship"))return "Surface Warship";
+    if(groups.includes("warship"))return "Warship";
+    if(groups.includes("surface_ship"))return "Surface Ship";
+    return "";
+}
+
 function buildInfo(type){
     const u=meta.units[type],f=meta.facilities[type];
     if(!u&&!f)return null;
@@ -894,8 +907,13 @@ function buildInfo(type){
         const data=[["Attack",base.attack??"–"],["Defense",base.defense??"–"],
             ["Move",type==="militia"?"0–1":base.movement],["Hits",u.hits]];
         info.append(el("div","attributes",...data.map(([k,v])=>el("div","",small(k),el("strong","",v)))));
+        const groups=unitClasses(u);
+        const display=groups.filter(c=>!["naval","surface_ship","surface_warship","warship"].includes(c));
+        info.append(line("Class",[shipClass(u),...display.map(pretty)].filter(Boolean).join(" · ")));
         if(base.cargo_capacity)info.append(line("Cargo space",base.cargo_capacity));
         if(base.carrier_capacity)info.append(line("Deck space",base.carrier_capacity));
+        if(groups.includes("naval_transport"))
+            info.append(small("The glossary excludes transports from Warships. They cannot escort or count toward a blockade (pp7–8, 59–60)."));
         for(const m of u.modes){
             if(m.id==="maritime_air_patrol")info.append(line("Patrol range",m.range));
             if(["target_selection","interception","attrition_attack","shore_bombardment"].includes(m.id))
@@ -918,14 +936,19 @@ function buildInfo(type){
 function referenceBook(){
     const tabs=[["Technology",meta.tech],["Units",meta.units],["Facilities",meta.facilities]];
     const body=el("div","referenceList");
-    const search=el("input");search.type="search";search.placeholder="Find a technology, unit or facility";
+    const search=el("input");search.type="search";search.placeholder="Find a unit, class, technology or facility";
     search.setAttribute("aria-label","Search reference");
     const repaint=()=>{
         const q=search.value.trim().toLowerCase();
+        const category=/^(warship|surface ship|surface warship|capital ship)s?$/.exec(q)?.[1].replace(" ","_");
         empty(body);
         for(const [name,items] of tabs){
-            const rows=Object.entries(items).filter(([id,x])=>[id,x.name,x.summary].filter(Boolean)
-                .join(" ").toLowerCase().replaceAll("_"," ").includes(q));
+            const rows=Object.entries(items).filter(([id,x])=>{
+                const classes=unitClasses(x);
+                if(category)return classes.includes(category);
+                return [id,x.name,x.summary,...classes].filter(Boolean).join(" ").toLowerCase()
+                    .replaceAll("_"," ").includes(q.replaceAll("armour","armor"));
+            });
             if(!rows.length)continue;
             body.append(el("h3","",name));
             for(const [id,x]of rows){
@@ -1170,6 +1193,7 @@ function zonePane(){
         row.onmouseleave=row.onblur=()=>board.emphasize(null);
         const port=snap.facilities[u.port];
         const detail=[nationName(u.owner),"Move "+u.move,"A "+(u.attack??"–")+" / D "+(u.defense??"–"),
+            shipClass(meta.units[u.type]),
             u.skeleton?"Skeleton crew":"",snap.world["landing_due:"+ids[0]]?"Surprise landing required":"",
             u.escort?"Escort":"",u.raider?"Raider":"",u.patrol?"Maritime air patrol":"",u.submerged?"Submerged":"",
             snap.world["raid_order:"+ids[0]]?"Raiding convoy":"",

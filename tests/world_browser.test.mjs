@@ -323,6 +323,25 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert(!drawings.includes(null),"A piece has no visible shape");
     assert.equal(new Set(drawings).size,68,"Repeated or missing unit or facility icon");
     assert(!/undefined|NaN|null/.test(await library.textContent()));
+    const referenceSearch=b.getByLabel("Search reference");
+    const findShips=async query=>{
+        await referenceSearch.fill(query);
+        return library.locator("canvas[data-piece]").evaluateAll(xs=>xs.map(x=>x.dataset.piece));
+    };
+    const warships=await findShips("Warships");
+    assert.equal(warships.length,14);
+    assert(warships.includes("submarine") && !warships.some(id=>id.endsWith("transport")));
+    const surface=await findShips("Surface Ship");
+    assert.equal(surface.length,13);
+    assert(surface.includes("naval_transport") && surface.includes("attack_naval_transport"));
+    assert(!surface.some(id=>id.includes("submarine")));
+    assert.deepEqual(await findShips("Surface warships"),warships.filter(id=>surface.includes(id)));
+    assert.equal((await findShips("Capital ships")).length,4);
+    assert((await findShips("armour")).includes("light_armor"));
+    await referenceSearch.fill("Naval transport");
+    await library.locator('summary:has([data-piece="naval_transport"])').click();
+    assert.match(await library.innerText(),/Surface Ship · Naval Transport[\s\S]*cannot escort/);
+    await photo(b,"transport-class");
     await b.getByLabel("Search reference").fill("logistics");
     await library.locator("summary").first().click();
     assert.match(await library.innerText(),/once per turn to reset/);
