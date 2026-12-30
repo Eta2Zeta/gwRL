@@ -13,9 +13,9 @@
     "src/land_combat.cpp": "a19c72e2b7e597f2080bbd4374ac05177373071c15a37513059f9ee6f89042ba",
     "src/movement.cpp": "3d3830cb5f86107d13665154de0fb2fd7e521e3ab8bbf43444f7f6a7f951b6f9",
     "src/naval_combat.cpp": "ddc47525a747a64c79b9e7211280ab86ad1f03d7185df55f822f7d72bcdd50ac",
-    "src/naval_movement.cpp": "e2dfb7bfc9a44b431e210c42ba84113eb8319b9eda68a151af634923e8650f93",
-    "src/naval_operations.cpp": "a663fff19d8529e057710485916cc2fabed81fb8380edd22ce93799ab908c5f3",
-    "src/politics.cpp": "51d8b851e869a7a000ef94457d045eed8e0c73309b9b4576c57600b59538ccaf",
+    "src/naval_movement.cpp": "68c3fcb2182a74c4cc0c0a0df25ee695db232fb33a42359c9b0fe28774167bd3",
+    "src/naval_operations.cpp": "495d0f0a3fdcc29635b950ae5bede7a375adff9ed06def8d816b61fdfd5cdf55",
+    "src/politics.cpp": "1d3f5a4251dff851cd9525ebbba03def8314c830891f0f499c4d8a01b3511d28",
     "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
@@ -55,7 +55,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "politicallyFriendly",
-          "line": 372
+          "line": 373
         },
         {
           "file": "src/politics.cpp",
@@ -99,7 +99,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "politicallyFriendly",
-          "line": 372
+          "line": 373
         },
         {
           "file": "src/politics.cpp",
@@ -143,7 +143,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "politicallyFriendly",
-          "line": 372
+          "line": 373
         }
       ],
       "fixtures": [
@@ -196,7 +196,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "captureLand",
-          "line": 583
+          "line": 597
         },
         {
           "file": "src/land_combat.cpp",
@@ -981,7 +981,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "refreshPoliticalState",
-          "line": 507
+          "line": 509
         }
       ],
       "fixtures": [
@@ -1057,7 +1057,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "politicallyFriendly",
-          "line": 372
+          "line": 373
         },
         {
           "file": "src/politics.cpp",
@@ -1096,7 +1096,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "recordLandAttack",
-          "line": 731
+          "line": 746
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1131,7 +1131,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "incorporateNation",
-          "line": 453
+          "line": 455
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1178,7 +1178,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 885
+          "line": 901
         }
       ],
       "fixtures": [
@@ -1237,7 +1237,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "incorporateNation",
-          "line": 453
+          "line": 455
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1292,7 +1292,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "recordLandAttack",
-          "line": 731
+          "line": 746
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1375,7 +1375,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "recordLandAttack",
-          "line": 731
+          "line": 746
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1458,7 +1458,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "recordLandAttack",
-          "line": 731
+          "line": 746
         },
         {
           "file": "src/politics_warlords.cpp",
@@ -1554,12 +1554,12 @@
         {
           "file": "src/politics.cpp",
           "symbol": "mayDeclareWar",
-          "line": 620
+          "line": 634
         },
         {
           "file": "src/politics.cpp",
           "symbol": "declareWar",
-          "line": 652
+          "line": 666
         }
       ],
       "fixtures": [
@@ -1612,12 +1612,12 @@
         {
           "file": "src/politics.cpp",
           "symbol": "mayDeclareWar",
-          "line": 620
+          "line": 634
         },
         {
           "file": "src/politics.cpp",
           "symbol": "declareWar",
-          "line": 652
+          "line": 666
         }
       ],
       "fixtures": [
@@ -1683,12 +1683,12 @@
         {
           "file": "src/politics.cpp",
           "symbol": "surrenderNation",
-          "line": 740
+          "line": 756
         },
         {
           "file": "src/politics.cpp",
           "symbol": "refreshPoliticalState",
-          "line": 507
+          "line": 509
         }
       ],
       "fixtures": [
@@ -1744,12 +1744,12 @@
         {
           "file": "src/politics.cpp",
           "symbol": "surrenderNation",
-          "line": 740
+          "line": 756
         },
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::applyChance",
-          "line": 851
+          "line": 867
         }
       ],
       "fixtures": [
@@ -1944,17 +1944,17 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 885
+          "line": 901
         },
         {
           "file": "src/politics.cpp",
           "symbol": "noteLandAttack",
-          "line": 669
+          "line": 683
         },
         {
           "file": "src/politics.cpp",
           "symbol": "landAttackedByPartner",
-          "line": 663
+          "line": 677
         }
       ],
       "fixtures": [
@@ -2965,7 +2965,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "captureLand",
-          "line": 583
+          "line": 597
         }
       ],
       "fixtures": [
@@ -4904,7 +4904,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "captureLand",
-          "line": 583
+          "line": 597
         },
         {
           "file": "src/air.cpp",
@@ -4988,7 +4988,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "captureLand",
-          "line": 583
+          "line": 597
         }
       ],
       "fixtures": [
@@ -6193,7 +6193,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "captureLand",
-          "line": 583
+          "line": 597
         },
         {
           "file": "src/economy.cpp",
@@ -6565,12 +6565,12 @@
         {
           "file": "src/politics.cpp",
           "symbol": "recordLandAttack",
-          "line": 731
+          "line": 746
         },
         {
           "file": "src/politics.cpp",
           "symbol": "refreshPoliticalState",
-          "line": 507
+          "line": 509
         }
       ],
       "fixtures": [
@@ -6608,7 +6608,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "refreshPoliticalState",
-          "line": 507
+          "line": 509
         }
       ],
       "fixtures": [
@@ -6878,7 +6878,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "declareWar",
-          "line": 652
+          "line": 666
         },
         {
           "file": "src/land_combat.cpp",

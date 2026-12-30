@@ -421,5 +421,55 @@
       "britain": "Transfer to Britain when available",
       "choice": "French player chooses an Allied major"
     }
+  },
+  "neutral_income": {
+    "group": "Income",
+    "label": "US and Allied increases for Japan attacking original neutrals",
+    "source": "RCL-025",
+    "default": "nation",
+    "options": {
+      "nation": "Once per original nation",
+      "turn": "Once per nation each turn"
+    }
+  },
+  "diplomatic_targets": {
+    "group": "Diplomacy",
+    "label": "Diplomats in controlled neutral nations",
+    "source": "RCL-062",
+    "default": "neutral",
+    "options": {
+      "neutral": "Any eligible major",
+      "alliance": "Only the controller’s alliance"
+    }
+  },
+  "relationships": {
+    "group": "Diplomacy",
+    "label": "Alignment after a common war ends",
+    "source": "RCL-087",
+    "default": "permanent",
+    "options": {
+      "permanent": "Remain aligned",
+      "current": "Require a current common enemy"
+    }
+  },
+  "diplomatic_cargo": {
+    "group": "Diplomacy",
+    "label": "Loaded transport entering a port through diplomacy",
+    "source": "RCL-098",
+    "default": "empty",
+    "options": {
+      "empty": "Empty transports only",
+      "cargo": "Allow cargo to remain aboard"
+    }
+  },
+  "winter_war": {
+    "group": "Diplomacy",
+    "label": "After the Soviet Union breaks the Moscow peace",
+    "source": "RB §6.5 p42",
+    "default": "resume",
+    "options": {
+      "resume": "Resume war with Finland",
+      "declare": "Require a fresh attack"
+    }
   }
 }

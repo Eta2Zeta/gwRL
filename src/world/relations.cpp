@@ -140,7 +140,10 @@ bool sharesTurn(const State& s,NationId a,NationId b) {
 }
 
 bool allies(const State& s,NationId a,NationId b) {
+    if (!active(s,a) || !active(s,b)) return false;
     if (sharesTurn(s,a,b)) return true;
+    if (major(s,a) && major(s,b) && s.nations.at(a).alliance==s.nations.at(b).alliance &&
+        s.world.contains("partners:"+nationName(s,std::min(a,b))+":"+nationName(s,std::max(a,b)))) return true;
     if (isNation(s,a,"free_france") || isNation(s,b,"free_france")) {
         const auto other=isNation(s,a,"free_france") ? b : a;
         if (major(s,other) && side(s,other,"allies"))
@@ -251,7 +254,11 @@ PoliticalPermission permission(const State& s,NationId actor,NationId target,Dec
     }
     if (isWarlord(b)) return {false,"Allies cannot declare war on Chinese warlords"};
     if (a=="free_france") {
-        if (y.alliance=="axis") return answer(get(s,"aggression:"+b),"No Axis aggression");
+        if (y.alliance=="axis") {
+            const auto prefix="declared:"+b+":";
+            return answer(std::any_of(s.world.begin(),s.world.end(),[&](const auto& item){
+                return item.first.starts_with(prefix);}),"Axis nation has not declared war");
+        }
         if (y.alliance=="comintern") return answer(war(s,"usa","ussr"),"USA at peace with USSR");
     } else if (y.alliance=="comintern") {
         return answer(income(s,"usa")>=63 && cominternCause(s),"US income or Comintern condition missing");
@@ -259,7 +266,8 @@ PoliticalPermission permission(const State& s,NationId actor,NationId target,Dec
         if (x.alliance!="allies" || income(s,a)<ceiling(s,a)) return {false,"Below wartime income"};
         if (y.alliance=="axis" && major(s,target)) return answer(axisCause(s,b),"Axis condition missing");
     }
-    return answer(!naturalMinor(s,target) || x.treasury.value_or(0)>=10,"Cannot pay declaration penalty");
+    const bool neutral=naturalMinor(s,target) || (spanish(b) && !spanishWar(s));
+    return answer(!neutral || x.treasury.value_or(0)>=10,"Cannot pay declaration penalty");
 }
 
 void onDeclaration(State& s,NationId actor,NationId target) {
@@ -273,8 +281,14 @@ void onDeclaration(State& s,NationId actor,NationId target) {
         s.world["barbarossa_due"]=num(s.completedTurns.at(actor)+(now ? 1 : slot(s)=="germany" ? 2 : 1));
     }
     if (side(s,actor,"comintern") && other.alliance=="allies") s.world["comintern_attacked_allies"]=num(1);
-    if (commonwealth(b)) for (auto c:{"great_britain","fec","anzac"}) pairWar(s,actor,nation(s,c));
-    if (commonwealth(a)) for (auto c:{"great_britain","fec","anzac"}) pairWar(s,nation(s,c),target);
+    if (commonwealth(b)) for (const Id c:{"great_britain","fec","anzac"}) {
+        if (!active(s,c)) continue;
+        pairWar(s,actor,nation(s,c));
+        if (isNation(s,actor,"japan") && s.nations.at(actor).turnFlags.value(MarkKey(mark::surprise_attack_target,b))) {
+            s.nations.at(actor).turnFlags[MarkKey(mark::surprise_attack_target,c)]=1;
+        }
+    }
+    if (commonwealth(a)) for (auto c:{"great_britain","fec","anzac"}) if (active(s,c)) pairWar(s,nation(s,c),target);
     if (naturalMinor(s,target) && !other.controllerNation && !other.player) {
         Id who=defenderOf(s,actor,target);
         if (a=="ussr" && treaty(s,"molotov") && b=="finland") who="germany";
@@ -282,15 +296,14 @@ void onDeclaration(State& s,NationId actor,NationId target) {
         s.world["control:"+b]=who;
     }
     if (isWarlord(b)) s.politics.pending["warlord_defense_player:"+b]="allies";
-    if (major(s,actor) && !(isWarlord(b) && get(s,"declared:"+a+":kmt")))
+    if ((major(s,actor) || a=="free_france") && !(isWarlord(b) && get(s,"declared:"+a+":kmt")))
         declarationBonuses(s,primary(a),primary(b));
     if (a=="ussr" && in(b,{"sweden","norway","denmark"}) && !other.controllerNation)
         s.world["sweden_alignment"]=num(1);
     if (a=="germany" && b=="poland") s.world["poland_attacked"]=num(1);
     if (b=="vichy" && a!="free_france") s.world["vichy_attacked"]=num(1);
     if (in(b,{"tannu_tuva","mongolia"}) && a!="kmt") s.world["mongolia_attack"]=num(1);
-    for(const auto& [diplomat,_]:s.nations)
-        s.world.erase("diplomacy:"+nationName(s,diplomat)+":"+b);
+    s.world.erase("diplomacy:"+primary(a)+":"+b);
 }
 
 void align(State& s,const Id& minor,const Id& who) {
@@ -322,7 +335,7 @@ void mobilize(State& s) {
     if (in(id,{"germany","italy"}) && present(s,"iraq") &&
         (isNeutral(s,nation(s,"iraq")) || controlledBy(s,nation(s,"iraq"),nation(s,"great_britain")))) {
         for (const auto& [k,u]:s.units)
-            if (in(nationName(s,u.owner),{"germany","italy"}) && !u.carriedBy &&
+            if (u.owner==s.currentNation() && !u.carriedBy &&
                 unitClass(s,u,knownUnitClasses(s).land) && s.territories.contains(u.zone)) {
                 for (auto next:mapNeighbors(s,u.zone))
                     if (s.territories.contains(next) && s.territories.at(next).possessor==nation(s,"iraq") &&

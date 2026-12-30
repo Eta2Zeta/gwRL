@@ -478,8 +478,8 @@ bool canBerth(const State &s, const UnitState &u, const Id &facility) {
   if (s.isWorld() && world::spanishPort(s,u.owner,possessor)) {
     if (!u.cargo.empty() && unitClass(s,u,knownUnitClasses(s).naval_transport)) return false;
   } else if (!friendly(s,u.owner,possessor)) {
-    if (!s.isWorld() || !world::diplomacyAccess(s,u.owner,possessor) || !inSupply(s,u.owner,f.zone))
-      return false;
+    if (!s.isWorld() || !world::diplomacyAccess(s,u.owner,possessor) || !inSupply(s,u.owner,f.zone) ||
+        (!u.cargo.empty() && world::option(s,"diplomatic_cargo").asString()=="empty")) return false;
     for (const auto& [id,other]:s.units)
       if (other.zone==f.zone && hostile(s,u.owner,other.owner)) return false;
   }

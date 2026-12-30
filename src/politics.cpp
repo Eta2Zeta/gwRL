@@ -366,7 +366,8 @@ bool controlledBy(const State& s,NationId minor,NationId controller) {
         &&!marked(it->second.gameFlags,mark::incorporated)&&!s.politics.surrendered.contains(minor);
 }
 bool atWarWithMajor(const State& s,NationId nation) {
-    for(const auto& other:s.nations.at(nation).atWarWith)if(s.nations.at(other).powerStatus=="major")return true;
+    for (auto other:s.nations.at(nation).atWarWith)
+        if (s.nations.at(other).powerStatus=="major" && (!s.isWorld() || !s.politics.surrendered.contains(other))) return true;
     return false;
 }
 bool politicallyFriendly(const State& s,NationId a,NationId b) {
@@ -381,7 +382,8 @@ bool politicallyFriendly(const State& s,NationId a,NationId b) {
     // second, independent friendly army. Mongolia's named recipient is absent
     // in this profile, so shared Comintern control grants no substitute link.
     if(first.powerStatus!="major"||second.powerStatus!="major")return false;
-    for(const auto& enemy:first.atWarWith)if(second.atWarWith.contains(enemy)&&s.nations.at(enemy).powerStatus=="major")return true;
+    for (auto enemy:first.atWarWith) if (second.atWarWith.contains(enemy) &&
+        s.nations.at(enemy).powerStatus=="major" && (!s.isWorld() || !s.politics.surrendered.contains(enemy))) return true;
     return false;
 }
 bool chineseHomeCountry(const State& s,ZoneId zone) {
@@ -542,6 +544,18 @@ void refreshPoliticalState(State& s) {
 }
 
 void refreshAlliances(State& s) {
+    if (s.isWorld() && world::option(s,"relationships").asString()=="permanent") {
+        for (const auto& [a,n]:s.nations) {
+            if (n.powerStatus!="major" || !n.alliance || s.politics.surrendered.contains(a)) continue;
+            for (const auto& [b,m]:s.nations) {
+                if (b<=a || m.powerStatus!="major" || n.alliance!=m.alliance || s.politics.surrendered.contains(b)) continue;
+                for (auto enemy:n.atWarWith) if (s.nations.at(enemy).powerStatus=="major" && m.atWarWith.contains(enemy)) {
+                    s.world["partners:"+nationName(s,a)+":"+nationName(s,b)]=world::num(1);
+                    break;
+                }
+            }
+        }
+    }
     for(auto& [id,n]:s.nations)n.allies.clear();
     for(auto& [id,n]:s.nations) {
         for(const auto& [other,m]:s.nations)if(id!=other&&politicallyFriendly(s,id,other))n.allies.insert(other);
@@ -695,6 +709,7 @@ static void recordAttack(State& s,NationId attacker,ZoneId zone,bool bombardment
             newChinaDeclaration=true;
     }
     if(defender&&*defender!=attacker&&!s.nations.at(attacker).atWarWith.contains(*defender))declareWar(s,attacker,*defender,DeclarationMode::LandAttack);
+    if (s.isWorld() && isNation(s,attacker,"japan")) world::japaneseOriginalAttack(s,originalNation(s,zone),false);
     if(defender&&warlord(s,*defender)) {
         if(attacker== knownNations(s).kmt) {incorporateNation(s,*defender,nationNumber(s, "ccp"));refreshPoliticalState(s);}
         else {
@@ -735,6 +750,7 @@ void recordLandAttack(State& s,NationId attacker,ZoneId zone) {
 void recordBombing(State& s,NationId attacker,ZoneId zone) {
     // RCL-040 triggers the invasion. RCL-024 still permits a partner to attack the garrison.
     if (s.isWorld() && invadesChina(s,attacker,zone)) recordAttack(s,attacker,zone,true);
+    else if (s.isWorld() && isNation(s,attacker,"japan")) world::japaneseOriginalAttack(s,originalNation(s,zone),false);
 }
 
 void surrenderNation(State& s,NationId nation,NationId attacker) {

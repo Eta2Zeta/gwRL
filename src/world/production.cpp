@@ -59,8 +59,18 @@ bool lendLease(const State& s,NationId sender,NationId recipient) {
     const auto& b=nationName(s,recipient);
     if (!active(s,recipient) || !s.nations.at(recipient).player || get(s,"interdict:"+b+":"+a)) return false;
     if (a=="free_france" || a=="vichy") return false;
+    const auto& source=s.nations.at(sender);
+    const auto& target=s.nations.at(recipient);
+    if (source.alliance && target.alliance && source.alliance!=target.alliance) {
+        for (const auto& [other,power]:s.nations) {
+            if (!active(s,other) || !major(s,other) || power.alliance!=source.alliance) continue;
+            for (auto enemy:power.atWarWith)
+                if (major(s,enemy) && active(s,enemy) && s.nations.at(enemy).alliance==target.alliance) return false;
+        }
+    }
     if (option(s,"interdiction").asString()=="alliance" && s.nations.at(sender).alliance &&
         get(s,"interdict_alliance:"+b+":"+*s.nations.at(sender).alliance)) return false;
+    if (b=="vichy") return a=="germany";
     if (a=="usa" && b=="kmt" && done(s,"contain_communism")) return true;
     if (a=="usa" && income(s,a)<15) return false;
     if (treaty(s,"nonaggression") &&
@@ -78,7 +88,6 @@ bool lendLease(const State& s,NationId sender,NationId recipient) {
     }
     if (b=="finland" && treaty(s,"molotov") && war(s,"finland","ussr"))
         return !side(s,sender,"comintern");
-    if (a=="germany" && b=="vichy") return true;
     if (a=="japan" && b=="dadao") return controlledBy(s,recipient,sender);
     if (a=="ussr") {
         if (b=="ccp") return true;

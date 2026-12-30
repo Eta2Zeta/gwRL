@@ -103,6 +103,7 @@ bool relationAction(State&,const Action&);
 bool relationRoll(State&,const Id&,const V&,const std::vector<int>&);
 void reconcileAlignments(State&);
 void diplomacyIncome(State&);
+bool recallExcessDiplomats(State&);
 void prepareFrenchMoves(State&,const A&,const A&);
 bool nextFrenchMove(State&);
 bool frenchMove(State&,const Action&);

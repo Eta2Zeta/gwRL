@@ -419,7 +419,7 @@ bool usMonroeTarget(const State& s,NationId n,ZoneId z) {
 
 bool usShipMove(const State& s,const UnitState& u,ZoneId to,bool panama) {
     if (!isNation(s,u.owner,"usa") || income(s,"usa")>=63) return true;
-    if (s.clock.phase==Phase::CombatMovement && usMonroeTarget(s,u.owner,to) && !atWarWithMajor(s,u.owner)) return true;
+    if (s.clock.phase==Phase::CombatMovement && usMonroeTarget(s,u.owner,to)) return true;
     if (income(s,"usa")<35 || panama) return false;
     if (visibleCoast(s,to,u.owner)) return true;
     if (zoneName(s,to).starts_with("sea_a") && monroeSea(s,to) &&

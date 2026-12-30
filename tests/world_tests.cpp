@@ -1432,6 +1432,90 @@ void accountsAndResearch(State s) {
           e.state().nations.at(nationNumber(s,"great_britain")).treasury==22,"Commonwealth income collection");
 }
 
+void internationalPolicy(State s,bool alternate) {
+    const auto gb=nationNumber(s,"great_britain"),france=nationNumber(s,"france");
+    const auto germany=nationNumber(s,"germany"),usa=nationNumber(s,"usa"),japan=nationNumber(s,"japan");
+    const auto ireland=nationNumber(s,"ireland");
+    auto pacific=s;
+    moveClock(pacific,1,3,Phase::CombatMovement);
+    for (auto z:{"land_borneo","land_java"}) pacific.territories.at(zoneNumber(s,z)).possessor=gb;
+    declareWar(pacific,japan,gb,DeclarationMode::MajorPowerDeclaration);
+    recordLandAttack(pacific,japan,zoneNumber(s,"land_borneo"));
+    recordLandAttack(pacific,japan,zoneNumber(s,"land_java"));
+    worldRules()->settle(pacific);
+    Engine game(pacific,worldRules(),12);
+    game.setDiceTapeForTesting(std::vector<int>(7,1));
+    check(game.state().chance && game.state().chance->dice.size()==5,"Commonwealth declaration bonus");
+    game.resolveChance();
+    check(game.state().chance && game.state().chance->dice.size()==2,"Originally neutral nation bonus");
+    game.resolveChance();
+    check(!game.state().chance && income(game.state(),"usa")==13 && income(game.state(),"france")==8,
+          "East Indies double counted or French income missed");
+    auto again=game.state();
+    moveClock(again,2,3,Phase::CombatMovement);
+    recordLandAttack(again,japan,zoneNumber(s,"land_java"));
+    worldRules()->settle(again);
+    check(bool(again.chance)==alternate,"Attacking the same original neutral twice");
+    const auto& flags=pacific.nations.at(japan).turnFlags;
+    check(flags.value(MarkKey(mark::surprise_attack_target,"fec")) &&
+          flags.value(MarkKey(mark::surprise_attack_target,"anzac")),"Japan could not surprise a Commonwealth constituent");
+    auto winter=s;
+    moveClock(winter,6,2);
+    const auto soviet=nationNumber(s,"ussr"),finland=nationNumber(s,"finland");
+    winter.world["pact:moscow"]=num(1);
+    winter.world["signed:moscow"]=num(1);
+    winter.nations.at(soviet).treasury=6;
+    Engine resumed(winter,worldRules(),3);
+    interrupt(resumed,"world_break_pact","ussr",{{"treaty","moscow"}});
+    check(resumed.state().nations.at(soviet).atWarWith.contains(finland)!=alternate &&
+          resumed.state().nations.at(soviet).treasury==1,"Breaking the Finnish truce");
+    auto direct=s;
+    moveClock(direct,1,3,Phase::CombatMovement);
+    recordLandAttack(direct,japan,zoneNumber(s,"land_borneo"));
+    check(income(direct,"france")==7 && income(direct,"great_britain")==13 &&
+          direct.world.at("increases").asArray().size()==1,"One Dutch declaration produced duplicate bonuses");
+
+    auto allied=s;
+    conflict(allied,"great_britain","germany");
+    conflict(allied,"france","germany");
+    refreshAlliances(allied);
+    allied.nations.at(france).atWarWith.erase(germany);
+    allied.nations.at(germany).atWarWith.erase(france);
+    refreshAlliances(allied);
+    check(politicallyFriendly(allied,france,gb)!=alternate,"Common-war alignment expiration");
+    allied.world["income:usa"]=num(63);
+    conflict(allied,"japan","ussr");
+    check(!lendLeasePermitted(allied,usa,japan),"Alliance-wide wartime aid embargo ignored");
+    auto duty=s;
+    duty.world["diplomacy:great_britain:ireland"]=num(2);
+    duty.nations.at(ireland).controllerNation=germany;
+    duty.nations.at(ireland).player="axis";
+    check(diplomacyAccess(duty,gb,ireland)!=alternate,"Diplomacy with enemy-controlled neutral");
+    duty.nations.at(ireland).controllerNation.reset();
+    duty.nations.at(ireland).player.reset();
+    const auto ferry=addUnit(duty,"great_britain","naval_transport","sea_a17","ferry");
+    const auto unit=addUnit(duty,"great_britain","infantry","sea_a17","rider");
+    attachCargo(duty,ferry,unit);
+    moveClock(duty,5,4,Phase::NonCombatMovement);
+    auto berthing=navalOperationActions(duty);
+    check(std::any_of(berthing.begin(),berthing.end(),[&](const auto& a){
+        return a.kind=="naval_enter_port" && a.parameters.require("unit").asString()==ferry &&
+               a.parameters.require("facility").asString()=="facility_ireland_major_dockyard";
+    })==alternate,"Diplomatic port cargo setting");
+    moveClock(duty,6,4);
+    for (auto& [id,f]:duty.facilities) if (f.type==knownFacilityTypes(s).major_factory) f.damage=1;
+    worldRules()->settle(duty);
+    check(duty.decisions.empty() && diplomacyAccess(duty,gb,ireland),"Damage broke diplomatic relations");
+    for (auto& [id,f]:duty.facilities) if (f.type==knownFacilityTypes(s).major_factory &&
+        duty.territories.at(f.zone).possessor && commonwealth(s,*duty.territories.at(f.zone).possessor))
+        f.type=knownFacilityTypes(s).minor_factory;
+    worldRules()->settle(duty);
+    Engine recall(duty,worldRules(),10);
+    check(!offered(recall,"end_phase"),"Mandatory recall skipped");
+    play(recall,"world_recall_diplomat","great_britain",{{"target","ireland"}});
+    check(!diplomacyAccess(recall.state(),gb,ireland),"Diplomat retained the previous stages");
+}
+
 void politicsAndControl(const State& s) {
     auto game=Engine::start(s,worldRules(),9);
     interrupt(game,"world_offer_pact","ussr",{{"to","japan"}});
@@ -1767,6 +1851,7 @@ void firstRound(const State& s) {
 
 void tableRulings(State s,bool alternate) {
     italianVictory(s,alternate);
+    internationalPolicy(s,alternate);
     aidRulings(s,alternate);
     airRulings(s,alternate);
     portScenarios(s,alternate);

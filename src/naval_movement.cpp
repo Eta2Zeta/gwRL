@@ -460,7 +460,7 @@ bool peaceEntryWindow(State &s, BattleState &b, ZoneId zone) {
   if (!r.combat || r.strategic)
     return false;
   if (s.isWorld() && world::usMonroeTarget(s,b.attacker,zone) && zone==r.path.back() &&
-      !atWarWithMajor(s,b.attacker)) return false;
+      !s.nations.at(b.attacker).atWarWith.contains(nationNumber(s,"ussr"))) return false;
   const auto processed = b.data.find("entry_processed")
                              ? readIds(b.data.require("entry_processed"))
                              : std::vector<Id>{};
@@ -699,10 +699,10 @@ void encounter(State &s, const Id &id) {
   const auto cursor = b.data.require("cursor").asInt();
   const bool onward = cursor + 1 < static_cast<int>(r.path.size());
   if (s.isWorld() && !onward && r.combat && world::usMonroeTarget(s,n,b.zone) &&
-      !atWarWithMajor(s,n)) {
+      !s.nations.at(n).atWarWith.contains(nationNumber(s,"ussr"))) {
     std::vector<Id> opponents;
     for (const auto& [target,u]:s.units)
-      if (u.zone==b.zone && !u.carriedBy && s.nations.at(u.owner).alliance=="comintern" && !submerged(s,u))
+      if (u.zone==b.zone && !u.carriedBy && (s.nations.at(u.owner).alliance=="comintern" || hostile(s,n,u.owner)) && !submerged(s,u))
         opponents.push_back(target);
     if (!opponents.empty()) {
       beginBattleFromPlan(s,id,r.units,opponents,"monroe");

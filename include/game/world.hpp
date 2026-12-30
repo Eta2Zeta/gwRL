@@ -79,6 +79,7 @@ bool spanishPort(const State&,NationId,NationId);
 bool limitedAttack(const State&,NationId,ZoneId);
 bool localDefender(const State&,NationId,NationId,ZoneId);
 void japaneseChinaBonus(State&);
+void japaneseOriginalAttack(State&,NationId original,bool direct);
 void requireLiberationExit(State&,NationId,ZoneId);
 bool clash(const State&,const BattleState&);
 bool jointFront(const State&,NationId,NationId,ZoneId);

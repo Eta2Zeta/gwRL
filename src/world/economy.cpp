@@ -232,10 +232,23 @@ void rearm(State& s) {
 void japaneseChinaBonus(State& s) {
     if (once(s,"japan_china_war")) raise(s,"usa",5);
 }
+void japaneseOriginalAttack(State& s,NationId original,bool direct) {
+    if (!naturalMinor(s,original)) return;
+    const auto key="japan_neutral:"+nationName(s,original);
+    const bool repeat=option(s,"neutral_income").asString()=="turn";
+    if (repeat ? done(s,key) : get(s,key)!=0) return;
+    if (repeat) used(s,key); else s.world[key]=num(1);
+    for (const Id country:{"great_britain","fec","anzac"}) raise(s,country,2);
+    // A separate declaration against an aligned territory's holder also counts for France.
+    if (!direct && active(s,"france")) raise(s,"france",1);
+    schedule(s,"usa",2);
+}
+
 void declarationBonuses(State& s,const Id& a,const Id& b) {
     const bool uk=commonwealth(b), french=b=="france";
     const bool china=b=="kmt" || b=="ccp" || isWarlord(b);
-    const bool neutral=naturalMinor(s,nation(s,b));
+    const auto recipient=nation(s,b);
+    const bool neutral=naturalMinor(s,recipient) || (spanish(b) && !spanishWar(s));
     if (major(s,nation(s,a)) && major(s,nation(s,b))) raiseFull(s,b);
     if (a=="great_britain" && major(s,nation(s,b))) raiseFull(s,a);
     if (in(a,{"germany","italy"})) {
@@ -257,10 +270,10 @@ void declarationBonuses(State& s,const Id& a,const Id& b) {
         if (b=="free_france" && once(s,"japan_free_france")) schedule(s,"usa",2);
         if ((uk||french) && !get(s,"allied_war_on_japan") && once(s,"japan_western_war"))
             schedule(s,"usa",5);
-        if (neutral || china) {
+        if (neutral) japaneseOriginalAttack(s,recipient,true);
+        if (china) {
             for (auto id:{"great_britain","fec","anzac"}) raise(s,id,2);
-            if (neutral && once(s,"japan_neutral:"+b)) schedule(s,"usa",2);
-            if (china) japaneseChinaBonus(s);
+            japaneseChinaBonus(s);
         }
     }
     if (a=="ussr" && side(s,nation(s,b),"allies")) {

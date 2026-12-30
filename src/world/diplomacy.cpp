@@ -61,11 +61,30 @@ void annex(State& s,const Action& a) {
     }
 }
 
-bool validTarget(const State& s,NationId n) {
+bool validTarget(const State& s,NationId n,NationId actor) {
     const auto& target=s.nations.at(n);
-    if (target.powerStatus!="minor" || !active(s,n) || target.alliance) return false;
-    if (isNation(s,n,"free_france")) return false;
+    if (target.powerStatus!="minor" || !active(s,n) || target.alliance || target.atWarWith.contains(actor)) return false;
+    if (target.controllerNation && option(s,"diplomatic_targets").asString()=="alliance" &&
+        s.nations.at(*target.controllerNation).alliance!=s.nations.at(actor).alliance) return false;
     return true;
+}
+
+struct DiplomaticCapacity {
+    int factories=0,dice=0;
+    std::vector<Id> relationships;
+};
+DiplomaticCapacity capacity(const State& s,NationId actor) {
+    DiplomaticCapacity result;
+    for (const auto& [id,f]:s.facilities) {
+        if (f.type!=knownFacilityTypes(s).major_factory) continue;
+        const auto n=s.territories.at(f.zone).possessor;
+        if (!n || (*n!=actor && !sharesTurn(s,actor,*n))) continue;
+        ++result.factories;
+        if (!f.damage) ++result.dice;
+    }
+    for (const auto& [n,m]:s.nations)
+        if (diplomacyAccess(s,actor,n)) result.relationships.push_back(nationName(s,n));
+    return result;
 }
 
 bool supplied(const State& s,NationId actor,NationId other) {
@@ -75,24 +94,15 @@ bool supplied(const State& s,NationId actor,NationId other) {
 void diplomacy(const State& s,std::vector<Action>& out) {
     const Id who=s.currentNationName();
     const auto actor=s.currentNation();
-    if (!major(s,actor) || !atWarWithMajor(s,actor)) return;
-    int factories=0,dice=0,count=0;
-    for (const auto& [id,f]:s.facilities) {
-        if (f.type!=knownFacilityTypes(s).major_factory) continue;
-        const auto n=s.territories.at(f.zone).possessor;
-        if (!n || (*n!=actor && !sharesTurn(s,actor,*n))) continue;
-        ++factories;
-        if (!f.damage) ++dice;
-    }
+    if (!major(s,actor)) return;
+    const auto [factories,dice,relationships]=capacity(s,actor);
+    const int count=static_cast<int>(relationships.size());
     const auto usedKey="diplomacy_rolls:"+who;
-    for (const auto& [n,m]:s.nations) if (diplomacyAccess(s,actor,n)) {
-        ++count;
-        if (get(s,usedKey)==0 || count>factories)
-            out.push_back(choice(s,who,"recall_diplomat",{{"target",nationName(s,n)}}));
-    }
-    if (get(s,usedKey)>=dice || count>factories) return;
+    if (!get(s,usedKey) && !done(s,"production_started:"+who))
+        for (const auto& target:relationships) out.push_back(choice(s,who,"recall_diplomat",{{"target",target}}));
+    if (!atWarWithMajor(s,actor) || get(s,usedKey)>=dice || count>factories) return;
     for (const auto& [n,m]:s.nations) {
-        if (!validTarget(s,n) || m.atWarWith.contains(actor)) continue;
+        if (!validTarget(s,n,actor)) continue;
         const auto& target=nationName(s,n);
         const auto key="diplomacy:"+who+":"+target;
         if (get(s,key)>=2 || (!get(s,key) && count>=factories) || done(s,key)) continue;
@@ -119,7 +129,24 @@ bool diplomacyAccess(const State& s,NationId actor,NationId other) {
     auto id=nationName(s,actor);
     if (commonwealth(id)) id="great_britain";
     return get(s,"diplomacy:"+id+":"+nationName(s,other))>0 &&
-           validTarget(s,other) && !s.nations.at(actor).atWarWith.contains(other);
+           validTarget(s,other,actor);
+}
+
+bool recallExcessDiplomats(State& s) {
+    // Damaged factories still support relationships. A lost factory may force a recall.
+    for (const auto& name:s.definition->turnOrder) {
+        const auto actor=nation(s,name);
+        if (!active(s,actor) || !major(s,actor)) continue;
+        const auto prefix="diplomacy:"+name+":";
+        if (std::none_of(s.world.begin(),s.world.end(),[&](const auto& entry){return entry.first.starts_with(prefix);})) continue;
+        const auto limit=capacity(s,actor);
+        if (int(limit.relationships.size())<=limit.factories) continue;
+        std::vector<Action> options;
+        for (const auto& target:limit.relationships) options.push_back(choice(s,name,"recall_diplomat",{{"target",target}}));
+        offer(s,name,"recall_diplomat",std::move(options));
+        return true;
+    }
+    return false;
 }
 
 void diplomacyIncome(State& s) {
@@ -127,7 +154,7 @@ void diplomacyIncome(State& s) {
     if (!major(s,s.currentNation())) return;
     int amount=0;
     for (const auto& [n,m]:s.nations)
-        if (get(s,"diplomacy:"+id+":"+nationName(s,n))==2 && validTarget(s,n) &&
+        if (get(s,"diplomacy:"+id+":"+nationName(s,n))==2 && validTarget(s,n,s.currentNation()) &&
             supplySurvived(s,"diplomat:"+nationName(s,n)) && supplied(s,s.currentNation(),n)) ++amount;
     s.world["diplomacy_income:"+id]=num(amount);
 }
@@ -188,6 +215,12 @@ bool relationAction(State& s,const Action& a) {
         const auto& pact=field(a,"treaty");
         *s.nations.at(nation(s,who)).treasury-=a.parameters.require("cost").asInt();
         s.world.erase("pact:"+pact);
+        if (pact=="moscow" && active(s,"finland") && active(s,"ussr") &&
+            option(s,"winter_war").asString()=="resume") {
+            const auto soviet=nation(s,"ussr"),finland=nation(s,"finland");
+            s.nations.at(soviet).atWarWith.insert(finland);
+            s.nations.at(finland).atWarWith.insert(soviet);
+        }
     } else if (kind=="world_align") {
         align(s,field(a,"target"),who); used(s,"align");
     } else if (kind=="world_vichy_income") {
@@ -198,7 +231,11 @@ bool relationAction(State& s,const Action& a) {
     } else if (kind=="world_diplomacy" || kind=="world_recall_diplomat") {
         const auto& target=field(a,"target");
         const auto key="diplomacy:"+who+":"+target;
-        if (kind=="world_recall_diplomat") { s.world.erase(key);used(s,key); }
+        if (kind=="world_recall_diplomat") {
+            if (a.decision) release(s,a);
+            s.world.erase(key);
+            used(s,key);
+        }
         else {
             increment(s,"diplomacy_rolls:"+who); used(s,key);
             roll(s,who,"diplomacy",1,12,{{"key",key}});

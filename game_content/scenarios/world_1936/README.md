@@ -73,6 +73,9 @@ engine with these world-specific decisions.
 - [Income](../../../src/world/economy.cpp) follows RB §§5.1–5.4 pp35–37,
   12.9 p82 and each national sheet’s income tables. Rearmament rolls change
   the income rate. The treasury receives it at the end of the turn.
+  Japan’s attack on an originally neutral country counts even after it
+  aligns. The East Indies trigger one US roll for the Netherlands (RCL-025,
+  103). The host can count one per country per turn instead.
 - [Production](../../../src/world/production.cpp) keeps separate treasuries
   on shared turns. A British research attempt counts for all three
   constituents. US and Soviet factory research require 10 and 15 IPP
@@ -91,7 +94,14 @@ engine with these world-specific decisions.
   [diplomacy](../../../src/world/diplomacy.cpp) handle declarations, treaties,
   control, alignment and annexations (RB §§4–6 pp26–42, 8.8 p53). A neutral
   defender gets a player for battle decisions before control changes.
-  The closest Axis homeland is measured in map steps.
+  The closest Axis homeland is measured in map steps. By default, a common
+  war permanently aligns major allies (RCL-087). Major powers at war block
+  aid between their alliances (RB §5.1 p36). Losing a major factory can
+  force a recall. Damage alone only costs the roll (RB §8.8 p53, RCL-059).
+  Diplomats can visit controlled neutrals. Transports using diplomatic
+  ports must arrive empty by default (RCL-062, 098). Breaking the Moscow
+  peace defaults to resuming the war. Hosts can require a fresh attack
+  instead (RB §6.5 p42).
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,
   the fleet and territory rolls, Vichy, Free France, liberation and capital
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73). Each player
