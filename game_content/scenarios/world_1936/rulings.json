@@ -381,5 +381,45 @@
       "no": "Only attack the ships",
       "war": "Also trigger the wider war"
     }
+  },
+  "vichy_recruitment": {
+    "group": "France",
+    "label": "Recruitment when Vichy forms",
+    "source": "RB §§4.11.2 p34, 12.7 p82",
+    "default": "home",
+    "options": {
+      "home": "Allow placements in Vichy home territory",
+      "held": "Require possession at turn start"
+    }
+  },
+  "successor_ports": {
+    "group": "France",
+    "label": "Other Allied ships in French home ports at surrender",
+    "source": "RCL-090",
+    "default": "capture",
+    "options": {
+      "capture": "Roll for capture when control changes",
+      "exit": "Put them out to sea"
+    }
+  },
+  "france_outside_germany": {
+    "group": "France",
+    "label": "French forces if France falls outside Germany’s turn",
+    "source": "RB §§4.11.1–2 pp31–32",
+    "default": "free",
+    "options": {
+      "free": "Survivors join Free France",
+      "disband": "Disband home garrisons, retain overseas forces"
+    }
+  },
+  "france_control": {
+    "group": "France",
+    "label": "Control of French minors after surrender",
+    "source": "RB §5.7 p38",
+    "default": "britain",
+    "options": {
+      "britain": "Transfer to Britain when available",
+      "choice": "French player chooses an Allied major"
+    }
   }
 }

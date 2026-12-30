@@ -141,6 +141,13 @@ int recruitmentThreshold(const State& state, NationId minor) {
 std::vector<ZoneId> recruitmentZones(const State& state, NationId minor) {
     std::vector<ZoneId> zones;
     for (const auto& zone : possessedLand(state, minor)) {
+        if (state.isWorld() && isNation(state,minor,"vichy") &&
+            world::get(state,"formation_turn")==int(state.clock.playerTurnSerial+1) &&
+            world::option(state,"vichy_recruitment").asString()=="home" &&
+            nationFaction(state,minor).homeZones.contains(zone)) {
+            zones.push_back(zone);
+            continue;
+        }
         const auto beginning = state.turnStart.possessions.find(zone);
         if (beginning == state.turnStart.possessions.end() || beginning->second != minor) continue;
         const auto& flags = state.territories.at(zone).flags;

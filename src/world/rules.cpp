@@ -144,7 +144,7 @@ public:
                 if (!u.carriedBy && name.asString()==zoneName(s,u.zone) && !friendlyLand(s,u.owner,u.zone)) return false;
             }
         }
-        if (active(s,s.currentNation()) && !base->phaseComplete(s)) return false;
+        if ((s.clock.phase!=Phase::Production || active(s,s.currentNation())) && !base->phaseComplete(s)) return false;
         const auto phase=s.clock.phase;
         if (phase==Phase::Production || phase==Phase::PlaceUnits) {
             for (const auto& who:accounts(s)) if (who!=slot(s)) {

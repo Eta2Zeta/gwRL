@@ -11,12 +11,12 @@
     "src/economy.cpp": "d565bcce01c2c7ae9cf7d9f905a6d196322498a13f680051dd979d1f00e18eea",
     "src/economy_lendlease.cpp": "b830723f3e5434ff3dfd0f95d8a6d2aa6a161cf33ec3bb31ae4a9692edd37777",
     "src/land_combat.cpp": "a19c72e2b7e597f2080bbd4374ac05177373071c15a37513059f9ee6f89042ba",
-    "src/movement.cpp": "331d720a7663fcaa87a3f8533cf97be2734a8d9e1ae6812e8dea11c379b41268",
+    "src/movement.cpp": "3d3830cb5f86107d13665154de0fb2fd7e521e3ab8bbf43444f7f6a7f951b6f9",
     "src/naval_combat.cpp": "ddc47525a747a64c79b9e7211280ab86ad1f03d7185df55f822f7d72bcdd50ac",
     "src/naval_movement.cpp": "e2dfb7bfc9a44b431e210c42ba84113eb8319b9eda68a151af634923e8650f93",
-    "src/naval_operations.cpp": "33f8ddeff8d143d285a5cf8df38f6c2fae8761b9cc736d106933a0239383c44f",
+    "src/naval_operations.cpp": "a663fff19d8529e057710485916cc2fabed81fb8380edd22ce93799ab908c5f3",
     "src/politics.cpp": "51d8b851e869a7a000ef94457d045eed8e0c73309b9b4576c57600b59538ccaf",
-    "src/politics_influence.cpp": "abd0575113bfdf4ee1c477ef078085749ca6bc7475b4ba83d0d408be510968ae",
+    "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
     "tests/air_logistics_tests.cpp": "774247565026cdd6ea6dc7e91d07196e0198190aa90533d3b3e42ae3b82d84a8",
@@ -2532,7 +2532,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         },
         {
           "file": "src/land_combat.cpp",
@@ -3660,7 +3660,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         }
       ],
       "fixtures": [
@@ -4616,7 +4616,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         },
         {
           "file": "src/naval_combat.cpp",
@@ -4777,7 +4777,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         },
         {
           "file": "src/land_combat.cpp",
@@ -4834,7 +4834,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         },
         {
           "file": "src/land_combat.cpp",
@@ -5248,12 +5248,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1368
+          "line": 1369
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 898
+          "line": 899
         }
       ],
       "fixtures": [
@@ -5317,7 +5317,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1318
+          "line": 1319
         }
       ],
       "fixtures": [
@@ -5564,12 +5564,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1363
+          "line": 1364
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1152
+          "line": 1153
         }
       ],
       "fixtures": [
@@ -5595,12 +5595,12 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 242
+          "line": 249
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 290
+          "line": 297
         }
       ],
       "fixtures": [
@@ -6452,7 +6452,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1152
+          "line": 1153
         }
       ],
       "fixtures": [
@@ -6678,17 +6678,17 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 242
+          "line": 249
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceAction",
-          "line": 262
+          "line": 269
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 290
+          "line": 297
         }
       ],
       "fixtures": [
@@ -6791,17 +6791,17 @@
         {
           "file": "src/politics_influence.cpp",
           "symbol": "influenceActions",
-          "line": 242
+          "line": 249
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceAction",
-          "line": 262
+          "line": 269
         },
         {
           "file": "src/politics_influence.cpp",
           "symbol": "applyInfluenceChance",
-          "line": 290
+          "line": 297
         }
       ],
       "fixtures": [

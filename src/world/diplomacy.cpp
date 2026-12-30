@@ -140,7 +140,14 @@ void relationActions(const State& s,std::vector<Action>& out,bool interrupts) {
     if (!active(s,s.currentNation())) return;
     annexationOrders(s,out);
     const auto& id=s.currentNationName();
-    if (s.clock.phase==Phase::Production) diplomacy(s,out);
+    if (s.clock.phase==Phase::Production) {
+        diplomacy(s,out);
+        if (in(id,{"great_britain","france","usa","ussr"}) && s.politics.capitals.contains(s.currentNation())) {
+            const auto& original=setup(s).require("participants").require(id).require("capital").asString();
+            if (owns(s,id,original) && s.politics.capitals.at(s.currentNation())!=zone(s,original))
+                out.push_back(choice(s,id,"return_capital",{{"zone",original}}));
+        }
+    }
     if (s.clock.phase==Phase::PlaceUnits) {
         if (id=="germany" && get(s,"france_fell") && round(s)>get(s,"france_fell") &&
             round(s)<=get(s,"france_fell")+3 && !done(s,"align"))

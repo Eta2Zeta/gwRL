@@ -211,7 +211,7 @@ void scorch(State& s,const Id& id) {
 }
 
 bool secondOrder(const State& s,const Action& a) {
-    if (a.kind=="movement_factory_rail") return true;
+    if (a.kind=="movement_factory_rail" || a.kind=="world_enter_paris") return true;
     if (a.kind.starts_with("naval_") && !in(a.kind,{"naval_air_attack","naval_port_attack",
         "naval_patrol_attack","naval_begin_battle","naval_progress_battle","naval_finish_battle"})) return false;
     if (a.kind.starts_with("world_") && a.kind!="world_convoy_raid" && a.kind!="world_resolve_convoy" &&
@@ -258,6 +258,15 @@ void operationMenu(const State& s,std::vector<Action>& out) {
     if (!underway && who=="germany" && s.clock.phase==Phase::CombatMovement &&
         get(s,"barbarossa_due")==s.completedTurns.at(s.currentNation())+1 && war(s,who,"ussr") &&
         !get(s,"barbarossa_used")) out.push_back(choice(s,who,"barbarossa"));
+    if (!underway && s.clock.phase==Phase::NonCombatMovement &&
+        get(s,"paris_surrounded")==int(s.clock.playerTurnSerial+1) && text(s,"conqueror_france")==who &&
+        owns(s,who,"land_fra_paris")) {
+        const auto paris=zone(s,"land_fra_paris");
+        for (const auto& [id,u]:s.units)
+            if (u.owner==s.currentNation() && !u.carriedBy && unitClass(s,u,knownUnitClasses(s).land) &&
+                !u.turnFlags.value(mark::placed_this_turn) && passableLandBorder(s,u.zone,paris))
+                out.push_back(choice(s,who,"enter_paris",{{"unit",id},{"zone","land_fra_paris"}}));
+    }
     if (!underway && who=="ussr" && s.clock.phase==Phase::Combat && s.battles.empty()) demolitions(s,out);
     std::erase_if(out,[&](const Action& a) {
         if (s.clock.phase!=Phase::PlaceUnits && secondSequence(s) && !secondOrder(s,a)) return true;
@@ -286,6 +295,9 @@ bool operationAction(State& s,const Action& a) {
             u.route.push_back(u.zone);
             u.movementRemaining=0;
         }
+    } else if (a.kind=="world_enter_paris") {
+        auto& u=s.units.at(field(a,"unit"));
+        u.zone=zone(s,"land_fra_paris");u.route.push_back(u.zone);u.movementRemaining=0;
     } else if (a.kind=="world_border_clash") addClash(s,a);
     else if (a.kind=="world_scorch_facility") scorch(s,field(a,"facility"));
     else if (a.kind=="world_scorch_rail") scorch(s,field(a,"rail"));

@@ -1,4 +1,6 @@
 #include "internal.hpp"
+#include "game/air.hpp"
+#include "game/naval.hpp"
 
 namespace game::campaign::world {
 namespace {
@@ -22,8 +24,10 @@ void assignFrench(State& s,ZoneId z,NationId to) {
     if (t.possessor!=nation(s,"france")) return;
     t.possessor=to;
     t.flags[mark::last_possession_change_turn]=int(s.clock.playerTurnSerial);
+    if (isNation(s,to,"vichy") || isNation(s,to,"free_france")) t.flags[mark::aligned_turn]=int(s.clock.playerTurnSerial);
     for (auto& [id,u]:s.units)
-        if (u.zone==z && isNation(s,u.owner,"france") && !unitClass(s,u,knownUnitClasses(s).naval)) u.owner=to;
+        if (u.zone==z && isNation(s,u.owner,"france") && !unitClass(s,u,knownUnitClasses(s).naval) &&
+            (!u.carriedBy || !unitClass(s,s.units.at(*u.carriedBy),knownUnitClasses(s).naval))) u.owner=to;
 }
 
 bool franceLost(const State& s) {
@@ -43,11 +47,23 @@ void setFrenchCapital(State& s) {
     if (!options.empty()) offer(s,"free_france","relocation",std::move(options));
 }
 
+void readyVichy(State& s) {
+    for (auto& [id,u]:s.units) if (isNation(s,u.owner,"vichy") && !unitClass(s,u,knownUnitClasses(s).naval) &&
+        !u.carriedBy && !boundToBattle(s,id)) {
+        u.turnFlags.erase(mark::placed_this_turn);
+        u.turnOrigin=u.zone;
+        u.movementAllowance=catalogStats(s,u.type,u.damage,u.owner,u.zone).movement;
+        u.movementRemaining=u.movementAllowance;
+    }
+}
+
 void franceFalls(State& s) {
     const auto france=nation(s,"france");
     const bool creates=slot(s)=="germany";
     const auto victor=owner(s,"land_fra_paris");
-    const auto conqueror=victor && *victor!=france ? *victor:s.currentNation();
+    const bool encircled=!victor || *victor==france;
+    const auto conqueror=encircled?s.currentNation():*victor;
+    if (encircled) s.world["paris_surrounded"]=num(int(s.clock.playerTurnSerial+1));
     auto& old=s.nations.at(france);
     if (side(s,conqueror,"axis") && s.nations.at(conqueror).treasury)
         *s.nations.at(conqueror).treasury+=get(s,"french_treasury",old.treasury.value_or(0));
@@ -56,17 +72,20 @@ void franceFalls(State& s) {
     s.world["france_fell"]=num(round(s));
     s.world["conqueror_france"]=nationName(s,conqueror);
     s.politics.surrendered.insert(france);
+    const auto wars=old.atWarWith;
+    old.atWarWith.clear();
+    s.politics.capitals.erase(france);
     createFrenchFaction(s,"free_france","france","allies");
+    if (creates) createFrenchFaction(s,"vichy","germany","axis");
     const auto free=nation(s,"free_france");
     auto& next=s.nations.at(free);
-    for (auto enemy:old.atWarWith) {
+    for (auto enemy:wars) {
         next.atWarWith.insert(enemy);
         s.nations.at(enemy).atWarWith.insert(free);
         s.nations.at(enemy).atWarWith.erase(france);
     }
-    old.atWarWith.clear();
     if (creates) {
-        createFrenchFaction(s,"vichy","germany","axis");
+        s.world["formation_turn"]=num(int(s.clock.playerTurnSerial+1));
         const auto vichy=nation(s,"vichy");
         next.atWarWith.insert(vichy);
         s.nations.at(vichy).atWarWith.insert(free);
@@ -74,10 +93,27 @@ void franceFalls(State& s) {
     const auto& hc=nationFaction(s,france).homeZones;
     std::set<Id> destroyed;
     A shipIds,projects;
-    for (auto& [id,u]:s.units) if (u.owner==france) {
-        if (unitClass(s,u,knownUnitClasses(s).naval) && creates) shipIds.emplace_back(id);
-        else if (u.carriedBy) continue;
-        else if (hc.contains(u.zone) || zoneName(s,u.zone)=="land_fra_corsica") destroyed.insert(id);
+    for (auto& [id,u]:s.units) {
+        if (encircled && zoneName(s,u.zone)=="land_fra_paris" && side(s,u.owner,"allies")) {
+            destroyed.insert(id);
+            continue;
+        }
+        if (u.owner!=france) continue;
+        if (unitClass(s,u,knownUnitClasses(s).naval)) {
+            if (creates) {
+                shipIds.emplace_back(id);
+                if (const auto marker=u.gameFlags.argumentAfter(mark::captured_port_pending))
+                    u.gameFlags.erase(MarkKey(mark::captured_port_pending,*marker));
+            } else {
+                u.owner=free;
+                for (const auto& child:u.cargo) s.units.at(child).owner=free;
+            }
+        } else if (u.carriedBy && unitClass(s,s.units.at(*u.carriedBy),knownUnitClasses(s).naval)) {
+            if (!isNation(s,s.units.at(*u.carriedBy).owner,"france")) u.owner=free;
+        } else if (onMaritimeAirPatrol(s,u)) u.owner=free;
+        else if ((hc.contains(u.zone) || zoneName(s,u.zone)=="land_fra_corsica") &&
+                 (creates || option(s,"france_outside_germany").asString()=="disband" ||
+                  enemyHolds(s,free,u.zone))) destroyed.insert(id);
         else if (!s.territories.contains(u.zone) || s.territories.at(u.zone).possessor!=france) u.owner=free;
     }
     removePoliticalUnits(s,destroyed);
@@ -91,6 +127,8 @@ void franceFalls(State& s) {
     }
     for (auto z:hc) {
         const auto homeOwner=s.territories.at(z).possessor;
+        if (creates && homeOwner==france && zoneName(s,z)!="land_fra_southern_france")
+            reconcileCapturedFacilities(s,z,france,nation(s,"germany"));
         if (homeOwner!=france) continue;
         if (creates && zoneName(s,z)=="land_fra_southern_france") assignFrench(s,z,nation(s,"vichy"));
         else if (creates) assignFrench(s,z,nation(s,"germany"));
@@ -99,11 +137,18 @@ void franceFalls(State& s) {
     }
     if (creates) {
         const auto vichy=nation(s,"vichy");
-        assignFrench(s,zone(s,"land_fra_corsica"),vichy);
+        for (auto z:nationFaction(s,vichy).homeZones) {
+            auto& t=s.territories.at(z);
+            if (t.possessor==france) assignFrench(s,z,vichy);
+            if (side(s,t.possessor,"axis")) {
+                t.possessor=vichy;
+                t.flags[mark::last_possession_change_turn]=int(s.clock.playerTurnSerial);
+                t.flags[mark::aligned_turn]=int(s.clock.playerTurnSerial);
+            }
+        }
         for (const auto& [where,force]:setup(s).require("reinforcements").require("vichy_formation").asObject()) {
             const auto z=zone(s,where);
-            s.territories.at(z).possessor=vichy;
-            putPieces(s,vichy,z,force,"vichy");
+            if (s.territories.at(z).possessor==vichy) putPieces(s,vichy,z,force,"vichy");
         }
     }
     std::map<Id,A> groups;
@@ -131,7 +176,12 @@ void franceFalls(State& s) {
     if (count) roll(s,nationName(s,conqueror),"french_surrender",count,12,
                      {{"ships",shipIds},{"projects",projects},{"territories",rolls},
                       {"victor",nationName(s,conqueror)},{"vichy",creates}});
-    else setFrenchCapital(s);
+    else {
+        readyVichy(s);
+        prepareFrenchMoves(s,{},{});
+        refreshAlliances(s);
+        setFrenchCapital(s);
+    }
 }
 
 void restoreFrance(State& s) {
@@ -147,7 +197,11 @@ void restoreFrance(State& s) {
         for (auto& [id,u]:s.units) if (u.owner==former) u.owner=french;
         for (auto& [id,c]:s.construction) if (c.owner==former) c.owner=french;
         for (auto& [z,t]:s.territories)
-            if (t.possessor==former || (originalNation(s,z)==french && side(s,t.possessor,"allies"))) t.possessor=french;
+            if (t.possessor==former || (originalNation(s,z)==french && side(s,t.possessor,"allies"))) {
+                reconcileCapturedFacilities(s,z,t.possessor,french);
+                t.possessor=french;
+            }
+        for (auto& [id,r]:s.repairs) if (r.owner==former) r.owner=french;
         for (auto& [other,v]:s.nations) v.atWarWith.erase(former);
         s.nations.at(former).atWarWith.clear();
         s.politics.surrendered.insert(former);
@@ -155,6 +209,7 @@ void restoreFrance(State& s) {
     }
     s.politics.capitals[french]=zone(s,"land_fra_paris");
     *nationState.treasury=s.nations.at(free).treasury.value_or(0);
+    for (auto n:{free,vichy}) if (s.nations.contains(n)) s.nations.at(n).treasury=0;
     s.world["resistance"]=num(4);
     s.world["liberated_france"]=num(round(s));
     refreshAlliances(s);
@@ -205,6 +260,7 @@ void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,P
 }
 
 void settleEvents(State& s) {
+    if (nextFrenchMove(s)) return;
     if (s.world.contains("surrender_fec")) {
         const auto victor=nation(s,text(s,"surrender_fec"));
         s.world.erase("surrender_fec");
@@ -228,7 +284,10 @@ void settleEvents(State& s) {
 }
 
 bool successionAction(State& s,const Action& a) {
-    if (a.kind=="world_capital") {
+    if (frenchMove(s,a)) return true;
+    if (a.kind=="world_return_capital") {
+        s.politics.capitals[nation(s,a.nation)]=zone(s,field(a,"zone"));
+    } else if (a.kind=="world_capital") {
         release(s,a);
         s.politics.capitals[nation(s,a.nation)]=zone(s,field(a,"zone"));
     } else if (a.kind=="world_resistance") {
@@ -245,25 +304,34 @@ bool successionRoll(State& s,const Id& kind,const V& context,const std::vector<i
     std::set<Id> destroyed;
     const auto france=nation(s,"france");
     auto free=nation(s,"free_france");
+    A homeFleet,vichyFleet;
     for (const auto& ship:context.require("ships").asArray()) {
         int die=results.at(i++);
         auto& u=s.units.at(ship.asString());
         const auto where=zoneName(s,u.zone);
         const auto dock=u.gameFlags.argumentAfter(mark::in_port,"");
-        const bool inFrance=dock && (home(s,france,u.zone) || !side(s,owner(s,where),"allies"));
+        const bool inFrance=dock && (home(s,france,u.zone) ||
+            (originalNation(s,u.zone)==france && owner(s,where)!=france && !side(s,owner(s,where),"allies")));
         if (die<=7 && (die>=4 || inFrance)) {destroyed.insert(u.id); continue;}
         if (die<=3) u.owner=free;
         else if (die<=10) {
-            u.owner=nation(s,"vichy"); u.zone=zone(s,"sea_m1");u.movementRemaining=0;
+            u.owner=nation(s,"vichy");
+            vichyFleet.push_back(ship);
             if (dock) u.gameFlags.erase(MarkKey(mark::in_port,*dock));
+            u.zone=zone(s,"sea_m1");
         } else {
             bool east=where.starts_with("sea_i")||where.starts_with("sea_p");
             if (dock) for(auto water:navalFacilitySeaZones(s,*dock))
                 if (zoneName(s,water).starts_with("sea_i")||zoneName(s,water).starts_with("sea_p")) east=true;
             u.owner=nation(s,east?"japan":"germany");
+            homeFleet.push_back(ship);
         }
+        if (u.gameFlags.value(mark::skeleton_crew_until_own_turn) || u.gameFlags.value(mark::skeleton_crew))
+            u.gameFlags[mark::skeleton_crew_until_own_turn]=navalCompletedTurns(s,u.owner)+(movementController(s,u.owner)?2:1);
         for (auto& k:u.cargo) {
-            auto& cargo=s.units.at(k);cargo.owner=u.owner;cargo.zone=u.zone;
+            auto& cargo=s.units.at(k);
+            if (u.owner!=free || cargo.owner==france) cargo.owner=u.owner;
+            cargo.zone=u.zone;
         }
     }
     removePoliticalUnits(s,destroyed);
@@ -278,8 +346,11 @@ bool successionRoll(State& s,const Id& kind,const V& context,const std::vector<i
         auto recipient=results.at(i++)<=6 ? free:nation(s,group.require("recipient").asString());
         for (const auto& z:group.require("zones").asArray()) assignFrench(s,zone(s,z.asString()),recipient);
     }
+    readyVichy(s);
+    prepareFrenchMoves(s,homeFleet,vichyFleet);
     refreshAlliances(s);
     setFrenchCapital(s);
+    if (s.decisions.empty()) nextFrenchMove(s);
     return true;
 }
 

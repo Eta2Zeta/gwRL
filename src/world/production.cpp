@@ -27,7 +27,7 @@ bool canPlaceLocal(const State& s,NationId n,UnitTypeId type,ZoneId z) {
 }
 
 bool authorizedPurchase(const State& s,const BuildChartRow& r) {
-    if (r.kind=="upgrade") return true;
+    if (r.kind=="upgrade" && !in(r.nation,{"free_france","vichy"})) return true;
     const auto n=s.currentNation();
     const auto& t=knownUnitTypes(s);
     if (r.type==t.gurkha) {

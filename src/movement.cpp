@@ -291,7 +291,7 @@ bool landAccess(const State &s, NationId nation, ZoneId zone, bool combat) {
   if (s.isWorld() && world::limitedAttack(s,nation,zone)) return true;
   if (owner && !hostile(s, nation, *owner) &&
       ((controlledBy(s, nation, s.currentNation()) &&
-          !(s.isWorld() && world::commonwealth(s,nation))) ||
+          !(s.isWorld() && (world::commonwealth(s,nation) || isNation(s,nation,"free_france")))) ||
        !mayDeclareWar(s, nation, *owner, DeclarationMode::LandAttack).allowed))
     return false;
   // An attack on land that was Chinese at the start also declares war on all

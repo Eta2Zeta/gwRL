@@ -94,7 +94,17 @@ engine with these world-specific decisions.
   The closest Axis homeland is measured in map steps.
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,
   the fleet and territory rolls, Vichy, Free France, liberation and capital
-  choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73).
+  choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73). Each player
+  handles their [ship placements and withdrawals](../../../src/world/french_moves.cpp).
+  After encirclement, use **Occupy encircled Paris** in Noncombat Movement.
+  A relocated capital can return in Production.
+
+The French defaults give Britain first claim to control of remaining
+minors and apply capture rolls to other Allied ships in home ports
+(RCL-090). Vichy can recruit at home when formed and move in the first
+movement sequence only (RB pp34, 82, RCL-070). If France falls outside
+Germany’s turn, surviving forces join Free France without Vichy. Hosts
+can change these choices in **France**.
 
 See [naval passage](../../../docs/rules/naval_geography.md#world-game)
 for straits, canals, coastal fire, the Northern Sea Route and US sea limits.

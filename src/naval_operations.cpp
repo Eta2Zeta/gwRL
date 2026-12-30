@@ -463,7 +463,8 @@ void rollShore(State &s, BattleState &b) {
   s.chance = std::move(request);
 }
 bool canBerth(const State &s, const UnitState &u, const Id &facility) {
-  if (s.isWorld() && (world::escorting(u) || (isNation(s,u.owner,"usa") && world::income(s,"usa")<35))) return false;
+  if (s.isWorld() && (world::escorting(u) || world::get(s,"sailed:"+u.id)==int(s.clock.playerTurnSerial+1) ||
+       (isNation(s,u.owner,"usa") && world::income(s,"usa")<35))) return false;
   if (!ship(s, u) || u.carriedBy || !berth(u).empty() || unavailable(u))
     return false;
   for (const auto &[id, other] : s.units)

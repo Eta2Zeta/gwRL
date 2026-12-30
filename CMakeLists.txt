@@ -13,6 +13,7 @@ endif()
 add_library(gw_engine STATIC
     src/campaign_runtime.cpp
     src/world/setup.cpp
+    src/world/french_moves.cpp
     src/world/cooperation.cpp
     src/world/japan.cpp
     src/world/expeditions.cpp

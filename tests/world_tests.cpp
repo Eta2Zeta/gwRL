@@ -1473,6 +1473,137 @@ void politicsAndControl(const State& s) {
           "Japan-USA war did not trigger mobilization or conditional carriers");
 }
 
+void italianVictory(State s,bool alternate) {
+    const auto italy=nationNumber(s,"italy"),france=nationNumber(s,"france"),free=nationNumber(s,"free_france");
+    const auto garrison=addUnit(s,"france","infantry","land_fra_aquitaine","home");
+    const auto ship=addUnit(s,"france","naval_transport","sea_m2","ship");
+    const auto unit=addUnit(s,"france","infantry","sea_m2","company");
+    attachCargo(s,ship,unit);
+    moveClock(s,4,6,Phase::Combat);
+    conflict(s,"italy","france");
+    const auto cash=*s.nations.at(italy).treasury+*s.nations.at(france).treasury;
+    changePossession(s,zoneNumber(s,"land_fra_paris"),italy,PossessionCause::Capture);
+    worldRules()->settle(s);
+    check(s.chance && s.chance->dice.size()==3,"Vichy rolls outside a German turn");
+    Engine e(s,worldRules(),5);
+    e.setDiceTapeForTesting({4,8,11});
+    e.resolveChance();
+    play(e,"world_capital","free_france",{{"zone","land_fra_aquitaine"}});
+    if (alternate) play(e,"world_french_control","france",{{"minor","abyssinia"},{"recipient","usa"}});
+    const auto& after=e.state();
+    check(!after.nations.contains(nationNumber(s,"vichy")) && after.nations.at(italy).treasury==cash &&
+          after.units.contains(garrison)!=alternate && after.units.at(ship).owner==free &&
+          after.units.at(unit).owner==free && after.units.at(unit).carriedBy==ship &&
+          after.nations.at(free).atWarWith.contains(italy) &&
+          after.nations.at(nationNumber(s,"abyssinia")).controllerNation==nationNumber(s,alternate?"usa":"great_britain"),
+          "French surrender abroad");
+    State turn=after;
+    moveClock(turn,5,5);
+    turn.nations.at(free).treasury=10;
+    worldRules()->beginTurn(turn);
+    Engine game(turn,worldRules(),3);
+    play(game,"economy_purchase","free_france",{{"row","free_france_minor_foreign_legion"}});
+    check(game.state().nations.at(free).treasury==6 && *game.state().nations.at(france).treasury==0,
+          "Free French purchase used France's treasury");
+    play(game,"end_phase");
+    play(game,"end_phase");
+    play(game,"end_phase");
+    play(game,"end_phase");
+    check(!offered(game,"end_phase"),"Free France skipped mandatory placement");
+    play(game,"economy_place","free_france",{{"zone","land_fra_aquitaine"}});
+    play(game,"end_phase");
+    check(game.state().currentNationName()=="italy" && *game.state().nations.at(free).treasury>6,
+          "Free French economy lost turn or income");
+}
+
+void alliedEvacuation(State s) {
+    const Id normandy="land_fra_normandy",south="land_fra_southern_france",paris="land_fra_paris";
+    const auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france"),british=nationNumber(s,"great_britain");
+    const auto free=nationNumber(s,"free_france"),vichy=nationNumber(s,"vichy");
+    const auto brit=addUnit(s,"great_britain","infantry",normandy,"allied");
+    const auto ship=addUnit(s,"great_britain","naval_transport","sea_a22","rescue");
+    const auto italian=addUnit(s,"italy","infantry",south,"expel");
+    const auto britishShip=addUnit(s,"great_britain","destroyer",normandy,"confiscate");
+    s.units.at(britishShip).gameFlags[MarkKey(mark::in_port,"facility_normandy_major_shipyard_north")]=1;
+    const auto enclosed=addUnit(s,"great_britain","infantry",paris,"enclosed");
+    const auto german=addUnit(s,"germany","infantry","land_fra_picardy","besieger");
+    const auto east=addUnit(s,"france","naval_transport","sea_p50","inherited");
+    const auto child=addUnit(s,"france","infantry","sea_p50","passenger");
+    attachCargo(s,east,child);
+    const auto cruiser=addUnit(s,"france","heavy_cruiser","sea_a29","transferred");
+    conflict(s,"germany","france");conflict(s,"germany","great_britain");
+    moveClock(s,3,0,Phase::Combat);
+    for (const auto z:mapNeighbors(s,zoneNumber(s,paris))) if (s.territories.contains(z))
+        s.territories.at(z).possessor=germany;
+    s.units.at(german).commitments.insert(mark::combat_move);s.units.at(german).movementRemaining=0;
+    worldRules()->settle(s);
+    check(s.chance && s.chance->purpose=="world_french_surrender","Encirclement was ignored");
+    auto game=Engine(s,worldRules(),52);
+    game.setDiceTapeForTesting(std::vector<int>(s.chance->dice.size(),12));
+    game.resolveChance();
+    check(!game.state().units.contains(enclosed) && game.state().units.at(child).owner==nationNumber(s,"japan") &&
+          game.state().units.at(east).owner==nationNumber(s,"japan"),"Encirclement or eastern cargo result");
+    play(game,"world_capital","free_france");
+    bool rescued=false,moved=false,axis=false;
+    for (int i=0;!game.state().decisions.empty() && i<50;++i) {
+        if (offered(game,"world_french_board",brit)) {
+            play(game,"world_french_board","great_britain",{{"unit",brit},{"transport",ship}});
+            rescued=true;
+        } else if (offered(game,"world_french_withdraw",italian)) {
+            play(game,"world_french_withdraw","italy",{{"unit",italian}});
+            axis=true;
+        } else if (offered(game,"world_french_sail",cruiser)) {
+            auto resumed=Engine::restore(s.definition,worldRules(),game.serialize(false));
+            play(game,"world_french_sail","germany",{{"unit",cruiser},{"zone","sea_a11"}});
+            play(resumed,"world_french_sail","germany",{{"unit",cruiser},{"zone","sea_a11"}});
+            check(resumed.state().planningKey()==game.state().planningKey(),"Lost ship choice after reload");
+            moved=true;
+        } else if (offered(game,"world_french_stay")) play(game,"world_french_stay");
+        else game.step(game.legalActions().front());
+    }
+    const auto& done=game.state();
+    check(rescued && moved && axis && done.units.at(brit).carriedBy==ship &&
+          done.units.at(italian).zone!=zoneNumber(s,south) && done.units.at(cruiser).zone==zoneNumber(s,"sea_a11"),
+          "Unresolved French withdrawal");
+    check(done.units.at(britishShip).gameFlags.value(MarkKey(mark::captured_port_pending,"germany")) &&
+          done.nations.at(nationNumber(s,"abyssinia")).controllerNation==british,
+          "Allied port ship or French minor lost");
+    auto move=done;
+    move.clock.phase=Phase::NonCombatMovement;
+    Engine g(move,worldRules(),7);
+    check(!offered(g,"naval_start_move",cruiser),"Relocated French ship sailed twice");
+    play(g,"world_enter_paris","germany",{{"unit",german}});
+    check(g.state().units.at(german).zone==zoneNumber(s,paris),"German army could not occupy encircled Paris");
+    auto relief=g.state();
+    moveClock(relief,6,4,Phase::Combat);
+    relief.nations.at(free).treasury=5;
+    relief.territories.at(zoneNumber(s,paris)).possessor=british;
+    worldRules()->settle(relief);
+    Engine liberated(relief,worldRules(),7);
+    for (int i=0;i<4;++i) play(liberated,"world_resistance","france",{{"zone",paris}});
+    const auto& restored=liberated.state();
+    check(!restored.politics.surrendered.contains(france) && restored.politics.surrendered.contains(free) &&
+          restored.politics.surrendered.contains(vichy) && restored.nations.at(france).treasury==5 &&
+          restored.nations.at(free).treasury==0 && restored.territories.at(zoneNumber(s,south)).possessor==france &&
+          restored.facilities.at("setup_france_land_fra_paris_major_factory_1").type==knownFacilityTypes(s).major_factory,
+          "Liberated France lost resources");
+    auto second=restored;
+    moveClock(second,7,0,Phase::Combat);
+    second.territories.at(zoneNumber(s,normandy)).possessor=france;
+    changePossession(second,zoneNumber(s,paris),germany,PossessionCause::Capture);
+    worldRules()->settle(second);
+    Engine again(second,worldRules(),7);
+    play(again,"world_capital","france",{{"zone",normandy}});
+    check(again.state().nations.at(france).treasury==0 && !again.state().politics.surrendered.contains(france),
+          "France surrendered twice");
+    auto saved=again.state();
+    saved.territories.at(zoneNumber(s,paris)).possessor=france;
+    moveClock(saved,7,5);
+    Engine capital(saved,worldRules(),5);
+    play(capital,"world_return_capital","france");
+    check(capital.state().politics.capitals.at(france)==zoneNumber(s,paris),"No return to Paris");
+}
+
 void frenchSurrender(State s) {
     auto germany=nationNumber(s,"germany"),france=nationNumber(s,"france");
     moveClock(s,0,0,Phase::Combat);
@@ -1499,6 +1630,26 @@ void frenchSurrender(State s) {
           game.state().territories.at(zoneNumber(s,"land_french_guiana")).possessor==free,"French territorial split");
     play(game,"world_capital","free_france");
     check(game.state().politics.capitals.contains(free),"Free French capital missing");
+    int portChoices=0;
+    while (offered(game,"world_french_stay")) {
+        if (portChoices++==0)
+            play(game,"world_french_berth","vichy",{{"facility","facility_southern_france_major_shipyard"}});
+        else play(game,"world_french_stay");
+    }
+    check(portChoices>0 && game.state().decisions.empty(),"Missing French dispositions");
+    auto formation=game.state();
+    formation.clock.phase=Phase::NonCombatMovement;
+    Engine firstMove(formation,worldRules(),4);
+    const auto fighter="vichy_vichy_land_fra_southern_france_fighter_1";
+    check(firstMove.state().units.at(fighter).movementRemaining.value_or(0)>0 &&
+          !firstMove.state().units.at(fighter).turnFlags.value(mark::placed_this_turn) &&
+          offered(firstMove,"air_land_noncombat",fighter),"Vichy formation deployed immobile forces");
+    formation.clock.phase=Phase::PlaceUnits;
+    Engine roll(formation,worldRules(),5);
+    roll.setDiceTapeForTesting({1});
+    play(roll,"recruitment_roll","germany",{{"beneficiary","vichy"}});
+    roll.resolveChance();
+    play(roll,"recruitment_place_infantry","vichy",{{"zone","land_fra_southern_france"}});
     auto loan=game.state();
     loan.territories.at(zoneNumber(loan,"land_fra_alsace_lorraine")).possessor=germany;
     moveClock(loan,5,0);
@@ -1615,6 +1766,7 @@ void firstRound(const State& s) {
 
 
 void tableRulings(State s,bool alternate) {
+    italianVictory(s,alternate);
     aidRulings(s,alternate);
     airRulings(s,alternate);
     portScenarios(s,alternate);
@@ -1768,6 +1920,7 @@ int main() {
         sovietDefense(s);
         politicsAndControl(s);
         frenchSurrender(s);
+        alliedEvacuation(s);
         treatyAndVictory(s);
         firstRound(s);
         std::cout<<"World tests passed\n";
