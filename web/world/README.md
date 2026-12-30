@@ -75,7 +75,9 @@ accepts a choice from its current menu. The browser never submits a new
 position or supplies dice.
 
 Run `node --test tests/world_room.test.mjs` after building the executable.
-Set `GWRL_LONG_GAME=1` to include the six-seat game through final scoring.
+Set `GWRL_LONG_GAME=1` to include a six-seat game through final scoring.
+For a full game with purchases, diplomacy, invasions, air and sea combat,
+run `GWRL_ACTIVE_GAME=1 node --max-old-space-size=320 --test tests/world_playthrough.test.mjs`.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` for two browsers
 behind a temporary local HTTPS proxy. It never opens a public tunnel.

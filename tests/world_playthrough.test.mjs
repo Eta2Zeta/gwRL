@@ -1,0 +1,155 @@
+// Opt-in integration game. Give only the engine a fixed seed in this test.
+// The players still receive the normal menus and submit seat-scoped orders.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Engine } from "../web/world/engine.mjs";
+import { serve } from "../web/world/server.mjs";
+import { describe, quantityLimit, stackKey } from "../web/world/public/orders.js";
+
+const priority={
+    world_try_game_end:1000,politics_priority_decline:990,politics_priority_declare:-600,
+    world_blitzkrieg:600,world_barbarossa:600,world_annex:580,world_align:500,
+    economy_finish_research:700,economy_place:600,world_place_award:590,world_call_to_arms:590,
+    economy_advance:460,economy_repair:450,economy_lease_deliver:560,
+    world_advance_technology:510,world_brigade:440,recruitment_roll:420,influence_roll:430,
+    naval_route:460,naval_engage_force:550,naval_cancel_move:10,naval_force_remove:-420,
+    naval_reaction_engage:320,naval_scramble:320,naval_screen_confirm:640,naval_screen_add:300,
+    naval_declare_assault:470,naval_begin_assault:480,naval_select_surprise_zone:490,
+    air_support:460,air_assault:450,air_ground_attack:440,air_land_noncombat:240,air_bomb:420,
+    naval_air_attack:420,naval_port_attack:390,world_resolve_convoy:615,end_phase:100,
+};
+function choose(offers,played,units,random) {
+    let best=-Infinity,choice;
+    for(const a of offers) {
+        if(a.interrupt)continue;
+        const k=a.kind,count=played.get(k)||0;
+        let weight=priority[k]||0;
+        if (k==="economy_research" && count<2) weight=800;
+        if (k==="economy_purchase" && count<2 && !a.fromType &&
+            ["infantry","artillery","destroyer","submarine","fighter","cavalry","militia"].includes(a.type)) weight=530;
+        if (k==="world_diplomacy" && !count) weight=360;
+        if (k==="economy_lease_declare" && !count) weight=400;
+        if (k==="world_convoy_raid" && count<2) weight=520;
+        if (k==="world_escort" && !count) weight=360;
+        if (k==="movement_route" && count<(a.params.combat?7:9)) weight=410;
+        if (k==="naval_force_add") weight=played.has(a.params.plan)?-300:540;
+        if (k==="naval_start_move" && count<2 && !units.has(a.params.unit)) weight=450;
+        if (k==="naval_load" && count<2) weight=320;
+        if (/_(begin_battle|progress_battle|finish_battle|progress_mission)$/.test(k)) weight=630;
+        if (k.includes("casualty")) weight=300;
+        if (k.includes("continue")) weight=290;
+        if (k.includes("retreat")) weight=140;
+        const value=weight+random();
+        if (value>best) {choice=a;best=value;}
+    }
+    return choice;
+}
+
+test("Six connected seats order production and combat through final scoring",{
+    skip:!process.env.GWRL_ACTIVE_GAME,timeout:3600000,
+},async t=>{
+    const seed=Number(process.env.GWRL_TEST_SEED||103);
+    const request=Engine.prototype.request;
+    // TestContext mocks retain every returned promise, including its entire
+    // game state. Replace just this isolated test worker's seed and keep no history.
+    Engine.prototype.request=function(command){
+        if(command.op==="open")command={...command,seed:String(seed)};
+        return request.call(this,command);
+    };
+    t.after(()=>{Engine.prototype.request=request;});
+    let value=seed;
+    const random=()=>((value=(Math.imul(value,1664525)+1013904223)>>>0)/4294967296);
+    const folder=mkdtempSync(join(tmpdir(),"world-play-"));
+    let app=await serve({folder,port:0});
+    t.after(async()=>{await app?.close();rmSync(folder,{force:true,recursive:true});});
+    async function call(path,key,data) {
+        const res=await fetch(app.local+"/api/"+path,{
+            method:data?"POST":"GET",signal:AbortSignal.timeout(70000),
+            headers:{"Content-Type":"application/json",...(key?{Authorization:"Bearer "+key}:{})},
+            body:data?JSON.stringify(data):undefined,
+        });
+        const body=await res.json();
+        assert.equal(res.status,200,body?.error||path);
+        return body;
+    }
+    const {players}=await call("start",app.room.hostKey,{count:6});
+    const keys=[null];
+    for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
+    const meta=await call("meta",keys[1]);
+    const wars=[["germany","great_britain"],["germany","france"],["japan","usa"],
+        ["italy","great_britain"],["japan","great_britain"],["germany","ussr"],["japan","ussr"]];
+    const played=new Map(),units=new Set(),kinds=new Set(),seats=new Set(),rolls=new Set();
+    const reopen=async()=>{
+        const {snapshot,revision,actingSeat}=app.room.state(0);
+        await app.close();app=null;
+        app=await serve({folder,port:0});
+        const after=await call("state",keys[actingSeat||1]);
+        assert.equal(after.revision,revision);
+        assert.equal(after.snapshot.key,snapshot.key);
+        assert.equal(after.actingSeat,actingSeat);
+    };
+    let turn="",steps=0,turns=0,round=0;
+    while(!app.room.position.snapshot.terminal){
+        const {snapshot:s,revision,actingSeat}=app.room.state(0);
+        if(s.round!==round) {
+            round=s.round;
+            console.log("Round",round,"at order",revision,"heap",Math.round(process.memoryUsage().heapUsed/1e6),"MB");
+            assert(round<=36,"Game did not reach scoring");
+        }
+        if(turn!==s.round+" "+s.turn) {
+            turn=s.round+" "+s.turn;turns++;steps=0;played.clear();units.clear();
+            if (turns===10 || turns===87) await reopen();
+        }
+        assert(++steps<=750,"Stalled in "+turn+" "+s.phase+" "+s.prompt);
+        let seat=actingSeat,action;
+        if(!s.prompt && wars.length) {
+            const [who,target]=wars.shift();
+            seat=app.room.config.seats[who];
+            action=app.room.state(seat).offers.find(a=>a.interrupt && a.kind==="politics_declare_war" &&
+                a.nation===who && a.params.target===target);
+            assert(action,who+" could not declare war on "+target);
+        }
+        const view=steps===1||revision%75===0?await call("state",keys[seat]):app.room.state(seat);
+        const {offers}=view;
+        assert.equal(view.revision,revision);
+        assert(offers.length,turn+" needs "+s.actor+" for "+s.prompt);
+        action??=choose(offers,played,units,random);
+        assert(action,turn+" seat "+seat+" has only interruptions");
+        let count=0;
+        const stack=stackKey(s,action);
+        for (const a of offers) {
+            const order=describe(meta,s,a);
+            assert(order.title && !order.title.includes("undefined"),a.kind);
+            if(stack && stack===stackKey(s,a))count++;
+        }
+        const quantity=Math.min(quantityLimit(s,action,count||1),2);
+        const k=action.kind;
+        let result;
+        try {result=await call("order",keys[seat],{revision,index:action.index,quantity});}
+        catch(e) {
+            t.diagnostic(JSON.stringify({revision,turn,seat,phase:s.phase,prompt:s.prompt,action,quantity}));
+            throw e;
+        }
+        assert.equal(result.revision,revision+(result.completed??1));
+        assert(!result.stopped,result.stopped);
+        for (const e of result.events)rolls.add(e.purpose);
+        if(k==="naval_start_move")units.add(action.params.unit);
+        if(k==="naval_force_add")played.set(action.params.plan,1);
+        played.set(k,(played.get(k)||0)+1);kinds.add(k);seats.add(seat);
+    }
+    await reopen();
+    const final=app.room.state(0);
+    assert.equal(seats.size,6);
+    assert.equal(final.actingSeat,null);
+    assert(final.snapshot.score.winner);
+    assert.equal(final.snapshot.score.winner,final.snapshot.score.leader);
+    for (const kind of ["economy_research","economy_purchase","economy_place","movement_route",
+         "naval_route","land_begin_battle","naval_begin_battle"]) assert(kinds.has(kind),kind);
+    for (const roll of ["world_game_end","land_combat_roll"])assert(rolls.has(roll),roll);
+    assert.equal(app.room.journal()[0].revision,final.revision);
+    t.diagnostic([turns+" national turns",final.revision-1+" orders",kinds.size+" kinds",
+        rolls.size+" dice purposes",final.snapshot.score.winner+" victory"].join(", "));
+});
