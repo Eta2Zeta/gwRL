@@ -233,11 +233,13 @@ std::vector<PriceOption> Catalog::priceOptions(const Id& id,const CatalogContext
     const auto& r=row(id);if(!purchaseEligibility(id,c).allowed)return {};std::vector<PriceOption> out;
     auto costs=r.purchaseCosts;
     const bool naval=r.type.isUnit()&&unit(r.type.unit()).classes.contains(knownUnitClasses_.naval);
+    const bool firstStage=flag(c,"first_soviet_war_production") && flag(c,"discount_soviet_stage");
     if (r.type.isUnit() && r.kind=="purchase" &&
         (flag(c,"first_soviet_war_production") ||
          (flag(c,"us_draft") && unit(r.type.unit()).classes.contains(knownUnitClasses_.infantry_class)) ||
          (flag(c,"capital_ship_discount") && unit(r.type.unit()).classes.contains(knownUnitClasses_.capital_ship))))
-        for (auto& cost:costs) cost=std::max(0,cost-1);
+        for (std::size_t i=0;i<costs.size();++i)
+            if (!firstStage || !i) costs[i]=std::max(0,costs[i]-1);
     if(!c.technologies.contains(knownTechnologies_.improved_construction)||(!naval&&!r.type.isFacility())){out.push_back({"printed",costs});return out;}
     // The discount replaces the printed price: that would buy the same thing on
     // the same schedule for more (user decision, 5 November 2026).
@@ -283,6 +285,7 @@ CatalogContext buildContext(const State& state,NationId owner,std::optional<Zone
         }
         c.flags["first_soviet_war_production"]=c.nation=="ussr" &&
             world::get(state,"motherland")==state.clock.roundIndex+1;
+        c.flags["discount_soviet_stage"]=c.nation=="ussr" && world::option(state,"soviet_war_price").asString()=="phase";
         c.flags["us_draft"]=c.nation=="usa" && world::get(state,"draft")==state.clock.roundIndex+1;
         c.flags["capital_ship_discount"]=world::get(state,"discount:"+c.nation);
     }

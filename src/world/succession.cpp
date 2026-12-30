@@ -326,8 +326,17 @@ void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,P
     if (side(s,recipient,"axis") && sphere(s,z) && !war(s,who,"ussr") &&
         !isNation(s,old,"ussr") && !(treaty(s,"molotov") && name.starts_with("land_pol_")) &&
         cause==PossessionCause::Capture) schedule(s,"ussr",1);
-    if (isNation(s,old,"ussr") && originalNation(s,z)==*old)
-        s.world["income:ussr"]=num(std::max(0,get(s,"income:ussr")-mapNode(s,z).require("ipp_value").asInt()));
+    if (isNation(s,originalNation(s,z),"ussr")) {
+        const Id loss="soviet_income_loss:"+name;
+        if (isNation(s,old,"ussr")) {
+            const int lost=std::min(get(s,"income:ussr"),mapNode(s,z).require("ipp_value").asInt());
+            s.world["income:ussr"]=num(get(s,"income:ussr")-lost);
+            if (lost && option(s,"soviet_recapture").asString()=="restore") s.world[loss]=num(lost);
+        } else if (who=="ussr" && s.world.contains(loss)) {
+            raise(s,who,get(s,loss));
+            s.world.erase(loss);
+        }
+    }
     if (name=="land_fin_viipuri_province" && who=="ussr" && get(s,"signed:molotov") && !get(s,"signed:moscow")) {
         bool other=false;
         for (auto place:originalLand(s,nation(s,"finland")))

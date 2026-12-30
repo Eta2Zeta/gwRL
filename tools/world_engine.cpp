@@ -42,7 +42,18 @@ V snapshot(const Engine& e) {
             {"controller",t.controllerNation?nationName(s,*t.controllerNation):Id{}},
             {"incorporated",bool(t.gameFlags.value(mark::incorporated))},
             {"surrendered",s.politics.surrendered.contains(n)},{"components",components}};
-        if (t.treasury) entry["cash"]=num(*t.treasury);
+        if (t.treasury) {
+            entry["cash"]=num(*t.treasury);
+            entry["production"]=num(income(s,id));
+            if (id=="ussr" || id=="usa" || id=="great_britain" || id=="france" || id=="fec" || id=="anzac")
+                entry["full"]=num(ceiling(s,id));
+            if (s.clock.phase==Phase::Production && !s.politics.surrendered.contains(n) &&
+                (n==s.currentNation() || controlledBy(s,n,s.currentNation()))) {
+                const bool finished=t.turnFlags.value(mark::economy_research_finished);
+                const int count=t.turnFlags.value(mark::economy_research_capacity)-t.turnFlags.value(mark::economy_research_used);
+                entry["research"]=num(finished?0:std::max(0,count));
+            }
+        }
         if (s.politics.capitals.contains(n)) entry["capital"]=zoneName(s,s.politics.capitals.at(n));
         if (s.world.contains("control:"+id)) entry["defender"]=text(s,"control:"+id);
         if (isWarlord(id) && !t.controllerNation) entry["defender"]="kmt";

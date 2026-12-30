@@ -192,7 +192,7 @@ std::vector<Action> lendLeaseActions(const State &s) {
         return out;
     const auto sender = s.currentNation();
     const auto &n = s.nations.at(sender);
-    if (s.clock.phase == Phase::Production && value(n.turnFlags, mark::economy_research_finished)) {
+    if (s.clock.phase == Phase::Production && (s.isWorld() || value(n.turnFlags, mark::economy_research_finished))) {
         for (const auto &[recipient, r] : s.nations)
             if (lendLeasePermitted(s, sender, recipient) &&
                 !value(n.turnFlags, MarkKey(mark::lease_declared, nationName(s, recipient)))) {

@@ -121,6 +121,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         assert.deepEqual(overflow,[]);
     };
     await contained(a);await contained(b);
+    assert.match(await a.locator("#pane").innerText(),/3 research rolls left/);
     await photo(a,"opening"); await photo(b,"phone");
     await click(b,"Score");
     assert.equal(await b.locator(".objective").count(),26);
@@ -142,6 +143,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     }
     await click(b,"Orders");
     await confirm(a,order(a,"Advanced Artillery"));
+    assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
     await find.fill("Eastern Germany");await find.press("Enter");

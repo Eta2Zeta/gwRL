@@ -624,7 +624,9 @@ std::vector<Action> economyActions(const State &s) {
     if (s.clock.phase != Phase::Production || !n.treasury || s.politics.surrendered.contains(nation))
         return out;
     if (!flag(n.turnFlags, mark::economy_research_finished)) {
-        if (value(n.turnFlags, mark::economy_research_used) < value(n.turnFlags, mark::economy_research_capacity))
+        const bool incomeEligible=!s.isWorld() || ((s.currentNationName()!="usa" || world::income(s,"usa")>=10) &&
+            (s.currentNationName()!="ussr" || world::income(s,"ussr")>=15));
+        if (incomeEligible && value(n.turnFlags, mark::economy_research_used) < value(n.turnFlags, mark::economy_research_capacity))
             for (const auto tech : catalog.technologies().numbers()) {
                 const auto &t = catalog.technology(tech);
                 const auto &id = t.id;
@@ -642,7 +644,7 @@ std::vector<Action> economyActions(const State &s) {
                                              {{"technology", V(id)}, {"facility", V(facility)}}));
             }
         out.push_back(action(s, "economy_finish_research"));
-        return out;
+        if (!s.isWorld()) return out;
     }
     auto ctx = catalogContext(s, nation);
     for (const auto &r : catalog.purchaseOptions(ctx))
@@ -849,6 +851,10 @@ bool applyEconomyAction(State &s, const Action &a) {
         p.remainingPayments.assign(price->payments.begin() + 1, price->payments.end());
         p.queuePosition = std::max(1, static_cast<int>(p.remainingPayments.size()) + 1);
         copyMetadata(p, r, *price);
+        if (s.isWorld() && a.nation=="ussr" && naval(s,p.type) && !p.remainingPayments.empty() &&
+            world::option(s,"soviet_war_price").asString()=="project" &&
+            world::get(s,"motherland")==s.clock.roundIndex+1)
+            s.world["motherland_order:"+p.id]=world::num(1);
         p.flags[mark::economy_last_paid_turn] = serial(s);
         p.flags[mark::economy_purchased] = 1;
         if (const auto *zone = a.parameters.find("zone"))

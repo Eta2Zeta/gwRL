@@ -2,7 +2,7 @@ export const phases={production:"Production",combat_movement:"Combat movement",c
     non_combat_movement:"Noncombat movement",place_units:"Place units"};
 export const shortPhases=["Produce","Attack","Combat","Move","Place"];
 export const hints={
-    production:"Choose research rolls, then spend IPP and plan construction.",
+    production:"Research, buy and plan construction in any order.",
     combat_movement:"Select a starting zone to see attacks and routes.",
     combat:"Choose a battle, then resolve its rolls and decisions.",
     non_combat_movement:"Relocate units, land aircraft and send fleets to port.",

@@ -106,6 +106,8 @@ void queueShip(State& s,const Id& nation,const Id& type,int position,const Id& p
     const auto& costs = s.definition->catalog->unit(type).purchaseCosts;
     if (position < 1 || size_t(position) > costs.size()) throw std::runtime_error("Invalid ship queue position");
     p.queuePosition = position;
+    p.flags[mark::stages_total]=static_cast<int>(costs.size());
+    p.flags[mark::stages_paid]=static_cast<int>(costs.size())-position+1;
     for (int i=0; i<int(costs.size()); ++i) {
         if (i <= int(costs.size())-position) p.paidIpp += costs[i];
         else p.remainingPayments.push_back(costs[i]);

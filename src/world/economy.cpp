@@ -165,12 +165,33 @@ int ceiling(const State& s,const Id& id) {
 int income(const State& s,const Id& who) {
     return std::min(get(s,"income:"+who),ceiling(s,who));
 }
+namespace {
+void setIncome(State& s,const Id& who,int amount) {
+    const auto old=income(s,who);
+    const int threshold=who=="usa"?10:who=="ussr"?15:0;
+    const auto rate=std::clamp(amount,0,ceiling(s,who));
+    s.world["income:"+who]=num(rate);
+    if (threshold && slot(s)==who && s.clock.phase==Phase::Production && old<threshold && rate>=threshold) {
+        // Opening income rolls precede research (RB §§8.1–8.2). Give access
+        // now, without resetting any existing repair or purchase limits.
+        auto& flags=s.nations.at(nation(s,who)).turnFlags;
+        int capacity=0;
+        for (const auto& [id,f]:s.facilities)
+            if (f.type==knownFacilityTypes(s).major_factory && !f.damage &&
+                s.territories.at(f.zone).possessor==nation(s,who) && !f.flags.value(mark::placed_this_turn) &&
+                !f.flags.value(mark::moved_this_turn)) ++capacity;
+        flags[mark::economy_research_capacity]=capacity;
+        if (capacity>flags.value(mark::economy_research_used) && !done(s,"finished_research:"+who))
+            flags[mark::economy_research_finished]=0;
+    }
+}
+}
 void raise(State& s,const Id& who,int change) {
-    s.world["income:"+who]=num(std::clamp(income(s,who)+change,0,ceiling(s,who)));
+    setIncome(s,who,income(s,who)+change);
     if (who=="usa" && income(s,who)>=63) s.world["kamikaze_active"]=num(1);
 }
 void raiseFull(State& s,const Id& who) {
-    s.world["income:"+who]=num(ceiling(s,who));
+    setIncome(s,who,ceiling(s,who));
     if (who=="usa") s.world["kamikaze_active"]=num(1);
     if (commonwealth(who))
         for(auto id:{"great_britain","fec","anzac"}) s.world[Id("income:")+id]=num(ceiling(s,id));

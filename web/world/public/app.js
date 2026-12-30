@@ -437,9 +437,10 @@ function render() {
     else if(!mine)empty(footer,small("Waiting for "+who(record.actingSeat)),
         orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
     else if (phaseAction||research.length) {
-        const next=phaseAction||research[0],id=next.action.nation;
+        const next=phaseAction||research.find(o=>o.action.nation===payer)||research[0];
+        const id=next.action.nation;
         const title=phaseAction ? (snap.phase==="place_units"?"End turn":"End phase"):
-            "Finish research"+(id===snap.turn?"":" · "+nationName(id));
+            "Finish research"+(research.length>1||id!==snap.turn?" · "+nationName(id):"");
         empty(footer,text((snap.nations[id]?.cash??"—")+" IPP"),button(title,()=>confirmOrder(next),"primary"));
     }else empty(footer,small(snap.prompt?"Decision required":"Complete required orders first"),
         button("View orders",()=>showOrders()));
@@ -480,6 +481,17 @@ function renderOrders(){
     empty(pane);
     const b=snap.battles[snap.decisionBattle];
     if(b)pane.append(combatSummary(b));
+    if(snap.phase==="production" && !snap.prompt && !snap.terminal && record.actingSeat===record.seat){
+        const available=Object.entries(snap.nations).filter(([k,n])=>n.research!=null && record.config.seats[k]===record.seat);
+        const special=orders.some(o=>o.action.kind==="world_research") && snap.world.extra_research;
+        const summaries=available.map(([k,n])=>{
+            const bonus=k===snap.turn && special?special:0;
+            if (!n.research && !bonus && available.length===1)return null;
+            return (available.length>1?nationName(k)+" · "+n.cash+" IPP · ":"")+
+                (n.research+bonus)+" research roll"+(n.research+bonus===1?"":"s")+" left";
+        }).filter(Boolean);
+        if(summaries.length)pane.append(el("div","battleBox",...summaries.map(small)));
+    }
     const due=Object.keys(snap.world).filter(key=>key.startsWith("landing_due:"));
     if (due.length && snap.actor==="japan" && snap.phase==="combat_movement")
         pane.append(el("div","note","Declare the surprise landing first · "+[...new Set(due.map(id=>zone(snap.world[id])))].join(", ")));
@@ -574,7 +586,15 @@ function confirmOrder(order,all=[order]) {
         if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
     }
     if (a.kind==="politics_declare_war")parts.push(el("div","note","War declarations may trigger immediate mobilization and income rolls."));
-    if (a.kind==="economy_finish_research")parts.push(el("p","muted","Unused research attempts are forfeited this turn."));
+    if (a.kind==="economy_finish_research"){
+        const remaining=snap.nations[a.nation].research;
+        parts.push(el("p","muted",remaining?"You will give up "+remaining+" unused factory roll"+(remaining===1?"":"s")+
+            " for "+nationName(a.nation)+" this turn.":"All factory rolls are used."));
+    }
+    if (phase && snap.phase==="production" && orders.some(o=>o.action.kind==="world_research"))
+        parts.push(el("div","note","Unused bonus research will be lost at the end of Production."));
+    if (phase && orders.some(o=>["world_place_award","world_place_in_britain","world_brigade","world_call_to_arms"].includes(o.action.kind)))
+        parts.push(el("div","note","Optional bonus pieces can still be placed."));
     if (all.length>1 && limit===1){
         const options=Object.fromEntries(all.map((o,i)=>{
             const id=o.action.params.unit||o.action.params.project||o.action.params.facility;
@@ -699,6 +719,8 @@ function showPower(k){
         el("div","tag",pretty(country.power)+(country.side?" · "+pretty(country.side):"")),
         line("Treasury",country.cash==null?"No account":country.cash+" IPP"),
         line("Income",country.income+" IPP"),
+        country.full!=null && !country.surrendered?line("Production level",country.production+" / "+country.full+" IPP"):null,
+        country.research!=null?line("Factory rolls left",country.research):null,
         k==="japan"?line("Kamikaze",snap.kamikaze.remaining+" available · "+snap.kamikaze.spent+" of 6 used"):null,
         ...Object.entries(country.components).map(([part,n])=>line(pretty(part),n)),
         line("At war with",textList(country.enemies)),line("Aligned with",textList(country.friends)),

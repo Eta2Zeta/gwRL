@@ -84,8 +84,6 @@ inline bool visibleCoast(const State& s,ZoneId sea,NationId n) {
     return false;
 }
 
-int ceiling(const State&,const Id&);
-int income(const State&,const Id&);
 void raise(State&,const Id&,int);
 void raiseFull(State&,const Id&);
 void schedule(State&,const Id&,int,int=12);
@@ -94,6 +92,7 @@ void rearm(State&);
 void declarationBonuses(State&,const Id&,const Id&);
 void economicEvent(State&,const Action&,bool starting,bool finishing);
 void afterEconomy(State&,const Action&);
+void refreshPayments(State&);
 std::vector<Id> accounts(const State&);
 void align(State&,const Id&,const Id&);
 void mobilize(State&);

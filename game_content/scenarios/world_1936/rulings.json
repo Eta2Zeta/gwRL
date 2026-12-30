@@ -571,5 +571,35 @@
       "capital": "Use the occupier of the printed capital",
       "last": "Use the occupier of the last required site taken"
     }
+  },
+  "stage_discounts": {
+    "group": "Production",
+    "label": "Ships and facilities already in the queue",
+    "source": "RB §3.3 pp21–22, §§8.2–8.3 pp46, 50",
+    "default": "current",
+    "options": {
+      "current": "Apply current discounts to unpaid stages",
+      "fixed": "Keep the original payment schedule"
+    }
+  },
+  "soviet_war_price": {
+    "group": "Production",
+    "label": "For the Motherland discount on ships",
+    "source": "USSR p5",
+    "default": "phase",
+    "options": {
+      "phase": "Reduce stages paid in the first wartime Production phase",
+      "project": "Reduce all stages of a new purchase"
+    }
+  },
+  "soviet_recapture": {
+    "group": "Production",
+    "label": "Recaptured Soviet home income",
+    "source": "RB §5.2 p37, USSR pp1–2",
+    "default": "restore",
+    "options": {
+      "restore": "Restore lost production when regained",
+      "reroll": "Raise the ceiling and require new income rolls"
+    }
   }
 }

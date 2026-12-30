@@ -73,13 +73,21 @@ engine with these world-specific decisions.
 - [Income](../../../src/world/economy.cpp) follows RB §§5.1–5.4 pp35–37,
   12.9 p82 and each national sheet’s income tables. Rearmament rolls change
   the income rate. The treasury receives it at the end of the turn.
+  By default, retaking Soviet home territory restores only the production
+  lost there. Hosts may require new rolls instead.
   Japan’s attack on an originally neutral country counts even after it
   aligns. The East Indies trigger one US roll for the Netherlands (RCL-025,
   103). The host can count one per country per turn instead.
 - [Production](../../../src/world/production.cpp) keeps separate treasuries
   on shared turns. A British research attempt counts for all three
   constituents. US and Soviet factory research require 10 and 15 IPP
-  respectively (RB §8.2 p45). National placement exceptions follow RB
+  respectively, including increases at the start of Production. Research,
+  purchases and aid can be interleaved (RB §§7.3–8.2 pp44–45).
+  The default applies new discounts to unpaid stages, except that
+  combining stages precludes the Improved Construction discount. For the
+  Motherland reduces Soviet payments only during the first wartime
+  Production phase. Hosts can lock prices at purchase or apply the Soviet
+  discount to entire new orders (USSR p5). National placement exceptions follow RB
   §§1.12 p17 and 13.1 p84. Repairing a city normally restores the income
   lost to its current damage (RCL-073).
 - [Lend-lease](../../../src/economy_lendlease.cpp) starts at the producing

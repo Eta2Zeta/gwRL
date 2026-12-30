@@ -100,7 +100,51 @@ bool lendLease(const State& s,NationId sender,NationId recipient) {
     return atWarWithMajor(s,recipient);
 }
 
+// A construction bill can change between turns. Paid stages never change.
+// Keep the current quote on the same project used for affordability, payment,
+// lend-lease and the player's construction list (RB §§3.3, 8.2, 8.3).
+void refreshPayments(State& s) {
+    const bool current=option(s,"stage_discounts").asString()=="current";
+    const bool phase=option(s,"soviet_war_price").asString()=="phase";
+    const auto& cat=*s.definition->catalog;
+    for (auto& [id,p]:s.construction) {
+        const auto left=p.remainingPayments.size();
+        if (!left) continue;
+        const Id who=nationName(s,p.owner);
+        const bool ship=p.type.isUnit() && cat.unit(p.type.unit()).classes.contains(knownUnitClasses(s).naval);
+        if (!ship && !p.type.isFacility()) continue;
+        const bool capital=ship && cat.unit(p.type.unit()).classes.contains(knownUnitClasses(s).capital_ship);
+        const auto row=p.flags.argumentAfter(mark::row);
+        if (!row && (!ship || !p.flags.value(mark::stages_total))) continue;
+        const auto& printed=row?cat.row(*row).purchaseCosts:
+            ship?cat.unit(p.type.unit()).purchaseCosts:cat.facility(p.type.facility()).purchaseCosts;
+        if (left>printed.size()) continue;
+        const bool combined=p.flags.value(MarkKey(mark::price,"improved_construction_combine"));
+        const bool construction=current && !combined && hasTechnology(s,p.owner,knownTechnologies(s).improved_construction);
+        const bool fleet=current && capital && get(s,"discount:"+who);
+        const bool soviet=ship && who=="ussr";
+        const bool thisPhase=soviet && phase && get(s,"motherland")==round(s) &&
+            slot(s)==who && s.clock.phase==Phase::Production &&
+            p.flags.value(mark::economy_last_paid_turn)!=int(s.clock.playerTurnSerial+1);
+        for (size_t i=0;i<left;++i) {
+            int due=printed[printed.size()-left+i];
+            if (!current) {
+                // The stored schedule already includes discounts locked at purchase.
+                const auto index=std::to_string(p.flags.value(mark::stages_total)-int(left-i));
+                if (row && p.flags.contains(MarkKey(mark::payment,index)))
+                    due=p.flags.value(MarkKey(mark::payment,index));
+            } else {
+                due-=int(fleet)+int(construction);
+                if (soviet && !phase && get(s,"motherland_order:"+id)) --due;
+            }
+            if (!i && thisPhase) --due;
+            p.remainingPayments[i]=std::max(0,due);
+        }
+    }
+}
+
 void afterEconomy(State& s,const Action& a) {
+    if (a.kind=="economy_finish_research") used(s,"finished_research:"+a.nation);
     if (a.kind=="economy_lease_upgrade" && side(s,nation(s,a.nation),"allies") &&
         spanish(field(a,"recipient")))
         s.world["spain_sender:"+std::to_string(round(s))]=a.nation;

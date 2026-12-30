@@ -91,8 +91,6 @@ public:
             Account as(s,who);
             beginEconomyTurn(s);
         }
-        if (slot(s)=="ussr" && atWar(s,"ussr") && !get(s,"motherland"))
-            s.world["motherland"]=num(round(s));
         s.world.erase("diplomacy_rolls:"+slot(s));
         scoreAtTurnStart(s);
         rearm(s);
@@ -241,6 +239,8 @@ public:
 
     void settle(State& s) const override {
         if (income(s,"usa")>=63) s.world["kamikaze_active"]=num(1);
+        if (s.clock.phase==Phase::Production && slot(s)=="ussr" && atWar(s,"ussr") && !get(s,"motherland"))
+            s.world["motherland"]=num(round(s));
         if (!s.chance) nextIncrease(s);
         if (!s.chance && s.decisions.empty()) settleEvents(s);
         base->settle(s);
@@ -248,6 +248,7 @@ public:
             if (recallExcessDiplomats(s)) return;
             reviewExpeditions(s);
             updateGoals(s);
+            refreshPayments(s);
             grantAwards(s);
             checkVictory(s);
         }
