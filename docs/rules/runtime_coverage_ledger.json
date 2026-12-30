@@ -15,7 +15,7 @@
     "src/naval_combat.cpp": "efad33dbc03653874ca253c3f939ce9add2c30bf84165e7494ec330048ddd1f4",
     "src/naval_movement.cpp": "3208a445917f9109d508a22e0c8cccbffc0895e0192800e132d67fa2af45db71",
     "src/naval_operations.cpp": "73075df5beb313a8b97126641b43a38730fdcd8b0f464edba4b7b53bc9e9c2d2",
-    "src/politics.cpp": "1d3f5a4251dff851cd9525ebbba03def8314c830891f0f499c4d8a01b3511d28",
+    "src/politics.cpp": "3647f082821c9fbfe4c68597d767c73c021348190eb382edb055c0be703aaf65",
     "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
@@ -1178,7 +1178,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 901
+          "line": 902
         }
       ],
       "fixtures": [
@@ -1749,7 +1749,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::applyChance",
-          "line": 867
+          "line": 868
         }
       ],
       "fixtures": [
@@ -1944,7 +1944,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 901
+          "line": 902
         },
         {
           "file": "src/politics.cpp",

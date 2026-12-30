@@ -215,6 +215,68 @@ void restoreFrance(State& s) {
     refreshAlliances(s);
 }
 
+const std::map<Id,std::vector<Id>> requiredSites{
+    {"italy",{"land_ita_rome"}},
+    {"usa",{"land_usa_washington_dc","land_usa_chicago","land_usa_new_york","land_usa_san_francisco"}},
+    {"great_britain",{"land_gbr_london","land_cape_town","land_can_ottawa","land_aus_sydney","land_india_calcutta"}},
+    {"anzac",{"land_aus_sydney","land_nz_north_island","land_nz_south_island"}},
+};
+
+std::vector<Id> successors(const State& s,NationId loser) {
+    std::vector<Id> majors,others;
+    const auto& defeated=s.nations.at(loser);
+    for (const auto& id:s.definition->turnOrder) {
+        const auto n=nation(s,id);
+        const auto& power=s.nations.at(n);
+        if (n==loser || power.alliance!=defeated.alliance) continue;
+        if (active(s,n) && major(s,n)) majors.push_back(id);
+        else if (active(s,n) || (id=="france" && active(s,"free_france")) ||
+            (id=="great_britain" && active(s,"anzac"))) others.push_back(id);
+    }
+    return majors.empty()?others:majors;
+}
+
+bool transferMinors(State& s) {
+    auto it=s.world.find("transfer_minors");
+    if (it==s.world.end()) return false;
+    auto tasks=it->second.asArray();
+    while (!tasks.empty()) {
+        const auto task=tasks.front();
+        tasks.erase(tasks.begin());
+        const Id loser=task.require("loser").asString(),minor=task.require("minor").asString();
+        if (!active(s,minor)) continue;
+        const auto who=nation(s,loser);
+        const auto candidates=successors(s,who);
+        if (candidates.empty()) continue;
+        auto& m=s.nations.at(nation(s,minor));
+        if (candidates.size()==1 || option(s,"minor_transfer").asString()=="automatic") {
+            m.controllerNation=nation(s,candidates.front());
+            continue;
+        }
+        std::vector<Action> options;
+        for (const auto& ally:candidates)
+            options.push_back(choice(s,loser,"transfer_minor",{{"minor",minor},{"recipient",ally}}));
+        it->second=std::move(tasks);
+        offer(s,loser,"transfer_minor",std::move(options));
+        return true;
+    }
+    s.world.erase(it);
+    return false;
+}
+
+void resolveSurrenders(State& s) {
+    while (!s.chance && s.decisions.empty() && s.world.contains("surrenders")) {
+        auto items=s.world.at("surrenders").asArray();
+        const auto loser=nation(s,items.front().require("nation").asString());
+        const auto victor=nation(s,items.front().require("victor").asString());
+        items.erase(items.begin());
+        if (items.empty()) s.world.erase("surrenders");
+        else s.world["surrenders"]=std::move(items);
+        surrenderNation(s,loser,victor);
+    }
+    if (!s.chance && s.decisions.empty()) transferMinors(s);
+}
+
 void capitalChoices(State& s) {
     for (Id who:{"usa","ussr","great_britain","france","free_france"}) {
         auto n=nation(s,who);
@@ -236,10 +298,27 @@ void capitalChoices(State& s) {
 }
 } // namespace
 
+// Commonwealth economies share their national turn even after a surrender.
+// The transfer applies only to actual controlled minors (RB §5.7).
+void inheritMinors(State& s,NationId loser) {
+    const auto& name=nationName(s,loser);
+    A tasks=s.world.contains("transfer_minors")?s.world.at("transfer_minors").asArray():A{};
+    for (const auto& [id,m]:s.nations) {
+        if (!active(s,id) || m.powerStatus!="minor" || m.controllerNation!=loser || id==loser ||
+            commonwealth(s,id) || isNation(s,id,"free_france")) continue;
+        tasks.emplace_back(O{{"loser",name},{"minor",nationName(s,id)}});
+    }
+    if (!tasks.empty()) s.world["transfer_minors"]=std::move(tasks);
+}
+
 void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,PossessionCause cause) {
     const auto& name=zoneName(s,z);
     const auto& who=nationName(s,recipient);
     closePassages(s,z);
+    if (option(s,"surrender_ships").asString()=="last")
+        for (const auto& [id,sites]:requiredSites)
+            if (std::find(sites.begin(),sites.end(),name)!=sites.end() && enemyHolds(s,nation(s,id),z))
+                s.world["last_site:"+id]=name;
     if (name=="land_gbr_london" && !side(s,recipient,"allies")) {
         if (once(s,"london_usa")) raise(s,"usa",25);
         if (who=="germany" && once(s,"london_ussr")) schedule(s,"ussr",1);
@@ -261,11 +340,9 @@ void tookLand(State& s,ZoneId z,std::optional<NationId> old,NationId recipient,P
 
 void settleEvents(State& s) {
     if (nextFrenchMove(s)) return;
-    if (s.world.contains("surrender_fec")) {
-        const auto victor=nation(s,text(s,"surrender_fec"));
-        s.world.erase("surrender_fec");
-        surrenderNation(s,nation(s,"fec"),victor);
-        if (s.chance) return;
+    if (s.world.contains("surrenders") || s.world.contains("transfer_minors")) {
+        resolveSurrenders(s);
+        if (s.chance || !s.decisions.empty()) return;
     }
     if (s.world.erase("winter_choice"))
         offer(s,"ussr","winter_war",{choice(s,"ussr","moscow_treaty"),choice(s,"ussr","continue_winter_war")});
@@ -285,7 +362,12 @@ void settleEvents(State& s) {
 
 bool successionAction(State& s,const Action& a) {
     if (frenchMove(s,a)) return true;
-    if (a.kind=="world_return_capital") {
+    if (a.kind=="world_transfer_minor") {
+        release(s,a);
+        auto& minor=s.nations.at(nation(s,field(a,"minor")));
+        minor.controllerNation=nation(s,field(a,"recipient"));
+        minor.player=s.nations.at(*minor.controllerNation).player;
+    } else if (a.kind=="world_return_capital") {
         s.politics.capitals[nation(s,a.nation)]=zone(s,field(a,"zone"));
     } else if (a.kind=="world_capital") {
         release(s,a);
@@ -355,19 +437,24 @@ bool successionRoll(State& s,const Id& kind,const V& context,const std::vector<i
 }
 
 void endEvents(State& s) {
+    // Establish every result before removing pieces or rolling for a build
+    // queue. Britain, FEC and ANZAC may all surrender on the same turn.
+    A pending;
     for (const auto& who:accounts(s)) {
         const auto n=nation(s,who);
-        std::vector<Id> required;
-        if (who=="italy") required={"land_ita_rome"};
-        else if (who=="usa") required={"land_usa_washington_dc","land_usa_chicago","land_usa_new_york","land_usa_san_francisco"};
-        else if (who=="great_britain") required={"land_gbr_london","land_cape_town","land_can_ottawa","land_aus_sydney","land_india_calcutta"};
-        else if (who=="anzac") required={"land_nz_north_island","land_nz_south_island","land_aus_sydney"};
-        else continue;
-        if (!std::all_of(required.begin(),required.end(),[&](const auto& z){ return enemyHolds(s,n,zone(s,z)); })) continue;
-        const auto victor=owner(s,required.front());
-        if (victor) surrenderNation(s,n,*victor);
-        if (who=="great_britain" && active(s,"fec")) s.world["surrender_fec"]=nationName(s,*victor);
-        if (s.chance) break;
+        if (!requiredSites.contains(who)) continue;
+        const auto& required=requiredSites.at(who);
+        if (!std::all_of(required.begin(),required.end(),[&](const auto& z){return enemyHolds(s,n,zone(s,z));})) continue;
+        const auto site=text(s,"last_site:"+who,required.front());
+        const Id victor=nationName(s,*owner(s,site));
+        pending.emplace_back(O{{"nation",who},{"victor",victor}});
+        if (who=="great_britain" && active(s,"fec")) {
+            const Id captor=option(s,"surrender_ships").asString()=="last"?victor:
+                nationName(s,*owner(s,"land_india_calcutta"));
+            pending.emplace_back(O{{"nation","fec"},{"victor",captor}});
+        }
     }
+    if (!pending.empty()) s.world["surrenders"]=std::move(pending);
+    resolveSurrenders(s);
 }
 } // namespace game::campaign::world

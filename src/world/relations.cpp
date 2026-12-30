@@ -324,6 +324,7 @@ void align(State& s,const Id& minor,const Id& who) {
 }
 
 void mobilize(State& s) {
+    if (!active(s,s.currentNation())) return;
     const auto& id=s.currentNationName();
     if (id=="great_britain" && (war(s,id,"germany") || war(s,id,"japan") || war(s,id,"italy")) &&
         once(s,"calls")) {

@@ -551,5 +551,25 @@
       "separate": "Choose a site for each militia",
       "together": "Place both in one territory"
     }
+  },
+  "minor_transfer": {
+    "group": "Diplomacy",
+    "label": "Controlled minors after a non-French surrender",
+    "source": "RB §5.7 pp38–39",
+    "default": "choose",
+    "options": {
+      "choose": "Defeated player chooses another active alliance member",
+      "automatic": "Assign the first eligible ally in turn order"
+    }
+  },
+  "surrender_ships": {
+    "group": "Naval combat",
+    "label": "Several countries occupy the surrender sites",
+    "source": "RB §5.7 p39",
+    "default": "capital",
+    "options": {
+      "capital": "Use the occupier of the printed capital",
+      "last": "Use the occupier of the last required site taken"
+    }
   }
 }

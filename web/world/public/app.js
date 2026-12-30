@@ -301,7 +301,7 @@ const decisions={
     world_home_fleet:"Place the captured ship",world_vichy_fleet:"Place a Vichy ship",
     world_allied_exit:"Withdraw from French territory",world_axis_exit:"Withdraw from Vichy",
     world_resistance:"Place resistance militia",world_relocation:"Choose a capital",
-    world_controller:"Transfer control",world_leave_port:"Leave port",
+    world_controller:"Transfer control",world_transfer_minor:"Assign a new controller",world_leave_port:"Leave port",
 };
 
 function decisionHint(prompt) {

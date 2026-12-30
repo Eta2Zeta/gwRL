@@ -116,6 +116,7 @@ void checkAmericanAttack(State&,NationId,ZoneId);
 void monroeEnd(State&);
 void startSpecialSailing(State&,const Id&,ZoneId);
 bool sphere(const State&,ZoneId);
+void inheritMinors(State&,NationId defeated);
 void tookLand(State&,ZoneId,std::optional<NationId>,NationId,PossessionCause);
 void onDeclaration(State&,NationId,NationId);
 PoliticalPermission permission(const State&, NationId,NationId,DeclarationMode);

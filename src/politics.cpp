@@ -762,7 +762,8 @@ void surrenderNation(State& s,NationId nation,NationId attacker) {
     for(auto& [id,t]:s.territories)if(t.possessor==nation)t.possessor.reset();
     auto& n=s.nations.at(nation);n.gameFlags[mark::surrendered]=1;if(n.treasury)n.treasury=0;
     for(auto it=s.repairs.begin();it!=s.repairs.end();)if(it->second.owner==nation)it=s.repairs.erase(it);else ++it;
-    for(auto& [id,minor]:s.nations)if(id!=nation&&minor.controllerNation==nation&&!marked(minor.gameFlags,mark::incorporated)) {
+    if (s.isWorld()) world::inheritMinors(s,nation);
+    else for(auto& [id,minor]:s.nations)if(id!=nation&&minor.controllerNation==nation&&!marked(minor.gameFlags,mark::incorporated)) {
         std::optional<NationId> controller;
         for(const auto& [candidate,other]:s.nations)if(candidate!=nation&&other.alliance==n.alliance&&other.powerStatus=="major"&&!s.politics.surrendered.contains(candidate)) {controller=candidate;break;}
         minor.controllerNation=controller;if(controller)minor.player=s.nations.at(*controller).player;

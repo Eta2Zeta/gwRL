@@ -107,7 +107,15 @@ engine with these world-specific decisions.
   choices (RB §§4.11 pp31–34, 5.7 pp38–39, 10.10 p73). Each player
   handles their [ship placements and withdrawals](../../../src/world/french_moves.cpp).
   After encirclement, use **Occupy encircled Paris** in Noncombat Movement.
-  A relocated capital can return in Production.
+  A relocated capital can return in Production. Britain and FEC can
+  surrender while ANZAC continues on the same turn. Each defeated nation
+  resolves its own ship queue (RB §5.7 pp38–39).
+
+For a joint conquest, the occupier of the printed capital gets captured
+ship projects by default. The host can select the occupier of the last
+required site taken. Outside France, a defeated player chooses among
+surviving major allies to control each minor. If none remain, surviving
+allied turns qualify. Hosts can use the first eligible turn instead.
 
 The French defaults give Britain first claim to control of remaining
 minors and apply capture rolls to other Allied ships in home ports
