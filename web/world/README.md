@@ -12,7 +12,7 @@ a private host page and keeps this room’s saves on your Mac.
 
 1. Pick two to nine seats, assign the nations and review the
    [table choices](../../game_content/scenarios/world_1936/rulings.json).
-   Open an RCL number to read the [question and its status](../../game_content/rules/clarifications.md#issue-index).
+   Open a question or RCL number to read the [case and its status](../../game_content/rules/clarifications.md#issue-index).
    The selected option governs the game even if the question is open.
    Three to six seats follow the printed chart. Additional players take
    the CCP, KMT and France in that order by default (RB §2.1 p18).

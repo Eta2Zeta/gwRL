@@ -39,7 +39,7 @@ STAGE_NAME = re.compile(r"^(m\d+|milestones?|stage_\w+)$")
 STAGE_FILE = re.compile(r"(^|_)m\d+_")
 # The labels of the engine's build stages. Apple's chips, such as the Mac's
 # "M4 Max", the "M5 Ultra" or "an M5 chip", are machines, not stages.
-STAGE_LABEL = re.compile(r"\bM(?:1[0-2]|\d)\b(?!\s+(?:Max|Pro|Ultra|chip)\b)|\bStage [A-D]\b")
+STAGE_LABEL = re.compile(r"(?<!sea zone )\bM(?:1[0-2]|\d)\b(?!\s+(?:Max|Pro|Ultra|chip)\b)|\bStage [A-D]\b")
 # Pages about the board, whose Mediterranean sea zones are printed M1 to M12.
 BOARD_PAGES = ("docs/map_audits/", "game_content/maps/")
 # The page that states this rule has to name the labels it rules out.

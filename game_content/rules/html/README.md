@@ -20,8 +20,9 @@ image, the outlines and key still work. The optional `map_views` in a note
 names each view and its [tile IDs](../../maps/gw36_outlines.json).
 
 The reader takes the [unsent list](../../../docs/questions.md#questions-for-the-developers)
-and follow-up examples from the questions page. The other drafts come from
-the register. A new entry’s draft runs from **Question** to **Sources**.
+and follow-up examples from the questions page. A new register entry’s
+draft runs from **Question** to **Sources**. For earlier discussions that
+need context to stand alone, the annotation supplies a separate `draft`.
 The defaults come from the
 [world scenario](../../scenarios/world_1936/rulings.json). Rebuild it after
 changing any of these or an annotation.

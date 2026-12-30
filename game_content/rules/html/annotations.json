@@ -46,6 +46,7 @@
     },
     {
       "id": "RCL-010",
+      "draft": "Japan may supply the Dadao Government while it controls it (RB §§8.7 p52 and 15.4 p105). Delivery and placement require the recipient’s Home Country (§12.4 p80), but Dadao has no printed roundel. If Dadao holds Chinese land, where can Japanese aid arrive? Where may Dadao use a delivered base or Militia upgrade?",
       "body": "In any land zone that Dadao possesses in Chinese Home Country. The supply route, timing, blockade and item limits stay as printed, and Dadao gets no Home Country for any other rule. No developer has answered.",
       "section_ids": [
         "rb-12-4",
@@ -153,7 +154,14 @@
       "section_ids": [
         "rb-7-1",
         "rb-10-1"
-      ]
+      ],
+      "map_views": {
+        "A Vichy landing in Tunisia": [
+          "sea_m1",
+          "sea_m2",
+          "land_tunisia"
+        ]
+      }
     },
     {
       "id": "RCL-025",
@@ -591,10 +599,17 @@
     },
     {
       "id": "RCL-080",
-      "body": "Each for its own units: ships and the units they land go on by the rules for sea zones, aircraft by those for Enemy Fighters. An airborne assault may not follow a screening force. What must have been eliminated before ships and aircraft go on together is not settled.",
+      "body": "In the A23 example, the bombers can continue once the fighter is gone. The players apply the sea and air conditions separately. The example has no transport waiting to land. Must both groups turn back if the naval screen fails in that case?",
       "section_ids": [
         "rb-9-4-2"
-      ]
+      ],
+      "map_views": {
+        "A23 and the English coast": [
+          "sea_a23",
+          "land_gbr_london",
+          "land_gbr_southern_england"
+        ]
+      }
     },
     {
       "id": "RCL-081",
@@ -660,6 +675,7 @@
     },
     {
       "id": "RCL-088",
+      "draft": "Denmark has lost its last land zone but still has a ship. RB §5.7 p39 allows elimination of a nation that does not surrender when it no longer has land zones or units. Does Denmark stay in play until it loses its last ship too?",
       "body": "No, only when it has neither land zones nor units. If Denmark is taken and its ship remains, Denmark is not eliminated.",
       "section_ids": [
         "rb-5-7"
@@ -696,6 +712,7 @@
     },
     {
       "id": "RCL-092",
+      "draft": "A tactical bomber attacks ships from the port’s land zone, as allowed in the clarification to RB §10.6.4 p68. A defending fighter is at a base adjacent to the port’s sea zone. Can it scramble even though the bomber never entered that sea zone, or may only fighters in the port’s land zone defend?",
       "body": "No, only when it is attacked from the sea zone. Fighters already in the port’s land zone may always defend.",
       "section_ids": [
         "rb-10-6-4"
@@ -769,7 +786,13 @@
       "section_ids": [
         "rb-10-4",
         "rb-11-5"
-      ]
+      ],
+      "map_views": {
+        "Scrambling from London": [
+          "land_gbr_london",
+          "sea_a23"
+        ]
+      }
     },
     {
       "id": "RCL-101",
@@ -889,7 +912,15 @@
       "section_ids": [
         "rb-9-1",
         "rb-9-2"
-      ]
+      ],
+      "map_views": {
+        "A fighter’s outbound route and recovery point": [
+          "sea_a42",
+          "sea_a43",
+          "sea_a35",
+          "sea_a33"
+        ]
+      }
     },
     {
       "id": "RCL-116",

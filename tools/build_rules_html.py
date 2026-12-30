@@ -195,13 +195,17 @@ def developer_questions(entries, notes, output):
                     raise ValueError(f"{issue} needs an open question followed by its sources")
                 draft = match[1]
                 entry["qid"] = qid
+            elif "draft" in note:
+                draft = note["draft"]
             elif entry["category"] == "project":
                 draft = body.split("**The question for the developers.** ", 1)[1].split("\n\n")[0]
             else:
                 case = re.search(r"\*\*Question:\*\* (.*?)\n\n", body, re.DOTALL)[1]
-                source = re.search(r"\*\*Sources:\*\* (.*?)\n\n", body, re.DOTALL)[1].split("; [RCL-")[0]
+                source = re.split(r";\s+\[RCL-", re.search(r"\*\*Sources:\*\* (.*?)\n\n", body, re.DOTALL)[1])[0]
                 draft = case[0].upper() + case[1:] + "\n\n" + source.rstrip(".") + "."
                 draft = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", draft).replace("; ", " · ")
+            if re.search(r"\b(?:Q|RCL)-\d+|\]\(|https?://", draft) or "?" not in draft:
+                raise ValueError(f"{qid} needs a self-contained developer question")
             paragraphs = "".join(f"<p>{esc(clean(p))}</p>" for p in draft.split("\n\n"))
             reference = qid if qid in later else issue
             defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'

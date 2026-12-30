@@ -169,7 +169,7 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/lobby",admin)).data.config,null);
     const meta=(await call(local,"/api/meta",admin)).data;
     for(const {note,source} of Object.values(meta.rulings)) {
-        if(!source.includes("RCL-"))continue;
+        if(!source.includes("RCL-") && !source.startsWith("Q-"))continue;
         assert(note.status && note.question && note.body,source);
         assert(!JSON.stringify(note).includes("discord.com"));
         for(const id of note.zones??[])assert(Object.hasOwn(meta.zones,id),source+" "+id);
@@ -180,9 +180,11 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(meta.rulings.dadao_timing.note.status,"Developer answered");
     assert.equal(meta.rulings.escort_fire.note.status,"Players answered");
     assert.match(meta.rulings.danish.note.body,/A12/);
+    assert.equal(meta.rulings.danish.note.related,"Q-047");
     assert.deepEqual(meta.rulings.danish.note.zones,["sea_a12","sea_a10","land_denmark"]);
     assert.match(meta.rulings.naval_purpose.note.body,/Carriers/);
-    assert.match(meta.rulings.blocked_advance.note.body,/Britain gets Call to Arms/);
+    assert.match(meta.rulings.blocked_advance.note.body,/Call to Arms lets Britain/);
+    assert.equal(meta.rulings.blocked_advance.note.related,"RCL-028");
     assert.equal(meta.rulings.blocked_advance.note.status,"Open");
     assert.match(meta.rulings.delivered_upgrade.note.body,/Spanish Nationalists/);
     const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));

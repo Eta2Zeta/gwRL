@@ -64,6 +64,11 @@ test("Review one unsent question offline, with the table choice kept out of the 
         await picker.selectOption(id);
         assert.equal(await current.getAttribute("id"),id);
         assert.equal(new URL(page.url()).hash,"#"+id);
+        await queue.getByText("Copy question",{exact:true}).click();
+        const copied=await page.evaluate(()=>window.testCopy);
+        assert.equal(copied,"Global War 1936 v4.3\n\n"+await current.locator(".draft p").evaluateAll(
+            rows=>rows.map(row=>row.textContent).join("\n\n")));
+        assert.doesNotMatch(copied,/RCL-|Q-\d+|\]\(|https?:\/\/|World table|Player interpretation|Project ruling/);
         assert(await queue.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
         assert.equal(await page.locator(await current.locator("a").getAttribute("href")).count(),1);
         for(const view of await map.locator(".question-map").all()){
@@ -71,6 +76,16 @@ test("Review one unsent question offline, with the table choice kept out of the 
         }
     }
     assert(await queue.getByText("Next",{exact:true}).isDisabled());
+    for(const [id,pattern] of [["Q-071",/M1.*M2.*Tunisia/s],["Q-074",/A23.*London.*Southern England/s],
+        ["Q-075",/London.*A23/s],["Q-076",/A42.*A43.*A35.*A33/s]]){
+        await picker.selectOption(id);
+        await map.locator("summary").click();
+        if(existsSync(image))await page.waitForSelector(".map-example[open]:visible input:enabled");
+        assert.match(await map.locator(".map-key").innerText(),pattern);
+        await map.scrollIntoViewIfNeeded();
+        await photo(id,current);
+        await map.locator("summary").click();
+    }
     await picker.selectOption("Q-072");
     assert.match(await current.innerText(),/Call to Arms[\s\S]*Stage II[\s\S]*unused advance/);
     assert.match(await current.locator(".table-answer").innerText(),/Lose the unused advance/);
@@ -284,6 +299,9 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await filter.fill("NoSuchRuling");
     assert.match(await rules.innerText(),/No matching rulings/);
     await filter.fill("RCL-118");
+    assert.equal(await rules.locator(".ruling:visible").count(),1);
+    await filter.fill("Q-047");
+    assert.match(await rules.innerText(),/RCL-118/);
     await rules.locator("summary:visible").click();
     await rules.getByRole("button",{name:"A12",exact:true}).click();
     assert.equal(await b.locator(".zoneName").innerText(),"A12");

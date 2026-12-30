@@ -42,8 +42,11 @@ function tableChoices(content) {
         entries.set(id,{status,question,body,zones});
     }
     const drafts=readFileSync(join(root,"docs/questions.md"),"utf8").replaceAll("\r\n","\n");
-    for(const [,id,topic,body] of drafts.matchAll(/^- \[(Q-\d+) · RCL-\d+\]\([^)]+\) — (.+)\n\n((?:  .+\n)+)/gm))
-        entries.set(id,{status:"Open",question:topic,body:body.trim().replaceAll(/\s+/g," ")});
+    for(const [,qid,issue] of drafts.matchAll(/^- \[(Q-\d+) \/ (RCL-\d+)\]\([^)]+\) — /gm))
+        entries.get(issue).related=qid;
+    for(const [,id,issue,topic,body] of drafts.matchAll(/^- \[(Q-\d+) · (RCL-\d+)\]\([^)]+\) — (.+)\n\n((?:  .+\n)+)/gm))
+        entries.set(id,{status:"Open",related:issue,question:topic,body:body.trim().replaceAll(/\s+/g," "),
+            zones:entries.get(issue).zones});
     const choices=read(join(scenario,"rulings.json"));
     for(const item of Object.values(choices)){
         const [id]=item.source.match(/RCL-\d+|^Q-\d+$/) || [];

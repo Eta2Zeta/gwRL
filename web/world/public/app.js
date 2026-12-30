@@ -151,8 +151,8 @@ function login(invite="",message="") {
 
 function ruleNote(item,locate=false){
     if(!item.note)return small(item.source);
-    const {status,question,body}=item.note;
-    const note=details(item.source+" · "+status,el("p","",el("b","",question)),
+    const {status,question,body,related}=item.note;
+    const note=details([item.source,related,status].filter(Boolean).join(" · "),el("p","",el("b","",question)),
         ...body.split("\n\n").map(p=>el("p","",p)));
     if(locate && item.note.zones)
         note.append(el("div","tokens",...item.note.zones.map(z=>button(zone(z),()=>{
@@ -343,7 +343,7 @@ function settingsView(config){
     const s=config.settings;
     const search=el("input");
     search.type="search";
-    search.placeholder="Filter by topic or RCL number";
+    search.placeholder="Topic, question or RCL number";
     search.setAttribute("aria-label","Filter table rulings");
     const rows=[line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
         ...Object.entries(meta.rulings).flatMap(([id,item])=>[

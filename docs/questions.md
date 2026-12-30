@@ -690,52 +690,58 @@ The linked RCL records what was answered.
 
 - [Q-071 · RCL-024](../game_content/rules/clarifications.md#rcl-024-two-attacks-on-one-land-zone-by-a-controlled-minor-power-and-its-controller) — Screening for a controlled minor
 
-  Germany and Vichy are both at war with Free France. A German fleet clears
-  Free French ships from a sea zone. May Vichy then land its own troops
-  from that sea zone in the same turn? Germany sends no units ashore.
-  Does this count as attacking together under RB §7.1 p43, or are the
-  screening battle and the landing separate under §§9.4.2 p58 and 10.8.1 p70?
+  Germany controls Vichy. Both are at war with Free France (RB §§4.11.3–4
+  p34). A German fleet attacks a Free French destroyer in sea zone M2.
+  May a Vichy transport from sea zone M1 wait for Germany to clear the
+  way, then land its troops in Free French Tunisia that same turn?
+  No Vichy unit fights at sea and no German unit lands. Is that attacking
+  together under §7.1 p43, or are the two battles separate under
+  §§9.4.2 p58 and 10.8.1 p70?
 
 - [Q-072 · RCL-028](../game_content/rules/clarifications.md#rcl-028-call-to-arms-winter-war-and-the-july-1939-limit-on-stage-iii) — An advance blocked until July 1939
 
-  Britain gets Call to Arms in January 1939. Two of the three listed
-  technologies are already at Stage II. Britain advances the third.
-  Since §8.2 p45 bars Stage III until July, is the unused advance lost
-  or saved until July? Does the same apply to the USSR’s Winter War
-  reward (RB §§15.5 p106 and 3.3 p23)?
+  Call to Arms lets Britain advance two different technologies by one
+  stage each (RB §15.5 p106). In January 1939 two of the three are at
+  Stage II. Britain advances the third. Since §8.2 p45 bars Stage III
+  until July, is the unused advance lost or saved until July? Does the
+  same apply to the USSR’s Winter War reward for taking Helsinki (§3.3 p23)?
 
 - [Q-073 · RCL-072](../game_content/rules/clarifications.md#rcl-072-lend-lease-for-a-nation-that-no-longer-exists) — An upgrade already delivered
 
   Italy delivered a Militia upgrade to the Spanish Nationalists. It is
   already in their Place Units box. Before they use it, they win the civil
-  war and later align with Germany. May Germany use the upgrade? What if
-  the Nationalists lose the war instead? RB §12.4 p80 covers delivery,
-  §4.6 p28 transfers units and land, and §14.1 p100 removes the losing
-  faction’s units. Which applies to an unspent upgrade?
+  war and later align with Germany. Does the upgrade pass to Germany or
+  lapse? What if the Nationalists lose instead? RB §12.4 p80 puts a
+  delivered upgrade on the recipient’s queue. Sections 4.6–7 pp28–29
+  transfer units and land, and §14.1 p100 removes the losing faction’s
+  units. Does an unused upgrade count as a unit here?
 
 - [Q-074 · RCL-080](../game_content/rules/clarifications.md#rcl-080-screening-a-sea-zone-that-holds-both-ships-and-fighters) — A fighter and a ship in one sea zone
 
-  A screening force eliminates the defending fighter but an enemy destroyer
-  survives. Can the waiting bombers fly on to their target while the waiting
-  ships retreat? RB §9.4.2 p58 requires the sea force to clear surface
-  warships and aircraft. The air rule requires it to clear fighters. Which
-  test applies to the bombers after a mixed battle?
+  In the A23 example (RB §9.4.2 p58), German bombers may fly on to London
+  after the British fighter is eliminated, even though a destroyer survives.
+  Now add a German transport waiting behind the same screen to land troops
+  in Southern England. The transport must retreat (§§9.4.2 and 10.8.1 p70).
+  Can the bombers still fly on, or does the failed naval screen now force
+  both groups to turn back?
 
 - [Q-075 · RCL-100](../game_content/rules/clarifications.md#rcl-100-scrambled-units-whose-base-or-port-is-bombed-before-they-return) — When a scrambled fighter returns
 
-  A fighter scrambles to defend a fleet. The sea battle ends, then the
-  enemy captures the fighter’s original airbase in a second battle that
-  phase. Is the fighter already home when that battle starts (RB §10.10
-  p73), or does it wait until the end of the Combat Phase and then lose
-  its landing place (§10.4 p63)?
+  A British fighter scrambles from London to defend A23 and survives.
+  Germany then attacks London in the same Combat Phase. Is the fighter
+  already back in London under the general landing rule (RB §10.10 p73),
+  or does it stay in A23 until the phase ends under §10.4 p63? If it
+  returns early, how is it treated when London falls, given the limit of
+  one battle per turn (§10.1 p61)?
 
 - [Q-076 · RCL-115](../game_content/rules/clarifications.md#rcl-115-moves-in-the-combat-movement-phase-that-lead-to-no-combat) — A carrier sailing only to recover aircraft
 
-  A fighter can attack only if a friendly carrier sails to an empty sea zone
-  to recover it. No declaration of war or combat is possible there. Under the
-  proposed change to RB §9.1 p54, may that carrier still move during Combat
-  Movement to secure the landing spot required by §9.3 p55? Must the fighter
-  already be committed?
+  A fighter launches from a carrier in A42 and flies three spaces to attack
+  in A33. Its last movement point can reach A35, but no friendly land or
+  other carrier (RB p87). The carrier can sail via A43 to A35 without any
+  chance of combat or a declaration of war. Under the proposed restriction
+  on quiet moves (§9.1 p54), may it still sail in Combat Movement to provide
+  the landing spot required by §9.3 p55? Must the fighter commit first?
 
 ## Open elsewhere
 
