@@ -1,0 +1,148 @@
+{
+  "Festung Europa": {
+    "page": 20,
+    "requirement": "Garrison all seven coastal territories with German land units at the end of Germany’s noncombat movement.",
+    "reward": "Place one fortification or coastal artillery on this coast each turn."
+  },
+  "Lebensraum": {
+    "page": 21,
+    "requirement": "Hold three Soviet home cities. One point survives a later loss.",
+    "reward": "Place two minor factories once, in different captured Soviet cities."
+  },
+  "Spanish Civil War": {
+    "page": 21,
+    "requirement": "Win the Spanish Civil War with the Nationalists. Keep Spain neutral or aligned with Germany. Losing Madrid to an enemy ends the objective.",
+    "reward": "Place one Blue Division infantry in Madrid or the German capital each turn.",
+    "ussr": {
+      "page": 24,
+      "requirement": "Win the Spanish Civil War with the Republicans. Keep Spain neutral or aligned with the USSR. Losing Madrid to an enemy ends the objective.",
+      "reward": "Place one International Brigade infantry in Madrid or the Soviet capital each turn."
+    }
+  },
+  "Pacific Buffer Zone": {
+    "page": 21,
+    "requirement": "Hold all four islands.",
+    "reward": "Place one fortification or coastal artillery on an island in this group each turn."
+  },
+  "Kidō Butai": {
+    "page": 21,
+    "requirement": "Fight an Allied major power and outnumber the combined Allied capital fleet in the Pacific.",
+    "reward": "Save 1 IPP per capital ship construction stage."
+  },
+  "Access to Resources": {
+    "page": 21,
+    "requirement": "Hold all of Manchukuo, Borneo, Java and Sumatra.",
+    "reward": "Each turn, gain one strategic rail move in every region and one strategic naval move."
+  },
+  "Asia for Asians": {
+    "page": 21,
+    "requirement": "Hold all five territories in Southeast Asia.",
+    "reward": "Place a minor factory and an airbase in these territories once."
+  },
+  "Impero Italiano": {
+    "page": 21,
+    "requirement": "Hold Albania, Cyprus, Malta and all of Greece.",
+    "reward": "Place one airbase in an Italian-held city. Keep airbase supply links even after losing the objective."
+  },
+  "Africa Orientale Italiana": {
+    "page": 22,
+    "requirement": "Hold all three territories in East Africa.",
+    "reward": "Place two militia, an airbase and a minor factory in these territories once."
+  },
+  "African Colonialism": {
+    "page": 22,
+    "requirement": "Connect Lower Egypt to Cape Town by undamaged rail entirely on Commonwealth land.",
+    "reward": "Place one airbase in Commonwealth Africa once. Gain one strategic rail move in Africa each turn."
+  },
+  "The Sun Never Sets": {
+    "page": 22,
+    "requirement": "The Commonwealth must hold all five territories.",
+    "reward": "Gain one strategic naval move each turn."
+  },
+  "A World Power": {
+    "page": 22,
+    "requirement": "Fight an Axis major power. Liberating Paris secures one permanent point.",
+    "reward": "Place one Foreign Legion unit each turn on income-producing land held since the turn began.",
+    "alternate": {
+      "ruling": "world_power",
+      "value": "paris",
+      "requirement": "Hold Paris and fight an Axis major power. Liberating Paris secures one permanent point."
+    }
+  },
+  "Chinese Civil War": {
+    "page": 22,
+    "requirement": "Reach 13 IPP in land value to become a major power.",
+    "reward": "Choose a capital and optionally place a free major factory in a city or a medium factory elsewhere.",
+    "reference": "RB §14.3.1 p101",
+    "ccp": {
+      "page": 23
+    }
+  },
+  "Sphere of Influence": {
+    "page": 22,
+    "requirement": "Hold all four islands.",
+    "reward": "Gain one strategic naval move each turn."
+  },
+  "Big Blue Fleet": {
+    "page": 22,
+    "requirement": "Have at least twice Japan’s capital fleet strength in the Pacific, with at least one US capital ship.",
+    "reward": "Save 1 IPP per capital ship construction stage."
+  },
+  "Triumph of Capitalism": {
+    "page": 23,
+    "requirement": "Fight a major power while combined US and Great British income exceeds twice Soviet income.",
+    "reward": "Place one eligible US purchase at a British home factory each turn without using British capacity."
+  },
+  "American Technological Supremacy": {
+    "page": 23,
+    "requirement": "Complete all four technologies.",
+    "reward": "Place a B-29, a jet fighter and a strategic rocket once, without using factory capacity.",
+    "reference": "RCL-110"
+  },
+  "One China": {
+    "page": 23,
+    "requirement": "The KMT must hold no Chinese home territory except Formosa or Hainan.",
+    "reward": "Gain three cavalry and two infantry once if the CCP holds land at KMT surrender.",
+    "alternate": {
+      "ruling": "one_china",
+      "value": "land",
+      "requirement": "The KMT must hold no Chinese home territory except Formosa or Hainan. The CCP also needs land, checked at KMT surrender."
+    }
+  },
+  "Pacific Expansion": {
+    "page": 23,
+    "requirement": "Hold South Sakhalin and all of Manchukuo.",
+    "reward": "Each turn, gain one strategic rail move in every region and one strategic naval move.",
+    "alternate": {
+      "ruling": "pacific_expansion",
+      "value": "opponent",
+      "requirement": "Take South Sakhalin and all of Manchukuo. Keep the point until one opposing alliance holds all of Manchukuo."
+    }
+  },
+  "Winter War": {
+    "page": 23,
+    "requirement": "Hold Helsinki.",
+    "reward": "Once, advance two different technologies by one stage. Choose from Advanced Artillery, Advanced Mechanized Infantry and Heavy Armor."
+  },
+  "Rapid Industrialization": {
+    "page": 23,
+    "requirement": "Hold every Soviet home city at the start of the Soviet turn.",
+    "reward": "Gain one bonus research roll that turn."
+  },
+  "Soviet Technological Supremacy": {
+    "page": 24,
+    "requirement": "Complete both technologies.",
+    "reward": "Place a jet fighter and a strategic rocket once, without using factory capacity.",
+    "reference": "RCL-110"
+  },
+  "Access to the Mediterranean": {
+    "page": 24,
+    "requirement": "Hold Istanbul.",
+    "reward": "Move one minor factory abroad or across gauges each turn. This uses one strategic rail move."
+  },
+  "European Buffer Zone": {
+    "page": 24,
+    "requirement": "Hold Warsaw and Central Romania. One point survives a later loss.",
+    "reward": "Once, place a fortification in Warsaw and two infantry in Central Romania."
+  }
+}

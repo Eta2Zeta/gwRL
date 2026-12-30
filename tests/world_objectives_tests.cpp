@@ -2,9 +2,39 @@
 
 #include <iostream>
 #include <map>
+#include <set>
 
 namespace {
 using namespace world_test;
+
+void cards(const State& s) {
+    const auto data=game::json::parseFile(directory/"objectives.json");
+    const auto table=score(s);
+    std::set<Id> titles;
+    int checked=0;
+    for (const auto& item:table.require("objectives").asArray()) {
+        const auto& title=item.require("title").asString();
+        titles.insert(title);
+        const auto& card=data.require(title);
+        check(!card.require("requirement").asString().empty() && !card.require("reward").asString().empty(),title);
+        if (const auto* alt=card.find("alternate"))
+            check(option(s,alt->require("ruling").asString()).isString(),"Unknown ruling in "+title);
+        if (const auto* sites=item.find("sites"))
+            for (const auto& z:sites->asArray()) check(s.territories.contains(zoneNumber(s,z.require("zone").asString())),title);
+        if (const auto* techs=item.find("technologies"))
+            for (const auto& k:techs->asArray()) (void)technologyNumber(s,k.asString());
+        if (title=="The Sun Never Sets") {
+            check(item.require("qualified").asInt()==2 && !item.require("eligible").asBool() &&
+                  item.require("points").asInt()==0,"Peacetime objective score");
+            check(item.require("sites").asArray().size()==5,"Missing Commonwealth bases");
+        }
+        if (title=="Festung Europa") check(item.require("sites").asArray().size()==7,"Missing Atlantic garrisons");
+        if (title=="Chinese Civil War") check(item.require("landValue").asInt()>0,"Missing territorial income");
+        ++checked;
+    }
+    check(titles.size()==data.asObject().size() && checked==26,"Objective descriptions drifted");
+    check(table.require("fleets").require("japan").asInt()>0,"Missing Pacific fleet comparison");
+}
 
 void eastAfrica(State s,bool immediate,bool split) {
     const auto n=nationNumber(s,"italy");
@@ -68,6 +98,7 @@ int main() {
     try {
         using namespace world_test;
         auto standard=loadWorld(directory);
+        cards(standard);
         eastAfrica(standard,true,true);
         eastAfrica(loadWorld(directory,{{"award_timing","placement"},{"east_africa_militia","together"}}),false,false);
         bufferZone(standard);

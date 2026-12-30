@@ -114,6 +114,11 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 .event p{margin:5px 0 0}
 .event .dice,.dice{display:inline-block;background:#e7eddf;border:1px solid #c9d5be;padding:3px 7px;margin:3px 3px 0 0;border-radius:4px;color:var(--ink);font-weight:650}
 .note{font-size:13px;padding:12px;border-radius:7px;background:#e5eee5;color:#26554e;margin-bottom:10px}
+.badge.met{background:#dcece2;color:#115043}
+.objectiveBonus{margin:16px 0;padding:12px 14px;border-radius:7px;background:#f5e9ce}
+.objectiveBonus p{margin:3px 0 0}
+#dialogBody .order .badge{max-width:50%;white-space:normal}
+#dialogBody .field+p{margin-top:7px}
 .badge{display:inline-block;border-radius:4px;padding:2px 6px;background:#e6ece5;font-size:11px;color:var(--ink);font-weight:550}
 .tokens{display:flex;gap:5px;flex-wrap:wrap}
 .tokens button{padding:7px 8px;font-size:12px}

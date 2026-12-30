@@ -122,6 +122,25 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     };
     await contained(a);await contained(b);
     await photo(a,"opening"); await photo(b,"phone");
+    await click(b,"Score");
+    assert.equal(await b.locator(".objective").count(),26);
+    await order(b,"The Sun Never Sets").click();
+    const objective=b.locator("#dialog");
+    assert.match(await objective.innerText(),/2 of 2 points/);
+    assert.equal(await objective.locator(".order .met").count(),5);
+    await photo(b,"objective");
+    await objective.locator(".order").filter({hasText:"Malta"}).click();
+    assert.equal(await b.locator(".zoneName").innerText(),"Malta");
+    await click(b,"Score");
+    for (const row of await b.locator(".objective").all()) {
+        await row.click();
+        await objective.locator(".objectiveBonus").waitFor();
+        const body=await objective.innerText();
+        assert(!/undefined|NaN/.test(body),body);
+        assert.match(body,/Rulebook §3.3/);
+        await b.keyboard.press("Escape");
+    }
+    await click(b,"Orders");
     await confirm(a,order(a,"Advanced Artillery"));
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
@@ -145,6 +164,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.equal(await a.locator("#people").innerText(),"Ada");
     const select=async(p,which)=>confirm(p,p.locator('[data-order="'+which+'"]').first());
     // Off-turn consent is guaranteed, unlike casualties on a random combat roll.
+    await b.locator("#phaseActions button").filter({hasText:"interrupts"}).click();
     await select(b,"world_offer_pact");
     await revision(a,9);
     assert.equal(app.room.state(0).snapshot.actor,"japan");

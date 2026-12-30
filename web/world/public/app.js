@@ -705,7 +705,8 @@ function showPower(k){
         ...tech.map(([key,n])=>line(piece(key),n===4?"Complete":n+" / 4")),
         orders.length?el("h3","","Construction"):null,
         ...orders.map(([id,r])=>line(piece(r.type)+(r.to?" → "+nationName(r.to):""),r.remaining.length?r.remaining.join(" / ")+" IPP":"Ready")),
-        details("Territories",linkList));
+        details("Territories",linkList),
+        ...snap.score.objectives.filter(o=>o.nation===k).map(objectiveButton));
 }
 
 function nationsPane(){
@@ -725,6 +726,65 @@ function nationsPane(){
     }
 }
 
+function showObjective(entry) {
+    const {nation:n,title,eligible,qualified,points,possible,sites=[]}=entry;
+    const data=meta.objectives[title];
+    const spec={...data,...data[n]};
+    const rule=spec.alternate;
+    const textRule=rule && record.config.settings[rule.ruling]===rule.value?rule.requirement:spec.requirement;
+    const status=snap.nations[n].surrendered?"Surrendered":eligible?
+        (qualified?"Scoring now":"Condition unmet"):"Needs war with a major power";
+    const content=[text(nationName(n)+" · "+points+" / "+possible+" VP","tag"),
+        el("p","",textRule),line("Scoring",status)];
+    if(qualified && !points)content.push(line("Conditions met",qualified+" of "+possible+" points"));
+    if(entry.atWar!=null)content.push(line("At war with "+(n==="japan"?"an Allied":"an Axis")+" major",entry.atWar?"Yes":"No"));
+    if(title==="Big Blue Fleet" || title==="Kidō Butai"){
+        const fleet=snap.score.fleets;
+        content.push(line("Japan",fleet.japan),n==="japan"?line("Allies",fleet.allies):line("USA",fleet.usa),
+            small("Undamaged capital ships in Pacific waters and ports. Heavy carriers and heavy battleships count twice."));
+    }
+    if(title==="Triumph of Capitalism")content.push(
+        line("USA + Great Britain",(snap.nations.usa.income+snap.nations.great_britain.income)+" IPP"),
+        line("Twice Soviet income",(snap.nations.ussr.income*2)+" IPP"));
+    if(entry.technologies)for(const id of entry.technologies){
+        const stage=snap.nations[n].technology[id]||0;
+        content.push(line(piece(id),stage===4?"Complete":stage+" / 4"));
+    }
+    if(entry.landValue!=null)content.push(line("Land value",entry.landValue+" / 13 IPP"),
+        line("Current status",pretty(snap.nations[n].power)+" power"));
+    if(entry.remaining!=null)content.push(line("KMT territories left",entry.remaining),
+        line(snap.nations.kmt.surrendered?"CCP held land at surrender":"CCP holds land",entry.land?"Yes":"No"));
+    if(title==="Spanish Civil War")content.push(line("Civil war",entry.winner?nationName(entry.winner)+" won":"Ongoing"),
+        entry.lost?line("Madrid","Lost to the enemy"):null);
+    if(title==="African Colonialism")content.push(line("Rail connection",qualified?"Open":"Incomplete"));
+    content.push(el("div","objectiveBonus",el("b","","Bonus"),el("p","",spec.reward)));
+    if(sites.length){
+        const met=sites.filter(site=>site.met).length;
+        const label=title==="One China"?"Remaining KMT territory":title==="Festung Europa"?"Garrisons now":
+            title==="African Colonialism"?"Rail endpoints":title==="Spanish Civil War"?"Capital":"Territories now";
+        content.push(el("h3","",label+(sites.length>1 && title!=="One China"?" · "+met+" / "+sites.length:"")));
+        for (const {zone:z,met} of sites) {
+            const owner=snap.land[z].owner;
+            const row=button("",()=>{closeDialog();inspect(z);},"order");
+            const label=title==="Festung Europa"?met?"Garrisoned":"No garrison":nationName(owner);
+            empty(row,marker(ownerColor(snap,owner)),text(zone(z),"grow"),
+                text(label,"badge"+(met?" met":"")),text("›"));
+            content.push(row);
+        }
+    }
+    content.push(small("Rulebook §3.3 p"+spec.page+(spec.reference?" · "+spec.reference:"")+
+        (rule?" · "+meta.rulings[rule.ruling].source:"")));
+    explain(title,...content);
+}
+function objectiveButton(entry) {
+    const row=button("",()=>showObjective(entry),"order objective");
+    const info=entry.qualified===entry.possible?"Conditions met":entry.qualified?"Partly met":null;
+    empty(row,marker(ownerColor(snap,entry.nation)),el("span","grow",entry.title,
+        small([nationName(entry.nation),info].filter(Boolean).join(" · "))),
+        text(entry.points+" / "+entry.possible+" VP","badge"+(entry.points?" met":"")),text("›"));
+    return row;
+}
+
 function scorePane(){
     const pane=$("pane"),v=snap.score;
     const banner=el("div","box",el("h2","",v.winner?pretty(v.winner)+" wins":v.sudden_death?"Sudden death":"Victory points"),
@@ -741,11 +801,7 @@ function scorePane(){
         pane.append(row);
     }
     pane.append(el("h3","","Strategic objectives"));
-    for (const entry of v.objectives) {
-        pane.append(el("div","stack",marker(ownerColor(snap,entry.nation)),el("span","grow",entry.title,
-            small(nationName(entry.nation)+(entry.qualified&&!entry.points?" · conditions met":""))),
-            text(entry.points+" / "+entry.possible,"badge")));
-    }
+    for (const entry of v.objectives)pane.append(objectiveButton(entry));
 }
 function rollLabel(roll){
     const values=roll.values || roll.faces.map(f=>f.at(-1));

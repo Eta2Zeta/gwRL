@@ -10,6 +10,12 @@ const std::vector<Id> indochina{"land_burma","land_siam","land_cochinchina","lan
 const std::vector<Id> eastAfrica{"land_eritrea","land_abyssinia","land_italian_somaliland"};
 const std::vector<Id> manchuria{"land_manchuria_rehe","land_manchuria_northern","land_manchuria_western","land_manchuria_eastern"};
 
+const std::vector<Id> europe{"land_pol_warsaw","land_rom_central_romania"};
+const std::vector<Id> italianEmpire{"land_albania","land_cyprus","land_malta","land_gre_crete",
+    "land_gre_macedonia","land_gre_peloponnese","land_gre_thessaly"};
+const std::vector<Id> commonwealthBases{"land_gibraltar","land_malta","land_lower_egypt","land_cape_town","land_british_malaya"};
+const std::vector<Id> resources{"land_borneo","land_java","land_sumatra"};
+
 bool holds(const State& s,const Id& who,const std::vector<Id>& zones) {
     return std::all_of(zones.begin(),zones.end(),[&](const Id& z){
         auto n=owner(s,z);
@@ -31,16 +37,13 @@ bool africanRail(const State& s) {
     }
     return false;
 }
-bool garrisoned(const State& s) {
+bool garrisoned(const State& s,const Id& name) {
     const auto germany=nation(s,"germany");
-    for (const auto& name:atlantic) {
-        const auto z=zone(s,name);
-        if (std::none_of(s.units.begin(),s.units.end(),[&](const auto& entry){
-            const auto& u=entry.second;
-            return u.zone==z && !u.carriedBy && u.owner==germany && unitClass(s,u,knownUnitClasses(s).land);
-        })) return false;
-    }
-    return true;
+    const auto z=zone(s,name);
+    return std::any_of(s.units.begin(),s.units.end(),[&](const auto& entry){
+        const auto& u=entry.second;
+        return u.zone==z && !u.carriedBy && u.owner==germany && unitClass(s,u,knownUnitClasses(s).land);
+    });
 }
 bool fighting(const State& s,const Id& who,const Id& alliance) {
     for (auto enemy:s.nations.at(nation(s,who)).atWarWith)
@@ -48,17 +51,23 @@ bool fighting(const State& s,const Id& who,const Id& alliance) {
     return false;
 }
 
+const std::vector<Id>& technologiesFor(const Id& who) {
+    static const std::vector<Id> soviet{"strategic_rockets","jet_fighters"};
+    static const std::vector<Id> american{"strategic_rockets","jet_fighters","long_range_aircraft","heavy_strategic_bombers"};
+    return who=="ussr"?soviet:american;
+}
 bool supremacy(const State& s,const Id& who) {
-    auto knows=[&](const Id& tech){return hasTechnology(s,nation(s,who),technologyNumber(s,tech));};
-    return knows("strategic_rockets") && knows("jet_fighters") &&
-        (who=="ussr" || (knows("long_range_aircraft") && knows("heavy_strategic_bombers")));
+    const auto& techs=technologiesFor(who);
+    return std::all_of(techs.begin(),techs.end(),[&](const Id& tech){
+        return hasTechnology(s,nation(s,who),technologyNumber(s,tech));
+    });
 }
 
-std::vector<Id> sovietCities(const State& s,const Id& who) {
+std::vector<Id> sovietCities(const State& s,const Id& who={}) {
     std::vector<Id> cities;
     for (auto z:nationFaction(s,nation(s,"ussr")).homeZones)
         if (mapNode(s,z).require("is_city").asBool() &&
-            s.territories.at(z).possessor==nation(s,who)) cities.push_back(zoneName(s,z));
+            (who.empty() || s.territories.at(z).possessor==nation(s,who))) cities.push_back(zoneName(s,z));
     return cities;
 }
 bool allSovietCities(const State& s) {
@@ -87,11 +96,10 @@ std::map<Id,int> fleet(const State& s) {
 }
 
 struct Objective { Id nation, label; int points,possible; };
-std::vector<Objective> goals(const State& s) {
-    auto weights=fleet(s);
+std::vector<Objective> goals(const State& s,std::map<Id,int> weights) {
     bool japan=holds(s,"japan",manchuria);
     bool soviet=holds(s,"ussr",manchuria);
-    const bool europe=holds(s,"ussr",{"land_pol_warsaw","land_rom_central_romania"});
+    const bool buffer=holds(s,"ussr",europe);
     const bool lebensraum=sovietCities(s,"germany").size()>=3;
     auto rate=[&](const Id& who){return incomeRate(s,nation(s,who)).total;};
     const auto won=[&](const Id& who){return text(s,"spain")==who && !get(s,"madrid_lost");};
@@ -109,14 +117,12 @@ std::vector<Objective> goals(const State& s) {
         {"germany","Spanish Civil War",won("spanish_nationalists"),1},
         {"japan","Pacific Buffer Zone",holds(s,"japan",pacific),1},
         {"japan","Kidō Butai",weights["japan"]>weights["allies"] && fighting(s,"japan","allies"),1},
-        {"japan","Access to Resources",japan && holds(s,"japan",{"land_borneo","land_java","land_sumatra"}),1},
+        {"japan","Access to Resources",japan && holds(s,"japan",resources),1},
         {"japan","Asia for Asians",holds(s,"japan",indochina),1},
-        {"italy","Impero Italiano",holds(s,"italy",{"land_albania","land_cyprus","land_malta","land_gre_crete",
-            "land_gre_macedonia","land_gre_peloponnese","land_gre_thessaly"}),1},
+        {"italy","Impero Italiano",holds(s,"italy",italianEmpire),1},
         {"italy","Africa Orientale Italiana",holds(s,"italy",eastAfrica),1},
         {"great_britain","African Colonialism",africanRail(s),1},
-        {"great_britain","The Sun Never Sets",holds(s,"great_britain",{"land_gibraltar","land_malta","land_lower_egypt",
-            "land_cape_town","land_british_malaya"})?2:0,2},
+        {"great_britain","The Sun Never Sets",holds(s,"great_britain",commonwealthBases)?2:0,2},
         {"france","A World Power",worldPower?2:(get(s,"liberated_france")?1:0),2},
         {"kmt","Chinese Civil War",major(s,nation(s,"kmt")),1},
         {"usa","Sphere of Influence",holds(s,"usa",pacific),1},
@@ -131,7 +137,7 @@ std::vector<Objective> goals(const State& s) {
         {"ussr","Soviet Technological Supremacy",supremacy(s,"ussr"),1},
         {"ussr","Spanish Civil War",won("spanish_republicans"),1},
         {"ussr","Access to the Mediterranean",owns(s,"ussr","land_tur_istanbul"),1},
-        {"ussr","European Buffer Zone",europe?2:get(s,"permanent:europe"),2}
+        {"ussr","European Buffer Zone",buffer?2:get(s,"permanent:europe"),2}
     };
 }
 
@@ -154,6 +160,63 @@ int lostCapitals(const State& s) {
         }
     return lost;
 }
+// Show the live checks as well as the points already secured. For example,
+// the Atlantic Wall is judged only at the end of German noncombat movement.
+void progress(const State& s,const Objective& obj,O& card) {
+    const auto& title=obj.label;
+    const auto& who=obj.nation;
+    const auto n=nation(s,who);
+    std::vector<Id> sites;
+    if (title=="Festung Europa") sites=atlantic;
+    else if (title=="Lebensraum" || title=="Rapid Industrialization") sites=sovietCities(s);
+    else if (title=="Pacific Buffer Zone" || title=="Sphere of Influence") sites=pacific;
+    else if (title=="Access to Resources" || title=="Pacific Expansion") {
+        sites=manchuria;
+        if (who=="japan") sites.insert(sites.end(),resources.begin(),resources.end());
+        else sites.push_back("land_usr_south_sakhalin");
+    } else if (title=="Asia for Asians") sites=indochina;
+    else if (title=="Impero Italiano") sites=italianEmpire;
+    else if (title=="Africa Orientale Italiana") sites=eastAfrica;
+    else if (title=="African Colonialism") sites={"land_lower_egypt","land_cape_town"};
+    else if (title=="The Sun Never Sets") sites=commonwealthBases;
+    else if (title=="European Buffer Zone") sites=europe;
+    else if (title=="Winter War") sites={"land_fin_helsinki"};
+    else if (title=="Access to the Mediterranean") sites={"land_tur_istanbul"};
+    else if (title=="A World Power") {
+        sites={"land_fra_paris"};
+        card["atWar"]=fighting(s,who,"axis");
+    } else if (title=="Spanish Civil War") {
+        sites={"land_esp_madrid"};
+        card["winner"]=text(s,"spain");
+        card["lost"]=bool(get(s,"madrid_lost"));
+    } else if (title=="Kidō Butai") card["atWar"]=fighting(s,who,"allies");
+    else if (title=="Chinese Civil War") {
+        int total=0;
+        for (auto z:possessedLand(s,n)) total+=effectiveTerritorialIpp(s,z);
+        card["landValue"]=num(total);
+    } else if (title=="One China") {
+        for (auto z:possessedLand(s,nation(s,"kmt")))
+            if (chineseHomeCountry(s,z) && !in(zoneName(s,z),{"land_hainan","land_formosa"}))
+                sites.push_back(zoneName(s,z));
+        card["remaining"]=num(static_cast<int>(sites.size()));
+        card["land"]=s.politics.surrendered.contains(nation(s,"kmt")) ?
+            bool(s.nations.at(n).gameFlags.value(mark::one_china_bonus_eligible_at_surrender)):!possessedLand(s,n).empty();
+    } else if (title.ends_with("Technological Supremacy")) {
+        A list;
+        for (const auto& tech:technologiesFor(who)) list.emplace_back(tech);
+        card["technologies"]=std::move(list);
+    }
+    if (sites.empty()) return;
+    A check;
+    for (const auto& id:sites) {
+        const auto holder=owner(s,id);
+        auto ok=holder && (commonwealth(who)?commonwealth(s,*holder):*holder==n);
+        if (title=="Festung Europa") ok=garrisoned(s,id);
+        if (title=="Spanish Civil War") ok=obj.points!=0;
+        check.emplace_back(O{{"zone",id},{"met",ok}});
+    }
+    card["sites"]=std::move(check);
+}
 } // namespace
 
 V score(const State& s) {
@@ -166,13 +229,19 @@ V score(const State& s) {
         if (count) ++points[*s.nations.at(*t.possessor).alliance];
         cities.emplace_back(O{{"zone",zoneName(s,z)},{"points",num(count?1:0)},{"destroyed",destroyed}});
     }
-    for (const auto& obj:goals(s)) {
+    auto weights=fleet(s);
+    for (const auto& obj:goals(s,weights)) {
         const auto n=nation(s,obj.nation);
-        const auto earned=eligible(s,n)?obj.points:0;
+        const bool canScore=eligible(s,n);
+        const auto earned=canScore?obj.points:0;
         points[*s.nations.at(n).alliance]+=earned;
-        objectives.emplace_back(O{{"nation",obj.nation},{"title",obj.label},{"points",num(earned)},
-                                  {"qualified",num(obj.points)},{"possible",num(obj.possible)}});
+        O card{{"nation",obj.nation},{"title",obj.label},{"points",num(earned)},{"eligible",canScore},
+               {"qualified",num(obj.points)},{"possible",num(obj.possible)}};
+        progress(s,obj,card);
+        objectives.emplace_back(std::move(card));
     }
+    O fleets;
+    for (const Id who:{"japan","usa","allies"}) fleets[who]=num(weights[who]);
     int high=-1;
     Id leader;
     O totals;
@@ -181,7 +250,7 @@ V score(const State& s) {
         if (count>high) {high=count;leader=id;}
         else if (count==high) leader.clear();
     }
-    return O{{"totals",totals},{"leader",leader},{"cities",cities},{"objectives",objectives},
+    return O{{"totals",totals},{"fleets",fleets},{"leader",leader},{"cities",cities},{"objectives",objectives},
              {"sudden_death",bool(get(s,"sudden_death"))},{"threshold",num(threshold(round(s)))},
              {"lost_capitals",num(lostCapitals(s))},{"winner",text(s,"winner")}};
 }
@@ -201,7 +270,7 @@ void updateGoals(State& s) {
     else for (const Id alliance:{"axis","allies"})
         if (std::all_of(manchuria.begin(),manchuria.end(),[&](const Id& place){return sideHolds(s,alliance,place);}))
             s.world.erase("pacific_secured");
-    for (const auto& obj:goals(s)) {
+    for (const auto& obj:goals(s,fleet(s))) {
         const auto& id=obj.label;
         if (id=="Lebensraum" && obj.points==2) s.world["permanent:lebensraum"]=num(1);
         if (obj.points && (id=="Asia for Asians" || id=="Africa Orientale Italiana" || id=="African Colonialism"))
@@ -220,7 +289,8 @@ void updateGoals(State& s) {
 }
 
 void reviewWall(State& s) {
-    if (slot(s)=="germany") s.world["atlantic_wall"]=num(garrisoned(s));
+    if (slot(s)=="germany") s.world["atlantic_wall"]=num(std::all_of(atlantic.begin(),atlantic.end(),
+        [&](const Id& name){return garrisoned(s,name);}));
 }
 
 void checkVictory(State& s) {
