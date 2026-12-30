@@ -45,6 +45,9 @@ test("The log connects captures and losses with the changes in score",options,()
     after.score.totals.allies=0;
     after.score.objectives[0].points=0;
     const result=outcomes(meta,before,after);
+    const held={...before,world:{"waiting:calls_tech":1,calls_tech:1}};
+    assert(outcomes(meta,before,held).changes.some(c=>c.text==="Call to Arms · 1 advance held for July 1939"));
+    assert(!outcomes(meta,held,held).changes.some(c=>c.text.includes("held for")));
     assert.equal(result.highlight,true);
     assert.deepEqual(result.changes.filter(c=>c.zone).map(c=>c.text),[
         "Paris · France → Germany","2 × France · Infantry removed · Paris",
@@ -179,8 +182,12 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.match(meta.rulings.danish.note.body,/A12/);
     assert.deepEqual(meta.rulings.danish.note.zones,["sea_a12","sea_a10","land_denmark"]);
     assert.match(meta.rulings.naval_purpose.note.body,/Carriers/);
+    assert.match(meta.rulings.blocked_advance.note.body,/Britain gets Call to Arms/);
+    assert.equal(meta.rulings.blocked_advance.note.status,"Open");
+    assert.match(meta.rulings.delivered_upgrade.note.body,/Spanish Nationalists/);
     const choices=Object.fromEntries(Object.entries(meta.rulings).map(([k,v])=>[k,v.default]));
-    const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one"}});
+    const lobby=await call(local,"/api/start",admin,{count:4,settings:{...choices,australia:"separate",istanbul:"one",
+        delivered_upgrade:"expire",blocked_advance:"wait"}});
     assert.equal(lobby.status,200);
     assert.equal(lobby.data.network,"online");
     assert.equal(lobby.data.external,"https://board.example");
@@ -197,6 +204,8 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(view.data.actingSeat,1);
     assert.deepEqual(view.data.snapshot.world.player_seats,distribution(4));
     assert.equal(view.data.config.settings.australia,"separate");
+    assert.equal(view.data.config.settings.delivered_upgrade,"expire");
+    assert.equal(view.data.config.settings.blocked_advance,"wait");
     const supply=(nation,zone,revision=1,key=first)=>call(local,"/api/supply",key,{nation,zone,revision},playerRoute);
     assert.equal((await supply("germany","sea_a12",1,null)).status,401);
     assert.equal((await supply("germany","land_iraq")).status,400);

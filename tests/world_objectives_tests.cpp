@@ -131,6 +131,60 @@ void eastAfrica(State s,bool immediate,bool split) {
     check(!offered(Engine(next,rules,98),"world_place_award"),"Prior year's award reappeared");
 }
 
+void blockedAdvances(State s,bool wait,bool winter) {
+    const auto rules=worldRules();
+    const Id who=winter?"ussr":"great_britain",key=winter?"winter_tech":"calls_tech";
+    const int slot=winter?2:4;
+    const Id first=winter?"heavy_armor":"long_range_aircraft";
+    const Id second=winter?"advanced_artillery":"anti_submarine_warfare";
+    const Id third=winter?"advanced_mechanized_infantry":"heavy_strategic_bombers";
+    const auto owner=nationNumber(s,who);
+    const auto one=technologyNumber(s,first),two=technologyNumber(s,second),three=technologyNumber(s,third);
+    s.nations.at(owner).technologyStages[two]=s.nations.at(owner).technologyStages[three]=2;
+    s.world["income:"+who]=num(winter?46:25);
+    conflict(s,who,"germany");
+    if (winter) s.territories.at(zoneNumber(s,"land_fin_helsinki")).possessor=owner;
+    moveClock(s,5,slot);
+    check(date(s)==193901,"Expected January 1939");
+    rules->beginTurn(s);
+    rules->settle(s);
+    Engine game(s,rules,8);
+    while (game.state().chance) game.resolveChance();
+    check(!game.state().decisions.empty() && game.state().decisions.back().nation==who,
+          "Wrong seat for a technology award");
+    if (!winter) {
+        auto decline=game.clone();
+        play(decline,"world_decline_technology",who);
+        check(!get(decline.state(),key) && !get(decline.state(),"waiting:"+key),"Voluntary decline was deferred");
+    }
+    for(const auto& a:game.legalActions())if(a.kind=="world_advance_technology")
+        check(a.parameters.require("technology").asString()==first,"Offered Stage III in January 1939");
+    play(game,"world_advance_technology",who,{{"technology",first}});
+    const auto& after=game.state();
+    check(after.decisions.empty() && after.nations.at(owner).technologyStages.at(one)==1 &&
+          get(after,key)==int(wait),"The date blocked the first eligible advance or granted Stage III early");
+    auto restored=Engine::restore(s.definition,rules,game.serialize(false));
+    auto july=restored.state();
+    moveClock(july,6,0);
+    rules->settle(july);
+    check(july.decisions.empty(),"A delayed advance interrupted another player");
+    moveClock(july,6,slot);
+    rules->beginTurn(july);
+    rules->settle(july);
+    Engine next(july,rules,9);
+    while(next.state().chance)next.resolveChance();
+    check(offered(next,"world_advance_technology")==wait,"July advance did not match the saved choice");
+    if (!wait)return;
+    for(const auto& a:next.legalActions()) if(a.kind=="world_advance_technology")
+        check(a.parameters.require("technology").asString()!=first,"Award repeated the same technology");
+    play(next,"world_advance_technology",who,{{"technology",second}});
+    const auto& end=next.state();
+    check(get(end,key)==0 && end.nations.at(owner).technologyStages.at(two)==3 &&
+          !offered(next,"world_advance_technology"),"Delayed advance repeated or lost");
+    if (!winter) check(end.nations.at(nationNumber(s,"fec")).technologyStages.at(two)==3,
+                       "Call to Arms failed to share the delayed advance");
+}
+
 void bufferZone(State s) {
     const auto soviet=nationNumber(s,"ussr");
     conflict(s,"ussr","germany");
@@ -160,6 +214,11 @@ int main() {
         eastAfrica(standard,true,true);
         eastAfrica(loadWorld(directory,{{"award_timing","placement"},{"east_africa_militia","together"}}),false,false);
         bufferZone(standard);
+        auto hold=loadWorld(directory,{{"blocked_advance","wait"}});
+        for (bool winter:{false,true}) {
+            blockedAdvances(standard,false,winter);
+            blockedAdvances(hold,true,winter);
+        }
         std::cout<<"World objectives passed\n";
     } catch (const std::exception& e) {
         std::cerr<<e.what()<<'\n';

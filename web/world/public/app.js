@@ -1347,6 +1347,7 @@ function showPower(k){
     if(!country)return;
     const held=Object.entries(snap.land).filter(([,r])=>r.owner===k).map(([z])=>z);
     const tech=Object.entries(country.technology);
+    const award=k==="great_britain"?"calls_tech":k==="ussr"?"winter_tech":null;
     const units=Object.values(snap.units).filter(u=>u.owner===k);
     const orders=Object.entries(snap.construction).filter(([,r])=>r.owner===k);
     if(k==="germany") for(const [id,data] of Object.entries(snap.world))
@@ -1365,6 +1366,8 @@ function showPower(k){
         line("Income",country.income+" IPP"),
         country.full!=null && !country.surrendered?line("Production level",country.production+" / "+country.full+" IPP"):null,
         country.research!=null?line("Factory rolls left",country.research):null,
+        award && snap.world["waiting:"+award] ?
+            line("Technology advances held",snap.world[award]+" · July 1939 Production"):null,
         k==="japan"?line("Kamikaze",snap.kamikaze.remaining+" available · "+snap.kamikaze.spent+" of 6 used"):null,
         ...pacts(k),
         ...nationalRules(k,country,links),

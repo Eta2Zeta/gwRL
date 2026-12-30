@@ -523,7 +523,7 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
         if (const auto* seats=input.find("seats")) assignSeats(start,seats->asObject());
         auto game=Engine::start(std::move(start),worldRules(),seedOf(input));
         auto result=response(game,{}).asObject();
-        result["table"]=game.state().definition->rules.require("table");
+        result["table"]=tableSettings(game.state());
         result["definition"]=game.state().definition->fingerprint;
         current=std::move(game);
         return result;

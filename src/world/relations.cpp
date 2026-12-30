@@ -118,6 +118,9 @@ void endSpain(State& s) {
             if (t.possessor==defeated) t.possessor=victor;
         for (auto& [k,f]:s.facilities)
             if (spanish(nationName(s,originalNation(s,f.zone)))) f.damage=0;
+        std::erase_if(s.construction,[&](const auto& entry){
+            return entry.second.owner==defeated && entry.second.flags.value(mark::lease_received);
+        });
         s.politics.surrendered.insert(defeated);
         return;
     }
@@ -129,7 +132,8 @@ void retireMinors(State& s) {
     NumberSet<NationId> present;
     for (const auto& [id,u]:s.units) present.insert(u.owner);
     for (const auto& [z,t]:s.territories) if (t.possessor) present.insert(*t.possessor);
-    for (const auto& [id,p]:s.construction) if (p.type.isUnit()) present.insert(p.owner);
+    for (const auto& [id,p]:s.construction)
+        if (p.type.isUnit() && !p.flags.value(mark::lease_militia_upgrade)) present.insert(p.owner);
     for (auto& [n,m]:s.nations) {
         if (present.contains(n) || !active(s,n) || m.powerStatus!="minor" || m.treasury) continue;
         const auto& name=nationName(s,n);
@@ -137,6 +141,9 @@ void retireMinors(State& s) {
         // civil war by the six mainland zones, independently of fleet losses.
         if (name=="dadao" || (spanish(name) && spanishWar(s)))continue;
         s.world["eliminated:"+name]=num(1);
+        std::erase_if(s.construction,[&](const auto& entry){
+            return entry.second.owner==n && entry.second.flags.value(mark::lease_received);
+        });
         for (const auto enemy:m.atWarWith)s.nations.at(enemy).atWarWith.erase(n);
         m.atWarWith.clear();
         m.controllerNation.reset();
@@ -380,6 +387,16 @@ void onDeclaration(State& s,NationId actor,NationId target,bool sameDeclaration)
             }
         }
     }
+}
+
+void inheritQueue(State& s,NationId minor,NationId recipient) {
+    // Q-073 applies after delivery. Items still with a sender follow RCL-072.
+    const bool expire=option(s,"delivered_upgrade").asString()=="expire";
+    if (expire) std::erase_if(s.construction,[&](const auto& entry){
+        const auto& p=entry.second;
+        return p.owner==minor && p.flags.value(mark::lease_received) && p.flags.value(mark::lease_militia_upgrade);
+    });
+    for (auto& [id,project]:s.construction) if (project.owner==minor) project.owner=recipient;
 }
 
 void align(State& s,const Id& minor,const Id& who) {

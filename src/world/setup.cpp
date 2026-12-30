@@ -12,6 +12,10 @@ namespace game::campaign {
 namespace world {
 namespace {
 
+// Saves made before these choices existed already used these outcomes.
+// Only a differing choice needs to change the saved definition.
+const O implicitChoices{{"blocked_advance","lose"},{"delivered_upgrade","transfer"}};
+
 std::string bytes(const std::filesystem::path& path) {
     std::ifstream in(path, std::ios::binary);
     if (!in) throw std::runtime_error("Missing world source: " + path.string());
@@ -35,6 +39,8 @@ O settings(const O& input,const V& setup,const V& catalog) {
     }
     for (const auto& zone : setup.require("islands_pending_ruling").asArray())
         if (!input.contains(zone.asString())) values[zone.asString()] = values.at("islands");
+    for (const auto& [key,value]:implicitChoices)
+        if (values.contains(key) && values.at(key).asString()==value.asString()) values.erase(key);
     return values;
 }
 
@@ -97,6 +103,18 @@ void infrastructure(State& s) {
         }
 }
 } // namespace
+
+const V& option(const State& s,const Id& key) {
+    const auto& table=s.definition->rules.require("table");
+    if (const auto* value=table.find(key)) return *value;
+    return implicitChoices.at(key);
+}
+
+O tableSettings(const State& s) {
+    auto result=s.definition->rules.require("table").asObject();
+    result.insert(implicitChoices.begin(),implicitChoices.end());
+    return result;
+}
 
 void queueShip(State& s,const Id& nation,const Id& type,int position,const Id& prefix) {
     BuildProject p;

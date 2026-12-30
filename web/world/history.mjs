@@ -19,6 +19,13 @@ export function outcomes(meta,before,after) {
     if(!before.world?.liberated_france && after.world?.liberated_france)
         report("Paris liberated · France returns to play","land_fra_paris",true);
     if(before.truce!==after.truce)report("Chinese truce "+(after.truce?"begins":"ends"),null,true);
+    for(const [key,label] of [["calls_tech","Call to Arms"],["winter_tech","Winter War"]]){
+        const pending="waiting:"+key;
+        if(!before.world?.[pending] && after.world?.[pending]){
+            const count=after.world[key];
+            report(label+" · "+count+" advance"+(count===1?"":"s")+" held for July 1939",null,true);
+        }
+    }
     for (const [id,n] of Object.entries(after.nations)) {
         const was=before.nations[id];
         if (!was)continue;

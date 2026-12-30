@@ -242,7 +242,8 @@ export function describe(meta,state,action) {
         detail.push("Remove all damage");
     }else if(k==="world_advance_technology"){
         title="Advance "+fmt(p.technology);
-        detail.push("Stage "+((state.nations[a.nation]?.technology[p.technology]||0)+1));
+        detail.push(p.offer==="calls_tech"?"Call to Arms":"Winter War",
+            "Stage "+((state.nations[a.nation]?.technology[p.technology]||0)+1));
     }else if(k==="world_brigade"){
         title=a.nation==="germany"?"Place the Blue Division":"Place the International Brigade";
         detail.push("Infantry in "+fmt(p.zone));

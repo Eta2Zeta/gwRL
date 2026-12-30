@@ -127,6 +127,7 @@ export class Room {
         if (!row) return;
         const fresh = await this.engine.request({op:"open", settings: this.config.settings, seats:this.config.seats, seed: seed()});
         requireThat(fresh.definition === this.config.definition, 409, "Game sources changed. Resume using the saved version.");
+        this.config.settings=fresh.table;
         const result = await this.engine.request({op:"restore", save: unpack(row.position)});
         requireThat(result.snapshot.key === row.key, 409, "Saved position mismatch.");
         const saved=result.snapshot.world.player_seats;

@@ -433,16 +433,34 @@ void oneTimeAwards(const State& s,std::vector<Action>& out,const Id& who) {
 }
 
 void bonusTechnology(State& s,const Id& who, const Id& key, const std::vector<Id>& list) {
+    const Id waiting="waiting:"+key;
+    if (!active(s,who)) {
+        s.world.erase(waiting);
+        s.world.erase(key);
+        return;
+    }
+    if (get(s,waiting)) {
+        if (date(s)<193907 || slot(s)!=who || s.clock.phase!=Phase::Production) return;
+        s.world.erase(waiting);
+    }
     std::vector<Action> options;
+    int blocked=0;
+    const auto& stages=s.nations.at(nation(s,who)).technologyStages;
     for (const auto& tech:list) {
-        auto n=nation(s,who);
-        const auto& stages=s.nations.at(n).technologyStages;
         auto t=technologyNumber(s,tech);
         const auto stage=stages.contains(t)?stages.at(t):0;
-        if (stage==4 || (stage==2 && date(s)<193907) || get(s,key+":"+tech)) continue;
+        if (stage==4 || get(s,key+":"+tech)) continue;
+        if (stage==2 && date(s)<193907) { ++blocked; continue; }
         options.push_back(choice(s,who,"advance_technology",{{"technology",tech},{"offer",key}}));
     }
-    if (options.empty()) { s.world[key]=num(0);return; }
+    if (options.empty()) {
+        // Q-072 concerns only advances that the date prevents, never a
+        // voluntary decline or a second advance of the same technology.
+        const int held=option(s,"blocked_advance").asString()=="wait"?std::min(blocked,get(s,key)):0;
+        s.world[key]=num(held);
+        if (held) s.world[waiting]=num(1);
+        return;
+    }
     if (key=="calls_tech") options.push_back(choice(s,who,"decline_technology",{{"offer",key}}));
     offer(s,who,"technology_bonus",std::move(options));
 }

@@ -175,8 +175,15 @@ void denmark(State s) {
     worldRules()->finishPhase(s);
     check(controlledBy(s,dk,britain) && !get(s,"eliminated:denmark"),"Danish ships were abandoned");
     removePoliticalUnits(s,ships);
+    BuildProject upgrade;
+    upgrade.id="unused_danish_upgrade";
+    upgrade.owner=dk;
+    upgrade.type=knownUnitTypes(s).infantry;
+    upgrade.flags[mark::completed]=upgrade.flags[mark::lease_militia_upgrade]=upgrade.flags[mark::lease_received]=1;
+    s.construction.emplace(upgrade.id,upgrade);
     moveClock(s,2,1,Phase::Combat);
     worldRules()->finishPhase(s);
+    check(!s.construction.contains(upgrade.id),"A delivered upgrade kept an eliminated country alive");
     check(get(s,"eliminated:denmark") && !s.politics.surrendered.contains(dk) &&
         !s.nations.at(germany).atWarWith.contains(dk) && !controlledBy(s,dk,britain),
         "Elimination did not end control and war or counted as a surrender");

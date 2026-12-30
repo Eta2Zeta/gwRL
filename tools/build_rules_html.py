@@ -203,13 +203,14 @@ def developer_questions(entries, notes, output):
                 draft = case[0].upper() + case[1:] + "\n\n" + source.rstrip(".") + "."
                 draft = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", draft).replace("; ", " · ")
             paragraphs = "".join(f"<p>{esc(clean(p))}</p>" for p in draft.split("\n\n"))
+            reference = qid if qid in later else issue
             defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'
-                               for r in settings.values() if r["source"] == issue)
+                               for r in settings.values() if r["source"] == reference)
             answer = ""
             if qid in later:
                 answer = '<p class="player-answer">The linked ruling covers the earlier question. This follow-up is open.</p>'
-            elif defaults:
-                answer = f'<div class="table-answer"><strong>World table default</strong><ul>{defaults}</ul></div>'
+            if defaults:
+                answer += f'<div class="table-answer"><strong>World table default</strong><ul>{defaults}</ul></div>'
             elif entry["category"] == "unresolved":
                 raise ValueError(f"{issue} has no world table setting")
             if qid not in later and entry["category"] == "players":

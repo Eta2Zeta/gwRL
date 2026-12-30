@@ -25,9 +25,8 @@ inline Id text(const State& s, const Id& key, const Id& missing = {}) {
     return it == s.world.end() ? missing : it->second.asString();
 }
 inline const V& setup(const State& s) { return s.definition->rules.require("world_setup"); }
-inline const V& option(const State& s, const Id& key) {
-    return s.definition->rules.require("table").require(key);
-}
+const V& option(const State&, const Id& key);
+O tableSettings(const State&);
 inline bool commonwealth(const Id& who) {
     return who == "great_britain" || who == "fec" || who == "anzac";
 }
@@ -57,6 +56,7 @@ bool localPlacement(const State&, BuildType);
 bool canPlaceLocal(const State&, NationId, UnitTypeId, ZoneId);
 bool authorizedPurchase(const State&,const BuildChartRow&);
 bool lendLease(const State&,NationId,NationId);
+void inheritQueue(State&,NationId minor,NationId recipient);
 SupplyRoute traceWorldSupply(const State&,NationId,ZoneId,std::optional<NationId>,bool naval,
                              const NumberSet<ZoneId>& excluded,const Id& factory={});
 bool navalSupplyCut(const State&,NationId,ZoneId);

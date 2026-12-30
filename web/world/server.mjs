@@ -41,9 +41,12 @@ function tableChoices(content) {
         const zones=map_views?[...new Set(Object.values(map_views).flat())]:undefined;
         entries.set(id,{status,question,body,zones});
     }
+    const drafts=readFileSync(join(root,"docs/questions.md"),"utf8").replaceAll("\r\n","\n");
+    for(const [,id,topic,body] of drafts.matchAll(/^- \[(Q-\d+) · RCL-\d+\]\([^)]+\) — (.+)\n\n((?:  .+\n)+)/gm))
+        entries.set(id,{status:"Open",question:topic,body:body.trim().replaceAll(/\s+/g," ")});
     const choices=read(join(scenario,"rulings.json"));
     for(const item of Object.values(choices)){
-        const [id]=item.source.match(/RCL-\d+/) || [];
+        const [id]=item.source.match(/RCL-\d+|^Q-\d+$/) || [];
         if(!id)continue;
         const note=entries.get(id);
         if(!note?.body)throw new Error("Missing rules reader entry for "+id);

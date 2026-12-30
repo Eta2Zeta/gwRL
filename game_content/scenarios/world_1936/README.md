@@ -99,6 +99,12 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   National placement exceptions follow RB §§1.12 p17 and 13.1 p84.
   Repairing a city normally restores the income
   lost to its current damage (RCL-073).
+- **Call to Arms and Winter War.** Neither grants Stage III before July 1939
+  (RB pp23, 45, 106, RCL-028). [Q-072](../../rules/html/index.html#Q-072)
+  defaults to losing an advance when no eligible technology remains.
+  The alternative holds only advances blocked by the date. **Nations**
+  shows the balance. `bonusTechnology` in [victory.cpp](../../../src/world/victory.cpp)
+  reopens it in that nation’s July Production phase.
 - Before becoming major powers, the KMT can buy and place artillery and
   anti-aircraft artillery in Yunnan while the Burma Road is open. The CCP
   needs undamaged rail to Soviet land for these purchases. Its 2 IPP
@@ -111,7 +117,11 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   facility repairs only (RB §§8.6–8.7 pp51–52). If the recipient ceases to exist,
   undelivered pieces return to the sender next turn (RCL-072). The table
   refunds unspent aid payments at the same time. Hosts can keep both in
-  the queue under RB §12.4 p80.
+  the queue under RB §12.4 p80. An already delivered Militia upgrade passes
+  to the power absorbing the recipient unless the host chooses expiry
+  ([Q-073](../../rules/html/index.html#Q-073), `inheritQueue` in
+  [relations.cpp](../../../src/world/relations.cpp)). A defeated Spanish
+  faction loses its unused upgrades in either case.
 - [Relations](../../../src/world/relations.cpp) and
   [diplomacy](../../../src/world/diplomacy.cpp) handle declarations, treaties,
   control, alignment and annexations (RB §§4–6 pp26–42, 8.8 p53). A neutral

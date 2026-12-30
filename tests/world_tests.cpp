@@ -1192,6 +1192,42 @@ void shipment(State& s,const Id& who,const Id& id,const Id& to="") {
     s.construction.emplace(id,p);
 }
 
+void deliveredUpgrade(State s,bool expire) {
+    const auto recipient=nationNumber(s,"spanish_nationalists"),germany=nationNumber(s,"germany");
+    moveClock(s,1,6,Phase::PlaceUnits);
+    shipment(s,"italy","received","spanish_nationalists");
+    Engine donor(s,worldRules(),7);
+    play(donor,"economy_lease_deliver","italy",{{"project","received"}});
+    check(donor.state().construction.at("received").owner==recipient,"No delivery to Spain");
+    s=donor.state();
+    const Id pending="in_transit";
+    shipment(s,"germany",pending,"spanish_nationalists");
+    const auto loss=s;
+    queueShip(s,"spanish_nationalists","destroyer",1,"ordinary");
+    incorporateNation(s,recipient,germany);
+    check(s.construction.contains("received")!=expire &&
+          s.construction.at(pending).flags.argumentAfter(mark::lend_to)=="spanish_nationalists" &&
+          s.construction.at("ordinary_spanish_nationalists_destroyer").owner==germany,
+          "Alignment mixed delivered upgrades with undelivered aid or ordinary projects");
+    const auto militia=addUnit(s,"germany","militia","land_ger_berlin","recruit");
+    moveClock(s,3,0,Phase::PlaceUnits);
+    auto rules=worldRules();
+    auto game=Engine::restore(s.definition,rules,Engine(s,rules,8).serialize(false));
+    if(!expire){
+        play(game,"economy_lease_place","germany",{{"project","received"},{"target",militia}});
+        check(!game.state().construction.contains("received") &&
+              game.state().units.at(militia).type==knownUnitTypes(s).infantry,"Transferred upgrade unusable");
+    }
+    auto defeated=loss;
+    for(auto& [z,t]:defeated.territories)if(t.possessor==recipient)
+        t.possessor=nationNumber(s,"spanish_republicans");
+    moveClock(defeated,2,2,Phase::Combat);
+    worldRules()->finishPhase(defeated);
+    check(defeated.politics.surrendered.contains(recipient) &&
+          !defeated.construction.contains("received") && defeated.construction.contains(pending),
+          "The losing Spanish faction retained a delivered order or discarded an incoming shipment");
+}
+
 void dispatchFactory(State s) {
     const auto sender=nationNumber(s,"germany"),to=nationNumber(s,"spanish_nationalists");
     const auto inland=zoneNumber(s,"land_ger_berlin"),target=zoneNumber(s,"land_esp_galicia_and_leon");
@@ -2193,6 +2229,7 @@ void firstRound(const State& s) {
 
 
 void tableRulings(State s,bool alternate) {
+    deliveredUpgrade(s,alternate);
     danishTransports(s,alternate);
     arcticLine(s,alternate);
     auto region=[&](const Id& name){return railRegion(s,zoneNumber(s,name));};

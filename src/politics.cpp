@@ -469,7 +469,8 @@ void incorporateNation(State& s,NationId minor,NationId recipient) {
         u.owner=recipient;
         refreshUnitMovement(s,u);
     }
-    for(auto& [id,b]:s.construction)if(b.owner==minor)b.owner=recipient;
+    if (s.isWorld()) world::inheritQueue(s,minor,recipient);
+    else for(auto& [id,b]:s.construction)if(b.owner==minor)b.owner=recipient;
     auto& old=s.nations.at(minor);const auto oldWars=old.atWarWith;
     old.gameFlags[mark::incorporated]=1;old.controllerNation=recipient;old.player=s.nations.at(recipient).player;
     old.alliance=s.nations.at(recipient).alliance;

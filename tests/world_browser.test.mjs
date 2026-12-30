@@ -73,12 +73,13 @@ test("Review one unsent question offline, with the table choice kept out of the 
     assert(await queue.getByText("Next",{exact:true}).isDisabled());
     await picker.selectOption("Q-072");
     assert.match(await current.innerText(),/Call to Arms[\s\S]*Stage II[\s\S]*unused advance/);
-    assert.equal(await current.locator(".table-answer").count(),0);
+    assert.match(await current.locator(".table-answer").innerText(),/Lose the unused advance/);
     await picker.selectOption("Q-073");
+    assert.match(await current.locator(".table-answer").innerText(),/absorbing power/);
     await queue.getByText("Copy question",{exact:true}).click();
     const upgrade=await page.evaluate(()=>window.testCopy);
     assert.match(upgrade,/Italy delivered a Militia upgrade/);
-    assert.doesNotMatch(upgrade,/linked ruling|Return pieces/);
+    assert.doesNotMatch(upgrade,/linked ruling|Return pieces|absorbing power/);
     await picker.selectOption("RCL-010");
     assert.match(await current.innerText(),/Dadao[\s\S]*Project ruling/);
     await picker.selectOption("RCL-049");
@@ -274,6 +275,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await photo(b,"phone-rulings");
     await filter.fill("RCL-099");
     assert.match(await rules.innerText(),/Fix in v4.4/);
+    await filter.fill("Q-072");
+    await rules.locator("summary:visible").click();
+    assert.match(await rules.innerText(),/Lose the unused advance[\s\S]*Call to Arms/);
+    await filter.fill("Q-073");
+    await rules.locator("summary:visible").click();
+    assert.match(await rules.innerText(),/absorbing power[\s\S]*Spanish Nationalists/);
     await filter.fill("NoSuchRuling");
     assert.match(await rules.innerText(),/No matching rulings/);
     await filter.fill("RCL-118");

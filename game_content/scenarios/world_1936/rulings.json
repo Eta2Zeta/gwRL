@@ -622,6 +622,26 @@
       "restricted": "Require combat, possible war or a supporting task"
     }
   },
+  "blocked_advance": {
+    "group": "Production",
+    "label": "Free technology advance blocked before July 1939",
+    "source": "Q-072",
+    "default": "lose",
+    "options": {
+      "lose": "Lose the unused advance",
+      "wait": "Keep it for the first eligible Production phase"
+    }
+  },
+  "delivered_upgrade": {
+    "group": "Supply",
+    "label": "Unused Militia upgrade after the recipient aligns",
+    "source": "Q-073",
+    "default": "transfer",
+    "options": {
+      "transfer": "Transfer it to the absorbing power",
+      "expire": "End it with the original recipient"
+    }
+  },
   "carrier_port": {
     "group": "Naval movement",
     "label": "Landing aircraft on a carrier already in port",
