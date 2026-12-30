@@ -9,8 +9,10 @@ to display the reader. The banner says which discussion has been read, and
 edition caveats stand beside the affected sources.
 
 Open [Questions for the developers](index.html#developer-questions) to review
-one case at a time. New cases and [follow-ups](index.html#Q-071) come first.
-The picker also lists [project rulings awaiting confirmation](index.html#RCL-010),
+one case at a time. Search by topic, place or number. New cases and
+[follow-ups](index.html#Q-071) come first.
+The picker also lists [project rulings awaiting confirmation](index.html#RCL-009),
+[parts of an earlier answer to confirm](index.html#RCL-019),
 [questions already raised](index.html#RCL-049) and [answers from players](index.html#RCL-080).
 **Copy question** leaves out defaults and opinions. Nothing is sent.
 
@@ -21,8 +23,9 @@ names each view and its [tile IDs](../../maps/gw36_outlines.json).
 
 The reader takes the [unsent list](../../../docs/questions.md#questions-for-the-developers)
 and follow-up examples from the questions page. A new register entry’s
-draft runs from **Question** to **Sources**. For earlier discussions that
-need context to stand alone, the annotation supplies a separate `draft`.
+draft runs from **Question** to **Sources**. Older discussions use the
+annotation’s `draft`. When a developer answered only part, `confirmation`
+separates the remaining question from the answer.
 The defaults come from the
 [world scenario](../../scenarios/world_1936/rulings.json). Rebuild it after
 changing any of these or an annotation.

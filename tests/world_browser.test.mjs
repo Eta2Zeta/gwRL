@@ -38,8 +38,9 @@ test("Review one unsent question offline, with the table choice kept out of the 
     assert.match(draft,/v4.3[\s\S]*A12[\s\S]*A10[\s\S]*§1.8[\s\S]*pp7–8/);
     assert.doesNotMatch(draft,/Warships only|default|RCL-/i);
     const photo=async (name,area=queue)=>{
-        if(process.env.GWRL_BROWSER_SHOTS)
-            await area.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,name+".png"),timeout:7500});
+        if(!process.env.GWRL_BROWSER_SHOTS)return;
+        await area.evaluate(n=>n.scrollIntoView({behavior:"instant",block:"start"}));
+        await area.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,name+".png"),timeout:12500});
     };
     await photo("danish-phone");
     const picker=queue.getByLabel("Choose a question");
@@ -74,9 +75,50 @@ test("Review one unsent question offline, with the table choice kept out of the 
         assert.equal(await page.locator(await current.locator("a").getAttribute("href")).count(),1);
         for(const view of await map.locator(".question-map").all()){
             assert.equal(await view.locator("path").count(),await view.locator(".map-key span").count());
+            assert(await view.evaluate(panel=>{
+                const rect=panel.querySelector("svg").viewBox.baseVal;
+                const dots=Array.from(panel.querySelectorAll("circle"),dot=>{
+                    const {e:x,f:y}=dot.parentElement.transform.baseVal.getItem(0).matrix;
+                    return {x,y,r:dot.r.baseVal.value};
+                });
+                return dots.every(({x,y,r},i)=>x-r>rect.x && y-r>rect.y && x+r<rect.x+rect.width &&
+                    y+r<rect.y+rect.height && dots.slice(0,i).every(b=>Math.hypot(x-b.x,y-b.y)>r+b.r));
+            }),id+" has a clipped or overlapping marker");
         }
     }
     assert(await queue.getByText("Next",{exact:true}).isDisabled());
+    const find=queue.getByLabel("Find a developer question");
+    await find.fill("a12 Denmark");
+    assert.equal(await current.getAttribute("id"),"Q-047");
+    assert.equal(await picker.locator("option").count(),1);
+    assert(await queue.getByText("Next",{exact:true}).isDisabled());
+    await find.fill("not-a-real-question");
+    assert(!await current.count());
+    assert(await queue.getByText("Copy question",{exact:true}).isHidden());
+    await find.fill("RCL-080");
+    assert.equal(await current.getAttribute("id"),"Q-074");
+    await queue.getByText("Next",{exact:true}).click();
+    assert.equal(await current.getAttribute("id"),"RCL-080");
+    await find.press("Escape");
+    assert.equal(await current.getAttribute("id"),"RCL-080");
+    await find.fill("Kerulen");
+    await map.locator("summary").click();
+    if(existsSync(image))await page.waitForSelector(".map-example[open]:visible input:enabled");
+    await photo("mongolia",current);
+    await map.locator("summary").click();
+    await page.goto(new URL("../game_content/rules/html/index.html#Q-071",import.meta.url).href);
+    await queue.locator("#Q-071:visible").waitFor();
+    assert.equal(await find.inputValue(),"");
+    await picker.selectOption("Q-049");
+    await map.locator("summary").click();
+    await map.getByLabel("Map area").selectOption({label:"Arctic Line"});
+    if(existsSync(image))await page.waitForSelector(".map-example[open]:visible input:enabled");
+    await photo("arctic",current);
+    await map.locator("summary").click();
+    for(const id of ["019","055","059"]){
+        await picker.selectOption("RCL-"+id);
+        assert.match(await current.innerText(),/Earlier answer/);
+    }
     for(const [id,pattern] of [["Q-071",/M1.*M2.*Tunisia/s],["Q-074",/A23.*London.*Southern England/s],
         ["Q-075",/London.*A23/s],["Q-076",/A42.*A43.*A35.*A33/s]]){
         await picker.selectOption(id);
@@ -98,6 +140,12 @@ test("Review one unsent question offline, with the table choice kept out of the 
     assert.doesNotMatch(upgrade,/linked ruling|Return pieces|absorbing power/);
     await picker.selectOption("RCL-010");
     assert.match(await current.innerText(),/Dadao[\s\S]*Project ruling/);
+    for(const id of ["009","010","015","017","018","020","023"]){
+        await picker.selectOption("RCL-"+id);
+        assert.match(await queue.locator("#draft-number").innerText(),/Project answer only/);
+        assert.match(await current.innerText(),/Project ruling/);
+        assert.match(await current.locator(".draft").innerText(),/RB §/);
+    }
     await picker.selectOption("RCL-049");
     assert.match(await queue.locator("#draft-number").innerText(),/Discussed · Open/);
     assert.match(await current.innerText(),/Hong Kong/);

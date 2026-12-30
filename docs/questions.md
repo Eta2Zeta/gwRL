@@ -631,9 +631,10 @@ ordered as they are now, the land zone first
 
 ## Questions for the developers
 
-**Unsent.** Each link opens a position, the applicable text and the question.
+**Unsent drafts.** Each link opens a position, the applicable text and the question.
 The [offline reader](../game_content/rules/html/index.html#developer-questions)
-shows one at a time. [Table choices](../game_content/scenarios/world_1936/README.md#table-choices)
+shows one at a time. Earlier discussions and project rulings have their
+own groups. [Table choices](../game_content/scenarios/world_1936/README.md#table-choices)
 keep games moving while the rules are open.
 
 ### Starting map
@@ -743,14 +744,32 @@ The linked RCL records what was answered.
   on quiet moves (§9.1 p54), may it still sail in Combat Movement to provide
   the landing spot required by §9.3 p55? Must the fighter commit first?
 
+### Project answer only
+
+These rulings stand for this project. Each link opens a question for
+confirmation separately from the choice already made.
+
+- [Japan’s border with Soviet-held Mongolia](../game_content/rules/html/index.html#RCL-009)
+- [Dadao aid without a Home Country](../game_content/rules/html/index.html#RCL-010)
+- [Neutral units with nowhere to go](../game_content/rules/html/index.html#RCL-015)
+- [Attacking a patrol that let ships pass](../game_content/rules/html/index.html#RCL-017)
+- [An amphibious assault that cannot land](../game_content/rules/html/index.html#RCL-018)
+- [When the patrol decides to fight](../game_content/rules/html/index.html#RCL-020)
+- [A battle where neither side can fire or retreat](../game_content/rules/html/index.html#RCL-023)
+
+### Confirm part of an earlier answer
+
+These do not reopen the developer’s original ruling.
+
+- [RCL-019](../game_content/rules/html/index.html#RCL-019) — Does damage by side imply one railroad per border?
+- [RCL-055](../game_content/rules/html/index.html#RCL-055) — Will v4.4 let a continuing force avoid a submarine’s fire?
+- [RCL-059](../game_content/rules/html/index.html#RCL-059) — Did the rules author confirm that recalling a diplomat resets progress?
+
 ## Open elsewhere
 
 - [Already raised in Discord](../game_content/rules/html/index.html#RCL-049)
   separates open cases from [answers by players](../game_content/rules/html/index.html#RCL-080).
   Each entry links to the original discussion.
-- The owner settled [Dadao aid](../game_content/rules/clarifications.md#rcl-010-dadao-home-country-destination-for-japanese-lend-lease)
-  and [stranded neutral units](../game_content/rules/clarifications.md#rcl-015-neutral-relocation-with-no-friendly-destination)
-  for this project. Both still lack a developer answer.
 - **What is not built or not measured yet:**
   [open work](plans/japan_china_full_rules_plan.md#5-open-work) on the campaign
   and [known gaps](design/README.md#known-gaps) of the learning system.

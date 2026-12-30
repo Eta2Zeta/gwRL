@@ -42,7 +42,20 @@
       "section_ids": [
         "rb-10-5-2",
         "gw36_nrs_japan_v4_3-p001"
-      ]
+      ],
+      "draft": "Japan and the USSR are at peace without a non-aggression pact. Mongolia has aligned with the USSR (RB §4.7 p29). Soviet troops in Kerulen face Japanese troops in Western Manchuria. Can Japan start a one-round border clash there? RB §10.5.2 pp64–65 names Manchukuo and the USSR, but Japan p1 lists only Chita, Amur and Primorsky Krai.",
+      "map_views": {
+        "Kerulen beside Western Manchuria": [
+          "land_manchuria_western",
+          "land_mongolia_kerulen",
+          "land_usr_chita"
+        ],
+        "Japan’s listed targets": [
+          "land_usr_chita",
+          "land_usr_amur",
+          "land_usr_primorsky_krai"
+        ]
+      }
     },
     {
       "id": "RCL-010",
@@ -78,10 +91,11 @@
     },
     {
       "id": "RCL-015",
-      "body": "They are eliminated, with any units they carry. While some Friendly-possessed land zone exists they move to the nearest one, however far, as printed. This is the user’s ruling for now; no developer has answered.",
+      "body": "Non-participating units relocate to the nearest friendly land zone, however far away. If none exists, the project eliminates them and their cargo. The timing of a gift in China is a separate question.",
       "section_ids": [
         "rb-0-3"
-      ]
+      ],
+      "draft": "Under the Chinese Truce, CCP units share the KMT’s last land zone. Dadao captures it without being at war with the CCP. RB §0.3 p8 sends non-participants to the nearest friendly land zone. If the CCP has none, are its units eliminated? If the USSR captures the zone instead and can give it to the CCP under §10.10.1 p73, is the gift resolved before relocation?"
     },
     {
       "id": "RCL-016",
@@ -100,7 +114,15 @@
         "rb-9-3-1",
         "rb-9-4",
         "rb-10-8-1"
-      ]
+      ],
+      "draft": "A Japanese tactical bomber on Maritime Air Patrol in P16 lets an enemy destroyer enter without fighting. No attacking aircraft are present. Later in the same Combat Movement the destroyer declares an attack on the bomber. Does this count as a new combat move under RB §0.3 p8? Can the bomber now accept the battle or decline again (§§9.3.1 pp55–56 and 9.4 p57)?",
+      "map_views": {
+        "A patrol off Honshu": [
+          "sea_p15",
+          "sea_p16",
+          "land_jap_honshu"
+        ]
+      }
     },
     {
       "id": "RCL-018",
@@ -109,15 +131,34 @@
         "rb-10-8-1",
         "rb-10-4",
         "rb-10-8-3"
-      ]
+      ],
+      "draft": "A fleet enters P32 to land troops on Formosa. A destroyer scrambles from Formosa’s port to help a Japanese cruiser in P32 and survives the sea battle. RB §10.8.1 p70 requires the sea to be clear before troops land. Is the assault cancelled, and must the troops stay aboard? If two transports approach and one retreats to P41, can the other still land once P32 is clear (§§10.3 p62 and 10.4 p63)?",
+      "map_views": {
+        "Approaches to Formosa": [
+          "sea_p32",
+          "land_formosa",
+          "sea_p41"
+        ]
+      }
     },
     {
       "id": "RCL-019",
-      "body": "A border has at most one railroad, so none can be built where one exists, damaged or not, or is under construction; that is the user’s ruling. Each side of the border takes its own damage, up to 1 in normal terrain and 2 in difficult terrain. Damage on either side closes the railroad, and the nation that possesses that side’s land zone repairs it at 1 IPP a point.",
+      "body": "Each side of the border takes damage separately. Its possessor pays 1 IPP per point to repair it. Damage on either side closes the railroad. This project allows one line per border.",
       "section_ids": [
         "rb-13-2-8",
         "rb-10-6-2"
-      ]
+      ],
+      "confirmation": {
+        "title": "A second railroad across the same border",
+        "draft": "Japan’s railroad between Northern and Western Manchuria is damaged. RB §10.6.2 p67 applies bombing to all railroads on a border. Section 13.2.8 p98 covers building and repair. May Japan build a second line while the first is damaged, or is there just one line to repair? If two are allowed, can the new one be used while the first is still damaged?",
+        "scope": "The developer addressed damage by side. The number of lines is the outstanding point."
+      },
+      "map_views": {
+        "The printed line in Manchuria": [
+          "land_manchuria_northern",
+          "land_manchuria_western"
+        ]
+      }
     },
     {
       "id": "RCL-020",
@@ -126,7 +167,14 @@
         "rb-9-3-1",
         "rb-10-4",
         "rb-10-7"
-      ]
+      ],
+      "draft": "A Japanese patrol aircraft is the only defender in P16. Enemy ships already there attack it without aircraft. Japan has a destroyer in port at Honshu. Does the patrol decide whether to fight before the destroyer scrambles? If it declines, can the destroyer still scramble? RB §9.3.1 pp55–56 covers ships entering the zone. Sections 10.4 p63 and 10.7 p69 cover scrambling and aircraft on carriers.",
+      "map_views": {
+        "P16 and Honshu’s port": [
+          "sea_p16",
+          "land_jap_honshu"
+        ]
+      }
     },
     {
       "id": "RCL-022",
@@ -146,11 +194,19 @@
         "rb-10-3",
         "rb-10-8-3",
         "rb-1-7-7"
-      ]
+      ],
+      "draft": "Japan attacks Rehe by land from Korea and lands anti-aircraft artillery from P14. After the overland units retreat, only anti-aircraft artillery remains on each side. Neither side can fire (§13.1.4 p87). The landing force cannot retreat (§10.8.3 p71). Rehe is neither a city nor tundra. How does combat end under RB §§10.3 p62 and 10.5 p64, and who holds Rehe?",
+      "map_views": {
+        "Rehe on two fronts": [
+          "land_manchuria_rehe",
+          "land_korea",
+          "sea_p14"
+        ]
+      }
     },
     {
       "id": "RCL-024",
-      "body": "No, only the first of the two to attack it, by any means: overland, across a strait, from the sea, by air drop, with aircraft, by blitzing or by attrition. The first may add attacks of its own, and an aircraft supports only a battle of its own nation. Strategic bombing and rocket attacks do not count as attacks on the land zone here. The developer ruled so for Germany and Vichy, the user for Japan and Dadao.",
+      "body": "Germany and Vichy cannot both attack the same zone in one turn. The developer treated strategic bombing of a facility as a separate attack. The project applies the same restriction to Japan and Dadao. Clearing one sea zone and landing in a different land zone remains open.",
       "section_ids": [
         "rb-7-1",
         "rb-10-1"
@@ -189,7 +245,7 @@
     },
     {
       "id": "RCL-028",
-      "body": "No. The limit of RB 8.2 holds for both, although special abilities otherwise supersede the normal rules. Whether an advance that the limit blocks is lost or waits is not settled; players hold it lost.",
+      "body": "The rules author confirmed that neither bonus allows Stage III before July 1939. Players would forfeit an advance blocked by that date. The author did not settle that part.",
       "section_ids": [
         "rb-8-2",
         "rb-15-5",
@@ -362,7 +418,8 @@
         "Hong Kong": [
           "land_hong_kong"
         ]
-      }
+      },
+      "draft": "KMT airborne infantry recapture Hong Kong from Japan. RB §10.10.1 p73 returns it to its original Allied owner. Until the KMT evolves it cannot align with another nation (§14.3.1 p101), so its troops cannot share that land zone (§0.3 p8). If no friendly land or transport is within reach, is the attack forbidden, are the troops lost, or can they stay?"
     },
     {
       "id": "RCL-050",
@@ -402,10 +459,15 @@
     },
     {
       "id": "RCL-055",
-      "body": "Any of the attacker’s ships in the sea zone, also by Target Selection. The attacker cannot hold ships back as a continuing force, since submarines are not screened.",
+      "body": "The defending submarine may hit any of the attacker’s ships in that sea zone, including by Target Selection. In v4.3 the attacker cannot set ships aside as a continuing force against a submarine alone.",
       "section_ids": [
         "rb-10-7"
-      ]
+      ],
+      "confirmation": {
+        "title": "Submarines and the continuing force in v4.4",
+        "draft": "A patrol aircraft and a paired destroyer attack a defending submarine. A transport is in the same sea zone. The v4.3 clarification lets a submarine rolling 1 select that transport (RB §10.7 p68). Will v4.4 allow the attacker to keep the transport out of this battle as a continuing force (§9.4.2 p58), or is it still exposed?",
+        "scope": "The v4.3 ruling stands. This asks about the next edition."
+      }
     },
     {
       "id": "RCL-056",
@@ -432,10 +494,20 @@
     },
     {
       "id": "RCL-059",
-      "body": "Yes, all of them. A damaged Major Factory gives no roll, but the stages already reached stay, with their benefits.",
+      "body": "A recall cancels all stages with that nation. A damaged Major Factory still supports relationships and their benefits, but gives no new roll.",
       "section_ids": [
         "rb-8-8"
-      ]
+      ],
+      "confirmation": {
+        "title": "Diplomatic progress after a recall",
+        "draft": "Germany has reached diplomacy stage 2 in Ireland. It recalls its diplomat as in the example in RB §8.8 p53. Does a later attempt in Ireland start over at zero? Is it the same when losing a Major Factory forces the recall?",
+        "scope": "The review found no report of the promised follow-up with the rules author."
+      },
+      "map_views": {
+        "Ireland": [
+          "land_ireland"
+        ]
+      }
     },
     {
       "id": "RCL-060",
@@ -535,7 +607,7 @@
     },
     {
       "id": "RCL-072",
-      "body": "As intended, it goes back in the next Production Phase to the nation that built it, which places it in the Place Units Phase of that turn. v4.3 as written lets it wait on the build queue.",
+      "body": "The announced v4.4 change concerns undelivered aid when the recipient disappears. The sender gets the piece back next Production and places it that turn. Printed v4.3 keeps it queued. A delivered upgrade is a separate question.",
       "section_ids": [
         "rb-12-4"
       ]
@@ -580,14 +652,21 @@
         "rb-12-1",
         "gw36_nrs_kmt_v4_3-p003",
         "gw36_nrs_ccp_v4_3-p003"
-      ]
+      ],
+      "draft": "The KMT has held Kwangtung, a 2 IPP warlord territory, since its turn began. Does Decentralized Production (KMT p3) let it place two purchased Militia there? Kwangtung is Chinese Home Country but originally belonged to the Guangxi Clique (RB pp6, 30). Sections 12.1 p79 and 13.1.1 p83 normally limit placement in a non-original zone to one. Does the same answer apply to the CCP (CCP p3)?",
+      "map_views": {
+        "Kwangtung": [
+          "land_kwangtung"
+        ]
+      }
     },
     {
       "id": "RCL-078",
       "body": "Not settled. If they do, they may no longer take casualties only from patrol aircraft and Destroyers paired with them. Captain Napalm says that they do not; MadManDan, The Veteran and Shadow10ac say that they do.",
       "section_ids": [
         "rb-10-7"
-      ]
+      ],
+      "draft": "A cruiser attacks a destroyer and submarine. The submarine chooses to defend. Under RB §10.7 p68 a defending submarine may restrict hits against it to patrol aircraft and paired destroyers unless it initiated combat. Does choosing to defend count as initiating, so the cruiser could hit it? How does that differ from the submarine attacking a passing ship under §9.4 p57?"
     },
     {
       "id": "RCL-079",
@@ -595,11 +674,18 @@
       "section_ids": [
         "rb-5-1",
         "rb-10-5-3"
-      ]
+      ],
+      "draft": "Germany has had Advanced Artillery in Western Germany since its turn began. Can it declare war on neutral Belgium solely by firing an attrition attack across the border? RB §5.1 p35 requires land-unit combat movement. Section 10.5.3 p65 allows this attack without the artillery entering Belgium.",
+      "map_views": {
+        "The Belgian border": [
+          "land_ger_western_germany",
+          "land_neu_belgium"
+        ]
+      }
     },
     {
       "id": "RCL-080",
-      "body": "In the A23 example, the bombers can continue once the fighter is gone. The players apply the sea and air conditions separately. The example has no transport waiting to land. Must both groups turn back if the naval screen fails in that case?",
+      "body": "Players apply the sea and air conditions separately. A waiting unit cannot take part in the screening battle or carry out an airborne assault. The A23 example does not address a transport waiting alongside the bombers.",
       "section_ids": [
         "rb-9-4-2"
       ],
@@ -609,7 +695,8 @@
           "land_gbr_london",
           "land_gbr_southern_england"
         ]
-      }
+      },
+      "draft": "RB §9.4.2 p58 allows bombers to fly past a surviving destroyer in A23 once the defending fighter is gone. If both aircraft and transports are waiting, can the same screening force clear the way for both? Which units must be eliminated before each group can continue?"
     },
     {
       "id": "RCL-081",
@@ -617,14 +704,16 @@
       "section_ids": [
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p004"
-      ]
+      ],
+      "draft": "On the Soviet turn after Operation Barbarossa, Soviet troops attack one German-held land zone. Can Soviet bombers also raid a factory in a second German-held zone? Germany p4 limits Soviet attacks to one German-held land zone. Does attacking a facility count toward that limit (RB §10.6.2 p67)?"
     },
     {
       "id": "RCL-082",
       "body": "Not settled: Free France has no income steps to climb. The Veteran says yes; Silk, MadManDan and Davvyk Lysander say no.",
       "section_ids": [
         "rb-12-5"
-      ]
+      ],
+      "draft": "Free France is at peace with the sender of a lend-lease shipment and has no civil war with its recipient. May a Free French submarine interdict that shipment? RB §12.5 p81 requires Full Production in this situation, but Free France p1 gives income from its territories with no peacetime production track."
     },
     {
       "id": "RCL-083",
@@ -633,10 +722,13 @@
         "rb-13-2"
       ],
       "map_views": {
-        "Istanbul": [
-          "land_tur_istanbul"
+        "Istanbul’s two coasts": [
+          "land_tur_istanbul",
+          "sea_m7",
+          "sea_m10"
         ]
-      }
+      },
+      "draft": "Istanbul has a printed Major Port facing the Aegean and another facing the Black Sea. RB §13.2 p92 limits a city to one major naval facility. Are both usable as printed? If only one is allowed, does it serve both coasts?"
     },
     {
       "id": "RCL-084",
@@ -644,7 +736,8 @@
       "section_ids": [
         "gw36_nrs_usa_v4_3-p002",
         "rb-4-9"
-      ]
+      ],
+      "draft": "Both the CCP and KMT declared war on Japan first, and all warlords have already aligned. Japan now attacks a Chinese territory for the first time. Does the USA gain 5 IPP? USA p2 names a Japanese declaration on China. RB §4.9 p30 treats the attack as a declaration even though no Chinese faction is still at peace with Japan."
     },
     {
       "id": "RCL-085",
@@ -656,7 +749,8 @@
         "Gibraltar": [
           "land_gibraltar"
         ]
-      }
+      },
+      "draft": "A Free French destroyer is in port at Gibraltar. Vichy is at war with Free France and cannot attack Britain. Can Vichy aircraft bomb only the destroyer? RB §4.11.4 p34 permits attacks on Free French ships alongside other Allies at sea. Sections 10.6.4 p68 and 11.5 p78 place the target inside a British port."
     },
     {
       "id": "RCL-086",
@@ -664,19 +758,21 @@
       "section_ids": [
         "rb-12-5",
         "rb-9-4-5"
-      ]
+      ],
+      "draft": "Two German submarines interdict one British delivery in the same sea zone. Britain has one escort there. Does the escort roll once in total or twice, once against each submarine? RB §9.4.5 pp59–60 says one defensive roll. Section 12.5 p81 specifies one against each interdicting unit."
     },
     {
       "id": "RCL-087",
-      "body": "Yes, Alignment is permanent.",
+      "body": "Alignment continues after the war ends.",
       "section_ids": [
         "rb-4-6"
-      ]
+      ],
+      "draft": "Two Allied major powers become Aligned because both are at war with Germany (RB §4.6 p27). Germany surrenders and they have no other common enemy. Can they still share land zones and defend together?"
     },
     {
       "id": "RCL-088",
-      "draft": "Denmark has lost its last land zone but still has a ship. RB §5.7 p39 allows elimination of a nation that does not surrender when it no longer has land zones or units. Does Denmark stay in play until it loses its last ship too?",
-      "body": "No, only when it has neither land zones nor units. If Denmark is taken and its ship remains, Denmark is not eliminated.",
+      "draft": "Denmark has lost its last land zone but still has a ship. RB §5.7 p39 allows elimination of a nation that does not surrender when it no longer has land zones or units. Is losing the land enough to eliminate Denmark while the ship survives?",
+      "body": "Denmark remains in play until it has lost both its land and its units.",
       "section_ids": [
         "rb-5-7"
       ],
@@ -688,47 +784,73 @@
     },
     {
       "id": "RCL-089",
-      "body": "No, only the one attacked.",
+      "body": "Players align only the country the USSR attacks.",
       "section_ids": [
         "rb-4-7"
-      ]
+      ],
+      "draft": "The USSR attacks Central Romania outside the Soviet sphere and without a pact exception. Bulgaria and Hungary are untouched. Does RB §4.7 p28 align all three countries with Germany, or just Romania?",
+      "map_views": {
+        "The three listed countries": [
+          "land_rom_central_romania",
+          "land_hun_hungary",
+          "land_bulgaria"
+        ]
+      }
     },
     {
       "id": "RCL-090",
-      "body": "Nothing then. They are rolled for when the land zone they are in is captured (RB 12.6).",
+      "body": "Players leave the ships in port and roll for each one when its territory is captured (§12.6 p81).",
       "section_ids": [
         "rb-4-11-2",
         "rb-12-6"
-      ]
+      ],
+      "draft": "Germany captures Paris on its turn. A British ship is in a Normandy port. RB §4.11.2 p32 lets other Allied land units and aircraft leave France and rolls for French ships. Does the British ship also get to leave, or does it face capture under §12.6 p81 when Normandy passes to Germany?",
+      "map_views": {
+        "Paris and Normandy": [
+          "land_fra_paris",
+          "land_fra_normandy",
+          "sea_a22"
+        ]
+      }
     },
     {
       "id": "RCL-091",
-      "body": "No: upgrading a unit is not the same as buying one.",
+      "body": "The upgrade still costs 2 IPP. The players applied the discount only to purchases.",
       "section_ids": [
         "gw36_nrs_usa_v4_3-p005",
         "rb-15-8",
         "rb-8-4"
-      ]
+      ],
+      "draft": "The United States uses I Want You! in its first eligible Production Phase. Infantry-class units now cost 1 IPP less (USA p5). Does converting an existing Militia to Infantry cost 1 IPP, or the usual 2 IPP under RB §8.4 p51?"
     },
     {
       "id": "RCL-092",
       "draft": "A tactical bomber attacks ships from the port’s land zone, as allowed in the clarification to RB §10.6.4 p68. A defending fighter is at a base adjacent to the port’s sea zone. Can it scramble even though the bomber never entered that sea zone, or may only fighters in the port’s land zone defend?",
-      "body": "No, only when it is attacked from the sea zone. Fighters already in the port’s land zone may always defend.",
+      "body": "Players allow scrambles only against attacks from the sea. Fighters already in the port’s land zone may defend either approach.",
       "section_ids": [
         "rb-10-6-4"
       ]
     },
     {
       "id": "RCL-093",
-      "body": "Yes, at once.",
+      "body": "The hit costs one movement point immediately. The battleship stops in A23.",
       "section_ids": [
         "rb-13-2-7",
         "rb-13-1-6"
-      ]
+      ],
+      "draft": "An undamaged battleship with two movement points remaining sails from A22 into A23 and takes a hit from Coastal Artillery in Picardy. May it still sail on to A11 if nothing else blocks it? RB §13.1.6 p90 reduces movement by one for damage. Does the loss take effect during this same crossing (§13.2.7 p98)?",
+      "map_views": {
+        "Leaving the Channel": [
+          "sea_a22",
+          "sea_a23",
+          "sea_a11",
+          "land_fra_picardy"
+        ]
+      }
     },
     {
       "id": "RCL-094",
-      "body": "No, as a port taken that turn could not be used either. Shadow10ac reads the text the other way, but thinks that this is the intent.",
+      "body": "Players require Allied possession of Burma from the start of the turn. The printed route condition does not give a time.",
       "section_ids": [
         "rb-1-12",
         "rb-1-11"
@@ -738,24 +860,27 @@
           "land_burma",
           "land_china_yunnan"
         ]
-      }
+      },
+      "draft": "The KMT holds Yunnan and is at war with Japan. All conditions for the Burma Road are met except that Burma had been lost. The Allies retake Burma this turn. Can they use the road immediately under RB §1.12 p17, or must they hold Burma from turn start as for ordinary supply routes (§1.11 p16)?"
     },
     {
       "id": "RCL-095",
-      "body": "No, only in the first.",
+      "body": "Players apply the bonuses only during the first sequence.",
       "section_ids": [
         "rb-15-1",
         "gw36_nrs_germany_v4_3_iron_cross_version-p004",
         "gw36_nrs_germany_v4_3_iron_cross_version-p003"
-      ]
+      ],
+      "draft": "Before July 1941 Germany uses Blitzkrieg and declares war on the USSR in the same turn. Does the second sequence of attacks also receive the Operation Barbarossa modifiers? Germany p3 gives two combat sequences. Page 4 refers to the subsequent German Combat Phase."
     },
     {
       "id": "RCL-096",
-      "body": "Yes, for the whole Player Turn, if it took part in the Surprise Attack.",
+      "body": "Players let participating Japanese carrier aircraft keep the bonus on the return flight.",
       "section_ids": [
         "gw36_nrs_japan_v4_3-p004",
         "rb-15-4"
-      ]
+      ],
+      "draft": "A carrier fighter with four movement points flies two spaces to Japan’s Surprise Attack. Its only landing spot after combat is now three spaces away. Can it reach it? Japan p4 gives one extra movement point to reach the target. Can any remaining range from that bonus be used for the return flight (RB §§9.3 p55 and 10.10 p73)?"
     },
     {
       "id": "RCL-097",
@@ -782,7 +907,7 @@
     },
     {
       "id": "RCL-100",
-      "body": "No, only when the land zone has been captured. Bombing damages a facility; “destroyed” in RB 10.4 refers to a Heavy Fleet Carrier with Radar. Ships that return to a damaged port stay there until it is repaired.",
+      "body": "A bombed facility is damaged and can receive returning units. Ships then stay until it is repaired. A captured land zone or a sunk carrier cannot receive them. The developer did not settle when aircraft return.",
       "section_ids": [
         "rb-10-4",
         "rb-11-5"
@@ -887,7 +1012,14 @@
       "section_ids": [
         "rb-10-6-4",
         "rb-9-3"
-      ]
+      ],
+      "draft": "An attacker reaches P14 to strike ships in Nanking’s port. A defending fighter is on Maritime Air Patrol in P14. Must the attacker clear that fighter first, fight it in the port attack, or ignore it? RB §9.3 p55 blocks overflight past enemy fighters. Section 10.6.4 p68 names ships, local fighters and scramblers as defenders.",
+      "map_views": {
+        "A port strike from P14": [
+          "sea_p14",
+          "land_china_nanking"
+        ]
+      }
     },
     {
       "id": "RCL-113",
@@ -908,7 +1040,7 @@
     },
     {
       "id": "RCL-115",
-      "body": "No, as intended, and v4.4 is to say so; v4.3 as written does not forbid it. Carriers that move to give attacking aircraft a landing spot are to stay an exception, whose wording is not settled.",
+      "body": "Printed v4.3 allows moves without a possible battle or declaration of war. The proposed v4.4 change restricts them. Carriers moving to recover attackers were raised as an exception, with timing still open.",
       "section_ids": [
         "rb-9-1",
         "rb-9-2"

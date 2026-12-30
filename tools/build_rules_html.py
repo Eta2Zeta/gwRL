@@ -18,6 +18,7 @@ import base64
 import mimetypes
 import html
 import json
+import math
 import os
 import re
 from collections import defaultdict
@@ -132,7 +133,12 @@ def map_views(views, board, places, nodes):
         left = min(max(0, (max(xs) + min(xs) - w) // 2), board["width"] - w)
         top = min(max(0, (max(ys) + min(ys) - h) // 2), board["height"] - h)
         lines, markers, labels = [], [], []
-        radius = max(6, round(w * .028))
+        points = [places[z] for z in zones]
+        margin = min(min(x - left, left + w - x, y - top, top + h - y) for x, y in points)
+        spacing = min((math.dist(p, q) for i, p in enumerate(points) for q in points[:i]), default=w)
+        radius = min(max(6, round(w * .028)), int(margin * .9), int(spacing * .42))
+        if radius * 320 / max(w, h) < 5:
+            raise ValueError(f"{label} needs a closer map view for readable markers")
         for i, zone in enumerate(zones, 1):
             x, y = places[zone]
             path = "".join("M" + " ".join(map(str, p)) + "Z" for p in board["zones"][zone])
@@ -175,47 +181,50 @@ def developer_questions(entries, notes, output):
     def discussions(category):
         return [(k, k) for k, v in entries.items() if k not in pending and v["category"] == category]
 
-    adopted = [(k, k) for k, _ in discussions("project") if "**The question for the developers.**" in bodies[k]]
-    cards, groups = [], []
+    confirmations = [(k, k) for k, note in notes.items() if "confirmation" in note]
+    linked = re.findall(r"\(\.\./game_content/rules/html/index\.html#(RCL-\d+)\)", questions)
+    if sorted(linked) != sorted(k for k, _ in discussions("project") + confirmations):
+        raise ValueError("Link each project ruling and confirmation once from the developer list")
+    cards, groups, seen = [], [], set()
     for status, rows in [("Unsent", queue), ("Unsent follow-ups", [(q, f[0]) for q, f in later.items()]),
-                         ("Project answer only", adopted), ("Discussed · Open", discussions("unresolved")),
+                         ("Project answer only", discussions("project")), ("Confirm an earlier answer", confirmations),
+                         ("Discussed · Open", discussions("unresolved")),
                          ("Players answered", discussions("players"))]:
         options = []
         for qid, issue in rows:
+            if qid in seen:
+                raise ValueError(f"{qid} appears in more than one question group")
+            seen.add(qid)
             entry = entries[issue]
             note = notes[issue]
             body = bodies[issue]
             title = entry["title"]
+            entry.setdefault("drafts", []).append(qid)
             if qid in later:
                 _, title, draft = later[qid]
-                entry["qid"] = qid
             elif issue in pending:
                 match = re.search(r"\*\*Question:\*\* (.*?)\n\n\*\*Sources:\*\*", body, re.DOTALL)
                 if entry["category"] != "unresolved" or not match:
                     raise ValueError(f"{issue} needs an open question followed by its sources")
                 draft = match[1]
-                entry["qid"] = qid
-            elif "draft" in note:
-                draft = note["draft"]
-            elif entry["category"] == "project":
-                draft = body.split("**The question for the developers.** ", 1)[1].split("\n\n")[0]
+            elif "confirmation" in note:
+                title, draft = note["confirmation"]["title"], note["confirmation"]["draft"]
             else:
-                case = re.search(r"\*\*Question:\*\* (.*?)\n\n", body, re.DOTALL)[1]
-                source = re.split(r";\s+\[RCL-", re.search(r"\*\*Sources:\*\* (.*?)\n\n", body, re.DOTALL)[1])[0]
-                draft = case[0].upper() + case[1:] + "\n\n" + source.rstrip(".") + "."
-                draft = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", draft).replace("; ", " · ")
-            if re.search(r"\b(?:Q|RCL)-\d+|\]\(|https?://", draft) or "?" not in draft:
-                raise ValueError(f"{qid} needs a self-contained developer question")
+                draft = note.get("draft", "")
+            if re.search(r"\b(?:Q|RCL)-\d+|\]\(|https?://", draft) or "?" not in draft or not re.search(r"\bpp?\d", draft):
+                raise ValueError(f"{qid} needs a self-contained question and a page reference")
             paragraphs = "".join(f"<p>{esc(clean(p))}</p>" for p in draft.split("\n\n"))
             reference = qid if qid in later else issue
             defaults = "".join(f'<li>{esc(r["label"])} · <b>{esc(r["options"][r["default"]])}</b></li>'
                                for r in settings.values() if r["source"] == reference or r.get("follow_up") == reference)
             answer = ""
             if qid in later:
-                answer = '<p class="player-answer">The linked ruling covers the earlier question. This follow-up is open.</p>'
+                answer = f'<p class="player-answer"><b>Earlier discussion</b> · {esc(note["body"])}</p>'
+            elif "confirmation" in note:
+                answer = f'<p class="player-answer"><b>Earlier answer</b> · {esc(note["body"])}</p><p>{esc(note["confirmation"]["scope"])}</p>'
             if defaults:
                 answer += f'<div class="table-answer"><strong>World table default</strong><ul>{defaults}</ul></div>'
-            elif entry["category"] == "unresolved":
+            elif qid in later or entry["category"] == "unresolved":
                 raise ValueError(f"{issue} has no world table setting")
             if qid not in later and entry["category"] == "players":
                 answer = f'<p class="player-answer"><b>Player interpretation</b> · {esc(note["body"])}</p>' + answer
@@ -234,7 +243,8 @@ def developer_questions(entries, notes, output):
         return ""
     return f'''<details id="developer-questions" data-board="{file_link(board["source"], output)}"
       data-width="{board["width"]}" data-height="{board["height"]}">
-      <summary>Questions for the developers <span>{len(queue) + len(later)} unsent</span></summary>
+      <summary>Questions for the developers <span>{len(queue) + len(later)} unsent · {len(cards)} total</span></summary>
+      <input id="question-search" type="search" placeholder="Find a topic, place or number" aria-label="Find a developer question">
       <div class="question-picker"><select aria-label="Choose a question">{"".join(groups)}</select>
         <button type="button" class="quiet-button" id="previous-question">Previous</button>
         <button type="button" class="quiet-button" id="next-question">Next</button></div>
@@ -250,8 +260,8 @@ def annotation_html(note, entry, instance, output):
     title, source = (text[0].upper() + text[1:] for text in (entry["title"], entry["source"]))
     source = re.sub(r"\[([^\]]+)\]\((https://[^)]+)\)", rf'<a href="\2" {outside}>\1 <span aria-hidden="true">↗</span></a>', esc(source))
     paragraphs = "".join(f"<p>{esc(p)}</p>" for p in note["body"].split("\n\n"))
-    if "qid" in entry:
-        source += f' <a href="#{entry["qid"]}">Read {entry["qid"]}</a>'
+    for qid in entry.get("drafts", []):
+        source += f' <a href="#{qid}">Read {qid}</a>'
     return f'''<aside class="annotation {category}" id="note-{esc(note['id'])}-{instance}" data-category="{category}" data-note-id="{esc(note['id'])}" aria-label="{label}: {esc(note['id'])}">
       <div class="annotation-kicker"><span class="note-symbol" aria-hidden="true">{icon}</span>{label}<span class="annotation-id">{esc(note["id"])}</span></div>
       <h3>{esc(title)}</h3><p class="annotation-question">{esc(entry["question"])}</p>{paragraphs}

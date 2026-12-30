@@ -90,6 +90,9 @@
   });
   document.getElementById('scrim').addEventListener('click', closeNav);
   const queue = document.getElementById('developer-questions');
+  const lookup = document.getElementById('question-search');
+  const picker = queue?.querySelector('select');
+  const cards = queue ? all('.question-card', queue) : [];
   function bindMap(panel) {
     const maps = all('.question-map', panel);
     const picker = panel.querySelector('select');
@@ -132,24 +135,44 @@
     if (picker) picker.onchange = draw;
   }
   function showQuestion(index, updateHash = true) {
-    const picker = queue.querySelector('select');
-    const cards = all('.question-card', queue);
     picker.selectedIndex = index;
-    cards.forEach((card, i) => { card.hidden = i !== index; });
-    const card = cards[index];
-    const group = picker.options[index].parentElement;
-    const position = all('option', group).indexOf(picker.options[index]) + 1;
-    document.getElementById('draft-number').textContent =
-      group.label + ' · ' + position + ' of ' + group.childElementCount + ' · ' +
-      (card.id === card.dataset.issue ? card.id : card.id + ' / ' + card.dataset.issue);
-    document.getElementById('previous-question').disabled = index === 0;
-    document.getElementById('next-question').disabled = index === cards.length - 1;
+    const card = index < 0 ? null : document.getElementById(picker.value);
+    cards.forEach(item => { item.hidden = item !== card; });
+    const label = document.getElementById('draft-number');
+    document.getElementById('previous-question').disabled = index <= 0;
+    document.getElementById('next-question').disabled = index < 0 || index === picker.options.length - 1;
     document.getElementById('copy-status').textContent = '';
+    document.getElementById('copy-question').hidden = !card;
+    picker.disabled = !card;
+    if (!card) {
+      label.textContent = 'No matching questions. Clear the search to see all cases.';
+      return;
+    }
+    const group = picker.options[index].parentElement;
+    label.textContent =
+      group.label + ' · ' + (index+1) + ' of ' + picker.options.length + ' · ' +
+      (card.id === card.dataset.issue ? card.id : card.id + ' / ' + card.dataset.issue);
     if (updateHash) history.replaceState(null, '', '#' + card.id);
   }
   if (queue) {
     all('.map-example', queue).forEach(bindMap);
-    const picker = queue.querySelector('select');
+    const original = picker.cloneNode(true);
+    const terms = new Map(cards.map(card => [card.id,
+      normalize([card.id, card.dataset.issue, ...all('h3,.draft p,.map-key span,.table-answer,.player-answer', card)
+        .map(node => node.textContent)].join(' '))]));
+    lookup.oninput = () => {
+      const current = picker.value || location.hash.slice(1);
+      const words = normalize(lookup.value).split(' ').filter(Boolean);
+      const list = original.cloneNode(true);
+      for (const option of all('option', list))
+        if (!words.every(word => terms.get(option.value).includes(word))) option.remove();
+      picker.replaceChildren(...all('optgroup', list).filter(group => group.childElementCount));
+      picker.value = current;
+      showQuestion(picker.selectedIndex >= 0 ? picker.selectedIndex : picker.options.length ? 0 : -1);
+    };
+    lookup.onkeydown = event => {
+      if (event.key === 'Escape') { lookup.value = ''; lookup.oninput(); }
+    };
     picker.addEventListener('change', () => showQuestion(picker.selectedIndex));
     document.getElementById('previous-question').onclick = () => showQuestion(picker.selectedIndex - 1);
     document.getElementById('next-question').onclick = () => showQuestion(picker.selectedIndex + 1);
@@ -180,7 +203,11 @@
     if (!target) return;
     if (queue && (target === queue || target.matches('.question-card'))) {
       queue.open = true;
-      if (target !== queue) showQuestion(all('.question-card', queue).indexOf(target), false);
+      if (target !== queue) {
+        picker.value = target.id;
+        if (picker.selectedIndex < 0) { lookup.value = ''; lookup.oninput(); }
+        showQuestion(picker.selectedIndex, false);
+      }
       queue.scrollIntoView({behavior:'instant'});
       return;
     }
