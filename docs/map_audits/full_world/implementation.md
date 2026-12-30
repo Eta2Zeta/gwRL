@@ -25,6 +25,22 @@ eight passages, four exceptional routes and the Queensland landing restrictions.
 [Japan–China campaign](../../../game_content/scenarios/japan_china_1936/README.md)
 uses a closed selection of these zones and connections.
 
+## Tile outlines
+
+[Outlines](../../../game_content/maps/gw36_outlines.json) use the same zone IDs and
+upper-left pixel origin as the [focus points](../../../game_content/scenarios/world_1936/positions.json).
+Each zone has one or more closed rings of alternating x and y coordinates. The
+last vertex connects back to the first. Use even-odd fill for island groups,
+city cutouts and separated waters like A24. The file identifies the local
+9900 × 4888 board by its SHA-256 digest.
+
+The traces follow the printed strokes, city arcs, coastlines and shaded
+island groups. Borders under symbols and terrain shading are estimates.
+Update both sides of a shared segment together. The
+[outline checks](../../../tests/world_outlines.test.mjs) compare them with
+the graph, accounting for the map seam, narrow crossings and canals.
+Movement, sea access and control always come from the engine.
+
 ## Finding the evidence
 
 The [field records](../../../game_content/maps/gw36_manual_map_review.json)

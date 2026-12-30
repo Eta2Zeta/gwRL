@@ -41,6 +41,8 @@ closed-campaign Dadao controller ruling. The
 - `gw36_nation_home_country.json` maps nations to their home-country land zones.
 - `gw36map_full.png` is the primary full-map image.
 - `gw36map_double.png` places two copies side by side for inspecting map-edge connections.
+- [Tile outlines](maps/gw36_outlines.json) trace the playable areas on the full image.
+  [How to read the coordinates](../docs/map_audits/full_world/implementation.md#tile-outlines).
 
 The world map now uses schema 2 with **539 nodes**, a canonical physical-facility
 registry, 18 convoy lines, passages, exceptional routes, crossing records
