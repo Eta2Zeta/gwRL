@@ -1,6 +1,7 @@
 // Line-delimited JSON between the local room server and a single world game.
 // Clients may select a menu entry. Dice, private state and checkpoints stay here.
 #include "game/world.hpp"
+#include "game/air.hpp"
 #include "game/world_battle.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/naval.hpp"
@@ -36,6 +37,59 @@ V allowances(const State& s) {
     const auto n=s.currentNation();
     const auto used=s.nations.at(n).turnFlags.value(mark::strategic_naval_used);
     return O{{"rail",rail},{"naval",num(std::max(0,strategicNavalCapacity(s,n)-used))}};
+}
+
+// Reasons for a missing End phase button. Reuse the engine menu and
+// aircraft checks so the browser never has to reconstruct legality.
+V requiredWork(const Engine& game) {
+    const auto& s=game.state();
+    A issues;
+    if (s.terminal || !s.decisions.empty()) return issues;
+    const auto options=game.legalActionMenu();
+    const auto has=[&](const Id& kind){
+        return std::any_of(options->begin(),options->end(),[&](const Action& a){return a.kind==kind;});
+    };
+    if (has("end_phase")) return issues;
+    auto report=[&](const Id& reason,const Id& piece=Id{}){
+        O item{{"reason",reason}};
+        if (!piece.empty())item["unit"]=piece;
+        issues.emplace_back(std::move(item));
+    };
+    const auto phase=s.clock.phase;
+    if (phase==Phase::Production && has("economy_finish_research"))report("research");
+    if (phase==Phase::PlaceUnits) {
+        if (has("economy_place") || has("economy_request_rail"))report("place");
+        if (has("economy_lease_deliver") || has("economy_lease_place") || has("world_red_aid"))report("aid");
+        if (has("naval_roll_capture")) report("captures");
+        if (has("world_send_expedition")) report("expedition");
+    }
+    if (phase==Phase::Combat) {
+        if (!s.battles.empty())report("battles");
+        if (has("world_resolve_convoy"))report("convoys");
+    }
+    if (phase==Phase::CombatMovement || phase==Phase::NonCombatMovement || phase==Phase::Combat) {
+        const bool nonCombat=phase==Phase::NonCombatMovement;
+        std::vector<Id> patrols;
+        for (const auto& [id,u]:s.units) {
+            if (!movementController(s,u.owner))continue;
+            if (phase==Phase::Combat) {
+                if (u.turnFlags.value(mark::air_screening_ready) || u.turnFlags.value(mark::air_screening_wait))
+                    report("screen",id);
+                continue;
+            }
+            if (nonCombat && u.carriedBy && u.type==knownUnitTypes(s).militia)report("militia",id);
+            if (nonCombat && (u.turnFlags.value(mark::must_withdraw_from_chinese_gift) ||
+                (!u.carriedBy && text(s,"liberation:"+id)==zoneName(s,u.zone) && !friendlyLand(s,u.owner,u.zone))))
+                report("withdraw",id);
+            if (isAircraft(s,u) && u.turnFlags.value(mark::air_in_flight) &&
+                (nonCombat || !u.commitments.contains(mark::air_combat))) report("flight",id);
+            if (nonCombat && onMaritimeAirPatrol(s,u))patrols.push_back(id);
+        }
+        if (phase==Phase::CombatMovement && !airLandingPlanAvailable(s))
+            for (const auto& id:strandedAircraft(s))report("deck",id);
+        if (!patrols.empty() && !airLandingPlanAvailable(s,patrols))report("patrol");
+    }
+    return issues;
 }
 
 V snapshot(const Engine& e) {
@@ -151,6 +205,7 @@ V snapshot(const Engine& e) {
         }
         builds[id]=std::move(row);
     }
+    result["required"]=requiredWork(e);
     result["world"]=s.world;
     result["highResearch"]=option(s,"research").asString()=="high";
     result["kamikaze"]=O{{"remaining",num(kamikazeAvailable(s))},{"spent",num(get(s,"kamikaze_total"))},
@@ -350,6 +405,32 @@ std::uint64_t seedOf(const V& input) {
     return n;
 }
 
+// Show one route on the current board, before choosing a specific order
+// or resolving interdiction. This query is read-only on the live position.
+V trace(const State& s,const V& input) {
+    const auto country=nationNumber(s,input.require("nation").asString());
+    const auto place=zoneNumber(s,input.require("zone").asString());
+    const bool land=s.territories.contains(place);
+    const auto supply=supplyRoute(s,country,place);
+    O report{{"connected",supply.connected},{"cut",!land && navalSupplyCut(s,country,place)},
+             {"blocked",!land && seaBlockaded(s,country,place)}};
+    A path,ports;
+    for(auto step:supply.zones)path.emplace_back(zoneName(s,step));
+    for(const auto& id:supply.facilities)ports.emplace_back(id);
+    report["path"]=std::move(path);
+    report["ports"]=std::move(ports);
+    if (land) {
+        report["home"]=nationFaction(s,country).homeZones.contains(place);
+        report["held"]=heldSinceTurnStart(s,country,place);
+        const auto& geography=s.definition->geography.require("rail_geography");
+        const auto& name=zoneName(s,place);
+        const auto* status=geography.require("unassigned").find(name);
+        if (geography.require("memberships").require(name).isString() ||
+            (status && status->require("status").asString()!="not_applicable"))report["region"]=railRegion(s,place);
+    }
+    return report;
+}
+
 // Stop at the next chance node or response. Never reveal a die face, a
 // proposed response menu, a private key or any part of the random stream.
 V preview(const State& before,const State& after) {
@@ -406,6 +487,10 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
         return result;
     }
     if (op=="read") return response(*current,{});
+    if (op=="supply") {
+        if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale supply query");
+        return trace(current->state(),input);
+    }
     if (op!="select" && op!="preview") throw std::runtime_error("Unknown command");
     if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale order");
     const auto interrupts=input.require("interrupt").asBool();

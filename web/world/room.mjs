@@ -325,6 +325,18 @@ export class Room {
         return {seat,action};
     }
 
+    async supply(auth,{revision,nation,zone}) {
+        requireThat(this.authenticate(auth)!==null,401,"Session expired.");
+        requireThat(this.position && revision===this.revision,409,"Position changed. Check supply again.");
+        const {snapshot}=this.position;
+        const country=snapshot.nations[nation];
+        requireThat(typeof nation==="string" && Object.hasOwn(snapshot.nations,nation) &&
+            !country.surrendered && !country.incorporated && typeof zone==="string" &&
+            Object.hasOwn(actionMeta.zones,zone),400,"Choose an active nation and a zone.");
+        if (this.engine.dead)await this.recover();
+        return this.engine.request({op:"supply",key:snapshot.key,nation,zone});
+    }
+
     async preview(auth,params) {
         const {action}=this.choice(auth,params);
         if(this.engine.dead)await this.recover();

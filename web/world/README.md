@@ -54,8 +54,12 @@ the world graph.
 
 ## Playing
 
-Select a zone, search by name or sea number with **/**, or select a unit stack
-to see its orders. Select a green destination to review a move or compare
+Search by name or sea number with **/**. Select a zone to inspect
+connections, units and facilities. **Trace supply** draws a path for the
+chosen nation. Select a numbered stop to follow it. The **Orders** panel
+lists unfinished tasks when you cannot end the phase.
+
+Select a unit stack to see its orders. Select a green destination to review a move or compare
 routes. The map wraps east to west. Hover over an order to preview
 its route. Select it to see details, then confirm. Before an attack,
 check which wars start immediately, who pays and which income rolls

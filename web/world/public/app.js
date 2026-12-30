@@ -558,6 +558,41 @@ function orderFilters(){
         Object.keys(countries).length>1?select({"":"All nations",...countries},payer,v=>{payer=v;renderOrders();$("pane").scrollTop=0;},"Order nation"):null);
     empty($("filters"),row,search);
 }
+const tasks={
+    place:"Place completed purchases and upgrades.",
+    aid:"Finish the available lend-lease deliveries.",
+    captures:"Roll for ships in captured ports.",
+    expedition:"Send the expedition.",
+    battles:"Resolve the remaining battles.",
+    convoys:"Resolve the remaining convoy raids.",
+    screen:"Finish the flight after screening.",
+    withdraw:"Leave the transferred territory.",
+    militia:"Unload militia in their home country.",
+    flight:"Land the aircraft or complete its mission.",
+    deck:"Find room for all aircraft. A carrier may need to move.",
+    patrol:"Move a carrier so all patrol aircraft can land.",
+};
+function phaseIssues(){
+    const issues=snap.required?.filter(w=>tasks[w.reason])||[];
+    if (!issues.length || snap.prompt || record.actingSeat!==record.seat)return null;
+    const box=el("div","obligations",el("b","","Before ending this phase"));
+    for(const key of new Set(issues.map(i=>i.reason))){
+        const rows=issues.filter(w=>w.reason===key && w.unit);
+        const groups=new Map();
+        for(const r of rows){
+            const u=snap.units[r.unit];
+            const title=piece(u.type)+" · "+zone(u.zone);
+            if(!groups.has(title))groups.set(title,[]);
+            groups.get(title).push(r.unit);
+        }
+        box.append(el("p","",tasks[key]));
+        for (const [name,ids] of groups){
+            const k=snap.units[ids[0]].zone;
+            box.append(button((ids.length>1?ids.length+" × ":"")+name,()=>{board.center(k);inspect(k,false);},"quiet"));
+        }
+    }
+    return box;
+}
 function renderOrders(){
     const pane=$("pane");
     const visible=orders.filter(order=>{
@@ -573,6 +608,8 @@ function renderOrders(){
     empty(pane);
     const b=snap.battles[snap.decisionBattle];
     if(b)pane.append(combatSummary(b));
+    const required=phaseIssues();
+    if(required)pane.append(required);
     if(snap.phase==="production" && !snap.prompt && !snap.terminal && record.actingSeat===record.seat){
         const available=Object.entries(snap.nations).filter(([k,n])=>n.research!=null && record.config.seats[k]===record.seat);
         const special=orders.some(o=>o.action.kind==="world_research") && snap.world.extra_research;
@@ -849,6 +886,44 @@ async function submit(order,revision,control,quantity) {
 }
 
 
+function supplyPanel(k,stacks) {
+    const available=Object.keys(snap.nations).filter(n=>!snap.nations[n].surrendered && !snap.nations[n].incorporated);
+    const first=[snap.land[k]?.owner,...Array.from(stacks.values(),s=>s.u.owner),snap.turn].find(n=>available.includes(n));
+    const options=Object.fromEntries(available.sort((a,b)=>nationName(a).localeCompare(nationName(b))).map(n=>[n,nationName(n)]));
+    const output=el("div","supplyResult");
+    const chooser=select(options,first||available[0],()=>trace(),"Supply nation");
+    const panel=details("Trace supply",label("Supply for",chooser),output);
+    let version=0;
+    const trace=async()=>{
+        const nation=chooser.value,seq=++version;
+        empty(output,small("Checking supply…"));
+        board.preview([]);
+        try {
+            const info=await api("supply",{revision:record.revision,nation,zone:k});
+            if(!panel.isConnected || !panel.open || seq!==version)return;
+            const status=info.blocked?"Blockaded":info.cut?"Supply interdicted":
+                info.connected?(info.home?"Supplied at home":"Supply path found"):"No supply path";
+            const path=info.path;
+            const result=el("b",info.connected&&!info.cut?"online":"",status);
+            const hint=info.connected?"One path from home before any new interdiction. Aid and placement have their own requirements.":
+                info.held===false?"This nation has not held this zone or had friendly control here since turn start.":
+                "Check rail damage, river access, friendly ports, blockades and range.";
+            const jumps=el("div","tokens",...path.map((id,i)=>
+                button((i+1)+" · "+zone(id),()=>{board.center(id);board.preview(path);})
+            ));
+            const ports=info.ports.map(id=>snap.facilities[id]).filter(Boolean);
+            empty(output,result,info.region?line("Rail region",info.region==="none"?"No strategic rail":railName(info.region)):null,
+                path.length>1?jumps:null,
+                ports.length?small("Via "+ports.map(p=>piece(p.type)+" in "+zone(p.zone)).join(", ")):null,
+                small(hint));
+            if(path.length>1)board.preview(path);
+        }catch(e){if(seq===version)empty(output,small(e.message));}
+    };
+    panel.ontoggle=()=>{if(panel.open)trace();else if(panel.isConnected)board.preview([]);};
+    panel.className="box supply";
+    return panel;
+}
+
 function zonePane(){
     const pane=$("pane");
     if (!selected){
@@ -873,6 +948,7 @@ function zonePane(){
         if(!stacks.has(group))stacks.set(group,{u,ids:[]});
         stacks.get(group).ids.push(id);
     }
+    pane.append(supplyPanel(k,stacks));
     if(stacks.size)pane.append(el("h3","","Forces"));
     for(const {u,ids} of stacks.values()){
         const row=button("",()=>showOrders(k,ids),"stack");
@@ -1185,7 +1261,7 @@ function controls(){
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
-        el("p","","Select a zone to inspect its pieces and borders. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
+        el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. "+
             (record.config.quickCombat?"The table also resolves forced combat steps. ":"")+

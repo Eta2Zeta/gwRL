@@ -163,6 +163,16 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
+    await find.fill("Konigsberg");await find.press("Enter");
+    await a.locator(".supply summary").click();
+    const result=a.locator(".supplyResult");
+    await result.getByText("Supply path found").waitFor();
+    assert.equal(await result.locator("button").count(),3);
+    await result.locator("button").nth(1).click();
+    assert.match(await result.innerText(),/A12/);
+    await photo(a,"supply");
+    await a.getByLabel("Supply nation").selectOption("usa");
+    await result.getByText("No supply path").waitFor();
     await find.fill("Eastern Germany");await find.press("Enter");
     await a.waitForSelector(".zoneName");
     await photo(a,"sector");

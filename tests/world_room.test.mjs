@@ -169,6 +169,32 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal(view.data.actingSeat,1);
     assert.deepEqual(view.data.snapshot.world.player_seats,distribution(4));
     assert.equal(view.data.config.settings.australia,"separate");
+    const supply=(nation,zone,revision=1,key=first)=>call(local,"/api/supply",key,{nation,zone,revision},playerRoute);
+    assert.equal((await supply("germany","sea_a12",1,null)).status,401);
+    assert.equal((await supply("germany","land_iraq")).status,400);
+    assert.equal((await supply("vichy","sea_m1")).status,400);
+    assert.equal((await supply("constructor","sea_i5")).status,400);
+    assert.equal((await supply("germany","sea_a12",2)).status,409);
+    const route=await supply("great_britain","land_lower_egypt");
+    assert.equal(route.status,200);
+    assert(route.data.connected && route.data.held);
+    assert.equal(route.data.path.at(-2),"sea_m8");
+    assert.equal(route.data.ports.at(-1),"facility_lower_egypt_major_dockyard");
+    const gulf=await supply("germany","land_ger_konigsberg");
+    assert.deepEqual(gulf.data.path,["land_ger_eastern_germany","sea_a12","land_ger_konigsberg"]);
+    assert.equal((await supply("germany","land_usa_washington_dc")).data.connected,false);
+    assert.equal((await supply("anzac","land_aus_sydney")).data.region,"separate");
+    assert.equal(app.room.revision,1);
+    assert.equal(app.room.journal().length,0);
+    for (const zone of Object.keys(meta.zones)) {
+        const nation=view.data.snapshot.land[zone]?.owner ||
+            Object.values(view.data.snapshot.units).find(u=>u.zone===zone)?.owner || "japan";
+        const route=await app.room.supply(first,{revision:1,nation,zone});
+        assert.equal(route.connected,!!route.path.length);
+        if(route.connected)assert.equal(route.path.at(-1),zone);
+        assert(route.path.every(id=>meta.zones[id]));
+        assert(route.ports.every(id=>view.data.snapshot.facilities[id]));
+    }
     assert.equal(view.data.config.settings.istanbul,"one");
     assert(!view.data.snapshot.facilities.facility_istanbul_major_port_black_sea);
     assert.equal(view.data.snapshot.turn,"germany");
@@ -393,6 +419,7 @@ test("A placement quantity fits the selected factory and leaves the rest in the 
     assert(rail);
     assert.equal(rail.rail.europe,1);
     await order("end_phase");
+    assert(room.state(1).snapshot.required.some(p=>p.reason==="place"));
     const factory=a=>a.params.zone==="land_ger_eastern_germany";
     await assert.rejects(order("economy_place",4,factory),{status:400});
     assert.equal((await order("economy_place",3,factory)).completed,3);
@@ -402,6 +429,10 @@ test("A placement quantity fits the selected factory and leaves the rest in the 
     assert(!room.state(1).offers.some(a=>a.kind==="economy_place" && factory(a)));
     assert.equal((await order("economy_place",3,a=>a.params.zone==="land_ger_bavaria")).completed,3);
     assert.equal(infantry().length,0);
+    // The opening submarine is ready even when no ship has been bought.
+    assert(room.state(1).snapshot.required.some(p=>p.reason==="place"));
+    await order("economy_place",1,a=>room.position.snapshot.construction[a.params.project].type==="submarine");
+    assert(!room.state(1).snapshot.required.some(p=>p.reason==="place"));
 });
 
 test("A local tunnel stand-in reports pending, ready and disconnected without exposing host commands",{

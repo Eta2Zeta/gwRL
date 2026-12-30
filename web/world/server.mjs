@@ -204,6 +204,10 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             if(!Number.isSafeInteger(before)||before<=0) fail(400,"Bad journal cursor.");
             return reply(room.journal(before,url.searchParams.get("mode")||"all"));
         }
+        if (!get && path==="/api/supply") {
+            const params=await body(req);
+            return reply(await room.exclusive(()=>room.supply(credential,params)));
+        }
         if (!get && path==="/api/preview") {
             const params=await body(req);
             return reply(await room.exclusive(()=>room.preview(credential,params)));

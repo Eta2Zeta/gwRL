@@ -102,6 +102,12 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 #pane h3{font-size:12px;text-transform:uppercase;letter-spacing:.075em;margin:17px 0 8px;color:#48605e}
 #pane h3:first-child{margin-top:3px}
 #pane p{font-size:13px}
+.supply summary{color:var(--teal)}
+.supply .field,.supplyResult{margin-top:10px}
+.supplyResult{display:grid;gap:8px}
+#pane .supplyResult .tokens button{margin-top:0}
+.obligations{padding:9px 12px;margin-bottom:8px;background:#f4e5c9;border-left:3px solid var(--warm);font-size:12px;border-radius:5px}
+.obligations p{margin:3px 0}.obligations button{padding:4px 0;text-decoration:underline}
 .allowances{font-size:13px;padding:9px 12px;background:var(--page);border-radius:7px;margin-bottom:10px}
 .battleBox{border-left:3px solid var(--teal);padding:7px 11px 10px;background:#e3ece4;border-radius:5px;margin:3px 0 9px}
 .battleBox .quiet{font-size:12px;padding:5px 8px;color:var(--teal)}
