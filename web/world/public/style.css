@@ -79,6 +79,10 @@ kbd{font-size:11px;border:1px solid var(--line);padding:2px 5px;border-radius:3p
 input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 #hover,#turnNotice,#toast{position:absolute;z-index:3;color:var(--page);background:#0b222feF;box-shadow:var(--shade);padding:10px 14px;border-radius:7px;pointer-events:none;max-width:290px}
 #hover{font-size:12px;white-space:pre-line}
+#placing{position:absolute;top:64px;left:50%;transform:translateX(-50%);max-width:calc(100% - 18px);width:max-content;
+ padding:6px 10px;font-size:12px;border-radius:6px;color:#fff;background:#0c3b3ef5;pointer-events:none}
+#board:has(~ #placing:not([hidden])){cursor:crosshair}
+@media(max-width:760px){#placing{top:50px;font-size:11px;line-height:1.2}}
 #selection .targetHint{display:block;font-size:12px;color:#185447}
 #selection .spread>span{min-width:0}
 #selection button{flex-shrink:0}
@@ -123,6 +127,16 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 .order>span:first-child,.order>.grow{flex:1;overflow-wrap:anywhere}
 .pieceIcon{width:36px;height:25px;flex:none;vertical-align:middle}
 .stack .pieceIcon,h2 .pieceIcon{width:46px;height:32px}
+.stack.picked{border-color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;margin-bottom:6px}
+.slot .stack{margin:0;gap:7px}
+.setSlot,.autoSlot{font-size:12px;color:var(--teal);padding:7px}
+.autoSlot{grid-column:1/-1;text-align:left}
+.slot .stack{flex-wrap:wrap}
+.slot .stack .grow{flex-basis:105px}
+.slot .stack .badge{font-size:10px}
+@media (max-width:400px){.slot .stack .badge{display:none}}
+.slot .stack:hover,.slot .stack:focus-visible{border-color:var(--teal)}
 .referenceList .pieceIcon{margin-inline:6px 10px}
 .battleBox .forces{display:flex;gap:3px 8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .force{display:inline-flex;gap:4px;align-items:center;min-width:0}

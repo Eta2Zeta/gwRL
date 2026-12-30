@@ -1,5 +1,6 @@
 import {Board, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk} from "./pieces.js";
+import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
@@ -209,9 +210,43 @@ function showLobby(){
     const fallback=el("div");fallback.id="copyLink";
     $("welcomeBody").append(address,players,fallback,el("div","spread lobbyActions",button("Watch board",()=>openTable(),"primary"),
         button("Save a copy",saveCopy),
+        button("Reset piece layout",resetLayout),
         button("Table rulings",()=>explain("Table rulings",settingsView(lobby.config)))));
     updateLobby();
     poll();
+}
+
+function resetLayout(){
+    const version=lobby.layoutVersion;
+    dialog(el("h2","","Reset the shared layout?"),
+        el("p","","This restores automatic placement for every seat. Units stay in their tiles and the turn continues."),
+        el("div","dialogActions",button("Cancel",closeDialog),button("Reset layout",async()=>{
+            await api("layout",{reset:true,version});
+            closeDialog();
+            notify("Automatic arrangement restored.");
+        },"primary")));
+}
+
+function takeLayout(layout){
+    if(!layout || !record || layout.version<=record.layout.version)return;
+    record.layout=layout;
+    board.setLayout(layout);
+    if(tab==="Zone" && selected)updatePlacementButtons();
+}
+
+async function arrange(command){
+    try {
+        const result=await api("layout",command);
+        if(command.revision===record?.revision){
+            takeLayout(result);
+            if(command.x!==null && board.places.get(command.zone)?.radius*board.scale<18)
+                board.closeUp(command.zone,command.unit);
+        }
+        notify(command.x===null?"Automatic position restored.":"Stack arranged for everyone.");
+    } catch(e){
+        notify(e.message,true);
+        if(e.status===409)epoch=-1;
+    }
 }
 
 async function saveCopy() {
@@ -295,8 +330,10 @@ async function poll(){
     polling=true;
     while(key) {
         try {
-            const revision=record?.revision??lobby?.revision??-1;
-            const update=await api("status?revision="+revision+"&epoch="+epoch);
+            const lobbyOpen=host && !$("welcome").hidden && $("players");
+            const revision=lobbyOpen?lobby.revision:record?.revision??-1;
+            const version=lobbyOpen?lobby.layoutVersion:record?.layout.version;
+            const update=await api("status?revision="+revision+"&epoch="+epoch+"&layout="+version);
             epoch=update.epoch;
             const changedPlayers=JSON.stringify(roster)!==JSON.stringify(update.players);
             roster=update.players;
@@ -313,6 +350,7 @@ async function poll(){
                 const before=$("pane").scrollTop;
                 render();$("pane").scrollTop=before;
             }
+            if(record && update.revision===record.revision)takeLayout(update.layout);
             if(pending && record && update.revision!==record.revision)
                 await new Promise(r=>setTimeout(r,170));
             online=true;
@@ -335,7 +373,7 @@ async function openTable(){
     if (!meta)meta=await api("meta");
     $("game").hidden=false;$("welcome").hidden=true;
     if (!board) {
-        board=new Board(meta,pickZone);
+        board=new Board(meta,pickZone,arrange,notify);
         controls();
     }
     await refresh(true);
@@ -358,13 +396,11 @@ async function refresh(first=false,reply=null) {
         (!$("dialog").dataset.reference || data.actingSeat===data.seat || data.snapshot.terminal)) {
         closeDialog();notify("The position changed. Review the latest orders.");
     }
+    if(record && record.layout.version>data.layout.version)data.layout=record.layout;
     record=data;snap=data.snapshot;
     if(first||!previous)roster=data.players;
     loginName=host?"Host":who(record.seat);
-    const mine=new Set(Object.entries(record.config.seats).filter(([,v])=>v===record.seat).map(([k])=>k));
-    for(const [name,n] of Object.entries(snap.nations))
-        if(mine.has(n.defender || n.controller))mine.add(name);
-    board.update(snap,mine);
+    board.update(snap,new Set(data.powers),data.layout,data.revision);
     if(first || !previous)board.active();
     const handoff=previous&&(previous.turn!==snap.turn || previous.date!==snap.date);
     if (seatFilter) {
@@ -444,6 +480,10 @@ function decisionHint(prompt) {
 }
 function orderIcon(a){
     const p=a.params;
+    if(p.technology) {
+        const [unlocked]=meta.tech[p.technology]?.unlocks||[];
+        return pieceIcon(unlocked,a.nation);
+    }
     const u=snap.units[p.unit]||snap.units[p.cargo]||snap.units[p.transport];
     const type=a.type||p.type||u?.type||snap.construction[p.project]?.type||snap.facilities[p.facility]?.type;
     return pieceIcon(type,u?.owner||a.nation);
@@ -534,9 +574,23 @@ function compactOrders(list) {
     }
     return Array.from(groups.values());
 }
-function pickZone(id) {
+function pickZone(id,stack,site) {
     const list=destinationOrders.get(id);
-    if (!list || tab!=="Orders")return inspect(id,false);
+    if(!list || tab!=="Orders"){
+        if(stack && orders.some(o=>Object.values(o.action.params).flat().some(u=>stack.ids.includes(u)))){
+            if($("gameBody").classList.contains("bigMap"))toggleMap();
+            return showOrders(id,stack.ids);
+        }
+        inspect(id,false);
+        if(stack || site){
+            const row=Array.from($("pane").querySelectorAll(".stack")).find(r=>
+                stack?r.dataset.first===stack.ids[0]:r.dataset.facility===site);
+            row?.classList.add("picked");
+            row?.scrollIntoView({block:"nearest"});
+            if(stack)board.emphasize(stack.ids);
+        }
+        return;
+    }
     if(pending)return;
     const rows=compactOrders(list);
     if (rows.length===1)return confirmOrder(rows[0][0],rows[0]);
@@ -569,12 +623,14 @@ function renderTicker() {
         text(online?"●  Connected · "+record.revision:"Reconnecting…","tag"+(online?"":" off")));
 }
 function updateTab(next){
+    board.placing=null;
     tab=next;query="";category="";payer="";seatFilter=null;
     if (next==="Orders"&&snap.prompt) {selected=null;board.focus(null);}
     board.preview([]);
     render();$("pane").scrollTop=0;
 }
 function render() {
+    board.emphasize(seatFilter);
     const mine=record.actingSeat===record.seat, yourTurn=mine&&!snap.terminal;
     const title=snap.terminal?victoryLabel(snap.score.winner):(yourTurn?"Your move · ":"")+nationName(snap.turn);
     document.title=title+" · "+dateLabel(snap.date)+" · World";
@@ -1059,18 +1115,19 @@ function zonePane(){
     }
     if(orderCount)heading.append(button("View "+orderCount+" orders",()=>showOrders(k),"primary"));
     empty(pane,heading);
-    const stacks=new Map();
-    for(const [id,u]of Object.entries(snap.units))if(u.zone===k) {
-        const group=[u.owner,u.type,u.move,u.damage,u.port,u.aboard,u.escort,u.raider,u.patrol,u.submerged,!!snap.world["overlord_unit:"+id],!!snap.world["raid_order:"+id],JSON.stringify(u.cargo||[])].join("|");
-        if(!stacks.has(group))stacks.set(group,{u,ids:[]});
-        stacks.get(group).ids.push(id);
-    }
+    const stacks=stacksIn(snap,k);
+    if(stacks.size)heading.append(button("Zoom to pieces",()=>board.closeUp(k),"quiet"));
     pane.append(supplyPanel(k,stacks));
     if(stacks.size)pane.append(el("h3","","Forces"));
+    if(stacks.size && board.places.get(k).spots.length<stacks.size)
+        pane.append(el("p","muted","This tile is crowded. All stacks are listed here. Use Position to bring a stack onto the map."));
     for(const {u,ids} of stacks.values()){
-        const row=button("",()=>showOrders(k,ids),"stack");
         const canAct=orders.some(o=>["unit","transport","cargo"].some(field=>ids.includes(o.action.params[field])));
+        const row=button("",()=>canAct?showOrders(k,ids):board.closeUp(k,ids[0]),"stack");
         row.dataset.unit=u.type;
+        row.dataset.first=ids[0];
+        row.onmouseenter=row.onfocus=()=>board.emphasize(ids);
+        row.onmouseleave=row.onblur=()=>board.emphasize(null);
         const port=snap.facilities[u.port];
         const detail=[nationName(u.owner),"Move "+u.move,"A "+(u.attack??"–")+" / D "+(u.defense??"–"),
             u.skeleton?"Skeleton crew":"",snap.world["landing_due:"+ids[0]]?"Surprise landing required":"",
@@ -1080,8 +1137,23 @@ function zonePane(){
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+facilityName(meta,u.port,port)+" "+facing(meta,u.port,port).map(zone).join(" / "):""].filter(Boolean).join(" · ");
-        empty(row,pieceIcon(u.type,u.owner),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),canAct?text("Orders ›","badge"):null);
-        pane.append(row);
+        empty(row,pieceIcon(u.type,u.owner),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),
+            text(canAct?"Orders ›":"Locate","badge"));
+        if(!snap.terminal && record.powers.includes(u.owner)){
+            const slot=el("div","slot");
+            const place=button("Position",()=>{
+                board.placeStack(k,ids[0]);
+                $("board").focus({preventScroll:true});
+            },"setSlot");
+            place.setAttribute("aria-label","Position "+piece(u.type));
+            const reset=button("Auto-arrange "+piece(u.type),()=>arrange({
+                revision:record.revision,version:record.layout.version,unit:ids[0],zone:k,x:null,y:null
+            }),"autoSlot");
+            reset.hidden=!stackPoint({ids},record.layout);
+            slot.append(row,place,reset);pane.append(slot);
+        } else {
+            pane.append(row);
+        }
     }
     if (snap.kamikaze.range[k])pane.append(el("div","note","Kamikaze range · "+snap.kamikaze.range[k]+
         " of 4 sea zones from Japan · "+snap.kamikaze.remaining+" available"));
@@ -1092,8 +1164,10 @@ function zonePane(){
     if(fs.length)pane.append(el("h3","","Facilities"));
     for(const [id,f]of fs){
         const desc=[!area?zone(f.zone):"",...facing(meta,id,f).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
-        pane.append(el("div","stack",pieceIcon(f.type,snap.land[f.zone]?.owner),
-            el("span","grow",facilityName(meta,id,f),desc.length?small(desc.join(" · ")):null)));
+        const row=el("div","stack",pieceIcon(f.type,snap.land[f.zone]?.owner),
+            el("span","grow",facilityName(meta,id,f),desc.length?small(desc.join(" · ")):null));
+        row.dataset.facility=id;
+        pane.append(row);
     }
     const convoys=meta.convoys.filter(r=>r.zones.includes(k)||r.endpoints.includes(k));
     if(convoys.length)pane.append(el("h3","","Convoys"));
@@ -1119,6 +1193,15 @@ function zonePane(){
         return row;
     });
     pane.append(el("h3","","Connections · "+links.length),...links);
+}
+
+function updatePlacementButtons(){
+    const stacks=stacksIn(snap,selected);
+    const rows=new Map(Array.from($("pane").querySelectorAll(".slot"),el=>[el.firstChild.dataset.first,el]));
+    for(const s of stacks.values()){
+        const reset=rows.get(s.ids[0])?.querySelector(".autoSlot");
+        if(reset)reset.hidden=!stackPoint(s,record.layout);
+    }
 }
 // Each explanation comes from the same position as the displayed orders.
 // Only an order already offered to this player can open a confirmation.
@@ -1468,7 +1551,8 @@ function controls(){
         !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
-        el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
+        el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
+        el("p","","Drag your pieces within their tile, or choose Position in Zone and tap a spot. Everyone sees the change, even during another turn. Use Auto-arrange to undo a placement. Only the host can reset the whole layout."),
         el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. "+

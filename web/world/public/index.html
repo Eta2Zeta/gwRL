@@ -28,7 +28,7 @@
  <section id="phases" aria-label="Phase of this turn"></section>
  <main id="gameBody">
   <section id="map" aria-label="Interactive world map">
-   <canvas id="board" tabindex="0" aria-label="World board. Drag to pan, use plus or minus to zoom, or search by zone name."></canvas>
+   <canvas id="board" tabindex="0" aria-label="World board. Drag your pieces within a tile or drag empty space to pan. Use plus or minus to zoom. Search by zone name for accessible orders."></canvas>
    <div id="mapTop">
     <div class="finder"><span aria-hidden="true">⌕</span><input id="find" type="search" placeholder="Find a zone or sea" aria-label="Find a zone or sea" autocomplete="off"><kbd>/</kbd>
      <div id="matches" hidden></div></div>
@@ -41,6 +41,7 @@
    <div id="layers" hidden></div>
    <aside id="scale"><button data-view="plus" aria-label="Zoom in">+</button><button data-view="minus" aria-label="Zoom out">−</button></aside>
    <div id="hover" hidden></div>
+   <div id="placing" role="status" hidden></div>
    <div id="turnNotice" role="status"></div>
    <button id="mapOrders">Orders</button>
   </section>

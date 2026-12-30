@@ -3,7 +3,10 @@ import { chmodSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync } fro
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
-import { Engine, seatFor, setup, root } from "./engine.mjs";
+import { Engine, powerFor, seatFor, setup, root } from "./engine.mjs";
+import { outlines } from "./geometry.mjs";
+import { allowedSpot, minPin } from "./public/placement.js";
+import { afterOrder, stacksIn } from "./public/stacks.js";
 import { outcomes } from "./history.mjs";
 import { changes } from "./public/updates.js";
 import { quantityLimit, stackKey, summarize } from "./public/orders.js";
@@ -89,6 +92,7 @@ export class Room {
                 CREATE TABLE IF NOT EXISTS seats(id INTEGER PRIMARY KEY, invite TEXT, session BLOB, name TEXT);
                 CREATE TABLE IF NOT EXISTS turns(revision INTEGER PRIMARY KEY, date INTEGER NOT NULL,
                     turn TEXT NOT NULL, phase TEXT NOT NULL, position BLOB NOT NULL, key TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS layouts(revision INTEGER PRIMARY KEY, version INTEGER NOT NULL, points TEXT NOT NULL);
                 COMMIT;
             `);
         } catch (error) {
@@ -99,6 +103,7 @@ export class Room {
         }
         this.engine = null;
         this.revision = 0;
+        this.layout = {version:0,points:{}};
         this.present = new Map();
         this.pending = Promise.resolve();
         this.queued = 0;
@@ -128,6 +133,8 @@ export class Room {
         requireThat(!saved || Object.entries(this.config.seats).every(([id,seat])=>saved[id]===seat),
             409,"Saved seat assignments changed.");
         this.revision = row.revision;
+        const layout=this.db.prepare("SELECT version,points FROM layouts ORDER BY revision DESC LIMIT 1").get();
+        this.layout=layout?{version:layout.version,points:JSON.parse(layout.points)}:{version:0,points:{}};
         this.publish(result);
     }
 
@@ -198,6 +205,47 @@ export class Room {
         this.db.prepare("INSERT INTO turns VALUES(?,?,?,?,?,?)").run(revision,date,turn,phase,encoded,key);
     }
 
+    // At most one layout per order number. Changes never consume a game
+    // revision, close someone's order preview, or advance the engine.
+    saveLayout(revision,layout) {
+        this.db.prepare("INSERT OR REPLACE INTO layouts VALUES(?,?,?)")
+            .run(revision,layout.version,JSON.stringify(layout.points));
+    }
+
+    arrange(auth,{revision,version,unit,zone,x,y,reset=false}) {
+        const seat=this.authenticate(auth);
+        requireThat(seat!==null,401,"Session expired.");
+        requireThat(this.position && !this.position.snapshot.terminal,409,"This game is not in progress.");
+        requireThat(version===this.layout.version,409,"The arrangement changed. Try again.");
+        const points=reset?{}:{...this.layout.points};
+        if(reset) {
+            requireThat(reset===true && seat===0,403,"Only the host can reset the layout.");
+        } else {
+            requireThat(seat>0,403,"Use a player seat to arrange units.");
+            const {snapshot}=this.position;
+            requireThat(revision===this.revision,409,"The position changed. Try again.");
+            requireThat(typeof unit==="string" && Object.hasOwn(snapshot.units,unit),400,"Choose a unit.");
+            const u=snapshot.units[unit];
+            requireThat(this.config.seats[powerFor(snapshot,u.owner)]===seat,403,"This force belongs to another player.");
+            requireThat(zone===u.zone,409,"The stack changed zones.");
+            const stack=Array.from(stacksIn(snapshot,zone).values()).find(s=>s.ids.includes(unit));
+            if(x===null && y===null) {
+                for(const id of stack.ids)delete points[id];
+            } else {
+                requireThat(allowedSpot(outlines.zones[zone],x,y),400,"Keep the piece inside its tile.");
+                for(const [id,[px,py]] of Object.entries(points))
+                    requireThat(stack.ids.includes(id) || snapshot.units[id].zone!==zone ||
+                        Math.hypot(px-x,py-y)>=minPin*2,409,"That spot is taken. Try another.");
+                for(const id of stack.ids)points[id]=[x,y];
+            }
+        }
+        const next={version:version+1,points};
+        this.saveLayout(this.revision,next);
+        this.layout=next;
+        this.cached.clear();
+        return next;
+    }
+
     saves() {
         requireThat(this.position,409,"Start a game first.");
         const {date,turn,phase}=this.position.snapshot;
@@ -224,6 +272,9 @@ export class Room {
                         order.run(row.revision,row.entry);
                     for (const row of this.db.prepare("SELECT * FROM turns WHERE revision<=?").iterate(revision))
                         copy.saveTurn(row.revision,row,row.position);
+                    const layout=copy.db.prepare("INSERT INTO layouts VALUES(?,?,?)");
+                    for (const row of this.db.prepare("SELECT * FROM layouts WHERE revision<=?").iterate(revision))
+                        layout.run(row.revision,row.version,row.points);
                     copy.newInvites(this.config.count);
                 });
                 copy.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -278,7 +329,7 @@ export class Room {
     }
 
     lobby() {
-        return {room:this.name,config:this.config || null,revision:this.revision,players:this.roster(true),
+        return {room:this.name,config:this.config || null,revision:this.revision,layoutVersion:this.layout.version,players:this.roster(true),
                 assignments:Object.fromEntries(Array.from({length:8},(_,i)=>[i+2,distribution(i+2)])),
                 islands:setup.islands_pending_ruling};
     }
@@ -293,7 +344,8 @@ export class Room {
         // Expose the state of play, never an engine save or another seat's menu.
         const body={room:this.name,seat,revision:this.revision,players:this.roster(),config:this.config,
             actingSeat:snapshot.terminal?null:seatFor(snapshot,null,this.config.seats),
-            snapshot,offers,recent};
+            powers:seat?Object.keys(snapshot.nations).filter(id=>this.config.seats[powerFor(snapshot,id)]===seat):[],
+            layout:this.layout,snapshot,offers,recent};
         this.cached.set(seat,body);
         return body;
     }
@@ -423,15 +475,18 @@ export class Room {
                          ...outcomes(actionMeta,before,next.snapshot),
                          name:automatic?null:this.roster().find(p=>p.id===seat).name,automatic};
             entry.caption=summarize(actionMeta,before,entry);
+            const layout=afterOrder(this.layout,before,next.snapshot);
             this.commit(()=>{
                 const update=this.db.prepare("UPDATE game SET revision=?,position=?,key=? WHERE id=1 AND revision=? AND key=?")
                     .run(revision+1,encoded,next.snapshot.key,revision,before.key);
                 requireThat(update.changes===1,409,"Another order was committed first.");
                 this.db.prepare("INSERT INTO journal VALUES(?,?)").run(revision+1,JSON.stringify(entry));
+                if(layout!==this.layout)this.saveLayout(revision+1,layout);
                 if (!next.snapshot.terminal && (next.snapshot.turn!==before.turn || next.snapshot.date!==before.date))
                     this.saveTurn(revision+1,next.snapshot,encoded);
             });
             this.revision++;
+            this.layout=layout;
             this.publish(next);
             return {revision:this.revision,events:entry.events};
         } catch(e) {

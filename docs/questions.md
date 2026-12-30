@@ -658,6 +658,8 @@ ordered as they are now, the land zone first
 
 ## Answered
 
+- **Q-045.** On 30 December 2026 the owner chose [national silhouettes with stack counts](../web/world/README.md#pieces) on traced tiles.
+- **Q-046.** On 30 December 2026 the owner chose [shared placement](../web/world/README.md#pieces). Players can arrange their own forces at any time. The host can reset the layout.
 - **Q-044.** [River transfers](../game_content/scenarios/world_1936/README.md#table-choices) are configurable in the world game. The training campaign keeps its existing movement.
 
 An answered question is listed here with its number, the answer, the date and

@@ -1,20 +1,37 @@
-// Board coordinates are display anchors. A route always uses the engine's actual path.
+import {zoneAt} from "./outlines.js";
+import {areasFor,arrangeForces,arrangeSites,allowedSpot,radiusRatio} from "./placement.js";
+import {paintCounter,paintFacility,countersFor} from "./counters.js";
+import {nationInk} from "./pieces.js";
+
+// Hit testing, counter placement and saved locations share the original board
+// coordinate system. A route always uses the engine's actual path.
 const byId = id => document.getElementById(id);
 const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
-const WIDTH = 9900, HEIGHT = 4888;
+const WIDTH = 9900, HEIGHT = 4888,MAX_SCALE=6;
 export const colors = {axis:"#ec9677",allies:"#81baff",comintern:"#f1c151",neutral:"#d3d5c3"};
 export const ownerColor = (state,id) => colors[state.nations[id]?.side] || colors.neutral;
 const wrapped = x => ((x%WIDTH)+WIDTH)%WIDTH;
 
 export class Board {
-    constructor(meta,pick) {
+    constructor(meta,pick,arrange,notify) {
         this.meta=meta;
         this.canvas=byId("board");
         this.ctx=this.canvas.getContext("2d");
         this.zones=Object.entries(meta.zones);
+        this.areas=areasFor(meta);
+        for(const area of this.areas.values()){
+            area.path=new Path2D();
+            for(const p of area.rings) {
+                area.path.moveTo(p[0],p[1]);
+                for(let i=2;i<p.length;i+=2)area.path.lineTo(p[i],p[i+1]);
+                area.path.closePath();
+            }
+        }
+        this.arrange=arrange;this.notify=notify;
+        this.counters=[];this.sites=[];this.highlight=new Set();this.placing=null;
         this.cx=3050;this.cy=1390;this.scale=.34;
         this.pick=pick;this.select=null;this.pointer=new Map();
-        this.options={pieces:true,names:false,neighbors:true,rail:false,rivers:false,convoys:false,art:true};
+        this.options={pieces:true,facilities:true,names:false,neighbors:true,borders:false,rail:false,rivers:false,convoys:false,art:true};
         this.hover=null;this.route=[];this.frame=0;this.targets=new Map();
         this.bind();
         this.resize();
@@ -33,16 +50,36 @@ export class Board {
         } finally {URL.revokeObjectURL(src);}
     }
 
-    update(snapshot,myPowers) {
+    update(snapshot,myPowers,layout,revision) {
+        if(snapshot!==this.state){
+            this.cancelDrag();
+            this.placing=null;
+        }
         this.state=snapshot;this.myPowers=myPowers;
-        this.totals=new Map();
+        this.revision=revision;
         this.war=new Set(Object.values(snapshot.battles).filter(b=>!b.plan).map(b=>b.zone));
         this.contested=snapshot.battles[snapshot.decisionBattle]?.zone;
-        for (const unit of Object.values(snapshot.units)) {
-            const place=this.totals.get(unit.zone) || {};
-            place[unit.owner]=(place[unit.owner]||0)+1;
-            this.totals.set(unit.zone,place);
+        for(const area of this.areas.values())area.marks=[];
+        for(const [id,f] of Object.entries(snapshot.facilities)){
+            const center=this.meta.symbols[id];
+            if(center){
+                this.areas.get(f.zone).marks.push([...center,20]);
+            }
         }
+        this.setLayout(layout);
+    }
+
+    setLayout(layout){
+        if(this.layout && layout.version<this.layout.version)return;
+        if((this.drag||this.placing) && this.layout.version!==layout.version){
+            this.cancelDrag();
+            this.placing=null;
+            this.notify("The layout changed. Drag again to arrange this stack.");
+        }
+        this.layout=layout;
+        this.canvas.dataset.layout=String(layout.version);
+        this.places=arrangeForces(this.areas,this.state,layout);
+        this.facilities=arrangeSites(this.areas,this.state,this.meta.symbols,this.places);
         this.draw();
     }
 
@@ -53,7 +90,7 @@ export class Board {
         this.ratio=Math.min(window.devicePixelRatio||1,2);
         this.canvas.width=this.w*this.ratio;this.canvas.height=this.h*this.ratio;
         if(!this.w || !this.h) return;
-        this.scale=clamp(this.scale,this.minScale,2.1);
+        this.scale=clamp(this.scale,this.minScale,MAX_SCALE);
         this.constrain();
         this.draw();
     }
@@ -66,8 +103,37 @@ export class Board {
         const target=this.meta.zones[z];
         if(!target?.pos)return;
         [this.cx,this.cy]=target.pos;
-        if(zoom) this.scale=Math.max(this.scale,Math.min(.67,this.w/1400));
+        if(zoom)this.scale=Math.max(this.scale,Math.min(.67,Math.max(.52,this.w/1400)));
         this.constrain();this.draw();
+    }
+    closeUp(id,unit) {
+        this.center(id);
+        const place=this.places.get(id);
+        const spot=unit && place?.spots.find(p=>p.stack.ids.includes(unit));
+        if(spot){this.cx=spot.x;this.cy=spot.y;}
+        else if(place?.spots.length) {
+            const xs=place.spots.map(p=>p.x),ys=place.spots.map(p=>p.y);
+            this.cx=(Math.min(...xs)+Math.max(...xs))/2;
+            this.cy=(Math.min(...ys)+Math.max(...ys))/2;
+        }
+        this.scale=Math.min(MAX_SCALE,Math.max(this.scale,1.25,37*radiusRatio/(place?.radius||34)));
+        if(this.w<=760)this.cy-=13/this.scale;
+        this.options.pieces=true;
+        byId("layer-pieces").checked=true;
+        this.constrain();this.draw();
+    }
+    placeStack(id,unit){
+        this.closeUp(id,unit);
+        const p=this.places.get(id).spots.find(p=>p.stack.ids.includes(unit))||this.places.get(id).compact;
+        this.placing={id,unit,revision:this.revision,version:this.layout.version,x:p.x,y:p.y};
+        this.draw();
+    }
+    finishPlacement([x,y]){
+        const {id,unit,revision,version}=this.placing;
+        this.placing=null;
+        this.draw();
+        if(!allowedSpot(this.areas.get(id).rings,x,y))return this.notify("Placement cancelled.");
+        this.arrange({unit,zone:id,x,y,revision,version});
     }
     active() {
         const who=this.state.actor,home=this.state.nations[who]?.capital;
@@ -75,28 +141,32 @@ export class Board {
         this.center(this.contested || home || first || Object.values(this.state.units).find(u=>u.owner===who)?.zone,true);
     }
     zoom(factor,x=this.w/2,y=this.h/2) {
-        const next=clamp(this.scale*factor,this.minScale,2.1);
+        const next=clamp(this.scale*factor,this.minScale,MAX_SCALE);
         this.cx+=(x-this.w/2)*(1/this.scale-1/next);
         this.cy+=(y-this.h/2)*(1/this.scale-1/next);
         this.scale=next;this.constrain();this.draw();
     }
-    focus(z) {this.select=z;this.draw();}
+    focus(z) {this.select=z;this.placing=null;this.draw();}
+    emphasize(ids) {this.highlight=new Set(ids||[]);this.draw();}
     preview(route) {this.route=route || [];this.draw();}
     destinations(targets) {this.targets=targets;this.draw();}
     screen(id,reference=this.w/2) {
-        const [x,y]=this.meta.zones[id].pos;
+        return this.project(...this.meta.zones[id].pos,reference);
+    }
+    project(x,y,reference=this.w/2) {
         let px=(x-this.cx)*this.scale+this.w/2;
         px+=Math.round((reference-px)/(WIDTH*this.scale))*WIDTH*this.scale;
         return [px,(y-this.cy)*this.scale+this.h/2];
     }
-    near(x,y,limit=27) {
-        let key=null;
-        for(const [id]of this.zones) {
-            const [px,py]=this.screen(id,x);
-            const distance=Math.hypot(px-x,py-y);
-            if(distance<limit) {key=id;limit=distance;}
-        }
-        return key;
+    boardPoint(x,y) {
+        return [wrapped(this.cx+(x-this.w/2)/this.scale),this.cy+(y-this.h/2)/this.scale];
+    }
+    hit(x,y) {
+        const counter=this.counters.find(p=>Math.abs(p.x-x)<=p.w/2 && Math.abs(p.y-y)<=p.w*(p.compact ? .4 : .37));
+        const site=!counter && this.sites.find(p=>Math.max(Math.abs(p.x-x),Math.abs(p.y-y))<=p.w/2);
+        const inside=zoneAt(this.areas,...this.boardPoint(x,y));
+        const id=this.targets.has(inside)?inside:counter?.id || site?.f.zone || inside;
+        return {id,counter,site};
     }
     draw() {
         if (!this.frame) this.frame=requestAnimationFrame(()=>{
@@ -128,9 +198,86 @@ export class Board {
             c.restore();
         }
     }
+    paintTiles(c,art,period,left,top) {
+        const s=this.scale;
+        for(let dx=left-Math.ceil(left/period)*period;dx<this.w;dx+=period){
+            c.save();c.translate(dx,top);c.scale(s,s);c.lineJoin="round";
+            for(const [id,a] of this.areas){
+                if(dx+a.right*s<0||dx+a.left*s>this.w||top+a.bottom*s<0||top+a.top*s>this.h)continue;
+                const land=this.state.land[id],occupied=land&&land.owner!==this.meta.zones[id].owner;
+                const base=land?nationInk(land.owner):"#347799";
+                if(!art){
+                    c.fillStyle=land?"#f8efd7":"#12425b";
+                    c.fill(a.path,"evenodd");
+                    c.fillStyle=land?base+"61":"#4587a333";
+                    c.fill(a.path,"evenodd");
+                }
+                if(!art || this.options.borders || occupied){
+                    c.lineWidth=(occupied?2.8:1)/s;
+                    c.strokeStyle=occupied?base:art?"#fffce977":"#08253288";
+                    c.stroke(a.path);
+                }
+            }
+            const mark=(id,ink,shade,weight)=>{
+                const a=this.areas.get(id);
+                c.fillStyle=shade;c.fill(a.path,"evenodd");
+                c.lineWidth=(weight+1.9)/s;c.strokeStyle="#071c288c";c.stroke(a.path);
+                c.lineWidth=weight/s;c.strokeStyle=ink;c.stroke(a.path);
+            };
+            for(const id of this.war)mark(id,"#ff855a","#ee5c363d",2.1);
+            for(const id of this.targets.keys())mark(id,"#59ffd6","#30edab50",2.3);
+            if(this.hover && this.hover!==this.select)mark(this.hover,"#fffbe6","#fbfbea26",1.45);
+            if(this.select)mark(this.select,"#ffe595","#f8cc5a32",2.6);
+            if(this.drag?.active)mark(this.drag.token.id,this.drag.valid?"#87ffea":"#ff8c64","#3acbb331",2.4);
+            if(this.placing)mark(this.placing.id,"#87ffea","#3acbb331",2.4);
+            c.restore();
+        }
+    }
+
+    // Repeat objects in the next world copy at the horizontal seam.
+    copies([bx,by],visit) {
+        const [px,y]=this.project(bx,by,-36),period=WIDTH*this.scale;
+        if(y< -44 || y>this.h+44)return;
+        for(let x=px<-36?px+period:px;x<=this.w+40;x+=period)visit(x,y);
+    }
+    paintUnits(c,art){
+        this.counters=[];this.sites=[];
+        if(this.options.facilities && this.scale>=.35){
+            for(const {f,id,center,printed,radius}of this.facilities){
+                const w=printed?clamp(this.scale*30,12,37):Math.min(29,this.scale*Math.min(31,radius*1.3));
+                if(w<13)continue;
+                this.copies(center,(x,y)=>{
+                    this.sites.push({x,y,w,f,id});
+                    if(!art || !printed || f.damage || this.scale>=1.2)
+                        paintFacility(c,x,y,w,f,this.state.land[f.zone]?.owner);
+                });
+            }
+        }
+        if(!this.options.pieces)return;
+        for(const [id,zone]of this.places) {
+            for(const spot of countersFor(zone,this.scale)){
+                this.copies([spot.x,spot.y],(x,y)=>{
+                    const own=spot.compact?zone.stacks.some(t=>this.myPowers.has(t.u.owner)):
+                        this.myPowers.has(spot.stack.u.owner);
+                    const token={...spot,id,x,y,own};
+                    this.counters.push(token);
+                    if(this.drag?.active && spot.stack===this.drag.token.stack)c.globalAlpha=.28;
+                    paintCounter(c,token,spot.stack.ids.some(k=>this.highlight.has(k)));
+                    c.globalAlpha=1;
+                });
+            }
+        }
+        if(this.drag?.active){
+            const {token,x,y}=this.drag;
+            paintCounter(c,{...token,x,y},true);
+        }
+    }
     paint() {
         if (!this.w || !this.h || !this.state)return;
         const c=this.ctx,s=this.scale,drawArt=this.image&&this.options.art;
+        const banner=byId("placing");
+        banner.hidden=!this.placing;
+        if(this.placing)banner.textContent="Select a spot in "+this.meta.zones[this.placing.id].name+". Tap outside or press Esc to cancel.";
         const period=WIDTH*s;
         c.setTransform(this.ratio,0,0,this.ratio,0,0);
         c.fillStyle="#163b4d";c.fillRect(0,0,this.w,this.h);
@@ -142,14 +289,8 @@ export class Board {
                 c.drawImage(this.image,x,top,period,HEIGHT*s);
             c.globalAlpha=1;
             c.fillStyle="#0d233126";c.fillRect(0,top,this.w,HEIGHT*s);
-        } else {
-            for(const [id,z]of this.zones) {
-                const land=!!this.state.land[id];
-                for(const [to,open]of z.neighbors)if(to>id && land===!!this.state.land[to]) {
-                    this.line([id,to], land ? "#90a9987a":"#7296af45",land?clamp(40*s,2,49):1,open?[]:[2,6]);
-                }
-            }
         }
+        this.paintTiles(c,drawArt,period,left,top);
         const near = this.select ? this.meta.zones[this.select].neighbors : [];
         if (this.options.rail) for(const ends of Object.values(this.state.railroads)) {
             this.line(Object.keys(ends),Object.values(ends).some(Boolean)?"#e86e45":"#fff5d5",2.5,[5,3]);
@@ -162,94 +303,101 @@ export class Board {
             this.line([this.select,to],passable?"#fff9bfca":"#f38b76",1.8,passable?[]:[3,6]);
         const visual=this.route.filter(z=>this.meta.zones[z]);
         if (visual.length>1)this.line(visual,"#ffda76",4,[],true);
-        const linked=new Set(this.options.neighbors?near.map(v=>v[0]):[]);
-        const labels=[],destinations=[];
-        for (const [id,z]of this.zones) {
-            const [px,y]=this.screen(id);
-            if (y< -40 || y>this.h+42)continue;
-            for(let x=px-Math.floor((px+62)/period)*period;x<this.w+65;x+=period){
-                const region=this.state.land[id], force=this.totals.get(id);
-                const count=force?Object.values(force).reduce((a,b)=>a+b,0):0;
-                const selected=this.select===id, pointed=this.hover===id, alert=this.war.has(id);
-                const arrow=visual.includes(id),target=this.targets.has(id);
-                const nearBy=linked.has(id);
-                const color=ownerColor(this.state,region?.owner || (force&&Object.keys(force)[0]));
-                const occupied=region && region.owner!==z.owner;
-                const major=region && this.meta.zones[id].victory;
-                const unit=this.options.pieces && count>0;
-                const own=unit && Object.keys(force).some(o=>this.myPowers.has(o));
-                const dot=s<.15;
-                const r=(dot?3:unit?clamp(17*s+5.5,8,15):region?4:3);
-                if (selected || pointed || alert || arrow || nearBy || occupied || (!drawArt&&major)){
-                    c.lineWidth=selected||alert?3:1.5;
-                    c.strokeStyle=selected?"#fff3a7":alert?"#ff7554":arrow?"#ffdc76":occupied?color:"#fffce1d0";
-                    c.beginPath();c.arc(x,y,r+(selected?6:3),0,2*Math.PI);c.stroke();
-                }
-                if(!drawArt || unit || selected || pointed || arrow || nearBy || alert || occupied){
-                    c.beginPath();c.arc(x,y,r,0,2*Math.PI);
-                    c.fillStyle=unit?"#0e242f":region?color:"#38657d";c.fill();
-                    c.strokeStyle=own?"#fff8cd":unit?color:"#c9e1d7d6";c.lineWidth=own?2.6:unit?1.8:1;c.stroke();
-                    if(!dot && unit){
-                        c.fillStyle="#fffbf1";c.font="bold "+clamp(r+1,10,13)+"px system-ui";
-                        c.textAlign="center";c.textBaseline="middle";c.fillText(String(count),x,y);
-                        if (force && Object.keys(force).length>1) {
-                            c.fillStyle="#f4bb58";c.fillRect(x+r-3,y-r-2,5,5);
-                        }
-                    }
-                }
-                if(target)destinations.push({x,y,r:r+(dot?3:5)});
-                const focus=id===this.contested;
-                if (selected || pointed || arrow || focus || (target&&!dot) || (!dot && (this.options.names || !drawArt) && (s>.29 || major || own)))
-                    labels.push({x,y:y+r+(target?17:12),name:z.name,primary:selected||pointed||arrow||focus,target,major});
-            }
+        this.paintUnits(c,drawArt);
+        const labels=[];
+        for(const [id,z]of this.zones) {
+            const primary=id===this.select || id===this.hover || visual.includes(id) || id===this.contested;
+            const target=this.targets.has(id),major=z.victory;
+            if(!primary && !target && !((this.options.names||!drawArt)&&(s>.29||major)))continue;
+            this.copies(z.pos,(x,y)=>labels.push({x,y,name:z.name,primary,target,major}));
         }
-        for(const {x,y,r} of destinations){
-            c.beginPath();c.arc(x,y,r,0,2*Math.PI);
-            c.strokeStyle="#102935db";c.lineWidth=5;c.stroke();
-            c.strokeStyle="#65f1cf";c.lineWidth=2.5;c.stroke();
-        }
-        // Primary labels win collisions. Overlays never change a click target.
         labels.sort((a,b)=>Number(b.primary)-Number(a.primary)||Number(b.target)-Number(a.target)||Number(b.major)-Number(a.major));
         c.font="600 11px system-ui";c.textBaseline="middle";c.textAlign="center";
         const drawn=[];
-        for (const {x,y,name,primary,target} of labels) {
+        for(const {x,y,name,primary,target} of labels) {
             const w=c.measureText(name).width+10;
-            if (!primary && (drawn.some(a=>Math.abs(x-a.x)<(w+a.w)/2+3 && Math.abs(y-a.y)<19) ||
-                destinations.some(d=>Math.abs(x-d.x)<d.r+w/2 && Math.abs(y-d.y)<d.r+9))) continue;
-            c.fillStyle=primary?"#fff0bc":target?"#0c4a44":"#0f2836e8";c.beginPath();c.roundRect(x-w/2,y-9,w,18,4);c.fill();
-            c.fillStyle=primary?"#15303a":"#fffdf2";c.fillText(name,x,y);drawn.push({x,y,w});
+            const offsets=drawArt?[30,-27,52,-52,0]:[0,24,-24,48,-48];
+            const dy=offsets.find(i=>!drawn.some(a=>Math.abs(x-a.x)<(w+a.w)/2+3 && Math.abs(y+i-a.y)<19) &&
+                !this.counters.some(t=>Math.abs(x-t.x)<(w+t.w)/2+1&&Math.abs(y+i-t.y)<t.w*.4+10) &&
+                !this.sites.some(t=>Math.abs(x-t.x)<(w+t.w)/2+1&&Math.abs(y+i-t.y)<t.w/2+10));
+            if(dy===undefined)continue;
+            const ty=y+dy;
+            c.fillStyle=primary?"#fff0bc":target?"#0c4a44":"#0f2836ec";c.beginPath();c.roundRect(x-w/2,ty-9,w,18,4);c.fill();
+            c.fillStyle=primary?"#15303a":"#fffdf2";c.fillText(name,x,ty);drawn.push({x,y:ty,w});
+        }
+        if(this.placing){
+            const {x,y,id}=this.placing;
+            const [px,py]=this.project(x,y);
+            c.beginPath();c.arc(px,py,11,0,Math.PI*2);
+            c.strokeStyle="#102834";c.lineWidth=5;c.stroke();
+            c.strokeStyle=allowedSpot(this.areas.get(id).rings,x,y)?"#e5ff96":"#ff6d45";
+            c.lineWidth=3;c.stroke();
         }
         c.restore();
+    }
+    cancelDrag(){
+        this.drag=null;
+        this.canvas.style.cursor="";
+        byId("hover").hidden=true;
+    }
+    tip(x,y,lines) {
+        const hover=byId("hover");
+        hover.textContent=lines.filter(Boolean).join("\n");
+        hover.hidden=false;
+        hover.style.left=clamp(x+14,3,this.w-hover.offsetWidth-5)+"px";
+        hover.style.top=clamp(y>hover.offsetHeight+20?y-hover.offsetHeight-13:y+16,3,this.h-hover.offsetHeight-3)+"px";
+    }
+    hoverInfo(x,y,{id,counter,site}) {
+        this.hover=id;
+        if(this.placing){
+            this.canvas.style.cursor=this.placing.id===id?"crosshair":"not-allowed";
+            this.tip(x,y,[this.placing.id===id?"Place this stack":"Cancel placement"]);
+            this.draw();
+            return;
+        }
+        const area=this.state.land[id],where=this.places.get(id),n=this.targets.get(id);
+        const nation=key=>this.meta.participants[key]?.name||"Unoccupied";
+        const show=s=>s.ids.length+" × "+this.meta.units[s.u.type].name+" · "+nation(s.u.owner)+
+            (s.u.damage?" · "+s.u.damage+" damage":"")+(s.u.port?" · In port":s.u.aboard?" · Aboard":"");
+        const stack=counter&&!counter.compact?counter.stack:null;
+        const force=stack?[show(stack)]:where?.stacks.slice(0,6).map(show)||[];
+        this.canvas.style.cursor=counter?.own&&stack&&!this.state.terminal?"grab":"pointer";
+        this.tip(x,y,[this.meta.zones[id].name+(area?" · "+nation(area.owner)+" · "+area.value+" IPP":""),
+            site?this.meta.facilities[site.f.type].name+(site.f.damage?" · Damage "+site.f.damage:""):"",
+            ...force,!stack&&where?.stacks.length>6?"+"+(where.stacks.length-6)+" more stacks":"",
+            counter?.more?"See Zone for "+counter.more+" additional stacks":"",
+            n?n+" matching order"+(n===1?"":"s"):counter?.compact?"Zoom in for pieces":
+                stack && counter.own&&!this.state.terminal?"Drag to arrange within this tile":""]);
+        this.draw();
     }
     bind() {
         const el=this.canvas,hover=byId("hover");
         const position=e=>{
             const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];
         };
-        const clear=()=>{hover.hidden=true;this.hover=null;this.draw();};
+        const clear=()=>{hover.hidden=true;this.hover=null;el.style.cursor="";this.draw();};
         const pointer=this.pointer;
         el.addEventListener("pointerdown",e=>{
+            if(e.button!==0||!this.state)return;
             clear();el.setPointerCapture(e.pointerId);
-            pointer.set(e.pointerId,position(e));this.start=position(e);
+            const [x,y]=position(e);
+            pointer.set(e.pointerId,[x,y]);this.start=[x,y];
             this.moved=pointer.size>1;
+            const {counter}=this.hit(x,y);
+            if(this.moved)this.cancelDrag();
+            else if(!this.placing && counter?.own && !counter.compact && !this.state.terminal)
+                this.drag={token:counter,version:this.layout.version,revision:this.revision};
         });
         el.addEventListener("pointermove",e=>{
             if (!this.state) return;
             const [x,y]=position(e);
             if (!pointer.has(e.pointerId)) {
-                const id=this.near(x,y);
-                if (!id || e.pointerType==="touch")return clear();
-                this.hover=id;
-                const now=this.state.land[id],totals=this.totals.get(id),n=this.targets.get(id);
-                const nation=key=>this.meta.participants[key]?.name||"Unoccupied";
-                const forces=totals?Object.entries(totals).map(([key,count])=>nation(key)+" × "+count).join(", "):"";
-                hover.textContent=[this.meta.zones[id].name+(now?" · "+nation(now.owner)+" · "+now.value+" IPP":""),
-                    forces,n?n+" matching order"+(n===1?"":"s"):""].filter(Boolean).join("\n");
-                hover.hidden=false;hover.style.left=clamp(x+14,3,this.w-hover.offsetWidth-5)+"px";
-                hover.style.top=clamp(y>hover.offsetHeight+20?y-hover.offsetHeight-13:y+16,3,this.h-hover.offsetHeight-3)+"px";
-                this.draw();return;
+                if(pointer.size)return;
+                const hit=this.hit(x,y);
+                if(!hit.id || e.pointerType==="touch")return clear();
+                return this.hoverInfo(x,y,hit);
             }
-            if (pointer.size===2) {
+            if(pointer.size>=2){
                 const [[a,b],[u,v]]=[...pointer.values()];
                 const before=Math.hypot(a-u,b-v);pointer.set(e.pointerId,[x,y]);
                 const [[i,j],[k,l]]=[...pointer.values()];
@@ -257,36 +405,70 @@ export class Board {
                 return;
             }
             const [px,py]=pointer.get(e.pointerId);
-            if(Math.hypot(x-this.start[0],y-this.start[1])>4)this.moved=true;
-            if(this.moved){this.cx-=(x-px)/this.scale;this.cy-=(y-py)/this.scale;this.constrain();}
+            if(Math.hypot(x-this.start[0],y-this.start[1])>5)this.moved=true;
+            if(this.moved && this.drag) {
+                const d=this.drag;
+                d.active=true;d.x=x;d.y=y;
+                const [bx,by]=this.boardPoint(x,y).map(Math.round);
+                d.valid=allowedSpot(this.areas.get(d.token.id).rings,bx,by);
+                el.style.cursor=d.valid?"grabbing":"not-allowed";
+                this.tip(x,y,[d.valid?"Arrange in "+this.meta.zones[d.token.id].name:"Keep the stack inside its tile"]);
+            } else if(this.moved){
+                this.cx-=(x-px)/this.scale;this.cy-=(y-py)/this.scale;this.constrain();
+            }
             pointer.set(e.pointerId,[x,y]);this.draw();
         });
         el.addEventListener("pointerup",e=>{
-            pointer.delete(e.pointerId);
-            if(!this.moved){
-                const [x,y]=position(e);const id=this.near(x,y,Math.max(22,38*this.scale));
-                if(id){clear();this.pick(id);}
-                else this.zoom(1.55,x,y);
+            if(!pointer.delete(e.pointerId))return;
+            const [x,y]=position(e),d=this.drag;
+            this.cancelDrag();clear();
+            if(d?.active){
+                const [bx,by]=this.boardPoint(x,y).map(Math.round);
+                if(!allowedSpot(this.areas.get(d.token.id).rings,bx,by))
+                    return this.notify("The stack stayed in place. Select an order to move between tiles.");
+                this.arrange({unit:d.token.stack.ids[0],zone:d.token.id,x:bx,y:by,revision:d.revision,version:d.version});
+            } else if(!this.moved){
+                if(this.placing){
+                    return this.finishPlacement(this.boardPoint(x,y).map(Math.round));
+                }
+                const {id,counter,site}=this.hit(x,y);
+                if(!id)return;
+                if(counter?.compact&&!this.targets.has(id))this.closeUp(id);
+                this.pick(id,counter&&!counter.compact&&!counter.more?counter.stack:null,site?.id);
             }
         });
-        el.addEventListener("pointercancel",e=>pointer.delete(e.pointerId));
-        el.addEventListener("pointerleave",clear);
-        el.addEventListener("wheel",e=>{e.preventDefault();this.zoom(Math.exp(-e.deltaY*.0018),...position(e));},{passive:false});
+        el.addEventListener("pointercancel",e=>{pointer.delete(e.pointerId);this.moved=true;this.cancelDrag();clear();});
+        el.addEventListener("pointerleave",()=>{if(!pointer.size)clear();});
+        el.addEventListener("wheel",e=>{e.preventDefault();if(!pointer.size)this.zoom(Math.exp(-e.deltaY*.0018),...position(e));},{passive:false});
         el.addEventListener("keydown",e=>{
+            if(e.key==="Escape"){this.moved=true;this.placing=null;this.cancelDrag();clear();return;}
             if (["-","+","="].includes(e.key))this.zoom(e.key==="-"?.76:1.31);
             const [x,y]=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]||[0,0];
-            if(x||y){e.preventDefault();this.cx+=x*70/this.scale;this.cy+=y*70/this.scale;this.constrain();this.draw();}
+            if(this.placing){
+                const cursor=this.placing;
+                if(e.key==="Enter"){e.preventDefault();this.finishPlacement([cursor.x,cursor.y]);return;}
+                if(x||y){
+                    e.preventDefault();
+                    const step=e.shiftKey?1:Math.max(1,Math.round(8/this.scale));
+                    cursor.x+=x*step;cursor.y+=y*step;
+                    this.draw();
+                }
+            }else if(x||y){
+                e.preventDefault();this.cx+=x*70/this.scale;this.cy+=y*70/this.scale;this.constrain();this.draw();
+            }
         });
         for (const control of document.querySelectorAll("[data-view]"))control.onclick=()=>{
             const mode=control.dataset.view;
+            if(mode==="world"||mode==="turn")this.placing=null;
             if(mode==="world"){this.scale=this.minScale;this.cx=WIDTH/2;this.cy=HEIGHT/2;this.draw();}
             else if(mode==="turn")this.active();
             else if(mode==="layers")byId("layers").hidden=!byId("layers").hidden;
             else this.zoom(mode==="plus"?1.32:.76);
         };
-        for(const [key,name] of Object.entries({pieces:"Unit stacks",names:"Zone names",neighbors:"Selected borders",
+        for(const [key,name] of Object.entries({pieces:"Unit stacks",facilities:"Facility markers",borders:"Tile outlines",names:"Zone names",neighbors:"Selected borders",
             rail:"Railways",rivers:"River routes",convoys:"Convoy lines",art:"Board artwork"})){
             const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";
+            input.id="layer-"+key;
             input.checked=this.options[key];input.onchange=()=>{this.options[key]=input.checked;this.draw();};
             label.append(input,name);byId("layers").append(label);
         }

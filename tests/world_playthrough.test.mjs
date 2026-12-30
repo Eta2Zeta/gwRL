@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Engine } from "../web/world/engine.mjs";
 import { applyUpdate } from "../web/world/public/updates.js";
+import { areasFor,arrangeForces,allowedSpot } from "../web/world/public/placement.js";
+import { silhouettes } from "../web/world/public/silhouettes.js";
 import { serve } from "../web/world/server.mjs";
 import { describe, quantityLimit, stackKey } from "../web/world/public/orders.js";
 
@@ -91,17 +93,19 @@ test(count+" connected seats order production and combat through final scoring",
     const keys=[null];
     for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
     const meta=await call("meta",keys[1]);
+    const areas=areasFor(meta);
     const wars=[["germany","great_britain"],["germany","france"],["japan","usa"],
         ["italy","great_britain"],["japan","great_britain"],["germany","ussr"],["japan","ussr"]];
     const played=new Map(),units=new Set(),kinds=new Set(),seats=new Set(),rolls=new Set();
     const reopen=async()=>{
-        const {snapshot,revision,actingSeat}=app.room.state(0);
+        const {snapshot,revision,actingSeat,layout}=app.room.state(0);
         await app.close();app=null;
         app=await serve({folder,port:0});
         const after=await call("state",keys[actingSeat||1]);
         assert.equal(after.revision,revision);
         assert.equal(after.snapshot.key,snapshot.key);
         assert.equal(after.actingSeat,actingSeat);
+        assert.deepEqual(after.layout,layout);
     };
     let turn="",steps=0,turns=0,round=0,automatic=0;
     while(!app.room.position.snapshot.terminal){
@@ -113,6 +117,19 @@ test(count+" connected seats order production and combat through final scoring",
         }
         if(turn!==s.round+" "+s.turn) {
             turn=s.round+" "+s.turn;turns++;steps=0;played.clear();units.clear();
+            const {layout,powers}=app.room.state(actingSeat);
+            const occupied=arrangeForces(areas,s,layout);
+            assert.equal([...occupied.values()].reduce((n,p)=>n+p.total,0),Object.keys(s.units).length);
+            for(const u of [...Object.values(s.units),...Object.values(s.facilities)])assert(silhouettes[u.type],u.type);
+            for(const [id,point] of Object.entries(layout.points))
+                assert(allowedSpot(areas.get(s.units[id].zone).rings,...point),id);
+            const force=[...occupied.values()].flatMap(p=>p.spots).find(p=>
+                powers.includes(p.stack.u.owner)&&!p.pinned&&p.stack.ids.every(id=>!layout.points[id]));
+            if(force){
+                const {x,y,stack}=force;
+                await call("layout",keys[actingSeat],{revision,version:layout.version,unit:stack.ids[0],zone:stack.u.zone,x,y});
+                assert.equal(app.room.revision,revision);
+            }
             if (turns===10 || turns===87) await reopen();
         }
         if(++steps>750){
@@ -155,6 +172,7 @@ test(count+" connected seats order production and combat through final scoring",
         assert(updated && result.update.patch);
         assert.equal(updated.revision,result.revision);
         assert.deepEqual(updated.snapshot,app.room.position.snapshot);
+        assert.deepEqual(updated.layout,app.room.layout);
         if(steps===1 || revision%75===0){
             const full=await call("state",keys[seat]);
             assert.deepEqual(updated.offers,full.offers);

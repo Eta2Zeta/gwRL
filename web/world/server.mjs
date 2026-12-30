@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import { spawn } from "node:child_process";
 import { parseArgs } from "node:util";
 import { Room, RoomError } from "./room.mjs";
+import { outlines, symbols } from "./geometry.mjs";
 import { root, scenario, setup, engineFile } from "./engine.mjs";
 
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
@@ -14,6 +15,8 @@ const files = new Map([
     ["/","index.html"], ["/index.html","index.html"], ["/app.js","app.js"],
     ["/style.css","style.css"], ["/board.js","board.js"], ["/orders.js","orders.js"], ["/updates.js","updates.js"],
     ["/pieces.js","pieces.js"], ["/silhouettes.js","silhouettes.js"],
+    ["/outlines.js","outlines.js"], ["/stacks.js","stacks.js"],
+    ["/placement.js","placement.js"], ["/counters.js","counters.js"],
 ]);
 const types = {html:"text/html", js:"text/javascript", css:"text/css"};
 const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
@@ -38,6 +41,7 @@ function publicMetadata() {
     const extra=read(join(scenario,"charts.json")).extra_units;
     const price = k => k.purchase_costs;
     return {
+        outlines,symbols:symbols(map),
         participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
         monroe:setup.monroe_seas,rulings:read(join(scenario,"rulings.json")),
         objectives:read(join(scenario,"objectives.json")),nations:read(join(scenario,"nations.json")),
@@ -197,7 +201,15 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
                 });
             }
             if (seat!==room.authenticate(credential)) fail(401,"Seat no longer available.");
-            return reply({revision:room.revision,epoch,players:room.roster(),network:seat===0?network:undefined});
+            const previous=Number(url.searchParams.get("layout"));
+            return reply({revision:room.revision,epoch,players:room.roster(),network:seat===0?network:undefined,
+                layout:previous!==room.layout.version?room.layout:undefined});
+        }
+        if (!get && path==="/api/layout") {
+            const params=await body(req);
+            const layout=await room.exclusive(()=>room.arrange(credential,params));
+            changed();
+            return reply(layout);
         }
         if (get && path==="/api/state")
             return reply(room.update(seat,Number(url.searchParams.get("since")),url.searchParams.get("position")));

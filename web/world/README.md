@@ -52,9 +52,31 @@ node web/world/server.mjs --room world --open
 Add `--online` to use an installed `cloudflared`. Change the port with
 `--port 8342`. The board uses the host’s local
 `game_content/maps/gw36map_full.png` or its WebP copy in `output/world`.
-Without artwork the browser draws a diagram from the
-[zone positions](../../game_content/scenarios/world_1936/positions.json) and
-the world graph.
+The [tile outlines](../../docs/map_audits/full_world/implementation.md#tile-outlines)
+work with or without the local artwork. Switch **Board artwork** off under
+**Layers** for a plain map colored by current possession.
+
+## Pieces
+
+Click inside a tile or its printed port. **Zone** lists the forces and
+facilities there. Tap a total or choose **Zoom to pieces** for individual
+[silhouettes](public/silhouettes.js). The number counts identical units.
+A total includes cargo. If a tile runs out of space, a plus and number
+indicate additional stacks in the list.
+
+[Colors and two-letter labels](public/pieces.js) identify nations.
+Gold rims show your forces, a red badge shows damage, an anchor means
+in port and an up arrow means aboard. Check **Zone** for the ship,
+its cargo and the coast a facility serves.
+
+Drag your stack inside its tile, or choose **Position** and select a spot.
+With the keyboard, move the ring with the arrow keys and press Enter.
+Shift moves one pixel at a time. Escape cancels.
+Everyone sees that arrangement, even between turns. **Auto-arrange**
+releases one stack. The host can choose **Reset piece layout** in the
+lobby. A drag never changes a unit’s zone, movement, port or carrier.
+The [room](room.mjs) saves the layout separately from orders. A piece
+leaving its zone loses its saved position.
 
 ## Playing
 
@@ -95,9 +117,6 @@ In **Nations**, select a country to check its national rules, active
 pacts, Home Country and eligibility to declare war. An available
 declaration opens the same confirmation as **Orders**. Open **?** to
 search technologies, units and facilities.
-The [piece drawings](public/silhouettes.js) appear beside their names in
-orders, combat, zone inventories and the reference book. Their
-[colors](public/pieces.js) identify nations. Scores use alliance colors.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.
@@ -113,7 +132,8 @@ choice from the [engine’s menu](../../tools/world_engine.cpp). The
 [room](room.mjs) checks the seat and position, rolls on the host and
 sends changed rows. A missed update or restart loads the full board.
 
-Run `node --test tests/world_room.test.mjs` after building the executable.
+After building the executable, run
+`node --test --test-concurrency=1 tests/world_*.test.mjs`.
 Set `GWRL_LONG_GAME=1` to include a six-seat game through final scoring.
 For a full game with purchases, diplomacy, invasions, air and sea combat,
 run `GWRL_ACTIVE_GAME=1 node --max-old-space-size=320 --test tests/world_playthrough.test.mjs`.
