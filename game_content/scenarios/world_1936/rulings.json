@@ -621,5 +621,15 @@
       "printed": "Allow under the printed movement rules",
       "restricted": "Require combat, possible war or a supporting task"
     }
+  },
+  "carrier_port": {
+    "group": "Naval movement",
+    "label": "Landing aircraft on a carrier already in port",
+    "source": "RB §11.5 p77",
+    "default": "empty",
+    "options": {
+      "empty": "Land ashore until the carrier sails",
+      "land": "Allow deck landings after an empty arrival"
+    }
   }
 }

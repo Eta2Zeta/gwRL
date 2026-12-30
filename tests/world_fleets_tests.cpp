@@ -57,6 +57,39 @@ void carriers(State s,bool sailIn,bool fly) {
     }
 }
 
+void portDeck(State s,bool land) {
+    const Id hull="setup_usa_sea_a30_fleet_carrier_1";
+    const auto port=s.units.at(hull).gameFlags.argumentAfter(mark::in_port);
+    check(port.has_value(),"Expected an American carrier in port");
+    const auto at=s.units.at(hull).zone;
+    const auto ashore=zoneName(s,at);
+    const auto plane=addUnit(s,"usa","tactical_bomber",ashore,"berthed");
+    s.units.at(plane).movementRemaining=0;
+    moveClock(s,3,8,Phase::NonCombatMovement);
+    check(airLandingAvailable(s,plane,hull)==land,"Deck ruling ignored");
+    Engine e(s,worldRules(),19);
+    bool offered=false;
+    for(const auto& a:*e.legalActionMenu()) if(a.kind=="air_land_noncombat" &&
+        a.parameters.require("unit").asString()==plane && a.parameters.require("destination").asString()==hull)
+        offered=true;
+    check(offered==land,"Berthed carrier menu and legality disagree");
+    if(land){
+        play(e,"air_land_noncombat","",{{"unit",plane},{"destination",hull}});
+        check(e.state().units.at(plane).carriedBy==hull,"Alternative landing did not occupy a seat");
+    }
+    // A fleet carrier may sail out to a stranded aircraft even with a
+    // closed deck in port. Its current land zone cannot rescue that plane.
+    const auto sea=navalFacilitySeaZones(s,*port).front();
+    s.world["income:usa"]=num(63);
+    auto& u=s.units.at(plane);
+    u.zone=sea;
+    u.turnFlags[mark::air_in_flight]=1;
+    check(!airLandingPlanAvailable(s) && airLandingPlanReachable(s),"Carrier sortie lost or counted as already at sea");
+    s.units.at(hull).gameFlags.erase(MarkKey(mark::in_port,*port));
+    s.units.at(hull).zone=sea;
+    check(airLandingAvailable(s,plane,hull) && airLandingPlanAvailable(s),"Sailing did not open the deck");
+}
+
 void groundedRecovery(State s) {
     const auto deck=addUnit(s,"great_britain","light_carrier",water,"lost");
     const auto plane=addUnit(s,"great_britain","fighter",water,"ground");
@@ -360,6 +393,8 @@ int main() {
         auto s=loadWorld(directory);
         carriers(s,true,true);
         carriers(s,false,false);
+        portDeck(s,false);
+        portDeck(loadWorld(directory,{{"carrier_port","land"}}),true);
         groundedRecovery(s);
         submarineAmbush(s);
         advancedSubmarines(s,false);

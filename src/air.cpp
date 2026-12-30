@@ -61,6 +61,12 @@ int carrierSlots(const State &s, const UnitState &u) { return u.type == knownUni
 Id scrambleSource(const UnitState &u) {
     return u.commitments.argumentAfter(mark::air_scramble_source).value_or(Id {});
 }
+// RB §11.5 requires an empty carrier on entry. At the default table
+// a berthed deck stays closed, but it can still sail out to recover aircraft.
+bool openDeck(const State &s, const UnitState &c) {
+    return !s.isWorld() || !c.gameFlags.argumentAfter(mark::in_port) ||
+           world::option(s,"carrier_port").asString()=="land";
+}
 bool carrierEligible(const State &s, const UnitState &u, const UnitState &c) {
     const bool eligible=s.isWorld() ? u.owner==c.owner || world::sharesTurn(s,u.owner,c.owner):friendly(s,u.owner,c.owner);
     return eligible && has(s,c,knownUnitClasses(s).carrier) &&
@@ -754,7 +760,7 @@ bool airLandingAvailable(const State &s, const Id &id, const Id &destination) {
     const auto &u = s.units.at(id);
     if (s.units.contains(destination)) {
         const auto &c = s.units.at(destination);
-        if (!carrierEligible(s, u, c))
+        if (!carrierEligible(s, u, c) || !openDeck(s, c))
             return false;
         const auto cap = catalogStats(s, c.type, c.damage, c.owner, c.zone)
                              .carrierCapacity.value_or(0);
@@ -791,7 +797,7 @@ bool landingPlan(const State &s, const std::vector<Id> &aircraft, int spare = 0)
     const auto decks = [&]() -> std::map<Id, int> & {
         if (!capacityKnown)
             for (const auto &[id, u] : s.units)
-                if (has(s, u, knownUnitClasses(s).carrier))
+                if (has(s, u, knownUnitClasses(s).carrier) && openDeck(s, u))
                     capacity[id] = catalogStats(s, u.type, u.damage, u.owner, u.zone).carrierCapacity.value_or(0) -
                         occupiedCarrierSlots(s, id, requested);
         capacityKnown = true;
@@ -1036,7 +1042,7 @@ bool solveReachablePlan(const State &s, const LandingPreview *preview, int spare
                     deck.released.push_back(std::move(*need));
             }
         const int capacity = catalogStats(s, c.type, c.damage, c.owner, c.zone).carrierCapacity.value_or(0);
-        deck.stayFree = capacity - fixed - staying;
+        deck.stayFree = openDeck(s,c) ? capacity - fixed - staying : 0;
         deck.movedFree = capacity - fixed;
         decks.push_back(std::move(deck));
     }
@@ -1057,7 +1063,7 @@ bool solveReachablePlan(const State &s, const LandingPreview *preview, int spare
         for (std::size_t index = 0; index < decks.size(); ++index)
             if (decks[index].movedFree >= need.slots && carrierEligible(s, plane, s.units.at(decks[index].id)))
                 for (const auto zone : endsFor(index))
-                    count += need.zones.contains(zone);
+                    count += need.zones.contains(zone) && (zone!=decks[index].zone || decks[index].stayFree>=need.slots);
         return count;
     };
     // An aircraft with no possible seat, or more seats needed than all carriers

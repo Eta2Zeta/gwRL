@@ -253,6 +253,10 @@ is lost on defeat. Otherwise it gets one move to land after the battle
 
 ## Ports and coastal defense
 
+Carriers enter port empty (RB §11.5 p77). The default keeps their decks
+closed until they sail. The host may allow aircraft to land on a carrier
+already in port. Both choices allow an empty carrier to sail out for a pickup.
+
 [Port operations](../../../src/naval_operations.cpp) allow aircraft to attack
 from the port’s land zone or an approach sea. Only local fighters defend
 a land approach by default (RCL-031, 092). An attack on ships alone does
