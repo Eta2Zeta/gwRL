@@ -112,19 +112,25 @@ A strategic rail move needs, along its whole path:
   In the [world game](../../game_content/scenarios/world_1936/README.md#table-choices)
   the host can require a continuous channel for both movement and supply.
 - **Land held since the turn began**, one's own or a friend's. Through a
-  friend's land played by another alliance, the friend must first give leave
-  (`movement_grant_rail`, an
-  [action taken out of turn](README.md#6-actions-taken-out-of-turn)).
+  friend’s land, get permission from the other player if there is one.
+  See `world_grant_rail` in `src/world/diplomacy.cpp` and the campaign’s
+  `movement_grant_rail` in `src/movement.cpp`.
 - **Capacity.** Each region of the world carries a fixed number of units by
-  rail per turn. All 31 land zones of this map are in the region Asia, whose
-  capacity is 1; the technology Improved Logistics adds 1.
+  rail per turn. The campaign uses only Asia, with capacity 1, plus 1
+  with Improved Logistics. On the world map, `strategicOrders` in
+  `src/movement.cpp` keeps routes that use different regional allowances
+  or reach a different river channel (RB §11.2 pp74–75).
 
-All 17 railroads at the start have the same gauge, so the rule that a change of
-gauge needs Improved Logistics does not come up unless new track is built.
+All 17 campaign railroads start with the same gauge. In both games,
+`railGaugeChange` checks the original land on each side of new track
+(RB §§11.2.1 p75, 13.2.8 p98). The world game uses the surviving track
+for movement and supply, including after Scorched Earth.
 
 **Factories by rail.** A nation with Improved Logistics may move a factory
 along its railroads inside its Home Country (`movement_factory_rail`). The
-factory keeps its damage and produces nothing that turn.
+factory keeps its damage and produces nothing that turn. Commonwealth
+factories stay in their own Home Country and use the shared rail allowance
+(RB p49, FEC and ANZAC p1).
 
 ## 5. Supply
 

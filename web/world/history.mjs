@@ -65,6 +65,18 @@ export function outcomes(meta,before,after) {
             if(stage && stage!==old.technology[key])
                 report(nation(id)+" · "+what(meta,key)+(stage===4?" complete":" stage "+stage),null,stage===4);
     }
+    const prior=before.railroads||{},current=after.railroads||{};
+    for(const id in prior) {
+        const [a,b]=Object.keys(prior[id]);
+        const title="Rail · "+area(a)+" – "+area(b);
+        if(!current[id])report(title+" destroyed",a);
+        else for(const z of [a,b])if(prior[id][z]!==current[id][z])
+            report(title+" · "+area(z)+" damage "+delta(prior[id][z],current[id][z]),z);
+    }
+    for(const id in current)if(!prior[id]){
+        const [a,b]=Object.keys(current[id]);
+        report("Rail · "+area(a)+" – "+area(b)+" built",a);
+    }
     const pieces=new Map();
     const note=(piece,action)=>{
         const {zone,owner,type}=piece;

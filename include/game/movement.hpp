@@ -64,6 +64,7 @@ bool enterableThisTurn(const State &, NationId nation, ZoneId zone,
 bool heldSinceNationTurnStart(const State &, NationId nation, ZoneId zone,
                               bool allowFriendly = true);
 BorderApproach borderApproach(const State &, ZoneId from, ZoneId to);
+bool railGaugeChange(const State &, ZoneId from, ZoneId to);
 bool railUndamaged(const State &, ZoneId from, ZoneId to,
                    bool sinceTurnStart = false);
 bool riverRouteAvailable(const State &, NationId nation, ZoneId from,

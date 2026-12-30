@@ -161,7 +161,9 @@ V snapshot(const Engine& e) {
         if(t.flags.value(mark::city_destroyed)) row["destroyed"]=true;
         land[zoneName(s,z)]=std::move(row);
     }
+    A gauges;
     for (const auto& [id,r]:s.rails) {
+        if (railGaugeChange(s,r.endpointA,r.endpointB)) gauges.emplace_back(id);
         O ends;
         for (const auto& [z,d]:r.damageByEndpoint) ends[zoneName(s,z)]=num(d);
         rails[id]=std::move(ends);
@@ -195,6 +197,10 @@ V snapshot(const Engine& e) {
         A costs; for (int c:b.remainingPayments) costs.push_back(num(c));
         O row{{"owner",nationName(s,b.owner)},{"type",buildTypeName(s,b.type)},{"paid",num(b.paidIpp)},
               {"position",num(b.queuePosition)},{"remaining",costs},{"site",b.site.value_or("")}};
+        A borders;
+        for (const auto& [k,v]:b.flags)
+            if (v && k.base()==mark::border) borders.emplace_back(Id(k.argument()));
+        if (!borders.empty()) row["borders"]=std::move(borders);
         if (b.flags.value(mark::lease_militia_upgrade)) row["type"]="militia_upgrade";
         if (const auto target=b.flags.argumentAfter(mark::lease_repair_target)) {
             row["type"]="repair_payment";
@@ -227,6 +233,7 @@ V snapshot(const Engine& e) {
     result["nations"]=std::move(nations);result["land"]=std::move(land);
     result["units"]=std::move(units);result["facilities"]=std::move(facilities);
     result["construction"]=std::move(builds);result["battles"]=std::move(battles);
+    result["gaugeChanges"]=std::move(gauges);
     result["railroads"]=std::move(rails);result["truce"]=s.politics.chineseTruce;
     return result;
 }

@@ -166,7 +166,7 @@ export function describe(meta,state,action) {
     const battle=state.battles[p.battle||p.plan];
     const start=path[0]||subject?.zone||fac?.zone||project?.site;
     const end=path.at(-1)||p.zone||state.units[p.destination]?.zone||p.destination||p.sea||battle?.zone||p.target;
-    const related=new Set([start,end,p.border,p.border2,fac?.zone,...path,...(Array.isArray(p.zones)?p.zones:[])].filter(id=>meta.zones[id]));
+    const related=new Set([start,end,p.border,p.border2,fac?.zone,...(project?.borders||[]),...path,...(Array.isArray(p.zones)?p.zones:[])].filter(id=>meta.zones[id]));
     for (const v of Object.values(p)) if (typeof v==="string") {
         const zone=state.units[v]?.zone||state.facilities[v]?.zone||state.battles[v]?.zone;
         if(zone) related.add(zone);
@@ -313,7 +313,8 @@ export function describe(meta,state,action) {
         detail.push(fmt(p.unit),"One round · no capture or declaration");
     }else if(k==="world_scorch_facility"||k==="world_scorch_rail"){
         title="Scorched Earth · "+(p.facility?fmt(p.facility):fmt(path));
-        detail.push("Destroy permanently");
+        const edge=path.length===2 && meta.zones[path[0]].neighbors.find(n=>n[0]===path[1]);
+        detail.push(edge&&!edge[1]?"This crossing cannot be rebuilt.":"Remove now. Repairs cannot restore it.");
     }else if(k==="air_bomb" || k==="air_rocket_attack" || k==="air_begin_bombing"){
         const kind=p.kind||battle?.target_kind,site=p.target||battle?.target;
         title=(k==="air_begin_bombing"?"Resolve raid":k==="air_bomb"?"Bomb":"Launch rocket")+" · "+
@@ -439,7 +440,8 @@ export function describe(meta,state,action) {
         else if(project)detail.push("To "+what(meta,project.type));
     }else if((k==="economy_place" || k==="economy_lease_place" || k==="world_place_in_britain") && project){
         title="Place "+what(meta,project.type)+(p.in_port?" in port at ":" in ")+fmt(p.zone);
-        if(p.border)detail.push("Facing "+[p.border,p.border2].filter(Boolean).map(fmt).join(" and "));
+        const borders=p.border?[p.border,p.border2].filter(Boolean):project.borders;
+        if(borders)detail.push((project.type==="railroad"?"To ":"Facing ")+borders.map(fmt).join(" and "));
         if(k==="economy_lease_place")detail.push("Lend-lease");
         if(fac)detail.push(fmt(p.facility));
         if(a.capacity!=null)detail.push(a.capacity+" production slot"+(a.capacity===1?"":"s")+" left");
@@ -479,7 +481,7 @@ export function describe(meta,state,action) {
     if(a.rail)detail.push(Object.entries(a.rail).map(([id,cost])=>railName(id)+" · uses "+cost+
         " of "+(state.remaining?.rail[id]??cost)+" remaining").join(", "));
     const label=power(meta,a.nation);
-    const route=path.length?path:[start,p.zone,p.border,end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
+    const route=path.length?path:[start,p.zone,p.border,...(project?.borders||[]),end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
     const note=[...new Set(detail)].join(" · ");
     return {action:a,title,note,cost,group:groupName,label,route,start,end,related,type,
         query:[title,note,label,groupName,...Array.from(related).map(fmt)].join(" ").toLowerCase()};

@@ -1021,11 +1021,13 @@ function zonePane(){
             (snap.world["convoy_loss:"+r.id]||0)+" of "+r.cap+" IPP lost";
         row.append(small(nationName(owner)+" · "+(closed?"Closed":limit)));pane.append(row);
     }
-    const links=t.neighbors.map(([other,open,track,river,cross,terrain,narrow,canal,gauge,landing])=>{
-        const rail=Object.values(snap.railroads).find(ends=>Object.hasOwn(ends,k)&&Object.hasOwn(ends,other));
-        const effects=[!open?"Impassable":"",rail?(Object.values(rail).some(Boolean)?"Damaged rail":"Rail"):"",
+    const links=t.neighbors.map(([other,open,track,river,cross,terrain,narrow,canal,,landing])=>{
+        const railId="rail_"+[k,other].sort().join("__"),rail=snap.railroads[railId];
+        const damage=rail && Object.entries(rail).filter(([,n])=>n>0).map(([id,n])=>zone(id)+" "+n);
+        const effects=[!open?(rail?"Rail only":"Impassable"):"",
+            rail?(damage.length?"Damaged rail · "+damage.join(", "):"Rail"):track?"Rail destroyed":"",
             river?"River route":"",cross?"River crossing":"",narrow?"Narrow crossing · "+narrow:"",
-            canal||"",gauge?"Gauge change":"",!landing?"No amphibious assault":"",
+            canal||"",snap.gaugeChanges.includes(railId)?"Gauge change":"",!landing?"No amphibious assault":"",
             !["normal","sea","coast"].includes(terrain)?pretty(terrain):""].filter(Boolean);
         const row=button("",()=>inspect(other),"order");
         empty(row,el("span","grow",zone(other),effects.length?small(effects.join(" · ")):null),text("›"));

@@ -19,6 +19,107 @@ bool hasOrder(const Engine& e,const Id& kind,const Id& field,const Id& value) {
     return false;
 }
 
+void scorchedTrack(State s) {
+    const Id from="land_usr_western_ukraine",to="land_pol_east_poland";
+    const auto a=zoneNumber(s,from),b=zoneNumber(s,to);
+    const auto ussr=nationNumber(s,"ussr");
+    const auto track=railroadId(s,a,b);
+    s.territories.at(b).possessor=ussr;
+    s.nations.at(ussr).technologyStages[knownTechnologies(s).improved_logistics]=4;
+    const auto unit=addUnit(s,"ussr","infantry",from,"scorch");
+    moveClock(s,6,2,Phase::Combat);
+    check(inSupply(s,ussr,b),"Missing printed link to East Poland");
+    Engine game(s,worldRules(),23);
+    play(game,"world_scorch_rail","ussr",{{"rail",track}});
+    const auto marsh=zoneNumber(s,"land_usr_southern_belorussia");
+    check(railUndamaged(game.state(),a,marsh),"Destroying the westward link also removed the marsh line");
+    play(game,"world_scorch_rail","ussr",{{"rail",railroadId(s,a,marsh)}});
+    auto after=Engine::restore(s.definition,worldRules(),game.serialize(false)).state();
+    check(!railUndamaged(after,a,marsh),"Scorched impassable crossing survived");
+    check(!railUndamaged(after,a,b) && !railUndamaged(after,b,a,true) && !inSupply(after,ussr,b),
+          "A printed line still carried supply after Scorched Earth");
+    moveClock(after,6,2,Phase::NonCombatMovement);
+    const RouteRequest route{unit,{a,b},MovementMode::StrategicRail,false};
+    check(!validateRoute(after,route).allowed,"A train used destroyed track");
+
+    moveClock(after,7,2);
+    after.nations.at(ussr).treasury=8;
+    beginEconomyTurn(after);
+    Engine rebuild(after,worldRules(),23);
+    for (const auto& a:*rebuild.legalActionMenu()) if (a.kind=="economy_purchase" && a.parameters.find("border") &&
+        a.parameters.require("row").asString().find("railroad")!=Id::npos)
+        check(a.parameters.require("zone").asString()!=from || a.parameters.require("border").asString()!=zoneName(s,marsh),
+              "Rebuilding track across the impassable marsh");
+    play(rebuild,"economy_purchase","ussr",{{"row","ussr_major_railroad"},{"zone",from},{"border",to}});
+    auto ready=rebuild.state();
+    ready.clock.phase=Phase::PlaceUnits;
+    Engine place(ready,worldRules(),23);
+    play(place,"economy_place","ussr",{{"zone",from}});
+    auto next=place.state();
+    check(railUndamaged(next,a,b) && !railUndamaged(next,a,b,true),"New track used for same-turn supply");
+    moveClock(next,8,2,Phase::NonCombatMovement);
+    check(validateRoute(next,route).allowed && inSupply(next,ussr,b),"Rebuilt track unavailable next turn");
+}
+
+void strategicRoutes(State s) {
+    const auto germany=nationNumber(s,"germany");
+    // The shorter route to Yunnan arrives on the Yangtze. Reaching Tibet
+    // without switching channels requires a train via Annam-Tonkin.
+    const Id from="land_china_hunan",coast="land_kwangtung",south="land_annam_tonkin";
+    const Id yunnan="land_china_yunnan",sikang="land_china_sikang",tibet="land_tibet";
+    const Id inland="land_china_kweichow";
+    for (const auto& z:{from,coast,south,yunnan,sikang,tibet,inland})
+        s.territories.at(zoneNumber(s,z)).possessor=germany;
+    const auto train=addUnit(s,"germany","infantry",from,"long");
+    moveClock(s,7,0,Phase::NonCombatMovement);
+    check(!validateRoute(s,{train,zoneNumbers(s,{from,inland,yunnan,sikang,tibet}),MovementMode::StrategicRail}).allowed,
+          "The waterway ruling allowed a mid-river transfer");
+    check(validateRoute(s,{train,zoneNumbers(s,{from,coast,south,yunnan,sikang,tibet}),MovementMode::StrategicRail}).allowed,
+          "Connecting train to the Mekong rejected");
+    Engine game(s,worldRules(),42);
+    play(game,"movement_route","germany",{{"unit",train},{"path",A{from,coast,south,yunnan,sikang,tibet}}});
+    check(strategicRailUsed(game.state(),"asia")==1,"A combined river and rail route used two moves");
+}
+
+void commonwealthFactories(State s) {
+    const auto tech=knownTechnologies(s).improved_logistics;
+    for(const auto& who:{"great_britain","fec","anzac"})
+        s.nations.at(nationNumber(s,who)).technologyStages[tech]=4;
+    moveClock(s,9,4,Phase::NonCombatMovement);
+    const Id calcutta="land_india_calcutta",benares="land_india_benares";
+    const Id sydney="land_aus_sydney",nsw="land_aus_new_south_wales";
+    const Id factory="setup_fec_land_india_calcutta_minor_factory_1";
+    check(!validateFactoryRailRoute(s,factory,zoneNumbers(s,{calcutta,benares,"land_india_bengal"})).allowed,
+        "Calcutta factory left FEC Home Country");
+    Engine game(s,worldRules(),71);
+    play(game,"movement_factory_rail","fec",{{"path",A{calcutta,benares}}});
+    check(strategicRailUsed(game.state(),"asia")==1 && game.state().facilities.at(factory).zone==zoneNumber(s,benares),
+        "Calcutta factory moved without using Commonwealth capacity");
+    play(game,"movement_factory_rail","anzac",{{"path",A{sydney,nsw}}});
+    check(strategicRailUsed(game.state(),"asia")==2 && strategicRailCapacity(s,"asia")==2,
+        "Sydney factory failed to share the Commonwealth strategic rail limit");
+}
+
+void regionalAllowance(State s) {
+    const auto germany=nationNumber(s,"germany");
+    const Id a="land_azerbaijan",east="land_tur_eastern_anatolia",shortcut="land_usr_transcaucasia",b="land_tur_ankara";
+    const Id north="land_iran_northern_iran",south="land_iran_southern_iran",iraq="land_southern_iraq",syria="land_syria";
+    for (const auto& z:{a,b,east,shortcut,north,south,iraq,syria})
+        s.territories.at(zoneNumber(s,z)).possessor=germany;
+    s.nations.at(germany).technologyStages[knownTechnologies(s).improved_logistics]=4;
+    const auto train=addUnit(s,"germany","infantry",a,"regional");
+    moveClock(s,8,0,Phase::NonCombatMovement);
+    Engine game(s,worldRules(),73);
+    const auto local=validateRoute(s,{train,zoneNumbers(s,{a,north,south,iraq,syria,east,b}),MovementMode::StrategicRail});
+    check(local.allowed,"Local route rejected: "+local.reason);
+    const auto through=validateRoute(s,{train,zoneNumbers(s,{a,shortcut,east,b}),MovementMode::StrategicRail});
+    check(through.allowed && through.regions.size()==2,"Expected the shortcut to cross two regions");
+    matching(*game.legalActionMenu(),"movement_route","germany",{{"unit",train},{"path",A{a,shortcut,east,b}}});
+    play(game,"movement_route","germany",{{"unit",train},{"path",A{a,north,south,iraq,syria,east,b}}});
+    check(strategicRailUsed(game.state(),"middle_east")==1 && !strategicRailUsed(game.state(),"soviet_union"),
+        "A regional detour spent the Soviet allowance");
+}
+
 void railwayAndRoad(State s,bool communist) {
     const Id who=communist?"ccp":"kmt",place=communist?"land_china_shensi":"land_china_yunnan";
     const Id row=who+"_minor_artillery",aa=who+"_minor_anti_aircraft_artillery";
@@ -232,6 +333,10 @@ int main() {
         threshold(s,"ussr",2,15,3);
         antiDiplomacy(s,false);
         antiDiplomacy(loadWorld(directory,{{"anti_diplomacy","supply"}}),true);
+        scorchedTrack(s);
+        strategicRoutes(loadWorld(directory,{{"rivers","continuous"}}));
+        regionalAllowance(s);
+        commonwealthFactories(s);
         railwayAndRoad(s,true);
         railwayAndRoad(s,false);
         recapture(s,true);

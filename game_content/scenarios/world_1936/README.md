@@ -199,9 +199,10 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   can still bomb those zones (France p3). The Maginot Line applies only on
   its original approach (RB §13.2.6 p97, RCL-102).
 - For a Soviet militia attack, send another land unit into the same
-  homeland battle first. Scorched Earth removes a facility or rail
-  border in Combat. Clear berthed ships before destroying a port
-  (USSR pp5–6, RB §§13.2.8 p98 and 15.3 p104).
+  homeland battle first. Scorched Earth removes a facility or a rail
+  link in Combat. Clear berthed ships before destroying a port. Only
+  passable borders can take new track (USSR pp5–6, RB §§13.2.8 p98
+  and 15.3 p104, RCL-039).
 
 [German expeditions](../../../src/world/expeditions.cpp) transfer an
 existing fighter to Nationalist Spain or a limited force to Italian

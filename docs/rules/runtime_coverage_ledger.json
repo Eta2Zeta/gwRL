@@ -11,7 +11,7 @@
     "src/economy.cpp": "59bcd286651590c776fcf3761109362c4b20984a45d4449e51c6d0e229607a43",
     "src/economy_lendlease.cpp": "de8f685e94938b1fc1c7ae6ac597b080db7c8551bcc5fb2fdc6a96810fc6fc04",
     "src/land_combat.cpp": "49a2990b8229bc39da3e48d1adb82f813c9a8f1350499dc8db500a12d0eaaf37",
-    "src/movement.cpp": "133eac2261705682b8cfcf2f9f3de03ecf4259a76e902be61164455670dd5545",
+    "src/movement.cpp": "10254213aca3e35d73f8f32bdc42a0697de34986040c763806e960639bae820d",
     "src/naval_combat.cpp": "0af1816d774a7158d0906306ee4d44011428ecc96ca26becf0c256b3ad915279",
     "src/naval_movement.cpp": "44f6fad591d22595f03fd1b593792807e679e4c21d0b21a38dace771805d2348",
     "src/naval_operations.cpp": "c35b67c2707488e40d8a30bd7ee15575dfc4b7914ac88602f8304a1e8bb26750",
@@ -138,7 +138,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "landAccess",
-          "line": 281
+          "line": 256
         },
         {
           "file": "src/politics.cpp",
@@ -280,7 +280,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         },
         {
           "file": "src/air.cpp",
@@ -328,12 +328,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 367
+          "line": 342
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -456,12 +456,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 367
+          "line": 342
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -510,7 +510,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         },
         {
           "file": "src/land_combat.cpp",
@@ -566,12 +566,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 367
+          "line": 342
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -666,12 +666,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "borderApproach",
-          "line": 367
+          "line": 342
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -733,7 +733,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         },
         {
           "file": "src/economy.cpp",
@@ -814,12 +814,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "supplyRoute",
-          "line": 1238
+          "line": 1265
         },
         {
           "file": "src/movement.cpp",
           "symbol": "inSupply",
-          "line": 1258
+          "line": 1285
         }
       ],
       "fixtures": [
@@ -2194,7 +2194,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "blitzPairValid",
-          "line": 473
+          "line": 472
         },
         {
           "file": "src/land_combat.cpp",
@@ -2751,12 +2751,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         },
         {
           "file": "src/movement.cpp",
           "symbol": "validateFactoryRailRoute",
-          "line": 767
+          "line": 858
         },
         {
           "file": "src/naval_movement.cpp",
@@ -3149,7 +3149,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1242
+          "line": 1269
         }
       ],
       "fixtures": [
@@ -3277,7 +3277,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -3762,12 +3762,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "seaBlockaded",
-          "line": 900
+          "line": 927
         },
         {
           "file": "src/movement.cpp",
           "symbol": "facilityBlockaded",
-          "line": 906
+          "line": 933
         }
       ],
       "fixtures": [
@@ -4207,12 +4207,12 @@
         {
           "file": "src/movement.cpp",
           "symbol": "blitzPairValid",
-          "line": 473
+          "line": 472
         },
         {
           "file": "src/movement.cpp",
           "symbol": "friendlyLand",
-          "line": 488
+          "line": 487
         }
       ],
       "fixtures": [
@@ -5016,7 +5016,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -5060,7 +5060,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         }
       ],
       "fixtures": [
@@ -5491,7 +5491,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "lendLeaseSupplyRoute",
-          "line": 1242
+          "line": 1269
         }
       ],
       "fixtures": [
@@ -5774,7 +5774,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "validateRoute",
-          "line": 709
+          "line": 722
         },
         {
           "file": "src/land_combat.cpp",
@@ -6113,7 +6113,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 912
+          "line": 939
         }
       ],
       "fixtures": [
@@ -6261,7 +6261,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 912
+          "line": 939
         }
       ],
       "fixtures": [
@@ -6332,7 +6332,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "navalFacilityUsable",
-          "line": 912
+          "line": 939
         }
       ],
       "fixtures": [
@@ -6488,7 +6488,7 @@
         {
           "file": "src/movement.cpp",
           "symbol": "railUndamaged",
-          "line": 389
+          "line": 385
         }
       ],
       "fixtures": [

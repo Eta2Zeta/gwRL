@@ -92,20 +92,16 @@ bool damagedThisTurn(const State &s, const Id &id) {
   return i != s.flags.end() &&
          i->second == static_cast<int>(s.clock.playerTurnSerial + 1);
 }
-std::vector<const RailState *> rails(const State &s, ZoneId a, ZoneId b) {
-  std::vector<const RailState *> out;
+const RailState *railLink(const State &s, ZoneId a, ZoneId b) {
+  if (s.isWorld()) {
+    const auto it = s.rails.find(railroadId(s, a, b));
+    return it == s.rails.end() ? nullptr : &it->second;
+  }
   for (const auto &[id, r] : s.rails)
     if ((r.endpointA == a && r.endpointB == b) ||
         (r.endpointB == a && r.endpointA == b))
-      out.push_back(&r);
-  return out;
-}
-bool hasRail(const State &s, ZoneId a, ZoneId b) {
-  if (!rails(s, a, b).empty())
-    return true;
-  const auto *e = edge(s, a, b);
-  // RCL-039: destroying the marsh line removes the only usable crossing.
-  return e && truth(*e, "railway_connection") && !truth(*e, "rail_through_impassable");
+      return &r;
+  return nullptr;
 }
 bool hasRiver(const State &s, ZoneId a, ZoneId b) {
   const auto *e = edge(s, a, b);
@@ -128,27 +124,6 @@ bool strategicPermission(const State &s, NationId nation, ZoneId zone) {
   if (s.nations.at(nation).player == s.nations.at(*owner).player)
     return true;
   return flag(s.nations.at(*owner).turnFlags, MarkKey(mark::rail_permission, nationName(s, nation)));
-}
-bool gaugeChange(const State &s, ZoneId a, ZoneId b) {
-  const auto *e = edge(s, a, b);
-  const auto *raw = e ? e->find("gauge_change") : nullptr;
-  if ((!e || !truth(*e, "railway_connection")) && !rails(s, a, b).empty()) {
-    const std::set<Id> broad{"brazil", "spain", "spanish_nationalists", "spanish_republicans", "finland",
-                             "mongolia", "tannu_tuva", "ussr"};
-    return broad.contains(nationName(s, originalNation(s, a))) !=
-           broad.contains(nationName(s, originalNation(s, b)));
-  }
-  if (raw && raw->isBool())
-    return raw->asBool();
-  if (const auto *p = profile(s))
-    for (const auto &r : p->require("rail_gauges").asArray()) {
-      const auto &ends = r.require("endpoints").asArray();
-      const auto &first = zoneName(s, a), &second = zoneName(s, b);
-      if ((ends[0].asString() == first && ends[1].asString() == second) ||
-          (ends[0].asString() == second && ends[1].asString() == first))
-        return r.require("gauge_change").asBool();
-    }
-  throw std::runtime_error("Unreviewed railroad gauge at " + zoneName(s, a) + " -> " + zoneName(s, b));
 }
 bool opposingFortification(const State &s, NationId nation, ZoneId from,
                            ZoneId to) {
@@ -386,21 +361,45 @@ BorderApproach borderApproach(const State &s, ZoneId from, ZoneId to) {
         }
   return out;
 }
-bool railUndamaged(const State &s, ZoneId from, ZoneId to, bool since) {
-  if (!hasRail(s, from, to))
-    return false;
-  for (const auto *r : rails(s, from, to)) {
-    for (const auto &[endpoint, d] : r->damageByEndpoint)
-      if (d > 0)
-        return false;
-    if (since) {
-      if (!continuousInfrastructure(s, r->id))
-        return false;
-      const auto i = s.flags.find(MarkKey(mark::logistics_rail_created_turn, r->id));
-      if (i != s.flags.end() &&
-          i->second == static_cast<int>(s.clock.playerTurnSerial + 1))
-        return false;
+bool railGaugeChange(const State &s, ZoneId a, ZoneId b) {
+  const auto *e = edge(s, a, b);
+  const auto *raw = e ? e->find("gauge_change") : nullptr;
+  if ((!e || !truth(*e, "railway_connection")) && railLink(s, a, b)) {
+    static const std::set<Id> broad{"brazil", "spain", "spanish_nationalists", "spanish_republicans", "finland",
+                             "mongolia", "tannu_tuva", "ussr"};
+    return broad.contains(nationName(s, originalNation(s, a))) !=
+           broad.contains(nationName(s, originalNation(s, b)));
+  }
+  if (raw && raw->isBool())
+    return raw->asBool();
+  if (const auto *p = profile(s))
+    for (const auto &r : p->require("rail_gauges").asArray()) {
+      const auto &ends = r.require("endpoints").asArray();
+      const auto &first = zoneName(s, a), &second = zoneName(s, b);
+      if ((ends[0].asString() == first && ends[1].asString() == second) ||
+          (ends[0].asString() == second && ends[1].asString() == first))
+        return r.require("gauge_change").asBool();
     }
+  throw std::runtime_error("Unreviewed railroad gauge at " + zoneName(s, a) + " -> " + zoneName(s, b));
+}
+bool railUndamaged(const State &s, ZoneId from, ZoneId to, bool since) {
+  const auto *r = railLink(s, from, to);
+  if (!r) {
+    // World setup creates all printed track. A missing link has been
+    // destroyed by Scorched Earth (RB pp98, 104, RCL-039).
+    if (s.isWorld()) return false;
+    const auto *e = edge(s, from, to);
+    return e && truth(*e, "railway_connection") && !truth(*e, "rail_through_impassable");
+  }
+  for (const auto &[endpoint, d] : r->damageByEndpoint)
+    if (d > 0)
+      return false;
+  if (since) {
+    if (!continuousInfrastructure(s, r->id))
+      return false;
+    const auto i = s.flags.find(MarkKey(mark::logistics_rail_created_turn, r->id));
+    if (i != s.flags.end() && i->second == static_cast<int>(s.clock.playerTurnSerial + 1))
+      return false;
   }
   return true;
 }
@@ -503,16 +502,25 @@ static std::set<Id> waterLinks(const State& s, ZoneId a, ZoneId b) {
   return out;
 }
 
-static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
+// A route may pass through a zone where this piece cannot stop.
+struct RailArrival {
+  std::set<Id> channels;
+  bool mayStop{true};
+  bool specialFactory{};
+};
+
+static RouteResult validateSingleRoute(const State &s, const RouteRequest &r,
+                                       RailArrival *arrival = nullptr, const UnitState *factory = nullptr,
+                                       bool ignoreGauge = false) {
   RouteResult out;
   auto fail = [&](const std::string &why) {
     out.reason = why;
     return out;
   };
   const auto it = s.units.find(r.unit);
-  if (it == s.units.end())
+  if (!factory && it == s.units.end())
     return fail("Unknown unit");
-  const auto &u = it->second;
+  const auto &u = factory ? *factory : it->second;
   if (!movementController(s, u.owner))
     return fail("Not this nation's movement turn");
   for (const auto &[id, battle] : s.battles)
@@ -561,9 +569,14 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       (strategic && !unitClass(s, u, knownUnitClasses(s).land) && !unitClass(s, u, knownUnitClasses(s).aircraft) &&
        !unitClass(s, u, knownUnitClasses(s).rocket)))
     return fail("Unit cannot use strategic rail");
-  if (u.type == knownUnitTypes(s).militia && (!inHome(s, u.owner, r.path.front()) ||
-                              !inHome(s, u.owner, r.path.back())))
-    return fail("Militia must start and end in its Home Country");
+  if (u.type == knownUnitTypes(s).militia) {
+    if (!inHome(s, u.owner, r.path.front()))
+      return fail("Militia must start in its Home Country");
+    if (!inHome(s, u.owner, r.path.back())) {
+      if (strategic && arrival) arrival->mayStop=false;
+      else return fail("Militia must end in its Home Country");
+    }
+  }
   if (r.mode == MovementMode::Blitz &&
       (!flag(u.turnFlags, mark::blitz_eligible) ||
        flag(u.turnFlags, mark::crossed_enemy_fortification) ||
@@ -586,7 +599,7 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
     if (!seen.insert(b).second)
       return fail("Land routes cannot contain loops");
     const auto *e = edge(s, a, b);
-    if (!e && !hasRail(s, a, b))
+    if (!e && !railLink(s, a, b))
       return fail("Nonadjacent land route");
     const bool barrierRail = e && truth(*e, "rail_through_impassable");
     if ((e && !passableLandBorder(s, a, b) &&
@@ -605,13 +618,12 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
         return fail("No undamaged railroad or usable river");
       if (r.mode == MovementMode::StrategicRiver && !river)
         return fail("This route is not a river route");
-      if (!river && gaugeChange(s, a, b) &&
-          !(s.isWorld() && world::get(s,"med_factory_probe")) &&
+      if (!river && railGaugeChange(s, a, b) && !ignoreGauge &&
           !hasTechnology(s, u.owner, knownTechnologies(s).improved_logistics))
         return fail("Gauge change requires Improved Logistics");
       if (continuous) {
         const bool rail = r.mode != MovementMode::StrategicRiver && railUndamaged(s,a,b) &&
-            (!gaugeChange(s,a,b) || world::get(s,"med_factory_probe") ||
+            (!railGaugeChange(s,a,b) || ignoreGauge ||
              hasTechnology(s,u.owner,knownTechnologies(s).improved_logistics));
         auto next = river ? waterLinks(s,a,b) : std::set<Id>{};
         if (!channels.empty())
@@ -700,6 +712,7 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
       if (strategicRailUsed(s,region)>=strategicRailCapacity(s,region))
         return fail("Regional rail capacity exhausted");
     }
+    if (arrival) arrival->channels = std::move(channels);
     out.exhaustsMovement = true;
     out.cost = 0;
   }
@@ -764,8 +777,8 @@ RouteResult validateRoute(const State &s, const RouteRequest &r) {
       motorResult.exhaustsMovement || artilleryResult.exhaustsMovement;
   return motorResult;
 }
-RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
-                                     const std::vector<ZoneId> &path) {
+static RouteResult factoryRoute(const State &s, const Id &facility,
+                                const std::vector<ZoneId> &path, RailArrival &arrival) {
   RouteResult out;
   const auto i = s.facilities.find(facility);
   if (i == s.facilities.end()) {
@@ -773,7 +786,9 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
     return out;
   }
   const auto &f = i->second;
-  const auto nation = s.currentNation();
+  const auto holder = s.territories.at(f.zone).possessor;
+  const auto nation = s.isWorld() && holder && world::sharesTurn(s, *holder, s.currentNation())
+      ? *holder : s.currentNation();
   if (f.type != knownFacilityTypes(s).minor_factory && f.type != knownFacilityTypes(s).medium_factory &&
       f.type != knownFacilityTypes(s).major_factory) {
     out.reason = "Only factories may relocate";
@@ -787,11 +802,8 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
   }
   const bool extra=soviet && f.type==knownFacilityTypes(s).minor_factory && world::get(s,"med_rail") &&
       world::get(s,"med_factory")!=s.clock.roundIndex+1;
-  if (path.size() < 2 || path.front() != f.zone ||
-      (!extra && std::any_of(path.begin(), path.end(),
-                  [&](const auto &z) { return !inHome(s, nation, z); })) ||
-      s.territories.at(f.zone).possessor != nation || (s.isWorld() &&
-      (!s.territories.contains(path.back()) || s.territories.at(path.back()).possessor!=nation))) {
+  const bool abroad=std::any_of(path.begin(),path.end(),[&](ZoneId z){return !inHome(s,nation,z);});
+  if (path.size() < 2 || path.front() != f.zone || (!extra && abroad) || holder!=nation) {
     out.reason =
         "Factory relocation must remain inside its possessed Home Country";
     return out;
@@ -812,19 +824,23 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
       out.reason = "Factory is committed to an upgrade";
       return out;
     }
-  auto probe = s.clone();
-  if (extra) probe.world["med_factory_probe"]=world::num(1);
-  Id proxy = "__factory_relocation_probe";
-  while (probe.units.contains(proxy))
-    proxy += "_";
+  // Check the same track, river and transit rules without changing the
+  // position or inserting an artificial piece into a copy of the world.
   UnitState u;
-  u.id = proxy;
+  u.id = facility;
   u.type = knownUnitTypes(s).infantry;
   u.owner = nation;
   u.zone = u.turnOrigin = f.zone;
   u.movementAllowance = u.movementRemaining = 0;
-  probe.units.emplace(proxy, std::move(u));
-  out = validateRoute(probe, {proxy, path, MovementMode::StrategicRail, false});
+  arrival.mayStop=!s.isWorld() || (s.territories.contains(path.back()) &&
+      s.territories.at(path.back()).possessor==nation);
+  const RouteRequest route{facility,path,MovementMode::StrategicRail,false};
+  out = validateSingleRoute(s,route,&arrival,&u);
+  if (!out.allowed && extra && !logistics) {
+    out = validateSingleRoute(s,route,&arrival,&u,true);
+    arrival.specialFactory = out.allowed;
+  }
+  arrival.specialFactory |= abroad;
   if (!out.allowed)
     return out;
   const int cost = f.type == knownFacilityTypes(s).major_factory ? 2 : 1;
@@ -837,6 +853,17 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
   }
   out.cost = cost;
   return out;
+}
+
+RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
+                                     const std::vector<ZoneId> &path) {
+  RailArrival arrival;
+  auto result=factoryRoute(s,facility,path,arrival);
+  if (result.allowed && !arrival.mayStop) {
+    result.allowed=false;
+    result.reason="A factory must stop in its own nation's territory";
+  }
+  return result;
 }
 
 std::vector<ZoneId> navalFacilitySeaZones(const State &s, const Id &id) {
@@ -1482,6 +1509,57 @@ void landRoutes(const State &s, const Id &id, const UnitState &u,
         out.push_back(movementAction(s, r));
     }
 }
+
+// A train arriving by rail can take any river. Arriving by river can
+// restrict the next leg. Retain paths with different regional charges,
+// even when a shorter path to the same zone was already found (RB §11.2).
+void strategicOrders(const State &s, const Id &id, ZoneId start, bool factory,
+                     const NumberSet<ZoneId> &ordinaryEnds, std::vector<Action> &out) {
+  using Cost = std::pair<std::set<Id>,bool>;
+  using Visit = std::pair<ZoneId,Cost>;
+  std::map<Visit,std::set<Id>> arrivals;
+  std::deque<std::vector<ZoneId>> todo{{start}};
+  while (!todo.empty()) {
+    auto path=std::move(todo.front());
+    todo.pop_front();
+    const auto last=path.back();
+    for (const auto next:mapNeighbors(s,last)) {
+      if (!s.territories.contains(next) || std::find(path.begin(),path.end(),next)!=path.end()) continue;
+      if (!hasRiver(s,last,next) && !railLink(s,last,next)) continue;
+      RouteRequest r{id,path,MovementMode::StrategicRail,false};
+      r.path.push_back(next);
+      RailArrival arrival;
+      const auto result=factory ? factoryRoute(s,id,r.path,arrival) : validateSingleRoute(s,r,&arrival);
+      if (!result.allowed) continue;
+      auto [it,first]=arrivals.try_emplace(Visit{next,{result.regions,arrival.specialFactory}},arrival.channels);
+      if (!first) {
+        auto &previous=it->second;
+        if (previous.empty()) continue;
+        if (arrival.channels.empty()) previous.clear();
+        else {
+          auto count=previous.size();
+          previous.insert(arrival.channels.begin(),arrival.channels.end());
+          if (count==previous.size())continue;
+        }
+      }
+      // A new channel can reach more destinations but stopping at this
+      // border has the same effect. An ordinary move saves the rail slot.
+      if (first && arrival.mayStop && !ordinaryEnds.contains(next)) {
+        if (!factory) out.push_back(movementAction(s,r));
+        else {
+          const auto owner=*s.territories.at(start).possessor;
+          A encoded;
+          for (const auto z:r.path) encoded.emplace_back(zoneName(s,z));
+          V params(O{{"facility",id},{"path",std::move(encoded)}});
+          out.push_back({"factory_rail_"+contentDigest(canonicalJson(params)),
+                         "movement_factory_rail",politicalPlayer(s,owner),nationName(s,owner),
+                         std::nullopt,std::move(params)});
+        }
+      }
+      todo.push_back(std::move(r.path));
+    }
+  }
+}
 } // namespace
 std::vector<Action> landAttackOrders(const State &s, NationId nation, ZoneId zone) {
   std::vector<Action> out;
@@ -1509,7 +1587,10 @@ std::vector<Action> MovementRules::actions(const State &s) const {
       NumberSet<ZoneId> ordinaryEnds;
       if (unitClass(s, u, knownUnitClasses(s).land))
         landRoutes(s, id, u, std::nullopt, ordinaryEnds, out);
-      if (!combat && !blitz) {
+      if (!combat && !blitz && s.isWorld()) {
+        if (!unitClass(s,u,knownUnitClasses(s).naval))
+          strategicOrders(s,id,u.zone,false,ordinaryEnds,out);
+      } else if (!combat && !blitz) {
         std::deque<std::vector<ZoneId>> todo{{u.zone}};
         NumberSet<ZoneId> seen{u.zone};
         while (!todo.empty()) {
@@ -1549,6 +1630,12 @@ std::vector<Action> MovementRules::actions(const State &s) const {
     for (const auto &[id, f] : s.facilities)
       if (f.type == knownFacilityTypes(s).minor_factory || f.type == knownFacilityTypes(s).medium_factory ||
           f.type == knownFacilityTypes(s).major_factory) {
+        if (s.isWorld()) {
+          const auto holder=s.territories.at(f.zone).possessor;
+          if (holder && (*holder==s.currentNation() || world::sharesTurn(s,*holder,s.currentNation())))
+            strategicOrders(s,id,f.zone,true,{},out);
+          continue;
+        }
         std::deque<std::vector<ZoneId>> todo{{f.zone}};
         NumberSet<ZoneId> seen{f.zone};
         while (!todo.empty()) {
@@ -1643,22 +1730,17 @@ void MovementRules::apply(State &s, const Action &a) const {
     std::vector<ZoneId> path;
     for (const auto &z : a.parameters.require("path").asArray())
       path.push_back(zoneNumber(s, z.asString()));
-    const auto result = validateFactoryRailRoute(s, id, path);
+    RailArrival arrival;
+    const auto result = factoryRoute(s, id, path, arrival);
     require(result.allowed, result.reason);
+    require(arrival.mayStop, "A factory must stop in its own nation's territory");
     for (const auto &region : result.regions) {
       const auto counter = railCounter(s, region);
       s.nations.at(s.currentNation()).turnFlags[MarkKey(mark::rail_used, counter)] +=
           result.cost;
     }
     auto &f = s.facilities.at(id);
-    if (s.isWorld() && s.currentNation()==knownNations(s).ussr && f.type==knownFacilityTypes(s).minor_factory &&
-        world::get(s,"med_rail")) {
-      bool special=false;
-      for (size_t i=0;i<path.size();++i)
-        if (!inHome(s,s.currentNation(),path[i]) || (i && gaugeChange(s,path[i-1],path[i]) &&
-            !hasTechnology(s,s.currentNation(),knownTechnologies(s).improved_logistics))) special=true;
-      if (special) s.world["med_factory"]=world::num(s.clock.roundIndex+1);
-    }
+    if (arrival.specialFactory) s.world["med_factory"]=world::num(s.clock.roundIndex+1);
     f.zone = path.back();
     f.flags[mark::moved_this_turn] = 1;
     return;

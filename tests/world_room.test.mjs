@@ -56,6 +56,13 @@ test("The log connects captures and losses with the changes in score",options,()
     meta.tech={radar:{name:"Radar"}};
     const restored=outcomes(meta,after,before).changes;
     assert.equal(restored.filter(c=>c.text.includes("returns to play")).length,1);
+    meta.zones.coast={name:"Coast"};
+    const rail=structuredClone(after);
+    rail.railroads={link:{capital:1,coast:0}};
+    const repaired={...after,railroads:{link:{capital:0,coast:0}}};
+    assert.deepEqual(outcomes(meta,rail,repaired).changes,[{text:"Rail · Paris – Coast · Paris damage 1 → 0",zone:"capital"}]);
+    assert.match(outcomes(meta,repaired,after).changes[0].text,/destroyed/);
+    assert.match(outcomes(meta,after,repaired).changes[0].text,/built/);
     assert(restored.some(c=>c.text==="France · Radar complete"));
 });
 
@@ -207,6 +214,8 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.match(site("facility_western_germany_major_shipyard_west"),/A11/);
     assert.match(site("facility_honshu_northwest_major_shipyard"),/Northwest.*P15/);
     assert.match(site("facility_honshu_south_major_shipyard"),/South.*P15/);
+    assert.equal(view.data.snapshot.gaugeChanges.length,13);
+    assert(view.data.snapshot.gaugeChanges.every(id=>view.data.snapshot.railroads[id]));
     assert.equal(view.data.snapshot.turn,"germany");
     assert.equal(view.data.snapshot.highResearch,true);
     assert.equal(view.data.snapshot.nations.germany.cash,20);
@@ -445,6 +454,27 @@ test("A builder requests track across a named border and pays only after the oth
                 assert.equal(result.trackRequest,undefined);
                 assert.equal(result.nations.ussr.cash,before.ussr.cash-action.cost[0]);
                 assert.equal(result.nations.japan.cash,before.japan.cash);
+                const [id,build]=Object.entries(result.construction).find(([,p])=>p.type==="railroad");
+                assert.deepEqual(build.borders,[border]);
+                assert.equal(build.site,zone);
+                for(let n=0;n<10;n++){
+                    const now=room.state(2);
+                    const choices=now.offers.filter(a=>!a.interrupt);
+                    const place=choices.find(a=>a.kind==="economy_place" && a.params.project===id);
+                    if(place){
+                        const card=describe(meta,now.snapshot,place);
+                        assert.deepEqual(card.route,[zone,border]);
+                        assert(card.note.includes(meta.zones[border].name));
+                        await submit(seat,place);
+                        break;
+                    }
+                    await submit(seat,choices.find(a=>a.kind==="end_phase")||choices[0]);
+                }
+                const link="rail_"+[zone,border].sort().join("__");
+                const laid=room.state(2).snapshot;
+                assert.equal(laid.railroads[link][zone],0);
+                assert(laid.gaugeChanges.includes(link));
+                assert(room.journal()[0].changes.some(c=>c.text.endsWith(" built")));
                 assert.deepEqual([...attempts].sort(),["influence_roll","recruitment_roll"]);
                 return;
             }
