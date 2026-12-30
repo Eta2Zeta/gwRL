@@ -120,7 +120,14 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 .order,.nation,.event,.stack{width:100%;display:flex;align-items:center;gap:10px;font-size:13px;padding:10px 11px;margin-bottom:6px;text-align:left;line-height:1.3;font-weight:600;border:1px solid var(--line);border-radius:7px;background:var(--page)}
 .order b{line-height:1.25}
 .order small,.event small,.nation small,.stack small{font-weight:400;display:block;margin-top:4px}
-.order>span:first-child{flex:1;overflow-wrap:anywhere}
+.order>span:first-child,.order>.grow{flex:1;overflow-wrap:anywhere}
+.pieceIcon{width:36px;height:25px;flex:none;vertical-align:middle}
+.stack .pieceIcon,h2 .pieceIcon{width:46px;height:32px}
+.referenceList .pieceIcon{margin-inline:6px 10px}
+.battleBox .forces{display:flex;gap:3px 8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.force{display:inline-flex;gap:4px;align-items:center;min-width:0}
+.force .pieceIcon{width:24px;height:17px}
+.shot .force{overflow-wrap:anywhere}
 .order:hover:not(:disabled){border-color:#7daba2;background:#f7fcf7}
 .order .cost{padding:5px 7px;border-radius:5px;background:#f8e8c5;color:#67440b;font-size:12px;white-space:nowrap}
 .event{display:block;line-height:1.4;font-weight:450}

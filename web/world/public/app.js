@@ -1,4 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
+import {pieceIcon,nationInk} from "./pieces.js";
 import {applyUpdate} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
@@ -441,16 +442,27 @@ function decisionHint(prompt) {
         economy_rail_permission:"The requesting nation pays for this railroad. Permission applies to construction only.",
     })[prompt] || "Select an order to review it before confirming.";
 }
-function forceText(ids) {
+function orderIcon(a){
+    const p=a.params;
+    const u=snap.units[p.unit]||snap.units[p.cargo]||snap.units[p.transport];
+    const type=a.type||p.type||u?.type||snap.construction[p.project]?.type||snap.facilities[p.facility]?.type;
+    return pieceIcon(type,u?.owner||a.nation);
+}
+function forces(label,ids) {
     const totals=new Map();
     const mixed=new Set(ids.map(id=>snap.units[id]?.owner).filter(Boolean)).size>1;
     for(const id of ids) {
         const u=snap.units[id];
         if(!u)continue;
-        const label=(mixed?nationName(u.owner)+" ":"")+piece(u.type)+(u.damage?" (damaged)":"");
-        totals.set(label,(totals.get(label)||0)+1);
+        const name=(mixed?nationName(u.owner)+" ":"")+piece(u.type)+(u.damage?" (damaged)":"");
+        if(!totals.has(name))totals.set(name,{u,n:0});
+        totals.get(name).n++;
     }
-    return Array.from(totals,([name,n])=>n>1?n+" × "+name:name).join(", ");
+    const list=el("small","forces",label+" · ");
+    if(!totals.size)list.append("None");
+    for(const [name,{u,n}] of totals)
+        list.append(el("span","force",pieceIcon(u.type,u.owner),(n>1?n+" × ":"")+name));
+    return list;
 }
 function combatSummary(b) {
     const who=b.invasion ? b.cargo : b.attackers;
@@ -464,18 +476,18 @@ function combatSummary(b) {
     if(b.plan) {
         const screening=b.screening || [];
         const ships=b.fleet || b.selected || b.attackers;
-        box.append(small((screening.length?"Screening · ":"Selected · ")+(forceText(screening.length?screening:ships)||"None")));
-        if(screening.length)box.append(small("Continuing · "+(forceText(ships.filter(id=>!screening.includes(id)))||"None")));
+        box.append(forces(screening.length?"Screening":"Selected",screening.length?screening:ships));
+        if(screening.length)box.append(forces("Continuing",ships.filter(id=>!screening.includes(id))));
         if(b.reaction_units && snap.prompt==="naval_movement_reaction")
-            box.append(small("Responding · "+forceText(b.reaction_units)));
+            box.append(forces("Responding",b.reaction_units));
         if(b.path)box.append(small(b.path.map(zone).join(" → ")));
         return box;
     }
     for (const [label,ids] of [["Attack",who],["Defense",b.defenders]]) {
         const list=ids?.filter(present)||[];
-        if(list.length)box.append(small(label+" · "+forceText(list)));
+        if(list.length)box.append(forces(label,list));
     }
-    if(b.amphibious_waiting?.length)box.append(small("Aboard · "+forceText(b.amphibious_waiting)));
+    if(b.amphibious_waiting?.length)box.append(forces("Aboard",b.amphibious_waiting));
     const id=snap.decisionBattle;
     if(id && snap.battles[id]===b) {
         const rolls=record.recent.flatMap(entry=>entry.events).filter(r=>r.battle===id &&
@@ -531,7 +543,7 @@ function pickZone(id) {
     const buttons=rows.map(matches=>{
         const o=matches[0];
         const choice=button("",()=>confirmOrder(o,matches),"order");
-        empty(choice,el("span","grow",o.title,small(o.note)),matches.length>1?text("×"+matches.length,"badge"):null);
+        empty(choice,orderIcon(o.action),el("span","grow",o.title,small(o.note)),matches.length>1?text("×"+matches.length,"badge"):null);
         choice.onmouseenter=choice.onfocus=()=>board.preview(o.route);
         return choice;
     });
@@ -567,7 +579,7 @@ function render() {
     const title=snap.terminal?victoryLabel(snap.score.winner):(yourTurn?"Your move · ":"")+nationName(snap.turn);
     document.title=title+" · "+dateLabel(snap.date)+" · World";
     $("round").textContent="Round "+snap.round;$("date").textContent=dateLabel(snap.date);
-    empty($("active"),marker(ownerColor(snap,snap.turn),"marker"),
+    empty($("active"),marker(nationInk(snap.turn),"marker"),
         el("div","grow",small(snap.terminal?"Final position":"National turn"),el("strong","",nationName(snap.turn))));
     empty($("scores"),...["axis","allies","comintern"].map(side=>{
         const b=button("",()=>updateTab("Score"));
@@ -607,7 +619,7 @@ function render() {
     const notice=$("turnNotice");
     const activeCountry=snap.nations[snap.actor];
     if(snap.terminal)empty(notice,text(victoryLabel(snap.score.winner)));
-    else if(activeCountry?.cash!=null)empty(notice,marker(ownerColor(snap,snap.actor)),el("b","",nationName(snap.actor)),
+    else if(activeCountry?.cash!=null)empty(notice,marker(nationInk(snap.actor)),el("b","",nationName(snap.actor)),
        text(activeCountry.cash+" IPP  ·  "+activeCountry.income+" income"));
     else empty(notice,text(status));
     empty($("filters"));board.preview([]);
@@ -757,7 +769,7 @@ function renderOrders(){
                 order.dataset.order=a.kind;
                 const includeName=(a.nation!==snap.turn||a.interrupt) && !o.note.startsWith(o.label+" · ");
                 const note=(includeName?o.label+(o.note?" · ":""):"")+o.note;
-                empty(order,el("span","",el("b","",o.title),note?small(note):null),
+                empty(order,orderIcon(a),el("span","grow",el("b","",o.title),note?small(note):null),
                     matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(o.cost,"cost"):null);
                 order.onmouseenter=order.onfocus=()=>board.preview(o.route);
                 order.onmouseleave=order.onblur=()=>board.preview([]);
@@ -831,7 +843,9 @@ function referenceBook(){
                 const label=x.name+(x.thresholds?" · "+(snap.highResearch?"≥ ":"≤ ")+x.thresholds[0]+" / 12":
                     id==="railroad"?" · 2 or 4 IPP":x.cost.length?" · "+x.cost.join(" / ")+" IPP":"");
                 const info=x.thresholds?technologyInfo(id):buildInfo(id);
-                body.append(details(label,info));
+                const item=details(label,info);
+                if(!x.thresholds)item.firstChild.prepend(pieceIcon(id,x.owners?.[0]));
+                body.append(item);
             }
         }
         if(!body.childElementCount)body.append(small("No matching entries"));
@@ -912,7 +926,7 @@ function confirmOrder(order,all=[order]) {
         "You won’t be able to return to this phase."):order.note;
     let chosen=order,quantity=1;
     const limit=quantityLimit(snap,a,all.length);
-    const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","",title)];
+    const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","flex",orderIcon(a),title)];
     if(note)parts.push(el("p","",note));
     if(a.params.technology && meta.tech[a.params.technology])
         parts.push(technologyInfo(a.params.technology,a.nation));
@@ -1066,7 +1080,7 @@ function zonePane(){
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+facilityName(meta,u.port,port)+" "+facing(meta,u.port,port).map(zone).join(" / "):""].filter(Boolean).join(" · ");
-        empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),canAct?text("Orders ›","badge"):null);
+        empty(row,pieceIcon(u.type,u.owner),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),canAct?text("Orders ›","badge"):null);
         pane.append(row);
     }
     if (snap.kamikaze.range[k])pane.append(el("div","note","Kamikaze range · "+snap.kamikaze.range[k]+
@@ -1078,7 +1092,8 @@ function zonePane(){
     if(fs.length)pane.append(el("h3","","Facilities"));
     for(const [id,f]of fs){
         const desc=[!area?zone(f.zone):"",...facing(meta,id,f).map(zone),f.damage?"Damage "+f.damage:""].filter(Boolean);
-        pane.append(el("div","stack",el("span","grow",facilityName(meta,id,f),desc.length?small(desc.join(" · ")):null)));
+        pane.append(el("div","stack",pieceIcon(f.type,snap.land[f.zone]?.owner),
+            el("span","grow",facilityName(meta,id,f),desc.length?small(desc.join(" · ")):null)));
     }
     const convoys=meta.convoys.filter(r=>r.zones.includes(k)||r.endpoints.includes(k));
     if(convoys.length)pane.append(el("h3","","Convoys"));
@@ -1230,7 +1245,7 @@ function nationsPane(){
             const row=button("",()=>showPower(k),"nation");
             const desc=n.eliminated?"Eliminated":n.surrendered?"Surrendered":n.controller && k!==n.controller?"Controlled by "+nationName(n.controller):
                 [pretty(n.power),n.enemies.length?"At war with "+n.enemies.map(nationName).join(", "):"At peace"].join(" · ");
-            empty(row,marker(ownerColor(snap,k)),el("span","grow",nationName(k),small(desc)),
+            empty(row,marker(nationInk(k)),el("span","grow",nationName(k),small(desc)),
                 n.cash!=null?el("span","",n.cash+" IPP",small("+"+n.income+"/turn")):null);
             pane.append(row);
         }
@@ -1350,7 +1365,8 @@ function firingLine(shot,value){
     const result=value<=shot.threshold?"Hit":shot.low_morale&&value>=10?"Low morale":
         shot.asw_sub_bonus && value<=shot.threshold+shot.asw_sub_bonus?"Submarine hit":"Miss";
     const source=[shot.nation?nationName(shot.nation):null,shot.type?piece(shot.type):null].filter(Boolean).join(" · ");
-    return el("div","shot",text(source),text(value+" vs "+shot.threshold,"dice"),text(result,result==="Hit"?"hit":"muted"));
+    return el("div","shot",el("span","force",pieceIcon(shot.type,shot.nation),source),
+        text(value+" vs "+shot.threshold,"dice"),text(result,result==="Hit"?"hit":"muted"));
 }
 
 function logPane(){

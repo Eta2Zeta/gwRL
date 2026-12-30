@@ -173,6 +173,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await click(b,"How to play");await click(b,"Technology, units and facilities");
     const library=b.locator("#dialog .referenceList");
     assert.equal(await library.locator("details").count(),84);
+    const drawings=await library.locator("canvas[data-piece]").evaluateAll(icons=>icons.map(c=>{
+        const data=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+        return [...data.filter((v,i)=>i%4===3&&v>127)].length>200?c.toDataURL():null;
+    }));
+    assert(!drawings.includes(null),"A piece has no visible shape");
+    assert.equal(new Set(drawings).size,68,"Repeated or missing unit or facility icon");
     assert(!/undefined|NaN|null/.test(await library.textContent()));
     await b.getByLabel("Search reference").fill("logistics");
     await library.locator("summary").first().click();
@@ -224,6 +230,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await result.getByText("No supply path").waitFor();
     await find.fill("Eastern Germany");await find.press("Enter");
     await a.waitForSelector(".zoneName");
+    await a.waitForSelector('#pane .stack canvas[data-piece="infantry"]');
     await photo(a,"sector");
     await click(a,"Orders");
     await a.locator("#selection button").first().click();
@@ -254,6 +261,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.match(await a.locator("dialog").innerText(),/2D12/);
     assert(await a.getByRole("button",{name:"Confirm war"}).isEnabled());
     await photo(a,"declaration");
+    await a.waitForSelector('#dialog h2 canvas[data-piece="infantry"]');
     assert.equal(app.room.revision,7);
     await click(a,"Cancel");
     await a.getByLabel("Filter orders").fill("West Poland");

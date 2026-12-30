@@ -95,6 +95,9 @@ In **Nations**, select a country to check its national rules, active
 pacts, Home Country and eligibility to declare war. An available
 declaration opens the same confirmation as **Orders**. Open **?** to
 search technologies, units and facilities.
+The [piece drawings](public/silhouettes.js) appear beside their names in
+orders, combat, zone inventories and the reference book. Their
+[colors](public/pieces.js) identify nations. Scores use alliance colors.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.

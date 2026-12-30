@@ -13,6 +13,7 @@ const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const files = new Map([
     ["/","index.html"], ["/index.html","index.html"], ["/app.js","app.js"],
     ["/style.css","style.css"], ["/board.js","board.js"], ["/orders.js","orders.js"], ["/updates.js","updates.js"],
+    ["/pieces.js","pieces.js"], ["/silhouettes.js","silhouettes.js"],
 ]);
 const types = {html:"text/html", js:"text/javascript", css:"text/css"};
 const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
