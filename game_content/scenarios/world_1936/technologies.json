@@ -1,0 +1,18 @@
+{
+  "advanced_mechanized_infantry": "Up to two advanced mechanized infantry can accompany each blitzing armor unit.",
+  "advanced_artillery": "Advanced guns can attack adjacent land by attrition on 1–2.",
+  "radar": "Add 1 to interception values and to convoy and battlecruiser rolls. Remove scramble limits, allow facility fire at rockets and let heavy carrier fighters scramble and intercept.",
+  "anti_submarine_warfare": "Add 1 to convoy defense and roll against each raiding sub on 1–2. Naval transports defend against attacking subs on 1. Seaplanes on patrol gain 2 attack against subs.",
+  "improved_factories": "Factories produce 2, 5 or 8 units by size. Minor and major shipyards handle 2 and 8 slots, shared with repairs. Dockyard repair capacity also rises.",
+  "improved_construction": "Save 1 IPP per stage on ships, facilities and facility upgrades, or pay the first two stages together. Reduce bombing damage to factories by 1, 3 or 5 and to cities by 5 per turn.",
+  "airborne_doctrine": "Existing airborne infantry become elite. City guns cannot fire on your airborne assaults. Fortification first strikes cannot target the airborne troops or their transports.",
+  "amphibious_doctrine": "Infantry avoid double casualties on the first landing round. Attack naval transports unload all assault troops in round one and add 1 to Marine attacks.",
+  "heavy_armor": "Heavy armor selects vehicle targets on a 1. German Tiger I units select them on 1–3.",
+  "jet_fighters": "Jets attack and defend on 1–8 and intercept on 1–5. Existing fighters remain in service.",
+  "long_range_aircraft": "All aircraft gain 1 movement. Medium bombers gain 1 patrol range, as do seaplanes starting at a seaplane base. Add 1 to convoy defense.",
+  "advanced_submarines": "Submarine interdiction values double. Two or more raiding submarines gain 1 each. Advanced submarines raid at +4 and paired destroyers cannot target them at sea.",
+  "large_ship_construction": "Heavy battleships take three hits. A heavy fleet carrier has three deck spaces. A medium bomber occupies two.",
+  "improved_logistics": "Gain one rail move in each region, cross gauges and move home factories. Add two strategic naval moves and one to naval and supply range. Roll once per turn to reset another power’s diplomacy on 1–2.",
+  "heavy_strategic_bombers": "Facility anti-aircraft fire drops to 2. Strategic bombers can carpet bomb with three dice, heavy bombers and B-29s with five. Heavy bombers and B-29s inflict 3D6 strategic damage.",
+  "strategic_rockets": "Buy up to two per turn. Each fires once at a strategic target up to three zones away and inflicts 1D6 damage."
+}

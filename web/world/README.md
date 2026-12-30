@@ -67,6 +67,7 @@ The engine rolls the dice on the host’s Mac. **Log** records orders, research
 results and the firing units, thresholds and rolls in combat. **Score** shows
 victory cities and each objective. Select an objective to see its bonus,
 current progress and scoring conditions. Select a territory there to locate it.
+Open **?** for a searchable technology, unit and facility reference.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Back up the file after stopping the host.

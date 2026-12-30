@@ -123,6 +123,15 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await contained(a);await contained(b);
     assert.match(await a.locator("#pane").innerText(),/3 research rolls left/);
     await photo(a,"opening"); await photo(b,"phone");
+    await click(b,"How to play");await click(b,"Technology, units and facilities");
+    const library=b.locator("#dialog .referenceList");
+    assert.equal(await library.locator("details").count(),84);
+    assert(!/undefined|NaN|null/.test(await library.textContent()));
+    await b.getByLabel("Search reference").fill("logistics");
+    await library.locator("summary").first().click();
+    assert.match(await library.innerText(),/once per turn to reset/);
+    await photo(b,"reference");
+    await b.keyboard.press("Escape");await b.keyboard.press("Escape");
     await click(b,"Score");
     assert.equal(await b.locator(".objective").count(),26);
     await order(b,"The Sun Never Sets").click();
@@ -142,6 +151,10 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         await b.keyboard.press("Escape");
     }
     await click(b,"Orders");
+    await order(a,"Advanced Artillery").click();
+    assert.match(await a.locator("#dialog").innerText(),/attrition/);
+    await photo(a,"research");
+    await click(a,"Cancel");
     await confirm(a,order(a,"Advanced Artillery"));
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     await end(a);

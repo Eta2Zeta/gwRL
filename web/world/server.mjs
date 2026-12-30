@@ -31,6 +31,9 @@ function publicMetadata() {
     const anchors = read(join(scenario,"positions.json")).positions;
     const catalog = file=>read(join(content,"catalog/gw36_v43",file+".json"));
     const units = [...catalog("land_air").units,...catalog("naval").units];
+    const benefits=read(join(scenario,"technologies.json"));
+    const page=item=>item.source_refs.find(r=>r.source_id==="rulebook")?.pdf_page;
+    const extra=read(join(scenario,"charts.json")).extra_units;
     const price = k => k.purchase_costs;
     return {
         participants:setup.participants, turns:setup.turn_order, islands:setup.islands_pending_ruling,
@@ -44,10 +47,17 @@ function publicMetadata() {
                 e.river_crossing,e.border_terrain,e.narrow_crossings,e.canal_or_strait,e.gauge_change,
                 e.amphibious_assault_allowed!==false]),
         }])),
-        units:Object.fromEntries(units.map(u=>[u.id,{name:u.name,classes:u.classes,cost:price(u),stats:u.states}])),
+        units:Object.fromEntries(units.map(u=>[u.id,{name:u.name,classes:u.classes,cost:price(u),stats:u.states,
+            hits:u.max_hits,owners:extra[u.id]?.nations,page:page(u),
+            modes:u.modes.map(m=>({id:m.id,target:m.threshold,dice:m.dice,sides:m.die_sides,
+                range:m.parameters.range,requires:m.requires_technology}))}])),
         facilities:Object.fromEntries(catalog("facilities").facilities.map(f=>[f.id,
-            {name:f.name,cost:price(f),capacity:f.production_capacity,repairs:f.repair_capacity}])),
-        tech:Object.fromEntries(catalog("technologies").technologies.map(t=>[t.id,{name:t.name,thresholds:t.thresholds}])),
+            {name:f.name,cost:price(f),capacity:f.production_capacity,repairs:f.repair_capacity,
+             damage:f.max_damage,page:page(f)}])),
+        tech:Object.fromEntries(catalog("technologies").technologies.map(t=>[t.id,{name:t.name,thresholds:t.thresholds,
+            summary:benefits[t.id],unlocks:t.unlocks,from:t.stage_iii_from,
+            page:Math.min(...t.rules.filter(r=>!r.id.startsWith("research_")&&r.id!=="technology_lend_lease_restriction")
+                .flatMap(r=>r.source_refs.filter(x=>x.source_id==="rulebook").map(x=>x.pdf_page)))}])),
         accesses:Object.fromEntries(Object.entries(map.facilities).map(([id,v])=>[id,v.sea_accesses])),
         convoys:map.convoy_lines.map(r=>({id:r.id,name:r.printed_name,owner:r.beneficiary_nation_id,
             zones:r.sea_zone_ids,cap:r.maximum_ipp_loss,endpoints:r.endpoints.map(e=>e.node_id)})),

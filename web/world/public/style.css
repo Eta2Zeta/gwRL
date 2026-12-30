@@ -141,6 +141,15 @@ dialog{background:var(--page);color:var(--ink);border:1px solid var(--line);padd
 dialog::backdrop{background:#0c243791;backdrop-filter:blur(2px)}
 #dialogBody{padding:24px}
 #dialogBody h2{margin-block:12px}
+.reference{background:#eff1e8;padding:12px 14px;border-radius:7px;margin:12px 0}
+.reference p{margin:0;font-size:14px}
+.reference>.row strong{text-align:right}
+.reference>small{display:block;margin-top:8px}
+.attributes{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;text-align:center}
+.attributes strong{display:block;margin-top:4px;font-size:17px}
+.referenceList{margin-top:14px;max-height:51dvh;overflow:auto;padding-inline:2px 8px}
+.referenceList details{padding:10px 0}
+.referenceList h3{color:var(--teal);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .dialogActions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
 input,select{accent-color:var(--teal)}
 form label,.field{display:grid;gap:5px;font-size:13px;font-weight:550}

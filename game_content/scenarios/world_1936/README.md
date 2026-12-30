@@ -51,6 +51,7 @@ national exceptions. `world::catalog` expands the common rows of the
 The training catalog stays fixed.
 
 The world game treats 7+, 8+ and 9+ as minimum research rolls (RB p45).
+The [research guide](technologies.json) summarizes each benefit in play.
 The host can reverse that comparison. The first invasion by a foreign
 major power opens Chinese truce negotiations even when China declared
 war first. The campaign keeps its existing comparison and truce trigger

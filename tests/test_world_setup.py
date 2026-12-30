@@ -50,6 +50,16 @@ class WorldSetupTests(unittest.TestCase):
             if line.startswith("| [RCL-") and "| Open |" in line:
                 self.assertIn(line.split("]")[0][3:], covered)
 
+    def test_each_technology_has_a_player_summary_and_known_unlocks(self):
+        catalog = CONTENT / "catalog/gw36_v43"
+        tech = read(catalog / "technologies.json")["technologies"]
+        units = {u["id"] for file in ("naval", "land_air") for u in read(catalog / (file + ".json"))["units"]}
+        guide = read(WORLD / "technologies.json")
+        self.assertEqual(set(guide), {t["id"] for t in tech})
+        for item in tech:
+            self.assertTrue(guide[item["id"]].strip())
+            self.assertFalse(set(item["unlocks"]) - units)
+
     def test_monroe_markers_are_unique_seas(self):
         ids = self.setup["monroe_seas"]
         self.assertEqual(len(set(ids)), 32)

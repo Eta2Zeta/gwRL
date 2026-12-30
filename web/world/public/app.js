@@ -591,6 +591,76 @@ function renderOrders(){
     }
 }
 
+function technologyInfo(id,nation){
+    const tech=meta.tech[id];
+    const unlocked=tech.unlocks.filter(u=>!nation || !meta.units[u].owners||meta.units[u].owners.includes(nation));
+    const level=snap.nations[nation]?.technology[id]||0;
+    const detail=el("div","reference",el("p","",tech.summary));
+    if(unlocked.length)detail.append(line("Unlocks",unlocked.map(u=>piece(u)+(!nation && meta.units[u].owners?
+        " ("+meta.units[u].owners.map(nationName).join(", ")+")":"")).join(", ")));
+    if(nation)detail.append(line("Progress",level===4?"Complete":level+" / 4"));
+    detail.append(
+        small("Rulebook §8.2.1 p"+tech.page+" · Stage III from "+dateLabel(Number(tech.from.replace("-","")))));
+    return detail;
+}
+function buildInfo(type){
+    const u=meta.units[type],f=meta.facilities[type];
+    if(!u&&!f)return null;
+    const info=el("div","reference");
+    if(u){
+        const base=u.stats[0];
+        const data=[["Attack",base.attack??"–"],["Defense",base.defense??"–"],
+            ["Move",type==="militia"?"0–1":base.movement],["Hits",u.hits]];
+        info.append(el("div","attributes",...data.map(([k,v])=>el("div","",small(k),el("strong","",v)))));
+        if(base.cargo_capacity)info.append(line("Cargo space",base.cargo_capacity));
+        if(base.carrier_capacity)info.append(line("Deck space",base.carrier_capacity));
+        for(const m of u.modes){
+            if(m.id==="maritime_air_patrol")info.append(line("Patrol range",m.range));
+            if(["target_selection","interception","attrition_attack","shore_bombardment"].includes(m.id))
+                info.append(line(pretty(m.id),"≤ "+m.target+" / "+m.sides));
+            if(m.id.startsWith("strategic_bombing"))info.append(line(pretty(m.id),m.dice+"D"+m.sides));
+            if(m.id==="carpet_bombing")info.append(line("Carpet bombing",m.dice+"D"+m.sides+" at "+m.target));
+            if(m.requires?.length && m.id==="carpet_bombing")info.append(small("Requires "+m.requires.map(piece).join(", ")));
+        }
+        if(u.owners?.length)info.append(line("Built by",u.owners.map(nationName).join(", ")));
+        if(!u.cost.length)info.append(line("Purchase","Setup only"));
+    } else {
+        if(f.capacity)info.append(line("Production slots",f.capacity));
+        if(f.repairs)info.append(line("Repair slots",f.repairs));
+        if(f.damage)info.append(line("Maximum damage",f.damage));
+    }
+    const source=u||f;
+    info.append(small("Base values"+(source.page?" · Rulebook p"+source.page:"")+" · National rules and technology may apply"));
+    return info;
+}
+function referenceBook(){
+    const tabs=[["Technology",meta.tech],["Units",meta.units],["Facilities",meta.facilities]];
+    const body=el("div","referenceList");
+    const search=el("input");search.type="search";search.placeholder="Find a technology, unit or facility";
+    search.setAttribute("aria-label","Search reference");
+    const repaint=()=>{
+        const q=search.value.trim().toLowerCase();
+        empty(body);
+        for(const [name,items] of tabs){
+            const rows=Object.entries(items).filter(([id,x])=>[id,x.name,x.summary].filter(Boolean)
+                .join(" ").toLowerCase().replaceAll("_"," ").includes(q));
+            if(!rows.length)continue;
+            body.append(el("h3","",name));
+            for(const [id,x]of rows){
+                const label=x.name+(x.thresholds?" · "+(snap.highResearch?"≥ ":"≤ ")+x.thresholds[0]+" / 12":
+                    id==="railroad"?" · 2 or 4 IPP":x.cost.length?" · "+x.cost.join(" / ")+" IPP":"");
+                const info=x.thresholds?technologyInfo(id):buildInfo(id);
+                body.append(details(label,info));
+            }
+        }
+        if(!body.childElementCount)body.append(small("No matching entries"));
+    };
+    search.oninput=repaint;
+    repaint();
+    explain("Reference",label("Search reference",search),body);
+    search.focus();
+}
+
 function confirmOrder(order,all=[order]) {
     if(pending)return;
     const {action:a}=order;
@@ -606,13 +676,16 @@ function confirmOrder(order,all=[order]) {
     const limit=quantityLimit(snap,a,all.length);
     const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","",title)];
     if(note)parts.push(el("p","",note));
+    if(a.params.technology && meta.tech[a.params.technology])
+        parts.push(technologyInfo(a.params.technology,a.nation));
+    if(a.type && a.kind==="economy_purchase")parts.push(buildInfo(a.type));
     const combat=snap.battles[a.params.battle];
     if (combat && !snap.prompt) parts.push(combatSummary(combat));
     const price=el("div");
     const total=()=>{
         if(!order.cost)return;
         const due=a.type && a.cost?.map(cost=>cost*quantity);
-        empty(price,line(due?"Payment"+(due.length>1?" schedule":""):"Price or roll",due?due.join(" / ")+" IPP":order.cost),
+        empty(price,line(due?"Payment"+(due.length>1?" schedule":""):order.cost.includes("IPP")?"Price":"Roll needed",due?due.join(" / ")+" IPP":order.cost),
             due?line("Treasury after payment",String(snap.nations[a.nation].cash-due[0])+" IPP"):null);
     };
     if(limit>1){
@@ -993,6 +1066,7 @@ function controls(){
         details("Table rulings",settingsView(record.config)),
         !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
     $("help").onclick=()=>explain("Playing a turn",
+        button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
         el("p","","Select a zone to inspect its pieces and borders. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
