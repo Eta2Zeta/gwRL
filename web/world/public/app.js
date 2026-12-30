@@ -236,7 +236,7 @@ async function openTable(){
     if (!meta)meta=await api("meta");
     $("game").hidden=false;$("welcome").hidden=true;
     if (!board) {
-        board=new Board(meta,id=>inspect(id,false));
+        board=new Board(meta,pickZone);
         controls();
         if(meta.board)api("board",null,key,true).then(blob=>board.artwork(blob)).catch(()=>notify("Using the zone diagram. Artwork unavailable."));
     }
@@ -262,9 +262,13 @@ async function refresh(first=false) {
     board.update(snap,mine);
     if(first || !previous)board.active();
     const handoff=previous&&(previous.turn!==snap.turn || previous.date!==snap.date);
+    if (seatFilter) {
+        seatFilter=seatFilter.filter(id=>snap.units[id]?.zone===selected);
+        if (!seatFilter.length) seatFilter=null;
+    }
     if(first || handoff || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
         category="";payer="";query="";seatFilter=null;
-        if(first||handoff||snap.prompt||snap.terminal){selected=null;board.focus(null);}
+        if(first||handoff||snap.prompt||snap.terminal||previous?.phase!==snap.phase){selected=null;board.focus(null);}
         if(handoff && record.actingSeat===record.seat)board.active();
         if (record.actingSeat===record.seat || snap.prompt || first)tab=record.seat?"Orders":"Nations";
         if (snap.terminal)tab="Score";
@@ -356,6 +360,50 @@ function combatSummary(b) {
     return box;
 }
 
+// Only offer destinations on the active order list. Choosing an endpoint
+// previews an existing order. A player still chooses the path and quantity.
+const routed=new Set(["movement_route","air_fly","air_support","air_ground_attack","air_assault",
+    "air_land","air_land_noncombat","air_bomb","air_start_patrol","air_blitz","naval_declare_assault",
+    "naval_route","naval_air_attack","naval_port_attack","naval_carrier_land","naval_unload","air_unload",
+    "naval_retreat_unit","land_retreat_unit","world_special_sailing","world_border_clash","world_annex"]);
+let destinationOrders=new Map();
+function markDestinations(list) {
+    destinationOrders=new Map();
+    if (seatFilter||snap.prompt==="naval_force_selection" || snap.prompt==="air_landing")
+        for(const o of list){
+            const z=meta.zones[o.end]?o.end:snap.units[o.end]?.zone;
+            if(!routed.has(o.action.kind)||!z||z===o.start)continue;
+            if(!destinationOrders.has(z))destinationOrders.set(z,[]);
+            destinationOrders.get(z).push(o);
+        }
+    board.destinations(new Map(Array.from(destinationOrders,([z,rows])=>[z,rows.length])));
+    const hint=$("targetHint");
+    if(hint)hint.textContent=destinationOrders.size?"Select a green destination or choose an order.":"";
+}
+function compactOrders(list) {
+    const groups=new Map();
+    for(const o of list){
+        const key=stackKey(snap,o.action) || JSON.stringify([o.action.kind,o.label,o.title,o.note,o.cost]);
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(o);
+    }
+    return Array.from(groups.values());
+}
+function pickZone(id) {
+    const list=destinationOrders.get(id);
+    if (!list || tab!=="Orders")return inspect(id,false);
+    if(pending)return;
+    const rows=compactOrders(list);
+    if (rows.length===1)return confirmOrder(rows[0][0],rows[0]);
+    const buttons=rows.map(matches=>{
+        const o=matches[0];
+        const choice=button("",()=>confirmOrder(o,matches),"order");
+        empty(choice,el("span","grow",o.title,small(o.note)),matches.length>1?text("×"+matches.length,"badge"):null);
+        choice.onmouseenter=choice.onfocus=()=>board.preview(o.route);
+        return choice;
+    });
+    explain("Orders to "+zone(id),el("div","routeChoice",...buttons));
+}
 function inspect(id,move=true) {
     if(!meta.zones[id])return;
     selected=id;board.focus(id);board.preview([]);
@@ -415,8 +463,12 @@ function render() {
     }));
     const selection=$("selection");
     empty(selection);
+    if(tab!=="Orders")markDestinations([]);
     if(tab==="Orders" && selected) {
-        empty(selection,el("div","spread",text("Near "+zone(selected)),button("All zones ×",()=>showOrders())));
+        const unit=seatFilter?.map(id=>snap.units[id]).find(Boolean);
+        const hint=text("","targetHint");hint.id="targetHint";
+        empty(selection,el("div","spread",el("span","",unit?piece(unit.type)+" · "+zone(selected):"Near "+zone(selected),hint),
+            button("All zones ×",()=>showOrders())));
     }
     const notice=$("turnNotice");
     const activeCountry=snap.nations[snap.actor];
@@ -478,6 +530,7 @@ function renderOrders(){
         if (seatFilter && !Object.values(a.params).flat().some(id=>seatFilter.includes(id))) return false;
         return !query || order.query.includes(query.trim().toLowerCase());
     });
+    markDestinations(visible);
     empty(pane);
     const b=snap.battles[snap.decisionBattle];
     if(b)pane.append(combatSummary(b));
@@ -513,13 +566,7 @@ function renderOrders(){
         const list=grouped.get(heading);
         const box=el("section","orderGroup");
         const h=el("h3","",heading+" · "+list.length);box.append(h);pane.append(box);
-        const compact=new Map();
-        for(const o of list){
-            const k=stackKey(snap,o.action) || JSON.stringify([o.label,o.title,o.note,o.cost]);
-            if(!compact.has(k))compact.set(k,[]);
-            compact.get(k).push(o);
-        }
-        const rows=Array.from(compact.values());
+        const rows=compactOrders(list);
         let rendered=0;
         const more=()=>{
             const chunk=rows.slice(rendered,rendered+60);
@@ -657,6 +704,8 @@ function zonePane(){
     if(stacks.size)pane.append(el("h3","","Forces"));
     for(const {u,ids} of stacks.values()){
         const row=button("",()=>showOrders(k,ids),"stack");
+        const canAct=orders.some(o=>["unit","transport","cargo"].some(field=>ids.includes(o.action.params[field])));
+        row.dataset.unit=u.type;
         const port=snap.facilities[u.port];
         const detail=[nationName(u.owner),"Move "+u.move,"A "+(u.attack??"–")+" / D "+(u.defense??"–"),
             u.skeleton?"Skeleton crew":"",snap.world["landing_due:"+ids[0]]?"Surprise landing required":"",
@@ -666,7 +715,7 @@ function zonePane(){
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+piece(port.type):""].filter(Boolean).join(" · ");
-        empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)));
+        empty(row,marker(ownerColor(snap,u.owner)),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),canAct?text("Orders ›","badge"):null);
         pane.append(row);
     }
     if (snap.kamikaze.range[k])pane.append(el("div","note","Kamikaze range · "+snap.kamikaze.range[k]+
@@ -931,7 +980,7 @@ function controls(){
         !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
     $("help").onclick=()=>explain("Playing a turn",
         el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
-        el("p","","Select a zone to inspect its pieces and borders. Select a stack to filter the legal orders. Hover over a route for a preview. Every order requires confirmation."),
+        el("p","","Select a zone to inspect its pieces and borders. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. Log shows moves and results. Each accepted order is saved on the host’s computer."),
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));

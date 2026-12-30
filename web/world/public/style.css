@@ -78,7 +78,12 @@ kbd{font-size:11px;border:1px solid var(--line);padding:2px 5px;border-radius:3p
 #layers label{display:flex;align-items:center;gap:9px}
 input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 #hover,#turnNotice,#toast{position:absolute;z-index:3;color:var(--page);background:#0b222feF;box-shadow:var(--shade);padding:10px 14px;border-radius:7px;pointer-events:none;max-width:290px}
-#hover{font-size:12px}
+#hover{font-size:12px;white-space:pre-line}
+#selection .targetHint{display:block;font-size:12px;color:#185447}
+#selection .spread>span{min-width:0}
+#selection button{flex-shrink:0}
+#selection .spread button{font-size:12px}
+#dialogBody .routeChoice{max-height:44dvh;overflow:auto}
 #turnNotice{left:50%;bottom:18px;transform:translateX(-50%);max-width:min(80%,580px);font-size:13px;display:flex;gap:10px;align-items:center}
 #turnNotice:empty{display:none}
 #mapOrders{display:none}

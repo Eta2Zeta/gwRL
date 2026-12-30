@@ -15,7 +15,7 @@ export class Board {
         this.cx=3050;this.cy=1390;this.scale=.34;
         this.pick=pick;this.select=null;this.pointer=new Map();
         this.options={pieces:true,names:false,neighbors:true,rail:false,rivers:false,convoys:false,art:true};
-        this.hover=null;this.route=[];this.frame=0;
+        this.hover=null;this.route=[];this.frame=0;this.targets=new Map();
         this.bind();
         this.resize();
         this.observer=new ResizeObserver(()=>this.resize());
@@ -82,6 +82,7 @@ export class Board {
     }
     focus(z) {this.select=z;this.draw();}
     preview(route) {this.route=route || [];this.draw();}
+    destinations(targets) {this.targets=targets;this.draw();}
     screen(id,reference=this.w/2) {
         const [x,y]=this.meta.zones[id].pos;
         let px=(x-this.cx)*this.scale+this.w/2;
@@ -162,7 +163,7 @@ export class Board {
         const visual=this.route.filter(z=>this.meta.zones[z]);
         if (visual.length>1)this.line(visual,"#ffda76",4,[],true);
         const linked=new Set(this.options.neighbors?near.map(v=>v[0]):[]);
-        const labels=[];
+        const labels=[],destinations=[];
         for (const [id,z]of this.zones) {
             const [px,y]=this.screen(id);
             if (y< -40 || y>this.h+42)continue;
@@ -170,7 +171,7 @@ export class Board {
                 const region=this.state.land[id], force=this.totals.get(id);
                 const count=force?Object.values(force).reduce((a,b)=>a+b,0):0;
                 const selected=this.select===id, pointed=this.hover===id, alert=this.war.has(id);
-                const arrow=visual.includes(id);
+                const arrow=visual.includes(id),target=this.targets.has(id);
                 const nearBy=linked.has(id);
                 const color=ownerColor(this.state,region?.owner || (force&&Object.keys(force)[0]));
                 const occupied=region && region.owner!==z.owner;
@@ -196,19 +197,26 @@ export class Board {
                         }
                     }
                 }
+                if(target)destinations.push({x,y,r:r+(dot?3:5)});
                 const focus=id===this.contested;
-                if (selected || pointed || arrow || focus || (!dot && (this.options.names || !drawArt) && (s>.29 || major || own)))
-                    labels.push({x,y:y+r+12,name:z.name,primary:selected||pointed||arrow||focus,major});
+                if (selected || pointed || arrow || focus || (target&&!dot) || (!dot && (this.options.names || !drawArt) && (s>.29 || major || own)))
+                    labels.push({x,y:y+r+(target?17:12),name:z.name,primary:selected||pointed||arrow||focus,target,major});
             }
         }
+        for(const {x,y,r} of destinations){
+            c.beginPath();c.arc(x,y,r,0,2*Math.PI);
+            c.strokeStyle="#102935db";c.lineWidth=5;c.stroke();
+            c.strokeStyle="#65f1cf";c.lineWidth=2.5;c.stroke();
+        }
         // Primary labels win collisions. Overlays never change a click target.
-        labels.sort((a,b)=>Number(b.primary)-Number(a.primary)||Number(b.major)-Number(a.major));
+        labels.sort((a,b)=>Number(b.primary)-Number(a.primary)||Number(b.target)-Number(a.target)||Number(b.major)-Number(a.major));
         c.font="600 11px system-ui";c.textBaseline="middle";c.textAlign="center";
         const drawn=[];
-        for (const {x,y,name,primary} of labels) {
+        for (const {x,y,name,primary,target} of labels) {
             const w=c.measureText(name).width+10;
-            if (!primary && drawn.some(a=>Math.abs(x-a.x)<(w+a.w)/2+3 && Math.abs(y-a.y)<19)) continue;
-            c.fillStyle=primary?"#fff0bc":"#0f2836e8";c.beginPath();c.roundRect(x-w/2,y-9,w,18,4);c.fill();
+            if (!primary && (drawn.some(a=>Math.abs(x-a.x)<(w+a.w)/2+3 && Math.abs(y-a.y)<19) ||
+                destinations.some(d=>Math.abs(x-d.x)<d.r+w/2 && Math.abs(y-d.y)<d.r+9))) continue;
+            c.fillStyle=primary?"#fff0bc":target?"#0c4a44":"#0f2836e8";c.beginPath();c.roundRect(x-w/2,y-9,w,18,4);c.fill();
             c.fillStyle=primary?"#15303a":"#fffdf2";c.fillText(name,x,y);drawn.push({x,y,w});
         }
         c.restore();
@@ -231,10 +239,15 @@ export class Board {
             if (!pointer.has(e.pointerId)) {
                 const id=this.near(x,y);
                 if (!id || e.pointerType==="touch")return clear();
-                this.hover=id;const now=this.state.land[id];
-                hover.textContent=this.meta.zones[id].name+(now?" · "+(this.meta.participants[now.owner]?.name||"Unoccupied")+" · "+now.value+" IPP":"");
+                this.hover=id;
+                const now=this.state.land[id],totals=this.totals.get(id),n=this.targets.get(id);
+                const nation=key=>this.meta.participants[key]?.name||"Unoccupied";
+                const forces=totals?Object.entries(totals).map(([key,count])=>nation(key)+" × "+count).join(", "):"";
+                hover.textContent=[this.meta.zones[id].name+(now?" · "+nation(now.owner)+" · "+now.value+" IPP":""),
+                    forces,n?n+" matching order"+(n===1?"":"s"):""].filter(Boolean).join("\n");
                 hover.hidden=false;hover.style.left=clamp(x+14,3,this.w-hover.offsetWidth-5)+"px";
-                hover.style.top=(y>62?y-hover.offsetHeight-13:y+16)+"px";this.draw();return;
+                hover.style.top=clamp(y>hover.offsetHeight+20?y-hover.offsetHeight-13:y+16,3,this.h-hover.offsetHeight-3)+"px";
+                this.draw();return;
             }
             if (pointer.size===2) {
                 const [[a,b],[u,v]]=[...pointer.values()];
@@ -252,7 +265,7 @@ export class Board {
             pointer.delete(e.pointerId);
             if(!this.moved){
                 const [x,y]=position(e);const id=this.near(x,y,Math.max(22,38*this.scale));
-                if(id)this.pick(id);
+                if(id){clear();this.pick(id);}
                 else this.zoom(1.55,x,y);
             }
         });

@@ -51,7 +51,8 @@ the world graph.
 ## Playing
 
 Select a zone, search by name or sea number with **/**, or select a unit stack
-to see its orders. The map wraps east to west. Hover over an order to preview
+to see its orders. Select a green destination to review a move or compare
+routes. The map wraps east to west. Hover over an order to preview
 its route. Select it to see the details, then confirm. **Quantity** repeats
 matching purchases, placements, moves and fleet selections. Each order
 is checked and saved separately. A roll, new war, new decision or loss of
