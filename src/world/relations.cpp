@@ -1,4 +1,6 @@
 #include "internal.hpp"
+#include "game/air.hpp"
+#include "game/world_battle.hpp"
 
 #include <limits>
 
@@ -55,6 +57,40 @@ void pairWar(State& s,NationId a,NationId b) {
     if (a==b) return;
     s.nations.at(a).atWarWith.insert(b);
     s.nations.at(b).atWarWith.insert(a);
+}
+
+// A new enemy already in an attacked zone defends in the pending battle.
+// Sharing an otherwise quiet sea never creates a battle (RB §0.3 pp8–9).
+void joinDefense(State& s,NationId attacker,NationId defender) {
+    if (s.clock.phase!=Phase::CombatMovement && s.clock.phase!=Phase::Combat) return;
+    const auto& c=knownUnitClasses(s);
+    for (auto& [key,b]:s.battles) {
+        if (b.attacker!=attacker || b.flags.value(mark::finished) || b.data.find(battle::standDown)) continue;
+        const bool naval=b.stage=="naval_declared";
+        if (naval) {
+            if (b.data.find("port_evacuation") || !b.data.find("context") ||
+                !in(b.data.require("context").asString(),{"standard","screening"})) continue;
+            const auto& alliance=s.nations.at(defender).alliance;
+            if (s.clock.phase==Phase::Combat && (!alliance ||
+                std::none_of(b.defenders.begin(),b.defenders.end(),[&](const Id& uid) {
+                    return s.nations.at(s.units.at(uid).owner).alliance==alliance;
+                }))) continue;
+        } else if (b.stage!="awaiting_combat_rules" || clash(s,b)) continue;
+        auto add=[&](const Id& id){
+            if (std::find(b.defenders.begin(),b.defenders.end(),id)==b.defenders.end()) b.defenders.push_back(id);
+            if (naval && s.clock.phase==Phase::CombatMovement) s.world["supply:attacked:"+id]=num(1);
+        };
+        for (const auto& [id,u]:s.units) {
+            if (u.owner!=defender || u.zone!=b.zone || u.carriedBy) continue;
+            if (naval) {
+                if ((!unitClass(s,u,c.naval) && !onMaritimeAirPatrol(s,u)) || escorting(u) ||
+                    u.gameFlags.value(mark::submerged) || u.turnFlags.value(mark::submerged)) continue;
+                add(id);
+                if (unitClass(s,u,c.carrier))
+                    for (const auto& child:u.cargo)if (isAircraft(s,s.units.at(child)))add(child);
+            } else if (unitClass(s,u,c.land) || (!b.flags.value(mark::attrition) && isAircraft(s,u))) add(id);
+        }
+    }
 }
 
 bool present(const State& s,const Id& name) {
@@ -309,6 +345,18 @@ void onDeclaration(State& s,NationId actor,NationId target,bool sameDeclaration)
     if (b=="vichy" && a!="free_france") s.world["vichy_attacked"]=num(1);
     if (in(b,{"tannu_tuva","mongolia"}) && a!="kmt") s.world["mongolia_attack"]=num(1);
     s.world.erase("diplomacy:"+primary(a)+":"+b);
+    if (!s.battles.empty()) {
+        for (const auto& [x,y]:{std::pair{actor,target},std::pair{target,actor}}) {
+            joinDefense(s,x,y);
+            if (!commonwealth(s,x)) continue;
+            for (auto constituent:{"great_britain","fec","anzac"}) {
+                const auto n=nation(s,constituent);
+                if (n==x || !active(s,n)) continue;
+                joinDefense(s,n,y);
+                joinDefense(s,y,n);
+            }
+        }
+    }
 }
 
 void align(State& s,const Id& minor,const Id& who) {

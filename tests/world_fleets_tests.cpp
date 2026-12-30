@@ -199,6 +199,38 @@ void optionalSailing(State s,bool restricted) {
     check(offered(e,"naval_entry_peaceful"),"War window missing after quiet first step");
 }
 
+void lateDeclaration(State s,bool inCombat,bool responds) {
+    const auto german=nationNumber(s,"germany"),russia=nationNumber(s,"ussr"),france=nationNumber(s,"france");
+    const auto ship=addUnit(s,"germany","heavy_cruiser",water,"german");
+    const auto guard=addUnit(s,"great_britain","destroyer",water,"british");
+    const auto newShip=addUnit(s,"ussr","submarine",water,"soviet");
+    const auto hidden=addUnit(s,"ussr","submarine",water,"submerged");
+    const auto hull=addUnit(s,"france","light_carrier",water,"deck");
+    const auto plane=addUnit(s,"france","fighter",water,"fighter");
+    const auto transport=addUnit(s,"france","naval_transport",water,"transport");
+    const auto convoy=addUnit(s,"france","destroyer",water,"escort");
+    const auto soldier=addUnit(s,"france","infantry",water,"cargo");
+    s.units.at(convoy).gameFlags[mark::escort]=1;
+    s.units.at(hidden).turnFlags[mark::submerged]=1;
+    attachCargo(s,hull,plane);
+    attachCargo(s,transport,soldier);
+    startAtSea(s);
+    const auto z=zoneNumber(s,water);
+    const auto battle=registerNavalBattle(s,z,german,{ship},{},V(O{{"defenders",A{guard}}}));
+    s.world["income:ussr"]=num(19);
+    if (inCombat)s.clock.phase=Phase::Combat;
+    if (responds)declareWar(s,russia,german,DeclarationMode::MajorPowerDeclaration);
+    else declareWar(s,german,russia,DeclarationMode::MajorPowerDeclaration);
+    declareWar(s,german,france,DeclarationMode::MajorPowerDeclaration);
+    const auto& units=s.battles.at(battle).defenders;
+    std::set<Id> expected{guard,hull,plane,transport};
+    if(!inCombat)expected.insert(newShip);
+    check(units.size()==expected.size() && std::set<Id>(units.begin(),units.end())==expected,
+        "A late declaration brought the wrong powers or ships into a pending battle");
+    check(bool(get(s,"supply:attacked:"+newShip))==!inCombat,"Wrong patrol interdiction restriction");
+    check(s.battles.size()==1,"Late declaration created a separate battle");
+}
+
 void surfaceDefense(State s) {
     const auto attacker=addUnit(s,"germany","battleship",origin,"bow");
     const auto guard=addUnit(s,"great_britain","light_cruiser",water,"guard");
@@ -334,6 +366,9 @@ int main() {
         advancedSubmarines(loadWorld(directory,{{"subs","exposed"}}),false);
         advancedSubmarines(s,true);
         surfaceDefense(s);
+        lateDeclaration(s,false,true);
+        lateDeclaration(s,false,false);
+        lateDeclaration(s,true,true);
         coastalEntry(s,false);
         coastalEntry(s,true);
         optionalSailing(s,false);

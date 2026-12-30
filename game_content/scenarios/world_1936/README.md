@@ -230,6 +230,10 @@ amphibious or bombardment support, convoy duty or Monroe Doctrine
 trigger (RB §9.1 p54, RCL-115). This checks the opportunity to fight
 or support a move. It does not require a later attack.
 
+A new enemy in a zone under attack joins its defenders. In the Combat
+Phase a different alliance can no longer join a naval battle this way.
+Sharing a quiet sea remains legal (RB §0.3 pp8–9, RCL-054).
+
 Only patrol aircraft may hit a defending Advanced Submarine, even when
 a destroyer pairs against an ordinary submarine alongside it. Ships
 defend normally if the submarine initiates combat. Aircraft may attack

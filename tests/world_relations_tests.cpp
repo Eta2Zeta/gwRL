@@ -17,6 +17,31 @@ bool order(const Engine& e,const Id& kind,const Id& key,const Id& value) {
     return false;
 }
 
+void joinDefense(State s,bool respond) {
+    const auto germany=nationNumber(s,"germany"),uk=nationNumber(s,"great_britain");
+    const auto france=nationNumber(s,"france");
+    const Id where="land_fra_picardy";
+    const auto site=zoneNumber(s,where);
+    const auto soldier=addUnit(s,"germany","infantry",where,"column");
+    const auto bystander=addUnit(s,"great_britain","infantry",where,"visitor");
+    const auto quiet=addUnit(s,"great_britain","destroyer","sea_a43","quiet");
+    addUnit(s,"germany","destroyer","sea_a43","subgroup");
+    conflict(s,"germany","france");
+    conflict(s,"france","italy");
+    conflict(s,"great_britain","italy");
+    refreshAlliances(s);
+    s.world["income:great_britain"]=num(25);
+    s.world["aggression:germany"]=num(1);
+    moveClock(s,7,0,Phase::CombatMovement);
+    const auto id=registerLandBattle(s,site,germany,{soldier},{{soldier,zoneNumber(s,"land_neu_belgium")}});
+    const auto& b=s.battles.at(id);
+    check(politicallyFriendly(s,uk,france) && !std::count(b.defenders.begin(),b.defenders.end(),bystander),
+          "Allied bystander entered a battle while at peace");
+    declareWar(s,respond?uk:germany,respond?germany:uk,DeclarationMode::MajorPowerDeclaration);
+    check(std::count(b.defenders.begin(),b.defenders.end(),bystander)==1 && s.battles.size()==1 &&
+        s.units.at(quiet).commitments.empty(),"New war missed the land defense or created an attack in a quiet sea");
+}
+
 void turkishCounterattack(State s) {
     const auto british=nationNumber(s,"great_britain"),turkey=nationNumber(s,"turkey"),soviet=nationNumber(s,"ussr");
     const Id start="land_tur_eastern_anatolia",enemy="land_usr_transcaucasia";
@@ -188,6 +213,8 @@ int main() {
         auto s=world_test::loadWorld(world_test::directory);
         chineseGift(s,true);
         chineseGift(s,false);
+        joinDefense(s,true);
+        joinDefense(s,false);
         turkishCounterattack(s);
         balkans(s);
         winterWar(s,true);
