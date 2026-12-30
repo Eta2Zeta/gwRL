@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { Engine, seatFor, setup, root } from "./engine.mjs";
+import { outcomes } from "./history.mjs";
 import { quantityLimit, stackKey, summarize } from "./public/orders.js";
 
 const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
@@ -333,6 +334,7 @@ export class Room {
             const encoded=pack(await this.engine.request({op:"save"}));
             const entry={revision:revision+1,seat,date:before.date,phase:before.phase,
                          at:new Date().toISOString(),action:publicAction(action),events:next.events,
+                         ...outcomes(actionMeta,before,next.snapshot),
                          name:this.roster().find(p=>p.id===seat).name};
             entry.caption=summarize(actionMeta,before,entry);
             this.commit(()=>{
@@ -354,8 +356,11 @@ export class Room {
         }
     }
 
-    journal(before = Number.MAX_SAFE_INTEGER) {
-        return this.db.prepare("SELECT entry FROM journal WHERE revision < ? ORDER BY revision DESC LIMIT 200")
+    journal(before = Number.MAX_SAFE_INTEGER,mode="all") {
+        const modes={all:"",highlights:"AND json_extract(entry,'$.highlight')=1",
+            rolls:"AND json_array_length(entry,'$.events')>0"};
+        requireThat(Object.hasOwn(modes,mode),400,"Choose a log filter.");
+        return this.db.prepare("SELECT entry FROM journal WHERE revision < ? "+modes[mode]+" ORDER BY revision DESC LIMIT 200")
             .all(before).map(row=>JSON.parse(row.entry));
     }
 

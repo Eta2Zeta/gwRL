@@ -1,0 +1,85 @@
+import { dateLabel, power, pretty, what, zoneName } from "./public/orders.js";
+
+// Compare public positions. One order can trigger several effects after rolls,
+// including diplomacy, surrender or an automatic award in a different theatre.
+export function outcomes(meta,before,after) {
+    const changes=[];
+    let highlight=false;
+    const report=(text,zone,major=false)=>{
+        changes.push(zone?{text,zone}:{text});
+        highlight ||= major;
+    };
+    const nation=id=>power(meta,id);
+    const delta=(from,to)=>from+" → "+to;
+    const area=id=>zoneName(meta,id);
+    if(after.terminal)report(pretty(after.score.winner)+" wins",null,true);
+    else if(before.turn!==after.turn || before.date!==after.date)
+        report(dateLabel(after.date)+" · "+nation(after.turn)+" begins its turn",null,true);
+    if(after.score.sudden_death && !before.score.sudden_death)report("Sudden death begins",null,true);
+    if(before.truce!==after.truce)report("Chinese truce "+(after.truce?"begins":"ends"),null,true);
+    for (const [id,n] of Object.entries(after.nations)) {
+        const was=before.nations[id];
+        if (!was)continue;
+        const title=nation(id);
+        if(n.surrendered!==was.surrendered)report(title+(n.surrendered?" surrenders":" returns to play"),null,true);
+        if(n.power!==was.power)report(title+" · "+pretty(n.power),null,true);
+        if(n.side!==was.side)report(title+(n.side?" joins "+pretty(n.side):" leaves "+pretty(was.side)),null,true);
+        if(n.controller!==was.controller)report(title+" · "+(n.controller?"controlled by "+nation(n.controller):"control released"),null,true);
+        if(n.capital && n.capital!==was.capital)report(title+" moves its capital to "+area(n.capital),n.capital,true);
+        // Each belligerent lists the other. Show each pair once.
+        for(const other of n.enemies)
+            if(id<other && !was.enemies.includes(other))
+                report(title+" and "+nation(other)+" are at war",null,true);
+        for(const other of was.enemies)
+            if(id<other && !n.enemies.includes(other))
+                report("War ends between "+title+" and "+nation(other),null,true);
+    }
+    for (const [id,land] of Object.entries(after.land)) {
+        const old=before.land[id];
+        if(land.owner!==old.owner)
+            report(area(id)+" · "+delta(nation(old.owner),nation(land.owner)),id,true);
+        if(land.destroyed!==old.destroyed)report(area(id)+(land.destroyed?" destroyed":" restored"),id,true);
+        else if(land.damage!==old.damage)report(area(id)+" damage "+delta(old.damage||0,land.damage||0),id);
+    }
+    for(const [side,total] of Object.entries(after.score.totals)) {
+        const old=before.score.totals[side];
+        if(old!==total)report(pretty(side)+" score "+delta(old,total),null,true);
+    }
+    for(const obj of after.score.objectives){
+        const old=before.score.objectives.find(o=>o.nation===obj.nation && o.title===obj.title);
+        if(old && old.points!==obj.points)
+            report(nation(obj.nation)+" · "+obj.title+" "+delta(old.points,obj.points)+" VP",null,true);
+    }
+    for (const [id,n] of Object.entries(after.nations)){
+        const old=before.nations[id];
+        if(!old || n.cash==null)continue;
+        const rows=[];
+        if(n.income!==old.income)rows.push("income "+delta(old.income,n.income));
+        if(n.cash!==old.cash)rows.push("treasury "+delta(old.cash??0,n.cash));
+        if(rows.length)report(nation(id)+" · "+rows.join(", ")+" IPP");
+        for (const [key,stage] of Object.entries(n.technology))
+            if(stage && stage!==old.technology[key])
+                report(nation(id)+" · "+what(meta,key)+" step "+stage,null,stage===3);
+    }
+    const pieces=new Map();
+    const note=(piece,action)=>{
+        const {zone,owner,type}=piece;
+        const line=(owner?nation(owner)+" · ":"")+what(meta,type)+" "+action+" · "+area(zone);
+        const key=zone+" "+line;
+        if(!pieces.has(key))pieces.set(key,{line,zone,count:0});
+        pieces.get(key).count++;
+    };
+    for(const field of ["units","facilities"]){
+        const current=after[field],prior=before[field];
+        for(const id in prior){
+            const p=prior[id],n=current[id];
+            if(!n)note(p,"removed");
+            else if(n.owner!==p.owner)note(n,"from "+nation(p.owner));
+            else if(n.type!==p.type)note(n,"replaced "+what(meta,p.type));
+            else if((p.damage||0)!==(n.damage||0))note(n,"damage "+delta(p.damage||0,n.damage||0));
+        }
+        for(const id in current)if(!prior[id])note(current[id],"added");
+    }
+    for(const {count,line,zone} of pieces.values())report((count>1?count+" × ":"")+line,zone);
+    return {changes,highlight};
+}

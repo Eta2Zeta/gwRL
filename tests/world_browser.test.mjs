@@ -270,6 +270,13 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await accept(b,await readInvite(host2,2),"Bo again");
     await click(b,"Log");await contained(b);await photo(b,"phoneLog");
     assert((await b.locator(".event").count())>6);
+    assert.match(await b.locator("#pane").innerText(),/Germany and Poland are at war/);
+    await b.getByLabel("Log filter").selectOption("highlights");
+    await b.locator(".event.highlight").first().waitFor();
+    assert.equal(await b.locator(".event:not(.highlight)").count(),0);
+    await photo(b,"highlights");
+    await b.getByLabel("Log filter").selectOption("rolls");
+    await b.locator(".shot").first().waitFor();
     assert.equal(await b.locator(".shot").count(),shots.reduce((n,r)=>n+r.fire.length,0));
     for (const size of [[320,660],[375,810],[768,1024],[844,390],[1024,760]]){
         await b.setViewportSize({width:size[0],height:size[1]});await contained(b);

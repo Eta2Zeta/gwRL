@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { request } from "node:http";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
+import { outcomes } from "../web/world/history.mjs";
 import { seatFor } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
@@ -27,6 +28,29 @@ function call(base,path,key,data,headers={}) {
         req.end(data?JSON.stringify(data):undefined);
     });
 }
+
+test("The log connects captures and losses with the changes in score",options,()=>{
+    const meta={participants:{},units:{infantry:{name:"Infantry"}},zones:{capital:{name:"Paris"}}};
+    const unit={owner:"france",type:"infantry",zone:"capital"};
+    const before={turn:"germany",date:194001,nations:{france:{enemies:["germany"],cash:4,income:6,technology:{}}},
+        land:{capital:{owner:"france"}},score:{totals:{allies:2},objectives:[{title:"Vive",nation:"france",points:1}]},
+        units:{troop1:unit,troop2:unit},facilities:{}};
+    const after=structuredClone(before);
+    after.units={};
+    after.nations.france.surrendered=true;
+    after.land.capital.owner="germany";
+    after.score.totals.allies=0;
+    after.score.objectives[0].points=0;
+    const result=outcomes(meta,before,after);
+    assert.equal(result.highlight,true);
+    assert.deepEqual(result.changes.filter(c=>c.zone).map(c=>c.text),[
+        "Paris · France → Germany","2 × France · Infantry removed · Paris",
+    ]);
+    assert.deepEqual(result.changes.filter(c=>!c.zone).map(c=>c.text),[
+        "France surrenders","Allies score 2 → 0","France · Vive 1 → 0 VP",
+    ]);
+    assert.deepEqual(outcomes(meta,after,after),{highlight:false,changes:[]});
+});
 
 test("Only a local host can branch a game, with a separate history and fresh keys",options,async t=>{
     const folder=mkdtempSync(join(tmpdir(),"world-copy-"));
@@ -206,6 +230,17 @@ test("Quantities recheck each piece, bill and seat and stop for war or dice",opt
     assert.equal(partial.data.completed,1);
     assert(partial.data.events.some(e=>e.purpose==="world_income"));
     assert(state().snapshot.nations.germany.enemies.includes("poland"));
+    const filtered=async mode=>call(local,"/api/journal?mode="+mode,first);
+    assert.equal((await filtered("other")).status,400);
+    const highlights=await filtered("highlights");
+    assert.equal(highlights.status,200);
+    const declaration=highlights.data[0];
+    assert.equal(declaration.revision,8);
+    assert.equal(declaration.changes.filter(c=>c.text==="Germany and Poland are at war").length,1);
+    assert(declaration.changes.some(c=>/income .+ → .+ IPP/.test(c.text)));
+    assert.equal((await filtered("rolls")).data[0].revision,8);
+    assert.equal(room.journal(8,"highlights").length,0);
+    assert(room.journal(7)[0].changes.some(c=>/Germany · treasury 11 → 8 IPP/.test(c.text)));
     const other=attack("land_ger_konigsberg");
     assert.equal((await order(other,2)).data.completed,2);
     const moves=room.journal().slice(0,3);

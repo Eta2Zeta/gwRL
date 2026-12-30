@@ -29,7 +29,7 @@ const label=(title,field)=>el("label","field",text(title),field);
 const details=(title,...nodes)=>el("details","",el("summary","",title),...nodes);
 let info,key,host=false,meta,record,snap,board,selected=null,tab="Orders",query="",category="",payer="",
     orders=[],roster=[],pending=false,epoch=-1,online=true,lobby,loginName,seatFilter=null;
-let toastId,polling=false;
+let toastId,polling=false,logMode="all",logVersion=0;
 const nationName=id=>power(meta,id);
 const zone=id=>zoneName(meta,id);
 const piece=id=>what(meta,id);
@@ -1015,9 +1015,29 @@ function firingLine(shot,value){
 
 function logPane(){
     const pane=$("pane");empty(pane);
-    const add=rows=>{
+    const version=++logVersion;
+    const filters={all:"All orders",highlights:"Highlights",rolls:"Rolls"};
+    const view=select(filters,logMode,v=>{logMode=v;pane.scrollTop=0;logPane();},"Log filter");
+    empty($("filters"),view);
+    const load=async(before,btn)=>{
+        if(btn)btn.disabled=true;
+        try {
+            const rows=await api("journal?before="+before+"&mode="+logMode);
+            if(version!==logVersion || tab!=="Log")return;
+            btn?.remove();
+            if(!rows.length)pane.append(small(btn?"Start of log.":"No "+filters[logMode].toLowerCase()+" yet."));
+            add(rows,200);
+        } catch(e){if(btn)btn.disabled=false;notify(e.message,true);}
+    };
+    const add=(rows,limit)=>{
         for(const r of rows){
             const box=el("div","event",small("#"+r.revision+" · "+dateLabel(r.date)+" · "+(r.name||who(r.seat))),el("p","",summarize(meta,snap,r)));
+            box.classList.toggle("highlight",!!r.highlight);
+            if(r.changes?.length){
+                const results=r.changes.map(c=>c.zone?button(c.text,()=>inspect(c.zone),"location"):text(c.text));
+                const extra=results.length>4?details((results.length-3)+" more changes",...results.splice(3)):null;
+                box.append(el("div","outcomes",...results,extra));
+            }
             for (const roll of r.events) {
                 if(roll.fire){
                     box.append(el("b","fireHead",rollLabel(roll)));
@@ -1045,14 +1065,12 @@ function logPane(){
             if(path?.length)box.append(button("Show route",()=>{board.center(path[0]);board.preview(path);},"quiet"));
             pane.append(box);
         }
-        if(rows.length && rows.at(-1).revision>2)pane.append(button("Earlier orders",async ev=>{
-            const btn=ev.currentTarget;btn.disabled=true;
-            const older=await api("journal?before="+rows.at(-1).revision);
-            btn.remove();add(older);
-        }));
+        if(rows.length===limit && rows.at(-1).revision>2)
+            pane.append(button("Earlier orders",ev=>load(rows.at(-1).revision,ev.currentTarget)));
     };
     if(!record.recent.length)pane.append(el("p","muted","No orders yet."));
-    else add(record.recent);
+    else if(logMode==="all")add(record.recent,65);
+    else load(record.revision+1);
 }
 
 function renderPane(){
