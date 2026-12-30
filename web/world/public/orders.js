@@ -234,7 +234,7 @@ export function describe(meta,state,action) {
         if(battle)detail.push(battle.path?fmt(battle.path):fmt(battle.zone));
     }else if((k==="air_defend" || k==="air_ground") && subject?.aboard){
         title=(k==="air_defend"?"Launch ":"Keep ")+what(meta,type)+(k==="air_ground"?" aboard":"");
-        detail.push(fmt(subject.aboard),k==="air_ground"?"The plane is lost if the carrier sinks":"Join the defense");
+        detail.push(fmt(subject.aboard),k==="air_ground"?"Lose the plane on defeat. If the carrier sinks and your side survives, land within one move.":"Join the defense");
     }else if(k==="world_transfer_minor"||k==="world_french_control"){
         title="Give "+fmt(p.recipient)+" control of "+fmt(p.minor);
         detail.push("After "+power(meta,a.nation)+" surrenders");

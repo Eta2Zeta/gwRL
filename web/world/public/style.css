@@ -170,6 +170,7 @@ details .fields{margin:14px 0 3px}
 #welcomeBody{background:var(--page);padding:clamp(18px,4vw,34px);border-radius:14px;box-shadow:0 12px 50px #050e183f}
 #welcomeBody .intro{color:#536560;max-width:60ch}
 #welcomeBody form{display:grid;gap:16px}
+#welcomeBody label.quickCombat{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 #welcomeBody h1{margin:8px 0 10px}
 .lobbyActions{flex-wrap:wrap}
 .saveFields{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}

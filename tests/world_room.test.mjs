@@ -8,7 +8,7 @@ import { request } from "node:http";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
-import { seatFor } from "../web/world/engine.mjs";
+import { Engine,seatFor } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
 
@@ -145,6 +145,7 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/lobby",admin,null,{Host:"unknown.example"})).status,421);
     assert.equal((await call(local,"/api/start",admin,{count:3},{Origin:"https://unrelated.example"})).status,403);
     assert.equal((await call(local,"/api/start",admin,{count:7})).status,400);
+    assert.equal((await call(local,"/api/start",admin,{count:3,quickCombat:"yes"})).status,400);
     assert.throws(()=>new Room(folder,"../table"));
     assert.equal((await call(local,"/api/start",admin,{count:3,seats:{...distribution(3),fec:1}})).status,400);
     assert.equal((await call(local,"/api/start",admin,{count:3,settings:{unknown:"x"}})).status,400);
@@ -257,6 +258,67 @@ test("Quantities recheck each piece, bill and seat and stop for war or dice",opt
     await room.recover();
     assert.equal(room.state(2).revision,10);
     assert.equal(Object.values(state().snapshot.battles)[0].attackers.length,3);
+});
+
+test("Forced combat matches manual play without passing an interrupt, choice or phase",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-quick-"));
+    const quick=new Room(folder,"quick"),manual=new Room(folder,"manual");
+    t.after(async()=>{await quick.close();await manual.close();rmSync(folder,{force:true,recursive:true});});
+    const request=Engine.prototype.request;
+    Engine.prototype.request=function(data) {
+        return request.call(this,data.op==="open"?{...data,seed:"19"}:data);
+    };
+    const keys=new Map();
+    try {
+        for(const r of [quick,manual]) {
+            const {players}=await r.start({count:2,quickCombat:r===quick});
+            keys.set(r,[null,...players.map(p=>r.claim({invite:p.invite,name:"Seat "+p.id}).key)]);
+        }
+    } finally {Engine.prototype.request=request;}
+    let automatic=0;
+    async function step(kind,match=()=>true) {
+        const {revision,actingSeat}=quick.state(0);
+        const a=quick.state(actingSeat).offers.find(o=>o.kind===kind && match(o));
+        assert(a,kind);
+        const submit=(r,seat,index)=>r.select(keys.get(r)[seat],{revision:r.revision,index});
+        const result=await submit(quick,actingSeat,a.index);
+        const first=await submit(manual,actingSeat,a.index);
+        const events=[...first.events];
+        const extras=quick.journal().filter(row=>row.revision>revision+1).reverse();
+        assert.equal(extras.length,result.automatic||0);
+        for (const row of extras) {
+            assert(row.automatic && !row.name);
+            assert.equal(manual.position.actions.length,1);
+            const [only]=manual.position.actions;
+            assert(!only.interrupt && only.kind!=="end_phase");
+            assert.equal(row.action.kind,only.kind);
+            assert.deepEqual(row.action.params,only.params);
+            events.push(...(await submit(manual,row.seat,0)).events);
+            automatic++;
+        }
+        assert.deepEqual(events,result.events);
+        assert.equal(quick.revision,manual.revision);
+        assert.equal(quick.position.snapshot.key,manual.position.snapshot.key);
+    }
+    await step("economy_finish_research");
+    await step("end_phase");
+    for (let i=0;i<3;i++)await step("movement_route",a=>a.params.path.at(-1)==="land_pol_west_poland" &&
+        quick.position.snapshot.units[a.params.unit].type==="infantry");
+    await step("end_phase");
+    await step("land_begin_battle");
+    for(let i=0;i<35 && (quick.position.snapshot.prompt || Object.keys(quick.position.snapshot.battles).length);++i) {
+        const choices=quick.position.actions.filter(a=>!a.interrupt);
+        const next=choices.find(a=>a.kind==="land_continue_fighting")||choices[0];
+        assert(next && next.kind!=="end_phase");
+        await step(next.kind);
+    }
+    assert(automatic>0,"Expected at least one forced casualty");
+    assert.equal(quick.position.snapshot.phase,"combat");
+    assert.equal(quick.position.snapshot.prompt,"");
+    await quick.recover();
+    assert.equal(quick.position.snapshot.key,manual.position.snapshot.key);
+    assert.equal(quick.config.quickCombat,true);
+    assert.equal(quick.journal().filter(r=>r.automatic).length,automatic);
 });
 
 test("A placement quantity fits the selected factory and leaves the rest in the queue",options,async t=>{

@@ -94,6 +94,10 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await host.goto(app.adminURL);
     await host.waitForSelector("form");
     await photo(host,"host");
+    const combat=host.getByRole("checkbox",{name:"Resolve forced combat steps automatically"});
+    assert.equal(await combat.isChecked(),false);
+    await combat.check();
+    await combat.uncheck();
     await host.getByRole("combobox",{name:"Players",exact:true}).selectOption("2");
     await click(host,"Create table and invitations");
     await host.waitForSelector("#players .lobbySeat");

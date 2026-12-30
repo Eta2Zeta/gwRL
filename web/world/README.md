@@ -14,6 +14,9 @@ a private host page and keeps this room’s saves on your Mac.
    [table choices](../../game_content/scenarios/world_1936/rulings.json). The
    printed seat chart starts at three (RB §2.1 p18). Two seats put the Allies
    and Comintern under one player, with separate turns and scores.
+   Optionally automate forced combat steps, including a casualty with
+   only one legal target. A choice or possible interruption stops this.
+   Automatic steps appear in the log and never end a phase.
 2. Select **Create table and invitations**. In online mode, wait for the
    connection check to finish. Send each person their own **Copy invite** link. Keep the
    host URL private. Use **Join here** to take your own seat in another tab.

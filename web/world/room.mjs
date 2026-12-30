@@ -56,6 +56,12 @@ function publicAction(action) {
     return {kind, nation, params, type, fromType, cost, interrupt, stack:action.stack, capacity:action.capacity};
 }
 
+// Advance only forced combat choices. An interrupt, a second option or a
+// phase boundary always leaves control with the players.
+const forcedCombat=new Set(["land_take_casualty","naval_take_casualty","naval_shore_casualty",
+    "air_choose_casualty","land_pair_artillery","land_progress_battle","naval_progress_battle",
+    "naval_finish_battle","air_progress_mission","naval_finish_shore_selection"]);
+
 export class Room {
     constructor(folder, name = "world") {
         requireThat(typeof name==="string" && /^[a-zA-Z0-9_-]{1,48}$/.test(name), 400, "Use a short save name with letters, digits, dashes or underscores.");
@@ -145,16 +151,17 @@ export class Room {
         catch (error) { this.db.exec("ROLLBACK"); throw error; }
     }
 
-    async start({count, settings = {}, seats}) {
+    async start({count, settings = {}, seats, quickCombat=false}) {
         requireThat(!this.config, 409, "This save already contains a game.");
         requireThat(settings && !Array.isArray(settings) && typeof settings === "object" &&
             Object.keys(settings).length <= settingCount && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
             400, "Invalid table settings.");
+        requireThat(typeof quickCombat==="boolean",400,"Invalid combat preference.");
         const selected = assignments(count, seats);
         const worker = new Engine();
         try {
             const position = await worker.request({op:"open", settings, seats:selected, seed: seed()});
-            const config = {seats: selected, count, settings: position.table, definition: position.definition};
+            const config = {seats: selected, count, settings: position.table, definition: position.definition, quickCombat};
             const encoded = pack(await worker.request({op:"save"}));
             this.commit(() => {
                 this.db.prepare("INSERT INTO game VALUES (1,?,?,?,?)")
@@ -284,7 +291,32 @@ export class Room {
         return body;
     }
 
-    async select(auth, {revision, index, quantity=1}) {
+    async select(auth, params) {
+        const result=await this.manual(auth,params);
+        if (!this.config.quickCombat || result.stopped)return result;
+        const start=result.revision;
+        // The cap leaves a valid human-readable menu even for a large fleet.
+        while(this.revision-start<64) {
+            const {snapshot,actions}=this.position;
+            if (snapshot.terminal || actions.length!==1 || actions[0].interrupt ||
+                !forcedCombat.has(actions[0].kind))break;
+            const next=actions[0];
+            const seat=seatFor(snapshot,next,this.config.seats);
+            try {
+                const step=await this.record(seat,next,true);
+                result.events.push(...step.events);
+                result.revision=step.revision;
+            } catch (error) {
+                if (!(error instanceof RoomError) || error.status!==422)throw error;
+                result.stopped="Automatic combat paused. Review the latest order.";
+                break;
+            }
+        }
+        if(this.revision>start)result.automatic=this.revision-start;
+        return result;
+    }
+
+    async manual(auth, {revision, index, quantity=1}) {
         const seat=this.authenticate(auth);
         requireThat(seat,403,"Sign in with a player invitation.");
         requireThat(revision===this.revision,409,"The position has changed. Review the latest turn.");
@@ -323,7 +355,7 @@ export class Room {
         return {...result,completed:this.revision-revision};
     }
 
-    async record(seat,action) {
+    async record(seat,action,automatic=false) {
         const before=this.position.snapshot,revision=this.revision;
         const command={op:"select",key:before.key,id:action.id,interrupt:action.interrupt,nation:action.nation};
         try {
@@ -335,7 +367,7 @@ export class Room {
             const entry={revision:revision+1,seat,date:before.date,phase:before.phase,
                          at:new Date().toISOString(),action:publicAction(action),events:next.events,
                          ...outcomes(actionMeta,before,next.snapshot),
-                         name:this.roster().find(p=>p.id===seat).name};
+                         name:automatic?null:this.roster().find(p=>p.id===seat).name,automatic};
             entry.caption=summarize(actionMeta,before,entry);
             this.commit(()=>{
                 const update=this.db.prepare("UPDATE game SET revision=?,position=?,key=? WHERE id=1 AND revision=? AND key=?")

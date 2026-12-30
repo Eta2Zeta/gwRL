@@ -115,6 +115,7 @@ function newGame(l) {
         control.append(small((unresolved?"Awaiting developer ruling · ":"")+item.source));
         groups.get(item.group).push(control);
     }
+    const quick=el("input");quick.type="checkbox";
     const start=el("button","primary","Create table and invitations");
     const error=el("small","muted");
     const form=el("form","",
@@ -123,12 +124,14 @@ function newGame(l) {
         el("div","fields",...groups.get("Map")),
         details("Individual island assignments",el("div","fields",
             ...l.islands.map(z=>ruling(z,zone(z),{same:"Use group choice",great_britain:"Great Britain",fec:"Far East Command"},"same")))),
+        el("div","",el("label","quickCombat",quick,"Resolve forced combat steps automatically"),
+            small("Includes casualties with just one legal target. Stops for any choice or interruption. All rolls stay in the log.")),
         details("Other table choices",el("p","muted","These apply to this save only. They leave map data and training unchanged."),
             ...Array.from(groups,([group,controls])=>group==="Map"?null:details(group,el("div","fields",...controls)))),
         start,error);
     form.onsubmit=async ev=>{
         ev.preventDefault();start.disabled=true;error.textContent="Loading the full world…";
-        try{lobby=await api("start",{count,settings,seats:slots});showLobby();}catch(e){error.textContent=e.message;start.disabled=false;}
+        try{lobby=await api("start",{count,settings,seats:slots,quickCombat:quick.checked});showLobby();}catch(e){error.textContent=e.message;start.disabled=false;}
     };
     empty($("welcomeBody"),...header("Host · "+info.room,"July 1936","Set the players and table rulings. Each player will receive a separate invitation."),form);
 }
@@ -219,7 +222,8 @@ function updateLobby(){
 }
 function settingsView(config){
     const s=config.settings;
-    return el("div","",...Object.entries(meta.rulings).map(([id,item])=>
+    return el("div","",line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
+        ...Object.entries(meta.rulings).map(([id,item])=>
         line(item.label,item.options[s[id]]??"—")),...meta.islands.map(z=>line(zone(z),nationName(s[z]))));
 }
 async function poll(){
@@ -333,7 +337,7 @@ const decisions={
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
     naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
     world_objective_award:"Place an objective bonus",
-    naval_movement_reaction:"Intercept the fleet?",naval_screening_continuation:"Resume this route?",
+    naval_movement_reaction:"Intercept the fleet?",
     naval_submarine_participation:"Join the battle?",naval_carrier_landing:"Find a landing spot",
     naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
     naval_entry_intent:"Declare war on entry?",naval_entry_response:"React to fleet entry",
@@ -775,7 +779,8 @@ async function submit(order,revision,control,quantity) {
         closeDialog();
         await refresh();
         const count=result.events.length;
-        const status=quantity>1?result.completed+" of "+quantity+" orders recorded. ":"";
+        const status=(quantity>1?result.completed+" of "+quantity+" orders recorded. ":"")+
+            (result.automatic?result.automatic+" automatic combat step"+(result.automatic===1?"":"s")+". ":"");
         if(result.stopped)notify(status+result.stopped,true);
         else if(count)notify(status+rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
         else notify(status||"Order recorded.");
@@ -1040,7 +1045,7 @@ function logPane(){
     };
     const add=(rows,limit)=>{
         for(const r of rows){
-            const box=el("div","event",small("#"+r.revision+" · "+dateLabel(r.date)+" · "+(r.name||who(r.seat))),el("p","",summarize(meta,snap,r)));
+            const box=el("div","event",small("#"+r.revision+" · "+dateLabel(r.date)+" · "+(r.automatic?"Automatic":r.name||who(r.seat))),el("p","",summarize(meta,snap,r)));
             box.classList.toggle("highlight",!!r.highlight);
             if(r.changes?.length){
                 const results=r.changes.map(c=>c.zone?button(c.text,()=>inspect(c.zone),"location"):text(c.text));
@@ -1124,7 +1129,9 @@ function controls(){
         el("p","","Drag the map to pan, scroll or pinch to zoom, and use the search box to jump to any zone. A numbered marker counts all units, including cargo. Gold outlines show your stacks."),
         el("p","","Select a zone to inspect its pieces and borders. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
         el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
-        el("p","","The engine rolls the dice automatically. Log shows moves and results. Each accepted order is saved on the host’s computer."),
+        el("p","","The engine rolls the dice automatically. "+
+            (record.config.quickCombat?"The table also resolves forced combat steps. ":"")+
+            "Log shows orders and results. Each accepted order is saved on the host’s computer."),
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
 }
 
