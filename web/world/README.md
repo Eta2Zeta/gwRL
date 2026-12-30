@@ -23,8 +23,9 @@ a private host page and keeps this room’s saves on your Mac.
    connection check to finish. Send each person their own **Copy invite** link. Keep the
    host URL private. Use **Join here** to take your own seat in another tab.
    **Copy local link** works only on the host computer.
-3. A link works once. The browser remembers the seat on that address.
-   If the board fails to load after joining, select **Reconnect**.
+3. Each invite can be claimed once. Reopen it in the same browser
+   and choose **Resume saved seat**. If the board fails to load after
+   joining, select **Reconnect**. Keep the tab open if storage is blocked.
    **Replace link** disconnects that seat and creates a new invitation.
    If the internet link closes, select **Reconnect** in the lobby.
    Replace claimed links when the browser or public address changes.
@@ -113,6 +114,8 @@ Run `node --test tests/world_room.test.mjs` after building the executable.
 Set `GWRL_LONG_GAME=1` to include a six-seat game through final scoring.
 For a full game with purchases, diplomacy, invasions, air and sea combat,
 run `GWRL_ACTIVE_GAME=1 node --max-old-space-size=320 --test tests/world_playthrough.test.mjs`.
+Set `GWRL_TEST_SEATS` to change the default of six players or
+`GWRL_TEST_AUTOMATIC=1` to exercise automatic combat.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` for two browsers
 behind a temporary local HTTPS proxy. It never opens a public tunnel.

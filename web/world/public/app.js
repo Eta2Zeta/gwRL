@@ -36,6 +36,25 @@ const zone=id=>zoneName(meta,id);
 const piece=id=>what(meta,id);
 const who=seat=>roster.find(p=>p.id===seat)?.name || "Seat "+seat;
 const stateKey=()=> "world."+info.room+".seat";
+const adminKey=()=> "world."+info.room+".admin";
+
+// A private browser may block either store. A claimed seat remains usable
+// in the current tab while it is connected.
+function storage(store,name,value){
+    try {
+        if(value===undefined)return window[store].getItem(name);
+        if(value===null)window[store].removeItem(name);
+        else window[store].setItem(name,value);
+        return true;
+    } catch {return null;}
+}
+const remembered=()=>storage("sessionStorage",stateKey()) || storage("localStorage",stateKey());
+function forget(){
+    if(host)storage("sessionStorage",adminKey(),null);
+    else for(const store of ["sessionStorage","localStorage"])
+        if(storage(store,stateKey())===key)storage(store,stateKey(),null);
+    key=null;host=false;record=null;snap=null;orders=[];lobby=null;
+}
 function notify(message,error=false) {
     const box=$("toast");
     clearTimeout(toastId);box.hidden=false;box.textContent=message;box.className=error?"error":"";
@@ -64,7 +83,10 @@ async function api(path,data,auth=key,blob=false){
 async function openSeat(){
     try {await openTable();}
     catch(e){
-        if(e.status===401)return login("","Seat expired. Request a new link.");
+        if(e.status===401){
+            forget();
+            return login("","Seat expired. Request a new link.");
+        }
         $("game").hidden=true;
         $("welcome").hidden=false;
         const retry=button("Reconnect",()=>{retry.disabled=true;return openSeat();},"primary");
@@ -79,20 +101,47 @@ function login(invite="",message="") {
     const name=el("input");name.autocomplete="nickname";name.maxLength=36;name.required=true;name.placeholder="Your name";
     const status=el("p","muted",message);
     const enter=el("button","primary","Join table");enter.type="submit";
+    const saved=invite && remembered();
     const form=el("form","",label("Player name",name),invite?null:label("Invitation link",field),status,enter);
     empty($("welcomeBody"),...header("July 1936 · "+info.room,invite?"Take your seat":"Join a world game",
-        invite?"Enter your name to claim this invitation.":"Ask the host for your personal seat link."),form);
+        invite?"Enter your name to claim this invitation.":"Ask the host for your personal seat link."),form,
+        saved?button("Resume saved seat",async ev=>{
+            ev.currentTarget.disabled=true;enter.disabled=true;
+            key=saved;
+            try{
+                meta=await api("meta");
+            }catch(e){
+                if(e.status===401){
+                    forget();
+                    return login(invite,"That saved seat has expired. Claim your new invitation below.");
+                }
+                key=null;
+                return login(invite,"The room is unavailable. Try again when the host reconnects.");
+            }
+            storage("sessionStorage",adminKey(),null);
+            history.replaceState(null,"",location.pathname);
+            await openSeat();
+        }):null);
     form.onsubmit=async ev=>{
         ev.preventDefault();enter.disabled=true;
+        const resume=$("welcomeBody").querySelector("button[type=button]");
+        if(resume)resume.disabled=true;
         try {
             const value=field.value.trim().split("#").pop();
             const token=new URLSearchParams(value).get("join")||value;
             const joined=await api("claim",{name:name.value,invite:token},"");
             key=joined.key;
             history.replaceState(null,"",location.pathname);
-            sessionStorage.removeItem("world."+info.room+".admin");
-            localStorage.setItem(stateKey(),key);sessionStorage.setItem(stateKey(),key);
-        } catch(e){status.textContent=e.message;enter.disabled=false;return;}
+            storage("sessionStorage",adminKey(),null);
+            const tabSaved=storage("sessionStorage",stateKey(),key);
+            if(!storage("localStorage",stateKey(),key))
+                notify(tabSaved?"Keep this tab open. Closing it will require a new invitation.":
+                    "This browser blocks storage. Keep this tab open without reloading.",true);
+        } catch(e){
+            status.textContent=e.message;enter.disabled=false;
+            if(resume)resume.disabled=false;
+            return;
+        }
         await openSeat();
     };
     name.focus();
@@ -269,11 +318,8 @@ async function poll(){
             if(record)renderTicker();
         } catch(e) {
             if(e.status===401){
-                if (localStorage.getItem(stateKey())===key) localStorage.removeItem(stateKey());
-                sessionStorage.removeItem(stateKey());
-                if (host) sessionStorage.removeItem("world."+info.room+".admin");
                 const expired=host?"Reopen the host page from the launcher.":"Your previous link is inactive. Request a new invitation.";
-                key=null;host=false;record=null;snap=null;orders=[];lobby=null;
+                forget();
                 closeDialog();login("",expired);break;
             }
             online=false;
@@ -1429,16 +1475,21 @@ async function boot(){
         login("","Host controls are only available on the host computer.");return;
     }
     if(hostToken){
-        sessionStorage.setItem("world."+info.room+".admin",hostToken);
+        storage("sessionStorage",adminKey(),hostToken);
         history.replaceState(null,"",location.pathname);
     }
-    host=!!hostToken || (!invite && !!sessionStorage.getItem("world."+info.room+".admin"));
+    if(invite){login(invite);return;}
+    key=hostToken || storage("sessionStorage",adminKey());
+    host=!!key;
     if(host){
-        key=hostToken||sessionStorage.getItem("world."+info.room+".admin");
-        lobby=await api("lobby");meta=await api("meta");showLobby();return;
+        try {lobby=await api("lobby");meta=await api("meta");showLobby();return;}
+        catch(e){
+            if(e.status!==401)throw e;
+            forget();
+            return login("","Use the new host link shown in the launcher.");
+        }
     }
-    if(invite) {login(invite);return;}
-    key=sessionStorage.getItem(stateKey()) || localStorage.getItem(stateKey());
+    key=remembered();
     if(!key||!info.started){login();return;}
     await openSeat();
 }

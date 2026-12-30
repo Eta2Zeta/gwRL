@@ -192,6 +192,7 @@ details .fields{margin:14px 0 3px}
 .saveFields select,.saveFields input{width:100%;min-width:0}
 .fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .start .primary{min-height:45px}
+#welcomeBody form+button{width:100%;margin-top:10px}
 .lobbySeat{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .lobbySeat h3{font-size:15px;margin:0 0 4px}
 .lobbySeat .grow{min-width:176px}

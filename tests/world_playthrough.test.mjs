@@ -58,7 +58,9 @@ function choose(offers,played,units,random,required) {
     return choice;
 }
 
-test("Six connected seats order production and combat through final scoring",{
+const count=Number(process.env.GWRL_TEST_SEATS||6);
+const quickCombat=process.env.GWRL_TEST_AUTOMATIC==="1";
+test(count+" connected seats order production and combat through final scoring",{
     skip:!process.env.GWRL_ACTIVE_GAME,timeout:3600000,
 },async t=>{
     const seed=Number(process.env.GWRL_TEST_SEED||103);
@@ -85,7 +87,7 @@ test("Six connected seats order production and combat through final scoring",{
         assert.equal(res.status,200,body?.error||path);
         return body;
     }
-    const {players}=await call("start",app.room.hostKey,{count:6});
+    const {players}=await call("start",app.room.hostKey,{count,quickCombat});
     const keys=[null];
     for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
     const meta=await call("meta",keys[1]);
@@ -101,7 +103,7 @@ test("Six connected seats order production and combat through final scoring",{
         assert.equal(after.snapshot.key,snapshot.key);
         assert.equal(after.actingSeat,actingSeat);
     };
-    let turn="",steps=0,turns=0,round=0;
+    let turn="",steps=0,turns=0,round=0,automatic=0;
     while(!app.room.position.snapshot.terminal){
         const {snapshot:s,revision,actingSeat}=app.room.state(0);
         if(s.round!==round) {
@@ -131,15 +133,15 @@ test("Six connected seats order production and combat through final scoring",{
         assert(offers.length,turn+" needs "+s.actor+" for "+s.prompt);
         action??=choose(offers,played,units,random,s.required);
         assert(action,turn+" seat "+seat+" has only interruptions");
-        let count=0;
+        let pieces=0;
         const stack=stackKey(s,action);
         for (const a of offers) {
             const order=describe(meta,s,a);
             const text=order.title+" · "+order.note+" · "+order.cost;
             assert(order.title && !/undefined|NaN|\[object Object\]/.test(text),a.kind+" · "+text);
-            if(stack && stack===stackKey(s,a))count++;
+            if(stack && stack===stackKey(s,a))pieces++;
         }
-        const quantity=Math.min(quantityLimit(s,action,count||1),2);
+        const quantity=Math.min(quantityLimit(s,action,pieces||1),2);
         const k=action.kind;
         let result;
         try {result=await call("order",keys[seat],{revision,index:action.index,quantity,position:s.key});}
@@ -147,7 +149,8 @@ test("Six connected seats order production and combat through final scoring",{
             t.diagnostic(JSON.stringify({revision,turn,seat,phase:s.phase,prompt:s.prompt,action,quantity}));
             throw e;
         }
-        assert.equal(result.revision,revision+(result.completed??1));
+        automatic+=result.automatic||0;
+        assert.equal(result.revision,revision+(result.completed??1)+(result.automatic||0));
         const updated=applyUpdate(view,result.update);
         assert(updated && result.update.patch);
         assert.equal(updated.revision,result.revision);
@@ -166,7 +169,8 @@ test("Six connected seats order production and combat through final scoring",{
     }
     await reopen();
     const final=app.room.state(0);
-    assert.equal(seats.size,6);
+    assert.equal(seats.size,count);
+    if(!quickCombat)assert.equal(automatic,0);
     assert.equal(final.actingSeat,null);
     assert(final.snapshot.score.winner);
     const results=app.room.journal(Number.MAX_SAFE_INTEGER,"highlights");
@@ -189,6 +193,6 @@ test("Six connected seats order production and combat through final scoring",{
          "naval_route","land_begin_battle","naval_begin_battle"]) assert(kinds.has(kind),kind);
     for (const roll of ["world_game_end","land_combat_roll"])assert(rolls.has(roll),roll);
     assert.equal(app.room.journal()[0].revision,final.revision);
-    t.diagnostic([turns+" national turns",final.revision-1+" orders",kinds.size+" kinds",
+    t.diagnostic([turns+" national turns",final.revision-1+" orders",automatic+" automatic",kinds.size+" kinds",
         rolls.size+" dice purposes",final.snapshot.score.winner+" victory"].join(", "));
 });

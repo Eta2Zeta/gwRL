@@ -126,7 +126,14 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const link=await readInvite(host,1);
     assert(!link.includes(app.room.hostKey));
     await accept(a,link,"Ada");
-    await accept(b,await readInvite(host,2),"Bo",true);
+    const secondLink=await readInvite(host,2);
+    await accept(b,secondLink,"Bo",true);
+    const claims=()=>requests.filter(path=>path==="/api/claim").length;
+    await b.goto(secondLink);
+    await click(b,"Resume saved seat");
+    await active(b);
+    assert.equal(await b.locator("#people").innerText(),"Bo");
+    assert.equal(claims(),2,"Reopening the invitation tried to consume it again");
     await a.waitForSelector('#pane button.order:has-text("Advanced Artillery")');
     const contained=async p=>{
         const overflow=await p.evaluate(()=>["header","pane","phaseActions","mapOrders","ticker","tabs","gameBody"].filter(id=>{
@@ -350,7 +357,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await host2.locator(".lobbySeat").nth(1).getByRole("button",{name:"Replace link"}).click();
     await host2.locator("dialog button.danger").click();
     await b.waitForSelector("#welcome:not([hidden]) form");
+    await b.addInitScript(()=>{
+        for(const name of ["localStorage","sessionStorage"])
+            Object.defineProperty(window,name,{configurable:true,get(){throw new Error("Storage blocked");}});
+    });
     await accept(b,await readInvite(host2,2),"Bo again");
+    assert.match(await b.locator("#toast").textContent(),/blocks storage/);
     await click(b,"Log");await contained(b);await photo(b,"phoneLog");
     assert((await b.locator(".event").count())>6);
     assert.match(await b.locator("#pane").innerText(),/Germany and Poland are at war/);
