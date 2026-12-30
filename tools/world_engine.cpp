@@ -222,6 +222,13 @@ O rollContext(const State& s,const ChanceRequest& request) {
             info["high"]=option(s,"research").asString()=="high";
         }
     }
+    if (request.purpose=="world_diplomacy" || request.purpose=="world_anti_diplomacy") {
+        const auto& context=pendingPolitical(s,request.continuation);
+        info["target"]=context.require("target");
+        info["stage"]=context.require("stage");
+        info["threshold"]=num(2);
+        if (const auto* who=context.find("rival")) info["rival"]=*who;
+    }
     const auto battle=s.battles.find(request.continuation);
     if (battle==s.battles.end()) return info;
     const auto& b=battle->second;

@@ -34,6 +34,41 @@ void threshold(State s,const Id& who,int turn,int limit,int factories) {
     check(!offered(game,"economy_research") && offered(game,"end_phase"),"Finishing research blocked production");
 }
 
+void antiDiplomacy(State s,bool restricted) {
+    const auto ger=nationNumber(s,"germany"),gb=nationNumber(s,"great_britain"),ireland=nationNumber(s,"ireland");
+    moveClock(s,8,0);
+    const auto normal=incomeRate(s,gb).total;
+    s.world["diplomacy:great_britain:ireland"]=num(2);
+    s.world["diplomacy:germany:sweden"]=num(1);
+    auto rules=worldRules();
+    check(!offered(Engine(s,rules,1),"world_anti_diplomacy"),"Anti-diplomacy without Improved Logistics");
+    s.nations.at(ger).technologyStages[technologyNumber(s,"improved_logistics")]=4;
+    check(incomeRate(s,gb).total==normal+1,"Diplomatic income not updated on reaching stage two");
+    check(offered(Engine(s,rules,2),"world_anti_diplomacy")!=restricted,"Anti-diplomacy at peace");
+    conflict(s,"germany","ussr");
+    for (int die:{2,3}) {
+        Engine game(s,rules,2);
+        const auto option=matching(game.legalActions(),"world_anti_diplomacy","germany",
+            {{"rival","great_britain"},{"target","ireland"},{"stage",num(2)}});
+        game.step(option);
+        check(game.state().chance && game.state().chance->purpose=="world_anti_diplomacy",
+              "Missing anti-diplomacy roll");
+        auto restored=Engine::restore(s.definition,rules,game.serialize(false));
+        restored.setDiceTapeForTesting({die});
+        restored.resolveChance();
+        const auto& after=restored.state();
+        check(diplomacyAccess(after,gb,ireland)==(die>2) && incomeRate(after,gb).total==normal+int(die>2),
+            "Diplomacy status, access or income did not follow the die");
+        check(!offered(restored,"world_anti_diplomacy") && get(after,"diplomacy_rolls:germany")==0 &&
+            get(after,"diplomacy:germany:sweden")==1,"Diplomacy pool consumed or anti-diplomacy repeated");
+        if(die>2) {
+            auto later=after;
+            moveClock(later,9,0);
+            check(offered(Engine(later,rules,4),"world_anti_diplomacy"),"Roll unavailable next turn");
+        }
+    }
+}
+
 void recapture(State s,bool regained) {
     const auto ussr=nationNumber(s,"ussr"),germany=nationNumber(s,"germany");
     const auto kiev=zoneNumber(s,"land_usr_kiev");
@@ -124,6 +159,8 @@ int main() {
         const auto s=loadWorld(directory);
         threshold(s,"usa",8,10,4);
         threshold(s,"ussr",2,15,3);
+        antiDiplomacy(s,false);
+        antiDiplomacy(loadWorld(directory,{{"anti_diplomacy","supply"}}),true);
         recapture(s,true);
         fleetPrices(s,true);
         wartimeProduction(s,true);

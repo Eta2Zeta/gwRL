@@ -156,7 +156,7 @@ public:
 
     void apply(State& s,const Action& a) const override {
         if (s.clock.phase==Phase::Production && (a.kind.starts_with("economy_") || a.kind=="world_diplomacy" ||
-            a.kind=="world_research")) used(s,"production_started:"+slot(s));
+            a.kind=="world_anti_diplomacy" || a.kind=="world_research")) used(s,"production_started:"+slot(s));
         if (!s.world.erase("release_shipment") && beforeShipment(s,a)) return;
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&
@@ -230,7 +230,6 @@ public:
         clearRaids(s);
         operationsEnd(s);
         closeAlliedTurn(s);
-        diplomacyIncome(s);
         collect(s);
         if (slot(s)=="usa") endCalendar(s);
         endEvents(s);

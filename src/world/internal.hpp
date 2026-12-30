@@ -101,7 +101,7 @@ void relationActions(const State&,std::vector<Action>&,bool interrupts);
 bool relationAction(State&,const Action&);
 bool relationRoll(State&,const Id&,const V&,const std::vector<int>&);
 void reconcileAlignments(State&);
-void diplomacyIncome(State&);
+int diplomacyIncome(const State&,NationId);
 bool recallExcessDiplomats(State&);
 void prepareFrenchMoves(State&,const A&,const A&);
 bool nextFrenchMove(State&);

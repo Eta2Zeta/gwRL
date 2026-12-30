@@ -107,7 +107,10 @@ engine with these world-specific decisions.
   aid between their alliances (RB §5.1 p36). Losing a major factory can
   force a recall. Damage alone only costs the roll (RB §8.8 p53, RCL-059).
   Diplomats can visit controlled neutrals. Transports using diplomatic
-  ports must arrive empty by default (RCL-062, 098). Breaking the Moscow
+  ports must arrive empty by default (RCL-062, 098). Improved Logistics
+  gives one anti-diplomacy roll in Production. A 1 or 2 clears another
+  major’s stages with one neutral. Hosts can require war and supply for
+  this roll (RB §§8.2.1, 8.8 pp49, 53). Breaking the Moscow
   peace defaults to resuming the war. Hosts can require a fresh attack
   instead (RB §6.5 p42).
 - [Succession](../../../src/world/succession.cpp) resolves French surrender,

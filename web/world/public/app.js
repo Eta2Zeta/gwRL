@@ -762,6 +762,12 @@ function showPower(k){
     const orders=Object.entries(snap.construction).filter(([,r])=>r.owner===k);
     if(k==="germany") for(const [id,data] of Object.entries(snap.world))
         if(id.startsWith("expedition:"))orders.push([id,{...data,position:1,remaining:[],site:data.from,paid:0}]);
+    const diplomatic=[];
+    for (const [key,stage] of Object.entries(snap.world)) {
+        if(!key.startsWith("diplomacy:") || !stage)continue;
+        const [,source,target]=key.split(":");
+        if (source===k || target===k) diplomatic.push(line(nationName(source===k?target:source),"Stage "+stage+" / 2"));
+    }
     const linkList=el("div","tokens",...held.map(z=>button(zone(z),()=>{closeDialog();inspect(z);})));
     const textList=list=>list.length?list.map(nationName).join(", "):"None";
     explain(nationName(k),
@@ -776,6 +782,7 @@ function showPower(k){
         country.controller && country.controller!==k?line("Controlled by",nationName(country.controller)):null,
         line("Forces",units.length+" units"),line("Territories",held.length),
         country.capital?button("Centre on "+zone(country.capital),()=>{closeDialog();inspect(country.capital);}):null,
+        diplomatic.length?el("h3","","Diplomacy"):null,...diplomatic,
         tech.length?el("h3","","Technology"):null,
         ...tech.map(([key,n])=>line(piece(key),n===4?"Complete":n+" / 4")),
         orders.length?el("h3","","Construction"):null,
@@ -880,6 +887,12 @@ function scorePane(){
 }
 function rollLabel(roll){
     const values=roll.values || roll.faces.map(f=>f.at(-1));
+    if(roll.purpose==="world_diplomacy" || roll.purpose==="world_anti_diplomacy"){
+        const change=values[0]<=roll.threshold;
+        const to=roll.rival?0:roll.stage+1;
+        return nationName(roll.rival||roll.nation)+" in "+nationName(roll.target)+" · "+values[0]+" · "+
+            (change?"Stage "+roll.stage+" → "+to:"Stayed at stage "+roll.stage);
+    }
     if(roll.technology){
         const success=roll.high?values[0]>=roll.threshold:values[0]<=roll.threshold;
         return piece(roll.technology)+" · "+values[0]+" · "+(success?"Stage "+roll.stage+" reached":"No advance");
@@ -909,7 +922,8 @@ function logPane(){
                 if(roll.fire){
                     box.append(el("b","fireHead",rollLabel(roll)));
                     roll.fire.forEach((shot,i)=>box.append(firingLine(shot,roll.values[i])));
-                }else if(roll.technology)box.append(small(rollLabel(roll)));
+                }else if(roll.technology || roll.purpose==="world_diplomacy" || roll.purpose==="world_anti_diplomacy")
+                    box.append(small(rollLabel(roll)));
                 else box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
                     ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
                 if (roll.interdiction) {

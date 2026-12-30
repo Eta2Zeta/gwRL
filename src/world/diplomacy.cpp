@@ -95,6 +95,21 @@ void diplomacy(const State& s,std::vector<Action>& out) {
     const Id who=s.currentNationName();
     const auto actor=s.currentNation();
     if (!major(s,actor)) return;
+    if (technology(s,actor,"improved_logistics") && !done(s,"anti_diplomacy:"+who)) {
+        const bool restricted=option(s,"anti_diplomacy").asString()=="supply";
+        if (!restricted || atWarWithMajor(s,actor))
+            for (const auto& [key,value]:s.world) {
+                if (!key.starts_with("diplomacy:") || value.asInt()<=0) continue;
+                constexpr auto prefix=std::string_view("diplomacy:").size();
+                const auto at=key.find(':',prefix);
+                const auto rival=key.substr(prefix,at-prefix),target=key.substr(at+1);
+                const auto other=nation(s,rival),minor=nation(s,target);
+                if (actor==other || sharesTurn(s,actor,other) || !active(s,other) || !major(s,other) ||
+                    !diplomacyAccess(s,other,minor)) continue;
+                if (restricted && (!validTarget(s,minor,actor) || !supplied(s,actor,minor))) continue;
+                out.push_back(choice(s,who,"anti_diplomacy",{{"rival",rival},{"target",target},{"stage",value}}));
+            }
+    }
     const auto [factories,dice,relationships]=capacity(s,actor);
     const int count=static_cast<int>(relationships.size());
     const auto usedKey="diplomacy_rolls:"+who;
@@ -149,14 +164,19 @@ bool recallExcessDiplomats(State& s) {
     return false;
 }
 
-void diplomacyIncome(State& s) {
-    const auto& id=s.currentNationName();
-    if (!major(s,s.currentNation())) return;
+int diplomacyIncome(const State& s,NationId n) {
+    const auto id=nationName(s,n);
+    if (!major(s,n) || !active(s,n)) return 0;
+    const auto prefix="diplomacy:"+id+":";
     int amount=0;
-    for (const auto& [n,m]:s.nations)
-        if (get(s,"diplomacy:"+id+":"+nationName(s,n))==2 && validTarget(s,n,s.currentNation()) &&
-            supplySurvived(s,"diplomat:"+nationName(s,n)) && supplied(s,s.currentNation(),n)) ++amount;
-    s.world["diplomacy_income:"+id]=num(amount);
+    for (auto it=s.world.lower_bound(prefix);it!=s.world.end() && it->first.starts_with(prefix);++it) {
+        if (it->second.asInt()!=2) continue;
+        const auto target=it->first.substr(prefix.size());
+        const auto other=nation(s,target);
+        if (slot(s)==id && !supplySurvived(s,"diplomat:"+target)) continue;
+        if (validTarget(s,other,n) && supplied(s,n,other)) ++amount;
+    }
+    return amount;
 }
 
 void relationActions(const State& s,std::vector<Action>& out,bool interrupts) {
@@ -243,6 +263,9 @@ bool relationAction(State& s,const Action& a) {
         if (const auto* f=a.parameters.find("facility"))
             ++s.nations.at(nation(s,who)).turnFlags[MarkKey(mark::economy_used,f->asString())];
         putPieces(s,nation(s,who),zone(s,field(a,"zone")),V(O{{"infantry",num(1)}}),unique(s,"volunteers"));
+    } else if (kind=="world_anti_diplomacy") {
+        used(s,"anti_diplomacy:"+who);
+        roll(s,who,"anti_diplomacy",1,12,a.parameters.asObject());
     } else if (kind=="world_diplomacy" || kind=="world_recall_diplomat") {
         const auto& target=field(a,"target");
         const auto key="diplomacy:"+who+":"+target;
@@ -253,7 +276,7 @@ bool relationAction(State& s,const Action& a) {
         }
         else {
             increment(s,"diplomacy_rolls:"+who); used(s,key);
-            roll(s,who,"diplomacy",1,12,{{"key",key}});
+            roll(s,who,"diplomacy",1,12,{{"key",key},{"target",target},{"stage",num(get(s,key))}});
         }
     } else if (kind=="world_moscow_treaty" || kind=="world_continue_winter_war") {
         release(s,a);
@@ -268,6 +291,13 @@ bool relationAction(State& s,const Action& a) {
 }
 
 bool relationRoll(State& s,const Id& kind,const V& context,const std::vector<int>& results) {
+    if (kind=="anti_diplomacy") {
+        if (results.front()<=2) {
+            const auto rival=context.require("rival").asString();
+            s.world.erase("diplomacy:"+rival+":"+context.require("target").asString());
+        }
+        return true;
+    }
     if (kind=="diplomacy") {
         if (results.front()<=2) increment(s,context.require("key").asString());
         return true;

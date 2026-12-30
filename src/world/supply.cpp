@@ -130,6 +130,10 @@ void deliver(State& s,const V& request,bool lost) {
             return;
         }
     }
+    if (lost && a.kind=="world_anti_diplomacy") {
+        used(s,"anti_diplomacy:"+who);
+        return;
+    }
     if (lost && type=="diplomacy") {
         increment(s,"diplomacy_rolls:"+who);
         used(s,"diplomacy:"+who+":"+recipient);
@@ -400,6 +404,7 @@ SupplyRoute diplomacyRoute(const State& s,NationId actor,NationId other) {
 }
 bool supplyIncome(State& s) {
     const auto& who=slot(s);
+    if (!active(s,who)) return false;
     for (const auto& [n,m]:s.nations) {
         const auto& minor=nationName(s,n);
         const auto key="supply:diplomat:"+minor;
@@ -410,7 +415,7 @@ bool supplyIncome(State& s) {
 }
 
 bool beforeShipment(State& s,const Action& a) {
-    if (a.kind=="world_diplomacy") {
+    if (a.kind=="world_diplomacy" || (a.kind=="world_anti_diplomacy" && option(s,"anti_diplomacy").asString()=="supply")) {
         const auto& other=field(a,"target");
         return send(s,"diplomacy",a.nation,other,diplomacyRoute(s,nation(s,a.nation),nation(s,other)),"",&a);
     }

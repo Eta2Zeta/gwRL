@@ -215,7 +215,7 @@ IncomeBreakdown incomeRate(const State& s,NationId n) {
     }
     out.components["territorial"]=total;
     if (full>current) out.components["mobilization"]=current-full;
-    if (get(s,"diplomacy_income:"+id)) out.components["diplomacy"]=get(s,"diplomacy_income:"+id);
+    if (const int amount=diplomacyIncome(s,n)) out.components["diplomacy"]=amount;
     bonuses(s,n,out);
     for (const auto& [k,v] : out.components) out.total+=v;
     out.total=out.collectable?std::max(0,out.total):0;

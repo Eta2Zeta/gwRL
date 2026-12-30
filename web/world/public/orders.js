@@ -143,6 +143,21 @@ export function describe(meta,state,action) {
         if(damaged)detail.push(subject.hitsLeft-1+" hit"+(subject.hitsLeft===2?"":"s")+" left");
         else if(subject?.cargo?.length)detail.push("Carrying "+subject.cargo.map(fmt).join(", "));
         if(p.targeted)detail.push("Target selection");
+    }else if(k==="world_diplomacy" || k==="world_anti_diplomacy" || k==="world_recall_diplomat"){
+        const rival=p.rival || a.nation;
+        const stage=state.world["diplomacy:"+rival+":"+p.target]||0;
+        if(k==="world_diplomacy") {
+            title="Diplomacy with "+fmt(p.target);
+            detail.push("Stage "+stage+" → "+(stage+1),stage?"Bonus income":"Access and supply");
+        } else {
+            title=k==="world_recall_diplomat"?"Recall from "+fmt(p.target):"Disrupt "+fmt(rival)+" in "+fmt(p.target);
+            detail.push("Stage "+stage+" → 0");
+            if(p.rival)detail.push("Improved Logistics");
+        }
+        if(k!=="world_recall_diplomat")cost="≤ 2 / 12";
+    }else if(k==="world_vichy_income"){
+        title="Allocate Vichy income to "+fmt(p.recipient);
+        detail.push("Currently goes to "+fmt(state.world.german_vichy_income?"germany":"vichy"));
     }else if(k==="world_propose_overlord"){
         title="Operation Overlord · "+fmt(p.zone);
         detail.push("Invite the British Commonwealth to a joint landing");
