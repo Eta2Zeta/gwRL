@@ -6,7 +6,8 @@ engine works, read the [engine documentation](../engine/README.md).
 
 | To find | Read |
 | --- | --- |
-| Whether a printed rule applies in this campaign, and why not if it does not | [Core rules ledger](core_rules_ledger.md): 143 numbered rows, R000 to R142 |
+| How the full board, national rules and victory work in a human game | [World scenario](../../game_content/scenarios/world_1936/README.md) and [host choices](../../game_content/scenarios/world_1936/rulings.json) |
+| Which rules the China training campaign uses | [Core rules ledger](core_rules_ledger.md): 143 numbered rows, R000 to R142 |
 | Which code and which test carry each of those rows | [Runtime evidence index](runtime_coverage_ledger.md), with its [data](runtime_coverage_ledger.json) |
 | How an unclear rule was settled | [Rule clarifications](../../game_content/rules/clarifications.md): the numbered RCL entries |
 | The printed rules themselves, with the project's notes | The annotated rules reader, `game_content/rules/html/index.html` ([about it](../../game_content/rules/html/README.md)) |
@@ -14,7 +15,7 @@ engine works, read the [engine documentation](../engine/README.md).
 
 ## Where the scenario's numbers come from
 
-Every number the engine loads sits in a data file, next to the printed page it
+Each China campaign number sits in a data file, next to the printed page it
 was read from. [The campaign](../engine/scenario.md) describes what those
 files hold. This table says where each kind of number is and how its source is
 written down. The scenario's files are in

@@ -164,6 +164,10 @@ for straits, canals, coastal fire, the Northern Sea Route and US sea limits.
   City guns hit heavy bombers on 3 (RCL-106). By default, the ten
   victory cities take 60 damage and other cities take 45. Hosts can
   give 60 to major capitals instead (RCL-113).
+- Return aircraft before awarding a conquest. If giving the land to
+  a Chinese faction would make it a major power, the giver still needs a
+  way out. After the two align, its troops may stay. Later flights may
+  land on territory held since turn start (RB §10.10 p73, RCL-104).
 - After the Chinese truce ends, the sole remaining land force takes
   possession by default. Hosts can restrict this to attackers (RCL-012).
 

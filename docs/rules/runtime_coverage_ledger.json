@@ -10,12 +10,12 @@
     "src/catalog.cpp": "5f32645322ce60b8e8d7b1fa7cc03148a52ad6300ecf928a0356044185a4009d",
     "src/economy.cpp": "59bcd286651590c776fcf3761109362c4b20984a45d4449e51c6d0e229607a43",
     "src/economy_lendlease.cpp": "de8f685e94938b1fc1c7ae6ac597b080db7c8551bcc5fb2fdc6a96810fc6fc04",
-    "src/land_combat.cpp": "ed6131f390fde1e318a44cf44be9fe812cea43fd1c145968e1b8a834302b60e6",
+    "src/land_combat.cpp": "47998bbd1a2048900cf13cf18dd5933be51d75d04528ee135a3d5cf6cd3f5152",
     "src/movement.cpp": "24fd0148a3dd5e488dab3e43aa5b2b776aa97a9d508687ee01c12bccc79bf964",
     "src/naval_combat.cpp": "0af1816d774a7158d0906306ee4d44011428ecc96ca26becf0c256b3ad915279",
     "src/naval_movement.cpp": "44f6fad591d22595f03fd1b593792807e679e4c21d0b21a38dace771805d2348",
     "src/naval_operations.cpp": "c35b67c2707488e40d8a30bd7ee15575dfc4b7914ac88602f8304a1e8bb26750",
-    "src/politics.cpp": "670fd07fcff9170dfe5e254a2398062c92c9af7ec38582b22c1fa9bf9731d3c8",
+    "src/politics.cpp": "878ec524c7c7b71ce4b111918b78f31b153490bb6eae49991ebf0094cc921913",
     "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
     "tests/air_integration_tests.cpp": "8f5b94cdd6192cfd3e68907a2085376a32a5f7f633021d91359ad7030ad8c448",
@@ -201,7 +201,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         },
         {
           "file": "src/naval_combat.cpp",
@@ -323,7 +323,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/movement.cpp",
@@ -451,7 +451,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/movement.cpp",
@@ -515,7 +515,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -561,7 +561,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/movement.cpp",
@@ -620,12 +620,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "citySurrounded",
-          "line": 1069
+          "line": 1081
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -661,7 +661,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/movement.cpp",
@@ -774,12 +774,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -1178,7 +1178,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 923
+          "line": 927
         }
       ],
       "fixtures": [
@@ -1749,7 +1749,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::applyChance",
-          "line": 889
+          "line": 893
         }
       ],
       "fixtures": [
@@ -1868,7 +1868,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         }
       ],
       "fixtures": [
@@ -1944,7 +1944,7 @@
         {
           "file": "src/politics.cpp",
           "symbol": "PoliticsRules::finishTurn",
-          "line": 923
+          "line": 927
         },
         {
           "file": "src/politics.cpp",
@@ -2199,12 +2199,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1299
+          "line": 1311
         }
       ],
       "fixtures": [
@@ -2452,7 +2452,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -2537,7 +2537,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -2827,7 +2827,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -3434,7 +3434,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -3821,12 +3821,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1434
+          "line": 1446
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         },
         {
           "file": "src/air.cpp",
@@ -3885,7 +3885,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         },
         {
           "file": "src/naval_combat.cpp",
@@ -3944,7 +3944,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         }
       ],
       "fixtures": [
@@ -3996,7 +3996,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landRetreatOrigins",
-          "line": 1383
+          "line": 1395
         },
         {
           "file": "src/land_combat.cpp",
@@ -4112,12 +4112,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::actions",
-          "line": 1434
+          "line": 1446
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         },
         {
           "file": "src/land_combat.cpp",
@@ -4202,7 +4202,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "blitzEligible",
-          "line": 1395
+          "line": 1407
         },
         {
           "file": "src/movement.cpp",
@@ -4281,7 +4281,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "registerAttritionBattle",
-          "line": 1299
+          "line": 1311
         },
         {
           "file": "src/air.cpp",
@@ -4326,7 +4326,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -4365,7 +4365,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -4669,7 +4669,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         }
       ],
       "fixtures": [
@@ -4782,7 +4782,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -4839,7 +4839,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -4899,7 +4899,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         },
         {
           "file": "src/politics.cpp",
@@ -5710,7 +5710,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/catalog.cpp",
@@ -5779,7 +5779,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -5848,7 +5848,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -5874,7 +5874,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         }
       ],
       "fixtures": [
@@ -5936,7 +5936,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -6054,7 +6054,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -6412,12 +6412,12 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/land_combat.cpp",
           "symbol": "beginLandBattle",
-          "line": 1341
+          "line": 1353
         }
       ],
       "fixtures": [
@@ -6883,7 +6883,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         },
         {
           "file": "src/air.cpp",
@@ -6950,7 +6950,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "landCombatStats",
-          "line": 1095
+          "line": 1107
         }
       ],
       "fixtures": [
@@ -6998,7 +6998,7 @@
         {
           "file": "src/land_combat.cpp",
           "symbol": "LandCombatRules::applyChance",
-          "line": 1684
+          "line": 1696
         },
         {
           "file": "src/economy.cpp",

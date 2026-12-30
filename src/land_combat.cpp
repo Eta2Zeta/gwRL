@@ -714,6 +714,42 @@ void shoot(State &s, BattleState &b, const Id &which) {
                                           : "round_end";
     requestShots(s, b, std::move(shots), after);
 }
+void settleLandResult(State& s,BattleState& b,const Id& result) {
+    const auto alive = living(s, b, true);
+    if (s.isWorld() && marked(b.flags,mark::chinese_truce_termination) &&
+        world::option(s,"truce_land").asString()=="survivor" &&
+        s.territories.at(b.zone).possessor!=b.defender) {
+        const auto defenders=living(s,b,false);
+        auto occupies=[&](const Id& id){
+            const auto& u=s.units.at(id);
+            return !u.carriedBy && ground(s,u);
+        };
+        if (std::none_of(alive.begin(),alive.end(),occupies) &&
+            std::any_of(defenders.begin(),defenders.end(),occupies)) {
+            resolveCapturedPorts(s,b.zone,b.defender);
+            captureLand(s,b.defender,b.zone,{});
+            b.flags[mark::capture_done]=1;
+        }
+    }
+    if (result == "attacker_wins" && !marked(b.flags, mark::capture_done)) {
+        auto grounded = object(b, "grounded");
+        for (const auto &[id, x] : grounded)
+            if (s.units.contains(id))
+                eraseUnit(s, id);
+        bool occupying =
+            std::any_of(alive.begin(), alive.end(), [&](const Id &id) { return ground(s, s.units.at(id)); });
+        b.flags[mark::capture_done] = 1;
+        if (occupying && !marked(b.flags, mark::attrition)) {
+            resolveCapturedPorts(s, b.zone, b.attacker);
+            captureLand(s, b.attacker, b.zone, withdrawalEligibleRecipients(s, b.attacker, b.zone));
+        }
+    }
+    std::set<Id> crews;
+    for (const auto &[id, unit] : s.units)
+        for (const auto &[key, value] : unit.gameFlags)
+            if (value && key.base() == mark::ship_crew && unit.zone == b.zone) crews.insert(id);
+    removePoliticalUnits(s, crews);
+}
 void finishPostBattle(State &s, BattleState &b) {
     if (s.chance || !s.decisions.empty())
         return;
@@ -760,9 +796,18 @@ void finishPostBattle(State &s, BattleState &b) {
         }
         b.flags[mark::blitz_pairing_done] = 1;
     }
+    if (s.isWorld() && string(b,"result")=="attacker_wins") {
+        // RB §10.10, RCL-104: the aircraft that fought here cannot use an
+        // alliance or a landing field created by the impending capture.
+        const auto* landed=b.data.find("air_landing_done");
+        if (!landed || !landed->asBool()) finishAirCombat(s,b.id);
+        if (s.chance || !s.decisions.empty()) return;
+        if (!marked(b.flags,mark::capture_done)) settleLandResult(s,b,"attacker_wins");
+        if (s.chance || !s.decisions.empty()) return;
+    }
     b.flags[mark::finished] = 1;
     b.stage = "finished";
-    finishAirCombat(s, b.id);
+    if (!s.isWorld() || string(b,"result")!="attacker_wins") finishAirCombat(s,b.id);
 }
 void finishBattle(State &s, BattleState &b, const Id &result) {
     if (result=="attacker_wins" && integer(b,"round",1)==1 && marked(b.flags,mark::amphibious_assault))
@@ -770,41 +815,8 @@ void finishBattle(State &s, BattleState &b, const Id &result) {
     put(b, "result", V(result));
     if (world::clash(s,b)) { finishPostBattle(s,b);return; }
     b.stage = "post_capture";
-    const auto alive = living(s, b, true);
-    if (s.isWorld() && marked(b.flags,mark::chinese_truce_termination) &&
-        world::option(s,"truce_land").asString()=="survivor" &&
-        s.territories.at(b.zone).possessor!=b.defender) {
-        const auto defenders=living(s,b,false);
-        auto occupies=[&](const Id& id){
-            const auto& u=s.units.at(id);
-            return !u.carriedBy && ground(s,u);
-        };
-        if (std::none_of(alive.begin(),alive.end(),occupies) &&
-            std::any_of(defenders.begin(),defenders.end(),occupies)) {
-            resolveCapturedPorts(s,b.zone,b.defender);
-            captureLand(s,b.defender,b.zone,{});
-            b.flags[mark::capture_done]=1;
-        }
-    }
-    if (result == "attacker_wins" && !marked(b.flags, mark::capture_done)) {
-        auto grounded = object(b, "grounded");
-        for (const auto &[id, x] : grounded)
-            if (s.units.contains(id))
-                eraseUnit(s, id);
-        bool occupying =
-            std::any_of(alive.begin(), alive.end(), [&](const Id &id) { return ground(s, s.units.at(id)); });
-        b.flags[mark::capture_done] = 1;
-        if (occupying && !marked(b.flags, mark::attrition)) {
-            resolveCapturedPorts(s, b.zone, b.attacker);
-            captureLand(s, b.attacker, b.zone, withdrawalEligibleRecipients(s, b.attacker, b.zone));
-        }
-    }
-    std::set<Id> crews;
-    for (const auto &[id, unit] : s.units)
-        for (const auto &[key, value] : unit.gameFlags)
-            if (value && key.base() == mark::ship_crew && unit.zone == b.zone) crews.insert(id);
-    removePoliticalUnits(s, crews);
-    finishPostBattle(s, b);
+    if (!s.isWorld() || result!="attacker_wins") settleLandResult(s,b,result);
+    finishPostBattle(s,b);
 }
 
 bool endIfOver(State &s, BattleState &b) {

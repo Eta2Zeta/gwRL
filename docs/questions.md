@@ -30,6 +30,10 @@ Other open things stay in the pages that own them, and
 
 ## Open questions
 
+Q-027, Q-028 and Q-034 through Q-037 describe the China training campaign.
+For human games, see the [world defaults](../game_content/scenarios/world_1936/README.md#table-choices)
+and [host settings](../game_content/scenarios/world_1936/rulings.json).
+
 ### Q-026: Should `5-opponent-pool` keep focusing on neural playing strength as-is, or also inject off-policy aggressive training opponents for scripted robustness?
 
 **What the program does now.** After [Q-024](#answered), `4-opponent-pool` and

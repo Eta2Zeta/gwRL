@@ -874,11 +874,15 @@ void PoliticsRules::apply(State& s,const Action& a) const {
         if(a.kind=="politics_give_capture") {
             const auto giver=nationNumber(s,a.nation);
             const auto zone=zoneNumber(s,a.parameters.require("zone").asString());
-            if(a.parameters.require("requires_withdrawal").asBool())
+            const auto recipient=nationNumber(s,a.parameters.require("recipient").asString());
+            changePossession(s,zone,recipient,PossessionCause::Transfer,giver);
+            // A way out was required when offering the gift. Evolution may
+            // have aligned the recipient with the giver in the meantime.
+            if(a.parameters.require("requires_withdrawal").asBool() &&
+                (!s.isWorld() || !politicallyFriendly(s,giver,recipient)))
                 for(auto& [id,u]:s.units)if(u.owner==giver&&u.zone==zone&&
                     s.definition->catalog->unit(u.type).classes.contains(knownUnitClasses(s).land))
                     u.turnFlags[mark::must_withdraw_from_chinese_gift]=1;
-            changePossession(s,zone,nationNumber(s,a.parameters.require("recipient").asString()),PossessionCause::Transfer,giver);
         }
         return;
     }
