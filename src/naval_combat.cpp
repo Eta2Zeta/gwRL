@@ -65,6 +65,9 @@ void release(State& s, const Action& a) {
     s.decisions.pop_back();
 }
 bool pendingDead(const BattleState& b, const Id& id) { return listed(array(b, "naval_pending_dead"), id); }
+bool jointFleet(const State& s,NationId a,NationId b) {
+    return a==b || (s.isWorld() && world::sharesTurn(s,a,b));
+}
 bool operational(const State& s, const BattleState& b, const Id& id, bool includeDead = false) {
     if (!s.units.contains(id) || (!includeDead && pendingDead(b, id))) return false;
     const auto& u = s.units.at(id);
@@ -170,7 +173,7 @@ std::vector<Id> targetsFor(const State& s, const BattleState& b, const Id& firin
     if (s.isWorld() && victimAttacker && sub(s,shooter) && !port &&
         std::any_of(candidates.begin(),candidates.end(),[&](const auto& id){return onMap(s,id);})) {
         for (const auto& [id,u]:s.units) {
-            if (u.zone!=b.zone || u.owner!=b.attacker || u.carriedBy || !has(s,u,knownUnitClasses(s).naval) ||
+            if (u.zone!=b.zone || !jointFleet(s,u.owner,b.attacker) || u.carriedBy || !has(s,u,knownUnitClasses(s).naval) ||
                 !operational(s,b,id) || std::find(candidates.begin(),candidates.end(),id)!=candidates.end()) continue;
             candidates.push_back(id);
         }
@@ -265,7 +268,7 @@ std::vector<Id> eligibleHit(const State& s, const BattleState& b, const V& hit) 
     const auto eligible = readIds(hit.require("eligible"));
     if (s.isWorld() && hit.require("victim_attacker").asBool()) {
         for (const auto& id:eligible)
-            if (operational(s,b,id) && s.units.at(id).owner==b.attacker &&
+            if (operational(s,b,id) && jointFleet(s,s.units.at(id).owner,b.attacker) &&
                 std::find(units.begin(),units.end(),id)==units.end()) units.push_back(id);
     }
     units.erase(std::remove_if(units.begin(), units.end(), [&](const Id& id) {
@@ -642,9 +645,9 @@ bool designatedRaider(const State& s, const Id& id) {
 bool hasRaider(const State& s, const std::vector<Id>& units) {
     return std::any_of(units.begin(), units.end(), [&](const Id& id) { return designatedRaider(s, id); });
 }
-bool joinsDeclaredBattle(const BattleState& existing, ZoneId zone, NationId attacker, const Id& context) {
+bool joinsDeclaredBattle(const State& s,const BattleState& existing,ZoneId zone,NationId attacker,const Id& context) {
     return marked(existing.flags, mark::naval_battle) && existing.stage == "naval_declared" && existing.zone == zone &&
-           existing.attacker == attacker && string(existing, "context") == context;
+           jointFleet(s,existing.attacker,attacker) && string(existing, "context") == context;
 }
 } // namespace
 
@@ -653,7 +656,7 @@ bool raiderWouldCombine(const State& s, ZoneId zone, NationId attacker,
     if (attackers.size() > 1 && hasRaider(s, attackers)) return true;
     return std::any_of(s.battles.begin(), s.battles.end(), [&](const auto& entry) {
         const auto& existing = entry.second;
-        return joinsDeclaredBattle(existing, zone, attacker, context) &&
+        return joinsDeclaredBattle(s,existing,zone,attacker,context) &&
                (hasRaider(s, attackers) || hasRaider(s, existing.attackers));
     });
 }
@@ -669,13 +672,13 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
     // stops can still bring one to a declared battle, and then it fights apart.
     const bool attackingRaider = hasRaider(s, attackers);
     for (auto& [bid, existing] : s.battles)
-        if (joinsDeclaredBattle(existing,s.isWorld() && context=="port_attack"?existing.zone:zone,attacker,context) &&
+        if (joinsDeclaredBattle(s,existing,s.isWorld() && context=="port_attack"?existing.zone:zone,attacker,context) &&
             !attackingRaider && !hasRaider(s,existing.attackers) &&
             !evacuation && !existing.data.find("port_evacuation") &&
             (context != "port_attack" || string(existing, "facility") == (options.find("facility") ? options.require("facility").asString() : ""))) {
             auto oldOrigins = object(existing, "origins"); auto entries = array(existing, "naval_entry_origins");
             for (const auto& id : attackers) {
-                require(s.units.contains(id) && s.units.at(id).owner == attacker && s.units.at(id).zone == zone,
+                require(s.units.contains(id) && jointFleet(s,s.units.at(id).owner,attacker) && s.units.at(id).zone==zone,
                         "Invalid merged naval attacker");
                 if (std::find(existing.attackers.begin(), existing.attackers.end(), id) == existing.attackers.end()) existing.attackers.push_back(id);
                 if (origins.contains(id)) { oldOrigins[id] = V(zoneName(s, origins.at(id))); if (has(s, s.units.at(id), knownUnitClasses(s).naval)) entries.emplace_back(zoneName(s, origins.at(id))); }
@@ -692,7 +695,7 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
     if (!b.data.find("context")) put(b, "context", V(std::string("standard")));
     O originData; A entries;
     for (const auto& id : attackers) {
-        require(s.units.contains(id) && (evacuation || s.units.at(id).owner == attacker) && s.units.at(id).zone == zone,
+        require(s.units.contains(id) && (evacuation || jointFleet(s,s.units.at(id).owner,attacker)) && s.units.at(id).zone==zone,
                 "Naval attackers must be one nation's units in the battle zone outside mandatory port evacuations");
         require(has(s, s.units.at(id), knownUnitClasses(s).naval) || plane(s, s.units.at(id)), "Invalid naval attacker type");
         if (origins.contains(id)) {

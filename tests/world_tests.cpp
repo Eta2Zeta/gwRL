@@ -965,6 +965,58 @@ void combinedOperations(State s) {
     check(!offered(Engine(next,worldRules(),4),"world_propose_overlord"),"Second Overlord");
 }
 
+void commonwealthFleet(State s) {
+    const Id water="sea_a54",dest="sea_a52";
+    const auto gb=nationNumber(s,"great_britain"),east=nationNumber(s,"fec"),south=nationNumber(s,"anzac");
+    for (const Id who:{"great_britain","fec","anzac"}) conflict(s,who,"germany");
+    moveClock(s,5,4,Phase::CombatMovement);
+    const auto first=addUnit(s,"great_britain","destroyer",water,"group1");
+    const auto second=addUnit(s,"fec","destroyer",water,"group2");
+    const auto third=addUnit(s,"anzac","battleship",water,"group3");
+    const auto german=addUnit(s,"germany","destroyer",dest,"guard");
+    const auto submarine=addUnit(s,"germany","submarine",water,"interceptor");
+    const auto before=zoneNumber(s,water),after=zoneNumber(s,dest);
+    check(inSupply(s,gb,before) && inSupply(s,east,before),"Fleet has no separate supply paths");
+    check(validateNavalRoute(s,{{first,second},{before,after},true}).allowed,"Mixed fleet rejected");
+    Engine game(s,worldRules(),7);
+    play(game,"naval_start_move","fec",{{"unit",second}});
+    play(game,"naval_force_add","great_britain",{{"unit",first}});
+    check(!offered(game,"naval_force_add",submarine),"Foreign escort entered the fleet");
+    for (const auto& a:game.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(A{water,dest}))) {
+        game.step(a);break;
+    }
+    check(game.state().chance && game.state().chance->purpose=="world_interdiction","Missing first homeland supply");
+    game.setDiceTapeForTesting({1,12});
+    game.resolveChance();
+    check(game.state().chance && game.state().chance->purpose=="world_interdiction" &&
+          game.state().units.at(second).zone==before,"Mixed fleet sailed after one supply check");
+    game.resolveChance();
+    check(navalSupplyCut(game.state(),east,before) && !navalSupplyCut(game.state(),gb,before) &&
+          game.state().units.at(first).zone==after && game.state().units.at(second).zone==after &&
+          game.state().units.at(first).movementRemaining>game.state().units.at(second).movementRemaining,
+          "One supply roll changed the other constituent");
+    auto reinforced=game.state();
+    reinforced.units.at(third).zone=after;
+    const auto id=registerNavalBattle(reinforced,after,south,{third},{{third,before}},V(O{{"defenders",A{german}}}));
+    const auto& battle=reinforced.battles.at(id);
+    check(reinforced.battles.size()==1 && battle.attackers.size()==3 && battle.defenders.size()==1,
+          "Reinforcing ANZAC split one combat");
+    auto deck=s;
+    conflict(deck,"usa","germany");
+    const auto fighter=addUnit(deck,"anzac","fighter",water,"deckPlane");
+    const auto own=addUnit(deck,"fec","light_carrier",water,"carrier1");
+    const auto allied=addUnit(deck,"usa","light_carrier",water,"carrier2");
+    check(airLandingAvailable(deck,fighter,own) && !airLandingAvailable(deck,fighter,allied),
+          "Aircraft landed on a foreign major power’s carrier");
+    const auto transport=addUnit(deck,"fec","naval_transport",water,"carrier3");
+    const auto troop=addUnit(deck,"great_britain","infantry","land_cape_town","rider");
+    deck.clock.phase=Phase::NonCombatMovement;
+    Engine load(deck,worldRules(),4);
+    play(load,"naval_load","great_britain",{{"transport",transport},{"unit",troop}});
+    check(offered(load,"naval_unload",troop),"British unit stuck aboard Commonwealth transport");
+}
+
 void jointCommonwealth(State s) {
     const auto london=zoneNumber(s,"land_gbr_london"),target=zoneNumber(s,"land_ger_western_germany");
     const auto a=addUnit(s,"fec","infantry",zoneName(s,target),"indian");
@@ -2107,6 +2159,7 @@ int main() {
         logisticalExceptions(s);
         strategicFleet(s);
         combinedOperations(s);
+        commonwealthFleet(s);
         jointCommonwealth(s);
         expeditionTests(s);
         limitedWars(s);

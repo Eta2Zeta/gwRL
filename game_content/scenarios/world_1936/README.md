@@ -179,6 +179,10 @@ Declare the amphibious assault before adding British air support.
 Surviving units keep their national ownership. The USA takes the land
 (USA p5, RB §15.8 p108). On the Commonwealth turn a joint conquest
 goes to Great Britain (RB §10.10 p73, [cooperation.cpp](../../../src/world/cooperation.cpp)).
+British, FEC and ANZAC ships may sail and fight together. Naval supply
+is checked separately for each constituent, even in one fleet
+(RB §7.1 p43, RCL-026). They share decks with one another. Other
+Allied powers cannot use those carriers (RB §4.6 p28).
 
 ## Ports and coastal defense
 

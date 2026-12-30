@@ -162,6 +162,9 @@ void deliver(State& s,const V& request,bool lost) {
     };
     if (type=="production") {
         for (const auto& order:request.require("batch").asArray()) submit(actionFromJson(order));
+    } else if (type=="naval" && a.kind=="naval_route") {
+        // A joint fleet must finish each constituent's supply check before it sails.
+        worldRules()->apply(s,a);
     } else submit(a);
 }
 
@@ -448,16 +451,17 @@ bool beforeShipment(State& s,const Action& a) {
             ships.push_back(field(a,"unit"));
             start=s.units.at(ships.front()).zone;
         }
-        auto unit=std::find_if(ships.begin(),ships.end(),[&](const Id& id){
+        NumberSet<NationId> checked;
+        for (const auto& id:ships) {
             const auto& u=s.units.at(id);
-            return major(s,u.owner) && unitClass(s,u,knownUnitClasses(s).surface_ship) && !u.gameFlags.value(mark::raider)
-                && !u.turnFlags.value(mark::naval_movement_spent);
-        });
-        if (unit==ships.end()) return false;
-        const auto n=s.units.at(*unit).owner;
-        const auto key=navalKey(s,n,start);
-        if (get(s,key)) return false;
-        return send(s,"naval",nationName(s,n),"",supplyRoute(s,n,start),key,&a);
+            const auto n=u.owner;
+            if (!major(s,n) || !unitClass(s,u,knownUnitClasses(s).surface_ship) ||
+                u.gameFlags.value(mark::raider) || u.turnFlags.value(mark::naval_movement_spent) ||
+                !checked.insert(n).second) continue;
+            const auto key=navalKey(s,n,start);
+            if (!get(s,key) && send(s,"naval",nationName(s,n),"",supplyRoute(s,n,start),key,&a)) return true;
+        }
+        return false;
     }
     SupplyRoute route;
     Id receiver;

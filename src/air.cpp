@@ -62,7 +62,8 @@ Id scrambleSource(const UnitState &u) {
     return u.commitments.argumentAfter(mark::air_scramble_source).value_or(Id {});
 }
 bool carrierEligible(const State &s, const UnitState &u, const UnitState &c) {
-    return friendly(s, u.owner, c.owner) && has(s, c, knownUnitClasses(s).carrier) &&
+    const bool eligible=s.isWorld() ? u.owner==c.owner || world::sharesTurn(s,u.owner,c.owner):friendly(s,u.owner,c.owner);
+    return eligible && has(s,c,knownUnitClasses(s).carrier) &&
         (fighter(s, u) || u.type == knownUnitTypes(s).tactical_bomber ||
          (u.type == knownUnitTypes(s).medium_bomber && c.type == knownUnitTypes(s).heavy_fleet_carrier));
 }
@@ -187,7 +188,7 @@ bool airborneEntry(const State& s,const UnitState& u,ZoneId z) {
         !landAttackedByPartner(s,u.owner,z) &&
         std::all_of(u.cargo.begin(),u.cargo.end(),[&](const auto& id) {
             const auto& c=s.units.at(id);
-            return c.owner==u.owner && (c.type==knownUnitTypes(s).airborne_infantry ||
+            return (c.owner==u.owner || world::sharesTurn(s,u.owner,c.owner)) && (c.type==knownUnitTypes(s).airborne_infantry ||
                                        c.type==knownUnitTypes(s).elite_airborne_infantry);
         });
 }
@@ -334,7 +335,8 @@ std::vector<Id> scrambleSources(const State &s, const Id &unit, ZoneId target, b
         }
     for (const auto &[id, carrier] : s.units)
         if (!seaplane && carrier.zone == u.zone && carrier.type == knownUnitTypes(s).heavy_fleet_carrier &&
-            hasTechnology(s, carrier.owner, knownTechnologies(s).radar) && friendly(s, u.owner, carrier.owner) &&
+            hasTechnology(s,carrier.owner,knownTechnologies(s).radar) &&
+            (s.isWorld()?carrierEligible(s,u,carrier):friendly(s,u.owner,carrier.owner)) &&
             std::find(carrier.cargo.begin(), carrier.cargo.end(), unit) != carrier.cargo.end())
             r.push_back(id);
     return r;
@@ -715,7 +717,8 @@ bool onMaritimeAirPatrol(const State &s, const UnitState &u) {
 bool attackAircraftPresent(const State &s, NationId nation, ZoneId zone) {
     return std::any_of(s.units.begin(), s.units.end(), [&](const auto &entry) {
         const auto &u = entry.second;
-        return u.owner == nation && u.zone == zone && isAircraft(s, u) &&
+        return (u.owner==nation || (s.isWorld() && world::sharesTurn(s,u.owner,nation))) &&
+               u.zone==zone && isAircraft(s,u) &&
                catalogStats(s, u.type, u.damage, u.owner, u.zone).attack.has_value();
     });
 }
@@ -1019,7 +1022,7 @@ bool solveReachablePlan(const State &s, const LandingPreview *preview, int spare
                     fixed += carrierSlots(s, *u);  // A reserved return seat.
                     continue;
                 }
-                if (!isAircraft(s, *u) || u->owner != c.owner) {
+                if (!isAircraft(s,*u) || (u->owner!=c.owner && !(s.isWorld() && world::sharesTurn(s,u->owner,c.owner)))) {
                     fixed += carrierSlots(s, *u);  // Allied cargo stays aboard.
                     continue;
                 }
@@ -1438,7 +1441,7 @@ namespace {
 // in Noncombat Movement (RB 11.3.1).
 bool loadsAt(const State &s, const UnitState &u, ZoneId zone, bool combat, const UnitState &c) {
     if (c.zone != zone || c.carriedBy || !has(s, c, knownUnitClasses(s).land) ||
-        (u.owner!=c.owner && !(s.isWorld() && combat && world::alliedLoad(s,u,c))) || !c.route.empty() ||
+        (u.owner!=c.owner && !(s.isWorld() && world::alliedLoad(s,u,c))) || !c.route.empty() ||
         marked(c.turnFlags, mark::placed_this_turn) || marked(c.turnFlags, mark::air_transport_unloaded) ||
         marked(c.turnFlags, mark::naval_unloaded) || c.commitments.contains(mark::transport_unloaded) ||
         c.commitments.contains(mark::attrition) || c.commitments.contains(mark::combat) ||
@@ -1602,7 +1605,8 @@ std::vector<Action> AirRules::actions(const State &s) const {
                                              {{"unit", V(id)}, {"zone", V(zoneName(s, zone))}}));
     if (!combat)
         for (const auto &[tid, t] : s.units)
-            if (transport(s, t) && t.owner != s.currentNation() &&
+            if (transport(s,t) && t.owner!=s.currentNation() &&
+                !(s.isWorld() && world::sharesTurn(s,t.owner,s.currentNation())) &&
                 politicallyFriendly(s, s.currentNation(), t.owner))
                 for (const auto &[cid, c] : s.units)
                     if (c.owner == s.currentNation() && has(s, c, knownUnitClasses(s).land)) {
@@ -1676,7 +1680,8 @@ std::vector<Action> AirRules::actions(const State &s) const {
             if (!combat && transport(s, u) && u.cargo.size() > 1) {
                 if (land(s, u.zone) && enterableThisTurn(s, u.owner, u.zone, true))
                     for (const auto &cargo : u.cargo)
-                        if (s.units.at(cargo).owner == u.owner && militiaAllowedIn(s, s.units.at(cargo), u.zone))
+                        if ((s.units.at(cargo).owner==u.owner || (s.isWorld() && world::sharesTurn(s,s.units.at(cargo).owner,u.owner))) &&
+                            militiaAllowedIn(s,s.units.at(cargo),u.zone))
                             out.push_back(action(s, s.currentNation(), "air_unload",
                                                  {{"unit", V(id)}, {"cargo", V(cargo)}}));
                 continue;
@@ -1787,7 +1792,8 @@ std::vector<Action> AirRules::actions(const State &s) const {
                 enterableThisTurn(s, u.owner, u.zone, true) && s.territories.at(u.zone).possessor &&
                 friendly(s, u.owner, *s.territories.at(u.zone).possessor))
                 for (const auto &cargo : u.cargo)
-                    if(s.units.at(cargo).owner==u.owner && militiaAllowedIn(s, s.units.at(cargo), u.zone))
+                    if((s.units.at(cargo).owner==u.owner || (s.isWorld() && world::sharesTurn(s,s.units.at(cargo).owner,u.owner))) &&
+                       militiaAllowedIn(s,s.units.at(cargo),u.zone))
                         out.push_back(action(s, s.currentNation(), "air_unload", {{"unit", V(id)}, {"cargo", V(cargo)}}));
         }
     return out;

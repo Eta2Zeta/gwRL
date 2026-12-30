@@ -684,7 +684,8 @@ void berthShip(State &s, const Id &id, const Id &facility, bool unload) {
   auto cargo = u.cargo;
   for (const auto &c : cargo) {
     auto &v = s.units.at(c);
-    if (v.owner != u.owner || (!unload && v.type != knownUnitTypes(s).militia))
+    if ((v.owner!=u.owner && !(s.isWorld() && world::sharesTurn(s,v.owner,u.owner))) ||
+        (!unload && v.type != knownUnitTypes(s).militia))
       continue;
     detachCargo(s, id, c, u.zone);
     v.movementRemaining = 0;
@@ -890,7 +891,8 @@ std::vector<Action> navalOperationActions(const State &s) {
                 s, s.currentNation(), "naval_enter_port",
                 {{"unit", V(id)}, {"facility", V(fid)}, {"unload", V(false)}}));
             if (std::any_of(u.cargo.begin(), u.cargo.end(), [&](const Id& cargo) {
-                  return s.units.at(cargo).owner == u.owner;
+                  return s.units.at(cargo).owner==u.owner ||
+                         (s.isWorld() && world::sharesTurn(s,s.units.at(cargo).owner,u.owner));
                 }))
               out.push_back(action(s, s.currentNation(), "naval_enter_port",
                                    {{"unit", V(id)},

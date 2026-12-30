@@ -169,6 +169,13 @@ bool atSeaStart(const State &s, const UnitState &u, ZoneId z) {
   const auto access = navalFacilitySeaZones(s, port(u));
   return std::find(access.begin(), access.end(), z) != access.end();
 }
+bool sameFleet(const State& s,NationId a,NationId b) {
+  return a==b || (s.isWorld() && world::sharesTurn(s,a,b));
+}
+NationId fleetLeader(const State& s,NationId n) {
+  return s.isWorld() && world::commonwealth(s,n) && isNation(s,s.currentNation(),"great_britain") ?
+      s.currentNation():n;
+}
 bool available(const State &s, const UnitState &u, bool combat) {
   if (s.clock.phase == Phase::Combat &&
       (!marked(u.turnFlags, mark::naval_screening_continuing) ||
@@ -411,7 +418,7 @@ void detachAircraft(State &s, const std::vector<Id> &fleet, ZoneId seaZone) {
     const auto cargo = s.units.at(ship).cargo;
     for (const auto &id : cargo)
       if (isAircraft(s, s.units.at(id)) &&
-          s.units.at(id).owner == s.units.at(ship).owner) {
+          sameFleet(s,s.units.at(id).owner,s.units.at(ship).owner)) {
         detachCargo(s, ship, id, seaZone);
         if (s.isWorld()) s.units.at(id).turnFlags[mark::launched_from_carrier]=1;
         s.units.at(id).turnFlags[mark::air_in_flight] = 1;
@@ -766,7 +773,7 @@ bool strategicPickup(State &s, BattleState &b) {
     for (const auto &ship : r.units)
       for (const auto &[cargo, c] : s.units)
         // Cargo lands only at the destination port, so militia need it home.
-        if (c.owner == b.attacker && canLoad(s, ship, cargo) &&
+        if (sameFleet(s,c.owner,b.attacker) && canLoad(s, ship, cargo) &&
             (c.type != knownUnitTypes(s).militia ||
              (r.destinationFacility &&
               militiaLandsAt(s, c, s.facilities.at(*r.destinationFacility).zone)))) {
@@ -855,7 +862,7 @@ void execute(State &s, const NavalRouteRequest &r,bool special=false) {
     return special ? RouteResult{true} : validateNavalRoute(s, r);
   }();
   require(valid.allowed, valid.reason);
-  const auto n = s.units.at(r.units.front()).owner;
+  const auto n=fleetLeader(s,s.units.at(r.units.front()).owner);
   detachAircraft(s, r.units, r.path.front());
   if (r.strategic) {
     int count = 0;
@@ -941,7 +948,7 @@ bool canLoad(const State &s, const Id &ship, const Id &cargo) {
   // only Noncombat Movement unloads, from their own nation's ships the same turn.
   // A ship that ended a strategic move unloads only at its destination port.
   if (c.type == knownUnitTypes(s).militia) {
-    if (s.clock.phase != Phase::NonCombatMovement || c.owner != t.owner ||
+    if (s.clock.phase != Phase::NonCombatMovement || !sameFleet(s,c.owner,t.owner) ||
         !militiaAllowedIn(s, c, c.zone))
       return false;
     for (const auto &[key, v] : t.turnFlags)
@@ -987,7 +994,7 @@ bool canUnload(const State &s, const Id &ship, const Id &cargo,
     return false;
   if (!militiaAllowedIn(s, c, destination) || !chineseMovementAllowed(s, c.owner, destination))
     return false;
-  if (c.owner != t.owner &&
+  if (!sameFleet(s,c.owner,t.owner) &&
       value(c.gameFlags, mark::naval_loaded_completed_turns) >=
           navalCompletedTurns(s, c.owner))
     return false;
@@ -1202,7 +1209,7 @@ void routeChoices(State &s, BattleState &b) {
     // each supply question are worked out once.
     const PositionScope scope(s);
     for (const auto &[id, u] : s.units)
-      if (u.zone == b.zone && u.owner == b.attacker &&
+      if (u.zone==b.zone && sameFleet(s,u.owner,b.attacker) &&
           available(s, u, s.clock.phase != Phase::NonCombatMovement))
         options.push_back(action(
             s, b.attacker,
@@ -1474,7 +1481,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     if (!s.units.contains(id))
       return fail("Unknown naval unit");
     const auto &u = s.units.at(id);
-    if (u.owner != n || !available(s, u, r.combat) ||
+    if (!sameFleet(s,u.owner,n) || !available(s, u, r.combat) ||
         !atSeaStart(s, u, r.path.front()))
       return fail("Naval force is unavailable or has different origins/owners");
     if ((has(s, u, knownUnitClasses(s).naval_transport) ||
@@ -1491,7 +1498,7 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
           u.commitments.contains(mark::combat_move))
         return fail("Only unmoved naval transports use strategic movement");
       for (const auto &child : u.cargo)
-        if (s.units.at(child).owner != n)
+        if (!sameFleet(s,s.units.at(child).owner,n))
           return fail("Strategic naval movement cannot carry aligned cargo");
       strategicCost += 1 + static_cast<int>(u.cargo.size());
     } else if (totalCost > std::max(0, allowance(s, u, r.combat, r.path.back(),
@@ -1500,7 +1507,10 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
       return fail("Insufficient naval movement");
   }
   if (r.strategic) {
-    const bool shortened=s.isWorld() && (world::navalSupplyCut(s,n,r.path.front()) || !inSupply(s,n,r.path.front()));
+    const bool shortened=s.isWorld() && std::any_of(r.units.begin(),r.units.end(),[&](const auto& id){
+      const auto country=s.units.at(id).owner;
+      return world::navalSupplyCut(s,country,r.path.front()) || !inSupply(s,country,r.path.front());
+    });
     if (!r.originFacility || !r.destinationFacility ||
         !s.facilities.contains(*r.originFacility) ||
         !s.facilities.contains(*r.destinationFacility))
@@ -1510,7 +1520,12 @@ RouteResult validateNavalRoute(const State &s, const NavalRouteRequest &r) {
     if (!knownFacilityTypes(s).major(f.type) ||
         !navalFacilityUsable(s, n, *r.originFacility) ||
         !navalFacilityUsable(s, n, *r.destinationFacility) ||
-        (!s.isWorld() && (!inSupply(s,n,f.zone) || !inSupply(s,n,s.facilities.at(*r.destinationFacility).zone))))
+        (!s.isWorld() && (!inSupply(s,n,f.zone) || !inSupply(s,n,s.facilities.at(*r.destinationFacility).zone))) ||
+        (s.isWorld() && std::any_of(r.units.begin(),r.units.end(),[&](const Id& id){
+          const auto member=s.units.at(id).owner;
+          return member!=n && (!navalFacilityUsable(s,member,*r.originFacility) ||
+                               !navalFacilityUsable(s,member,*r.destinationFacility));
+        })))
       return fail("Strategic facilities require supply and undamaged friendly "
                   "possession");
     const auto origin = navalFacilitySeaZones(s, *r.originFacility),
@@ -1826,7 +1841,7 @@ bool applyNavalMovementAction(State &s, const Action &a) {
     const auto &u = s.units.at(unit);
     BattleState b;
     b.id = "naval_plan_" + std::to_string(++s.flags[mark::naval_move_sequence]);
-    b.attacker = b.defender = u.owner;
+    b.attacker=b.defender=fleetLeader(s,u.owner);
     b.zone = u.zone;
     b.stage = "naval_force_selection";
     b.flags[mark::naval_movement_plan] = 1;

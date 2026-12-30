@@ -192,7 +192,11 @@ export function describe(meta,state,action) {
         cost="≤ 3 / 12";
     }else if(k==="naval_route"){
         const {units,strategic,destination_facility}=p.request;
-        const fleet=units.map(id=>what(meta,state.units[id]?.type)).join(", ");
+        const mixed=new Set(units.map(id=>state.units[id]?.owner)).size>1;
+        const fleet=units.map(id=>{
+            const u=state.units[id];
+            return (mixed?power(meta,u?.owner)+" ":"")+what(meta,u?.type);
+        }).join(", ");
         title=(strategic?"Strategic move":"Sail")+" to "+fmt(end);
         detail.push(fleet,fmt(path));
         if(destination_facility)detail.push(fmt(destination_facility));
@@ -215,6 +219,7 @@ export function describe(meta,state,action) {
         title+=" "+fmt(p.target);
     }else{
         if(type)title+=" · "+what(meta,type);
+        if (subject && a.nation!==subject.owner)detail.push(power(meta,subject.owner));
         if(p.plan && battle?.zone)detail.push(fmt(battle.zone));
         if(path.length)detail.push(fmt(path));
         else if(start)detail.push(fmt(start));
