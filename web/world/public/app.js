@@ -1,5 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
-import {phases,shortPhases,pretty,verb,power,what,zoneName,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
+import {phases,shortPhases,pretty,railName,verb,power,what,zoneName,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,...children)=>{
@@ -29,7 +29,7 @@ const label=(title,field)=>el("label","field",text(title),field);
 const details=(title,...nodes)=>el("details","",el("summary","",title),...nodes);
 let info,key,host=false,meta,record,snap,board,selected=null,tab="Orders",query="",category="",payer="",
     orders=[],roster=[],pending=false,epoch=-1,online=true,lobby,loginName,seatFilter=null;
-let toastId,polling=false,logMode="all",logVersion=0;
+let toastId,polling=false,logMode="all",logVersion=0,railExpanded=false;
 const nationName=id=>power(meta,id);
 const zone=id=>zoneName(meta,id);
 const piece=id=>what(meta,id);
@@ -336,7 +336,7 @@ const decisions={
     air_landing:"Land aircraft",air_scramble:"Scramble aircraft?",air_ground_or_defend:"Commit aircraft?",
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
     naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
-    world_objective_award:"Place an objective bonus",
+    world_objective_award:"Place an objective bonus",world_rail_access:"Allow strategic rail movement?",
     naval_movement_reaction:"Intercept the fleet?",
     naval_submarine_participation:"Join the battle?",naval_carrier_landing:"Find a landing spot",
     naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
@@ -352,6 +352,7 @@ function decisionHint(prompt) {
     if (prompt.endsWith("_casualty")) return orders.some(o=>o.action.params.targeted)?
         "Target selection. Choose which enemy unit takes the hit.":"Choose which unit takes this hit.";
     return ({
+        world_rail_access:"Permission applies to movement through your territory for this turn. You can grant it later even if you decline now.",
         world_objective_award:"Choose where to put the new pieces. Each bonus can be taken once.",
         naval_force_selection:"Add ships, then choose a route. You can still cancel.",
         naval_screening_force:"Only the selected ships fight. The rest wait for the sea to clear.",
@@ -582,6 +583,16 @@ function renderOrders(){
                 (n.research+bonus)+" research roll"+(n.research+bonus===1?"":"s")+" left";
         }).filter(Boolean);
         if(summaries.length)pane.append(el("div","battleBox",...summaries.map(small)));
+    }
+    if (snap.remaining && !snap.prompt && record.actingSeat===record.seat) {
+        const {rail,naval}=snap.remaining;
+        const capacity=details("Strategic moves left · "+naval+" naval",
+            ...Object.entries(rail).map(([id,left])=>line(railName(id),left)),
+            small("Rail and river moves use one place in every region crossed. A major factory uses two. A ship and each passenger count separately."));
+        capacity.className="allowances";
+        capacity.open=railExpanded;
+        capacity.ontoggle=()=>{if(capacity.isConnected)railExpanded=capacity.open;};
+        pane.append(capacity);
     }
     const due=Object.keys(snap.world).filter(key=>key.startsWith("landing_due:"));
     if (due.length && snap.actor==="japan" && snap.phase==="combat_movement")

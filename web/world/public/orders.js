@@ -10,6 +10,7 @@ export const hints={
 };
 export const dateLabel=value=>(value%100===1?"January":"July")+" "+Math.floor(value/100);
 export const pretty=t=>String(t??"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export const railName=id=>id==="separate"?"Australia":pretty(id);
 export const power=(m,k)=>m.participants[k]?.name || (k?pretty(k):"Unoccupied");
 export const zoneName=(m,k)=>m.zones[k]?.name ?? "";
 export const what=(m,k)=>m.units[k]?.name||m.facilities[k]?.name||m.tech[k]?.name||pretty(k);
@@ -50,6 +51,7 @@ const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_rive
 
 function group(a,meta) {
     const k=a.kind;
+    if(["world_request_rail","world_grant_rail","world_deny_rail","movement_factory_rail"].includes(k))return "Strategic rail";
     if(a.interrupt || k.includes("pact") || k.includes("diplom") || k.includes("politics_"))return "Diplomacy";
     if(k.includes("interdict")||k.includes("shipment")||k==="world_allow_delivery"||k==="world_supply_route")return "Supply";
     if(k==="world_red_aid")return "Lend-lease";
@@ -101,6 +103,8 @@ export function stackKey(state,a) {
 
 export function quantityLimit(state,a,pieces) {
     if (!stackKey(state,a)) return 1;
+    if(a.rail)for(const [id,cost] of Object.entries(a.rail))
+        pieces=Math.min(pieces,Math.floor((state.remaining?.rail[id]??cost)/cost));
     if (a.kind==="economy_purchase") {
         const cost=a.cost?.[0];
         return cost>0?Math.max(1,Math.min(64,Math.floor(state.nations[a.nation].cash/cost))):1;
@@ -268,6 +272,15 @@ export function describe(meta,state,action) {
     }else if(k==="world_allocate_convoy_loss"){
         title="Charge "+p.loss+" IPP to "+pretty(p.line.replace(/^convoy_/,""));
         detail.push(fmt(p.sea)+" · "+p.remaining+" IPP to allocate");
+    }else if(k==="world_request_rail"){
+        title="Request rail access from "+fmt(p.holder);
+        detail.push("For strategic movement through aligned territory this turn");
+    }else if(k==="world_grant_rail" || k==="world_deny_rail"){
+        title=(k==="world_grant_rail"?"Allow ":"Decline ")+fmt(p.requester)+" rail access";
+        detail.push("Use of "+fmt(a.nation)+" territory for strategic movement this turn");
+    }else if(k==="movement_factory_rail"){
+        title="Move "+what(meta,fac?.type)+" to "+fmt(end);
+        detail.push(fmt(path));
     }else if(k==="movement_route"){
         title=what(meta,type)+" → "+fmt(end);
         detail.push((tactics[p.mode]||"Move")+" from "+fmt(start));
@@ -310,6 +323,8 @@ export function describe(meta,state,action) {
     if (k==="economy_lease_upgrade")cost="2 IPP";
     if (k==="economy_lease_repair")cost=(state.facilities[p.target]?.damage??state.land[p.target]?.damage??"?")+" IPP";
     if (p.spend!=null)cost=p.spend+" IPP";
+    if(a.rail)detail.push(Object.entries(a.rail).map(([id,cost])=>railName(id)+" · uses "+cost+
+        " of "+(state.remaining?.rail[id]??cost)+" remaining").join(", "));
     const label=power(meta,a.nation);
     const route=path.length?path:[start,p.zone,p.border,end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
     const note=[...new Set(detail)].join(" · ");

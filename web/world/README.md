@@ -67,6 +67,10 @@ If a different alliance declares war, each eligible nation in the active
 alliance gets a separate chance to declare first (RB §5.1 p35).
 For a joint defense, each affected player can accept or dispute a casualty
 proposal. A disputed choice goes to the high roller (RB §§0.3–0.4 pp8–9).
+In Noncombat Movement open **Strategic moves left** to see the rail
+allowance by region. Choose **Request rail access** to cross another
+player’s aligned territory. They can also grant it from their own orders.
+
 The engine rolls the dice on the host’s Mac. **Log** records orders,
 income, losses and combat rolls. Filter by **Highlights** for turn changes,
 wars, conquests and scoring, or **Rolls** for dice. Select a linked result

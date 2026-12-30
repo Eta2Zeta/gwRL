@@ -260,6 +260,10 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         assert(shot.fire.every(d=>["poland","germany"].includes(d.nation) && d.type && d.threshold>0));
     }
     t.diagnostic("Combat choices "+actions.join(", "));
+    await end(a);
+    await a.locator("details.allowances summary").click();
+    assert.match(await a.locator("details.allowances").innerText(),/Europe\s+4/);
+    await photo(a,"allowances");
     const host2=await open();
     await host2.goto(app.adminURL);
     await click(host2,"Save a copy");

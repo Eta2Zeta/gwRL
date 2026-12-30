@@ -321,6 +321,35 @@ test("Forced combat matches manual play without passing an interrupt, choice or 
     assert.equal(quick.journal().filter(r=>r.automatic).length,automatic);
 });
 
+test("A separate player grants transit to an ally and the permission survives a restart",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-rail-"));
+    const room=new Room(folder);
+    t.after(async()=>{await room.close();rmSync(folder,{force:true,recursive:true});});
+    const {players}=await room.start({count:6});
+    const keys=[null,...players.map(p=>room.claim({invite:p.invite,name:"Seat "+p.id}).key)];
+    const submit=(seat,kind,match=()=>true)=>{
+        const a=room.state(seat).offers.find(a=>a.kind===kind && match(a));
+        assert(a,"Seat "+seat+" cannot select "+kind);
+        return room.select(keys[seat],{revision:room.revision,index:a.index});
+    };
+    await submit(1,"politics_declare_war",a=>a.params.target==="great_britain");
+    await submit(6,"politics_declare_war",a=>a.params.target==="great_britain");
+    await submit(1,"economy_finish_research");
+    for(let i=0;i<3;i++)await submit(1,"end_phase");
+    await submit(1,"world_request_rail",a=>a.params.holder==="italy");
+    const {actingSeat,revision}=room.state(1);
+    assert.equal(actingSeat,6);
+    assert.equal(room.state(1).offers.length,0);
+    const yes=room.state(6).offers.find(a=>a.kind==="world_grant_rail");
+    assert.equal(yes.params.requester,"germany");
+    await assert.rejects(room.select(keys[1],{revision,index:yes.index}),{status:403});
+    await submit(6,"world_grant_rail");
+    await room.recover();
+    assert.equal(room.state(1).actingSeat,1);
+    assert(!room.state(1).offers.some(a=>a.kind==="world_request_rail" && a.params.holder==="italy"));
+    assert(!room.state(6).offers.some(a=>a.kind==="world_grant_rail"));
+});
+
 test("A placement quantity fits the selected factory and leaves the rest in the queue",options,async t=>{
     const folder=mkdtempSync(join(tmpdir(),"world-capacity-"));
     const room=new Room(folder);
@@ -334,7 +363,14 @@ test("A placement quantity fits the selected factory and leaves the rest in the 
     };
     await order("economy_finish_research");
     await order("economy_purchase",6,a=>a.type==="infantry" && !a.fromType);
-    for (let i=0;i<4;i++) await order("end_phase");
+    for (let i=0;i<3;i++) await order("end_phase");
+    const {snapshot,offers}=room.state(1);
+    assert.equal(snapshot.remaining.rail.europe,4);
+    assert.equal(snapshot.remaining.naval,2);
+    const rail=offers.find(a=>a.rail?.europe);
+    assert(rail);
+    assert.equal(rail.rail.europe,1);
+    await order("end_phase");
     const factory=a=>a.params.zone==="land_ger_eastern_germany";
     await assert.rejects(order("economy_place",4,factory),{status:400});
     assert.equal((await order("economy_place",3,factory)).completed,3);

@@ -125,6 +125,26 @@ void diplomacy(const State& s,std::vector<Action>& out) {
     }
 }
 
+// Permission covers a national turn, including the three Commonwealth
+// accounts. Building a railroad has its own separate decision.
+Id railPrincipal(const Id& who) { return commonwealth(who)?"great_britain":who; }
+void railOrders(const State& s,std::vector<Action>& out,bool interrupts) {
+    if (s.clock.phase!=Phase::NonCombatMovement) return;
+    std::set<std::pair<Id,Id>> seen;
+    for (const auto& [traveller,party]:s.nations) {
+        if (!movementController(s,traveller) || !active(s,traveller) || !party.player) continue;
+        for (const auto& [holder,power]:s.nations) {
+            if (!active(s,holder) || !power.player || holder==traveller ||
+                !politicallyFriendly(s,traveller,holder) || railAccess(s,traveller,holder)) continue;
+            auto from=railPrincipal(nationName(s,traveller)),to=railPrincipal(nationName(s,holder));
+            if (!seen.emplace(from,to).second) continue;
+            if (interrupts) out.push_back(choice(s,to,"grant_rail",{{"requester",from}}));
+            else if (!done(s,"rail_request:"+from+":"+to))
+                out.push_back(choice(s,from,"request_rail",{{"holder",to}}));
+        }
+    }
+}
+
 void treatyActions(const State& s,std::vector<Action>& out) {
     for (const auto& p:agreements) {
         if (date(s)<p.from || !active(s,p.first) || !active(s,p.second) || war(s,p.first,p.second)) continue;
@@ -139,6 +159,15 @@ void treatyActions(const State& s,std::vector<Action>& out) {
         out.push_back(choice(s,"ussr","break_pact",{{"treaty","moscow"},{"cost",num(5)}}));
 }
 } // namespace
+
+bool railAccess(const State& s,NationId traveller,NationId holder) {
+    if (traveller==holder) return true;
+    if (!politicallyFriendly(s,traveller,holder)) return false;
+    if (commander(s,traveller)==commander(s,holder)) return true;
+    const auto owner=nation(s,railPrincipal(nationName(s,holder)));
+    const auto requester=railPrincipal(nationName(s,traveller));
+    return s.nations.at(owner).turnFlags.value(MarkKey(mark::rail_permission,requester));
+}
 
 bool diplomacyAccess(const State& s,NationId actor,NationId other) {
     auto id=nationName(s,actor);
@@ -180,6 +209,7 @@ int diplomacyIncome(const State& s,NationId n) {
 }
 
 void relationActions(const State& s,std::vector<Action>& out,bool interrupts) {
+    railOrders(s,out,interrupts);
     if (interrupts) {
         treatyActions(s,out);
         return;
@@ -230,7 +260,16 @@ bool relationAction(State& s,const Action& a) {
     const auto& who=a.nation;
     const auto& kind=a.kind;
     if (kind=="world_annex") annex(s,a);
-    else if (kind=="world_offer_pact") {
+    else if (kind=="world_request_rail") {
+        const auto& to=field(a,"holder");
+        used(s,"rail_request:"+who+":"+to);
+        offer(s,to,"rail_access",{choice(s,to,"grant_rail",{{"requester",who}}),
+                                  choice(s,to,"deny_rail",{{"requester",who}})});
+    } else if (kind=="world_grant_rail" || kind=="world_deny_rail") {
+        if (a.decision) release(s,a);
+        if (kind=="world_grant_rail")
+            s.nations.at(nation(s,who)).turnFlags[MarkKey(mark::rail_permission,field(a,"requester"))]=1;
+    } else if (kind=="world_offer_pact") {
         const auto& to=field(a,"to");
         const auto& pact=field(a,"treaty");
         used(s,"offer:"+pact+":"+who);

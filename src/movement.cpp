@@ -124,7 +124,7 @@ bool strategicPermission(const State &s, NationId nation, ZoneId zone) {
     return true;
   if (!politicallyFriendly(s, nation, *owner))
     return false;
-  // One alliance agent can give its own nations permission in this action.
+  if (s.isWorld()) return world::railAccess(s,nation,*owner);
   if (s.nations.at(nation).player == s.nations.at(*owner).player)
     return true;
   return flag(s.nations.at(*owner).turnFlags, MarkKey(mark::rail_permission, nationName(s, nation)));
@@ -454,6 +454,22 @@ int regionalRailCapacity(const Id &r) {
       {"asia", 1}, {"separate", 1}, {"none", 0}};
   return capacities.at(r);
 }
+int strategicRailCapacity(const State& s,const Id& region) {
+  if (region=="none") return 0;
+  int limit=regionalRailCapacity(region);
+  if (hasTechnology(s,s.currentNation(),knownTechnologies(s).improved_logistics)) ++limit;
+  if (s.isWorld()) {
+    limit+=world::get(s,"movement_bonus:"+s.currentNationName());
+    if (region=="africa" && world::commonwealth(s.currentNationName()))
+      limit+=world::get(s,"african_rail");
+  }
+  return limit;
+}
+int strategicRailUsed(const State& s,const Id& region) {
+  const auto& active=s.nations.at(s.currentNation());
+  const auto counter=railCounter(s,region);
+  return active.turnFlags.value(MarkKey(mark::rail_used,counter));
+}
 bool blitzPairValid(const State &s, const UnitState &u, ZoneId from,
                     ZoneId to) {
   if (u.type == knownUnitTypes(s).light_armor || u.type == knownUnitTypes(s).medium_armor || u.type == knownUnitTypes(s).t_34 ||
@@ -681,16 +697,7 @@ static RouteResult validateSingleRoute(const State &s, const RouteRequest &r) {
   if (strategic) {
     for (const auto &region : out.regions) {
       if (region == "none") return fail("Table setting disallows strategic movement here");
-      const auto counter = railCounter(s, region);
-      auto used = s.nations.at(s.currentNation())
-                      .turnFlags.find(MarkKey(mark::rail_used, counter));
-      const int capacity =
-          regionalRailCapacity(region) +
-          (s.isWorld() ? world::get(s,"movement_bonus:"+s.currentNationName()) +
-            (region=="africa" && world::commonwealth(s.currentNationName()) ? world::get(s,"african_rail") : 0) : 0) +
-          (hasTechnology(s, s.currentNation(), knownTechnologies(s).improved_logistics) ? 1 : 0);
-      if (used != s.nations.at(s.currentNation()).turnFlags.end() &&
-          used->second >= capacity)
+      if (strategicRailUsed(s,region)>=strategicRailCapacity(s,region))
         return fail("Regional rail capacity exhausted");
     }
     out.exhaustsMovement = true;
@@ -822,13 +829,7 @@ RouteResult validateFactoryRailRoute(const State &s, const Id &facility,
     return out;
   const int cost = f.type == knownFacilityTypes(s).major_factory ? 2 : 1;
   for (const auto &region : out.regions) {
-    const auto counter = railCounter(s, region);
-    const auto used =
-        s.nations.at(nation).turnFlags.find(MarkKey(mark::rail_used, counter));
-    const int spent =
-        used == s.nations.at(nation).turnFlags.end() ? 0 : used->second;
-    if (spent + cost > regionalRailCapacity(region) + int(logistics) +
-        (s.isWorld() ? world::get(s,"movement_bonus:"+s.currentNationName()) : 0)) {
+    if (strategicRailUsed(s,region)+cost>strategicRailCapacity(s,region)) {
       out.allowed = false;
       out.reason = "Factory exceeds remaining regional rail capacity";
       return out;

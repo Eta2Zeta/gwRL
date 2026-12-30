@@ -102,6 +102,7 @@ input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 #pane h3{font-size:12px;text-transform:uppercase;letter-spacing:.075em;margin:17px 0 8px;color:#48605e}
 #pane h3:first-child{margin-top:3px}
 #pane p{font-size:13px}
+.allowances{font-size:13px;padding:9px 12px;background:var(--page);border-radius:7px;margin-bottom:10px}
 .battleBox{border-left:3px solid var(--teal);padding:7px 11px 10px;background:#e3ece4;border-radius:5px;margin:3px 0 9px}
 .battleBox .quiet{font-size:12px;padding:5px 8px;color:var(--teal)}
 .battleBox small{display:block;color:#364e49;line-height:1.5}

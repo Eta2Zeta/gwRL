@@ -53,7 +53,7 @@ function assignments(count, custom) {
 
 function publicAction(action) {
     const {kind, nation, params, type, fromType, cost, interrupt} = action;
-    return {kind, nation, params, type, fromType, cost, interrupt, stack:action.stack, capacity:action.capacity};
+    return {kind, nation, params, type, fromType, cost, interrupt, stack:action.stack, capacity:action.capacity, rail:action.rail};
 }
 
 // Advance only forced combat choices. An interrupt, a second option or a

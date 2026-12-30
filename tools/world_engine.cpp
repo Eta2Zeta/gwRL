@@ -4,6 +4,7 @@
 #include "game/world_battle.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/naval.hpp"
+#include "game/movement.hpp"
 #include "game/zone_orders.hpp"
 #include "game/economy.hpp"
 
@@ -26,6 +27,17 @@ V brief(const State& s) {
         {"prompt",question.empty()?Id{}:question.back().kind},{"terminal",s.terminal},
         {"score",score(s)},{"key",s.planningKey()}};
 }
+V allowances(const State& s) {
+    O rail;
+    for (const auto& id:s.definition->geography.require("rail_geography").require("region_ids").asArray())
+        rail[id.asString()]=num(strategicRailCapacity(s,id.asString())-strategicRailUsed(s,id.asString()));
+    if (option(s,"australia").asString()=="separate")
+        rail["separate"]=num(strategicRailCapacity(s,"separate")-strategicRailUsed(s,"separate"));
+    const auto n=s.currentNation();
+    const auto used=s.nations.at(n).turnFlags.value(mark::strategic_naval_used);
+    return O{{"rail",rail},{"naval",num(std::max(0,strategicNavalCapacity(s,n)-used))}};
+}
+
 V snapshot(const Engine& e) {
     const auto& s=e.state();
     auto result=brief(s).asObject();
@@ -143,6 +155,7 @@ V snapshot(const Engine& e) {
     result["highResearch"]=option(s,"research").asString()=="high";
     result["kamikaze"]=O{{"remaining",num(kamikazeAvailable(s))},{"spent",num(get(s,"kamikaze_total"))},
                             {"range",s.definition->rules.require("kamikaze_range")}};
+    if (s.clock.phase==Phase::NonCombatMovement) result["remaining"]=allowances(s);
     result["nations"]=std::move(nations);result["land"]=std::move(land);
     result["units"]=std::move(units);result["facilities"]=std::move(facilities);
     result["construction"]=std::move(builds);result["battles"]=std::move(battles);
@@ -159,6 +172,17 @@ V menu(const Engine& e) {
         for (const auto& a:*source) {
             O row{{"kind",a.kind},{"nation",a.nation},{"player",a.player},{"params",a.parameters},
                   {"id",a.id},{"interrupt",interrupt}};
+            if ((a.kind=="movement_route" && a.parameters.require("mode").asString().starts_with("strategic_")) ||
+                a.kind=="movement_factory_rail") {
+                std::set<Id> regions;
+                for (const auto& id:a.parameters.require("path").asArray())
+                    regions.insert(railRegion(s,zoneNumber(s,id.asString())));
+                O usage;
+                const auto factory=a.parameters.find("facility");
+                const int cost=factory && s.facilities.at(factory->asString()).type==knownFacilityTypes(s).major_factory?2:1;
+                for (const auto& region:regions) usage[region]=num(cost);
+                row["rail"]=usage;
+            }
             if (a.kind=="movement_route" || a.kind=="naval_force_add" || a.kind=="naval_force_remove" ||
                 a.kind=="air_support" || a.kind=="air_ground_attack") {
                 const auto& id=a.parameters.require("unit").asString();

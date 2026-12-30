@@ -17,6 +17,44 @@ bool order(const Engine& e,const Id& kind,const Id& key,const Id& value) {
     return false;
 }
 
+void railConsent(State s,bool split) {
+    const Id from="land_ger_bavaria",via="land_aut_austria",to="land_ita_northern_italy";
+    const auto germany=nationNumber(s,"germany"),italy=nationNumber(s,"italy");
+    assignSeats(s,setup(s).require("seats").require(split?"6":"3").asObject());
+    conflict(s,"germany","great_britain");
+    conflict(s,"italy","great_britain");
+    refreshAlliances(s);
+    s.territories.at(zoneNumber(s,via)).possessor=germany;
+    const auto piece=addUnit(s,"germany","infantry",from,"border");
+    moveClock(s,4,0,Phase::NonCombatMovement);
+    const RouteRequest route{piece,zoneNumbers(s,{from,via,to}),MovementMode::StrategicRail,false};
+    check(politicallyFriendly(s,germany,italy) && validateRoute(s,route).allowed!=split,
+        "Rail movement used alliance instead of the controlling seats");
+    Engine e(s,worldRules(),55);
+    if (split) {
+        play(e,"world_request_rail","germany",{{"holder","italy"}});
+        check(e.state().decisions.back().nation=="italy","German player answered for Italy");
+        auto accepted=Engine::restore(s.definition,worldRules(),e.serialize(false));
+        play(accepted,"world_grant_rail","italy",{{"requester","germany"}});
+        check(validateRoute(accepted.state(),route).allowed,"Accepted rail transit unavailable");
+        play(e,"world_deny_rail","italy");
+        check(!order(e,"world_request_rail","holder","italy") && !validateRoute(e.state(),route).allowed,
+            "Denied request immediately repeated or gave access");
+        interrupt(e,"world_grant_rail","italy",{{"requester","germany"}});
+    } else check(!order(e,"world_request_rail","holder","italy"),"Single seat asked itself for rail access");
+    check(strategicRailCapacity(e.state(),"europe")==4 && strategicRailUsed(e.state(),"europe")==0,
+          "Wrong opening European allowance");
+    play(e,"movement_route","germany",{{"path",A{from,via,to}},{"unit",piece},{"mode","strategic_rail"}});
+    check(strategicRailUsed(e.state(),"europe")==1 && e.state().units.at(piece).zone==zoneNumber(s,to),
+          "Foreign rail move did not use exactly one strategic move");
+    if(split) {
+        auto later=e.state();
+        moveClock(later,5,0);
+        worldRules()->beginTurn(later);
+        check(!railAccess(later,germany,italy),"Rail access leaked to another turn");
+    }
+}
+
 void joinDefense(State s,bool respond) {
     const auto germany=nationNumber(s,"germany"),uk=nationNumber(s,"great_britain");
     const auto france=nationNumber(s,"france");
@@ -213,6 +251,8 @@ int main() {
         auto s=world_test::loadWorld(world_test::directory);
         chineseGift(s,true);
         chineseGift(s,false);
+        railConsent(s,true);
+        railConsent(s,false);
         joinDefense(s,true);
         joinDefense(s,false);
         turkishCounterattack(s);

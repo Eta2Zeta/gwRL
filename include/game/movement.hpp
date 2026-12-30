@@ -70,6 +70,8 @@ bool riverRouteAvailable(const State &, NationId nation, ZoneId from,
                          ZoneId to);
 Id railRegion(const State &, ZoneId zone);
 int regionalRailCapacity(const Id &region);
+int strategicRailCapacity(const State&,const Id& region);
+int strategicRailUsed(const State&,const Id& region);
 RouteResult validateRoute(const State &, const RouteRequest &);
 // The orders by which this nation's land units can attack the land zone in
 // Combat Movement: those of MovementRules::actions that end there, without

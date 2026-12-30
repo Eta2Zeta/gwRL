@@ -274,6 +274,11 @@ submarine that declines the screening battle can still intercept a
 continuing force (RB §§9.4, 10.7 pp57–60, 68–69, RCL-054).
 Fleets screening together keep separate onward routes.
 
+Allied rail access is per turn and per player. Nations sharing a seat
+can use each other’s track when aligned. A separate player must grant
+access first. A rail or river route spends capacity in every region
+crossed (RB §11.2 p74). The Commonwealth shares its allowance.
+
 When sailing a transport and its escort into hostile warships, put the
 escort into the screening force. Victory releases the transport for
 the landing. Without a mandatory landing, **Fight with the whole fleet**
