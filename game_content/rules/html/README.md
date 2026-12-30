@@ -13,6 +13,11 @@ one case at a time. Unsent drafts come first. The picker also lists questions
 [already raised](index.html#RCL-049) and [answered only by players](index.html#RCL-080).
 **Copy question** leaves the table default and player opinions out. Nothing is sent.
 
+Choose **Show on map** to see the places in a question. **Tile outlines**
+lets you compare the trace with the printed board. Without the local board
+image, the outlines and key still work. The optional `map_views` in a note
+names each view and its [tile IDs](../../maps/gw36_outlines.json).
+
 The reader takes the [unsent list](../../../docs/questions.md#questions-for-the-developers)
 from the questions page, the text between **Question** and **Sources** from
 each register entry and the defaults from the

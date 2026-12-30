@@ -349,7 +349,12 @@
       "section_ids": [
         "rb-10-10-1",
         "rb-0-3"
-      ]
+      ],
+      "map_views": {
+        "Hong Kong": [
+          "land_hong_kong"
+        ]
+      }
     },
     {
       "id": "RCL-050",
@@ -611,7 +616,12 @@
       "body": "Not settled: a city may contain only one major Naval Facility, but the map prints two. Nobody answered.",
       "section_ids": [
         "rb-13-2"
-      ]
+      ],
+      "map_views": {
+        "Istanbul": [
+          "land_tur_istanbul"
+        ]
+      }
     },
     {
       "id": "RCL-084",
@@ -626,7 +636,12 @@
       "body": "Not settled: Vichy may attack Free French land zones, and Free French ships at sea beside other Allies, but the rules do not name ships in a British port such as Gibraltar. Nobody answered.",
       "section_ids": [
         "rb-4-11-4"
-      ]
+      ],
+      "map_views": {
+        "Gibraltar": [
+          "land_gibraltar"
+        ]
+      }
     },
     {
       "id": "RCL-086",
@@ -648,7 +663,12 @@
       "body": "No, only when it has neither land zones nor units. If Denmark is taken and its ship remains, Denmark is not eliminated.",
       "section_ids": [
         "rb-5-7"
-      ]
+      ],
+      "map_views": {
+        "Denmark": [
+          "land_denmark"
+        ]
+      }
     },
     {
       "id": "RCL-089",
@@ -695,7 +715,13 @@
       "section_ids": [
         "rb-1-12",
         "rb-1-11"
-      ]
+      ],
+      "map_views": {
+        "Burma Road": [
+          "land_burma",
+          "land_china_yunnan"
+        ]
+      }
     },
     {
       "id": "RCL-095",
@@ -872,7 +898,28 @@
         "rb-1-3",
         "gw36_nrs_fec_v4_3-p006",
         "gw36_nrs_great_britain_v4_3_1-p004"
-      ]
+      ],
+      "map_views": {
+        "Fiji and New Hebrides": [
+          "land_fiji",
+          "land_new_hebrides"
+        ],
+        "Solomon Islands": [
+          "land_solomon_islands"
+        ],
+        "Gilbert Islands": [
+          "land_gilbert_islands"
+        ],
+        "Line Islands": [
+          "land_line_islands"
+        ],
+        "Pitcairn Island": [
+          "land_pitcairn_island"
+        ],
+        "Hong Kong": [
+          "land_hong_kong"
+        ]
+      }
     },
     {
       "id": "RCL-117",
@@ -880,7 +927,13 @@
       "section_ids": [
         "rb-11-2",
         "gw36_nrs_anzac_v4_3-p001"
-      ]
+      ],
+      "map_views": {
+        "Sydney and New South Wales": [
+          "land_aus_sydney",
+          "land_aus_new_south_wales"
+        ]
+      }
     },
     {
       "id": "RCL-118",
@@ -889,7 +942,14 @@
         "rb-1-8",
         "rb-0-2",
         "gw36_nrs_germany_v4_3_iron_cross_version-p008"
-      ]
+      ],
+      "map_views": {
+        "Danish Straits": [
+          "sea_a12",
+          "sea_a10",
+          "land_denmark"
+        ]
+      }
     },
     {
       "id": "RCL-119",
@@ -906,7 +966,22 @@
         "rb-1-5",
         "rb-10-9",
         "gw36_nrs_ussr_v4_3_1-p003"
-      ]
+      ],
+      "map_views": {
+        "Approach to Kola": [
+          "sea_a8",
+          "land_usr_kola"
+        ],
+        "Arctic Line": [
+          "sea_a20",
+          "sea_a17",
+          "sea_a4",
+          "sea_a6",
+          "sea_a5",
+          "sea_a8",
+          "land_usr_kola"
+        ]
+      }
     },
     {
       "id": "RCL-121",
@@ -922,7 +997,14 @@
       "section_ids": [
         "rb-4-9",
         "rb-10-6-4"
-      ]
+      ],
+      "map_views": {
+        "Nanking and its approaches": [
+          "land_china_nanking",
+          "sea_p14",
+          "sea_p32"
+        ]
+      }
     },
     {
       "id": "RCL-123",
@@ -946,7 +1028,20 @@
       "section_ids": [
         "rb-1-11",
         "rb-11-2"
-      ]
+      ],
+      "map_views": {
+        "Rivers at Yunnan": [
+          "land_china_sikang",
+          "land_china_yunnan",
+          "land_china_kweichow"
+        ],
+        "From Tibet": [
+          "land_tibet",
+          "land_china_sikang",
+          "land_china_yunnan",
+          "land_china_kweichow"
+        ]
+      }
     },
     {
       "id": "RCL-126",
@@ -954,7 +1049,14 @@
       "section_ids": [
         "rb-11-2",
         "rb-13-2-8"
-      ]
+      ],
+      "map_views": {
+        "Panama Canal": [
+          "land_central_america",
+          "land_panama",
+          "land_colombia"
+        ]
+      }
     },
     {
       "id": "RCL-127",
@@ -962,7 +1064,25 @@
       "section_ids": [
         "rb-11-2",
         "rb-13-2-8"
-      ]
+      ],
+      "map_views": {
+        "New Guinea": [
+          "land_dutch_new_guinea",
+          "land_new_guinea"
+        ],
+        "Borneo": [
+          "land_borneo",
+          "land_sarawak"
+        ],
+        "Timor": [
+          "land_lesser_sunda_islands",
+          "land_timor"
+        ],
+        "Hispaniola": [
+          "land_haiti",
+          "land_dominican_republic"
+        ]
+      }
     },
     {
       "id": "RCL-128",
@@ -980,7 +1100,13 @@
         "rb-6-4",
         "gw36_nrs_germany_v4_3_iron_cross_version-p001",
         "gw36_nrs_france_v4_3-p001"
-      ]
+      ],
+      "map_views": {
+        "French–German border": [
+          "land_fra_alsace_lorraine",
+          "land_ger_bavaria"
+        ]
+      }
     },
     {
       "id": "RCL-130",
@@ -988,7 +1114,14 @@
       "section_ids": [
         "rb-6-5",
         "rb-4-7"
-      ]
+      ],
+      "map_views": {
+        "Viipuri Province": [
+          "land_fin_viipuri_province",
+          "land_fin_helsinki",
+          "land_usr_leningrad"
+        ]
+      }
     },
     {
       "id": "RCL-131",
@@ -997,7 +1130,12 @@
         "rb-4-9",
         "rb-6-6",
         "rb-14-3"
-      ]
+      ],
+      "map_views": {
+        "Nanking": [
+          "land_china_nanking"
+        ]
+      }
     },
     {
       "id": "RCL-132",
@@ -1005,7 +1143,13 @@
       "section_ids": [
         "rb-4-11-2",
         "rb-12-7"
-      ]
+      ],
+      "map_views": {
+        "Vichy home territory": [
+          "land_fra_southern_france",
+          "land_fra_corsica"
+        ]
+      }
     },
     {
       "id": "RCL-133",
@@ -1015,7 +1159,13 @@
         "rb-4-11-2",
         "rb-5-7",
         "gw36_nrs_free_france_v4_3-p001"
-      ]
+      ],
+      "map_views": {
+        "Paris and Normandy": [
+          "land_fra_paris",
+          "land_fra_normandy"
+        ]
+      }
     },
     {
       "id": "RCL-134",
@@ -1024,14 +1174,32 @@
         "rb-5-7",
         "rb-4-11-2",
         "rb-4-7"
-      ]
+      ],
+      "map_views": {
+        "Siam": [
+          "land_siam"
+        ],
+        "Abyssinia": [
+          "land_abyssinia"
+        ]
+      }
     },
     {
       "id": "RCL-135",
       "body": "Germany holds Washington, Chicago and New York. Japan takes San Francisco last. The USA surrenders on its own turn. RB §5.7 p39 awards an unfinished ship to the attacking player on 8–12, without identifying which attacker.",
       "section_ids": [
         "rb-5-7"
-      ]
+      ],
+      "map_views": {
+        "Eastern cities": [
+          "land_usa_washington_dc",
+          "land_usa_chicago",
+          "land_usa_new_york"
+        ],
+        "San Francisco": [
+          "land_usa_san_francisco"
+        ]
+      }
     },
     {
       "id": "RCL-136",
@@ -1039,7 +1207,12 @@
       "section_ids": [
         "rb-8-2-1",
         "rb-8-8"
-      ]
+      ],
+      "map_views": {
+        "Ireland": [
+          "land_ireland"
+        ]
+      }
     },
     {
       "id": "RCL-137",
@@ -1074,7 +1247,19 @@
       "section_ids": [
         "rb-3-3",
         "gw36_nrs_ussr_v4_3_1-p003"
-      ]
+      ],
+      "map_views": {
+        "Manchukuo and South Sakhalin": [
+          "land_manchuria_rehe",
+          "land_manchuria_western",
+          "land_manchuria_northern",
+          "land_manchuria_eastern",
+          "land_usr_south_sakhalin"
+        ],
+        "South Sakhalin": [
+          "land_usr_south_sakhalin"
+        ]
+      }
     },
     {
       "id": "RCL-141",
@@ -1082,7 +1267,14 @@
       "section_ids": [
         "rb-3-3",
         "gw36_nrs_italy_v4_3-p002"
-      ]
+      ],
+      "map_views": {
+        "East Africa": [
+          "land_eritrea",
+          "land_abyssinia",
+          "land_italian_somaliland"
+        ]
+      }
     }
   ]
 }

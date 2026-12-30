@@ -149,11 +149,16 @@ function login(invite="",message="") {
     name.focus();
 }
 
-function ruleNote(item){
+function ruleNote(item,locate=false){
     if(!item.note)return small(item.source);
     const {status,question,body}=item.note;
     const note=details(item.source+" · "+status,el("p","",el("b","",question)),
         ...body.split("\n\n").map(p=>el("p","",p)));
+    if(locate && item.note.zones)
+        note.append(el("div","tokens",...item.note.zones.map(z=>button(zone(z),()=>{
+            closeDialog();
+            inspect(z);
+        }))));
     note.className="ruleNote";
     return note;
 }
@@ -326,6 +331,14 @@ function updateLobby(){
         return row;
     }));
 }
+function savedRuling(id,item,settings,locate,place){
+    if(id==="islands" && place && meta.islands.includes(place))
+        return el("div","ruling",line(zone(place)+" at setup",nationName(settings[place])),ruleNote(item,locate));
+    if(id==="island_rail" && ["land_haiti","land_dominican_republic"].includes(place))
+        return el("div","ruling",line("Hispaniola rail","North America"),ruleNote(item,locate));
+    return el("div","ruling",line(item.label,item.options[settings[id]]??"—"),ruleNote(item,locate));
+}
+
 function settingsView(config){
     const s=config.settings;
     const search=el("input");
@@ -334,7 +347,7 @@ function settingsView(config){
     search.setAttribute("aria-label","Filter table rulings");
     const rows=[line("Forced combat steps",config.quickCombat?"Automatic":"Manual"),
         ...Object.entries(meta.rulings).flatMap(([id,item])=>[
-            el("div","ruling",line(item.label,item.options[s[id]]??"—"),ruleNote(item)),
+            savedRuling(id,item,s,!!board && $("welcome").hidden),
             ...(id==="islands"?meta.islands.map(z=>line(zone(z),nationName(s[z]))):[])])];
     const none=el("p","muted","No matching rulings.");
     none.hidden=true;
@@ -1138,6 +1151,13 @@ function zonePane(){
     const stacks=stacksIn(snap,k);
     if(stacks.size)heading.append(button("Zoom to pieces",()=>board.closeUp(k),"quiet"));
     pane.append(supplyPanel(k,stacks));
+    const localRules=Object.entries(meta.rulings).filter(([,item])=>item.note?.zones?.includes(k));
+    if(localRules.length){
+        const panel=details("Table rulings for "+zone(k),...localRules.map(([id,item])=>
+            savedRuling(id,item,record.config.settings,true,k)));
+        panel.className="box supply";
+        pane.append(panel);
+    }
     if(stacks.size)pane.append(el("h3","","Forces"));
     if(stacks.size && board.places.get(k).spots.length<stacks.size)
         pane.append(el("p","muted","This tile is crowded. All stacks are listed here. Use Position to bring a stack onto the map."));

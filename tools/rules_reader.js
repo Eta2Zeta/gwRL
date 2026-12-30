@@ -90,6 +90,47 @@
   });
   document.getElementById('scrim').addEventListener('click', closeNav);
   const queue = document.getElementById('developer-questions');
+  function bindMap(panel) {
+    const maps = all('.question-map', panel);
+    const picker = panel.querySelector('select');
+    const traces = panel.querySelector('input');
+    const status = panel.querySelector('.map-status');
+    const backdrop = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    backdrop.setAttribute('width', queue.dataset.width);
+    backdrop.setAttribute('height', queue.dataset.height);
+    // Keep the printed roundels unobstructed when the question asks about their colour.
+    const roundels = panel.closest('.question-card').dataset.issue === 'RCL-116';
+    backdrop.onload = () => {
+      if (traces.disabled && roundels) {
+        traces.checked = false;
+        panel.classList.add('hide-traces');
+      }
+      traces.disabled = false;
+      status.textContent = '';
+    };
+    backdrop.onerror = () => {
+      backdrop.remove();
+      traces.disabled = true;
+      traces.checked = true;
+      panel.classList.remove('hide-traces');
+      status.textContent = 'Showing the traced tiles. The local board image is unavailable.';
+    };
+    function draw() {
+      if (!panel.open) return;
+      const index = picker?.selectedIndex || 0;
+      maps.forEach((map, i) => { map.hidden = i !== index; });
+      const map = maps[index].querySelector('svg');
+      if (!backdrop.parentNode && backdrop.hasAttribute('href')) return;
+      if (backdrop.parentNode !== map) map.prepend(backdrop);
+      if (!backdrop.hasAttribute('href')) {
+        status.textContent = 'Loading board…';
+        backdrop.setAttribute('href', queue.dataset.board);
+      }
+    }
+    traces.onchange = () => panel.classList.toggle('hide-traces', !traces.checked);
+    panel.ontoggle = draw;
+    if (picker) picker.onchange = draw;
+  }
   function showQuestion(index, updateHash = true) {
     const picker = queue.querySelector('select');
     const cards = all('.question-card', queue);
@@ -107,6 +148,7 @@
     if (updateHash) history.replaceState(null, '', '#' + card.id);
   }
   if (queue) {
+    all('.map-example', queue).forEach(bindMap);
     const picker = queue.querySelector('select');
     picker.addEventListener('change', () => showQuestion(picker.selectedIndex));
     document.getElementById('previous-question').onclick = () => showQuestion(picker.selectedIndex - 1);

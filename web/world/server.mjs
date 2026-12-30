@@ -34,10 +34,13 @@ const namedOrigin = s => {
 function tableChoices(content) {
     const rules=join(content,"rules");
     const register=readFileSync(join(rules,"clarifications.md"),"utf8");
-    const notes=new Map(read(join(rules,"html/annotations.json")).annotations.map(a=>[a.id,a.body]));
+    const notes=new Map(read(join(rules,"html/annotations.json")).annotations.map(a=>[a.id,a]));
     const entries=new Map();
-    for(const [,id,status,question] of register.matchAll(/^\| \[(RCL-\d+)\]\(#[^)]+\) \| ([^|]+) \| ([^|]+) \|/gm))
-        entries.set(id,{status,question,body:notes.get(id)});
+    for(const [,id,status,question] of register.matchAll(/^\| \[(RCL-\d+)\]\(#[^)]+\) \| ([^|]+) \| ([^|]+) \|/gm)){
+        const {body,map_views}=notes.get(id);
+        const zones=map_views?[...new Set(Object.values(map_views).flat())]:undefined;
+        entries.set(id,{status,question,body,zones});
+    }
     const choices=read(join(scenario,"rulings.json"));
     for(const item of Object.values(choices)){
         const [id]=item.source.match(/RCL-\d+/) || [];

@@ -29,3 +29,18 @@
 #copy-question{margin:14px 7px 3px 0}
 @media(max-width:560px){.question-picker select{flex-basis:100%}.question-picker button{flex:1}#developer-questions{padding:12px 14px}}
 @media print{#developer-questions{display:none}}
+.map-example{border-top:1px solid #e0d6c3;padding:10px 0;font-size:14px}
+.map-example summary{color:var(--blue)}
+.view-controls,.map-key{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.view-controls{margin:7px 0}
+.view-controls select{max-width:100%;padding:7px;border:1px solid #c2beb1;border-radius:5px;background:white}
+.view-controls label,.map-key span{display:inline-flex;align-items:center;gap:6px}
+.question-map svg{display:block;width:100%;max-height:52vh;border-radius:5px;background:#233f50}
+.question-map .traces path{fill-rule:evenodd;fill:#def095;fill-opacity:.16;stroke:#ffe396;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.question-map .traces path.sea{fill:#89e6f4;stroke:#9cffff}
+.question-map .traces circle{fill:#102633;stroke:white;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.question-map .traces text{fill:white;font-family:var(--sans);font-weight:700;text-anchor:middle}
+.hide-traces .traces,.hide-traces .map-key{display:none}
+.map-key{margin:10px 0 2px;font-size:13px}
+.map-key b{border-radius:50%;display:grid;place-items:center;background:#102633;color:white;font-size:12px;min-width:20px;min-height:20px}
+.map-status{font-size:12px}

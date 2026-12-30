@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { request } from "node:http";
 import { createServer } from "node:https";
 import { createRequire } from "node:module";
@@ -37,18 +37,38 @@ test("Review one unsent question offline, with the table choice kept out of the 
     const draft=await page.evaluate(()=>window.testCopy);
     assert.match(draft,/v4.3[\s\S]*A12[\s\S]*A10[\s\S]*§1.8[\s\S]*pp7–8/);
     assert.doesNotMatch(draft,/Warships only|default|RCL-/i);
-    const photo=async name=>{
+    const photo=async (name,area=queue)=>{
         if(process.env.GWRL_BROWSER_SHOTS)
-            await queue.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,name+".png")});
+            await area.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,name+".png"),timeout:7500});
     };
     await photo("danish-phone");
     const picker=queue.getByLabel("Choose a question");
+    const map=current.locator(".map-example");
+    assert.equal(await queue.locator("image[href]").count(),0);
+    await map.locator("summary").click();
+    await map.locator(".map-key").waitFor();
+    assert.match(await map.innerText(),/A12[\s\S]*A10[\s\S]*Denmark/);
+    assert.equal(await map.locator("path.sea").count(),2);
+    const image=new URL("../game_content/maps/gw36map_full.png",import.meta.url);
+    if(existsSync(image)){
+        await page.waitForSelector(".map-example[open] input:enabled");
+        assert.equal(await map.locator("image").evaluate(n=>n.href.baseVal),"../../maps/gw36map_full.png");
+        await map.getByLabel("Tile outlines").uncheck();
+        assert(!await map.locator(".traces").isVisible());
+        await map.getByLabel("Tile outlines").check();
+    }
+    await map.scrollIntoViewIfNeeded();
+    await photo("straits-map",current);
+    await map.locator("summary").click();
     for(const id of await picker.locator("option").evaluateAll(opts=>opts.map(o=>o.value))){
         await picker.selectOption(id);
         assert.equal(await current.getAttribute("id"),id);
         assert.equal(new URL(page.url()).hash,"#"+id);
         assert(await queue.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
         assert.equal(await page.locator(await current.locator("a").getAttribute("href")).count(),1);
+        for(const view of await map.locator(".question-map").all()){
+            assert.equal(await view.locator("path").count(),await view.locator(".map-key span").count());
+        }
     }
     assert(await queue.getByText("Next",{exact:true}).isDisabled());
     await picker.selectOption("RCL-049");
@@ -60,6 +80,16 @@ test("Review one unsent question offline, with the table choice kept out of the 
     assert.doesNotMatch(await page.evaluate(()=>window.testCopy),/Player interpretation|World table|\]\(/);
     await picker.selectOption("Q-042");
     assert(await queue.getByText("Previous",{exact:true}).isDisabled());
+    await map.locator("summary").click();
+    if(existsSync(image)){
+        await page.waitForSelector(".map-example[open] input:enabled");
+        assert(!await map.getByLabel("Tile outlines").isChecked(),"Fiji’s roundel is covered");
+        await map.getByLabel("Tile outlines").check();
+    }
+    await map.getByLabel("Map area").selectOption({label:"Pitcairn Island"});
+    assert.match(await map.locator(".map-key:visible").innerText(),/Pitcairn Island/);
+    assert(await queue.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    await map.locator("summary").click();
     await queue.getByText("Next",{exact:true}).click();
     assert.equal(await current.getAttribute("id"),"Q-043");
     await queue.getByText("Next",{exact:true}).click();
@@ -68,6 +98,15 @@ test("Review one unsent question offline, with the table choice kept out of the 
     await current.locator("a").click();
     await page.locator("#note-RCL-118-rb-1-8").getByText("Read Q-047").click();
     assert.equal(await current.getAttribute("id"),"Q-047");
+    await queue.evaluate(n=>{n.dataset.board="missing-local-board.png";});
+    await picker.selectOption("Q-054");
+    await map.locator("summary").click();
+    await map.getByText(/local board image is unavailable/).waitFor();
+    assert(await map.getByLabel("Tile outlines").isDisabled());
+    assert(await map.locator(".traces:visible").count());
+    assert.match(await map.innerText(),/Yunnan/);
+    assert.equal(await map.locator("image").count(),0);
+    await photo("fallback-traces",current);
     assert.deepEqual(errors,[]);
 });
 
@@ -166,6 +205,9 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await photo(host,"setup-rulings");
     await railNote.locator("summary").click();
     const combat=host.getByRole("checkbox",{name:"Resolve forced combat steps automatically"});
+    await host.getByText("Individual island assignments",{exact:true}).click();
+    await host.getByLabel("Fiji",{exact:true}).selectOption("great_britain");
+    await host.getByText("Individual island assignments",{exact:true}).click();
     assert.equal(await combat.isChecked(),false);
     await combat.check();
     await combat.uncheck();
@@ -224,8 +266,28 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.match(await rules.innerText(),/Fix in v4.4/);
     await filter.fill("NoSuchRuling");
     assert.match(await rules.innerText(),/No matching rulings/);
-    await b.keyboard.press("Escape");
-    if(await b.locator("dialog").isVisible())await b.keyboard.press("Escape");
+    await filter.fill("RCL-118");
+    await rules.locator("summary:visible").click();
+    await rules.getByRole("button",{name:"A12",exact:true}).click();
+    assert.equal(await b.locator(".zoneName").innerText(),"A12");
+    assert.match(await b.locator("#pane").innerText(),/Naval Transport/);
+    await b.getByText("Table rulings for A12",{exact:true}).click();
+    await b.locator("#pane .ruleNote summary").filter({hasText:"RCL-118"}).click();
+    await b.locator("#pane .ruleNote").scrollIntoViewIfNeeded();
+    await photo(b,"ships-rule");
+    await b.locator("#pane .ruleNote").getByRole("button",{name:"A10",exact:true}).click();
+    assert.equal(await b.locator(".zoneName").innerText(),"A10");
+    const openArea=async name=>{
+        const field=b.getByLabel("Find a zone or sea");
+        await field.fill(name);
+        await field.press("Enter");
+        await b.getByText("Table rulings for "+name,{exact:true}).click();
+    };
+    await openArea("Fiji");
+    assert.match(await b.locator("#pane .ruling").innerText(),/Fiji at setup[\s\S]*Great Britain/);
+    await openArea("Haiti");
+    assert.match(await b.locator("#pane .ruling").innerText(),/Hispaniola rail[\s\S]*North America/);
+    assert.equal(app.room.revision,1);
     await click(b,"Nations");
     const showNation=async(p,id)=>{
         await p.locator("#pane button.nation").filter({hasText:new RegExp("^"+id)}).first().click();

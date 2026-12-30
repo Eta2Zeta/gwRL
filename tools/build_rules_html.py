@@ -117,7 +117,41 @@ def register_entries():
     return entries, re.search(r"^Updated: (.+)\.$", text, re.MULTILINE)[1]
 
 
-def developer_questions(entries, notes):
+def map_views(views, board, places, nodes):
+    """Draw only the relevant outlines. Load the local board on demand."""
+    if not views:
+        return ""
+    panels = []
+    for label, zones in views.items():
+        rings = [ring for z in zones for ring in board["zones"][z]]
+        xs = [x for ring in rings for x in ring[::2]]
+        ys = [y for ring in rings for y in ring[1::2]]
+        width, height = max(xs) - min(xs), max(ys) - min(ys)
+        pad = max(32, round(.08 * max(width, height)))
+        w, h = max(width, height) + pad * 2, max(height, round(.46 * width)) + pad * 2
+        left = min(max(0, (max(xs) + min(xs) - w) // 2), board["width"] - w)
+        top = min(max(0, (max(ys) + min(ys) - h) // 2), board["height"] - h)
+        lines, markers, labels = [], [], []
+        radius = max(6, round(w * .028))
+        for i, zone in enumerate(zones, 1):
+            x, y = places[zone]
+            path = "".join("M" + " ".join(map(str, p)) + "Z" for p in board["zones"][zone])
+            lines.append(f'<path class="{esc(nodes[zone]["type"])}" d="{path}"/>')
+            markers.append(f'<g transform="translate({x} {y})"><circle r="{radius}"/>'
+                           f'<text y="{radius * .37:.1f}" font-size="{radius * 1.2:.1f}">{i}</text></g>')
+            labels.append(f'<span><b>{i}</b>{esc(nodes[zone]["name"])}</span>')
+        panels.append(f'''<div class="question-map" hidden>
+          <svg viewBox="{left} {top} {w} {h}" role="img" aria-label="{esc(label)}">
+            <g class="traces">{"".join(lines)}{"".join(markers)}</g></svg>
+          <div class="map-key">{"".join(labels)}</div></div>''')
+    options = ''.join(f'<option>{esc(key)}</option>' for key in views)
+    select = f'<select aria-label="Map area">{options}</select>' if len(views) > 1 else ""
+    return f'''<details class="map-example"><summary>Show on map</summary>
+        <div class="view-controls">{select}<label><input type="checkbox" checked disabled>Tile outlines</label></div>
+        {"".join(panels)}<span class="map-status" role="status"></span></details>'''
+
+
+def developer_questions(entries, notes, output):
     """Keep the unsent drafts distinct from questions already discussed."""
     questions = (ROOT / "docs/questions.md").read_text()
     queue = re.findall(r"^- \[(Q-\d+) / (RCL-\d+)\]\(", questions, re.MULTILINE)
@@ -125,7 +159,12 @@ def developer_questions(entries, notes):
     if len(queue) != len(pending) or {k for _, k in queue} != pending or len({q for q, _ in queue}) != len(queue):
         raise ValueError("The developer list must name each unsent question once")
     register = REGISTER.read_text()
-    settings = json.loads((ROOT / "game_content/scenarios/world_1936/rulings.json").read_text())
+    scenario = ROOT / "game_content/scenarios/world_1936"
+    settings = json.loads((scenario / "rulings.json").read_text())
+    places = json.loads((scenario / "positions.json").read_text())["positions"]
+    maps = ROOT / "game_content/maps"
+    board = json.loads((maps / "gw36_outlines.json").read_text())
+    nodes = json.loads((maps / "gw36_manual_map.json").read_text())["nodes"]
     notes = {n["id"]: n for n in notes}
 
     def discussions(category):
@@ -162,15 +201,17 @@ def developer_questions(entries, notes):
                 answer = f'<p class="player-answer"><b>Player interpretation</b> · {esc(note["body"])}</p>' + answer
             options.append(f'<option value="{qid}">{qid} · {esc(entry["title"])}</option>')
             link = f'#note-{issue}-{esc(note["section_ids"][0])}'
+            views = map_views(note.get("map_views"), board, places, nodes)
             cards.append(f'''<article id="{qid}" class="question-card" data-issue="{issue}" hidden>
               <h3>{esc(entry["title"])}</h3>
-              <div class="draft">{paragraphs}</div>{answer}
+              <div class="draft">{paragraphs}</div>{views}{answer}
               <a href="{link}">Read {issue} beside the rule</a></article>''')
         if options:
             groups.append(f'<optgroup label="{status}">{"".join(options)}</optgroup>')
     if not cards:
         return ""
-    return f'''<details id="developer-questions">
+    return f'''<details id="developer-questions" data-board="{file_link(board["source"], output)}"
+      data-width="{board["width"]}" data-height="{board["height"]}">
       <summary>Questions for the developers <span>{len(queue)} unsent</span></summary>
       <div class="question-picker"><select aria-label="Choose a question">{"".join(groups)}</select>
         <button type="button" class="quiet-button" id="previous-question">Previous</button>
@@ -251,7 +292,7 @@ def render(sources, sections, annotation_data, output):
     without_entry = sorted({note["id"] for note in notes} ^ set(entries))
     if without_entry:
         raise ValueError("Every register entry needs one note and every note an entry: " + ", ".join(without_entry))
-    questions = developer_questions(entries, notes)
+    questions = developer_questions(entries, notes, output)
     known_sections = {s["id"] for s in sections}
     by_section = defaultdict(list)
     unplaced = []

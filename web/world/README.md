@@ -119,7 +119,9 @@ In **Nations**, select a country to check its national rules, active
 pacts, Home Country and eligibility to declare war. An available
 declaration opens the same confirmation as **Orders**. Open **?** to
 search technologies, units and facilities. Select your name and **Table rulings**
-to look up this game's choices by topic or RCL number.
+to look up this game’s choices by topic or RCL number. A geography question
+links to the places in its example. Select **A12** to see the fleet, then
+open **Table rulings for A12** for the Danish Straits.
 
 [The room](room.mjs) stores one SQLite database per room under
 `output/world/`. Keep it private. Only one host can open the room at a time.
