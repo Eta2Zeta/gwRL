@@ -12,9 +12,9 @@
     "src/economy_lendlease.cpp": "b830723f3e5434ff3dfd0f95d8a6d2aa6a161cf33ec3bb31ae4a9692edd37777",
     "src/land_combat.cpp": "a19c72e2b7e597f2080bbd4374ac05177373071c15a37513059f9ee6f89042ba",
     "src/movement.cpp": "24fd0148a3dd5e488dab3e43aa5b2b776aa97a9d508687ee01c12bccc79bf964",
-    "src/naval_combat.cpp": "efad33dbc03653874ca253c3f939ce9add2c30bf84165e7494ec330048ddd1f4",
-    "src/naval_movement.cpp": "3208a445917f9109d508a22e0c8cccbffc0895e0192800e132d67fa2af45db71",
-    "src/naval_operations.cpp": "73075df5beb313a8b97126641b43a38730fdcd8b0f464edba4b7b53bc9e9c2d2",
+    "src/naval_combat.cpp": "a8774ace1055b1698e31d98c8a9141b87b5975ca044974818e11fa5760c18d8f",
+    "src/naval_movement.cpp": "049d2156b2892e6604cb2e0c0fa8143859717a0f8d6bdaa0e10a97b1f68a846a",
+    "src/naval_operations.cpp": "1d425f6bb0fe2543859ae8c3688768f53a40db7228f5c2a1c5643267c1403771",
     "src/politics.cpp": "3647f082821c9fbfe4c68597d767c73c021348190eb382edb055c0be703aaf65",
     "src/politics_influence.cpp": "0fb183bfac62a7e1bb992f465a614f9b6e2d0ed37e8330058664783a86d3d78e",
     "src/politics_warlords.cpp": "81efa60ef5e2993ee9eba39f2c91d4622667ad9d35ff7b582181462f099f592f",
@@ -206,7 +206,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "beginNavalBattle",
-          "line": 735
+          "line": 768
         }
       ],
       "fixtures": [
@@ -2265,7 +2265,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "navalCombatActions",
-          "line": 766
+          "line": 799
         }
       ],
       "fixtures": [
@@ -2311,7 +2311,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -2532,7 +2532,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         },
         {
           "file": "src/land_combat.cpp",
@@ -2641,7 +2641,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -2695,7 +2695,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatAction",
-          "line": 783
+          "line": 816
         },
         {
           "file": "src/air.cpp",
@@ -2761,7 +2761,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "strategicNavalCapacity",
-          "line": 772
+          "line": 784
         }
       ],
       "fixtures": [
@@ -3222,12 +3222,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalMovementActions",
-          "line": 1775
+          "line": 1791
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         }
       ],
       "fixtures": [
@@ -3331,7 +3331,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         }
       ],
       "fixtures": [
@@ -3381,12 +3381,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         },
         {
           "file": "src/naval_combat.cpp",
           "symbol": "beginNavalBattle",
-          "line": 735
+          "line": 768
         }
       ],
       "fixtures": [
@@ -3514,12 +3514,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalMovementActions",
-          "line": 1775
+          "line": 1791
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         }
       ],
       "fixtures": [
@@ -3569,7 +3569,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1439
+          "line": 1451
         }
       ],
       "fixtures": [
@@ -3595,7 +3595,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         },
         {
           "file": "src/air.cpp",
@@ -3655,12 +3655,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         }
       ],
       "fixtures": [
@@ -3705,12 +3705,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementChance",
-          "line": 2071
+          "line": 2089
         },
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -3890,7 +3890,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -4006,7 +4006,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatAction",
-          "line": 783
+          "line": 816
         }
       ],
       "fixtures": [
@@ -4321,7 +4321,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         },
         {
           "file": "src/land_combat.cpp",
@@ -4616,12 +4616,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         },
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -4707,7 +4707,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         }
       ],
       "fixtures": [
@@ -4752,7 +4752,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatAction",
-          "line": 783
+          "line": 816
         }
       ],
       "fixtures": [
@@ -4777,7 +4777,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         },
         {
           "file": "src/land_combat.cpp",
@@ -4834,7 +4834,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         },
         {
           "file": "src/land_combat.cpp",
@@ -5166,12 +5166,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1439
+          "line": 1451
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "applyNavalMovementAction",
-          "line": 1822
+          "line": 1838
         }
       ],
       "fixtures": [
@@ -5207,12 +5207,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1439
+          "line": 1451
         },
         {
           "file": "src/naval_movement.cpp",
           "symbol": "strategicNavalCapacity",
-          "line": 772
+          "line": 784
         }
       ],
       "fixtures": [
@@ -5248,12 +5248,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "queueDamagedPortEvacuation",
-          "line": 1380
+          "line": 1381
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationAction",
-          "line": 910
+          "line": 911
         }
       ],
       "fixtures": [
@@ -5317,7 +5317,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "preparePortLandDefence",
-          "line": 1330
+          "line": 1331
         }
       ],
       "fixtures": [
@@ -5564,12 +5564,12 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "resolveCapturedPorts",
-          "line": 1375
+          "line": 1376
         },
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1164
+          "line": 1165
         }
       ],
       "fixtures": [
@@ -5931,7 +5931,7 @@
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         },
         {
           "file": "src/land_combat.cpp",
@@ -5978,12 +5978,12 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "validateNavalRoute",
-          "line": 1439
+          "line": 1451
         },
         {
           "file": "src/naval_combat.cpp",
           "symbol": "applyNavalCombatChance",
-          "line": 899
+          "line": 933
         },
         {
           "file": "src/air.cpp",
@@ -6452,7 +6452,7 @@
         {
           "file": "src/naval_operations.cpp",
           "symbol": "applyNavalOperationChance",
-          "line": 1164
+          "line": 1165
         }
       ],
       "fixtures": [
@@ -6945,7 +6945,7 @@
         {
           "file": "src/naval_movement.cpp",
           "symbol": "navalCargoFits",
-          "line": 1425
+          "line": 1437
         },
         {
           "file": "src/land_combat.cpp",

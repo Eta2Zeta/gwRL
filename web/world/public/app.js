@@ -295,6 +295,8 @@ const decisions={
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
     naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
     world_objective_award:"Place an objective bonus",
+    naval_movement_reaction:"Intercept the fleet?",naval_screening_continuation:"Resume this route?",
+    naval_submarine_participation:"Join the battle?",naval_carrier_landing:"Find a landing spot",
     naval_force_selection:"Plot a fleet move",naval_screening_force:"Choose a screening force",
     naval_entry_intent:"Declare war on entry?",naval_entry_response:"React to fleet entry",
     naval_screening_continuation:"Continue sailing?",politics_declaration_priority:"Declare first?",
@@ -341,6 +343,8 @@ function combatSummary(b) {
         const ships=b.fleet || b.selected || b.attackers;
         box.append(small((screening.length?"Screening · ":"Selected · ")+(forceText(screening.length?screening:ships)||"None")));
         if(screening.length)box.append(small("Continuing · "+(forceText(ships.filter(id=>!screening.includes(id)))||"None")));
+        if(b.reaction_units && snap.prompt==="naval_movement_reaction")
+            box.append(small("Responding · "+forceText(b.reaction_units)));
         if(b.path)box.append(small(b.path.map(zone).join(" → ")));
         return box;
     }

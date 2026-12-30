@@ -874,7 +874,8 @@ std::vector<Action> navalOperationActions(const State &s) {
           continue;
         bool enemy = false;
         for (const auto &[other, v] : s.units)
-          if (v.zone == u.zone && ship(s, v) && hostile(s, u.owner, v.owner))
+          if (v.zone == u.zone && ship(s, v) && hostile(s, u.owner, v.owner) &&
+              (!s.isWorld() || (!flag(v.turnFlags,mark::submerged) && !flag(v.gameFlags,mark::submerged))))
             enemy = true;
         if (enemy)
           out.push_back(action(s, s.currentNation(), "naval_patrol_attack",

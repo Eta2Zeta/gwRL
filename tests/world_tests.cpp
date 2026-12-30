@@ -72,16 +72,6 @@ void riverChoice(State s, bool continuous) {
           "Single river link rejected");
 }
 
-void sail(Engine& e,const Id& ship,const A& path) {
-    play(e,"naval_start_move","",{{"unit",ship}});
-    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
-        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(path))) {
-        e.step(a);
-        return;
-    }
-    throw std::runtime_error("No sailing from "+ship+" via "+canonicalJson(V(path)));
-}
-
 void passages(State s) {
     auto z=[&](const Id& id){return zoneNumber(s,"sea_"+id);};
     const auto uk=nationNumber(s,"great_britain"),ger=nationNumber(s,"germany"),su=nationNumber(s,"ussr");

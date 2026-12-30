@@ -213,6 +213,13 @@ on the coast it covers (RB §1.10 p16, RCL-057). A defending submarine
 attacked by patrol aircraft can hit the attacker’s other ships there
 (RCL-055).
 
+A fleet fighting hostile surface ships also faces transports, surfaced
+submarines and carrier aircraft. The attacker chooses whether to engage
+escorts and raiders. Carrier aircraft may launch or stay aboard. A
+submarine that declines the screening battle can still intercept a
+continuing force (RB §§9.4, 10.7 pp57–60, 68–69, RCL-054).
+Fleets screening together keep separate onward routes.
+
 When sailing a transport and its escort into hostile warships, put the
 escort into the screening force. Victory releases the transport for
 the landing. Without a mandatory landing, **Fight with the whole fleet**

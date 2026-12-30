@@ -125,7 +125,9 @@ void removeUnit(State& s, BattleState& b, const Id& id) {
         for (const auto& [uid, u] : s.units)
             if (plane(s, u) && originalCarrier(u) == id &&
                 std::find(b.defenders.begin(), b.defenders.end(), uid) != b.defenders.end()) aircraft.push_back(uid);
+        const auto grounded=object(b,"grounded");
         for (const auto& uid : aircraft) {
+            if (s.isWorld() && (grounded.contains(uid) || pendingDead(b,uid))) continue;
             auto& u = s.units.at(uid);
             if (u.carriedBy) {
                 auto& cargo = s.units.at(*u.carriedBy).cargo;
@@ -493,8 +495,15 @@ void stayOut(State& s, BattleState& b, const Id& id) {
     auto out = object(b, "naval_patrol_declined"); out[id] = V(true); put(b, "naval_patrol_declined", V(out));
     auto excluded = object(b, "naval_excluded"); excluded[id] = V(true); put(b, "naval_excluded", V(excluded));
     auto ships = b.attackers;
-    if (const auto* movement = b.data.find("naval_movement"))
-        ships = readIds(movement->require("request").require("units"));
+    if (const auto* movement=b.data.find("naval_movement")) {
+        const auto fleet=readIds(movement->require("request").require("units"));
+        ships.insert(ships.end(),fleet.begin(),fleet.end());
+    }
+    if (const auto* more=b.data.find("screening_routes"))
+        for (const auto& route:more->asArray()) {
+            const auto others=readIds(route.require("request").require("units"));
+            ships.insert(ships.end(),others.begin(),others.end());
+        }
     for (const auto& ship : ships)
         if (s.units.contains(ship) && has(s, s.units.at(ship), knownUnitClasses(s).naval) && s.units.at(ship).zone == b.zone)
             s.units.at(ship).turnFlags[mark::map_declined_combat] = 1;
@@ -645,9 +654,28 @@ bool designatedRaider(const State& s, const Id& id) {
 bool hasRaider(const State& s, const std::vector<Id>& units) {
     return std::any_of(units.begin(), units.end(), [&](const Id& id) { return designatedRaider(s, id); });
 }
+// The ship stops movement. Its aircraft decide separately after scrambling
+// and can be lost with the carrier if they elect to stay aboard (RB §10.7).
+void includeDeckAircraft(const State& s,BattleState& b) {
+    if (!s.isWorld() || string(b,"context")=="port_attack" ||
+        string(b,"context")=="movement_map" || string(b,"context")=="movement_submarines" ||
+        b.data.find("port_evacuation")) return;
+    const auto hulls=b.defenders;
+    for (const auto& hull:hulls) {
+        if (!s.units.contains(hull)) continue;
+        const auto& u=s.units.at(hull);
+        if (!has(s,u,knownUnitClasses(s).carrier)) continue;
+        for (const auto& id:u.cargo)
+            if (plane(s,s.units.at(id)) && std::find(b.defenders.begin(),b.defenders.end(),id)==b.defenders.end())
+                b.defenders.push_back(id);
+    }
+}
 bool joinsDeclaredBattle(const State& s,const BattleState& existing,ZoneId zone,NationId attacker,const Id& context) {
+    const auto other=string(existing,"context");
+    const bool sameSeaBattle=s.isWorld() && (context=="standard" || context=="screening") &&
+        (other=="standard" || other=="screening");
     return marked(existing.flags, mark::naval_battle) && existing.stage == "naval_declared" && existing.zone == zone &&
-           jointFleet(s,existing.attacker,attacker) && string(existing, "context") == context;
+           jointFleet(s,existing.attacker,attacker) && (other==context || sameSeaBattle);
 }
 } // namespace
 
@@ -685,6 +713,8 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
             }
             if (const auto* defenders = options.find("defenders"))
                 for (const auto& id : readIds(*defenders)) if (std::find(existing.defenders.begin(), existing.defenders.end(), id) == existing.defenders.end()) existing.defenders.push_back(id);
+            if (s.isWorld() && context=="screening") put(existing,"context",V("screening"));
+            includeDeckAircraft(s,existing);
             if (s.isWorld() && s.clock.phase==Phase::CombatMovement && !immediateBattle(existing))
                 for (const auto& unit:existing.defenders) s.world["supply:attacked:"+unit]=world::num(1);
             put(existing, "origins", V(oldOrigins)); put(existing, "naval_entry_origins", V(entries)); return bid;
@@ -705,7 +735,10 @@ Id registerNavalBattle(State& s, ZoneId zone, NationId attacker,
     }
     if (const auto* defenders = options.find("defenders")) b.defenders = readIds(*defenders);
     else for (const auto& [id, u] : s.units)
-        if (u.zone == zone && hostile(s, attacker, u.owner) && (has(s, u, knownUnitClasses(s).naval) || plane(s, u))) b.defenders.push_back(id);
+        if (u.zone == zone && hostile(s, attacker, u.owner) && (has(s, u, knownUnitClasses(s).naval) || plane(s, u)) &&
+            (!s.isWorld() || (!u.carriedBy && !marked(u.turnFlags,mark::submerged) && !marked(u.gameFlags,mark::submerged))))
+            b.defenders.push_back(id);
+    includeDeckAircraft(s,b);
     for (const auto& id : b.defenders) {
         const bool inPort = string(b, "context") == "port_attack" && b.data.find("facility") &&
             s.facilities.contains(string(b, "facility")) && s.units.contains(id) &&
@@ -870,6 +903,7 @@ bool applyNavalCombatAction(State& s, const Action& a) {
             for (const auto& cargo : u.cargo) s.units.at(cargo).zone = b.zone;
             u.commitments.insert(MarkKey(mark::naval_scramble_origin, facility)); u.turnFlags[mark::naval_combat_turn] = static_cast<int>(s.clock.playerTurnSerial + 1);
             b.defenders.push_back(unit);
+            includeDeckAircraft(s,b);
             if (s.isWorld() && world::shoreGuns(s,{unit},f.zone,b.zone,facility,{{"task","scramble"}}))
                 return true;
         }

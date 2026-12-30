@@ -198,6 +198,16 @@ export function describe(meta,state,action) {
     }else if(k==="world_include_in_shipment"){
         title="Add "+what(meta,project?.type)+" to shipment";
         detail.push(fmt(p.zone),String(p.count)+" already selected");
+    }else if(k==="naval_reaction_engage" || k==="naval_reaction_decline"){
+        title=k==="naval_reaction_engage"?"Fight one round":"Let the fleet pass";
+        if(battle)detail.push(fmt(battle.zone),battle.reaction_context==="movement_map"?"Air patrol":"Submarines",
+            ...(battle.reaction_units||[]).map(id=>what(meta,state.units[id]?.type)));
+    }else if(k==="naval_screen_continue_route" || k==="naval_screen_stop_route"){
+        title=k==="naval_screen_continue_route"?"Continue sailing":"Stop here";
+        if(battle)detail.push(battle.path?fmt(battle.path):fmt(battle.zone));
+    }else if((k==="air_defend" || k==="air_ground") && subject?.aboard){
+        title=(k==="air_defend"?"Launch ":"Keep ")+what(meta,type)+(k==="air_ground"?" aboard":"");
+        detail.push(fmt(subject.aboard),k==="air_ground"?"The plane is lost if the carrier sinks":"Join the defense");
     }else if(k==="world_transfer_minor"||k==="world_french_control"){
         title="Give "+fmt(p.recipient)+" control of "+fmt(p.minor);
         detail.push("After "+power(meta,a.nation)+" surrenders");

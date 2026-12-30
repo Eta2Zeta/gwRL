@@ -57,6 +57,7 @@ void finishNavalMovementPhase(State &);
 // Called with a naval_complete battle still present. Reads its result and the
 // serialized route continuation; removes it before resuming any remaining route.
 void continueNavalMovement(State &, const Id &completedBattle);
+void offerScreeningContinuation(State&);
 
 // A designated raider attacks alone (RB 9.4.4). True when these attackers mix one
 // with other units, or would merge with a declared battle where either side has one.

@@ -94,7 +94,7 @@ V snapshot(const Engine& e) {
         O battle{{"zone",zoneName(s,b.zone)},{"stage",b.stage},{"attacker",nationName(s,b.attacker)},
             {"defender",nationName(s,b.defender)},{"attackers",attacking},{"defenders",defending}};
         for (const auto& k:{"round","context","target_kind","facility","sea","rolling_phase","result","selected",
-                           "screening","pending_dead","naval_pending_dead","grounded","retreated_units",
+                           "screening","reaction_units","reaction_context","pending_dead","naval_pending_dead","grounded","retreated_units",
                            "amphibious_waiting","cargo","bombarding","naval_excluded","air_landing_queue"})
             if (const auto* v=b.data.find(k)) battle[k]=*v;
         if (b.flags.value(mark::naval_movement_plan)) battle["plan"]=true;

@@ -265,7 +265,8 @@ void commerceActions(const State& s,std::vector<Action>& out) {
     if (declaring) {
         for (const auto& [battle,b]:s.battles) {
             if (b.stage!="naval_declared" || !movementController(s,b.attacker) ||
-                !b.data.find("context") || b.data.require("context").asString()!="standard") continue;
+                !b.data.find("context") || !in(b.data.require("context").asString(),{"standard","screening"}) ||
+                b.data.find("port_evacuation")) continue;
             bool available=false,joined=false,other=false;
             for (const auto& [unit,u]:s.units) {
                 if (u.zone!=b.zone || !s.nations.at(b.attacker).atWarWith.contains(u.owner)) continue;

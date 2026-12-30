@@ -65,4 +65,14 @@ inline bool offered(const Engine& e,const Id& kind,const Id& id="") {
     return false;
 }
 
+inline void sail(Engine& e,const Id& ship,const A& path) {
+    play(e,"naval_start_move","",{{"unit",ship}});
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(path))) {
+        e.step(a);
+        return;
+    }
+    throw std::runtime_error("No sailing from "+ship+" via "+canonicalJson(V(path)));
+}
+
 } // namespace world_test

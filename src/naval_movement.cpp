@@ -337,7 +337,7 @@ std::vector<Id> blockers(const State &s, NationId n, ZoneId z,
 bool anyEnemy(const State &s, NationId n, ZoneId z) {
   for (const auto &[id, u] : s.units)
     if (u.zone == z && !u.carriedBy && hostile(s, n, u.owner) &&
-        port(u).empty())
+        port(u).empty() && (!s.isWorld() || !submerged(s,u)))
       return true;
   return false;
 }
@@ -363,6 +363,13 @@ std::vector<Id> fightingBlockers(const State &s, NationId n, ZoneId z,
   std::erase_if(out, [&](const Id &unit) {
     return patrolLetPass(s, s.units.at(unit), ships);
   });
+  // Warships stop a fleet, but once it fights it also faces transports,
+  // raiders and surfaced submarines (RB §§9.4, 10.7).
+  if (s.isWorld()) for (const auto& [id,u]:s.units) {
+    if (u.zone!=z || u.carriedBy || !hostile(s,n,u.owner) || !port(u).empty() ||
+        !has(s,u,knownUnitClasses(s).naval) || submerged(s,u) || escort(u)) continue;
+    if (std::find(out.begin(),out.end(),id)==out.end()) out.push_back(id);
+  }
   return out;
 }
 // RB 9.3.1: a Fighter on patrol that fought these entering ships for its single
@@ -543,7 +550,11 @@ void beginBattleFromPlan(State &s, const Id &planId,
     data["kind"] = V(context);
     if (context == "screening")
       data["continuing"] = V(ids(continuing));
-    put(b, "naval_movement", V(std::move(data)));
+    if (s.isWorld() && context=="screening" && b.data.find("naval_movement")) {
+      auto more=b.data.find("screening_routes")?b.data.require("screening_routes").asArray():A{};
+      more.emplace_back(std::move(data));
+      put(b,"screening_routes",std::move(more));
+    } else put(b, "naval_movement", V(std::move(data)));
     if (context != "screening")
       b.flags[mark::naval_movement_immediate] = 1;
   }
@@ -562,7 +573,8 @@ void reaction(State &s, BattleState &b, const std::vector<Id> &candidates,
   const auto n = s.units.at(candidates.front()).owner;
   std::vector<Id> own;
   for (const auto &id : candidates)
-    if (s.units.at(id).owner == n)
+    if (s.units.at(id).owner == n && (!s.isWorld() || context!="movement_map" ||
+        carrierPatrol(s,s.units.at(id))==carrierPatrol(s,s.units.at(candidates.front()))))
       own.push_back(id);
   put(b, "reaction_units", V(ids(own)));
   put(b, "reaction_context", V(context));
@@ -1769,6 +1781,10 @@ bool waitingOnScreening(const State &s, const Id &ship) {
     for (const auto &entry : continuing->asArray())
       if (entry.isString() && entry.asString() == ship)
         return true;
+    if (const auto* more=b.data.find("screening_routes"))
+      for (const auto& route:more->asArray())
+        for (const auto& entry:route.require("continuing").asArray())
+          if (entry.asString()==ship) return true;
   }
   return false;
 }
@@ -1946,6 +1962,7 @@ bool applyNavalMovementAction(State &s, const Action &a) {
     // Phase whether to fight (RB 0.3 and 9.4; user rulings RCL-017 and RCL-020).
     for (const auto &[id, u] : s.units)
       if (u.zone == b.zone && !u.carriedBy && hostile(s, b.attacker, u.owner) &&
+          (!s.isWorld() || !submerged(s,u)) &&
           (has(s, u, knownUnitClasses(s).naval) || isAircraft(s, u)))
         enemies.push_back(id);
     erasePlan(s, plan);
@@ -2046,7 +2063,8 @@ bool applyNavalMovementAction(State &s, const Action &a) {
     const auto r = readRequest(s, b.data.require("request"));
     // The ships a patrol plane lets pass carry the mark while they stay in its
     // zone (patrolLetPass); the ships it fights for a single round do not.
-    if (text(b, "reaction_context") == "movement_map")
+    if (text(b, "reaction_context") == "movement_map" &&
+        (!s.isWorld() || !carrierPatrol(s,s.units.at(defenders.front()))))
       for (const auto &ship : live(s, r.units)) {
         if (a.kind == "naval_reaction_engage")
           s.units.at(ship).turnFlags.erase(mark::map_declined_combat);
@@ -2093,7 +2111,8 @@ bool applyNavalMovementChance(State &s, const ChanceRequest &request,
   if (own > enemy)
     continueRoute(s, b.id);
   else
-    beginBattleFromPlan(s, b.id, r.units, enemies, "raider");
+    beginBattleFromPlan(s, b.id, r.units,
+        s.isWorld()?fightingBlockers(s,b.attacker,b.zone,r.units):enemies,"raider");
   return true;
 }
 bool navalMovementPhaseComplete(const State &s) {
@@ -2113,12 +2132,8 @@ void beginNavalMovementTurn(State &s) {
   s.nations.at(s.currentNation()).turnFlags.erase(mark::strategic_naval_used);
 }
 void finishNavalMovementPhase(State &s) { refreshImmediate(s); }
-void continueNavalMovement(State &s, const Id &id) {
-  const auto b = s.battles.at(id);
-  const auto *continuation = b.data.find("naval_movement");
-  if (!continuation)
-    return;
-  auto data = continuation->asObject();
+namespace {
+void resumeRoute(State& s,const BattleState& b,O data) {
   auto r = readRequest(s, data.at("request"));
   const auto kind = data.at("kind").asString();
   auto continuing = kind == "screening" && data.contains("continuing")
@@ -2136,7 +2151,6 @@ void continueNavalMovement(State &s, const Id &id) {
     return std::find(b.defenders.begin(), b.defenders.end(), unit) == b.defenders.end() &&
            patrolLetPass(s, s.units.at(unit), continuing);
   });
-  erasePlan(s, id);
   if (continuing.empty())
     return;
   if (kind == "screening" && !remaining.empty()) {
@@ -2170,7 +2184,14 @@ void continueNavalMovement(State &s, const Id &id) {
   if (!data.contains("declined"))
     data["declined"] = V(A{});
   auto declined = readIds(data.at("declined"));
-  declined.insert(declined.end(), b.defenders.begin(), b.defenders.end());
+  // A submarine which stayed out of the screening battle may intercept
+  // the continuing force. Its earlier refusal covered only the first fleet.
+  const auto canIntercept=[&](const Id& ship) {
+    return s.isWorld() && kind=="screening" && s.units.contains(ship) &&
+        has(s,s.units.at(ship),knownUnitClasses(s).submarine) && !submerged(s,s.units.at(ship));
+  };
+  std::erase_if(declined,canIntercept);
+  for (const auto& ship:b.defenders) if (!canIntercept(ship)) declined.push_back(ship);
   data["declined"] = V(ids(declined));
   BattleState plan;
   plan.id = "naval_move_" + std::to_string(++s.flags[mark::naval_move_sequence]);
@@ -2185,13 +2206,39 @@ void continueNavalMovement(State &s, const Id &id) {
   s.battles.emplace(next, std::move(plan));
   s.battleOrder.push_back(next);
   s.flags[mark::immediate_naval_battles] = 1;
-  if (kind == "screening")
-    decision(s, s.battles.at(next), b.attacker, "naval_screening_continuation",
-             {action(s, b.attacker, "naval_screen_continue_route",
-                     {{"plan", V(next)}}),
-              action(s, b.attacker, "naval_screen_stop_route",
-                     {{"plan", V(next)}})});
-  else
-    encounter(s, next);
+  if (kind=="screening") put(s.battles.at(next),"resume_screen",true);
+  else encounter(s,next);
+}
+} // namespace
+
+void offerScreeningContinuation(State& s) {
+  if (s.chance || !s.decisions.empty() || !marked(s.flags,mark::immediate_naval_battles)) return;
+  for (const auto& [key,b]:s.battles)
+    if (marked(b.flags,mark::naval_movement_immediate) && !b.data.find("resume_screen") && !marked(b.flags,mark::finished))
+      return;
+  for (const auto& id:s.battleOrder) {
+    auto& plan=s.battles.at(id);
+    if (!plan.data.find("resume_screen")) continue;
+    auto data=plan.data.asObject();
+    data.erase("resume_screen");
+    plan.data=std::move(data);
+    decision(s,plan,plan.attacker,"naval_screening_continuation",
+             {action(s,plan.attacker,"naval_screen_continue_route",{{"plan",id}}),
+              action(s,plan.attacker,"naval_screen_stop_route",{{"plan",id}})});
+    return;
+  }
+}
+
+// The attackers fight together. Each continuing force keeps its own path
+// and actual retreat origin, even after a save in the middle of a battle.
+void continueNavalMovement(State& s,const Id& id) {
+  const auto battle=s.battles.at(id);
+  const auto* continuation=battle.data.find("naval_movement");
+  if (!continuation) return;
+  erasePlan(s,id);
+  resumeRoute(s,battle,continuation->asObject());
+  if (const auto* more=battle.data.find("screening_routes"))
+    for (const auto& route:more->asArray()) resumeRoute(s,battle,route.asObject());
+  offerScreeningContinuation(s);
 }
 } // namespace game::campaign

@@ -1,0 +1,198 @@
+#include "world_helpers.hpp"
+#include "game/air.hpp"
+
+#include <algorithm>
+#include <iostream>
+#include <set>
+
+namespace {
+using namespace world_test;
+const Id origin="sea_a42",water="sea_a43",destination="sea_a39";
+
+void startAtSea(State& s) {
+    conflict(s,"germany","great_britain");
+    moveClock(s,4,0,Phase::CombatMovement);
+    s.world["supply:sea:combat_movement:germany:"+origin]=num(1);
+}
+
+void carriers(State s,bool sailIn,bool fly) {
+    const auto hull=addUnit(s,"great_britain","light_carrier",water,"hull");
+    const auto plane=addUnit(s,"great_britain","fighter",water,"deck");
+    const auto ship=addUnit(s,"germany","battleship",sailIn?origin:water,"bow");
+    attachCargo(s,hull,plane);
+    startAtSea(s);
+    Engine e(s,worldRules(),9);
+    if (sailIn) {
+        sail(e,ship,{origin,water});
+        play(e,"naval_reaction_decline","great_britain");
+    } else {
+        play(e,"naval_start_move","germany",{{"unit",ship}});
+        play(e,"naval_engage_force","germany");
+    }
+    const auto& battle=e.state().battles.begin()->second;
+    check(battle.defenders.size()==2 && std::count(battle.defenders.begin(),battle.defenders.end(),plane)==1,
+        "Deck aircraft missing or counted twice");
+    play(e,"end_phase");
+    play(e,"naval_begin_battle");
+    check(offered(e,"air_ground",plane) && offered(e,"air_defend",plane),"Missing carrier decision");
+    auto replay=Engine::restore(s.definition,worldRules(),e.serialize(false));
+    check(offered(replay,"air_defend",plane),"Carrier choice lost on restart");
+    if (fly) {
+        play(replay,"air_defend","great_britain",{{"unit",plane}});
+        check(!replay.state().units.at(plane).carriedBy && replay.state().units.at(plane).commitments.contains(
+            MarkKey(mark::air_defending_carrier,hull)),"Defending plane stayed aboard");
+        if(offered(replay,"naval_progress_battle"))play(replay,"naval_progress_battle");
+        check(replay.state().chance && replay.state().chance->purpose=="naval_combat_roll","No fighter roll");
+    } else {
+        replay.setDiceTapeForTesting({1,12,12,12});
+        play(replay,"air_ground","great_britain",{{"unit",plane}});
+        for (int i=0;i<10 && replay.state().units.contains(hull);++i) {
+            if (replay.state().chance) replay.resolveChance();
+            else if (offered(replay,"naval_take_casualty",hull))play(replay,"naval_take_casualty","",{{"unit",hull}});
+            else if (offered(replay,"naval_progress_battle"))play(replay,"naval_progress_battle");
+            else throw std::runtime_error("Could not sink light carrier");
+        }
+        check(!replay.state().units.contains(hull) && !replay.state().units.contains(plane),
+            "A grounded plane survived its side's defeat");
+    }
+}
+
+void surfaceDefense(State s) {
+    const auto attacker=addUnit(s,"germany","battleship",origin,"bow");
+    const auto guard=addUnit(s,"great_britain","light_cruiser",water,"guard");
+    const auto escort=addUnit(s,"great_britain","destroyer",water,"escort");
+    const auto sub=addUnit(s,"great_britain","submarine",water,"sub");
+    const auto hidden=addUnit(s,"great_britain","submarine",water,"hidden");
+    const auto convoy=addUnit(s,"turkey","naval_transport",water,"troopship");
+    const auto troops=addUnit(s,"turkey","infantry",water,"passenger");
+    const auto raider=addUnit(s,"great_britain","battlecruiser",water,"raider");
+    const auto neutral=addUnit(s,"france","destroyer",water,"neutral");
+    s.units.at(escort).gameFlags[mark::escort]=1;
+    s.units.at(raider).gameFlags[mark::raider]=1;
+    s.units.at(hidden).turnFlags[mark::submerged]=1;
+    attachCargo(s,convoy,troops);
+    conflict(s,"turkey","germany");
+    s.nations.at(nationNumber(s,"turkey")).controllerNation=nationNumber(s,"great_britain");
+    s.nations.at(nationNumber(s,"turkey")).player="allies";
+    startAtSea(s);
+    Engine e(s,worldRules(),19);
+    sail(e,attacker,{origin,water});
+    if (offered(e,"naval_entry_peaceful")) {
+        play(e,"naval_entry_peaceful");
+        if (offered(e,"naval_entry_neutral")) play(e,"naval_entry_neutral");
+    }
+    play(e,"naval_reaction_decline","great_britain");
+    const auto defenders=[&]{
+        const auto& b=e.state().battles.begin()->second;
+        return std::set<Id>(b.defenders.begin(),b.defenders.end());
+    };
+    check(defenders()==std::set<Id>{guard,sub,convoy,raider},"Wrong defenders in shared sea zone");
+    play(e,"world_engage_escorts");
+    check(defenders().contains(escort),"Attacker could not include escorts");
+    play(e,"world_ignore_escorts");
+    check(!defenders().contains(escort) && !defenders().contains(neutral) && !defenders().contains(troops),
+        "Excluded escort, bystander or transport cargo participated");
+    play(e,"end_phase");
+    play(e,"naval_begin_battle");
+    play(e,"naval_ignore_raider");
+    check(offered(e,"naval_sub_decline",sub) && !offered(e,"naval_sub_decline",hidden),
+        "Surface battle omitted submarine or involved submerged submarine");
+}
+
+void routePair(Engine& e,const Id& attacker,const Id& other,const Id& end) {
+    play(e,"naval_start_move","germany",{{"unit",attacker}});
+    play(e,"naval_force_add","germany",{{"unit",other}});
+    const A path{origin,water,end};
+    const auto valid=validateNavalRoute(e.state(),{{attacker,other},zoneNumbers(e.state(),{origin,water,end}),true});
+    check(valid.allowed,"No screening route "+valid.reason);
+    for (const auto& a:e.legalActions()) if (a.kind=="naval_route" &&
+        canonicalJson(a.parameters.require("request").require("path"))==canonicalJson(V(path))) {
+        e.step(a);break;
+    }
+    check(e.state().decisions.empty() || e.state().decisions.back().kind!="naval_force_selection","No naval route offered");
+}
+
+void multipleScreens(State s,bool success) {
+    const Id secondDest="sea_a35";
+    std::vector<Id> screens,continuing;
+    for(int i=0;i<2;i++) {
+        screens.push_back(addUnit(s,"germany","heavy_cruiser",origin,"screen"+std::to_string(i)));
+        continuing.push_back(addUnit(s,"germany","destroyer",origin,"other"+std::to_string(i)));
+    }
+    const auto guard=addUnit(s,"great_britain","destroyer",water,"guard");
+    startAtSea(s);
+    Engine e(s,worldRules(),3);
+    for(int i=0;i<2;i++) {
+        routePair(e,screens[i],continuing[i],i?secondDest:destination);
+        play(e,"naval_screen_add","germany",{{"unit",screens[i]}});
+        play(e,"naval_screen_confirm","germany");
+    }
+    check(e.state().battles.size()==1,"Simultaneous screens split a battle");
+    for (const auto& ship:continuing)
+        check(waitingOnScreening(e.state(),ship) && !offered(e,"naval_start_move",ship),"Lost a pending route");
+    play(e,"end_phase");
+    e.setDiceTapeForTesting({success?1:12,12,12});
+    play(e,"naval_begin_battle");
+    for (int i=0;i<18 && !offered(e,"naval_screen_continue_route") && !e.state().battles.empty();++i) {
+        if (e.state().chance)e.resolveChance();
+        else if (offered(e,"naval_take_casualty",guard))play(e,"naval_take_casualty","",{{"unit",guard}});
+        else if (offered(e,"naval_progress_battle"))play(e,"naval_progress_battle");
+        else if (offered(e,"naval_retreat_begin"))play(e,"naval_retreat_begin");
+        else if (offered(e,"naval_retreat_unit"))play(e,"naval_retreat_unit");
+        else throw std::runtime_error("Merged screening stalled");
+    }
+    if (success) for(int i=0;i<2;i++) {
+        auto restored=Engine::restore(s.definition,worldRules(),e.serialize(false));
+        check(restored.state().planningKey()==e.state().planningKey(),"Pending routes changed at reload");
+        play(restored,"naval_screen_continue_route","germany");
+        e=std::move(restored);
+    }
+    check(e.state().battles.empty() && e.state().decisions.empty(),"Stale screening order");
+    for(int i=0;i<2;i++)
+        check(e.state().units.at(continuing[i]).zone==zoneNumber(s,success?(i?secondDest:destination):origin),
+              "Continuing force followed another group's route or failed to retreat");
+}
+
+void screen(State s) {
+    const auto attacker=addUnit(s,"germany","heavy_cruiser",origin,"bow");
+    const auto other=addUnit(s,"germany","destroyer",origin,"other");
+    const auto guard=addUnit(s,"great_britain","destroyer",water,"guard");
+    const auto sub=addUnit(s,"great_britain","submarine",water,"sub");
+    startAtSea(s);
+    Engine e(s,worldRules(),9);
+    routePair(e,attacker,other,destination);
+    play(e,"naval_reaction_decline","great_britain");
+    play(e,"naval_screen_add","germany",{{"unit",attacker}});
+    play(e,"naval_screen_confirm","germany");
+    play(e,"end_phase");
+    e.setDiceTapeForTesting({1,12,12,12});
+    play(e,"naval_begin_battle");
+    play(e,"naval_sub_decline","great_britain",{{"unit",sub}});
+    for (int i=0;i<12 && !offered(e,"naval_screen_continue_route");++i) {
+        if (e.state().chance)e.resolveChance();
+        else if (offered(e,"naval_take_casualty",guard))play(e,"naval_take_casualty","",{{"unit",guard}});
+        else if (offered(e,"naval_progress_battle"))play(e,"naval_progress_battle");
+        else throw std::runtime_error("Screening stalled");
+    }
+    play(e,"naval_screen_continue_route","germany");
+    check(offered(e,"naval_reaction_engage"),"A surfaced sub could not challenge the continuing force");
+    play(e,"naval_reaction_decline","great_britain");
+    check(e.state().units.at(other).zone==zoneNumber(s,destination),"Continuing ship did not reach destination");
+}
+}
+int main() {
+    try {
+        using namespace world_test;
+        auto s=loadWorld(directory);
+        carriers(s,true,true);
+        carriers(s,false,false);
+        surfaceDefense(s);
+        screen(s);
+        multipleScreens(s,true);
+        multipleScreens(s,false);
+        std::cout<<"World fleet tests passed\n";
+    } catch (const std::exception& error) {
+        std::cerr<<error.what()<<'\n';
+        return 1;
+    }
+}
