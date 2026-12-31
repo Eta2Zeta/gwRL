@@ -8,9 +8,9 @@ import { request } from "node:http";
 import { gzipSync } from "node:zlib";
 import { applyUpdate } from "../web/world/public/updates.js";
 import { serve } from "../web/world/server.mjs";
-import { Room, distribution } from "../web/world/room.mjs";
+import { Room, distribution, HOTSEAT } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
-import { describe, summarize } from "../web/world/public/orders.js";
+import { describe, summarize, orderRows, constructionSites, purchaseOptions, facilityFamily } from "../web/world/public/orders.js";
 import { Engine,seatFor,setup } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
@@ -417,6 +417,58 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/state",first)).status,401);
     const again=await call(local,"/api/claim",null,{invite:replacement.data.players[0].invite,name:"Anna"});
     assert.equal((await call(local,"/api/state",again.data.key)).data.revision,2);
+});
+
+test("Every opening purchase remains reachable through its type, location and payment plan",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-purchases-"));
+    const app=await serve({folder,hotseat:true,port:0});
+    t.after(async()=>{await app.close();rmSync(folder,{recursive:true,force:true});});
+    const {room}=app;
+    const {data:meta}=await call(app.local,"/api/meta",null,null,{"X-World-Hotseat":"1"});
+    const seen=new Set();
+    for(let i=0;room.position.snapshot.round===1;i++){
+        assert(i<150,"First round stalled");
+        const {snapshot:s,revision,offers}=room.state(HOTSEAT);
+        const active=offers.filter(a=>!a.interrupt);
+        if(s.phase==="production" && !s.prompt && !seen.has(s.turn)){
+            seen.add(s.turn);
+            const purchases=active.filter(a=>a.kind==="economy_purchase" || a.kind==="economy_request_rail");
+            const orders=purchases.map(a=>describe(meta,s,a));
+            const choices=[],types=new Set();
+            for(const row of orderRows(s,orders,true)){
+                const first=row[0].action;
+                assert(row.every(o=>o.action.nation===first.nation && o.type===first.type));
+                if(!first.params.zone){
+                    assert.equal(purchaseOptions(row).length,1);
+                    choices.push(...row);
+                    continue;
+                }
+                assert.equal(row[0].group,"Facilities");
+                assert.notEqual(facilityFamily(first.type),"Other facilities");
+                const key=first.nation+" "+first.type;
+                assert(!types.has(key),key);
+                types.add(key);
+                for(const [zone,sites] of constructionSites(row)){
+                    for(const plans of purchaseOptions(sites)){
+                        const {kind,params:p}=plans[0].action;
+                        for(const o of plans){
+                            const a=o.action;
+                            assert.equal(a.kind,kind);
+                            assert.equal(a.params.zone,zone);
+                            assert.deepEqual([a.params.border,a.params.border2],[p.border,p.border2]);
+                            choices.push(o);
+                        }
+                    }
+                }
+            }
+            assert.equal(choices.length,purchases.length);
+            assert.deepEqual(new Set(choices.map(o=>o.action.index)),new Set(purchases.map(a=>a.index)));
+        }
+        const next=active.find(a=>a.kind==="end_phase")||active.find(a=>a.kind==="economy_finish_research")
+            ||active.find(a=>a.kind==="economy_place")||active[0];
+        await room.select(HOTSEAT,{revision,index:next.index});
+    }
+    assert.deepEqual([...seen],setup.turn_order);
 });
 
 test("Quantities recheck each piece, bill and seat and stop for war or dice",options,async t=>{

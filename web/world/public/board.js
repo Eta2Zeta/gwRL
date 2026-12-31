@@ -144,7 +144,10 @@ export class Board {
     focus(z) {this.select=z;this.placing=null;this.draw();}
     emphasize(ids) {this.highlight=new Set(ids||[]);this.draw();}
     preview(route) {this.route=route || [];this.draw();}
-    destinations(targets) {this.targets=targets;this.draw();}
+    destinations(targets,building=false) {
+        this.targets=targets;this.building=building;
+        this.draw();
+    }
     screen(id,reference=this.w/2) {
         return this.project(...this.meta.zones[id].pos,reference);
     }
@@ -310,10 +313,14 @@ export class Board {
             for(const [to,,,river]of z.neighbors)if(river && id<to)this.line([id,to],"#8ae5f9",3);
         if(this.options.convoys) for(const r of this.meta.convoys)
             this.line([r.endpoints[0],...r.zones,r.endpoints[1]],"#ffe59e",2,[6,5]);
-        if (this.options.neighbors) for (const [to,passable] of near)
+        if (this.options.neighbors && !this.building) for (const [to,passable] of near)
             this.line([this.select,to],passable?"#fff9bfca":"#f38b76",1.8,passable?[]:[3,6]);
         const visual=this.route.filter(z=>this.meta.zones[z]);
-        if (visual.length>1)this.line(visual,"#ffda76",4,[],true);
+        // A two-coast facility faces each sea from its land zone. A line
+        // between the seas would imply an unrelated movement route.
+        if(this.building){
+            for(const adjacent of visual.slice(1))this.line([visual[0],adjacent],"#ffda76",4);
+        }else if (visual.length>1)this.line(visual,"#ffda76",4,[],true);
         this.paintUnits(c,drawArt);
         const labels=[];
         for(const [id,z]of this.zones) {
@@ -372,12 +379,12 @@ export class Board {
             (s.u.damage?" · "+s.u.damage+" damage":"")+(s.u.port?" · In port":s.u.aboard?" · Aboard":"");
         const stack=counter&&!counter.compact?counter.stack:null;
         const force=stack?[show(stack)]:where?.stacks.slice(0,6).map(show)||[];
-        this.canvas.style.cursor=counter?.own&&stack&&!this.state.terminal?"grab":"pointer";
+        this.canvas.style.cursor=this.building?(n?"pointer":"default"):counter?.own&&stack&&!this.state.terminal?"grab":"pointer";
         this.tip(x,y,[this.meta.zones[id].name+(area?" · "+nation(area.owner)+" · "+area.value+" IPP":""),
             site?this.meta.facilities[site.f.type].name+(site.f.damage?" · Damage "+site.f.damage:""):"",
             ...force,!stack&&where?.stacks.length>6?"+"+(where.stacks.length-6)+" more stacks":"",
             counter?.more?"See Zone for "+counter.more+" additional stacks":"",
-            n?n+" matching order"+(n===1?"":"s"):counter?.compact?"Zoom in for pieces":
+            this.building?(n?"Select "+this.meta.zones[id].name:""):n?n+" matching order"+(n===1?"":"s"):counter?.compact?"Zoom in for pieces":
                 stack && counter.own&&!this.state.terminal?"Drag to arrange within this tile":""]);
         this.draw();
     }
@@ -396,7 +403,7 @@ export class Board {
             this.moved=pointer.size>1;
             const {counter}=this.hit(x,y);
             if(this.moved)this.cancelDrag();
-            else if(!this.placing && counter?.own && !counter.compact && !this.state.terminal)
+            else if(!this.placing && !this.building && counter?.own && !counter.compact && !this.state.terminal)
                 this.drag={token:counter,version:this.layout.version,revision:this.revision};
         });
         el.addEventListener("pointermove",e=>{
@@ -444,7 +451,7 @@ export class Board {
                 }
                 const {id,counter,site}=this.hit(x,y);
                 if(!id)return;
-                if(counter?.compact&&!this.targets.has(id))this.closeUp(id);
+                if(counter?.compact&&!this.building&&!this.targets.has(id))this.closeUp(id);
                 this.pick(id,counter&&!counter.compact&&!counter.more?counter.stack:null,site?.id);
             }
         });

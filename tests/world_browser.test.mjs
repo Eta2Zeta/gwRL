@@ -10,10 +10,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serve } from "../web/world/server.mjs";
 import { Engine } from "../web/world/engine.mjs";
+import { HOTSEAT } from "../web/world/room.mjs";
 import { areasFor,arrangeForces } from "../web/world/public/placement.js";
 
 const enabled=process.env.GWRL_BROWSER_TEST==="1";
 const require=createRequire(import.meta.url);
+
+async function expandProduction(page,name){
+    const panel=page.locator('details[data-group="'+name+'"]');
+    const summary=panel.locator(":scope > summary");
+    await summary.waitFor();
+    if(!await panel.evaluate(node=>node.open))await summary.click();
+    return panel;
+}
 
 test("Review one unsent question offline, with the table choice kept out of the draft",{
     skip:!enabled,timeout:42000,
@@ -245,6 +254,7 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     await confirm(page.locator('[data-order="world_accept_pact"]'));
     await actor("Germany");
     await page.setViewportSize({width:390,height:844});
+    await expandProduction(page,"Canals and straits");
     await confirm(page.locator('[data-order="world_request_passage"]').filter({hasText:"Great Britain"}));
     await actor("Great Britain");
     await shot("phone");
@@ -307,6 +317,7 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     // The same small screen can select several different technologies.
     const tech=name=>page.locator(".technologyChoice").filter({hasText:name});
     const selected=page.locator('.technologyChoice[aria-pressed="true"]');
+    await expandProduction(page,"Research");
     assert.equal(await page.locator(".technologyChoice").count(),16);
     await tech("Radar").click();
     await click("Clear");
@@ -348,6 +359,244 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     assert.deepEqual(errors,[]);
 });
 
+async function productionTable(t,prepare){
+    const folder=mkdtempSync(join(tmpdir(),"world-production-"));
+    const start=()=>serve({folder,hotseat:true,port:0});
+    let app,browser;
+    t.after(async()=>{
+        await browser?.close();await app?.close();
+        rmSync(folder,{recursive:true,force:true});
+    });
+    const request=Engine.prototype.request;
+    const setup=prepare && t.mock.method(Engine.prototype,"request",async function(command){
+        const result=await request.call(this,command);
+        if(command.op!=="open")return result;
+        const save=await request.call(this,{op:"save"});
+        prepare(save.state);
+        return {...result,...await request.call(this,{op:"restore",save})};
+    });
+    try{app=await start();}finally{setup?.mock.restore();}
+    browser=await require("playwright").chromium.launch({
+        channel:process.env.GWRL_BROWSER_CHANNEL||undefined,headless:true,timeout:18000,
+        args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    const p=await browser.newPage({viewport:{width:1440,height:984}});
+    const errors=[];
+    p.on("pageerror",error=>errors.push(error.message));
+    p.setDefaultTimeout(10000);
+    const click=name=>p.getByRole("button",{name,exact:true}).click();
+    const modal=p.locator("dialog");
+    const item=type=>p.locator('[data-build="'+type+'"]');
+    const site=id=>p.locator('[data-site="'+id+'"]');
+    const group=title=>expandProduction(p,title);
+    const confirm=async(name="Confirm")=>{
+        const revision=app.room.revision+1;
+        await modal.getByRole("button",{name,exact:true}).click();
+        await p.waitForFunction(n=>document.querySelector("#ticker").innerText.includes("#"+n+" "),revision);
+    };
+    const builds=type=>Object.values(app.room.position.snapshot.construction).filter(b=>b.type===type);
+    const cash=(who="germany")=>app.room.position.snapshot.nations[who].cash;
+    const shot=async name=>{
+        if(process.env.GWRL_BROWSER_SHOTS)await p.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,"production-"+name+".png")});
+    };
+    const restart=async()=>{await app.close();app=await start();};
+    return {app,p,click,modal,item,site,group,confirm,builds,cash,shot,errors,restart};
+}
+
+test("Production groups purchases, then asks for a legal site, facing or sea access",{
+    skip:!enabled,timeout:110000,
+},async t=>{
+    const {app,p,click,modal,item,site,group,confirm,builds,cash,shot,errors,restart}=await productionTable(t);
+    await p.setViewportSize({width:1366,height:769});
+    await p.goto(app.local);
+    const first=p.locator(".productionGroup");
+    await first.first().waitFor();
+    assert.equal(await p.locator(".productionGroup[open]").count(),0);
+    assert.equal(await p.locator("#pane button.order:visible").count(),0);
+    assert.match(await p.getByLabel("Order category").innerText(),/Facilities \(14\)/);
+    assert.equal(await p.locator("#pane").evaluate(pane=>pane.scrollTop),0);
+    await p.getByLabel("Filter orders").fill("Eastern Germany");
+    await item("medium_factory").click();
+    assert.deepEqual(await p.locator(".buildSite b").allTextContents(),["Eastern Germany"]);
+    await p.keyboard.press("Escape");
+    assert.equal(await p.getByLabel("Filter orders").inputValue(),"Eastern Germany");
+    await p.getByLabel("Filter orders").fill("");
+    await group("Research");
+    await p.locator(".technologyChoice").filter({hasText:"Radar"}).click();
+    await group("Facilities");
+    const facilities=p.locator('[data-group="Facilities"]');
+    assert.equal(await p.locator(".productionGroup[open]").count(),1);
+    assert.deepEqual(await facilities.locator(".facilityChoice:visible b").allTextContents(),
+        ["Minor Factory","Medium Factory","Major Factory"]);
+    assert.equal(await item("medium_factory").count(),1);
+    assert.equal(await item("fortification").count(),1);
+    assert.equal(await facilities.locator(".facilityChoice").count(),14);
+    await shot("factories");
+    await item("medium_factory").click();
+    assert.deepEqual(await p.locator(".buildSite b").allTextContents(),["Bavaria","Berlin","Eastern Germany","Western Germany"]);
+    await shot("sites");
+    // The center of the initial camera is Berlin. A site click only opens a review.
+    const map=await p.locator("#board").boundingBox();
+    await p.mouse.click(map.x+map.width/2,map.y+map.height/2);
+    await modal.waitFor();
+    assert.match(await modal.innerText(),/Medium Factory[\s\S]*Berlin[\s\S]*7 \/ 7 IPP[\s\S]*13 IPP/);
+    await click("Cancel");
+    assert.equal(app.room.revision,1);
+    assert.equal(cash(),20);
+    await site("land_ger_bavaria").click();
+    await confirm();
+    assert.equal(cash(),13);
+    assert.equal(builds("medium_factory").length,1);
+    assert.equal(builds("medium_factory")[0].site,"land_ger_bavaria");
+    assert.deepEqual(builds("medium_factory")[0].remaining,[7]);
+    assert.equal(await p.locator('.technologyChoice[aria-pressed="true"]').count(),1);
+    await click("Clear");
+    await group("Defenses");
+    await item("fortification").click();
+    assert.equal(await p.locator(".buildSite").count(),5);
+    await site("land_ger_eastern_germany").click();
+    assert.equal(await p.locator(".buildFacing").count(),6);
+    await p.locator(".buildFacing").filter({hasText:"West Poland"}).click();
+    assert.match(await modal.innerText(),/Eastern Germany facing West Poland/);
+    await shot("fort");
+    await confirm();
+    assert.equal(cash(),8);
+    assert.deepEqual(builds("fortification")[0].borders,["land_pol_west_poland"]);
+    assert.equal(builds("fortification")[0].site,"land_ger_eastern_germany");
+    await item("fortification").click();
+    await site("land_ger_eastern_germany").click();
+    assert.equal(await p.locator(".buildFacing").filter({hasText:"West Poland"}).count(),0);
+    await p.keyboard.press("Escape");
+    await site("land_ger_berlin").waitFor();
+    await click("Cancel build");
+    await item("coastal_artillery").click();
+    await site("land_ger_western_germany").click();
+    assert.deepEqual(await p.locator(".buildFacing b").allTextContents(),["Facing A11","Facing A12"]);
+    await click("Cancel build");
+    await p.setViewportSize({width:390,height:844});
+    await group("Factories");
+    await item("medium_factory").click();
+    assert(await p.locator("#pane").evaluate(n=>n.scrollWidth<=n.clientWidth && n.scrollHeight<=n.clientHeight));
+    await click("Cancel build");
+    await group("Ports and yards");
+    await item("minor_port").click();
+    await site("land_ger_western_germany").click();
+    assert.equal(await p.locator(".buildFacing").count(),3);
+    await shot("port");
+    await p.locator(".buildFacing").filter({hasText:"A11 and A12"}).click();
+    assert.match(await modal.innerText(),/Western Germany facing A11 and A12/);
+    await confirm();
+    assert.equal(cash(),5);
+    assert.deepEqual(builds("minor_port")[0].borders,["sea_a11","sea_a12"]);
+    await group("Land units");
+    const infantry=p.locator('[data-order="economy_purchase"]').filter({hasText:/^Infantry3 IPP/});
+    await infantry.click();await confirm();
+    assert.equal(cash(),2);
+    assert.equal(builds("infantry").length,1);
+    assert.equal(await infantry.count(),0);
+    await restart();
+    assert.deepEqual(builds("minor_port")[0].borders,["sea_a11","sea_a12"]);
+    assert.equal(builds("medium_factory")[0].site,"land_ger_bavaria");
+    assert.equal(cash(),2);
+    assert.deepEqual(errors,[]);
+});
+
+test("Production keeps payment plans and repair amounts inside the purchase",{
+    skip:!enabled,timeout:70000,
+},async t=>{
+    const factory="setup_germany_land_ger_berlin_major_factory_1";
+    const {app,p,click,modal,item,site,group,confirm,builds,cash,shot,errors}=await productionTable(t,state=>{
+        state.nations.germany.technology_stages.improved_construction=4;
+        state.facilities[factory].damage=3;
+    });
+    await p.goto(app.local);
+    const ships=await group("Ships");
+    const battleship=ships.locator(".order").filter({hasText:"Battleship"});
+    assert.equal(await battleship.count(),1);
+    await battleship.click();
+    const plan=modal.getByLabel("Payment plan");
+    const quantity=modal.getByLabel("Quantity");
+    await quantity.selectOption("2");
+    assert.match(await modal.innerText(),/10 \/ 10 \/ 10 IPP/);
+    await plan.selectOption("1");
+    assert.equal(await quantity.count(),0);
+    assert.match(await modal.innerText(),/Treasury after payment\s*8 IPP/);
+    await shot("ship-plan");
+    await click("Cancel");
+    const repairs=await group("Repairs");
+    await repairs.locator(".order").filter({hasText:"Berlin"}).click();
+    await modal.getByLabel("Repair amount").selectOption("1");
+    await confirm();
+    assert.equal(cash(),18);
+    const save=await app.room.engine.request({op:"save"});
+    assert.equal(save.state.repairs["repair_"+factory].remaining_damage,2);
+    await group("Facilities");
+    await item("medium_factory").click();
+    await site("land_ger_bavaria").click();
+    await plan.selectOption("1");
+    assert.match(await modal.innerText(),/Bavaria[\s\S]*14 IPP[\s\S]*4 IPP/);
+    await confirm();
+    assert.equal(cash(),4);
+    assert.deepEqual(builds("medium_factory")[0].remaining,[]);
+    assert.deepEqual(errors,[]);
+});
+
+test("Production filters large site lists and preserves railroad consent and separate treasuries",{
+    skip:!enabled,timeout:100000,
+},async t=>{
+    const {app,p,modal,item,group,confirm,cash,shot,errors}=await productionTable(t);
+    const {room}=app;
+    const advanceTo=async nation=>{
+        for(let i=0;i<100;i++){
+            const {snapshot:s,revision,offers}=room.state(HOTSEAT);
+            if(s.turn===nation && s.phase==="production" && !s.prompt)return;
+            const eligible=offers.filter(a=>!a.interrupt);
+            const action=eligible.find(a=>a.kind==="end_phase")||eligible.find(a=>a.kind==="economy_finish_research")
+                ||eligible.find(a=>a.kind==="economy_place")||eligible[0];
+            await room.select(HOTSEAT,{revision,index:action.index});
+        }
+        assert.fail("Did not reach "+nation);
+    };
+    await advanceTo("ussr");
+    const before=cash("ussr");
+    await p.goto(app.local);
+    await group("Facilities");
+    await group("Railroads");
+    await item("railroad").click();
+    const filter=p.getByLabel("Filter building locations");
+    await filter.fill("Amur");
+    await p.locator('[data-site="land_usr_amur"]').click();
+    await p.locator(".buildFacing").filter({hasText:"Eastern Manchuria"}).click();
+    assert.match(await modal.innerText(),/Japan must agree/);
+    await confirm("Request permission");
+    assert.equal(cash("ussr"),before);
+    assert.equal(room.position.snapshot.actor,"japan");
+    await p.locator('[data-order="economy_decline_rail"]').click();
+    await confirm();
+    assert.equal(cash("ussr"),before);
+    await p.goto("about:blank");
+    await advanceTo("great_britain");
+    const treasury=cash("great_britain"),anzac=cash("anzac");
+    await p.goto(app.local);
+    await group("Facilities");
+    await group("Bases");
+    assert.equal(await item("airbase").count(),3);
+    await shot("shared");
+    await p.getByLabel("Order nation").selectOption("anzac");
+    assert.equal(await item("airbase").count(),1);
+    await item("airbase").click();
+    await filter.fill("No such place");
+    assert.equal(await p.locator(".buildSite").count(),0);
+    await filter.fill("tasMANia");
+    assert.equal(await p.locator(".buildSite").count(),1);
+    await shot("location-search");
+    await p.locator(".buildSite").click();
+    assert.match(await modal.innerText(),/ANZAC[\s\S]*Tasmania/);
+    await confirm();
+    assert.equal(cash("anzac"),anzac-3);
+    assert.equal(cash("great_britain"),treasury);
+    assert.deepEqual(errors,[]);
+});
+
 test("An interrupt between research dice preserves the first result and stops the rest",{
     skip:!enabled,timeout:70000,
 },async t=>{
@@ -371,6 +620,7 @@ test("An interrupt between research dice preserves the first result and stops th
     await p.goto(app.local+"/#join="+players[0].invite);
     await p.getByLabel("Player name").fill("Axis");
     await click("Join table");
+    await expandProduction(p,"Research");
     await tech("Radar").click();
     await tech("Heavy Armor").click();
     await tech("Jet Fighters").click();
@@ -397,6 +647,7 @@ test("An interrupt between research dice preserves the first result and stops th
     await p.locator('[data-order="world_accept_pact"]').click();
     await p.locator("dialog .dialogActions button:last-child").click();
     await p.getByText("2 research rolls left",{exact:true}).waitFor();
+    await expandProduction(p,"Research");
     assert.equal(await count.count(),0);
     assert.equal(await tech("Radar").count(),0);
     await tech("Heavy Armor").click();
@@ -572,6 +823,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await active(b);
     assert.equal(await b.locator("#people").innerText(),"Bo");
     assert.equal(claims(),2,"Reopening the invitation tried to consume it again");
+    await expandProduction(a,"Research");
     await a.waitForSelector('#pane button.order:has-text("Advanced Artillery")');
     const contained=async p=>{
         const overflow=await p.evaluate(()=>["header","pane","phaseActions","mapOrders","ticker","tabs","gameBody"].filter(id=>{
@@ -715,6 +967,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         await b.keyboard.press("Escape");
     }
     await click(b,"Orders");
+    await expandProduction(a,"Research");
     assert.equal(await a.locator(".technologyChoice").count(),16);
     assert.equal(await b.locator(".technologyChoice").count(),0);
     assert.equal(await a.locator(".technologyChoice").filter({hasText:"Advanced Artillery"}).count(),1);
@@ -820,6 +1073,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const gun=places.get("land_fra_paris").spots.find(p=>p.stack.u.type==="artillery");
     await click(a,"Orders");
     await a.locator("#selection button").first().click();
+    await expandProduction(a,"Land units");
     await order(a,/^Infantry3 IPP/).click();
     await a.locator("dialog h2").waitFor();
     const touch=await b.context().newCDPSession(b);

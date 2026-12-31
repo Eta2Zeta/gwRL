@@ -2,7 +2,9 @@ import {Board, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate} from "./updates.js";
-import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit,researchOrder} from "./orders.js";
+import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,
+    dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,
+    constructionSites,constructionLocation,facilityFamily,paymentMethod,purchaseOptions,purchasePrice,repairLocation} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const hotseat=Symbol("local hotseat");
@@ -38,6 +40,8 @@ let toastId,polling=false,logMode="all",logVersion=0,railExpanded=false;
 // purchases, never the menu index from an earlier position.
 const researchPicks=new Set();
 let researchNation="",rollingResearch=false;
+let openProduction="",openFamily="Factories",building=null;
+const productionMenu=()=>snap.phase==="production" && !snap.terminal && !snap.prompt && record.seat===record.actingSeat;
 const nationName=id=>power(meta,id);
 const zone=id=>zoneName(meta,id);
 const piece=id=>what(meta,id);
@@ -57,6 +61,7 @@ function storage(store,name,value){
 }
 const remembered=()=>storage("sessionStorage",stateKey()) || storage("localStorage",stateKey());
 function forget(){
+    building=null;openProduction="";
     if(host)storage("sessionStorage",adminKey(),null);
     else for(const store of ["sessionStorage","localStorage"])
         if(storage(store,stateKey())===key)storage(store,stateKey(),null);
@@ -476,6 +481,9 @@ async function refresh(first=false,reply=null) {
     const data=applyUpdate(record,message)||await api("state");
     if(!key || key!==auth || (record && record.revision>data.revision))return;
     const previous=snap,wasCurrent=record?.actingSeat;
+    if(building && (first || data.revision!==building.revision)){
+        building=null;board.focus(selected);
+    }
     const researchChanged=record?.offers.some(a=>a.kind==="economy_finish_research") &&
         !data.offers.some(a=>a.kind==="economy_finish_research");
     if(record && data.revision!==record.revision && $("dialog").open &&
@@ -495,6 +503,7 @@ async function refresh(first=false,reply=null) {
         if (!seatFilter.length) seatFilter=null;
     }
     if(first || handoff || responderChanged || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
+        openProduction="";openFamily="Factories";
         category="";payer="";query="";seatFilter=null;
         if(first||handoff||responderChanged||snap.prompt||snap.terminal||previous?.phase!==snap.phase){selected=null;board.focus(null);}
         if(handoff && record.actingSeat===record.seat)board.active();
@@ -666,16 +675,12 @@ function markDestinations(list) {
     const hint=$("targetHint");
     if(hint)hint.textContent=destinationOrders.size?"Select a green destination or choose an order.":"";
 }
-function compactOrders(list) {
-    const groups=new Map();
-    for(const o of list){
-        const key=stackKey(snap,o.action) || JSON.stringify([o.action.kind,o.label,o.title,o.note,o.cost]);
-        if(!groups.has(key))groups.set(key,[]);
-        groups.get(key).push(o);
-    }
-    return Array.from(groups.values());
-}
 function pickZone(id,stack,site) {
+    if(building){
+        if($("gameBody").classList.contains("bigMap"))toggleMap();
+        if(!building.targets.has(id))return notify("Choose a highlighted zone or use the list.");
+        return chooseSite(id);
+    }
     const list=destinationOrders.get(id);
     if(!list || tab!=="Orders"){
         if(stack && orders.some(o=>Object.values(o.action.params).flat().some(u=>stack.ids.includes(u)))){
@@ -693,7 +698,7 @@ function pickZone(id,stack,site) {
         return;
     }
     if(pending)return;
-    const rows=compactOrders(list);
+    const rows=orderRows(snap,list);
     if (rows.length===1)return confirmOrder(rows[0][0],rows[0]);
     const buttons=rows.map(matches=>{
         const o=matches[0];
@@ -706,6 +711,7 @@ function pickZone(id,stack,site) {
 }
 function inspect(id,move=true) {
     if(!meta.zones[id])return;
+    building=null;
     selected=id;board.focus(id);board.preview([]);
     if(move)board.center(id);
     if ($("gameBody").classList.contains("bigMap"))toggleMap();
@@ -714,6 +720,7 @@ function inspect(id,move=true) {
     tab="Zone";seatFilter=null;$("pane").scrollTop=0;render();
 }
 function showOrders(id="",stack=null) {
+    building=null;
     selected=id||null;board.focus(selected);
     category="";query="";payer="";seatFilter=stack;tab="Orders";render();
     $("pane").scrollTop=0;
@@ -724,6 +731,7 @@ function renderTicker() {
         text(online?"●  Connected · "+record.revision:"Reconnecting…","tag"+(online?"":" off")));
 }
 function updateTab(next){
+    if(building){building=null;board.focus(selected);}
     board.placing=null;
     tab=next;query="";category="";payer="";seatFilter=null;
     if (next==="Orders"&&snap.prompt) {selected=null;board.focus(null);}
@@ -732,6 +740,7 @@ function updateTab(next){
 }
 function render() {
     board.emphasize(seatFilter);
+    $("gameBody").classList.toggle("buying",tab==="Orders" && productionMenu());
     const mine=record.actingSeat===record.seat, yourTurn=mine&&!snap.terminal;
     const title=snap.terminal?victoryLabel(snap.score.winner):info.hotseat?"Hotseat · "+nationName(snap.actor):
         (yourTurn?"Your move · ":"")+nationName(snap.turn);
@@ -757,7 +766,7 @@ function render() {
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
     const status=snap.terminal?"Game over":(info.hotseat?"Playing as":yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
-    const instruction=snap.terminal?"Final scores are recorded.":snap.prompt?
+    const instruction=building?"Review the location and cost before confirming.":snap.terminal?"Final scores are recorded.":snap.prompt?
         (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
     empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
@@ -769,7 +778,7 @@ function render() {
     const selection=$("selection");
     empty(selection);
     if(tab!=="Orders")markDestinations([]);
-    if(tab==="Orders" && selected) {
+    if(tab==="Orders" && selected && !building) {
         const unit=seatFilter?.map(id=>snap.units[id]).find(Boolean);
         const hint=text("","targetHint");hint.id="targetHint";
         empty(selection,el("div","spread",el("span","",unit?piece(unit.type)+" · "+zone(selected):"Near "+zone(selected),hint),
@@ -782,7 +791,7 @@ function render() {
        text(activeCountry.cash+" IPP  ·  "+activeCountry.income+" income"));
     else empty(notice,text(status));
     empty($("filters"));board.preview([]);
-    if(tab==="Orders")orderFilters();
+    if(tab==="Orders" && !building)orderFilters();
     renderPane();
     renderFooter();
     if(snap.prompt && yourTurn && tab==="Orders")$("pane").scrollTop=0;
@@ -801,6 +810,8 @@ function renderFooter(){
     else if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
     else if(!mine)empty(footer,small("Waiting for "+who(record.actingSeat)),
         orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
+    else if(building)empty(footer,text(building.first.label+" · "+snap.nations[building.first.action.nation].cash+" IPP"),
+        button("Cancel build",backToCatalog));
     else if(rollingResearch)empty(footer,text("Rolling research dice…"));
     else if(researchPicks.size){
         const picks=Array.from(researchPicks);
@@ -913,20 +924,236 @@ async function rollResearch(picks,revision){
         error?el("p","note",error):null,el("div","dialogActions",button("Done",closeDialog,"primary")));
 }
 
+function productionOrder(a,b){
+    const rank=name=>{
+        const index=productionGroups.indexOf(name);
+        return index>=0?index:productionGroups.length+Number(name.includes("interrupt"));
+    };
+    return rank(a)-rank(b);
+}
+
+const categoryIcons={"Land units":"infantry","Aircraft & rockets":"fighter",Ships:"battleship",
+    Facilities:"major_factory",Upgrades:"motorized_infantry",Construction:"major_shipyard",
+    Repairs:"major_dockyard","Lend-lease":"naval_transport"};
+
+function productionSection(heading,rows,box,expanded,family=false){
+    const group=el("details",family?"facilityGroup":"productionGroup");
+    const icon=family?null:pieceIcon(categoryIcons[heading],snap.actor);
+    const title=el("summary","",icon,text(heading,"grow"));
+    title.setAttribute("aria-label",heading);
+    const rolls=heading==="Research" && researchNation?rollsLeft(researchNation):null;
+    const count=rolls===null?rows.length:rolls+" research roll"+(rolls===1?"":"s")+" left";
+    title.append(text(count,rolls===null?"groupCount":"rollCount"));
+    title.setAttribute("aria-description",rolls===null?count+(count===1?" choice":" choices"):count);
+    group.append(title,box);
+    group.dataset.group=heading;
+    const remembered=family?openFamily:openProduction;
+    group.open=expanded || remembered===heading;
+    // Searching opens all matches. In the full menu only the current
+    // category expands, so the next choice stays within easy reach.
+    if(expanded)return group;
+    group.name=family?"facilities":"production";
+    // A filter can rebuild the list before the browser dispatches the
+    // deferred toggle event. Remember the selection on activation.
+    title.onclick=()=>{
+        const next=group.open?"":heading;
+        if(family)openFamily=next;
+        else openProduction=next;
+    };
+    group.ontoggle=()=>{
+        // Factories starts open inside a closed Facilities section. Its
+        // initial toggle must not scroll the first purchases out of view.
+        if(!group.isConnected || !group.open || group.closest("details:not([open])"))return;
+        const pane=$("pane");
+        const rect=group.getBoundingClientRect(),view=pane.getBoundingClientRect();
+        if(rect.height && (rect.bottom>view.bottom || rect.top<view.top))
+            pane.scrollTop+=rect.top-view.top;
+    };
+    return group;
+}
+
+function facilityList(box,rows){
+    const groups=new Map();
+    for(const matches of rows){
+        const name=facilityFamily(matches[0].type);
+        if(!groups.has(name))groups.set(name,[]);
+        groups.get(name).push(matches);
+    }
+    for(const [name,items] of groups){
+        const choices=el("div","facilityList",...items.map(facilityChoice));
+        const expanded=!!query.trim() || groups.size===1;
+        box.append(productionSection(name,items,choices,expanded,true));
+    }
+}
+
+function facilityChoice(matches){
+    const first=matches[0],{action:a}=first;
+    const sites=constructionSites(matches);
+    const price=purchasePrice(matches);
+    const subtitle=(snap.turn==="great_britain" || a.nation!==snap.turn?first.label+" · ":"")+
+        (sites.size===1?zone(a.params.zone):sites.size+" locations");
+    const item=button("",()=>{
+        if(pending)return;
+        building={revision:record.revision,first,sites,price,location:"",filter:"",scroll:$("pane").scrollTop};
+        render();$("pane").scrollTop=0;
+        $("filters").querySelector("button")?.focus({preventScroll:true});
+    },"order facilityChoice");
+    item.dataset.build=a.type;item.dataset.nation=a.nation;
+    empty(item,orderIcon(a),el("span","grow",el("b","",piece(a.type)),small(subtitle)),
+        text(price,"cost"),text("›","next"));
+    return item;
+}
+
+function backToCatalog(){
+    const {first,scroll}=building;
+    building=null;
+    board.focus(selected);
+    render();
+    $("pane").scrollTop=scroll;
+    const item=Array.from($("pane").querySelectorAll(".facilityChoice")).find(btn=>
+        btn.dataset.build===first.type && btn.dataset.nation===first.action.nation);
+    item?.focus({preventScroll:true});
+}
+
+function backFromSite(){
+    if(!building.location)return backToCatalog();
+    const previous=building.location;
+    building.location="";
+    renderSites();
+    $("pane").scrollTop=building.listScroll;
+    $("pane").querySelector('[data-site="'+previous+'"]')?.focus({preventScroll:true});
+}
+
+function chooseSite(id){
+    if(pending || !building || building.revision!==record.revision)return;
+    const choices=building.targets.get(id);
+    if(!choices)return;
+    if(building.location){
+        // Clicking a sea selects its individual access. A facility with
+        // two accesses is always an explicit choice in the list.
+        const single=purchaseOptions(choices.filter(o=>!o.action.params.border2));
+        if(single.length===1)return confirmOrder(single[0][0],single[0]);
+        return notify("Choose a sea access option from the list.");
+    }
+    const options=purchaseOptions(choices);
+    if(options.length===1){
+        board.center(id);
+        return confirmOrder(options[0][0],options[0]);
+    }
+    building.listScroll=$("pane").scrollTop;
+    building.location=id;
+    board.center(id);
+    renderSites();$("pane").scrollTop=0;
+    $("filters").querySelector("button").focus({preventScroll:true});
+}
+
+function renderSites(){
+    const {first,sites,location,filter}=building;
+    const {action:a}=first;
+    const pane=$("pane"),name=piece(a.type);
+    const back=button(location?"‹ Locations":"‹ Facilities",backFromSite,"quiet");
+    const heading=el("div","buildHeading",back,orderIcon(a),el("b","grow",name),
+        location?null:text(building.price,"cost"));
+    const search=el("input");
+    search.type="search";search.placeholder="Find a location";search.value=filter;
+    search.setAttribute("aria-label","Filter building locations");
+    empty($("filters"),heading,!location && sites.size>6?search:null);
+    const show=()=>{
+        const targets=new Map();
+        building.targets=targets;
+        empty(pane);
+        board.focus(location||null);board.preview([]);
+        const rows=[];
+        if(!location){
+            const sorted=[...sites].sort(([x],[y])=>zone(x).localeCompare(zone(y)));
+            for(const [id,choices] of sorted){
+                if(!zone(id).toLowerCase().includes(building.filter.trim().toLowerCase()))continue;
+                targets.set(id,choices);
+                const row=button("",()=>chooseSite(id),"order buildSite");
+                row.dataset.site=id;
+                const note=siteSummary(choices);
+                empty(row,marker(nationInk(snap.land[id]?.owner)),el("span","grow",el("b","",zone(id)),note?small(note):null),
+                    text("›","next"));
+                row.onmouseenter=row.onfocus=()=>board.preview([id]);
+                row.onmouseleave=row.onblur=()=>board.preview([]);
+                rows.push(row);
+            }
+            pane.append(el("p","sitePrompt","Choose a location here or a green zone on the map."));
+            if(!rows.length)pane.append(small("No matching location."));
+        }else{
+            const choices=sites.get(location);
+            const instruction=a.type==="railroad"?"Choose the other end of the track.":
+                a.type==="fortification"?"Choose the border to defend.":
+                a.type==="coastal_artillery"?"Choose the sea zone to defend.":"Choose sea access.";
+            pane.append(el("div","sitePrompt",el("b","",zone(location)),small(instruction)));
+            for(const options of purchaseOptions(choices)){
+                const o=options[0];
+                const p=o.action.params;
+                for(const id of [p.border,p.border2].filter(Boolean)){
+                    if(!targets.has(id))targets.set(id,[]);
+                    targets.get(id).push(...options);
+                }
+                const row=button("",()=>confirmOrder(o,options),"order buildFacing");
+                const method=options.length>1?"Choose payment plan":paymentMethod(p.price);
+                empty(row,el("span","grow",el("b","",facingName(o)),method?small(method):null),text(purchasePrice(options),"cost"));
+                row.onmouseenter=row.onfocus=()=>board.preview(o.route);
+                row.onmouseleave=row.onblur=()=>board.preview([]);
+                rows.push(row);
+            }
+        }
+        pane.append(...rows);
+        board.destinations(new Map(Array.from(targets,([id,choices])=>[id,choices.length])),true);
+    };
+    search.oninput=()=>{building.filter=search.value;show();pane.scrollTop=0;};
+    show();
+}
+
+function siteSummary(choices){
+    if(choices.length===1)return facingName(choices[0]);
+    const borders=new Set(choices.map(o=>[o.action.params.border,o.action.params.border2].filter(Boolean).join("/")));
+    if(borders.size===1)return [facingName(choices[0]),choices.length+" payment plans"].filter(Boolean).join(" · ");
+    const type=choices[0].type;
+    const label=type==="fortification"?"borders":type==="railroad"?"connections":"sea access options";
+    return borders.size+" "+label;
+}
+
+function facingName(o){
+    const {kind,params:p}=o.action;
+    const borders=[p.border,p.border2].filter(Boolean).map(zone).join(" and ");
+    if(!borders)return "";
+    if(kind==="economy_request_rail")return "Request track to "+borders;
+    if(o.type==="railroad")return "Track to "+borders;
+    return (["fortification","coastal_artillery"].includes(o.type)?"Facing ":"Access to ")+borders;
+}
+
+function repairChoice(matches){
+    const o=matches[0],a=o.action;
+    const row=button("",()=>confirmOrder(o,matches),"order");
+    row.dataset.order=a.kind;
+    const note=[a.nation!==snap.turn?o.label:"",repairLocation(meta,snap,a.params)].filter(Boolean).join(" · ");
+    const amounts=matches.map(o=>o.action.params.damage);
+    empty(row,orderIcon(a),el("span","grow",el("b","",o.title),note?small(note):null),
+        text(Math.min(...amounts)+"–"+Math.max(...amounts)+" damage","badge"));
+    return row;
+}
+
 function orderFilters(){
     const available=orders.filter(v=>v.action.kind!=="end_phase" && v.action.kind!=="economy_finish_research");
     const groups={},countries={};
-    for(const o of available) {
+    const menu=productionMenu()?orderRows(snap,available,true).map(row=>row[0]):available;
+    for(const o of menu) {
         groups[o.group]=(groups[o.group]||0)+1;
         countries[o.action.nation]=o.label;
     }
     if(!(category in groups))category="";
     if(!(payer in countries))payer="";
-    if(available.length<=6&&!selected&&!query)return;
+    if(available.length<=6&&!selected&&!query&&!category&&!payer)return;
     const search=el("input");search.type="search";search.placeholder="Find orders, units or places";search.value=query;
     search.setAttribute("aria-label","Filter orders");
     search.oninput=()=>{query=search.value;renderOrders();$("pane").scrollTop=0;};
-    const groupChoices=Object.fromEntries(Object.entries(groups).map(([k,n])=>[k,k+" ("+n+")"]));
+    const names=Object.keys(groups);
+    if(productionMenu())names.sort(productionOrder);
+    const groupChoices=Object.fromEntries(names.map(k=>[k,k+" ("+groups[k]+")"]));
     const row=el("div","flex",
         select({"":"All orders",...groupChoices},category,v=>{category=v;renderOrders();$("pane").scrollTop=0;},"Order category"),
         Object.keys(countries).length>1?select({"":"All nations",...countries},payer,v=>{payer=v;renderOrders();$("pane").scrollTop=0;},"Order nation"):null);
@@ -969,6 +1196,9 @@ function phaseIssues(){
 }
 function renderOrders(){
     const pane=$("pane");
+    if(building)return renderSites();
+    const catalog=productionMenu();
+    const term=query.trim().toLowerCase();
     const visible=orders.filter(order=>{
         const a=order.action;
         if (a.kind==="end_phase" || a.kind==="economy_finish_research")return false;
@@ -976,7 +1206,8 @@ function renderOrders(){
         if (payer&&a.nation!==payer)return false;
         if (selected&&!order.related.has(selected))return false;
         if (seatFilter && !Object.values(a.params).flat().some(id=>seatFilter.includes(id))) return false;
-        return !query || order.query.includes(query.trim().toLowerCase());
+        return !term || order.query.includes(term) ||
+            (isSiteOrder(a) && facilityFamily(a.type).toLowerCase().includes(term));
     });
     markDestinations(visible);
     empty(pane);
@@ -984,12 +1215,10 @@ function renderOrders(){
     if(b)pane.append(combatSummary(b));
     const required=phaseIssues();
     if(required)pane.append(required);
-    if(researchNation && !snap.prompt && record.actingSeat===record.seat){
+    if(researchNation && !snap.prompt && record.actingSeat===record.seat && !visible.some(o=>researchOrder(o.action))){
         const count=rollsLeft(researchNation);
         const name=snap.turn==="great_britain"?"Commonwealth · ":"";
-        const visibleResearch=visible.some(o=>researchOrder(o.action));
-        const message=visibleResearch?small(count===1?"Select a technology.":"Select distinct technologies."):
-            button("Show technologies",()=>showOrders(),"quiet");
+        const message=button("Show technologies",()=>{openProduction="Research";showOrders();},"quiet");
         pane.append(el("div","researchCount",el("b","",name+count+" research roll"+(count===1?"":"s")+" left"),message));
     }
     if (snap.remaining && !snap.prompt && record.actingSeat===record.seat) {
@@ -1018,28 +1247,45 @@ function renderOrders(){
         if(!grouped.has(heading))grouped.set(heading,[]);
         grouped.get(heading).push(item);
     }
-    const headings=Array.from(grouped.keys()).sort((a,b)=>(a.includes("interrupt")?1:0)-(b.includes("interrupt")?1:0));
+    const headings=Array.from(grouped.keys()).sort(catalog?productionOrder:
+        (a,b)=>Number(a.includes("interrupt"))-Number(b.includes("interrupt")));
     for(const heading of headings) {
         const list=grouped.get(heading);
+        const rows=orderRows(snap,list,catalog);
         const box=el("section","orderGroup");
-        const h=el("h3","",heading+" · "+list.length);box.append(h);pane.append(box);
+        if(catalog){
+            const expanded=!!(query.trim() || category || selected || headings.length===1);
+            const group=productionSection(heading,rows,box,expanded);
+            pane.append(group);
+        }else{
+            box.append(el("h3","",heading+" · "+list.length));
+            pane.append(box);
+        }
         if(list.every(o=>researchOrder(o.action))){
-            h.textContent="Technologies";
             box.append(...list.map(researchChoice));
             continue;
         }
-        const rows=compactOrders(list);
+        if(catalog && list.every(o=>isSiteOrder(o.action))){
+            facilityList(box,rows);
+            continue;
+        }
         let rendered=0;
         const more=()=>{
             const chunk=rows.slice(rendered,rendered+60);
             for(const matches of chunk) {
                 const o=matches[0],a=o.action;
+                if(catalog && isSiteOrder(a)){box.append(facilityChoice(matches));continue;}
+                if(catalog && a.kind==="economy_repair" && matches.length>1){
+                    box.append(repairChoice(matches));continue;
+                }
                 const order=button("",()=>confirmOrder(o,matches),"order");
                 order.dataset.order=a.kind;
-                const includeName=(a.nation!==snap.turn||a.interrupt) && !o.note.startsWith(o.label+" · ");
-                const note=(includeName?o.label+(o.note?" · ":""):"")+o.note;
+                const plans=catalog && a.kind==="economy_purchase" && matches.length>1;
+                const includeName=(a.nation!==snap.turn||a.interrupt||catalog && snap.turn==="great_britain") && !o.note.startsWith(o.label+" · ");
+                const detail=plans?"Choose payment plan":o.note;
+                const note=(includeName?o.label+(detail?" · ":""):"")+detail;
                 empty(order,orderIcon(a),el("span","grow",el("b","",o.title),note?small(note):null),
-                    matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(o.cost,"cost"):null);
+                    !plans&&matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(plans?purchasePrice(matches):o.cost,"cost"):null);
                 order.onmouseenter=order.onfocus=()=>board.preview(o.route);
                 order.onmouseleave=order.onblur=()=>board.preview([]);
                 box.append(order);
@@ -1217,8 +1463,12 @@ function confirmOrder(order,all=[order]) {
     const irreversible=phase||skip||declaration||a.kind.includes("break_pact")||
         a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa"||
         a.kind==="world_form_condor"||a.kind==="world_form_dak";
+    const repairing=a.kind==="economy_repair",repair=repairing && all.length>1;
+    const consent=a.kind==="economy_request_rail";
+    const plans=(a.kind==="economy_purchase" || consent) && a.params.price && all.length>1;
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
-        "You won’t be able to return to this phase."):order.note;
+        "You won’t be able to return to this phase."):repair?repairLocation(meta,snap,a.params):
+        plans?constructionLocation(meta,a.type,a.params):order.note;
     let chosen=order,quantity=1;
     const limit=quantityLimit(snap,a,all.length);
     const parts=[text(order.label+" · "+phases[snap.phase],"tag"),el("h2","flex",orderIcon(a),title)];
@@ -1226,20 +1476,33 @@ function confirmOrder(order,all=[order]) {
     if(a.params.technology && meta.tech[a.params.technology])
         parts.push(technologyInfo(a.params.technology,a.nation));
     if(a.type && a.kind==="economy_purchase")parts.push(buildInfo(a.type));
+    if(consent)parts.push(el("p","note",nationName(snap.land[a.params.border].owner)+
+        " must agree before "+order.label+(a.params.project?" places":" pays for")+" this railroad."));
+    if(repairing)parts.push(el("p","muted","Repairs finish at the end of Place units."));
     const combat=snap.battles[a.params.battle];
     if (combat && !snap.prompt) parts.push(combatSummary(combat));
     const price=el("div");
     const total=()=>{
-        if(!order.cost)return;
-        const due=a.type && a.cost?.map(cost=>cost*quantity);
-        empty(price,line(due?"Payment"+(due.length>1?" schedule":""):order.cost.includes("IPP")?"Price":"Roll needed",due?due.join(" / ")+" IPP":order.cost),
-            due?line("Treasury after payment",String(snap.nations[a.nation].cash-due[0])+" IPP"):null);
+        if(!chosen.cost)return;
+        const due=repairing?[chosen.action.params.damage]:a.type && chosen.action.cost?.map(cost=>cost*quantity);
+        empty(price,line(due?"Payment"+(due.length>1?" schedule":""):chosen.cost.includes("IPP")?"Price":"Roll needed",due?due.join(" / ")+" IPP":chosen.cost),
+            due?line(consent?"Treasury if approved":"Treasury after payment",String(snap.nations[a.nation].cash-due[0])+" IPP"):null);
     };
-    if(limit>1){
-        const options=Object.fromEntries(Array.from({length:limit},(_,i)=>[i+1,String(i+1)]));
-        parts.push(label("Quantity",select(options,1,value=>{quantity=Number(value);total();},"Quantity")),
-            el("p","muted","Stops at the first roll, new decision, declaration or limit. Each order is saved."));
+    const amounts=el("div","amounts");
+    const chooseQuantity=()=>{
+        const max=quantityLimit(snap,chosen.action,all.length);
+        quantity=Math.min(quantity,max);
+        const options=Object.fromEntries(Array.from({length:max},(_,i)=>[i+1,String(i+1)]));
+        empty(amounts,max>1?label("Quantity",select(options,quantity,value=>{quantity=Number(value);total();},"Quantity")):null,
+            max>1?small("Stops at the first roll, new decision, declaration or limit. Each order is saved."):null);
+    };
+    if(plans){
+        const options=Object.fromEntries(all.map((o,i)=>[i,paymentMethod(o.action.params.price)+" · "+o.cost]));
+        parts.push(label("Payment plan",select(options,0,i=>{
+            chosen=all[+i];chooseQuantity();total();
+        },"Payment plan")));
     }
+    if(limit>1 || plans){chooseQuantity();parts.push(amounts);}
     if(order.cost){total();parts.push(price);}
     if(["movement_route","naval_declare_assault","air_assault"].includes(a.kind)) {
         const target=meta.zones[order.end];
@@ -1257,7 +1520,12 @@ function confirmOrder(order,all=[order]) {
         parts.push(el("div","note","Unused bonus research will be lost at the end of Production."));
     if (phase && orders.some(o=>["world_place_award","world_place_in_britain","world_brigade","world_call_to_arms"].includes(o.action.kind)))
         parts.push(el("div","note","Optional bonus pieces can still be placed."));
-    if (all.length>1 && limit===1){
+    if(repair){
+        const choices=Object.fromEntries(all.map(({action,cost},i)=>[i,action.params.damage+" damage · "+(cost||"Free")]));
+        parts.push(label("Repair amount",select(choices,0,i=>{
+            chosen=all[+i];total();
+        },"Repair amount")));
+    }else if (!plans && all.length>1 && limit===1){
         const options=Object.fromEntries(all.map((o,i)=>{
             const id=o.action.params.unit||o.action.params.project||o.action.params.facility;
             const item=snap.units[id];
@@ -1270,7 +1538,7 @@ function confirmOrder(order,all=[order]) {
         },"Choose a piece")));
     }
     const revision=record.revision;
-    const ok=button(skip?"Skip research":phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
+    const ok=button(skip?"Skip research":consent?"Request permission":phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
         irreversible?"danger":"primary");
     ok.dataset.danger=String(irreversible);
     parts.push(preview,el("div","dialogActions",button("Cancel",closeDialog),ok));
@@ -1790,18 +2058,25 @@ function controls(){
         const zones=Object.keys(meta.zones).filter(z=>!q || (zone(z)+" "+z.replaceAll("_"," ")).toLowerCase().includes(q))
             .sort((a,b)=>Number(zone(b).toLowerCase().startsWith(q))-Number(zone(a).toLowerCase().startsWith(q))||
                 zone(a).localeCompare(zone(b),undefined,{numeric:true})).slice(0,9);
-        empty(matches,...zones.map(z=>button(zone(z),()=>{inspect(z);find.value="";find.blur();})));
+        empty(matches,...zones.map(z=>button(zone(z),()=>{
+            if(building){board.center(z);matches.hidden=true;}
+            else inspect(z);
+            find.value="";find.blur();
+        })));
         if(!zones.length)matches.append(small("No matching zone"));
         matches.hidden=false;
     };
     find.oninput=search;find.onfocus=search;
     find.onkeydown=e=>{if(e.key==="Enter")matches.querySelector("button")?.click();
-        if(e.key==="Escape"){find.blur();matches.hidden=true;}};
+        if(e.key==="Escape"){e.stopPropagation();find.blur();matches.hidden=true;}};
     document.addEventListener("pointerdown",e=>{
         if(!e.target.closest(".finder"))matches.hidden=true;
         if(!e.target.closest("#layers,[data-view=layers]"))$("layers").hidden=true;
     });
     window.addEventListener("keydown",e=>{
+        if(e.key==="Escape" && building && !$("dialog").open){
+            e.preventDefault();backFromSite();return;
+        }
         if(e.key==="/"&&!$("dialog").open&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){
             e.preventDefault();find.focus();
         }
@@ -1826,7 +2101,8 @@ function controls(){
         el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
         el("p","","Drag your pieces within their tile, or choose Position in Zone and tap a spot. Everyone sees the change, even during another turn. Use Auto-arrange to undo a placement. Only the host can reset the whole layout."),
         el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route."),
-        el("p","","In Production, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
+        el("p","","In Production, open Land units, Aircraft & rockets or Ships to buy pieces. Under Facilities, choose a type, then a location from the list or a green zone on the map. Check the border or sea access and the cost before confirming."),
+        el("p","","Open Research, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
             "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. "+

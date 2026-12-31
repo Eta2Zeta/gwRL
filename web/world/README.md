@@ -116,8 +116,17 @@ connections, units and facilities. **Trace supply** draws a path for the
 chosen nation. Select a numbered stop to follow it. The **Orders** panel
 lists unfinished tasks when you cannot end the phase.
 
+**Purchases.** In Production, open **Land units**, **Aircraft & rockets**
+or **Ships** in **Orders**. Choose a unit and quantity. For a building,
+open **Facilities** and choose a type, such as **Factories** → **Medium
+Factory**. Select a location from the list or a green zone on the map.
+If several borders or sea accesses are legal, choose which to use.
+Check the paying nation and the payment schedule before confirming.
+With Improved Construction, you can choose between available payment plans.
+Open **Construction** to pay the next stage of an existing project.
+
 **Research.** Germany starts with three rolls (Germany setup p8, RB §8.2
-p45). In **Orders**, select three different technologies and press
+p45). In **Orders**, open **Research**, select three different technologies and press
 **Roll 3 dice**, or roll fewer and choose the rest later in Production.
 Use **i** to see a technology’s benefits. **Clear** cancels selections.
 **Skip research** gives up the remaining rolls after confirmation.
@@ -191,7 +200,8 @@ Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
 choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` to check
-single-tab handoffs and multiplayer through a temporary local HTTPS proxy.
+production menus, building sites, single-tab handoffs and multiplayer
+through a temporary local HTTPS proxy.
 The test never opens a public tunnel.
 Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.
 The [China training campaign](../../studies/campaign/README.md) and its

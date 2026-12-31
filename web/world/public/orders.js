@@ -2,7 +2,7 @@ export const phases={production:"Production",combat_movement:"Combat movement",c
     non_combat_movement:"Noncombat movement",place_units:"Place units"};
 export const shortPhases=["Produce","Attack","Combat","Move","Place"];
 export const hints={
-    production:"Research, buy and plan construction in any order.",
+    production:"Choose a category to research, buy or build.",
     combat_movement:"Select a starting zone to see attacks and routes.",
     combat:"Choose a battle, then resolve its rolls and decisions.",
     non_combat_movement:"Relocate units, land aircraft and send fleets to port.",
@@ -79,6 +79,85 @@ export const verb=kind=>words[kind] || pretty(removePrefix(kind));
 const tactics={ordinary:"By land",strategic_rail:"Strategic rail",strategic_river:"River",
     narrow_crossing:"Narrow crossing",blitz:"Blitz"};
 
+// Order the catalog by use, then by size within each family. Keep the
+// actual legal choices from the engine, including alternate payment plans.
+const facilityFamilies={
+    "Factories":["minor_factory","medium_factory","major_factory"],
+    "Defenses":["coastal_artillery","fortification"],
+    "Bases":["airbase","seaplane_base","submarine_base"],
+    "Ports and yards":["minor_port","major_port","minor_dockyard","major_dockyard","minor_shipyard","major_shipyard"],
+    "Railroads":["railroad"],
+};
+const familyByType=new Map(Object.entries(facilityFamilies).flatMap(([name,types])=>types.map(type=>[type,name])));
+const facilityTypes=[...familyByType.keys()];
+export const facilityFamily=type=>familyByType.get(type)||"Other facilities";
+export const productionGroups=["Research","Land units","Aircraft & rockets","Ships","Facilities","Upgrades","Construction","Repairs","Lend-lease"];
+export const isSiteOrder=a=>(a.kind==="economy_purchase" || a.kind==="economy_request_rail") && !!a.params.zone;
+
+// At a particular site, prices are alternatives for the same order only
+// when all other parameters (including the two sea accesses) agree.
+export function purchaseOptions(orders){
+    const groups=new Map();
+    for(const o of orders){
+        const {kind,nation,params}=o.action;
+        const {price,...terms}=params;
+        const key=JSON.stringify([kind,nation,terms]);
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(o);
+    }
+    return [...groups.values()];
+}
+
+// Keep original order objects and indices, so grouping can never
+// manufacture a site, a price or a permission the engine did not offer.
+export function orderRows(state,list,catalog=false){
+    const rows=new Map();
+    for(const order of list){
+        const a=order.action,p=a.params;
+        let id;
+        if(catalog && isSiteOrder(a))id=JSON.stringify(["site",a.nation,a.type]);
+        else if(catalog && a.kind==="economy_purchase")id=JSON.stringify(["purchase",a.nation,p.row]);
+        else if(catalog && a.kind==="economy_repair")id=JSON.stringify(["repair",a.nation,p.target,p.endpoint,p.facility]);
+        else id=stackKey(state,a)||JSON.stringify([a.kind,a.nation,order.title,order.note,order.cost]);
+        if(!rows.has(id))rows.set(id,[]);
+        rows.get(id).push(order);
+    }
+    const result=[...rows.values()];
+    if(catalog && result.every(([o])=>isSiteOrder(o.action)))
+        result.sort(([a],[b])=>facilityTypes.indexOf(a.type)-facilityTypes.indexOf(b.type)||a.label.localeCompare(b.label));
+    return result;
+}
+
+export function constructionSites(orders){
+    const sites=new Map();
+    for(const o of orders){
+        const id=o.action.params.zone;
+        if(!sites.has(id))sites.set(id,[]);
+        sites.get(id).push(o);
+    }
+    return sites;
+}
+
+export function paymentMethod(price){
+    return ({printed:"",improved_construction_discount:"Discounted stages",
+        improved_construction_combine:"Combine first two stages"})[price]??pretty(price);
+}
+
+export function purchasePrice(matches){
+    if(matches.every(o=>o.cost===matches[0].cost))return matches[0].cost;
+    return "From "+Math.min(...matches.map(o=>o.action.cost[0]))+" IPP";
+}
+
+export function constructionLocation(meta,type,p){
+    if(!p.zone)return "";
+    const borders=[p.border,p.border2].filter(Boolean).map(id=>zoneName(meta,id));
+    return zoneName(meta,p.zone)+(borders.length?(type==="railroad"?" to ":" facing ")+borders.join(" and "):"");
+}
+
+export function repairLocation(meta,state,{facility,endpoint}){
+    return facility||endpoint?"At "+objectNames(meta,state,facility||endpoint):"";
+}
+
 function group(a,meta) {
     const k=a.kind;
     if(["world_request_rail","world_grant_rail","world_deny_rail","movement_factory_rail"].includes(k))return "Strategic rail";
@@ -91,6 +170,7 @@ function group(a,meta) {
     if(k.startsWith("truce_") || ["economy_approve_rail","economy_decline_rail"].includes(k))return "Diplomacy";
     if(k.startsWith("economy_lease"))return "Lend-lease";
     if(k.includes("recruit")||k.includes("influence"))return "Recruitment";
+    if(k==="economy_repair")return "Repairs";
     if(k==="economy_purchase" || k==="economy_request_rail"){
         if(a.fromType)return "Upgrades";
         const u=meta.units[a.type];
@@ -186,8 +266,8 @@ export function describe(meta,state,action) {
     }else if(k==="economy_purchase"||k==="economy_request_rail"){
         title=(a.fromType?what(meta,a.fromType)+" → ":"")+what(meta,type);
         if(k==="economy_request_rail")title="Request "+title;
-        if(p.zone)detail.push([p.zone,p.border,p.border2].filter(Boolean).map(fmt).join(" ↔ "));
-        if(p.price!=="printed")detail.push(pretty(p.price));
+        if(p.zone)detail.push(constructionLocation(meta,type,p));
+        if(p.price!=="printed")detail.push(paymentMethod(p.price));
         if(a.cost) cost=a.cost.join(" / ")+" IPP";
     }else if((k==="economy_approve_rail" || k==="economy_decline_rail") && state.trackRequest){
         const {from,zone,border,placing}=state.trackRequest;
@@ -224,8 +304,7 @@ export function describe(meta,state,action) {
     }else if(k==="economy_repair"){
         title="Repair "+fmt(p.target);
         detail.push("Remove "+p.damage+" damage");
-        if(p.facility)detail.push("At "+fmt(p.facility));
-        if(p.endpoint)detail.push("At "+fmt(p.endpoint));
+        if(p.facility || p.endpoint)detail.push(repairLocation(meta,state,p));
         if(!state.units[p.target])cost=p.damage+" IPP";
     }else if(k==="influence_roll"){
         title="Influence "+fmt(p.target);
@@ -463,7 +542,11 @@ export function describe(meta,state,action) {
         detail.push(power(meta,subject.owner),fmt(start),"Move "+subject.move);
         if(subject.cargo?.length)detail.push("Carrying "+subject.cargo.map(fmt).join(", "));
     }else if(k==="economy_advance"){
-        if(project){title="Advance "+what(meta,project.type);detail.push("Step "+project.position+" → "+(project.position-1));cost=project.remaining[0]+" IPP";}
+        if(project){
+            title="Advance "+what(meta,project.type);
+            if(project.site)detail.push(fmt(project.site)+(project.borders?.length?" · "+project.borders.map(fmt).join(" and "):""));
+            detail.push("Step "+project.position+" → "+(project.position-1));cost=project.remaining[0]+" IPP";
+        }
     }else if(k==="world_annex"){
         title="Annex "+fmt(p.zone);detail.push(fmt(p.unit));
     }else if(k==="politics_declare_war"){
@@ -494,7 +577,7 @@ export function describe(meta,state,action) {
     if(a.rail)detail.push(Object.entries(a.rail).map(([id,cost])=>railName(id)+" · uses "+cost+
         " of "+(state.remaining?.rail[id]??cost)+" remaining").join(", "));
     const label=power(meta,a.nation);
-    const route=path.length?path:[start,p.zone,p.border,...(project?.borders||[]),end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
+    const route=path.length?path:[start,p.zone,p.border,p.border2,...(project?.borders||[]),end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
     const note=[...new Set(detail)].join(" · ");
     return {action:a,title,note,cost,group:groupName,label,route,start,end,related,type,
         query:[title,note,label,groupName,...Array.from(related).map(fmt)].join(" ").toLowerCase()};
