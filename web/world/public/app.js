@@ -5,6 +5,7 @@ import {applyUpdate} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
 
 const $=id=>document.getElementById(id);
+const hotseat=Symbol("local hotseat");
 const el=(tag,cls,...children)=>{
     const item=document.createElement(tag);
     if (cls)item.className=cls;
@@ -73,8 +74,9 @@ function explain(title,...content){
     dialog(el("div","spread",el("h2","",title),button("×",closeDialog,"icon")),...content);
 }
 async function api(path,data,auth=key,blob=false){
+    const credentials=auth===hotseat?{"X-World-Hotseat":"1"}:auth?{Authorization:"Bearer "+auth}:{};
     const response=await fetch("/api/"+path,{method:data?"POST":"GET",cache:"no-store",
-        headers:{...(auth?{Authorization:"Bearer "+auth}:{}),...(data?{"Content-Type":"application/json"}:{})},
+        headers:{...credentials,...(data?{"Content-Type":"application/json"}:{})},
         body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(blob?120000:70000)});
     if(blob&&response.ok)return response.blob();
     const result=await response.json();
@@ -227,6 +229,19 @@ function newGame(l) {
     }
     const quick=el("input");quick.type="checkbox";
     const start=el("button","primary","Create table and invitations");
+    const together=el("input");together.type="checkbox";
+    const seatCount=label("Players",seats);
+    const assign=details("Assign nations",el("p","muted","The three Commonwealth treasuries share a player. The two-seat layout is a house arrangement."),mapping);
+    const intro=el("p","intro");
+    const updateMode=()=>{
+        const single=together.checked;
+        seatCount.hidden=assign.hidden=single;
+        start.textContent=single?"Play hotseat":"Create table and invitations";
+        intro.textContent=single?"You control all three alliances. The board switches sides for each decision.":
+            "Set the players and table rulings. Each player will receive a separate invitation.";
+    };
+    together.onchange=updateMode;
+    updateMode();
     const error=el("small","muted");
     const sections=Array.from(groups,([group,rows])=>group==="Map"?null:details(group,el("div","fields",...rows))).filter(Boolean);
     const choices=details("Other table choices",el("p","muted","These apply only to this game."),...sections);
@@ -234,8 +249,8 @@ function newGame(l) {
     const islands=details("Individual island assignments",el("div","fields",...islandRows));
     const [search,status]=rulingSearch([...groups.values()].flat().concat(islandRows),[islands,choices,...sections]);
     const form=el("form","",
-        label("Players",seats),
-        details("Assign nations",el("p","muted","The three Commonwealth treasuries share a player. The two-seat layout is a house arrangement."),mapping),
+        l.canHotseat?el("label","quickCombat",together,"Hotseat · Play all sides in one tab"):null,
+        seatCount,assign,
         el("div","rulingSearch",label("Table rulings",search),status),
         el("div","fields",...groups.get("Map")),
         islands,choices,
@@ -244,9 +259,16 @@ function newGame(l) {
         start,error);
     form.onsubmit=async ev=>{
         ev.preventDefault();start.disabled=true;error.textContent="Loading the full world…";
-        try{lobby=await api("start",{count,settings,seats:slots,quickCombat:quick.checked});showLobby();}catch(e){error.textContent=e.message;start.disabled=false;}
+        try{
+            const mode=together.checked?{hotseat:true,count:3}:{count,seats:slots};
+            lobby=await api("start",{...mode,settings,quickCombat:quick.checked});
+            if(lobby.config.hotseat){
+                storage("sessionStorage",adminKey(),null);
+                location.reload();
+            }else showLobby();
+        }catch(e){error.textContent=e.message;start.disabled=false;}
     };
-    empty($("welcomeBody"),...header("Host · "+info.room,"July 1936","Set the players and table rulings. Each player will receive a separate invitation."),form);
+    empty($("welcomeBody"),text("Host · "+info.room,"tag"),el("h1","","July 1936"),intro,form);
 }
 
 function showLobby(){
@@ -265,11 +287,12 @@ function showLobby(){
 }
 
 function resetLayout(){
-    const version=lobby.layoutVersion;
+    const version=info.hotseat?record.layout.version:lobby.layoutVersion;
     dialog(el("h2","","Reset the shared layout?"),
         el("p","","This restores automatic placement for every seat. Units stay in their tiles and the turn continues."),
         el("div","dialogActions",button("Cancel",closeDialog),button("Reset layout",async()=>{
-            await api("layout",{reset:true,version});
+            const layout=await api("layout",{reset:true,version});
+            if(info.hotseat)takeLayout(layout);
             closeDialog();
             notify("Automatic arrangement restored.");
         },"primary")));
@@ -312,11 +335,12 @@ async function saveCopy() {
         try {
             const data=await api("copy",{name:name.value.trim(),revision:Number(choices.value)});
             explain("Copy saved",el("p","","Open ",el("strong","",data.name),
-                " in the launcher to continue from #"+data.revision+". Send new invitations from that room."),
+                " in the launcher to continue from #"+data.revision+"."+(info.hotseat?"":" Send new invitations from that room.")),
                 el("p","muted","This table is still running."),button("Done",closeDialog,"primary"));
         } catch(e){error.textContent=e.message;save.disabled=false;}
     },"primary");
-    explain("Save a copy",el("p","","Copy this position or the start of a turn to another room. The original keeps running. Only the new room gets fresh links."),
+    explain("Save a copy",el("p","","Copy this position or the start of a turn to another room. The original keeps running."+
+        (info.hotseat?"":" Only the new room gets fresh links.")),
         el("div","saveFields",label("Position",choices),label("Room name",name)),error,
         el("div","dialogActions",button("Cancel",closeDialog),save));
 }
@@ -457,17 +481,18 @@ async function refresh(first=false,reply=null) {
     if(record && record.layout.version>data.layout.version)data.layout=record.layout;
     record=data;snap=data.snapshot;
     if(first||!previous)roster=data.players;
-    loginName=host?"Host":who(record.seat);
+    loginName=info.hotseat?"Hotseat":host?"Host":who(record.seat);
     board.update(snap,new Set(data.powers),data.layout,data.revision);
     if(first || !previous)board.active();
     const handoff=previous&&(previous.turn!==snap.turn || previous.date!==snap.date);
+    const responderChanged=info.hotseat && previous && previous.actor!==snap.actor;
     if (seatFilter) {
         seatFilter=seatFilter.filter(id=>snap.units[id]?.zone===selected);
         if (!seatFilter.length) seatFilter=null;
     }
-    if(first || handoff || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
+    if(first || handoff || responderChanged || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
         category="";payer="";query="";seatFilter=null;
-        if(first||handoff||snap.prompt||snap.terminal||previous?.phase!==snap.phase){selected=null;board.focus(null);}
+        if(first||handoff||responderChanged||snap.prompt||snap.terminal||previous?.phase!==snap.phase){selected=null;board.focus(null);}
         if(handoff && record.actingSeat===record.seat)board.active();
         if (record.actingSeat===record.seat || snap.prompt || first)tab=record.seat?"Orders":"Nations";
         if (snap.terminal)tab="Score";
@@ -475,8 +500,9 @@ async function refresh(first=false,reply=null) {
     }
     orders=record.offers.map(a=>describe(meta,snap,a));
     const focus=decisionZone();
-    if (focus && (first || snap.prompt!==previous?.prompt || snap.decisionBattle!==previous?.decisionBattle ||
+    if (focus && (first || responderChanged || snap.prompt!==previous?.prompt || snap.decisionBattle!==previous?.decisionBattle ||
         record.actingSeat!==wasCurrent)) board.center(focus);
+    else if(responderChanged && !handoff && !focus && !snap.terminal)board.active();
     render();
 }
 
@@ -691,7 +717,8 @@ function updateTab(next){
 function render() {
     board.emphasize(seatFilter);
     const mine=record.actingSeat===record.seat, yourTurn=mine&&!snap.terminal;
-    const title=snap.terminal?victoryLabel(snap.score.winner):(yourTurn?"Your move · ":"")+nationName(snap.turn);
+    const title=snap.terminal?victoryLabel(snap.score.winner):info.hotseat?"Hotseat · "+nationName(snap.actor):
+        (yourTurn?"Your move · ":"")+nationName(snap.turn);
     document.title=title+" · "+dateLabel(snap.date)+" · World";
     $("round").textContent="Round "+snap.round;$("date").textContent=dateLabel(snap.date);
     empty($("active"),marker(nationInk(snap.turn),"marker"),
@@ -703,6 +730,7 @@ function render() {
         b.setAttribute("aria-label",pretty(side)+" "+snap.score.totals[side]+" points");return b;
     }));
     $("people").textContent=loginName;
+    if(info.hotseat)$("people").title="Hotseat controls and table rulings";
     empty($("phases"),...Object.entries(phases).map(([id,title],i)=>{
         const item=el("div","phase"+(snap.phase===id?" now":""),el("i","",String(i+1)),
             text(title,"longTitle"),text(shortPhases[i],"shortTitle"));
@@ -712,7 +740,7 @@ function render() {
         decisions[snap.prompt]||pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
-    const status=snap.terminal?"Game over":(yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
+    const status=snap.terminal?"Game over":(info.hotseat?"Playing as":yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
     const instruction=snap.terminal?"Final scores are recorded.":snap.prompt?
         (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
@@ -743,7 +771,7 @@ function render() {
     const phaseAction=orders.find(o=>o.action.kind==="end_phase");
     const research=orders.filter(o=>o.action.kind==="economy_finish_research");
     const footer=$("phaseActions");
-    if (!record.seat)empty(footer,button("Manage invitations",async()=>{
+    if (host)empty(footer,button("Manage invitations",async()=>{
         lobby=await api("lobby");$("game").hidden=true;$("welcome").hidden=false;record=null;snap=null;showLobby();
     },"primary"));
     else if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
@@ -1637,17 +1665,28 @@ function controls(){
             e.preventDefault();find.focus();
         }
     });
-    $("people").onclick=()=>explain("Players",
-        ...roster.map(p=>el("div","stack",el("span","grow",who(p.id),small(Object.keys(record.config.seats)
-            .filter(k=>record.config.seats[k]===p.id).map(nationName).join(", "))),text(p.online?"Online":"Away","badge"))),
-        details("Table rulings",settingsView(record.config)),
-        !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
+    $("people").onclick=()=>{
+        const seats=roster.map(p=>{
+            const nations=Object.keys(record.config.seats).filter(k=>record.config.seats[k]===p.id);
+            const status=info.hotseat?(p.id===record.actingSeat?nationName(snap.actor)+" to act":""):p.online?"Online":"Away";
+            return el("div","stack",el("span","grow",who(p.id),small(nations.map(nationName).join(", "))),
+                status?text(status,"badge"):null);
+        });
+        const rules=details("Table rulings",settingsView(record.config));
+        if(info.hotseat)return explain("Hotseat",
+            el("p","","You play all three alliances. Control switches automatically for turns and responses."),
+            ...seats,rules,el("p","muted","Every order saves to the local room “"+info.room+"”."),
+            el("div","spread wrap",button("Save a copy",saveCopy),snap.terminal?null:button("Reset piece layout",resetLayout)));
+        explain("Players",...seats,rules,
+            !host?el("p","muted","This browser remembers your seat. If you lose access, the host can replace your invitation."):null);
+    };
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
         el("p","","Drag your pieces within their tile, or choose Position in Zone and tap a spot. Everyone sees the change, even during another turn. Use Auto-arrange to undo a placement. Only the host can reset the whole layout."),
         el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
-        el("p","","Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
+        el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
+            "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. "+
             (record.config.quickCombat?"The table also resolves forced combat steps. ":"")+
             "Log shows orders and results. Each accepted order is saved on the host’s computer."),
@@ -1664,6 +1703,11 @@ async function boot(){
     const invite=params.get("join");
     const hostToken=params.get("host");
     info=await api("info",null,"");
+    if(info.hotseat){
+        if(location.hash)history.replaceState(null,"",location.pathname);
+        key=hotseat;
+        return openSeat();
+    }
     if(hostToken && !info.hostAvailable) {
         history.replaceState(null,"",location.pathname);
         login("","Host controls are only available on the host computer.");return;

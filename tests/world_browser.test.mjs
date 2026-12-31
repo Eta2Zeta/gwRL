@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serve } from "../web/world/server.mjs";
+import { Engine } from "../web/world/engine.mjs";
 import { areasFor,arrangeForces } from "../web/world/public/placement.js";
 
 const enabled=process.env.GWRL_BROWSER_TEST==="1";
@@ -185,6 +186,127 @@ test("Review one unsent question offline, with the table choice kept out of the 
     assert.deepEqual(errors,[]);
 });
 
+test("Hotseat passes a decision to another side and back in the same tab",{
+    skip:!enabled,timeout:90000,
+},async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"hotseat-browser-"));
+    // Make both armies score a hit in West Poland, so each must take a loss.
+    const request=Engine.prototype.request;
+    const dice=t.mock.method(Engine.prototype,"request",function(command){
+        return request.call(this,command.op==="open"?{...command,seed:"19"}:command);
+    });
+    let app,browser,custom;
+    t.after(async()=>{
+        await browser?.close();await custom?.close();await app?.close();
+        rmSync(folder,{recursive:true,force:true});
+    });
+    try {app=await serve({folder,port:0,hotseat:true});}
+    finally {dice.mock.restore();}
+    const {chromium}=require("playwright");
+    browser=await chromium.launch({channel:process.env.GWRL_BROWSER_CHANNEL||undefined,headless:true,
+        timeout:18000,args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    const page=await browser.newPage({viewport:{width:1440,height:910}});
+    const errors=[],paths=new Set();
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>paths.add(new URL(r.url()).pathname));
+    page.setDefaultTimeout(10000);
+    const shot=async name=>{
+        if(process.env.GWRL_BROWSER_SHOTS)
+            await page.screenshot({path:join(process.env.GWRL_BROWSER_SHOTS,"hotseat-"+name+".png")});
+    };
+    const click=name=>page.getByRole("button",{name,exact:true}).click();
+    const actor=async (name,turn="Germany")=>{
+        await page.locator("#panelHeading .tag").filter({hasText:"Playing as · "+name}).waitFor();
+        assert.equal(await page.locator("#people").innerText(),"Hotseat");
+        assert.equal(await page.locator("#active strong").innerText(),turn);
+        assert(!/Waiting for|Manage invitations/.test(await page.locator("#phaseActions").innerText()));
+        assert.equal(page.context().pages().length,1);
+    };
+    const confirm=async order=>{
+        const revision=app.room.revision+1;
+        await order.click();
+        await page.locator("dialog .dialogActions button:last-child").click();
+        await page.waitForFunction(n=>document.querySelector("#ticker").textContent.includes("#"+n+" "),revision);
+    };
+    await page.goto(app.local);
+    await actor("Germany");
+    await shot("start");
+    await click("Hotseat");
+    const modal=page.locator("dialog");
+    assert.match(await modal.innerText(),/Axis[\s\S]*Comintern[\s\S]*Allies/);
+    await shot("controls");
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Filter orders").fill("pact");
+    await confirm(page.locator('[data-order="world_offer_pact"]').filter({hasText:"To USSR"}));
+    await actor("USSR");
+    await page.reload();
+    await actor("USSR");
+    await shot("response");
+    await confirm(page.locator('[data-order="world_accept_pact"]'));
+    await actor("Germany");
+    await page.setViewportSize({width:390,height:844});
+    await confirm(page.locator('[data-order="world_request_passage"]').filter({hasText:"Great Britain"}));
+    await actor("Great Britain");
+    await shot("phone");
+    await confirm(page.locator('[data-order="world_grant_passage"]'));
+    await actor("Germany");
+    assert.deepEqual(app.room.journal().map(row=>row.seat),[3,1,2,1]);
+    await click("Hotseat");await click("Save a copy");
+    await page.getByLabel("Room name").fill("practice");
+    await click("Save copy");
+    await page.getByRole("heading",{name:"Copy saved"}).waitFor();
+    assert(!/invitation/i.test(await modal.innerText()));
+    await click("Done");
+    await page.setViewportSize({width:1440,height:910});
+    const endPhase=()=>confirm(page.locator("#phaseActions button.primary"));
+    await endPhase();
+    await endPhase();
+    for(let i=0;i<3;i++){
+        await page.getByLabel("Filter orders").fill("West Poland");
+        await confirm(page.locator('[data-order="movement_route"]').filter({hasText:"Infantry → West Poland"}).first());
+    }
+    await endPhase();
+    await confirm(page.locator('[data-order="land_begin_battle"]').first());
+    // Both decisions have the same prompt and combat zone, but opposite sides.
+    await actor("Poland");
+    const casualty=page.locator('[data-order="land_take_casualty"]').first();
+    await casualty.waitFor();
+    await shot("defense");
+    await confirm(casualty);
+    await actor("Germany");
+    await casualty.waitFor();
+    await shot("return");
+    await confirm(casualty);
+    assert.deepEqual(app.room.journal().slice(0,2).map(row=>row.seat),[1,3]);
+    await page.setViewportSize({width:390,height:844});
+    for(let step=0;step<30 && app.room.position.snapshot.turn==="germany";step++){
+        const {snapshot,actingSeat}=app.room.state(0);
+        const end=page.locator("#phaseActions button.primary");
+        // Spain's recruitment and the starting placement can block End turn.
+        const required=app.room.state(actingSeat).offers.find(a=>!a.interrupt);
+        if(snapshot.actor==="spanish_nationalists")await actor("Spanish Nationalists");
+        await confirm(await end.count()?end:page.locator('[data-order="'+required.kind+'"]').first());
+    }
+    await actor("CCP","CCP");
+    assert.equal(app.room.state(0).actingSeat,2);
+    await shot("next-turn");
+    assert(!paths.has("/api/claim") && !paths.has("/api/lobby"));
+    // Custom table choices are available through the ordinary local host page.
+    custom=await serve({folder,name:"custom",port:0});
+    await page.goto(custom.adminURL);
+    const toggle=page.getByLabel("Hotseat · Play all sides in one tab");
+    await toggle.check();
+    assert(!await page.getByLabel("Players",{exact:true}).isVisible());
+    await page.getByLabel("Australian strategic rail",{exact:true}).selectOption("separate");
+    await page.getByLabel("Resolve forced combat steps automatically").check();
+    await click("Play hotseat");
+    await actor("Germany");
+    assert(custom.room.config.hotseat && custom.room.config.quickCombat);
+    assert.equal(custom.room.config.settings.australia,"separate");
+    assert.equal(custom.room.revision,1);
+    assert.deepEqual(errors,[]);
+});
+
 test("A local host and remote players can fight, reconnect and replace a seat",{
     skip:!enabled,timeout:150000,
 },async t=>{
@@ -272,6 +394,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const host=await open();
     await host.goto(app.adminURL);
     await host.waitForSelector("form");
+    assert.equal(await host.getByLabel("Hotseat · Play all sides in one tab").count(),0);
     await photo(host,"host");
     const railNote=host.locator("form .ruleNote").filter({hasText:"RCL-117"});
     await railNote.locator("summary").click();

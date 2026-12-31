@@ -26,6 +26,9 @@ const actionMeta = {
 const token = () => randomBytes(32).toString("base64url");
 const hash = value => createHash("sha256").update(value).digest();
 const seed = () => randomBytes(8).readBigUInt64BE().toString();
+// Only the loopback hotseat server can supply this capability. It cannot
+// be sent in an HTTP header or confused with a player or host token.
+export const HOTSEAT = Symbol("local hotseat");
 const pack = value => deflateSync(JSON.stringify(value), {level: 2});
 const unpack = data => JSON.parse(inflateSync(data));
 export class RoomError extends Error {
@@ -165,22 +168,25 @@ export class Room {
         catch (error) { this.db.exec("ROLLBACK"); throw error; }
     }
 
-    async start({count, settings = {}, seats, quickCombat=false}) {
+    async start({count, settings = {}, seats, quickCombat=false}, mode=null) {
         requireThat(!this.config, 409, "This save already contains a game.");
         requireThat(settings && !Array.isArray(settings) && typeof settings === "object" &&
             Object.keys(settings).length <= settingCount && Object.values(settings).every(v => typeof v==="string" && v.length < 60),
             400, "Invalid table settings.");
         requireThat(typeof quickCombat==="boolean",400,"Invalid combat preference.");
+        const hotseat=mode===HOTSEAT;
+        if(hotseat)requireThat(count===3 && seats===undefined,400,"Hotseat uses one seat per alliance.");
         const selected = assignments(count, seats);
         const worker = new Engine();
         try {
             const position = await worker.request({op:"open", settings, seats:selected, seed: seed()});
             const config = {seats: selected, count, settings: position.table, definition: position.definition, quickCombat};
+            if(hotseat)config.hotseat=true;
             const encoded = pack(await worker.request({op:"save"}));
             this.commit(() => {
                 this.db.prepare("INSERT INTO game VALUES (1,?,?,?,?)")
                     .run(JSON.stringify(config), encoded, 1, position.snapshot.key);
-                this.newInvites(count);
+                this.newSeats(config);
                 this.saveTurn(1,position.snapshot,encoded);
             });
             this.engine=worker;
@@ -196,7 +202,14 @@ export class Room {
         }
     }
 
-    newInvites(count) {
+    newSeats({count,hotseat,seats}) {
+        if(hotseat){
+            const add=this.db.prepare("INSERT INTO seats(id, name) VALUES (?,?)");
+            add.run(seats.germany,"Axis");
+            add.run(seats.ussr,"Comintern");
+            add.run(seats.great_britain,"Allies");
+            return;
+        }
         const add=this.db.prepare("INSERT INTO seats(id, invite) VALUES (?,?)");
         for (let i=1;i<=count;i++) add.run(i, token());
     }
@@ -220,14 +233,15 @@ export class Room {
         requireThat(version===this.layout.version,409,"The arrangement changed. Try again.");
         const points=reset?{}:{...this.layout.points};
         if(reset) {
-            requireThat(reset===true && seat===0,403,"Only the host can reset the layout.");
+            requireThat(reset===true && (seat===0 || seat===HOTSEAT),403,"Only the host can reset the layout.");
         } else {
-            requireThat(seat>0,403,"Use a player seat to arrange units.");
+            requireThat(seat!==0,403,"Use a player seat to arrange units.");
             const {snapshot}=this.position;
             requireThat(revision===this.revision,409,"The position changed. Try again.");
             requireThat(typeof unit==="string" && Object.hasOwn(snapshot.units,unit),400,"Choose a unit.");
             const u=snapshot.units[unit];
-            requireThat(this.config.seats[powerFor(snapshot,u.owner)]===seat,403,"This force belongs to another player.");
+            const owner=this.config.seats[powerFor(snapshot,u.owner)];
+            requireThat(owner && (seat===HOTSEAT || owner===seat),403,"This force belongs to another player.");
             requireThat(zone===u.zone,409,"The stack changed zones.");
             const stack=Array.from(stacksIn(snapshot,zone).values()).find(s=>s.ids.includes(unit));
             if(x===null && y===null) {
@@ -276,7 +290,7 @@ export class Room {
                     const layout=copy.db.prepare("INSERT INTO layouts VALUES(?,?,?)");
                     for (const row of this.db.prepare("SELECT * FROM layouts WHERE revision<=?").iterate(revision))
                         layout.run(row.revision,row.version,row.points);
-                    copy.newInvites(this.config.count);
+                    copy.newSeats(this.config);
                 });
                 copy.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
             } finally { await copy.close(); }
@@ -291,6 +305,7 @@ export class Room {
     }
 
     authenticate(secret) {
+        if(secret===HOTSEAT && this.config?.hotseat)return HOTSEAT;
         if (typeof secret !== "string" || secret.length !== 43) return null;
         const digest=hash(secret);
         if (timingSafeEqual(hash(this.hostKey), digest)) return 0;
@@ -301,7 +316,7 @@ export class Room {
     }
 
     claim({invite, name}) {
-        requireThat(this.config && typeof invite==="string" && invite.length===43, 403, "Invalid invitation.");
+        requireThat(this.config && !this.config.hotseat && typeof invite==="string" && invite.length===43, 403, "Invalid invitation.");
         requireThat(typeof name==="string" && name.trim().length>0 && name.length<=36 && !/[\u0000-\u001f\u007f]/u.test(name),
             400, "Enter a name of at most 36 characters.");
         const key=token();
@@ -314,6 +329,7 @@ export class Room {
     }
 
     rotate(id) {
+        requireThat(!this.config?.hotseat,403,"Hotseat has no invitations.");
         requireThat(Number.isInteger(id),400,"Unknown seat.");
         const result=this.db.prepare("UPDATE seats SET name=NULL, session=NULL, invite=? WHERE id=?").run(token(),id);
         requireThat(result.changes===1,400,"Unknown seat.");
@@ -324,7 +340,7 @@ export class Room {
 
     roster(admin=false) {
         return this.db.prepare("SELECT id,name,invite FROM seats ORDER BY id").all().map(row => ({
-            id: row.id, name: row.name, online: Date.now()-(this.present.get(row.id) || 0)<20000,
+            id: row.id, name: row.name, online: this.config?.hotseat || Date.now()-(this.present.get(row.id) || 0)<20000,
             ...(admin ? {invite:row.invite} : {}),
         }));
     }
@@ -339,13 +355,21 @@ export class Room {
         requireThat(this.position,409,"Game has not started.");
         if (this.cached.has(seat)) return this.cached.get(seat);
         const {snapshot} = this.position;
-        const offers = Array.from(this.offers.get(seat)||[], ([i,a])=>({index:i,...publicAction(a)}));
+        const together=seat===HOTSEAT;
+        requireThat(!together || this.config.hotseat,403,"This room uses player invitations.");
+        const actingSeat=snapshot.terminal?null:seatFor(snapshot,null,this.config.seats);
+        const menu=together && !snapshot.terminal?this.position.actions.entries():this.offers.get(seat)||[];
+        const offers = Array.from(menu, ([i,a])=>({index:i,...publicAction(a)}));
         const recent = this.db.prepare("SELECT entry FROM journal ORDER BY revision DESC LIMIT 65").all()
             .map(row=>JSON.parse(row.entry));
-        // Expose the state of play, never an engine save or another seat's menu.
-        const body={room:this.name,seat,revision:this.revision,players:this.roster(),config:this.config,
-            actingSeat:snapshot.terminal?null:seatFor(snapshot,null,this.config.seats),
-            powers:seat?Object.keys(snapshot.nations).filter(id=>this.config.seats[powerFor(snapshot,id)]===seat):[],
+        // In hotseat the client follows the current decision. The engine
+        // keeps the separate seats for consent, disputes and the journal.
+        const body={room:this.name,seat:together?actingSeat:seat,revision:this.revision,players:this.roster(),config:this.config,
+            actingSeat,
+            powers:seat?Object.keys(snapshot.nations).filter(id=>{
+                const owner=this.config.seats[powerFor(snapshot,id)];
+                return together?!!owner:owner===seat;
+            }):[],
             layout:this.layout,snapshot,offers,recent};
         this.cached.set(seat,body);
         return body;
@@ -355,6 +379,7 @@ export class Room {
         const view=this.state(seat);
         const from=this.previous;
         if(!from || from.revision!==revision || from.snapshot.key!==key)return view;
+        if(seat===HOTSEAT && (view.snapshot.terminal || seatFor(from.snapshot,null,this.config.seats)!==view.seat))return view;
         from.patch??=changes(from.snapshot,view.snapshot);
         const {config,snapshot,recent,...player}=view;
         // Never derive orders from a previous seat or a client-supplied list.
@@ -394,10 +419,13 @@ export class Room {
     }
 
     choice(auth,{revision,index,position}) {
-        const seat=this.authenticate(auth);
+        let seat=this.authenticate(auth);
         requireThat(seat,403,"Sign in with a player invitation.");
         requireThat(revision===this.revision && (position===undefined || position===this.position.snapshot.key),
             409,"The position has changed. Review the latest turn.");
+        // The engine numbers actions across all seats, including interrupts.
+        // Resolve the issuing seat from this revision, never from the client.
+        if(seat===HOTSEAT)seat=[...this.offers.keys()].find(id=>this.offers.get(id).has(index));
         const action=this.offers?.get(seat)?.get(index);
         requireThat(action,403,"No such action for this seat.");
         return {seat,action};

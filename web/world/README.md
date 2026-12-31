@@ -6,6 +6,26 @@ The host runs Node.js and the engine. No model or Python environment is needed.
 
 ## On this Mac
 
+### Play all sides in one tab
+
+Double-click [Play Hotseat.command](../../Play%20Hotseat.command). Press Return
+to start or resume the `hotseat` room. Type a new name for a separate game.
+Leave the launcher open while playing. Every order saves automatically.
+
+The header shows whose national turn it is. **Playing as** shows whose
+decision you’re making. If both armies score hits when Germany attacks West
+Poland, you choose a Polish loss and then a German one in the same tab.
+Other nations’ optional interruptions are in **Orders**. Open **Hotseat** to
+check the rulings, save a copy or reset piece positions.
+
+**Play Hotseat.command** starts new games with the default rulings and one
+seat per alliance. Anyone using the local board controls all three.
+To choose rulings before play, start a new room with **Host World.command**,
+decline the internet link and select
+**Hotseat · Play all sides in one tab**, then **Play hotseat**.
+
+### Play with invitations
+
 Double-click [Host World.command](../../Host%20World.command) in the repository
 and choose local or online. The launcher builds the engine if necessary, opens
 a private host page and keeps this room’s saves on your Mac.
@@ -55,8 +75,10 @@ cmake --build build --config Release --target world_engine --parallel 2
 node web/world/server.mjs --room world --open
 ```
 
-Add `--online` to use an installed `cloudflared`. Change the port with
-`--port 8342`. The board uses the host’s local
+For hotseat, use `node web/world/server.mjs --hotseat --open` after building.
+It defaults to room `hotseat` on port 8342 and stays local. For invitation
+games, add `--online` to use an installed `cloudflared`. Set a different
+port with `--port 8343`. The board uses the host’s local
 `game_content/maps/gw36map_full.png` or its WebP copy in `output/world`.
 The [tile outlines](../../docs/map_audits/full_world/implementation.md#tile-outlines)
 load when the host starts. In **Layers**, turn on **Tile outlines** to
@@ -138,10 +160,11 @@ open **Table rulings for A12** for the Danish Straits.
 Each order saves its dice and the position. The host automatically
 passes empty turns after a surrender, keeping any surviving nation
 on a shared turn in play. To recover an earlier turn or
-make a backup during play, use **Save a copy** in the host lobby. Choose
+make a backup during play, use **Save a copy** in **Hotseat** or the host lobby. Choose
 the current position or a turn start and give the copy a new room name.
-Opening that room restores the log and positions through that point. Send
-fresh invitations. The original game continues unchanged.
+Opening that room restores the log and positions through that point.
+Hotseat copies stay local. Multiplayer copies get fresh invitations.
+The original game continues unchanged.
 Use the same game source files when resuming. The browser submits a
 choice from the [engine’s menu](../../tools/world_engine.cpp). The
 [room](room.mjs) checks the seat and position, rolls on the host and
@@ -152,13 +175,15 @@ After building the executable, run
 Set `GWRL_LONG_GAME=1` to include a six-seat game through final scoring.
 For a full game with purchases, diplomacy, invasions, air and sea combat,
 run `GWRL_ACTIVE_GAME=1 node --max-old-space-size=320 --test tests/world_playthrough.test.mjs`.
-Set `GWRL_TEST_SEATS` to change the default of six players or
+Set `GWRL_TEST_HOTSEAT=1` for all three alliances on one local board.
+For invitation games, set `GWRL_TEST_SEATS` to change the default of six players or
 `GWRL_TEST_AUTOMATIC=1` to exercise automatic combat.
 Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
 choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
-`GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` for two browsers
-behind a temporary local HTTPS proxy. It never opens a public tunnel.
+`GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` to check
+single-tab handoffs and multiplayer through a temporary local HTTPS proxy.
+The test never opens a public tunnel.
 Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.
 The [China training campaign](../../studies/campaign/README.md) and its
 [viewer](../campaign_viewer/README.md) have separate launch commands.

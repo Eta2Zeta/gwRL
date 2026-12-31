@@ -1,6 +1,7 @@
 # gwRL
 
-`gwRL` is a C++20 engine for Global War 1936. [Host a human game](web/world/README.md)
+`gwRL` is a C++20 engine for Global War 1936. [Play all sides in one tab](web/world/README.md#play-all-sides-in-one-tab),
+[host a multiplayer game](web/world/README.md#play-with-invitations)
 on the world map or train on the 1936–1941 Japan–China campaign with the
 Python bindings. Training uses self-play. Each of the three
 alliances chooses its moves by a search guided by one network that all three

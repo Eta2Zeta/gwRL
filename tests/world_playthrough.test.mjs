@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Engine } from "../web/world/engine.mjs";
+import { HOTSEAT } from "../web/world/room.mjs";
 import { applyUpdate } from "../web/world/public/updates.js";
 import { areasFor,arrangeForces,allowedSpot } from "../web/world/public/placement.js";
 import { silhouettes } from "../web/world/public/silhouettes.js";
@@ -60,9 +61,10 @@ function choose(offers,played,units,random,required) {
     return choice;
 }
 
-const count=Number(process.env.GWRL_TEST_SEATS||6);
-const quickCombat=process.env.GWRL_TEST_AUTOMATIC==="1";
-test(count+" connected seats order production and combat through final scoring",{
+const hotseat=process.env.GWRL_TEST_HOTSEAT==="1";
+const count=hotseat?3:Number(process.env.GWRL_TEST_SEATS||6);
+const quickCombat=!hotseat && process.env.GWRL_TEST_AUTOMATIC==="1";
+test((hotseat?"Hotseat":count+" connected seats")+" · production and combat through final scoring",{
     skip:!process.env.GWRL_ACTIVE_GAME,timeout:3600000,
 },async t=>{
     const seed=Number(process.env.GWRL_TEST_SEED||103);
@@ -77,25 +79,28 @@ test(count+" connected seats order production and combat through final scoring",
     let value=seed;
     const random=()=>((value=(Math.imul(value,1664525)+1013904223)>>>0)/4294967296);
     const folder=mkdtempSync(join(tmpdir(),"world-play-"));
-    let app=await serve({folder,port:0});
+    const start=()=>serve({folder,port:0,hotseat});
+    let app=await start();
     t.after(async()=>{await app?.close();rmSync(folder,{force:true,recursive:true});});
     async function call(path,key,data) {
         const res=await fetch(app.local+"/api/"+path,{
             method:data?"POST":"GET",signal:AbortSignal.timeout(70000),
-            headers:{"Content-Type":"application/json",...(key?{Authorization:"Bearer "+key}:{})},
+            headers:{"Content-Type":"application/json",...(hotseat?{"X-World-Hotseat":"1"}:key?{Authorization:"Bearer "+key}:{})},
             body:data?JSON.stringify(data):undefined,
         });
         const body=await res.json();
         assert.equal(res.status,200,body?.error||path);
         return body;
     }
-    const settings=process.env.GWRL_TEST_RULINGS==="followups"?{
+    const settings=!hotseat && process.env.GWRL_TEST_RULINGS==="followups"?{
         naval_purpose:"committed",landing_screen:"separate",mixed_screen:"together",scramble_return:"battle",
         blocked_advance:"wait",delivered_upgrade:"expire",danish:"western",
     }:{};
-    const {players}=await call("start",app.room.hostKey,{count,quickCombat,settings});
     const keys=[null];
-    for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
+    if(!hotseat){
+        const {players}=await call("start",app.room.hostKey,{count,quickCombat,settings});
+        for(const p of players)keys.push((await call("claim",null,{name:"Seat "+p.id,invite:p.invite})).key);
+    }
     const meta=await call("meta",keys[1]);
     const areas=areasFor(meta);
     const wars=[["germany","great_britain"],["germany","france"],["japan","usa"],
@@ -104,7 +109,7 @@ test(count+" connected seats order production and combat through final scoring",
     const reopen=async()=>{
         const {snapshot,revision,actingSeat,layout}=app.room.state(0);
         await app.close();app=null;
-        app=await serve({folder,port:0});
+        app=await start();
         const after=await call("state",keys[actingSeat||1]);
         assert.equal(after.revision,revision);
         assert.equal(after.snapshot.key,snapshot.key);
@@ -112,7 +117,7 @@ test(count+" connected seats order production and combat through final scoring",
         assert.deepEqual(after.layout,layout);
         for(const [key,value] of Object.entries(settings))assert.equal(after.config.settings[key],value);
     };
-    let turn="",steps=0,turns=0,round=0,automatic=0;
+    let turn="",steps=0,turns=0,round=0,automatic=0,defenses=0;
     while(!app.room.position.snapshot.terminal){
         const {snapshot:s,revision,actingSeat}=app.room.state(0);
         if(s.round!==round) {
@@ -149,7 +154,12 @@ test(count+" connected seats order production and combat through final scoring",
                 a.nation===who && a.params.target===target);
             assert(action,who+" could not declare war on "+target);
         }
-        const view=steps===1||revision%75===0?await call("state",keys[seat]):app.room.state(seat);
+        const view=steps===1||revision%75===0?await call("state",keys[seat]):app.room.state(hotseat?HOTSEAT:seat);
+        if(hotseat){
+            assert.equal(view.seat,actingSeat);
+            if(action)assert(view.offers.some(a=>a.index===action.index));
+            if(s.decisionBattle && view.seat!==app.room.config.seats[s.turn])defenses++;
+        }
         const {offers}=view;
         assert.equal(view.revision,revision);
         assert(offers.length,turn+" needs "+s.actor+" for "+s.prompt);
@@ -174,7 +184,11 @@ test(count+" connected seats order production and combat through final scoring",
         automatic+=result.automatic||0;
         assert.equal(result.revision,revision+(result.completed??1)+(result.automatic||0));
         const updated=applyUpdate(view,result.update);
-        assert(updated && result.update.patch);
+        if(hotseat){
+            assert.equal(updated.actingSeat,app.room.state(0).actingSeat);
+            if(!updated.snapshot.terminal)assert.equal(updated.seat,updated.actingSeat);
+            assert.equal(updated.recent[0].seat,seat);
+        }else assert(updated && result.update.patch);
         assert.equal(updated.revision,result.revision);
         assert.deepEqual(updated.snapshot,app.room.position.snapshot);
         assert.deepEqual(updated.layout,app.room.layout);
@@ -192,6 +206,7 @@ test(count+" connected seats order production and combat through final scoring",
     }
     await reopen();
     const final=app.room.state(0);
+    if(hotseat)assert(defenses>0,"Hotseat did not hand a battle to a defender");
     assert.equal(seats.size,count);
     if(!quickCombat)assert.equal(automatic,0);
     assert.equal(final.actingSeat,null);

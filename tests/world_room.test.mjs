@@ -146,11 +146,84 @@ test("Only a local host can branch a game, with a separate history and fresh key
     assert.equal(room.revision,handoff.revision+1);
 });
 
+test("Hotseat follows the decision, keeps separate seats and resumes locally",options,async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-hotseat-"));
+    const start=opts=>serve({folder,port:0,...opts});
+    let app=await start({hotseat:true});
+    t.after(async()=>{await app?.close();rmSync(folder,{force:true,recursive:true});});
+    const headers={"X-World-Hotseat":"1"};
+    const request=async(path,data)=>{
+        const result=await call(app.local,"/api/"+path,null,data,headers);
+        assert.equal(result.status,200,result.data.error||path);
+        return result.data;
+    };
+    assert.equal(app.adminURL,app.local+"/");
+    assert.equal((await request("info")).hotseat,true);
+    assert.equal((await call(app.local,"/api/state")).status,401);
+    for(const extra of [{"X-Forwarded-For":"127.0.0.1"},{Forwarded:"for=localhost"},{Origin:"https://example.org"}])
+        assert.equal((await call(app.local,"/api/state",null,null,{...headers,...extra})).status,403);
+    assert.equal((await call(app.local,"/api/rotate",null,{id:1},headers)).status,403);
+    assert.equal((await call(app.local,"/api/claim",null,{invite:"a".repeat(43),name:"One"})).status,403);
+    let view=await request("state");
+    assert.deepEqual(view.snapshot.world.player_seats,distribution(3));
+    assert.deepEqual(view.players.map(p=>p.name),["Axis","Comintern","Allies"]);
+    assert(!view.players.some(p=>"invite" in p));
+    assert.equal(view.snapshot.actor,"germany");
+    assert.equal(view.seat,1);
+    assert.equal(view.offers.length,app.room.position.actions.length);
+    assert(!app.room.state(0).offers.length);
+    const command=(kind,nation)=>{
+        const a=view.offers.find(a=>a.kind===kind && a.nation===nation);
+        assert(a,kind+" for "+nation);
+        return {index:a.index,position:view.snapshot.key,revision:view.revision};
+    };
+    const french=Object.entries(view.snapshot.units).find(([,u])=>u.zone==="land_fra_paris");
+    const point={unit:french[0],zone:french[1].zone,x:2570,y:1655,revision:view.revision,version:0};
+    assert.deepEqual((await request("layout",point)).points[point.unit],[2570,1655]);
+    const offer=command("world_offer_pact","japan");
+    const result=await request("order",offer);
+    view=applyUpdate(view,result.update);
+    assert.equal(view.seat,2);
+    assert.equal(view.actingSeat,2);
+    assert.equal(view.snapshot.turn,"germany");
+    assert.equal(view.snapshot.actor,"ussr");
+    assert.deepEqual(view.recent.map(r=>r.seat),[1]);
+    assert.equal((await call(app.local,"/api/order",null,offer,headers)).status,409);
+    const revision=view.revision;
+    await request("copy",{name:"pact",revision});
+    await app.close();app=null;
+    await assert.rejects(start({hotseat:true,tunnel:true}),{status:400});
+    await assert.rejects(start({name:"pact",publicOrigin:"https://board.example"}),{status:400});
+    app=await start({name:"pact"});
+    const copy=await request("state");
+    assert.deepEqual(copy,{...view,room:"pact"});
+    view=copy;
+    const accept=command("world_accept_pact","ussr");
+    await request("preview",accept);
+    assert.equal(app.room.revision,revision);
+    view=applyUpdate(view,(await request("order",accept)).update);
+    assert.equal(view.seat,1);
+    assert.equal(view.snapshot.actor,"germany");
+    assert.deepEqual(view.recent.map(r=>r.seat),[2,1]);
+    assert.deepEqual((await request("layout",{reset:true,version:1})).points,{});
+    await app.close();app=await start({hotseat:true});
+    assert.deepEqual(await request("state"),{...copy,room:"hotseat"});
+    await app.close();app=await start({name:"friends"});
+    await app.room.start({count:3,hotseat:true});
+    assert.equal((await call(app.local,"/api/state",null,null,headers)).status,401);
+    assert(app.room.lobby().players.every(p=>p.invite));
+    await app.close();app=null;
+    await assert.rejects(start({name:"friends",hotseat:true}),{status:409});
+});
+
 test("Only player invitations reach the public origin and a seat is claimed once",options,async t=>{
     const folder=mkdtempSync(join(tmpdir(),"world-http-"));
     const app=await serve({port:0,folder,publicOrigin:"https://board.example"});
     t.after(async()=>{await app.close();rmSync(folder,{force:true,recursive:true});});
     const {local}=app, admin=app.adminURL.split("=")[1];
+    assert.equal((await call(local,"/api/start",admin,{count:3,hotseat:true})).status,400);
+    assert.equal((await call(local,"/api/lobby",admin)).data.canHotseat,false);
+    assert.equal((await call(local,"/api/state",null,null,{"X-World-Hotseat":"1"})).status,401);
     const playerRoute={Host:"board.example",Origin:"https://board.example"};
     assert.equal((await call(local,"/api/info",null,null,playerRoute)).data.hostAvailable,false);
     assert.equal((await call(local,"/api/info")).data.hostAvailable,true);

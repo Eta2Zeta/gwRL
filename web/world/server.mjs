@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { spawn } from "node:child_process";
 import { parseArgs } from "node:util";
-import { Room, RoomError } from "./room.mjs";
+import { HOTSEAT, Room, RoomError } from "./room.mjs";
 import { outlines, symbols } from "./geometry.mjs";
 import { root, scenario, setup, engineFile } from "./engine.mjs";
 
@@ -160,20 +160,31 @@ async function probeTunnel(address,options) {
     return fetch(address,options);
 }
 
-export async function serve({folder=defaultFolder,name="world",port=8341,publicOrigin="",tunnel=false,
+export async function serve({folder=defaultFolder,hotseat=false,name=hotseat?"hotseat":"world",
+    port=hotseat?8342:8341,publicOrigin="",tunnel=false,
     connector="cloudflared",probeLink=probeTunnel,announcementTimeoutMs=60000}={}) {
     if (!engineFile) throw new Error("Build world_engine before starting a room.");
     if (tunnel && publicOrigin) throw new RoomError(400,"Choose one public address.");
+    const localOnly=!tunnel && !publicOrigin;
+    const requireLocal=()=>{if(!localOnly)throw new RoomError(400,"Hotseat is local only.");};
+    if(hotseat)requireLocal();
     let external=publicOrigin?namedOrigin(publicOrigin):"";
     let network=tunnel?"starting":external?"online":"local";
     const room=new Room(folder,name);
-    try { await room.init(); } catch (error) { await room.close(); throw error; }
+    try {
+        await room.init();
+        if(room.config?.hotseat)requireLocal();
+        if(hotseat && room.config && !room.config.hotseat)
+            throw new RoomError(409,"This room uses player invitations. Choose a different hotseat name.");
+        if(hotseat && !room.config)await room.start({count:3},HOTSEAT);
+        hotseat=!!room.config?.hotseat;
+    } catch (error) { await room.close(); throw error; }
     const board = ["output/world/board.webp","game_content/maps/gw36map_full.png"]
         .map(p=>join(root,p)).find(existsSync);
     const maps=publicMetadata();
     maps.board=Boolean(board);
     let local="",tunnelProcess,announced="",health,stopping=false;
-    const invitations=data=>({...data,external,local,network});
+    const invitations=data=>({...data,external,local,network,canHotseat:localOnly});
     const limits=new Map(),waiting=new Set();
     let epoch=0;
     const changed=()=>{epoch++;for (const wake of [...waiting]) wake();};
@@ -188,6 +199,7 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
         if (!trusted && !probe && (!external || "https://"+host!==external)) fail(421,"Unexpected host.");
         const remote=!trusted || req.headers["x-forwarded-for"]!==undefined || req.headers["cf-ray"]!==undefined ||
             req.headers["x-forwarded-host"]!==undefined || req.headers["forwarded"]!==undefined;
+        if(hotseat && remote)fail(403,"Hotseat is local only.");
         if (!allowedMethods.has(req.method)) fail(405,"Method not allowed.");
         if (origin && origin!==(trusted?"http://"+host:external)) fail(403,"Invalid origin.");
         if (req.headers["sec-fetch-site"]==="cross-site" && (req.method!=="GET" || req.url.startsWith("/api/")))
@@ -201,7 +213,7 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
         }
         if (probe) return reply({health});
-        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote});
+        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote,hotseat});
         if (path==="/api/claim" && !get) {
             const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
             const params=await body(req);
@@ -220,7 +232,9 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
                 throw error;
             }
         }
-        const credential=auth(req);
+        // Only an explicitly local table accepts this same-origin request.
+        // Multiplayer authentication never treats a request as multiple seats.
+        const credential=hotseat && req.headers["x-world-hotseat"]==="1"?HOTSEAT:auth(req);
         const seat=room.authenticate(credential);
         if (seat===null || (seat===0 && remote)) fail(401,"Open your invitation from the host.");
         if (get && path==="/api/meta") return reply(maps);
@@ -280,7 +294,13 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             changed();
             return reply(result);
         }
-        if (seat!==0) fail(403,"Only the local host can manage the room.");
+        if (seat!==0 && seat!==HOTSEAT) fail(403,"Only the local host can manage the room.");
+        if (get && path==="/api/saves") return reply(room.saves());
+        if (!get && path==="/api/copy") {
+            const params=await body(req);
+            return reply(await room.exclusive(()=>room.copy(params)));
+        }
+        if (hotseat) fail(403,"Hotseat does not use invitations.");
         if (get && path==="/api/lobby") return reply(invitations(room.lobby()));
         if (!get && path==="/api/reconnect") {
             await body(req);
@@ -288,14 +308,15 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
             connect();
             return reply(invitations(room.lobby()));
         }
-        if (get && path==="/api/saves") return reply(room.saves());
-        if (!get && path==="/api/copy") {
-            const params=await body(req);
-            return reply(await room.exclusive(()=>room.copy(params)));
-        }
         if (!get && path==="/api/start") {
             const params=await body(req);
-            const result=await room.exclusive(()=>room.start(params));
+            const together=params.hotseat===true;
+            if(together)requireLocal();
+            const result=await room.exclusive(async()=>{
+                const created=await room.start(params,together?HOTSEAT:null);
+                hotseat=together;
+                return created;
+            });
             changed();
             return reply(invitations(result));
         }
@@ -382,7 +403,7 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
         child.once("exit",unavailable);
     }
     if(tunnel)connect();
-    return {server,room,local,adminURL:local+"/#host="+room.hostKey,close:async()=>{
+    return {server,room,local,adminURL:hotseat?local+"/":local+"/#host="+room.hostKey,close:async()=>{
         stopping=true;
         tunnelProcess?.kill();
         for (const wake of [...waiting]) wake();
@@ -393,11 +414,12 @@ export async function serve({folder=defaultFolder,name="world",port=8341,publicO
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
-    const {values}=parseArgs({options:{room:{type:"string",default:"world"},port:{type:"string",default:"8341"},
+    const {values}=parseArgs({options:{room:{type:"string"},port:{type:"string"},hotseat:{type:"boolean"},
         origin:{type:"string"},online:{type:"boolean"},open:{type:"boolean"}}});
     if (values.online && values.origin) throw new Error("Choose --online or --origin.");
-    const app=await serve({name:values.room,port:Number(values.port),publicOrigin:values.origin,tunnel:values.online});
-    console.log("Local host controls (private)",app.adminURL);
+    const app=await serve({name:values.room,hotseat:values.hotseat,port:values.port===undefined?undefined:Number(values.port),
+        publicOrigin:values.origin,tunnel:values.online});
+    console.log(app.room.config?.hotseat?"Play all sides locally":"Local host controls (private)",app.adminURL);
     if (values.open && process.platform==="darwin") spawn("open",[app.adminURL],{stdio:"ignore"});
     let stopping=false;
     const stop=async()=>{if(stopping)return;stopping=true;await app.close();};
