@@ -117,9 +117,7 @@ V snapshot(const Engine& e) {
                 entry["full"]=num(ceiling(s,id));
             if (s.clock.phase==Phase::Production && !s.politics.surrendered.contains(n) &&
                 (n==s.currentNation() || controlledBy(s,n,s.currentNation()))) {
-                const bool finished=t.turnFlags.value(mark::economy_research_finished);
-                const int count=t.turnFlags.value(mark::economy_research_capacity)-t.turnFlags.value(mark::economy_research_used);
-                entry["research"]=num(finished?0:std::max(0,count));
+                entry["research"]=num(researchRolls(s,n));
             }
         }
         if (s.politics.capitals.contains(n)) entry["capital"]=zoneName(s,s.politics.capitals.at(n));

@@ -10,7 +10,7 @@ import { applyUpdate } from "../web/world/public/updates.js";
 import { serve } from "../web/world/server.mjs";
 import { Room, distribution } from "../web/world/room.mjs";
 import { outcomes } from "../web/world/history.mjs";
-import { describe } from "../web/world/public/orders.js";
+import { describe, summarize } from "../web/world/public/orders.js";
 import { Engine,seatFor,setup } from "../web/world/engine.mjs";
 
 const options={timeout:90000};
@@ -351,7 +351,17 @@ test("Only player invitations reach the public origin and a seat is claimed once
         assert(!JSON.stringify(view.data).includes(privateValue));
     const otherView=await call(local,"/api/state",other.data.key,null,playerRoute);
     assert(otherView.data.offers.every(o=>o.interrupt && ["ccp","ussr"].includes(o.nation)));
-    const research=view.data.offers.find(o=>o.kind==="economy_research");
+    const technologies=view.data.offers.filter(o=>o.kind==="economy_research");
+    assert.equal(view.data.snapshot.nations.germany.research,3);
+    assert.equal(technologies.length,16);
+    assert.equal(new Set(technologies.map(o=>o.params.technology)).size,technologies.length);
+    for(const choice of technologies){
+        assert.deepEqual(Object.keys(choice.params),["technology"]);
+        const order=describe(meta,view.data.snapshot,choice);
+        assert.equal(order.related.size,0);
+        assert.deepEqual(order.route,[]);
+    }
+    const research=technologies[0];
     const order={revision:view.data.revision,index:research.index,position:view.data.snapshot.key};
     assert.equal((await call(local,"/api/order",first,{...order,position:"old"},playerRoute)).status,409);
     assert.equal((await call(local,"/api/order",other.data.key,order,playerRoute)).status,403);
@@ -396,6 +406,12 @@ test("Only player invitations reach the public origin and a seat is claimed once
     const journal=(await call(local,"/api/journal",first)).data;
     assert.equal(journal.length,1);
     assert.deepEqual(journal[0].events[0],die);
+    assert.equal(own.snapshot.nations.germany.research,2);
+    assert.equal(own.offers.filter(a=>a.kind==="economy_research").length,15);
+    const legacy={...research,params:{...research.params,facility:"setup_germany_land_ger_bavaria_major_factory_1"}};
+    const old={...journal[0],action:legacy,caption:"Germany · Advanced Artillery · Bavaria · stage 1"};
+    assert.equal(summarize(meta,own.snapshot,old),journal[0].caption);
+    assert.equal(describe(meta,view.data.snapshot,legacy).related.size,0);
     const replacement=await call(local,"/api/rotate",admin,{id:1});
     assert.equal(replacement.status,200);
     assert.equal((await call(local,"/api/state",first)).status,401);

@@ -304,7 +304,112 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     assert(custom.room.config.hotseat && custom.room.config.quickCombat);
     assert.equal(custom.room.config.settings.australia,"separate");
     assert.equal(custom.room.revision,1);
+    // The same small screen can select several different technologies.
+    const tech=name=>page.locator(".technologyChoice").filter({hasText:name});
+    const selected=page.locator('.technologyChoice[aria-pressed="true"]');
+    assert.equal(await page.locator(".technologyChoice").count(),16);
+    await tech("Radar").click();
+    await click("Clear");
+    assert.equal(await selected.count(),0);
+    const filter=page.getByLabel("Filter orders");
+    await filter.fill("radar");
+    await tech("Radar").press("Space");
+    await filter.fill("artillery");
+    await tech("Advanced Artillery").click();
+    await filter.fill("");
+    await tech("Improved Logistics").click();
+    assert.equal(await selected.count(),3);
+    assert(await tech("Jet Fighters").isDisabled());
+    await tech("Improved Logistics").click();
+    await tech("Jet Fighters").click();
+    assert.equal(custom.room.revision,1,"Selecting technologies spent a roll");
+    await click("About Jet Fighters");
+    assert.match(await modal.innerText(),/intercept/i);
+    await click("Done");
+    assert.equal(await selected.count(),3);
+    await shot("research-choices");
+    await click("Roll 3 dice");
+    await page.getByRole("heading",{name:"Research results"}).waitFor();
+    const rolls=custom.room.journal().reverse();
+    assert.deepEqual(rolls.map(r=>r.action.params.technology),["radar","advanced_artillery","jet_fighters"]);
+    assert.equal(await modal.locator(".researchResult").count(),3);
+    assert.deepEqual(await modal.locator(".dice").allTextContents(),rolls.map(r=>String(r.events[0].values[0])));
+    assert(await modal.evaluate(d=>d.scrollWidth<=d.clientWidth));
+    await shot("research-results");
+    await click("Done");
+    assert.equal(custom.room.revision,4);
+    assert.equal(custom.room.position.snapshot.nations.germany.cash,20);
+    assert.equal(custom.room.position.snapshot.phase,"production");
+    assert.equal(await page.locator(".technologyChoice").count(),0);
+    await page.reload();await actor("Germany");
+    await page.getByRole("button",{name:"End phase",exact:true}).waitFor();
+    await click("Log");
+    assert.doesNotMatch(await page.locator("#pane").innerText(),/Bavaria|Berlin|Western Germany|factory/i);
     assert.deepEqual(errors,[]);
+});
+
+test("An interrupt between research dice preserves the first result and stops the rest",{
+    skip:!enabled,timeout:70000,
+},async t=>{
+    const folder=mkdtempSync(join(tmpdir(),"world-research-"));
+    const app=await serve({folder,port:0});
+    let browser;
+    t.after(async()=>{
+        await browser?.close();await app.close();
+        rmSync(folder,{recursive:true,force:true});
+    });
+    const {room}=app;
+    const {players}=await room.start({count:3,settings:{research:"low"}});
+    const {key}=room.claim({name:"Comintern",invite:players[1].invite});
+    browser=await require("playwright").chromium.launch({
+        channel:process.env.GWRL_BROWSER_CHANNEL||undefined,headless:true,timeout:18000,
+        args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    const p=await browser.newPage({viewport:{width:800,height:1000}});
+    p.setDefaultTimeout(11000);
+    const click=name=>p.getByRole("button",{name,exact:true}).click();
+    const tech=name=>p.locator(".technologyChoice").filter({hasText:name});
+    await p.goto(app.local+"/#join="+players[0].invite);
+    await p.getByLabel("Player name").fill("Axis");
+    await click("Join table");
+    await tech("Radar").click();
+    await tech("Heavy Armor").click();
+    await tech("Jet Fighters").click();
+    const count=p.locator('.technologyChoice[aria-pressed="true"]');
+    assert.equal(await count.count(),3);
+    assert.match(await tech("Radar").innerText(),/7 or less/);
+    let sent=0;
+    await p.route("**/api/order",async route=>{
+        if(++sent===2){
+            const {revision,offers}=room.state(2);
+            const reply=offers.find(a=>a.kind==="world_offer_pact" && a.nation==="ussr");
+            await room.exclusive(()=>room.select(key,{revision,index:reply.index}));
+        }
+        await route.continue();
+    });
+    await click("Roll 3 dice");
+    await p.getByRole("heading",{name:"Research results"}).waitFor();
+    assert.equal(sent,2);
+    assert.equal(room.revision,3);
+    assert.equal(await p.locator(".researchResult").count(),1);
+    assert.match(await p.locator("dialog").innerText(),/Radar[\s\S]*7 or less[\s\S]*position has changed/i);
+    assert.deepEqual(room.journal().map(r=>r.action.kind),["world_offer_pact","economy_research"]);
+    await click("Done");
+    await p.locator('[data-order="world_accept_pact"]').click();
+    await p.locator("dialog .dialogActions button:last-child").click();
+    await p.getByText("2 research rolls left",{exact:true}).waitFor();
+    assert.equal(await count.count(),0);
+    assert.equal(await tech("Radar").count(),0);
+    await tech("Heavy Armor").click();
+    await p.getByLabel("Filter orders").fill("Infantry");
+    await p.locator('[data-order="economy_purchase"]').filter({hasText:/^Infantry3 IPP/}).first().click();
+    await p.locator("dialog .dialogActions button:last-child").click();
+    await p.locator("#turnNotice").filter({hasText:"17 IPP"}).waitFor();
+    await p.getByLabel("Filter orders").fill("");
+    assert.equal(await tech("Heavy Armor").getAttribute("aria-pressed"),"true");
+    await click("Roll 1 die");
+    await p.getByRole("heading",{name:"Research results"}).waitFor();
+    assert.equal(room.journal()[0].events[0].technology,"heavy_armor");
+    assert.equal(room.state(1).snapshot.nations.germany.research,1);
 });
 
 test("A local host and remote players can fight, reconnect and replace a seat",{
@@ -610,18 +715,30 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         await b.keyboard.press("Escape");
     }
     await click(b,"Orders");
-    await order(a,"Advanced Artillery").click();
+    assert.equal(await a.locator(".technologyChoice").count(),16);
+    assert.equal(await b.locator(".technologyChoice").count(),0);
+    assert.equal(await a.locator(".technologyChoice").filter({hasText:"Advanced Artillery"}).count(),1);
+    await click(a,"About Advanced Artillery");
     assert.match(await a.locator("#dialog").innerText(),/attrition/);
+    assert.doesNotMatch(await a.locator("#dialog").innerText(),/Bavaria|Berlin|Western Germany|factory/i);
     await photo(a,"research");
-    await click(a,"Cancel");
+    await click(a,"Done");
     await click(b,"How to play");await click(b,"Technology, units and facilities");
     await b.getByLabel("Search reference").fill("armour");
-    await confirm(a,order(a,"Advanced Artillery"));
+    await order(a,"Advanced Artillery").click();
+    await click(a,"Roll 1 die");
+    await a.getByRole("heading",{name:"Research results"}).waitFor();
+    await click(a,"Done");
     await revision(b,2);
     assert.equal(await b.getByLabel("Search reference").inputValue(),"armour");
     await b.locator("dialog .icon").click();
     await b.locator("dialog").waitFor({state:"hidden"});
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
+    assert.equal(await a.locator(".technologyChoice").count(),15);
+    assert.equal(await a.locator(".technologyChoice").filter({hasText:"Advanced Artillery"}).count(),0);
+    await click(a,"Skip research");
+    assert.match(await a.locator("dialog").innerText(),/give up 2 unused research rolls/);
+    await click(a,"Cancel");
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
     const canvas=a.locator("#board");

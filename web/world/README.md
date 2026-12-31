@@ -116,6 +116,15 @@ connections, units and facilities. **Trace supply** draws a path for the
 chosen nation. Select a numbered stop to follow it. The **Orders** panel
 lists unfinished tasks when you cannot end the phase.
 
+**Research.** Germany starts with three rolls (Germany setup p8, RB §8.2
+p45). In **Orders**, select three different technologies and press
+**Roll 3 dice**, or roll fewer and choose the rest later in Production.
+Use **i** to see a technology’s benefits. **Clear** cancels selections.
+**Skip research** gives up the remaining rolls after confirmation.
+Each roll saves separately.
+The [research rules](../../docs/engine/economy.md#6-research) explain how
+the game counts rolls and keeps factories available for movement.
+
 Select a unit stack to see its orders. Select a green destination to review a move or compare
 routes. The map wraps east to west. Hover over an order to preview
 its route. Select it to see details, then confirm. Before an attack,

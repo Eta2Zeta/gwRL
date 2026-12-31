@@ -158,8 +158,12 @@ export function quantityLimit(state,a,pieces) {
     return Math.max(1,Math.min(64,pieces,a.capacity??64));
 }
 
+export const researchOrder=a=>a.kind==="economy_research" || a.kind==="world_research";
+
 export function describe(meta,state,action) {
-    const a=action,p=a.params,k=a.kind;
+    // A saved order from an earlier room may include a factory. Research
+    // has no map endpoint, even when reading that older journal.
+    const a=action,p=researchOrder(a)?{technology:a.params.technology}:a.params,k=a.kind;
     const fmt=v=>objectNames(meta,state,v);
     const trace=p.path || p.request?.path;
     const path=Array.isArray(trace)?trace.filter(id=>meta.zones[id]):[];
@@ -247,12 +251,12 @@ export function describe(meta,state,action) {
     }else if(k==="world_brigade"){
         title=a.nation==="germany"?"Place the Blue Division":"Place the International Brigade";
         detail.push("Infantry in "+fmt(p.zone));
-    }else if(k==="economy_research"||k==="world_research"){
+    }else if(researchOrder(a)){
         title=what(meta,p.technology);
         const level=state.nations[a.nation]?.technology[p.technology]||0;
         const target=meta.tech[p.technology]?.thresholds[level];
-        detail.push((fac?zoneName(meta,fac.zone):"Bonus roll")+" · stage "+(level+1));
-        if(target)cost=(state.highResearch?"≥ ":"≤ ")+target+" / 12";
+        detail.push("Stage "+["I","II","III","IV"][level]);
+        if(target)cost=target+(state.highResearch?"+":" or less");
     }else if(["air_choose_casualty","land_take_casualty","naval_take_casualty","naval_shore_casualty","world_raid_casualty"].includes(k)){
         const damaged=subject?.hitsLeft>1;
         title=(damaged?"Damage ":p.targeted?"Target ":"Lose ")+what(meta,type);
@@ -497,6 +501,11 @@ export function describe(meta,state,action) {
 }
 
 export function summarize(meta,state,entry){
+    if(researchOrder(entry.action)){
+        const die=entry.events?.find(r=>r.technology);
+        return power(meta,entry.action.nation)+" · "+what(meta,entry.action.params.technology)+
+            (die?" · Stage "+die.stage:"");
+    }
     if(entry.caption)return entry.caption;
     const a=entry.action;
     const {label,title,note}=describe(meta,state,a);

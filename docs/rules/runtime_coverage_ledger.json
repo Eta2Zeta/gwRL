@@ -8,10 +8,10 @@
     "src/campaign_runtime.cpp": "271deaa852a5b47554855465b750f7e58e32a2b6473fb7a1cfd975780e42d44e",
     "src/campaign_setup.cpp": "1a7db3e6958d657e4bed2a39dd765b782a76e4c26fadc721f188b9cbe9fd3502",
     "src/catalog.cpp": "5f32645322ce60b8e8d7b1fa7cc03148a52ad6300ecf928a0356044185a4009d",
-    "src/economy.cpp": "59bcd286651590c776fcf3761109362c4b20984a45d4449e51c6d0e229607a43",
+    "src/economy.cpp": "7fc3228c783c7ee1b0b1e761bc8eeb155cb6ce93644a7e414e39d6e05fa01d99",
     "src/economy_lendlease.cpp": "de8f685e94938b1fc1c7ae6ac597b080db7c8551bcc5fb2fdc6a96810fc6fc04",
     "src/land_combat.cpp": "46e946191e82eae5852bffc562da69d2c2d3d6b59f47254e3e302fd33bf1f8d3",
-    "src/movement.cpp": "10254213aca3e35d73f8f32bdc42a0697de34986040c763806e960639bae820d",
+    "src/movement.cpp": "c910eec52bbf0e7225f21f97e81c55dd13398e9d2a4e9701b3e6f21655238f8a",
     "src/naval_combat.cpp": "3264285d63940f520e83af01b4cb5c301c5fac27d70c0dfe6695434acb56e74d",
     "src/naval_movement.cpp": "328ed4051d77d1cd29a10a957ffc48f4fea08676f8a065764ed3d7971f6ebf70",
     "src/naval_operations.cpp": "864464f23e1519062ed35f18aed1249861e2c80b26a016b7faa05bb2e4580129",
@@ -738,7 +738,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 229
+          "line": 224
         }
       ],
       "fixtures": [
@@ -2076,12 +2076,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 541
+          "line": 544
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1128
+          "line": 1133
         }
       ],
       "fixtures": [
@@ -2135,12 +2135,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "beginEconomyTurn",
-          "line": 541
+          "line": 544
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::applyChance",
-          "line": 1128
+          "line": 1133
         }
       ],
       "fixtures": [
@@ -2344,7 +2344,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 538
+          "line": 541
         },
         {
           "file": "src/catalog.cpp",
@@ -2404,7 +2404,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/air.cpp",
@@ -2888,12 +2888,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::actions",
-          "line": 1096
+          "line": 1101
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         }
       ],
       "fixtures": [
@@ -2960,7 +2960,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "damageConstruction",
-          "line": 573
+          "line": 576
         },
         {
           "file": "src/politics.cpp",
@@ -2993,12 +2993,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1033
+          "line": 1038
         }
       ],
       "fixtures": [
@@ -3036,12 +3036,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1033
+          "line": 1038
         }
       ],
       "fixtures": [
@@ -3090,12 +3090,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1033
+          "line": 1038
         }
       ],
       "fixtures": [
@@ -5342,12 +5342,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 538
+          "line": 541
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         }
       ],
       "fixtures": [
@@ -5391,7 +5391,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         }
       ],
       "fixtures": [
@@ -5427,12 +5427,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/economy.cpp",
           "symbol": "finishEconomyPlacement",
-          "line": 1033
+          "line": 1038
         }
       ],
       "fixtures": [
@@ -5647,12 +5647,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "evaluateIncome",
-          "line": 478
+          "line": 481
         },
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::finishTurn",
-          "line": 1145
+          "line": 1150
         },
         {
           "file": "src/campaign_runtime.cpp",
@@ -6108,7 +6108,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 538
+          "line": 541
         },
         {
           "file": "src/movement.cpp",
@@ -6198,7 +6198,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 538
+          "line": 541
         }
       ],
       "fixtures": [
@@ -6327,7 +6327,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "facilityCapacity",
-          "line": 538
+          "line": 541
         },
         {
           "file": "src/movement.cpp",
@@ -6478,12 +6478,12 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         },
         {
           "file": "src/economy.cpp",
           "symbol": "siteLegal",
-          "line": 229
+          "line": 224
         },
         {
           "file": "src/movement.cpp",
@@ -7003,7 +7003,7 @@
         {
           "file": "src/economy.cpp",
           "symbol": "EconomyRules::apply",
-          "line": 1122
+          "line": 1127
         }
       ],
       "fixtures": [

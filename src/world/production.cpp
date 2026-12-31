@@ -1,6 +1,82 @@
 #include "internal.hpp"
 
 namespace game::campaign::world {
+namespace {
+// The Commonwealth shares both the technologies and the limit on attempts.
+// Opening capacities live with the individual economies, including in saves
+// made before research was pooled. A bonus die never occupies a factory.
+std::vector<NationId> researchAccounts(const State& s, NationId n) {
+    if (!commonwealth(s,n)) return {n};
+    std::vector<NationId> members;
+    for (auto id:{"great_britain","fec","anzac"})
+        if (active(s,id)) members.push_back(nation(s,id));
+    return members;
+}
+
+int unspent(const State& s,NationId n) {
+    const auto& flags=s.nations.at(n).turnFlags;
+    if (flags.value(mark::economy_research_finished)) return 0;
+    if ((isNation(s,n,"usa") && income(s,"usa")<10) ||
+        (isNation(s,n,"ussr") && income(s,"ussr")<15)) return 0;
+    return std::max(0,flags.value(mark::economy_research_capacity)-flags.value(mark::economy_research_used));
+}
+}
+
+int researchRolls(const State& s,NationId n) {
+    if (s.clock.phase!=Phase::Production || !active(s,n) || !major(s,n) || !controlsEconomy(s,n)) return 0;
+    const auto members=researchAccounts(s,n);
+    if (members.front()!=n) return 0;
+    int rolls=isNation(s,n,"ussr")?get(s,"extra_research"):0;
+    for (auto member:members) rolls+=unspent(s,member);
+    // Avoid requiring a player to forfeit rolls that cannot be spent,
+    // e.g. when all remaining technologies are waiting for July 1939.
+    if (!rolls) return 0;
+    int available=0;
+    for (auto tech:s.definition->catalog->technologies().numbers())
+        if (canResearchTechnology(s,s.nations.at(n),tech) && ++available==rolls) break;
+    return available;
+}
+
+void spendResearchRoll(State& s,NationId n) {
+    if (isNation(s,n,"ussr") && get(s,"extra_research")>0) {
+        increment(s,"extra_research",-1);
+        return;
+    }
+    for (auto member:researchAccounts(s,n)) if (unspent(s,member)>0) {
+        ++s.nations.at(member).turnFlags[mark::economy_research_used];
+        return;
+    }
+    throw std::runtime_error("No research rolls left");
+}
+
+bool neededForResearch(const State& s,NationId n,const FacilityState& factory) {
+    if (factory.type!=knownFacilityTypes(s).major_factory || factory.damage) return false;
+    // Assign the rolls only when a factory actually moves. Count the
+    // unused opening capacity even after the player has finished research.
+    // A factory destroyed after Production could still have supplied a die.
+    int used=0,capacity=0;
+    const auto members=researchAccounts(s,n);
+    for (auto member:members) {
+        const auto& flags=s.nations.at(member).turnFlags;
+        used+=flags.value(mark::economy_research_used);
+        capacity+=flags.value(mark::economy_research_capacity);
+    }
+    if (!used) return false;
+    const auto contributed=[&](const FacilityState& f) {
+        if (f.type!=knownFacilityTypes(s).major_factory || f.damage || f.flags.value(mark::placed_this_turn)) return false;
+        const auto owner=s.territories.at(f.zone).possessor;
+        if (!owner || std::find(members.begin(),members.end(),*owner)==members.end()) return false;
+        const auto& flags=s.nations.at(*owner).turnFlags;
+        const Id original=f.id+":major_factory";
+        return flags.value(MarkKey(mark::economy_start_type,original)) &&
+               !flags.value(MarkKey(mark::economy_start_damage,f.id));
+    };
+    if (!contributed(factory)) return false;
+    for (const auto& [id,f]:s.facilities)
+        if (f.flags.value(mark::moved_this_turn) && contributed(f)) --capacity;
+    return capacity<=used;
+}
+
 bool localPlacement(const State& s, BuildType type) {
     if (!type.isUnit()) return false;
     const auto& t=knownUnitTypes(s);
@@ -144,7 +220,13 @@ void refreshPayments(State& s) {
 }
 
 void afterEconomy(State& s,const Action& a) {
-    if (a.kind=="economy_finish_research") used(s,"finished_research:"+a.nation);
+    if (a.kind=="economy_finish_research") {
+        for (auto member:researchAccounts(s,nation(s,a.nation))) {
+            s.nations.at(member).turnFlags[mark::economy_research_finished]=1;
+            used(s,"finished_research:"+nationName(s,member));
+        }
+        if (a.nation=="ussr") s.world.erase("extra_research");
+    }
     if (a.kind=="economy_lease_upgrade" && side(s,nation(s,a.nation),"allies") &&
         spanish(field(a,"recipient")))
         s.world["spain_sender:"+std::to_string(round(s))]=a.nation;

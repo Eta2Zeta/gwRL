@@ -809,7 +809,7 @@ static RouteResult factoryRoute(const State &s, const Id &facility,
     return out;
   }
   if (flag(f.flags, mark::placed_this_turn) || flag(f.flags, mark::moved_this_turn) ||
-      flag(f.flags, mark::researched_this_turn) ||
+      (s.isWorld() ? world::neededForResearch(s,nation,f) : flag(f.flags, mark::researched_this_turn)) ||
       flag(f.flags, mark::under_construction)) {
     out.reason = "Factory was placed, moved or used for technology this turn";
     return out;

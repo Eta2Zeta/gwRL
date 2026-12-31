@@ -2,7 +2,7 @@ import {Board, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate} from "./updates.js";
-import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit} from "./orders.js";
+import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,dateLabel,hints,describe,summarize,stackKey,quantityLimit,researchOrder} from "./orders.js";
 
 const $=id=>document.getElementById(id);
 const hotseat=Symbol("local hotseat");
@@ -34,6 +34,10 @@ const details=(title,...nodes)=>el("details","",el("summary","",title),...nodes)
 let info,key,host=false,meta,record,snap,board,selected=null,tab="Orders",query="",category="",payer="",
     orders=[],roster=[],pending=false,epoch=-1,online=true,lobby,loginName,seatFilter=null;
 let toastId,polling=false,logMode="all",logVersion=0,railExpanded=false;
+// The selection is unsent. It follows the technology across filters and
+// purchases, never the menu index from an earlier position.
+const researchPicks=new Set();
+let researchNation="",rollingResearch=false;
 const nationName=id=>power(meta,id);
 const zone=id=>zoneName(meta,id);
 const piece=id=>what(meta,id);
@@ -498,7 +502,19 @@ async function refresh(first=false,reply=null) {
         if (snap.terminal)tab="Score";
         $("pane").scrollTop=0;
     }
-    orders=record.offers.map(a=>describe(meta,snap,a));
+    orders=visibleOffers(record.offers).map(a=>describe(meta,snap,a));
+    // A surviving Commonwealth member may be acting for a surrendered Britain.
+    const previousNation=researchNation;
+    researchNation=orders.find(o=>researchOrder(o.action))?.action.nation||"";
+    if(first || handoff || responderChanged || snap.phase!=="production" || snap.prompt ||
+        snap.terminal || record.actingSeat!==record.seat || previousNation!==researchNation || rollingResearch)researchPicks.clear();
+    else if(researchPicks.size) {
+        const left=rollsLeft(researchNation);
+        const eligible=new Set(orders.filter(o=>researchOrder(o.action)&&o.action.nation===researchNation)
+            .map(o=>o.action.params.technology));
+        for(const id of researchPicks)if(!eligible.has(id))researchPicks.delete(id);
+        if(researchPicks.size>left)researchPicks.clear();
+    }
     const focus=decisionZone();
     if (focus && (first || responderChanged || snap.prompt!==previous?.prompt || snap.decisionBattle!==previous?.decisionBattle ||
         record.actingSeat!==wasCurrent)) board.center(focus);
@@ -768,25 +784,133 @@ function render() {
     empty($("filters"));board.preview([]);
     if(tab==="Orders")orderFilters();
     renderPane();
+    renderFooter();
+    if(snap.prompt && yourTurn && tab==="Orders")$("pane").scrollTop=0;
+    renderTicker();
+}
+
+function renderFooter(){
+    const mine=record.actingSeat===record.seat;
     const phaseAction=orders.find(o=>o.action.kind==="end_phase");
     const research=orders.filter(o=>o.action.kind==="economy_finish_research");
     const footer=$("phaseActions");
+    footer.classList.toggle("researchActions",researchPicks.size>0);
     if (host)empty(footer,button("Manage invitations",async()=>{
         lobby=await api("lobby");$("game").hidden=true;$("welcome").hidden=false;record=null;snap=null;showLobby();
     },"primary"));
     else if(snap.terminal)empty(footer,text("Game complete"),button("Final score",()=>updateTab("Score"),"primary"));
     else if(!mine)empty(footer,small("Waiting for "+who(record.actingSeat)),
         orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
-    else if (phaseAction||research.length) {
+    else if(rollingResearch)empty(footer,text("Rolling research dice…"));
+    else if(researchPicks.size){
+        const picks=Array.from(researchPicks);
+        const limit=rollsLeft(researchNation),revision=record.revision;
+        const clear=button("Clear",()=>{researchPicks.clear();updateResearch();},"quiet");
+        const roll=button("Roll "+picks.length+" "+(picks.length===1?"die":"dice"),
+            ()=>rollResearch(picks,revision),"primary");
+        const count=text(picks.length+" of "+limit+" selected");
+        count.setAttribute("role","status");
+        empty(footer,count,clear,roll);
+    }else if (phaseAction||research.length) {
         const next=phaseAction||research.find(o=>o.action.nation===payer)||research[0];
         const id=next.action.nation;
         const title=phaseAction ? (snap.phase==="place_units"?"End turn":"End phase"):
-            "Finish research"+(research.length>1||id!==snap.turn?" · "+nationName(id):"");
+            "Skip research"+(research.length>1||id!==snap.turn?" · "+nationName(id):"");
         empty(footer,text((snap.nations[id]?.cash??"—")+" IPP"),button(title,()=>confirmOrder(next),"primary"));
     }else empty(footer,small(snap.prompt?"Decision required":"Complete required orders first"),
         button("View orders",()=>showOrders()));
-    if(snap.prompt && yourTurn && tab==="Orders")$("pane").scrollTop=0;
-    renderTicker();
+}
+
+// An already running host can still offer the earlier per-factory menu.
+// Keep its original indices and prefer the bonus die when it is available.
+function visibleOffers(offers){
+    const choices=new Map(),list=[];
+    for(const a of offers){
+        if(!researchOrder(a)){list.push(a);continue;}
+        const id=a.nation+":"+a.params.technology;
+        if(!choices.has(id)){choices.set(id,list.length);list.push(a);}
+        else if(a.kind==="world_research")list[choices.get(id)]=a;
+    }
+    return list;
+}
+
+function rollsLeft(nation){
+    const bonus=nation===snap.turn && orders.some(o=>o.action.kind==="world_research")?snap.world.extra_research:0;
+    const left=(snap.nations[nation].research||0)+(bonus||0);
+    return Math.min(left,orders.filter(o=>researchOrder(o.action)&&o.action.nation===nation).length);
+}
+
+function updateResearch(){
+    const full=researchPicks.size>=rollsLeft(researchNation);
+    for(const row of $("pane").querySelectorAll(".technologyChoice")){
+        const on=researchPicks.has(row.dataset.technology);
+        row.setAttribute("aria-pressed",String(on));
+        row.disabled=rollingResearch || (!on && full);
+    }
+    renderFooter();
+}
+
+function researchChoice(o){
+    const id=o.action.params.technology;
+    const toggle=button("",()=>{
+        if(pending)return;
+        if(!researchPicks.delete(id))researchPicks.add(id);
+        updateResearch();
+    },"order technologyChoice");
+    toggle.dataset.technology=id;
+    toggle.dataset.order=o.action.kind;
+    toggle.setAttribute("aria-pressed",String(researchPicks.has(id)));
+    toggle.disabled=rollingResearch;
+    const check=el("i","check","✓");
+    check.setAttribute("aria-hidden","true");
+    empty(toggle,check,orderIcon(o.action),el("span","grow",el("b","",o.title),small(o.note)),text(o.cost,"cost"));
+    const info=button("i",()=>explain(o.title,technologyInfo(id,o.action.nation),line("Roll needed",o.cost),
+        el("div","dialogActions",button("Done",closeDialog,"primary"))),"technologyInfo");
+    info.setAttribute("aria-label","About "+o.title);
+    info.title=meta.tech[id].summary;
+    return el("div","technologyRow",toggle,info);
+}
+
+// One confirmation, one ordinary saved order per die. Never reuse a menu
+// index across rolls or retry a failed request that may have already rolled.
+async function rollResearch(picks,revision){
+    if(pending || !picks.length || revision!==record.revision)return;
+    const {turn,date}=snap,nation=researchNation;
+    const results=[];
+    let error="";
+    pending=rollingResearch=true;
+    updateResearch();
+    try {
+        for(const id of picks){
+            if(record.revision!==revision || snap.turn!==turn || snap.date!==date ||
+                snap.terminal || snap.prompt || snap.phase!=="production" || record.seat!==record.actingSeat)
+                throw new Error("The position changed. Review the remaining choices.");
+            const current=orders.find(o=>researchOrder(o.action) && o.action.nation===nation &&
+                o.action.params.technology===id);
+            if(!current)throw new Error(piece(id)+" is no longer available.");
+            const result=await api("order",{revision,index:current.action.index,position:snap.key});
+            results.push(...result.events);
+            revision=result.revision;
+            await refresh(false,result.update);
+            if(result.events.length!==1 || result.events[0].technology!==id)
+                throw new Error("Another event interrupted research.");
+        }
+        online=true;
+    } catch(e) {
+        error=e.message+" Check the log before rolling again.";
+        try {await refresh();}catch{online=false;}
+    } finally {
+        pending=rollingResearch=false;
+        researchPicks.clear();
+        if(record){
+            query="";category="";payer="";render();$("pane").scrollTop=0;
+        }
+    }
+    if(!record)return;
+    if(!results.length)return notify(error,true);
+    dialog(text(nationName(nation)+" · Production","tag"),el("h2","","Research results"),
+        ...results.map(researchResult),
+        error?el("p","note",error):null,el("div","dialogActions",button("Done",closeDialog,"primary")));
 }
 
 function orderFilters(){
@@ -860,16 +984,13 @@ function renderOrders(){
     if(b)pane.append(combatSummary(b));
     const required=phaseIssues();
     if(required)pane.append(required);
-    if(snap.phase==="production" && !snap.prompt && !snap.terminal && record.actingSeat===record.seat){
-        const available=Object.entries(snap.nations).filter(([k,n])=>n.research!=null && record.config.seats[k]===record.seat);
-        const special=orders.some(o=>o.action.kind==="world_research") && snap.world.extra_research;
-        const summaries=available.map(([k,n])=>{
-            const bonus=k===snap.turn && special?special:0;
-            if (!n.research && !bonus && available.length===1)return null;
-            return (available.length>1?nationName(k)+" · "+n.cash+" IPP · ":"")+
-                (n.research+bonus)+" research roll"+(n.research+bonus===1?"":"s")+" left";
-        }).filter(Boolean);
-        if(summaries.length)pane.append(el("div","battleBox",...summaries.map(small)));
+    if(researchNation && !snap.prompt && record.actingSeat===record.seat){
+        const count=rollsLeft(researchNation);
+        const name=snap.turn==="great_britain"?"Commonwealth · ":"";
+        const visibleResearch=visible.some(o=>researchOrder(o.action));
+        const message=visibleResearch?small(count===1?"Select a technology.":"Select distinct technologies."):
+            button("Show technologies",()=>showOrders(),"quiet");
+        pane.append(el("div","researchCount",el("b","",name+count+" research roll"+(count===1?"":"s")+" left"),message));
     }
     if (snap.remaining && !snap.prompt && record.actingSeat===record.seat) {
         const {rail,naval}=snap.remaining;
@@ -902,6 +1023,11 @@ function renderOrders(){
         const list=grouped.get(heading);
         const box=el("section","orderGroup");
         const h=el("h3","",heading+" · "+list.length);box.append(h);pane.append(box);
+        if(list.every(o=>researchOrder(o.action))){
+            h.textContent="Technologies";
+            box.append(...list.map(researchChoice));
+            continue;
+        }
         const rows=compactOrders(list);
         let rendered=0;
         const more=()=>{
@@ -925,6 +1051,7 @@ function renderOrders(){
         };
         more();
     }
+    if(researchPicks.size)updateResearch();
 }
 
 function technologyInfo(id,nation){
@@ -1082,10 +1209,12 @@ function confirmOrder(order,all=[order]) {
     const {action:a}=order;
     board.preview(order.route);
     const phase=a.kind==="end_phase";
-    const title=phase?(snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
+    const skip=a.kind==="economy_finish_research";
+    const title=skip?"Skip the remaining research?":phase?
+        (snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
     const declaration=["politics_declare_war","naval_entry_declare","naval_entry_defender_declare",
         "politics_priority_declare"].includes(a.kind);
-    const irreversible=phase||declaration||a.kind.includes("break_pact")||
+    const irreversible=phase||skip||declaration||a.kind.includes("break_pact")||
         a.kind.startsWith("world_scorch")||a.kind==="world_blitzkrieg"||a.kind==="world_barbarossa"||
         a.kind==="world_form_condor"||a.kind==="world_form_dak";
     const note=phase?(snap.phase==="place_units"?"The engine will collect income and pass control.":
@@ -1119,10 +1248,10 @@ function confirmOrder(order,all=[order]) {
         if(target && crossing)parts.push(line("Approach",[pretty(crossing[5]),crossing[4]?"River":""].filter(Boolean).join(" · ")));
     }
     const preview=previewOrders.has(a.kind) || (a.kind==="movement_route" && a.params.combat)?el("div"):null;
-    if (a.kind==="economy_finish_research"){
-        const remaining=snap.nations[a.nation].research;
-        parts.push(el("p","muted",remaining?"You will give up "+remaining+" unused factory roll"+(remaining===1?"":"s")+
-            " for "+nationName(a.nation)+" this turn.":"All factory rolls are used."));
+    if (skip){
+        const remaining=rollsLeft(a.nation);
+        parts.push(el("p","muted",remaining?"You will give up "+remaining+" unused research roll"+(remaining===1?"":"s")+
+            " for "+nationName(a.nation)+" this turn.":"All research rolls are used."));
     }
     if (phase && snap.phase==="production" && orders.some(o=>o.action.kind==="world_research"))
         parts.push(el("div","note","Unused bonus research will be lost at the end of Production."));
@@ -1141,7 +1270,7 @@ function confirmOrder(order,all=[order]) {
         },"Choose a piece")));
     }
     const revision=record.revision;
-    const ok=button(phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
+    const ok=button(skip?"Skip research":phase?"End "+(snap.phase==="place_units"?"turn":"phase"):"Confirm",()=>submit(chosen,revision,ok,quantity),
         irreversible?"danger":"primary");
     ok.dataset.danger=String(irreversible);
     parts.push(preview,el("div","dialogActions",button("Cancel",closeDialog),ok));
@@ -1419,7 +1548,9 @@ function showPower(k){
         line("Treasury",country.cash==null?"No account":country.cash+" IPP"),
         line("Income",country.income+" IPP"),
         country.full!=null && !country.surrendered?line("Production level",country.production+" / "+country.full+" IPP"):null,
-        country.research!=null?line("Factory rolls left",country.research):null,
+        country.research!=null && snap.turn==="great_britain" && ["great_britain","fec","anzac"].includes(k)?
+            line("Commonwealth research rolls left",["great_britain","fec","anzac"].reduce((n,id)=>n+(snap.nations[id]?.research||0),0)):
+            country.research!=null?line("Research rolls left",country.research):null,
         award && snap.world["waiting:"+award] ?
             line("Technology advances held",snap.world[award]+" · July 1939 Production"):null,
         k==="japan"?line("Kamikaze",snap.kamikaze.remaining+" available · "+snap.kamikaze.spent+" of 6 used"):null,
@@ -1532,6 +1663,16 @@ function scorePane(){
     }
     pane.append(el("h3","","Strategic objectives"));
     for (const entry of v.objectives)pane.append(objectiveButton(entry));
+}
+function researchResult(roll){
+    if(!roll.technology)return el("div","researchResult",rollLabel(roll));
+    const [value]=roll.values;
+    const success=roll.high?value>=roll.threshold:value<=roll.threshold;
+    const target=roll.threshold+(roll.high?"+":" or less");
+    return el("div","researchResult",
+        text(value,"dice"+(success?" success":"")),
+        el("div","grow",el("b","",piece(roll.technology)),small("Stage "+roll.stage+" · Needed "+target)),
+        text(success?(roll.stage===4?"Complete":"Advanced"):"No advance","outcome"+(success?" advanced":"")));
 }
 function rollLabel(roll){
     const values=roll.values || roll.faces.map(f=>f.at(-1));
@@ -1684,7 +1825,8 @@ function controls(){
         button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
         el("p","","Drag your pieces within their tile, or choose Position in Zone and tap a spot. Everyone sees the change, even during another turn. Use Auto-arrange to undo a placement. Only the host can reset the whole layout."),
-        el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route. Every order requires confirmation."),
+        el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route."),
+        el("p","","In Production, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
             "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","The engine rolls the dice automatically. "+

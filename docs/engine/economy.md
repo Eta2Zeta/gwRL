@@ -55,15 +55,11 @@ income; they work it out again.
 
 ## 2. The Production Phase
 
-Production has two parts.
-
-**Research first, for major powers.** A major power may make one research
-attempt per undamaged Major Factory it holds. It names a technology and a
-factory (`economy_research`), and the engine rolls a twelve-sided die. It ends
-that part with `economy_finish_research`. [Section 6](#6-research) explains the
-roll.
-
-**Then spending**, in any order, while the money lasts:
+In the [world game](../../web/world/README.md#playing), players can
+interleave [research](#6-research) and spending (RB §7.3 p44). In the
+Japan–China training campaign, the agent chooses a technology and factory
+for each attempt and ends research with `economy_finish_research` before
+spending (`economyActions` in [economy.cpp](../../src/economy.cpp)).
 
 | Kind of action | What it does |
 | --- | --- |
@@ -145,26 +141,27 @@ damage undo one paid stage, and the money is not refunded
 
 ## 6. Research
 
-A technology has four stages. An attempt succeeds when the die shows at most
-the technology's threshold for its current stage, and raises it one stage
-(`applyEconomyChance`). The threshold is the number the technology chart of
-rule 8.2 (rulebook page 45) prints for that stage, 7, 8 or 9, and the chart
-prints it with a plus sign, as the roll needed or more; whether the engine
-should follow it is
-[Q-028](../questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints).
-After the fourth, the technology is complete and works at once. Some
-technologies change units on completion: Airborne Doctrine, for example, turns
-Airborne Infantry into Elite Airborne Infantry.
+Each undamaged Major Factory a major power possesses provides one free
+roll. A technology can be attempted only once per Calendar Turn, even on a
+miss. Stage III must wait until July 1939. A success advances one stage
+and the fourth takes effect immediately (RB §8.2 p45).
 
-- **One attempt per Major Factory per turn**, and the factory cannot research
-  in the turn it was placed or moved.
-- **One attempt per technology per game round.**
-- **The third stage is locked before July 1939.**
-- **An attempt costs nothing.**
+In the world game, `economy_research` names only the technology. With
+three eligible factories and two attempts, any one of the three can still
+[move by rail](movement.md#4-railroads) if otherwise eligible. A second
+move would leave too few factories to supply the two rolls. A factory
+cannot move and develop technology in the same Player Turn (RB §8.2.1
+p49, USSR p5). See `researchRolls` and `neededForResearch` in
+[production.cpp](../../src/world/production.cpp) and the
+[national exceptions](../../game_content/scenarios/world_1936/README.md#national-turns).
 
-Only major powers research (`researchPossible`). Japan is one from the start;
-the KMT and the CCP are once they have become major powers
-([politics](politics.md#4-becoming-a-major-power)).
+The world game defaults to the printed minimum. For example, 8+ succeeds
+on 8 through 12. A host can choose the reverse comparison used by the
+training campaign, where 1 through 8 succeed
+(`applyEconomyChance` in [economy.cpp](../../src/economy.cpp),
+[Q-028](../questions.md#q-028-should-a-research-attempt-pass-on-a-high-roll-as-the-technology-chart-prints)).
+In the campaign, Japan starts as a major power. The KMT and CCP can
+research after [becoming major powers](politics.md#4-becoming-a-major-power).
 
 ## 7. Lend-lease
 

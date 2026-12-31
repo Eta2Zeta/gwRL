@@ -32,6 +32,8 @@ bool incomePartPossible(const Id &nation, const Id &part);
 // capacity, on its own turn (beginEconomyTurn), so only a nation that is or
 // can become one ever holds a technology stage or a research attempt.
 bool researchPossible(const Id &nation);
+// Stage and Calendar Turn limits apply to every source of a research die.
+bool canResearchTechnology(const State&, const NationState&, TechnologyId);
 // The nation's income as the position stands: its parts, whether the nation
 // may collect it, and the total it would collect.
 IncomeBreakdown evaluateIncome(const State &, NationId nation);

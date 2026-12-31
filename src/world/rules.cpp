@@ -154,10 +154,9 @@ public:
         if ((s.clock.phase!=Phase::Production || active(s,s.currentNation())) && !base->phaseComplete(s)) return false;
         const auto phase=s.clock.phase;
         if (phase==Phase::Production || phase==Phase::PlaceUnits) {
-            for (const auto& who:accounts(s)) if (who!=slot(s)) {
-                const auto& n=s.nations.at(nation(s,who));
-                if (phase==Phase::Production && !n.turnFlags.value(mark::economy_research_finished)) return false;
-                if (phase==Phase::PlaceUnits && !accountMenu(s,who).empty()) return false;
+            for (const auto& who:accounts(s)) {
+                if (phase==Phase::Production && researchRolls(s,nation(s,who))>0) return false;
+                if (phase==Phase::PlaceUnits && who!=slot(s) && !accountMenu(s,who).empty()) return false;
             }
         }
         return true;
@@ -165,7 +164,7 @@ public:
 
     void apply(State& s,const Action& a) const override {
         if (s.clock.phase==Phase::Production && (a.kind.starts_with("economy_") || a.kind=="world_diplomacy" ||
-            a.kind=="world_anti_diplomacy" || a.kind=="world_research")) used(s,"production_started:"+slot(s));
+            a.kind=="world_anti_diplomacy")) used(s,"production_started:"+slot(s));
         if (!s.world.erase("release_shipment") && beforeShipment(s,a)) return;
         if (a.kind.starts_with("world_")) {
             if (!victoryAction(s,a) && !awardChoice(s,a) && !relationAction(s,a) &&

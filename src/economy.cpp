@@ -56,11 +56,6 @@ bool naval(const State &s, BuildType type) {
 bool capitalShip(const State &s, BuildType type) {
     return type.isUnit() && s.definition->catalog->unit(type.unit()).classes.contains(knownUnitClasses(s).capital_ship);
 }
-// A nation's research stage of a technology: 0 before its first roll.
-int researchStage(const NationState &n, TechnologyId technology) {
-    const auto i = n.technologyStages.find(technology);
-    return i == n.technologyStages.end() ? 0 : i->second;
-}
 int serial(const State &s) {
     require(s.clock.playerTurnSerial < std::numeric_limits<int>::max(), "Economy turn serial overflow");
     return static_cast<int>(s.clock.playerTurnSerial) + 1;
@@ -475,6 +470,14 @@ bool incomePartPossible(const Id& nation, const Id &part) {
 bool researchPossible(const Id& nation) {
     return canBeMajorPower(nation);
 }
+bool canResearchTechnology(const State& s, const NationState& n, TechnologyId technology) {
+    const auto& tech = s.definition->catalog->technology(technology);
+    const auto i = n.technologyStages.find(technology);
+    const int stage = i == n.technologyStages.end() ? 0 : i->second;
+    const auto [year,month] = s.calendarDate();
+    return stage < 4 && (stage != 2 || year*100+month >= tech.stageThreeFrom) &&
+           n.gameFlags.value(MarkKey(mark::economy_researched_round,tech.id)) != s.clock.roundIndex+1;
+}
 IncomeBreakdown evaluateIncome(const State &s, NationId nation) {
     if (s.isWorld()) return world::incomeRate(s,nation);
     IncomeBreakdown out;
@@ -623,28 +626,27 @@ std::vector<Action> economyActions(const State &s) {
     }
     if (s.clock.phase != Phase::Production || !n.treasury || s.politics.surrendered.contains(nation))
         return out;
-    if (!flag(n.turnFlags, mark::economy_research_finished)) {
-        const bool incomeEligible=!s.isWorld() || ((s.currentNationName()!="usa" || world::income(s,"usa")>=10) &&
-            (s.currentNationName()!="ussr" || world::income(s,"ussr")>=15));
-        if (incomeEligible && value(n.turnFlags, mark::economy_research_used) < value(n.turnFlags, mark::economy_research_capacity))
-            for (const auto tech : catalog.technologies().numbers()) {
-                const auto &t = catalog.technology(tech);
-                const auto &id = t.id;
-                const int reached = researchStage(n, tech);
-                if (reached >= 4 ||
-                    (reached == 2 && s.calendarDate().first * 100 + s.calendarDate().second < t.stageThreeFrom))
-                    continue;
-                if (value(n.gameFlags, MarkKey(mark::economy_researched_round, id)) == s.clock.roundIndex + 1)
-                    continue;
-                for (const auto &[facility, f] : s.facilities)
-                    if (f.type == knownFacilityTypes(s).major_factory && f.damage == 0 &&
-                        s.territories.at(f.zone).possessor == nation && !flag(f.flags, mark::placed_this_turn) &&
-                        !flag(f.flags, mark::moved_this_turn) && !flag(f.flags, mark::researched_this_turn))
-                        out.push_back(action(s, "economy_research",
-                                             {{"technology", V(id)}, {"facility", V(facility)}}));
+    const bool campaignResearch = !s.isWorld() && !flag(n.turnFlags, mark::economy_research_finished);
+    const bool canRoll = s.isWorld() ? world::researchRolls(s,nation)>0 :
+        campaignResearch && value(n.turnFlags,mark::economy_research_used)<value(n.turnFlags,mark::economy_research_capacity);
+    if (canRoll) {
+        for (const auto tech : catalog.technologies().numbers()) {
+            if (!canResearchTechnology(s,n,tech)) continue;
+            const auto& id = catalog.technology(tech).id;
+            if (s.isWorld()) {
+                out.push_back(action(s, "economy_research", {{"technology", V(id)}}));
+                continue;
             }
+            for (const auto &[facility, f] : s.facilities)
+                if (f.type == knownFacilityTypes(s).major_factory && f.damage == 0 &&
+                    s.territories.at(f.zone).possessor == nation && !flag(f.flags, mark::placed_this_turn) &&
+                    !flag(f.flags, mark::moved_this_turn) && !flag(f.flags, mark::researched_this_turn))
+                    out.push_back(action(s, "economy_research", {{"technology", V(id)}, {"facility", V(facility)}}));
+        }
+    }
+    if (canRoll || campaignResearch) {
         out.push_back(action(s, "economy_finish_research"));
-        if (!s.isWorld()) return out;
+        if (campaignResearch) return out;
     }
     auto ctx = catalogContext(s, nation);
     for (const auto &r : catalog.purchaseOptions(ctx))
@@ -823,8 +825,11 @@ bool applyEconomyAction(State &s, const Action &a) {
     }
     if (a.kind == "economy_research") {
         const auto tech = a.parameters.require("technology").asString();
-        s.facilities.at(a.parameters.require("facility").asString()).flags[mark::researched_this_turn] = 1;
-        ++n.turnFlags[mark::economy_research_used];
+        if (s.isWorld()) world::spendResearchRoll(s, actor);
+        else {
+            s.facilities.at(a.parameters.require("facility").asString()).flags[mark::researched_this_turn] = 1;
+            ++n.turnFlags[mark::economy_research_used];
+        }
         n.gameFlags[MarkKey(mark::economy_researched_round, tech)] = s.clock.roundIndex + 1;
         ChanceRequest request;
         request.id = unique(s, "research");
@@ -1107,7 +1112,7 @@ std::vector<Action> EconomyRules::interrupts(const State &s) const {
     return gameplay_ ? gameplay_->interrupts(s) : std::vector<Action>{};
 }
 bool EconomyRules::phaseComplete(const State &s) const {
-    if (s.clock.phase == Phase::Production &&
+    if (!s.isWorld() && s.clock.phase == Phase::Production &&
         !flag(s.nations.at(s.currentNation()).turnFlags, mark::economy_research_finished))
         return false;
     if (s.clock.phase == Phase::PlaceUnits) {

@@ -52,6 +52,11 @@ void assignSeats(State&,const O&);
 int income(const State&,const Id&);
 int ceiling(const State&,const Id&);
 IncomeBreakdown incomeRate(const State&, NationId);
+// A technology is chosen for the nation (or the whole Commonwealth). Keep
+// enough factories stationary to cover rolls already taken, RB pp45, 49.
+int researchRolls(const State&, NationId);
+void spendResearchRoll(State&, NationId);
+bool neededForResearch(const State&, NationId, const FacilityState&);
 bool localPlacement(const State&, BuildType);
 bool canPlaceLocal(const State&, NationId, UnitTypeId, ZoneId);
 bool authorizedPurchase(const State&,const BuildChartRow&);

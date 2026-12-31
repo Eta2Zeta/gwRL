@@ -470,16 +470,6 @@ void awardActions(const State& s,std::vector<Action>& out) {
     const auto who=slot(s);
     if (!active(s,who)) return;
     const auto n=nation(s,who);
-    if (s.clock.phase==Phase::Production && get(s,"extra_research")>0) {
-        const auto& country=s.nations.at(n);
-        for (auto id:s.definition->catalog->technologies().numbers()) {
-            const auto& tech=s.definition->catalog->technology(id);
-            if (country.gameFlags.value(MarkKey(mark::economy_researched_round,tech.id))==round(s)) continue;
-            auto stage=country.technologyStages.contains(id)?country.technologyStages.at(id):0;
-            if (stage==4 || (stage==2 && date(s)<tech.stageThreeFrom)) continue;
-            out.push_back(choice(s,who,"research",{{"technology",tech.id}}));
-        }
-    }
     if (who=="great_britain" && s.clock.phase==Phase::Production && get(s,"calls_placement")==round(s)) {
         for (auto z:possessedLand(s,n)) {
             const auto& name=zoneName(s,z);
@@ -575,17 +565,6 @@ bool awardChoice(State& s,const Action& a) {
         used(s,"place_in_britain");
         putPieces(s,n,zone(s,field(a,"zone")),V(O{{type,num(1)}}),unique(s,"capitalism"));
         s.construction.erase(id);
-    } else if (a.kind=="world_research") {
-        const auto tech=field(a,"technology");
-        increment(s,"extra_research",-1);
-        s.nations.at(n).gameFlags[MarkKey(mark::economy_researched_round,tech)]=round(s);
-        ChanceRequest request;
-        request.id=unique(s,"world_research");
-        request.purpose="economy_research:"+tech;
-        request.continuation=tech;
-        request.nation=a.nation;
-        request.dice.push_back(DieSpec{12,0,{},0});
-        s.chance=std::move(request);
     } else if (a.kind=="world_place_award") {
         if (a.decision) release(s,a);
         const Id key=field(a,"objective"), piece=field(a,"type");

@@ -86,11 +86,13 @@ from `mayDeclareWar` in [politics.cpp](../../../src/politics.cpp).
   103). The host can count one per country per turn instead.
   Japan loses one US oil IPP per peacetime turn that it moves into land
   to attack. Artillery and rocket fire leave the unit in place (Japan p2).
-- [Production](../../../src/world/production.cpp) keeps separate treasuries
-  on shared turns. A British research attempt counts for all three
-  constituents. US and Soviet factory research require 10 and 15 IPP
-  respectively, including increases at the start of Production. Research,
-  purchases and aid can be interleaved (RB §§7.3–8.2 pp44–45).
+- [Production](../../../src/world/production.cpp) keeps separate treasuries.
+  Great Britain, FEC and ANZAC share one [research allowance](../../../docs/engine/economy.md#6-research)
+  and technology levels (Great Britain p1, RCL-075). Factory rolls start
+  at 10 IPP for the USA and 15 IPP for the USSR, including opening income
+  increases (RB §§8.1–8.2 p45). The USSR can use Rapid Industrialization
+  and Molotov–Ribbentrop rolls earlier (USSR pp2, 4, RB §6.4 p40). `spendResearchRoll`
+  uses these first to preserve factory movement.
   The default applies new discounts to unpaid stages, except that
   combining stages precludes the Improved Construction discount. For the
   Motherland reduces Soviet payments only during the first wartime

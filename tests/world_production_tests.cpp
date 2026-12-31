@@ -190,20 +190,134 @@ void threshold(State s,const Id& who,int turn,int limit,int factories) {
     game.setDiceTapeForTesting({1,12});
     game.resolveChance();
     check(income(game.state(),who)==limit,"Missed threshold");
-    std::set<Id> places;
-    for (const auto& a:game.legalActions()) if (a.kind=="economy_research")
-        places.insert(a.parameters.require("facility").asString());
-    check(int(places.size())==factories,"Opening income did not unlock every factory for "+who);
+    const int bonus=who=="ussr"?1:0;
+    check(researchRolls(game.state(),n)==factories+bonus,"Opening income did not unlock research for "+who);
+    std::set<Id> choices;
+    for (const auto& a:game.legalActions()) if (a.kind=="economy_research") {
+        check(!a.parameters.find("facility"),"Research assigned to a factory");
+        check(choices.insert(a.parameters.require("technology").asString()).second,"Duplicate research choice");
+    }
+    check(choices.size()==16,"Missing research choices");
     play(game,"economy_purchase",who,{{"row",who+"_major_infantry"}});
     check(offered(game,"economy_research"),"Purchase ended research");
     play(game,"economy_research",who,{{"technology","improved_construction"}});
     game.resolveChance();
     check(game.state().nations.at(n).technologyStages.at(technologyNumber(s,"improved_construction"))==1,
         "Research did not survive a purchase");
-    for (const auto& a:game.legalActions()) if (a.kind=="economy_research" || a.kind=="world_research")
-        check(a.parameters.require("technology").asString()!="improved_construction","Duplicated technology in one round");
+    check(researchRolls(game.state(),n)==factories+bonus-1 &&
+        game.state().nations.at(n).turnFlags.value(mark::economy_research_used)==1-bonus,
+        "A Soviet bonus roll tied down a factory or an ordinary roll was free");
+    check(!hasOrder(game,"economy_research","technology","improved_construction"),"Duplicated technology in one round");
     play(game,"economy_finish_research",who);
     check(!offered(game,"economy_research") && offered(game,"end_phase"),"Finishing research blocked production");
+}
+
+void researchAndRelocation(State s) {
+    const auto germany=nationNumber(s,"germany");
+    const Id berlin="setup_germany_land_ger_berlin_major_factory_1";
+    const Id bavaria="setup_germany_land_ger_bavaria_major_factory_1";
+    const Id west="setup_germany_land_ger_western_germany_major_factory_1";
+    moveClock(s,8,0);
+    s.nations.at(germany).technologyStages[knownTechnologies(s).improved_logistics]=4;
+    s.facilities.at(west).damage=1;
+    auto r=worldRules();
+    r->beginTurn(s);r->settle(s);
+    Engine e(s,r,18);
+    e.setDiceTapeForTesting({1,12});
+    check(researchRolls(e.state(),germany)==2,"Damaged factory provided a die");
+    play(e,"economy_research","germany",{{"technology","radar"}});
+    e.resolveChance();
+    check(researchRolls(e.state(),germany)==1 && !hasOrder(e,"economy_research","technology","radar"),
+          "A miss refunded an attempt or allowed a reroll");
+    auto branch=e.clone();
+    play(branch,"economy_finish_research");
+    auto partial=branch.state();
+    partial.clock.phase=Phase::NonCombatMovement;
+    auto mayMove=[&](const State& state,const Id& id) {
+        const auto to=id==berlin?"land_ger_eastern_germany":"land_ger_berlin";
+        return validateFactoryRailRoute(state,id,{state.facilities.at(id).zone,zoneNumber(s,to)}).allowed;
+    };
+    check(mayMove(partial,berlin) && mayMove(partial,bavaria),"A partial roll arbitrarily pinned one factory");
+    Engine rail(partial,r,23);
+    play(rail,"movement_factory_rail","germany",{{"facility",berlin},{"path",A{"land_ger_berlin","land_ger_eastern_germany"}}});
+    const auto saved=Engine::restore(s.definition,r,rail.serialize(false));
+    check(neededForResearch(saved.state(),germany,saved.state().facilities.at(bavaria)),
+          "A second move would leave no factory to supply the roll");
+    play(e,"economy_research","germany",{{"technology","jet_fighters"}});
+    e.resolveChance();
+    check(offered(e,"end_phase") && !offered(e,"economy_finish_research") && !offered(e,"economy_research"),
+          "Spending the last roll still required a separate research order");
+    auto full=e.state();
+    full.clock.phase=Phase::NonCombatMovement;
+    check(!mayMove(full,berlin) && !mayMove(full,bavaria) && mayMove(full,west),
+        "A damaged factory was blocked or a research factory could move");
+}
+
+void sharedResearch(State s) {
+    const auto gb=nationNumber(s,"great_britain"),fec=nationNumber(s,"fec"),anzac=nationNumber(s,"anzac");
+    s.facilities.at("setup_fec_land_india_calcutta_minor_factory_1").type=knownFacilityTypes(s).major_factory;
+    s.facilities.at("setup_anzac_land_aus_sydney_minor_factory_1").type=knownFacilityTypes(s).major_factory;
+    moveClock(s,0,4);
+    const auto r=worldRules();
+    r->beginTurn(s);r->settle(s);
+    Engine game(s,r,23);
+    check(researchRolls(game.state(),gb)==4 && !researchRolls(game.state(),fec) && !researchRolls(game.state(),anzac),
+        "Commonwealth technology did not pool all factories");
+    int finish=0,techs=0;
+    for (const auto& a:game.legalActions()) {
+        if (a.kind=="economy_finish_research") ++finish;
+        if (a.kind=="economy_research") ++techs;
+    }
+    check(finish==1 && techs==16,"Duplicated the Commonwealth menu");
+    game.setDiceTapeForTesting({12,12,12});
+    for(auto tech:{"radar","heavy_armor","airborne_doctrine"}) {
+        play(game,"economy_research","great_britain",{{"technology",tech}});
+        game.resolveChance();
+        for (auto n:{gb,fec,anzac})
+            check(game.state().nations.at(n).technologyStages.at(technologyNumber(s,tech))==1,"Unshared research result");
+    }
+    check(researchRolls(game.state(),gb)==1,"Lost the remaining Commonwealth die");
+    play(game,"economy_finish_research","great_britain");
+    check(offered(game,"end_phase") && !offered(game,"economy_research"),"Finishing did not cover all three members");
+}
+
+void researchLimits(State s) {
+    const auto ussr=nationNumber(s,"ussr");
+    auto r=worldRules();
+    auto early=s;
+    moveClock(early,0,2);
+    r->beginTurn(early);
+    check(researchRolls(early,ussr)==1 && !early.nations.at(ussr).turnFlags.value(mark::economy_research_capacity),
+          "Rapid Industrialization should be the only opening Soviet die");
+    Engine soviet(early,r,12);
+    play(soviet,"economy_research","ussr",{{"technology","radar"}});
+    soviet.resolveChance();
+    check(!offered(soviet,"economy_research") && offered(soviet,"end_phase") &&
+          !soviet.state().nations.at(ussr).turnFlags.value(mark::economy_research_used),
+          "A bonus die required or consumed a factory");
+
+    auto usa=s;
+    moveClock(usa,0,8);
+    r->beginTurn(usa);
+    check(!researchRolls(usa,nationNumber(s,"usa")),"USA researched before reaching 10 IPP");
+
+    const auto germany=nationNumber(s,"germany");
+    moveClock(s,5,0);
+    auto& tech=s.nations.at(germany).technologyStages;
+    for(auto id:s.definition->catalog->technologies().numbers())tech[id]=2;
+    r->beginTurn(s);
+    Engine locked(s,r,14);
+    check(!researchRolls(s,germany) && !offered(locked,"economy_research") &&
+        !offered(locked,"economy_finish_research") && offered(locked,"end_phase"),
+        "A nation with only locked technologies had to give up unusable dice");
+    tech[technologyNumber(s,"radar")]=1;
+    Engine last(s,r,15);
+    check(researchRolls(s,germany)==1,"More rolls displayed than eligible technologies");
+    play(last,"economy_research","germany",{{"technology","radar"}});
+    last.resolveChance();
+    check(!researchRolls(last.state(),germany) && offered(last,"end_phase"),"Only a repeated attempt remained");
+    moveClock(s,6,0);
+    check(researchRolls(s,germany)==3,"Stage III failed to open in July 1939");
 }
 
 void antiDiplomacy(State s,bool restricted) {
@@ -331,6 +445,9 @@ int main() {
         const auto s=loadWorld(directory);
         threshold(s,"usa",8,10,4);
         threshold(s,"ussr",2,15,3);
+        researchAndRelocation(s);
+        sharedResearch(s);
+        researchLimits(s);
         antiDiplomacy(s,false);
         antiDiplomacy(loadWorld(directory,{{"anti_diplomacy","supply"}}),true);
         scorchedTrack(s);
