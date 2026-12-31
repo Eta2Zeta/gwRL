@@ -18,6 +18,7 @@ const files = new Map([
     ["/pieces.js","pieces.js"], ["/silhouettes.js","silhouettes.js"],
     ["/outlines.js","outlines.js"], ["/stacks.js","stacks.js"],
     ["/placement.js","placement.js"], ["/counters.js","counters.js"],
+    ["/movement.js","movement.js"], ["/maneuvers.js","maneuvers.js"],
 ]);
 const types = {html:"text/html", js:"text/javascript", css:"text/css"};
 const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
@@ -213,7 +214,7 @@ export async function serve({folder=defaultFolder,hotseat=false,name=hotseat?"ho
             return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
         }
         if (probe) return reply({health});
-        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote,hotseat});
+        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote,hotseat,boardMoves:true});
         if (path==="/api/claim" && !get) {
             const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
             const params=await body(req);
@@ -281,6 +282,13 @@ export async function serve({folder=defaultFolder,hotseat=false,name=hotseat?"ho
         if (!get && path==="/api/preview") {
             const params=await body(req);
             return reply(await room.exclusive(()=>room.preview(credential,params)));
+        }
+        if (!get && path==="/api/fleet") {
+            const params=await body(req);
+            return reply(await room.exclusive(async()=>{
+                const routes=await room.fleet(credential,params);
+                return routes.map(({kind,nation,params},route)=>({kind,nation,params,route}));
+            }));
         }
         if (!get && path==="/api/order") {
             if (seat===0) fail(403,"Use a player seat for orders.");

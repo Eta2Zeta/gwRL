@@ -515,6 +515,7 @@ V preview(const State& before,const State& after) {
     if (after.world.contains("increases"))
         for (const auto& r:after.world.at("increases").asArray())rolls.push_back(r);
     O result{{"wars",std::move(wars)},{"payments",std::move(payments)},{"rolls",std::move(rolls)}};
+    if (after.chance) result["rollPending"]=true;
     if (after.chance && (after.chance->purpose=="influence_roll" || after.chance->purpose=="recruitment_roll"))
         result["attempt"]=rollContext(after,*after.chance);
     if (!after.decisions.empty()) {
@@ -522,6 +523,26 @@ V preview(const State& before,const State& after) {
         result["responder"]=after.decisions.back().nation;
     }
     return result;
+}
+
+// The ordinary fleet picker produces the legal paths only after the ships
+// have been added. Assemble on a copy so that looking at a destination or
+// cancelling a drag never opens a decision or consumes an order.
+Engine assemble(const Engine& game, const V& fleet) {
+    auto next=game.clone();
+    bool first=true;
+    for (const auto& unit:fleet.asArray()) {
+        const auto menu=next.legalActionMenu();
+        const auto choice=std::find_if(menu->begin(),menu->end(),[&](const Action& a) {
+            return a.kind==(first?"naval_start_move":"naval_force_add") &&
+                   a.parameters.require("unit").asString()==unit.asString();
+        });
+        if (choice==menu->end()) throw std::runtime_error("Ship no longer available to this fleet");
+        next.step(*choice);
+        first=false;
+    }
+    if (first) throw std::runtime_error("Missing ships");
+    return next;
 }
 
 V transact(std::optional<Engine>& current,const std::filesystem::path& folder,const V& input) {
@@ -551,15 +572,27 @@ V transact(std::optional<Engine>& current,const std::filesystem::path& folder,co
         if (input.require("key").asString()!=state.planningKey()) throw std::runtime_error("Stale position query");
         return op=="supply" ? trace(state,input) : declarations(state,input);
     }
-    if (op!="select" && op!="preview") throw std::runtime_error("Unknown command");
+    if (op!="select" && op!="preview" && op!="fleet") throw std::runtime_error("Unknown command");
     if (input.require("key").asString()!=current->state().planningKey()) throw std::runtime_error("Stale order");
+    if (op=="fleet") {
+        auto plan=assemble(*current,input.require("fleet"));
+        A routes;
+        const auto menu=plan.legalActionMenu();
+        for (const auto& a:*menu)
+            if (a.kind=="naval_route")
+                routes.emplace_back(O{{"id",a.id},{"kind",a.kind},{"nation",a.nation},
+                                      {"params",a.parameters},{"interrupt",false}});
+        return routes;
+    }
     const auto interrupts=input.require("interrupt").asBool();
     const auto& id=input.require("id").asString();
-    const auto choices=interrupts?current->legalInterruptMenu():current->legalActionMenu();
+    const auto* fleet=input.find("fleet");
+    auto next=fleet?assemble(*current,*fleet):current->clone();
+    const auto choices=interrupts?next.legalInterruptMenu():next.legalActionMenu();
     const auto item=std::find_if(choices->begin(),choices->end(),[&](const auto& a){return a.id==id;});
     if (item==choices->end()) throw std::runtime_error("Action not in this menu");
+    if (fleet && item->kind!="naval_route") throw std::runtime_error("Choose a sailing order");
     if (item->nation!=input.require("nation").asString()) throw std::runtime_error("Nation mismatch");
-    auto next=current->clone();
     if (interrupts) next.interrupt(*item); else next.step(*item);
     if (op=="preview") return preview(current->state(),next.state());
     auto result=response(next,{});

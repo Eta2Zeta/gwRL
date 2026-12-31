@@ -41,6 +41,7 @@ let toastId,polling=false,logMode="all",logVersion=0,railExpanded=false;
 const researchPicks=new Set();
 let researchNation="",rollingResearch=false;
 let openProduction="",openFamily="Factories",building=null;
+let movement=null;
 const productionMenu=()=>snap.phase==="production" && !snap.terminal && !snap.prompt && record.seat===record.actingSeat;
 const nationName=id=>power(meta,id);
 const zone=id=>zoneName(meta,id);
@@ -61,6 +62,7 @@ function storage(store,name,value){
 }
 const remembered=()=>storage("sessionStorage",stateKey()) || storage("localStorage",stateKey());
 function forget(){
+    movement?.clear();
     building=null;openProduction="";
     if(host)storage("sessionStorage",adminKey(),null);
     else for(const store of ["sessionStorage","localStorage"])
@@ -467,6 +469,14 @@ async function openTable(){
         board=new Board(meta,pickZone,arrange,notify);
         controls();
     }
+    // Existing invitation servers may still be running the previous
+    // host protocol. Their regular order lists continue to work.
+    if(info.boardMoves && !movement){
+        const {movementControls}=await import("./maneuvers.js");
+        movement=movementControls({meta,board,current:()=>record,busy:()=>pending,send:submitMove,api,
+            open:openMovement,closeDialog,dialog,notify,el,button,small,text,select,empty,$});
+        board.movement=movement;
+    }
     await refresh(true);
     if(meta.board && !board.image)api("board",null,key,true).then(blob=>board.artwork(blob))
         .catch(()=>notify("Using the zone diagram. Artwork unavailable."));
@@ -512,6 +522,7 @@ async function refresh(first=false,reply=null) {
         $("pane").scrollTop=0;
     }
     orders=visibleOffers(record.offers).map(a=>describe(meta,snap,a));
+    movement?.update();
     // A surviving Commonwealth member may be acting for a surrendered Britain.
     const previousNation=researchNation;
     researchNation=orders.find(o=>researchOrder(o.action))?.action.nation||"";
@@ -654,8 +665,8 @@ function combatSummary(b) {
     return box;
 }
 
-// Only offer destinations on the active order list. Choosing an endpoint
-// previews an existing order. A player still chooses the path and quantity.
+// Single-stack and prompted orders respect the list filters. A group
+// selected directly on the board uses the full legal movement menu.
 const routed=new Set(["movement_route","air_fly","air_support","air_ground_attack","air_assault",
     "air_land","air_land_noncombat","air_bomb","air_start_patrol","air_blitz","naval_declare_assault",
     "air_artillery_city_bomb","land_declare_attrition",
@@ -698,6 +709,7 @@ function pickZone(id,stack,site) {
         return;
     }
     if(pending)return;
+    if(movement?.enabled && seatFilter && movement.quickPick(id,seatFilter,list))return;
     const rows=orderRows(snap,list);
     if (rows.length===1)return confirmOrder(rows[0][0],rows[0]);
     const buttons=rows.map(matches=>{
@@ -711,6 +723,7 @@ function pickZone(id,stack,site) {
 }
 function inspect(id,move=true) {
     if(!meta.zones[id])return;
+    movement?.clear();
     building=null;
     selected=id;board.focus(id);board.preview([]);
     if(move)board.center(id);
@@ -720,10 +733,35 @@ function inspect(id,move=true) {
     tab="Zone";seatFilter=null;$("pane").scrollTop=0;render();
 }
 function showOrders(id="",stack=null) {
+    movement?.clear();
     building=null;
     selected=id||null;board.focus(selected);
     category="";query="";payer="";seatFilter=stack;tab="Orders";render();
     $("pane").scrollTop=0;
+}
+function openMovement(){
+    if($("gameBody").classList.contains("bigMap"))toggleMap();
+    selected=null;seatFilter=null;query="";category="";payer="";tab="Orders";
+    board.focus(null);board.clearHover();board.preview([]);
+    render();$("pane").scrollTop=0;
+}
+
+async function submitMove(command){
+    if(pending || !movement.enabled)return;
+    const revision=record.revision;
+    pending=true;
+    try{
+        const result=await api("order",{revision,position:snap.key,...command});
+        if(result.revision!==revision){
+            selected=null;seatFilter=null;board.focus(null);
+            await refresh(false,result.update);
+        }
+        online=true;
+        return result;
+    }catch(e){
+        notify(e.message,true);
+        try{await refresh();}catch{online=false;}
+    }finally{pending=false;}
 }
 function renderTicker() {
     const latest=record.recent[0];
@@ -731,6 +769,7 @@ function renderTicker() {
         text(online?"●  Connected · "+record.revision:"Reconnecting…","tag"+(online?"":" off")));
 }
 function updateTab(next){
+    movement?.clear();
     if(building){building=null;board.focus(selected);}
     board.placing=null;
     tab=next;query="";category="";payer="";seatFilter=null;
@@ -766,7 +805,9 @@ function render() {
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
     const status=snap.terminal?"Game over":(info.hotseat?"Playing as":yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
-    const instruction=building?"Review the location and cost before confirming.":snap.terminal?"Final scores are recorded.":snap.prompt?
+    const instruction=movement?.size?"Choose a green zone. Units that can’t reach it stay behind.":
+        movement?.enabled?"Right-click stacks to select them, or drag a stack to move.":
+        building?"Review the location and cost before confirming.":snap.terminal?"Final scores are recorded.":snap.prompt?
         (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
     empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
@@ -791,7 +832,7 @@ function render() {
        text(activeCountry.cash+" IPP  ·  "+activeCountry.income+" income"));
     else empty(notice,text(status));
     empty($("filters"));board.preview([]);
-    if(tab==="Orders" && !building)orderFilters();
+    if(tab==="Orders" && !building && !movement?.size)orderFilters();
     renderPane();
     renderFooter();
     if(snap.prompt && yourTurn && tab==="Orders")$("pane").scrollTop=0;
@@ -812,6 +853,7 @@ function renderFooter(){
         orders.length?button(orders.length+" interrupts",()=>showOrders()):null);
     else if(building)empty(footer,text(building.first.label+" · "+snap.nations[building.first.action.nation].cash+" IPP"),
         button("Cancel build",backToCatalog));
+    else if(movement?.size)empty(footer,small("Choose a destination on the map or in the list."));
     else if(rollingResearch)empty(footer,text("Rolling research dice…"));
     else if(researchPicks.size){
         const picks=Array.from(researchPicks);
@@ -1197,6 +1239,7 @@ function phaseIssues(){
 function renderOrders(){
     const pane=$("pane");
     if(building)return renderSites();
+    if(movement?.size)return movement.panel();
     const catalog=productionMenu();
     const term=query.trim().toLowerCase();
     const visible=orders.filter(order=>{
@@ -1211,6 +1254,7 @@ function renderOrders(){
     });
     markDestinations(visible);
     empty(pane);
+    if(!query && !category && !payer && !seatFilter)movement?.history(pane,selected);
     const b=snap.battles[snap.decisionBattle];
     if(b)pane.append(combatSummary(b));
     const required=phaseIssues();
@@ -1622,6 +1666,7 @@ function zonePane(){
     }
     if(orderCount)heading.append(button("View "+orderCount+" orders",()=>showOrders(k),"primary"));
     empty(pane,heading);
+    movement?.history(pane,k);
     const stacks=stacksIn(snap,k);
     if(stacks.size)heading.append(button("Zoom to pieces",()=>board.closeUp(k),"quiet"));
     pane.append(supplyPanel(k,stacks));
@@ -1635,7 +1680,8 @@ function zonePane(){
     if(stacks.size)pane.append(el("h3","","Forces"));
     if(stacks.size && board.places.get(k).spots.length<stacks.size)
         pane.append(el("p","muted","This tile is crowded. All stacks are listed here. Use Position to bring a stack onto the map."));
-    for(const {u,ids} of stacks.values()){
+    for(const stack of stacks.values()){
+        const {u,ids}=stack;
         const canAct=orders.some(o=>["unit","transport","cargo"].some(field=>ids.includes(o.action.params[field])));
         const row=button("",()=>canAct?showOrders(k,ids):board.closeUp(k,ids[0]),"stack");
         row.dataset.unit=u.type;
@@ -1665,7 +1711,15 @@ function zonePane(){
                 revision:record.revision,version:record.layout.version,unit:ids[0],zone:k,x:null,y:null
             }),"autoSlot");
             reset.hidden=!stackPoint({ids},record.layout);
-            slot.append(row,place,reset);pane.append(slot);
+            const controls=el("div","stackActions");
+            if(movement?.enabled && movement.hasOrders(stack)){
+                const add=button("Select",()=>movement.toggle(ids),"setSlot selectStack");
+                add.setAttribute("aria-label","Select "+piece(u.type)+" in "+zone(k));
+                row.oncontextmenu=e=>{e.preventDefault();movement.toggle(ids);};
+                controls.append(add);
+            }
+            controls.append(place);
+            slot.append(row,controls,reset);pane.append(slot);
         } else {
             pane.append(row);
         }
@@ -2059,7 +2113,7 @@ function controls(){
             .sort((a,b)=>Number(zone(b).toLowerCase().startsWith(q))-Number(zone(a).toLowerCase().startsWith(q))||
                 zone(a).localeCompare(zone(b),undefined,{numeric:true})).slice(0,9);
         empty(matches,...zones.map(z=>button(zone(z),()=>{
-            if(building){board.center(z);matches.hidden=true;}
+            if(building || movement?.size){board.center(z);matches.hidden=true;}
             else inspect(z);
             find.value="";find.blur();
         })));
@@ -2074,6 +2128,13 @@ function controls(){
         if(!e.target.closest("#layers,[data-view=layers]"))$("layers").hidden=true;
     });
     window.addEventListener("keydown",e=>{
+        if(movement?.enabled && !$("dialog").open && !e.defaultPrevented && !e.repeat){
+            if(e.key==="Escape" && movement.size){e.preventDefault();movement.choose([]);return;}
+            if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="z" &&
+                !["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName) && movement.shortcut(e.shiftKey)){
+                e.preventDefault();return;
+            }
+        }
         if(e.key==="Escape" && building && !$("dialog").open){
             e.preventDefault();backFromSite();return;
         }
@@ -2099,8 +2160,9 @@ function controls(){
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
-        el("p","","Drag your pieces within their tile, or choose Position in Zone and tap a spot. Everyone sees the change, even during another turn. Use Auto-arrange to undo a placement. Only the host can reset the whole layout."),
-        el("p","","Select a zone to inspect its pieces and borders or trace supply. Select a stack to highlight legal destinations in green. Select a destination or hover over an order to preview its route."),
+        el("p","","In Combat movement or Noncombat movement, drag a stack across a border to move it. Right-click or Shift-click stacks to select several, adjust counts, then choose a green zone. Only units that can reach it go. You can also use Select in Zone."),
+        el("p","","A simple move happens immediately. Drag a unit back to its origin or use × beside its move. Cancel attack returns the attackers together. Undo and Redo work until a roll, declaration, response or the end of movement."),
+        el("p","","Drag within the same tile to arrange a stack for everyone. Zone also offers Position, Auto-arrange, supply and borders. Click a stack for individual orders and route previews."),
         el("p","","In Production, open Land units, Aircraft & rockets or Ships to buy pieces. Under Facilities, choose a type, then a location from the list or a green zone on the map. Check the border or sea access and the cost before confirming."),
         el("p","","Open Research, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":

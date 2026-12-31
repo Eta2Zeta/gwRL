@@ -104,9 +104,11 @@ With the keyboard, move the ring with the arrow keys and press Enter.
 Shift moves one pixel at a time. Escape cancels.
 Everyone sees that arrangement, even between turns. **Auto-arrange**
 releases one stack. The host can choose **Reset piece layout** in the
-lobby. A drag never changes a unit’s zone, movement, port or carrier.
+lobby. Rearranging within a tile spends no movement.
 The [room](room.mjs) saves the layout separately from orders. A piece
-leaving its zone loses its saved position. If a corrected border leaves a
+leaving its zone loses its saved position. Cancelling a move restores
+the old spot if it is still free and the host has not reset the layout.
+If a corrected border leaves a
 saved spot outside the tile, the board places the stack inside it automatically.
 
 ## Playing
@@ -134,11 +136,38 @@ Each roll saves separately.
 The [research rules](../../docs/engine/economy.md#6-research) explain how
 the game counts rolls and keeps factories available for movement.
 
-Select a unit stack to see its orders. Select a green destination to review a move or compare
-routes. The map wraps east to west. Hover over an order to preview
-its route. Select it to see details, then confirm. Before an attack,
-check which wars start immediately, who pays and which income rolls
-follow. For recruitment and influence, check the success range before
+**Movement.** In Combat movement or Noncombat movement, drag a stack onto
+another tile to send the whole stack. To combine forces, right-click or
+Shift-click each stack, even in different zones. Repeat to deselect.
+On a touchscreen, use **Select** in **Zone**, then **Add units**.
+Adjust the count to send part of a stack. Select a green destination on
+the map or in the list. Only units with a legal order there go.
+Escape clears the selection.
+
+For example, drag the Spanish Nationalist infantry from Galicia and Leon
+to Madrid. The attack appears immediately. Other attackers can join
+until you end Combat movement. Resolve the battle in Combat.
+The [board](public/maneuvers.js) prefers a direct route over a detour
+and asks about different missions or declarations of war. For a particular
+route or a special order, click a stack and choose from **Orders**.
+
+**Changing a move.** Drag a counter back to its origin or use **×** in
+**Orders** to return one unit. **Cancel attack** returns the editable
+attackers together. **Undo** reverses the last group. **Redo** restores
+the last cancellation. Use Command-Z and Shift-Command-Z on Mac, or
+Ctrl-Z and Ctrl-Shift-Z. A new order clears Redo.
+The [host](moves.mjs) checks the remaining orders again. If a later move
+needs the one you want to cancel, remove the later move first.
+Only the current player’s uninterrupted movement orders can be changed.
+A roll, declaration, response, other kind of order or phase change commits
+the preceding moves. Rearranging pieces does not. For example, when
+Germany’s first attacker in Poland triggers a declaration and income rolls,
+that unit stays committed. **Recall reinforcements** returns the units
+that joined afterward, preserving the declaration and rolls.
+
+The map wraps east to west. Hover over an order to preview its route.
+Before an attack, check which wars start immediately, who pays and which
+income rolls follow. For recruitment and influence, check the success range before
 rolling. The preview stops before dice or another player’s reply.
 **Quantity** repeats
 matching purchases, placements, moves and fleet selections. Each order
@@ -200,7 +229,7 @@ Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
 choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` to check
-production menus, building sites, single-tab handoffs and multiplayer
+production menus, group movement, cancellations, single-tab handoffs and multiplayer
 through a temporary local HTTPS proxy.
 The test never opens a public tunnel.
 Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.

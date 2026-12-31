@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { serve } from "../web/world/server.mjs";
 import { Engine } from "../web/world/engine.mjs";
 import { HOTSEAT } from "../web/world/room.mjs";
+import { countersFor } from "../web/world/public/counters.js";
 import { areasFor,arrangeForces } from "../web/world/public/placement.js";
 
 const enabled=process.env.GWRL_BROWSER_TEST==="1";
@@ -356,6 +357,200 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     await page.getByRole("button",{name:"End phase",exact:true}).waitFor();
     await click("Log");
     assert.doesNotMatch(await page.locator("#pane").innerText(),/Bavaria|Berlin|Western Germany|factory/i);
+    assert.deepEqual(errors,[]);
+});
+
+async function boardGame(t,noncombat=false){
+    const folder=mkdtempSync(join(tmpdir(),"world-board-moves-"));
+    const app=await serve({folder,port:0,hotseat:true});
+    let browser;
+    t.after(async()=>{
+        await browser?.close();await app.close();rmSync(folder,{recursive:true,force:true});
+    });
+    const {room}=app;
+    const state=()=>room.state(HOTSEAT);
+    const step=async kind=>{
+        const {revision,offers}=state();
+        await room.select(HOTSEAT,{revision,index:offers.find(o=>o.kind===kind && !o.interrupt).index});
+    };
+    await step("economy_finish_research");await step("end_phase");
+    if(noncombat){await step("end_phase");await step("end_phase");}
+    const meta=await (await fetch(app.local+"/api/meta",{headers:{"X-World-Hotseat":"1"}})).json();
+    const areas=areasFor(meta);
+    browser=await require("playwright").chromium.launch({channel:process.env.GWRL_BROWSER_CHANNEL||undefined,
+        headless:true,timeout:18000,args:["--disable-gpu","--disable-background-networking","--renderer-process-limit=2"]});
+    const page=await browser.newPage({viewport:{width:1440,height:960},hasTouch:true});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));page.setDefaultTimeout(11000);
+    await page.goto(app.local);
+    const btn=name=>page.getByRole("button",{name,exact:true});
+    await btn("End phase").waitFor();
+    const rect=await page.locator("#board").boundingBox();
+    let center;
+    const find=async zone=>{
+        const field=page.getByLabel("Find a zone or sea");
+        await field.fill(meta.zones[zone].name);await field.press("Enter");
+        await page.locator(".zoneName").filter({hasText:meta.zones[zone].name}).waitFor();
+        center=meta.zones[zone].pos;
+    };
+    const at=([x,y])=>[rect.x+rect.width/2+(x-center[0])*.67,rect.y+rect.height/2+(y-center[1])*.67];
+    const target=z=>at(meta.zones[z].pos);
+    const stack=(zone,type,owner)=>{
+        const {snapshot,layout}=state();
+        const place=arrangeForces(areas,snapshot,layout).get(zone);
+        const c=countersFor(place,.67).find(p=>p.compact || p.stack.u.type===type && (!owner||p.stack.u.owner===owner));
+        assert(c,zone+" "+type);
+        return at([c.x,c.y]);
+    };
+    const select=(z,type,owner)=>page.mouse.click(...stack(z,type,owner),{button:"right"});
+    const drop=async (point,z,abort=false)=>{
+        await page.mouse.move(...point);await page.mouse.down();
+        await page.mouse.move(...target(z),{steps:9});
+        if(abort)await page.keyboard.press("Escape");
+        await page.mouse.up();
+    };
+    const wait=async rev=>page.waitForFunction(n=>document.querySelector("#ticker").innerText.includes("#"+n+" "),rev);
+    const destination=z=>page.locator('[data-destination="'+z+'"]');
+    return {room,state,btn,page,errors,find,target,stack,select,drop,wait,destination};
+}
+
+test("Board movement sends only reachable stacks, supports drag-back, and restores a cancelled battle",{
+    skip:!enabled,timeout:90000,
+},async t=>{
+    const {room,state,btn,page,errors,find,target,stack,select,drop,wait,destination}=await boardGame(t);
+    const gal="land_esp_galicia_and_leon",madrid="land_esp_madrid",east="land_esp_eastern_andalucia";
+    const west="land_esp_western_andalucia",nationalists="spanish_nationalists";
+    const battle=z=>Object.values(state().snapshot.battles).find(b=>b.zone===z);
+    const units=state().snapshot.units;
+    const original=state().snapshot.key;
+    const soldier=Object.keys(units).find(id=>units[id].zone===gal && units[id].type==="infantry");
+    await find(gal);
+    await drop(stack(gal,"infantry"),madrid,true);
+    await drop(stack(gal,"infantry"),west);
+    await page.getByText(/None of these units can reach/).waitFor();
+    assert.equal(room.revision,3);
+    await drop(stack(gal,"infantry"),madrid);await wait(4);
+    assert.deepEqual(battle(madrid).attackers,[soldier]);
+    assert.equal(await page.locator("dialog").isVisible(),false);
+    await drop(stack(madrid,"infantry",nationalists),gal);await wait(5);
+    assert.equal(state().snapshot.key,original);
+    await btn("Redo").click();await wait(6);
+    await btn("Return Infantry to Galicia and Leon").click();await wait(7);
+    for(const type of ["infantry","artillery","cavalry","fighter"])await select(gal,type);
+    assert.match(await destination(madrid).innerText(),/4/);
+    assert.match(await destination(east).innerText(),/2 of 4/);
+    assert.equal(await destination(west).count(),0);
+    await select(gal,"fighter");
+    assert.match(await page.locator("#selection").innerText(),/3 units selected/);
+    await page.keyboard.down("Shift");await page.mouse.click(...stack(gal,"fighter"));await page.keyboard.up("Shift");
+    assert.match(await page.locator("#selection").innerText(),/4 units selected/);
+    await page.mouse.click(...target(east));await wait(9);
+    assert.deepEqual(battle(east).attackers.map(id=>units[id].type).sort(),["cavalry","fighter"]);
+    assert.equal(state().snapshot.units[soldier].zone,gal);
+    assert.equal(await page.locator("#moveTargets").count(),0);
+    await btn("Cancel attack").click();await wait(10);
+    for(const type of ["infantry","artillery","cavalry","fighter"])await select(gal,type);
+    await select(west,"infantry");
+    assert.match(await page.locator("#selection").innerText(),/5 units selected/);
+    await drop(stack(gal,"artillery"),madrid);await wait(15);
+    assert.equal(battle(madrid).attackers.length,5);
+    assert(battle(madrid).attackers.every(id=>state().snapshot.units[id].zone===madrid));
+    assert.equal(state().snapshot.phase,"combat_movement");
+    assert.equal(await page.locator(".moveHistory .moveUnit").count(),5);
+    await btn("Return Infantry to Galicia and Leon").click();await wait(16);
+    assert.equal(state().snapshot.units[soldier].zone,gal);
+    assert.equal(battle(madrid).attackers.length,4);
+    await page.reload();await btn("Redo").click();await wait(17);
+    assert.equal(battle(madrid).attackers.length,5);
+    await page.keyboard.press("Control+z");await wait(18);
+    assert.equal(state().snapshot.key,original);
+    await page.keyboard.press("Control+Shift+z");await wait(19);
+    assert.equal(battle(madrid).attackers.length,5);
+    await btn("Cancel attack").click();await wait(20);
+    assert.equal(state().snapshot.key,original);
+    assert.deepEqual(errors,[]);
+});
+
+test("Board movement handles whole and partial stacks, rail allowances, and touch controls",{
+    skip:!enabled,timeout:80000,
+},async t=>{
+    const {room,state,btn,page,errors,find,target,stack,select,drop,wait,destination}=await boardGame(t,true);
+    const eastern="land_ger_eastern_germany",berlin="land_ger_berlin",bavaria="land_ger_bavaria";
+    const before=state().snapshot;
+    const soldiers=Object.keys(before.units).filter(id=>before.units[id].zone===eastern && before.units[id].type==="infantry");
+    assert.equal(soldiers.length,2);
+    await find(eastern);
+    await select(eastern,"infantry");
+    await page.getByLabel("Selected Infantry from Eastern Germany").selectOption("1");
+    assert.match(await page.locator("#selection").innerText(),/1 unit selected/);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#moveTargets").count(),0);
+    await drop(stack(eastern,"infantry"),berlin);await wait(7);
+    assert(soldiers.every(id=>state().snapshot.units[id].zone===berlin));
+    assert.equal(room.layout.version,0);
+    await btn("Undo").click();await wait(8);
+    assert.deepEqual(state().snapshot,before);
+    await select(eastern,"infantry");
+    await page.getByLabel("Selected Infantry from Eastern Germany").selectOption("1");
+    await page.mouse.click(...target(bavaria));await wait(9);
+    assert.equal(soldiers.filter(id=>state().snapshot.units[id].zone===bavaria).length,1);
+    assert.notDeepEqual(state().snapshot.remaining.rail,before.remaining.rail);
+    await btn("Undo").click();await wait(10);
+    assert.deepEqual(state().snapshot,before);
+    await page.setViewportSize({width:390,height:844});
+    await find("land_esp_galicia_and_leon");
+    await btn("Select Cavalry in Galicia and Leon").tap();
+    await btn("Add units").tap();
+    await page.getByLabel("Find a stack or zone").fill("Galicia");
+    await page.getByRole("checkbox",{name:/Infantry.*Galicia/}).check();
+    await btn("Add 1 unit").tap();
+    await destination("land_esp_western_andalucia").tap();await wait(12);
+    await btn("Return Cavalry to Galicia and Leon").tap();await wait(13);
+    await btn("Return Infantry to Galicia and Leon").tap();await wait(14);
+    assert.deepEqual(state().snapshot,before);
+    assert(await page.locator("#panel").evaluate(p=>p.scrollWidth<=p.clientWidth));
+    assert.deepEqual(errors,[]);
+});
+
+test("Board movement previews declarations and assembles ships without committing an intermediate order",{
+    skip:!enabled,timeout:80000,
+},async t=>{
+    const {room,state,btn,page,errors,find,stack,select,drop,wait,destination}=await boardGame(t);
+    const ships="sea_a44",to="sea_a35";
+    await find("land_ger_eastern_germany");
+    await drop(stack("land_ger_eastern_germany","infantry"),"land_pol_west_poland");
+    await btn("Confirm war").waitFor();
+    assert.match(await page.locator("dialog").innerText(),/Poland[\s\S]*2D12/);
+    await btn("Cancel").click();
+    assert.equal(room.revision,3);
+    await find(ships);
+    await select(ships,"heavy_cruiser");
+    await select(ships,"naval_transport");
+    await destination(to).waitFor();
+    assert.match(await destination(to).innerText(),/2/);
+    assert.equal(room.revision,3);
+    await destination(to).click();await wait(4);
+    const fleet=state().movement.moves[0];
+    assert.equal(fleet.units.length,2);
+    assert.equal(fleet.kind,"naval_route");
+    assert(fleet.units.every(id=>state().snapshot.units[id].zone===to));
+    await btn("Return Naval Transport to A44").click();await wait(5);
+    assert.equal(state().movement.moves[0].units.length,1);
+    await btn("Redo").click();await wait(6);
+    await btn("Cancel moves").click();await wait(7);
+    assert(fleet.units.every(id=>state().snapshot.units[id].zone===ships));
+    await find("land_ger_eastern_germany");
+    await drop(stack("land_ger_eastern_germany","infantry"),"land_pol_west_poland");
+    await btn("Confirm war").waitFor();
+    assert.match(await page.locator("dialog").innerText(),/2 units ordered to West Poland/);
+    await btn("Confirm war").click();await wait(9);
+    const attackers=()=>Object.values(state().snapshot.battles).find(b=>b.zone==="land_pol_west_poland").attackers;
+    assert.equal(attackers().length,2);
+    await btn("Recall reinforcements").click();await wait(10);
+    assert.equal(attackers().length,1);
+    assert.equal(room.journal().filter(entry=>entry.events.length).length,1);
+    await btn("Redo").click();await wait(11);
+    assert.equal(attackers().length,2);
     assert.deepEqual(errors,[]);
 });
 

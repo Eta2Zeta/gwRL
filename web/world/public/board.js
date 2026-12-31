@@ -64,6 +64,7 @@ export class Board {
 
     setLayout(layout){
         if(this.layout && layout.version<this.layout.version)return;
+        const repositioned=this.layout && layout.version!==this.layout.version;
         if((this.drag||this.placing) && this.layout.version!==layout.version){
             this.cancelDrag();
             this.placing=null;
@@ -74,6 +75,7 @@ export class Board {
         this.places=arrangeForces(this.areas,this.state,layout);
         this.facilities=arrangeSites(this.areas,this.state,this.meta.symbols,this.places);
         this.unitsDirty=true;
+        if(repositioned)this.clearHover();
         this.draw();
     }
 
@@ -234,7 +236,11 @@ export class Board {
             for(const id of this.targets.keys())mark(id,"#59ffd6","#30edab50",2.3);
             if(this.hover && this.hover!==this.select)mark(this.hover,"#fffbe6","#fbfbea26",1.45);
             if(this.select)mark(this.select,"#ffe595","#f8cc5a32",2.6);
-            if(this.drag?.active)mark(this.drag.token.id,this.drag.valid?"#87ffea":"#ff8c64","#3acbb331",2.4);
+            if(this.drag?.active){
+                const {token,valid,drop}=this.drag;
+                mark(token.id,valid?"#87ffea":"#ff8c64","#3acbb331",2.4);
+                if(drop && drop!==token.id)mark(drop,valid?"#fff1a0":"#ff896f",valid?"#ffe5954d":"#ee5c3633",3);
+            }
             if(this.placing)mark(this.placing.id,"#87ffea","#3acbb331",2.4);
             c.restore();
         }
@@ -278,7 +284,18 @@ export class Board {
         }
         for(const token of this.counters){
             if(this.drag?.active && token.stack===this.drag.token.stack)c.globalAlpha=.28;
-            paintCounter(c,token,token.stack.ids.some(k=>this.highlight.has(k)));
+            const selected=token.compact?token.zone.stacks.some(s=>s.ids.some(k=>this.highlight.has(k))):
+                token.stack.ids.some(k=>this.highlight.has(k));
+            paintCounter(c,token,selected);
+            if(this.movement?.size && selected && token.w>=17){
+                c.save();
+                c.translate(token.x+token.w*.45,token.y-token.w*.31);
+                c.beginPath();c.arc(0,0,7,0,Math.PI*2);
+                c.fillStyle="#146b58";c.fill();
+                c.strokeStyle="#fffef0";c.lineWidth=1.7;c.stroke();
+                c.beginPath();c.moveTo(-3,0);c.lineTo(-1,2);c.lineTo(3,-2.5);c.stroke();
+                c.restore();
+            }
             c.globalAlpha=1;
         }
         if(this.drag?.active){
@@ -313,12 +330,14 @@ export class Board {
             for(const [to,,,river]of z.neighbors)if(river && id<to)this.line([id,to],"#8ae5f9",3);
         if(this.options.convoys) for(const r of this.meta.convoys)
             this.line([r.endpoints[0],...r.zones,r.endpoints[1]],"#ffe59e",2,[6,5]);
-        if (this.options.neighbors && !this.building) for (const [to,passable] of near)
+        if (this.options.neighbors && !this.building && !this.movement?.size && !this.drag?.active) for (const [to,passable] of near)
             this.line([this.select,to],passable?"#fff9bfca":"#f38b76",1.8,passable?[]:[3,6]);
         const visual=this.route.filter(z=>this.meta.zones[z]);
         // A two-coast facility faces each sea from its land zone. A line
         // between the seas would imply an unrelated movement route.
-        if(this.building){
+        if(this.drag?.active && this.drag.drop && this.drag.valid && this.drag.drop!==this.drag.token.id){
+            this.line([this.drag.token.id,this.drag.drop],"#ffdf83",3,[],true);
+        }else if(this.building){
             for(const adjacent of visual.slice(1))this.line([visual[0],adjacent],"#ffda76",4);
         }else if (visual.length>1)this.line(visual,"#ffda76",4,[],true);
         this.paintUnits(c,drawArt);
@@ -354,6 +373,7 @@ export class Board {
         c.restore();
     }
     cancelDrag(){
+        if(this.drag?.active)this.movement?.endDrag();
         this.drag=null;
         this.canvas.style.cursor="";
         byId("hover").hidden=true;
@@ -379,13 +399,15 @@ export class Board {
             (s.u.damage?" · "+s.u.damage+" damage":"")+(s.u.port?" · In port":s.u.aboard?" · Aboard":"");
         const stack=counter&&!counter.compact?counter.stack:null;
         const force=stack?[show(stack)]:where?.stacks.slice(0,6).map(show)||[];
-        this.canvas.style.cursor=this.building?(n?"pointer":"default"):counter?.own&&stack&&!this.state.terminal?"grab":"pointer";
+        const moving=this.movement?.hint(id,counter);
+        this.canvas.style.cursor=this.building?(n?"pointer":"default"):moving&&n?"pointer":
+            counter?.own&&stack&&!this.state.terminal?"grab":"pointer";
         this.tip(x,y,[this.meta.zones[id].name+(area?" · "+nation(area.owner)+" · "+area.value+" IPP":""),
             site?this.meta.facilities[site.f.type].name+(site.f.damage?" · Damage "+site.f.damage:""):"",
             ...force,!stack&&where?.stacks.length>6?"+"+(where.stacks.length-6)+" more stacks":"",
             counter?.more?"See Zone for "+counter.more+" additional stacks":"",
-            this.building?(n?"Select "+this.meta.zones[id].name:""):n?n+" matching order"+(n===1?"":"s"):counter?.compact?"Zoom in for pieces":
-                stack && counter.own&&!this.state.terminal?"Drag to arrange within this tile":""]);
+            this.building?(n?"Select "+this.meta.zones[id].name:""):moving || (n?n+" matching order"+(n===1?"":"s"):counter?.compact?"Zoom in for pieces":
+                stack && counter.own&&!this.state.terminal?"Drag to arrange within this tile":"")]);
         this.draw();
     }
     bind() {
@@ -394,16 +416,26 @@ export class Board {
             const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];
         };
         const clear=()=>{hover.hidden=true;this.hover=null;el.style.cursor="";this.draw();};
+        this.clearHover=clear;
         const pointer=this.pointer;
+        el.addEventListener("contextmenu",e=>{
+            if(!this.movement?.enabled || this.placing || this.building)return;
+            e.preventDefault();
+            if(pointer.size || !this.state)return;
+            const {counter}=this.hit(...position(e));
+            clear();
+            this.movement.toggleCounter(counter);
+        });
         el.addEventListener("pointerdown",e=>{
-            if(e.button!==0||!this.state)return;
+            if(e.button!==0||!this.state || (e.ctrlKey && this.movement?.enabled))return;
             clear();el.setPointerCapture(e.pointerId);
             const [x,y]=position(e);
             pointer.set(e.pointerId,[x,y]);this.start=[x,y];
             this.moved=pointer.size>1;
             const {counter}=this.hit(x,y);
             if(this.moved)this.cancelDrag();
-            else if(!this.placing && !this.building && counter?.own && !counter.compact && !this.state.terminal)
+            else if(!this.placing && !this.building && counter?.own && !this.state.terminal &&
+                (!counter.compact || this.movement?.draggable(counter)))
                 this.drag={token:counter,version:this.layout.version,revision:this.revision};
         });
         el.addEventListener("pointermove",e=>{
@@ -426,11 +458,17 @@ export class Board {
             if(Math.hypot(x-this.start[0],y-this.start[1])>5)this.moved=true;
             if(this.moved && this.drag) {
                 const d=this.drag;
+                if(!d.active)d.group=this.movement?.startDrag(d.token);
                 d.active=true;d.x=x;d.y=y;
-                const [bx,by]=this.boardPoint(x,y).map(Math.round);
-                d.valid=allowedSpot(this.areas.get(d.token.id).rings,bx,by);
+                const point=this.boardPoint(x,y);
+                d.drop=x>=0 && x<this.w && y>=0 && y<this.h?zoneAt(this.areas,...point):null;
+                const local=d.drop===d.token.id;
+                const outcome=!local && d.drop && d.group?this.movement.dragHint(d.group,d.drop):null;
+                d.valid=local?!d.token.compact && allowedSpot(this.areas.get(d.token.id).rings,...point.map(Math.round)):
+                    !!outcome?.valid;
                 el.style.cursor=d.valid?"grabbing":"not-allowed";
-                this.tip(x,y,[d.valid?"Arrange in "+this.meta.zones[d.token.id].name:"Keep the stack inside its tile"]);
+                this.tip(x,y,[outcome?.text || (d.valid?"Arrange in "+this.meta.zones[d.token.id].name:
+                    d.group?"Drop in a highlighted zone":"Keep the stack inside its tile")]);
             } else if(this.moved){
                 this.cx-=(x-px)/this.scale;this.cy-=(y-py)/this.scale;this.constrain();
             }
@@ -441,7 +479,12 @@ export class Board {
             const [x,y]=position(e),d=this.drag;
             this.cancelDrag();clear();
             if(d?.active){
-                const [bx,by]=this.boardPoint(x,y).map(Math.round);
+                if(x<0||y<0||x>=this.w||y>=this.h)return;
+                const point=this.boardPoint(x,y),target=zoneAt(this.areas,...point);
+                if(target && target!==d.token.id && d.group)
+                    return this.movement.drop(d.group,target);
+                if(d.token.compact)return;
+                const [bx,by]=point.map(Math.round);
                 if(!allowedSpot(this.areas.get(d.token.id).rings,bx,by))
                     return this.notify("The stack stayed in place. Select an order to move between tiles.");
                 this.arrange({unit:d.token.stack.ids[0],zone:d.token.id,x:bx,y:by,revision:d.revision,version:d.version});
@@ -451,6 +494,8 @@ export class Board {
                 }
                 const {id,counter,site}=this.hit(x,y);
                 if(!id)return;
+                if(this.movement?.enabled && e.shiftKey && counter)return this.movement.toggleCounter(counter);
+                if(this.movement?.size && this.movement.pick(id,counter))return;
                 if(counter?.compact&&!this.building&&!this.targets.has(id))this.closeUp(id);
                 this.pick(id,counter&&!counter.compact&&!counter.more?counter.stack:null,site?.id);
             }
@@ -459,7 +504,10 @@ export class Board {
         el.addEventListener("pointerleave",()=>{if(!pointer.size)clear();});
         el.addEventListener("wheel",e=>{e.preventDefault();if(!pointer.size)this.zoom(Math.exp(-e.deltaY*.0018),...position(e));},{passive:false});
         el.addEventListener("keydown",e=>{
-            if(e.key==="Escape"){this.moved=true;this.placing=null;this.cancelDrag();clear();return;}
+            if(e.key==="Escape"){
+                if(this.drag || this.placing)e.stopPropagation();
+                this.moved=true;this.placing=null;this.cancelDrag();clear();return;
+            }
             if (["-","+","="].includes(e.key))this.zoom(e.key==="-"?.76:1.31);
             const [x,y]=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]||[0,0];
             if(this.placing){
@@ -478,7 +526,7 @@ export class Board {
         for (const control of document.querySelectorAll("[data-view]"))control.onclick=()=>{
             const mode=control.dataset.view;
             if(mode==="world"||mode==="turn")this.placing=null;
-            if(mode==="world"){this.scale=this.minScale;this.cx=WIDTH/2;this.cy=HEIGHT/2;this.draw();}
+            if(mode==="world"){this.scale=this.minScale;this.cx=WIDTH/2;this.cy=HEIGHT/2;this.constrain();this.draw();}
             else if(mode==="turn")this.active();
             else if(mode==="layers")byId("layers").hidden=!byId("layers").hidden;
             else this.zoom(mode==="plus"?1.32:.76);

@@ -10,6 +10,8 @@ import { afterOrder, stacksIn } from "./public/stacks.js";
 import { outcomes } from "./history.mjs";
 import { changes } from "./public/updates.js";
 import { quantityLimit, stackKey, summarize } from "./public/orders.js";
+import { movementPhase, movement } from "./public/movement.js";
+import { canEdit, editableOrders, editMoves, addMove, commandFor, fleetOrders, replayMoves, resolveMove, restorePins } from "./moves.mjs";
 
 const read = path=>JSON.parse(readFileSync(join(root, "game_content",path)));
 const settingCount=Object.keys(read("scenarios/world_1936/rulings.json")).length + setup.islands_pending_ruling.length;
@@ -96,6 +98,7 @@ export class Room {
                 CREATE TABLE IF NOT EXISTS turns(revision INTEGER PRIMARY KEY, date INTEGER NOT NULL,
                     turn TEXT NOT NULL, phase TEXT NOT NULL, position BLOB NOT NULL, key TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS layouts(revision INTEGER PRIMARY KEY, version INTEGER NOT NULL, points TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS movement(id INTEGER PRIMARY KEY CHECK(id=1), position BLOB NOT NULL, orders TEXT NOT NULL);
                 COMMIT;
             `);
         } catch (error) {
@@ -107,6 +110,7 @@ export class Room {
         this.engine = null;
         this.revision = 0;
         this.layout = {version:0,points:{}};
+        this.moves = null;
         this.present = new Map();
         this.pending = Promise.resolve();
         this.queued = 0;
@@ -137,6 +141,8 @@ export class Room {
         requireThat(!saved || Object.entries(this.config.seats).every(([id,seat])=>saved[id]===seat),
             409,"Saved seat assignments changed.");
         this.revision = row.revision;
+        const movement=this.db.prepare("SELECT orders FROM movement").get();
+        this.moves=movement?JSON.parse(movement.orders):null;
         const layout=this.db.prepare("SELECT version,points FROM layouts ORDER BY revision DESC LIMIT 1").get();
         this.layout=layout?{version:layout.version,points:JSON.parse(layout.points)}:{version:0,points:{}};
         this.publish(result);
@@ -255,7 +261,12 @@ export class Room {
             }
         }
         const next={version:version+1,points};
-        this.saveLayout(this.revision,next);
+        const moves=reset && this.moves?{...this.moves,orders:this.moves.orders.map(({pins,...o})=>o)}:this.moves;
+        this.commit(()=>{
+            this.saveLayout(this.revision,next);
+            if(moves!==this.moves)this.db.prepare("UPDATE movement SET orders=? WHERE id=1").run(JSON.stringify(moves));
+        });
+        this.moves=moves;
         this.layout=next;
         this.cached.clear();
         return next;
@@ -290,6 +301,10 @@ export class Room {
                     const layout=copy.db.prepare("INSERT INTO layouts VALUES(?,?,?)");
                     for (const row of this.db.prepare("SELECT * FROM layouts WHERE revision<=?").iterate(revision))
                         layout.run(row.revision,row.version,row.points);
+                    if(revision===game.revision && this.moves){
+                        const moves=this.db.prepare("SELECT * FROM movement").get();
+                        copy.db.prepare("INSERT INTO movement VALUES(1,?,?)").run(moves.position,moves.orders);
+                    }
                     copy.newSeats(this.config);
                 });
                 copy.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -370,7 +385,7 @@ export class Room {
                 const owner=this.config.seats[powerFor(snapshot,id)];
                 return together?!!owner:owner===seat;
             }):[],
-            layout:this.layout,snapshot,offers,recent};
+            layout:this.layout,snapshot,offers,recent,movement:editableOrders(this.moves,together?actingSeat:seat)};
         this.cached.set(seat,body);
         return body;
     }
@@ -388,9 +403,116 @@ export class Room {
 
     async select(auth,params) {
         const previous={revision:this.revision,snapshot:this.position?.snapshot};
-        const result=await this.play(auth,params);
+        const result=params.moves!==undefined?await this.move(auth,params):
+            params.edit!==undefined?await this.edit(auth,params):await this.play(auth,params);
         this.previous=previous;
         return result;
+    }
+
+    movementSeat(auth,{revision,position}){
+        requireThat(this.position && !this.position.snapshot.terminal,409,"This game is not in progress.");
+        const {snapshot}=this.position;
+        const user=this.authenticate(auth),seat=seatFor(snapshot,null,this.config.seats);
+        requireThat(user===HOTSEAT || user===seat,403,"Only the moving player can change these orders.");
+        requireThat(revision===this.revision && position===snapshot.key,409,"The position has changed. Review the latest orders.");
+        requireThat(movementPhase(snapshot) && !snapshot.terminal && !snapshot.prompt,409,"Finish the current decision first.");
+        return seat;
+    }
+
+    async fleet(auth,params){
+        const seat=this.movementSeat(auth,params);
+        const {indices}=params;
+        requireThat(Array.isArray(indices) && indices.length && indices.length<=128 &&
+            new Set(indices).size===indices.length,400,"Choose ships in one sea zone.");
+        const units=indices.map(index=>{
+            const {action,seat:owner}=this.choice(auth,{...params,index});
+            requireThat(owner===seat && !action.interrupt && action.kind==="naval_start_move",403,"Only movable ships can sail.");
+            return action.params.unit;
+        });
+        if(this.engine.dead)await this.recover();
+        let routes;
+        try {routes=await fleetOrders(this.engine,this.position.snapshot,units);}
+        catch {throw new RoomError(422,"These ships cannot sail as one fleet.");}
+        return routes.filter(a=>seatFor(this.position.snapshot,a,this.config.seats)===seat);
+    }
+
+    async move(auth,params){
+        const seat=this.movementSeat(auth,params);
+        const {moves,confirmed}=params,start=this.position.snapshot;
+        requireThat(Array.isArray(moves) && moves.length>=1 && moves.length<=256,400,"Choose units to move.");
+        if(this.engine.dead)await this.recover();
+        const batch=this.revision+1,queue=[],chosen=new Set();
+        for(const item of moves){
+            let action;
+            if(Number.isSafeInteger(item)){
+                const choice=this.choice(auth,{...params,index:item});
+                requireThat(choice.seat===seat,403,"These units belong to a different player.");
+                action=choice.action;
+            }else{
+                requireThat(Number.isSafeInteger(item?.route),400,"Choose a legal route.");
+                const routes=await this.fleet(auth,{...params,indices:item.indices});
+                action=routes[item.route];
+            }
+            const leg=action && movement(start,action);
+            requireThat(leg && leg.to===params.zone && !leg.units.some(id=>chosen.has(id)),400,"Choose one route per unit to the same destination.");
+            for(const id of leg.units)chosen.add(id);
+            queue.push({action,...leg});
+        }
+        const moved=[],skipped=[],events=[];
+        let review=null;
+        for(const [i,leg] of queue.entries()){
+            const now=this.position.snapshot;
+            if(now.prompt || now.terminal || now.phase!==start.phase || now.turn!==start.turn ||
+                now.date!==start.date || now.actor!==start.actor)break;
+            const action=i===0?leg.action:await resolveMove(this.engine,this.position,leg.action,leg.units,this.config.seats,seat);
+            if(!action){skipped.push(...leg.units);continue;}
+            // A confirmation covers the first order only. Follow-up
+            // attacks still require a new preview against the latest state.
+            const impact=await this.engine.request(commandFor(now,action,"preview"));
+            const consequences=impact.wars.length || impact.payments.length || impact.rolls.length ||
+                impact.rollPending || impact.decision;
+            if(consequences && (i!==0 || confirmed!==true)){
+                review={impact,units:leg.units};
+                break;
+            }
+            const result=await this.record(seat,action,false,batch);
+            moved.push(...leg.units);
+            events.push(...result.events);
+            // A declared land attack can also roll income. Preserve
+            // that result and recheck the other requested attackers.
+            // A separate decision or combat roll always stops the group.
+            const declaration=impact.wars.length && action.kind==="movement_route" &&
+                result.events.every(e=>e.purpose==="world_income");
+            if(!this.moves && !declaration)break;
+        }
+        return {revision:this.revision,events,moved,skipped,review};
+    }
+
+    async edit(auth,params){
+        const seat=this.movementSeat(auth,params);
+        const before=this.position.snapshot;
+        const edits=params.edit;
+        requireThat(this.moves?.seat===seat && edits && typeof edits==="object",409,"There are no editable moves here.");
+        const moves=editMoves(this.moves,edits);
+        requireThat(moves,400,"Choose a move from the current phase.");
+        const changed=edits.redo?this.moves.redo.at(-1):moves.redo.at(-1);
+        const ids=new Set(changed.map(key=>Number(key.split("/")[0])));
+        const zones=[...new Set(moves.orders.filter(o=>ids.has(o.id)).map(o=>o.to))];
+        const names=zones.map(key=>actionMeta.zones[key].name).join(", ");
+        const entry={revision:this.revision+1,seat,date:before.date,phase:before.phase,at:new Date().toISOString(),
+            name:this.roster().find(p=>p.id===seat).name,automatic:false,events:[],
+            action:{kind:edits.redo?"redo_move":"cancel_move",nation:before.turn,params:{orders:[...ids],zones,units:changed.map(key=>key.slice(key.indexOf("/")+1))}},
+            caption:(edits.redo?"Restored":"Cancelled")+" movement to "+names+" · "+changed.length+" unit"+(changed.length===1?"":"s")};
+        try {
+            if(this.engine.dead)await this.recover();
+            const row=this.db.prepare("SELECT position FROM movement").get();
+            const next=await replayMoves(this.engine,unpack(row.position),moves,this.config.seats);
+            await this.storePosition(before,next,entry,moves);
+            return {revision:this.revision,events:[],caption:entry.caption};
+        } catch {
+            await this.recover();
+            throw new RoomError(409,"Another order depends on that move. Cancel the later move first.");
+        }
     }
 
     async play(auth, params) {
@@ -480,7 +602,7 @@ export class Room {
             const next=i===0?action:Array.from(this.offers.get(seat)?.values()||[]).find(a=>
                 a.id===expected.id && a.nation===expected.nation && stackKey(now,a)===group);
             if (!next) break;
-            try { result=await this.record(seat,next); }
+            try { result=await this.record(seat,next,false,revision+1); }
             catch(error) {
                 if (result && error instanceof RoomError && error.status===422)
                     return {...result,completed:i,stopped:"The next order was refused. See the log before continuing."};
@@ -490,33 +612,19 @@ export class Room {
         return {...result,completed:this.revision-revision};
     }
 
-    async record(seat,action,automatic=false) {
+    async record(seat,action,automatic=false,batch) {
         const before=this.position.snapshot,revision=this.revision;
-        const command={op:"select",key:before.key,id:action.id,interrupt:action.interrupt,nation:action.nation};
         try {
             if (this.engine.dead) await this.recover();
             requireThat(before.key===this.position.snapshot.key,409,"The position has changed.");
-            const next=await this.engine.request(command);
-            for (const a of next.actions) seatFor(next.snapshot,a,this.config.seats);
-            const encoded=pack(await this.engine.request({op:"save"}));
+            const next=await this.engine.request(commandFor(before,action,"select"));
             const entry={revision:revision+1,seat,date:before.date,phase:before.phase,
                          at:new Date().toISOString(),action:publicAction(action),events:next.events,
                          ...outcomes(actionMeta,before,next.snapshot),
                          name:automatic?null:this.roster().find(p=>p.id===seat).name,automatic};
             entry.caption=summarize(actionMeta,before,entry);
-            const layout=afterOrder(this.layout,before,next.snapshot);
-            this.commit(()=>{
-                const update=this.db.prepare("UPDATE game SET revision=?,position=?,key=? WHERE id=1 AND revision=? AND key=?")
-                    .run(revision+1,encoded,next.snapshot.key,revision,before.key);
-                requireThat(update.changes===1,409,"Another order was committed first.");
-                this.db.prepare("INSERT INTO journal VALUES(?,?)").run(revision+1,JSON.stringify(entry));
-                if(layout!==this.layout)this.saveLayout(revision+1,layout);
-                if (!next.snapshot.terminal && (next.snapshot.turn!==before.turn || next.snapshot.date!==before.date))
-                    this.saveTurn(revision+1,next.snapshot,encoded);
-            });
-            this.revision++;
-            this.layout=layout;
-            this.publish(next);
+            const moves=canEdit(before,next,action)?addMove(this.moves,before,entry,batch,this.layout):null;
+            await this.storePosition(before,next,entry,moves);
             return {revision:this.revision,events:entry.events};
         } catch(e) {
             await this.recover();
@@ -524,6 +632,36 @@ export class Room {
             console.error("Order rejected in "+before.turn+" "+before.phase+":", e.message);
             throw new RoomError(422,"Order refused by the engine. The position did not change.");
         }
+    }
+
+    async storePosition(before,next,entry,moves){
+        for(const action of next.actions)seatFor(next.snapshot,action,this.config.seats);
+        const encoded=pack(await this.engine.request({op:"save"}));
+        const revision=entry.revision;
+        let layout=afterOrder(this.layout,before,next.snapshot);
+        if(entry.action.kind==="cancel_move"){
+            layout=restorePins(layout,next.snapshot,moves);
+            if(layout!==this.layout)layout.version=this.layout.version+1;
+        }
+        this.commit(()=>{
+            // The original save never leaves the host. Discard it on a
+            // roll, a response, a declaration or the end of movement.
+            if(!moves && this.moves)this.db.exec("DELETE FROM movement");
+            if(moves && !this.moves)this.db.prepare("INSERT INTO movement SELECT 1,position,? FROM game WHERE id=1")
+                .run(JSON.stringify(moves));
+            if(moves && this.moves)this.db.prepare("UPDATE movement SET orders=? WHERE id=1").run(JSON.stringify(moves));
+            const update=this.db.prepare("UPDATE game SET revision=?,position=?,key=? WHERE id=1 AND revision=? AND key=?")
+                .run(revision,encoded,next.snapshot.key,revision-1,before.key);
+            requireThat(update.changes===1,409,"Another order was committed first.");
+            this.db.prepare("INSERT INTO journal VALUES(?,?)").run(revision,JSON.stringify(entry));
+            if(layout!==this.layout)this.saveLayout(revision,layout);
+            if(!next.snapshot.terminal && (next.snapshot.turn!==before.turn || next.snapshot.date!==before.date))
+                this.saveTurn(revision,next.snapshot,encoded);
+        });
+        this.revision=revision;
+        this.moves=moves;
+        this.layout=layout;
+        this.publish(next);
     }
 
     journal(before = Number.MAX_SAFE_INTEGER,mode="all") {
