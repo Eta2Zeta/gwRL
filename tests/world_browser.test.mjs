@@ -501,6 +501,32 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     await end(a);
     const find=a.getByLabel("Find a zone or sea");
+    const canvas=a.locator("#board");
+    const rect=await canvas.boundingBox();
+    const scale=Math.min(.67,Math.max(.52,rect.width/1400));
+    const board=await (await fetch(app.local+"/api/meta",{headers:{Authorization:"Bearer "+app.room.hostKey}})).json();
+    const project=([cx,cy],x,y)=>[rect.x+rect.width/2+(x-cx)*scale,rect.y+rect.height/2+(y-cy)*scale];
+    await find.fill("Central Mongolia");await find.press("Enter");
+    for(const [y,zone] of [[1477,"Buryatia"],[1541,"Central Mongolia"]]){
+        const [x,top]=project(board.zones.land_mongolia_central_mongolia.pos,6584,y);
+        await a.mouse.move(x,top);
+        assert((await a.locator("#hover").innerText()).startsWith(zone),zone);
+        await a.mouse.click(x,top);
+        assert.equal(await a.locator(".zoneName").innerText(),zone);
+    }
+    await a.mouse.move(0,0);
+    await photo(a,"central-mongolia");
+    // The shipyard opens its territory. The sea underneath stays navigable.
+    await find.fill("Northern Ireland");await find.press("Enter");
+    const yard="facility_northern_ireland_major_shipyard";
+    const site=project(board.zones.land_gbr_northern_ireland.pos,...board.symbols[yard]);
+    await a.mouse.click(...site);
+    assert.equal(await a.locator(".zoneName").innerText(),"Northern Ireland");
+    assert.equal(await a.locator("#pane .picked").getAttribute("data-facility"),yard);
+    await click(a,"Map layers");await a.locator("#layer-facilities").uncheck();await click(a,"Map layers");
+    await a.mouse.click(...site);
+    assert.equal(await a.locator(".zoneName").innerText(),"A17");
+    await click(a,"Map layers");await a.locator("#layer-facilities").check();await click(a,"Map layers");
     await find.fill("Konigsberg");await find.press("Enter");
     await a.locator(".supply summary").click();
     const result=a.locator(".supplyResult");
@@ -515,21 +541,14 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await a.waitForSelector(".zoneName");
     await a.waitForSelector('#pane .stack canvas[data-piece="infantry"]');
     await photo(a,"sector");
-    const canvas=a.locator("#board");
-    const rect=await canvas.boundingBox();
-    const board=await (await fetch(app.local+"/api/meta",{headers:{Authorization:"Bearer "+app.room.hostKey}})).json();
-    const [sx,sy]=board.zones.land_ger_eastern_germany.pos;
+    const cursor=(x,y)=>project(board.zones.land_ger_eastern_germany.pos,x,y);
     const [dx,dy]=board.zones.land_pol_west_poland.pos;
     const [bx,by]=board.zones.land_cze_bohemia.pos;
-    const scale=Math.min(.67,rect.width/1400);
-    const pick=(x,y)=>canvas.click({position:{x:rect.width/2+(x-sx)*scale,y:rect.height/2+(y-sy)*scale}});
+    const pick=(x,y)=>a.mouse.click(...cursor(x,y));
     const areas=areasFor(board);
     const view=app.room.state(1);
-    for(const [id,f] of Object.entries(view.snapshot.facilities))
-        if(board.symbols[id])areas.get(f.zone).marks.push([...board.symbols[id],20]);
     const places=arrangeForces(areas,view.snapshot,view.layout);
     const infantry=places.get("land_ger_eastern_germany").spots.find(p=>p.stack.u.type==="infantry");
-    const cursor=(x,y)=>[rect.x+rect.width/2+(x-sx)*scale,rect.y+rect.height/2+(y-sy)*scale];
     const drag=async (from,to)=>{
         await a.mouse.move(...cursor(...from));
         await a.mouse.down();

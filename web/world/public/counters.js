@@ -1,5 +1,5 @@
 import {nationCode,nationInk,paintPiece} from "./pieces.js";
-import {radiusRatio} from "./placement.js";
+import {detailScale,radiusRatio,stackWidth,totalWidth} from "./placement.js";
 
 const paper="#fffaf0", border="#102833";
 function base(c,x,y,w,h,fill,rim,r=4,weight=1.4){
@@ -69,18 +69,18 @@ export function paintCounter(c,token,active=false) {
 
 export function countersFor(zone,scale) {
     const size=zone.radius*scale/radiusRatio;
-    const detailed=size>=26 && scale>=.39;
+    const detailed=size>=26 && scale>=detailScale;
     if(detailed){
         const hidden=zone.stacks.length-zone.spots.length;
         return zone.spots.map((p,i)=>({...p,zone,
             more:i===0?hidden:0,
-            w:Math.min(scale>=1?54:42,p.radius*scale/radiusRatio),
+            w:Math.min(scale>=1?54:stackWidth,p.radius*scale/radiusRatio),
             damage:p.stack.u.damage||0}));
     }
     const p=zone.compact;
     return [{...p,zone,stack:zone.stacks[0],compact:true,
         damage:Math.max(...zone.stacks.map(s=>s.u.damage||0)),
-        w:Math.min(scale<.14?7:scale<.27?18:26,p.radius*scale/radiusRatio)}];
+        w:Math.min(scale<.14?7:scale<.27?18:totalWidth,p.radius*scale/radiusRatio)}];
 }
 
 export function paintFacility(c,x,y,w,f,owner){

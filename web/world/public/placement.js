@@ -5,6 +5,12 @@ import {stacksIn,stackPoint,stackOrder} from "./stacks.js";
 // arrangeZone are in source pixels, shared by every viewport and zoom level.
 export const radiusRatio=.66;
 export const minPin=5;
+export const detailScale=.39, facilityScale=.35, stackWidth=42, totalWidth=26;
+const markerRadius=20;
+// Reserve space for both views at the lowest zoom that can show a
+// detailed counter or a facility next to a total (see countersFor).
+const stackRadius=stackWidth*radiusRatio/detailScale, totalRadius=totalWidth*radiusRatio/facilityScale;
+
 export function allowedSpot(rings,x,y) {
     return Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&contains(rings,x,y)&&clearance(rings,x,y)>=minPin;
 }
@@ -39,8 +45,13 @@ export function arrangeSites(areas,snapshot,symbols,forces) {
         const area=areas.get(f.zone);
         area.samples??=samples(area,area.focus);
         if(!reserved.has(f.zone)){
-            const taken=forces.get(f.zone)?.spots?.map(p=>[p.x,p.y,Math.min(p.radius,32)])||[];
-            reserved.set(f.zone,[...area.marks,[...area.focus,28],...taken]);
+            const place=forces.get(f.zone);
+            const taken=place?.spots.map(p=>[p.x,p.y,Math.min(p.radius,stackRadius)])||[];
+            if(place){
+                const {x,y,radius}=place.compact;
+                taken.push([x,y,Math.min(radius,totalRadius)]);
+            }else taken.push([...area.focus,28]);
+            reserved.set(f.zone,[...area.marks,...taken]);
         }
         const occupied=reserved.get(f.zone);
         let best=null;
@@ -60,8 +71,15 @@ export function arrangeSites(areas,snapshot,symbols,forces) {
 }
 
 export function areasFor(meta) {
-    return new Map(Object.entries(meta.outlines.zones).map(([key,rings])=>
-        [key,{rings,...bounds(rings),focus:meta.zones[key].pos,marks:[]}]));
+    const symbols=Object.entries(meta.symbols||{});
+    // A printed port can extend into the neighboring sea.
+    const margin=markerRadius+Math.max(totalRadius,stackRadius);
+    return new Map(Object.entries(meta.outlines.zones).map(([key,rings])=>{
+        const box=bounds(rings);
+        const nearby=symbols.filter(([, [x,y]])=>x>=box.left-margin && x<=box.right+margin &&
+            y>=box.top-margin && y<=box.bottom+margin);
+        return [key,{rings,...box,focus:meta.zones[key].pos,marks:[],nearby}];
+    }));
 }
 
 function separate(pool,placed) {
@@ -71,7 +89,7 @@ function separate(pool,placed) {
     }
 }
 
-function pack(area,stacks,layout) {
+export function arrangeZone(area,stacks,layout) {
     const {rings,focus,marks}=area;
     area.samples??=samples(area,focus);
     const pool=area.samples.map(p=>{
@@ -79,6 +97,9 @@ function pack(area,stacks,layout) {
         for(const [x,y,r] of marks)free=Math.min(free,Math.hypot(x-p.x,y-p.y)-r);
         return {...p,space:p.radius,free};
     });
+    // Keep the total near the focus on long coasts and scattered islands.
+    const fit=p=>Math.min(totalRadius,p.free)-.1*p.distance;
+    const compact=pool.reduce((best,p)=>fit(p)>fit(best)?p:best);
     const spots=[],remaining=[];
     function put(stack,x,y,radius,pinned){
         const point={stack,x,y,radius,pinned};
@@ -111,21 +132,15 @@ function pack(area,stacks,layout) {
         if(!best)break;
         put(stack,best.x,best.y,Math.min(best.radius,Math.max(13,best.free)),false);
     }
-    return spots;
-}
-
-export function arrangeZone(area,stacks,layout) {
-    const spots=pack(area,stacks,layout);
     const radius=Math.min(...spots.map(p=>p.radius));
     const total=stacks.reduce((n,s)=>n+s.ids.length,0);
-    const near=area.samples.reduce((best,p)=>!best || p.radius>best.radius?p:best,null);
-    const [x,y]=area.focus;
-    const center={x,y,radius:clearance(area.rings,x,y)};
-    const compact=center.radius>21?center:near;
     return {stacks,total,spots,radius,compact};
 }
 
 export function arrangeForces(areas,snapshot,layout) {
+    for(const area of areas.values()){
+        area.marks=area.nearby.filter(([id])=>snapshot.facilities?.[id]).map(([,p])=>[...p,markerRadius]);
+    }
     const byZone=new Map();
     for(const stack of stacksIn(snapshot).values()){
         if(!byZone.has(stack.u.zone))byZone.set(stack.u.zone,[]);

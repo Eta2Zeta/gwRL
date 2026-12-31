@@ -37,8 +37,10 @@ city cutouts and separated waters like A24. The file identifies the local
 The traces follow the printed strokes, city arcs, coastlines and shaded
 island groups. Borders under symbols and terrain shading are estimates.
 Update both sides of a shared segment together. The
-[outline checks](../../../tests/world_outlines.test.mjs) compare them with
-the graph, accounting for the map seam, narrow crossings and canals.
+[outline checks](../../../tests/world_outlines.test.mjs) compare neighbors
+with the graph and test points on the artwork, including the railway in
+Buryatia just north of Central Mongolia. Rebuild the
+[rules reader](../../../game_content/rules/html/README.md) after editing outlines or focus points.
 Movement, sea access and control always come from the engine.
 
 ## Finding the evidence

@@ -59,13 +59,15 @@ Add `--online` to use an installed `cloudflared`. Change the port with
 `--port 8342`. The board uses the host’s local
 `game_content/maps/gw36map_full.png` or its WebP copy in `output/world`.
 The [tile outlines](../../docs/map_audits/full_world/implementation.md#tile-outlines)
-work with or without the local artwork. Switch **Board artwork** off under
-**Layers** for a plain map colored by current possession.
+load when the host starts. In **Layers**, turn on **Tile outlines** to
+compare them with the printed borders or turn off **Board artwork** to
+see a plain map colored by current possession.
 
 ## Pieces
 
-Click inside a tile or its printed port. **Zone** lists the forces and
-facilities there. Tap a total or choose **Zoom to pieces** for individual
+Click a tile or its port to see forces and facilities in **Zone**.
+Where a port covers water, turn off **Facility markers** in **Layers**
+to select the sea underneath. Tap a total or choose **Zoom to pieces** for individual
 [silhouettes](public/silhouettes.js). The number counts identical units.
 A total includes cargo. If a tile runs out of space, a plus and number
 indicate additional stacks in the list.
@@ -82,7 +84,8 @@ Everyone sees that arrangement, even between turns. **Auto-arrange**
 releases one stack. The host can choose **Reset piece layout** in the
 lobby. A drag never changes a unit’s zone, movement, port or carrier.
 The [room](room.mjs) saves the layout separately from orders. A piece
-leaving its zone loses its saved position.
+leaving its zone loses its saved position. If a corrected border leaves a
+saved spot outside the tile, the board places the stack inside it automatically.
 
 ## Playing
 

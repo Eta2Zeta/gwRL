@@ -1,5 +1,5 @@
 import {zoneAt} from "./outlines.js";
-import {areasFor,arrangeForces,arrangeSites,allowedSpot,radiusRatio} from "./placement.js";
+import {areasFor,arrangeForces,arrangeSites,allowedSpot,facilityScale,radiusRatio} from "./placement.js";
 import {paintCounter,paintFacility,countersFor} from "./counters.js";
 import {nationInk} from "./pieces.js";
 
@@ -59,13 +59,6 @@ export class Board {
         this.revision=revision;
         this.war=new Set(Object.values(snapshot.battles).filter(b=>!b.plan).map(b=>b.zone));
         this.contested=snapshot.battles[snapshot.decisionBattle]?.zone;
-        for(const area of this.areas.values())area.marks=[];
-        for(const [id,f] of Object.entries(snapshot.facilities)){
-            const center=this.meta.symbols[id];
-            if(center){
-                this.areas.get(f.zone).marks.push([...center,20]);
-            }
-        }
         this.setLayout(layout);
     }
 
@@ -80,6 +73,7 @@ export class Board {
         this.canvas.dataset.layout=String(layout.version);
         this.places=arrangeForces(this.areas,this.state,layout);
         this.facilities=arrangeSites(this.areas,this.state,this.meta.symbols,this.places);
+        this.unitsDirty=true;
         this.draw();
     }
 
@@ -95,6 +89,7 @@ export class Board {
         this.draw();
     }
     constrain() {
+        this.unitsDirty=true;
         this.cx=wrapped(this.cx);
         const dh=this.h/(2*this.scale);
         this.cy=dh*2>=HEIGHT ? HEIGHT/2 : clamp(this.cy,dh*.62,HEIGHT-dh*.62);
@@ -162,9 +157,17 @@ export class Board {
         return [wrapped(this.cx+(x-this.w/2)/this.scale),this.cy+(y-this.h/2)/this.scale];
     }
     hit(x,y) {
+        const point=this.boardPoint(x,y);
+        // A port button may sit offshore. Position uses the underlying tile
+        // and the same rounded coordinates and margin as a saved pin.
+        if(this.placing){
+            const {id}=this.placing;
+            return {id:allowedSpot(this.areas.get(id).rings,...point.map(Math.round))?id:null};
+        }
+        this.projectUnits();
         const counter=this.counters.find(p=>Math.abs(p.x-x)<=p.w/2 && Math.abs(p.y-y)<=p.w*(p.compact ? .4 : .37));
         const site=!counter && this.sites.find(p=>Math.max(Math.abs(p.x-x),Math.abs(p.y-y))<=p.w/2);
-        const inside=zoneAt(this.areas,...this.boardPoint(x,y));
+        const inside=zoneAt(this.areas,...point);
         const id=this.targets.has(inside)?inside:counter?.id || site?.f.zone || inside;
         return {id,counter,site};
     }
@@ -240,17 +243,17 @@ export class Board {
         if(y< -44 || y>this.h+44)return;
         for(let x=px<-36?px+period:px;x<=this.w+40;x+=period)visit(x,y);
     }
-    paintUnits(c,art){
+    // A click can arrive after a search or pan, before the next animation
+    // frame. Use the same projection for picking and drawing.
+    projectUnits(){
+        if(!this.unitsDirty)return;
+        this.unitsDirty=false;
         this.counters=[];this.sites=[];
-        if(this.options.facilities && this.scale>=.35){
+        if(this.options.facilities && this.scale>=facilityScale){
             for(const {f,id,center,printed,radius}of this.facilities){
                 const w=printed?clamp(this.scale*30,12,37):Math.min(29,this.scale*Math.min(31,radius*1.3));
                 if(w<13)continue;
-                this.copies(center,(x,y)=>{
-                    this.sites.push({x,y,w,f,id});
-                    if(!art || !printed || f.damage || this.scale>=1.2)
-                        paintFacility(c,x,y,w,f,this.state.land[f.zone]?.owner);
-                });
+                this.copies(center,(x,y)=>this.sites.push({x,y,w,f,id,printed}));
             }
         }
         if(!this.options.pieces)return;
@@ -259,13 +262,21 @@ export class Board {
                 this.copies([spot.x,spot.y],(x,y)=>{
                     const own=spot.compact?zone.stacks.some(t=>this.myPowers.has(t.u.owner)):
                         this.myPowers.has(spot.stack.u.owner);
-                    const token={...spot,id,x,y,own};
-                    this.counters.push(token);
-                    if(this.drag?.active && spot.stack===this.drag.token.stack)c.globalAlpha=.28;
-                    paintCounter(c,token,spot.stack.ids.some(k=>this.highlight.has(k)));
-                    c.globalAlpha=1;
+                    this.counters.push({...spot,id,x,y,own});
                 });
             }
+        }
+    }
+    paintUnits(c,art){
+        this.projectUnits();
+        for(const {f,x,y,w,printed} of this.sites){
+            if(!art || !printed || f.damage || this.scale>=1.2)
+                paintFacility(c,x,y,w,f,this.state.land[f.zone]?.owner);
+        }
+        for(const token of this.counters){
+            if(this.drag?.active && token.stack===this.drag.token.stack)c.globalAlpha=.28;
+            paintCounter(c,token,token.stack.ids.some(k=>this.highlight.has(k)));
+            c.globalAlpha=1;
         }
         if(this.drag?.active){
             const {token,x,y}=this.drag;
@@ -394,7 +405,7 @@ export class Board {
             if (!pointer.has(e.pointerId)) {
                 if(pointer.size)return;
                 const hit=this.hit(x,y);
-                if(!hit.id || e.pointerType==="touch")return clear();
+                if((!hit.id && !this.placing) || e.pointerType==="touch")return clear();
                 return this.hoverInfo(x,y,hit);
             }
             if(pointer.size>=2){
@@ -469,7 +480,12 @@ export class Board {
             rail:"Railways",rivers:"River routes",convoys:"Convoy lines",art:"Board artwork"})){
             const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";
             input.id="layer-"+key;
-            input.checked=this.options[key];input.onchange=()=>{this.options[key]=input.checked;this.draw();};
+            input.checked=this.options[key];
+            input.onchange=()=>{
+                this.options[key]=input.checked;
+                if(key==="pieces" || key==="facilities")this.unitsDirty=true;
+                this.draw();
+            };
             label.append(input,name);byId("layers").append(label);
         }
     }

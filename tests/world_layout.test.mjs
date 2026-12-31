@@ -5,6 +5,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {serve} from "../web/world/server.mjs";
 import {Room} from "../web/world/room.mjs";
+import {Board} from "../web/world/public/board.js";
 import {outlines} from "../web/world/geometry.mjs";
 import {areasFor,arrangeForces,arrangeSites,arrangeZone,allowedSpot,radiusRatio} from "../web/world/public/placement.js";
 import {contains} from "../web/world/public/outlines.js";
@@ -44,6 +45,35 @@ test("All 539 shapes can hold a stack, including island groups and city arcs",{t
     }
     assert(!allowedSpot(outlines.zones.sea_p29,...zones.land_usa_hawaii));
     assert(!allowedSpot(outlines.zones[germany],...zones[berlin]));
+});
+
+test("An old pin across a corrected border falls back to the unit's own zone",()=>{
+    const zone="land_mongolia_central_mongolia";
+    const area=areasFor(meta).get(zone);
+    const stack={ids:["rider"],u:{zone,type:"cavalry"}};
+    const {spots:[p]}=arrangeZone(area,[stack],{points:{rider:[6584,1477]}});
+    assert(!p.pinned);
+    assert(allowedSpot(area.rings,p.x,p.y));
+});
+
+test("A click before repaint finds the shipyard, while Position checks the shoreline",()=>{
+    const zone="land_gbr_northern_ireland";
+    const center=[2081,1069];
+    const board=Object.assign(Object.create(Board.prototype),{
+        meta,areas:areasFor(meta),targets:new Map(),w:900,h:700,scale:1,draw(){},
+        options:{facilities:true},facilities:[{center,printed:true,f:{zone}}],
+    });
+    board.center(berlin);
+    board.projectUnits();
+    assert.equal(board.sites.length,0);
+    board.center(zone);
+    const yard=board.project(...center);
+    assert.equal(board.hit(...yard).id,zone);
+    board.placing={id:zone};
+    assert.equal(board.hit(...yard).id,null);
+    assert.equal(board.hit(...board.screen(zone)).id,zone);
+    board.placing={id:"sea_a17"};
+    assert.equal(board.hit(...yard).id,"sea_a17");
 });
 
 test("Movement, damage, split stacks and embarkation keep the right pieces together",()=>{
@@ -111,22 +141,20 @@ test("Shared positions are seat-scoped, durable and separate from game orders",{
     const initial=room.state(1),state=initial.snapshot;
     const board=(await call("meta",one)).data;
     const areas=areasFor(board);
-    for(const [id,f] of Object.entries(state.facilities))
-        if(board.symbols[id])areas.get(f.zone).marks.push([...board.symbols[id],20]);
     const places=arrangeForces(areas,state,empty);
     for(const [id,place] of places)checkInside(areas,id,place);
     assert.equal([...places.values()].reduce((total,p)=>total+p.total,0),Object.keys(state.units).length);
     const sites=arrangeSites(areas,state,board.symbols,places);
     assert.equal(sites.length,Object.keys(state.facilities).length);
     for(const p of sites)if(!p.printed)assert(contains(areas.get(p.f.zone).rings,...p.center));
-    const scale=1.25;
-    for(const [id,place] of places){
+    for(const scale of [.52,.67,1,1.25])for(const [id,place] of places){
         const counters=countersFor(place,scale);
-        assert(counters.every(c=>!c.compact && !c.more),id);
+        if(scale===1.25)assert(counters.every(c=>!c.compact && !c.more),id);
         for(const p of counters)for(const site of sites){
-            const w=site.printed?37:Math.min(29,scale*Math.min(31,site.radius*1.3));
+            const w=site.printed?Math.min(37,scale*30):Math.min(29,scale*Math.min(31,site.radius*1.3));
             const [x,y]=site.center;
-            assert(Math.abs(p.x-x)*scale>=(p.w+w)/2 || Math.abs(p.y-y)*scale>=p.w*.4+w/2,id+" overlaps "+site.id);
+            assert(Math.abs(p.x-x)*scale>=(p.w+w)/2 || Math.abs(p.y-y)*scale>=p.w*.4+w/2,
+                id+" overlaps "+site.id+" at zoom "+scale);
         }
     }
     const {ids}=places.get(germany).stacks.find(s=>s.u.type==="infantry");
