@@ -2,7 +2,7 @@ import {Board, battleWindow, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate,battleReport,scored,shotResult} from "./updates.js";
-import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,
+import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,landBattleNotice,
     dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,
     constructionSites,constructionLocation,facilityFamily,paymentMethod,purchaseOptions,purchasePrice,repairLocation} from "./orders.js";
 
@@ -561,6 +561,7 @@ const decisions={
     land_casualty_consent:"Agree to the casualty?",naval_casualty_consent:"Agree to the casualty?",
     recruitment_choice:"Choose a recruitment benefit",
     air_casualty:"Choose an aircraft",land_retreat_or_continue:"Continue or retreat?",
+    land_retreat_destination:"Choose a retreat destination",
     air_landing:"Land aircraft",air_scramble:"Scramble aircraft?",air_ground_or_defend:"Commit aircraft?",
     land_port_crew:"Defend with the ship’s crew?",naval_evacuation_flight:"Divert aircraft?",
     naval_port_evacuation:"Evacuate the port?",naval_shore_selection:"Select bombardment ships",
@@ -582,11 +583,24 @@ const decisions={
     world_controller:"Transfer control",world_transfer_minor:"Assign a new controller",world_leave_port:"Leave port",
 };
 
-function decisionHint(prompt) {
+function battleNotice(b){
+    if(!b)return null;
+    const offers=b.forced_retreat==null && b.stage==="retreat"?
+        record.offers.filter(o=>snap.battles[o.params.battle]===b):[];
+    return landBattleNotice(meta,b,offers);
+}
+function decisionTitle(prompt,notice){
+    if(prompt==="land_retreat_or_continue" && notice?.forced)return "Retreat required";
+    return decisions[prompt] || (prompt?pretty(prompt.replace(/^world_/,"")):"");
+}
+function decisionHint(prompt,rule) {
+    if(prompt==="land_retreat_or_continue" && rule?.forced)
+        return retreatSteps(snap.battles[snap.decisionBattle])||rule.reason;
     if (prompt.endsWith("_casualty_consent"))return "A dispute triggers a roll. The highest roller chooses the casualty.";
     if (prompt.endsWith("_casualty")) return orders.some(o=>o.action.params.targeted)?
         "Target selection. Choose which enemy unit takes the hit.":"Choose which unit takes this hit.";
     return ({
+        land_retreat_destination:"Choose a friendly zone that an attacker entered from.",
         world_rail_access:"Permission applies to movement through your territory for this turn. You can grant it later even if you decline now.",
         world_objective_award:"Choose where to put the new pieces. Each bonus can be taken once.",
         naval_force_selection:"Add ships, then choose a route. You can still cancel.",
@@ -643,7 +657,7 @@ function showBattle(animate=false){
     if(!combat)combat=battleWindow({meta,el,button,text,small,empty,
         onClose:closeBattle,onMap:id=>{closeBattle();inspect(id);}});
     dismissed=null;
-    combat.update(engagement,battleChoices,animate);
+    combat.update(engagement,battleChoices,animate,battleNotice(engagement.battle));
 }
 function updateBattle(previous,first){
     const prior=first?null:engagement;
@@ -658,7 +672,7 @@ function updateBattle(previous,first){
         showBattle(!first);
     }
 }
-function battleChoices(ranks){
+function battleChoices(ranks,notice){
     const {id,battle:b,revision,ended}=engagement;
     const action=el("div","battleAction");
     if(ended || snap.terminal){
@@ -674,7 +688,7 @@ function battleChoices(ranks){
     const mine=record.seat===record.actingSeat;
     const choices=orders.filter(o=>!o.action.interrupt && (o.action.params.battle===id ||
         (snap.decisionBattle===id && !o.action.params.battle)));
-    const prompt=decisions[snap.prompt] || (snap.prompt?pretty(snap.prompt):"");
+    const prompt=decisionTitle(snap.prompt,notice);
     if(!mine || !choices.length){
         const title=mine?"View the next orders":who(record.actingSeat)+" is deciding for "+nationName(snap.actor);
         action.append(el("div","grow",el("b","",title),prompt?small(prompt):null),
@@ -684,11 +698,17 @@ function battleChoices(ranks){
     const owner=nationName(choices[0].action.nation);
     const losing=choices.every(o=>o.action.kind.endsWith("_casualty"));
     const ready=["finished","naval_complete"].includes(b.stage);
+    const retreating=b.stage==="retreat_air" && !snap.prompt;
     const heading=el("div","battleQuestion",
-        text((engagement.preview || ready?"National turn · "+nationName(snap.turn):
+        text((engagement.preview || ready || retreating?"National turn · "+nationName(snap.turn):
             (info.hotseat?"Playing as":"Your decision")+" · "+owner),"battleKicker"),
         el("b","",choices.some(o=>o.action.params.targeted)?"Choose one enemy unit":
-            losing?"Assign one hit":prompt || (ready?"Battle resolved":engagement.preview?"Ready to begin":"Continue combat")));
+            losing?"Assign one hit":prompt || (ready?"Battle resolved":retreating?"Retreat in progress":
+                engagement.preview?"Ready to begin":"Continue combat")));
+    if(notice?.forced && b.stage==="retreat"){
+        const next=retreatSteps(b);
+        if(next)heading.append(small(next));
+    }
     const menu=el("div","battleOptions");
     action.append(heading,menu);
     const rows=orderRows(snap,choices);
@@ -703,7 +723,8 @@ function battleChoices(ranks){
             return confirmOrder(o,group);
         let chosen=o;
         const target=a.params.companion||a.params.unit;
-        const note=el("div","battleChoiceName",el("b","",o.title),o.note?small(o.note):null);
+        const detail=a.kind==="land_retreat_begin" && notice?.forced?retreatSteps(b):o.note;
+        const note=el("div","battleChoiceName",el("b","",o.title),detail?small(detail):null);
         const review=el("div","battleReview",orderIcon(a),note);
         if(group.length>1){
             const names=Object.fromEntries(group.map(({action:{params:p}},i)=>{
@@ -758,16 +779,40 @@ function battleChoices(ranks){
     return action;
 }
 
+function retreatSteps(b){
+    const units=b.attackers.filter(id=>!b.retreated_units?.includes(id)).map(id=>snap.units[id]).filter(Boolean);
+    const aircraft=units.filter(u=>meta.units[u.type]?.classes.includes("aircraft"));
+    const land=units.filter(u=>meta.units[u.type]?.classes.includes("land") && u.type!=="strategic_rocket");
+    const mobile=land.filter(u=>!u.commitments?.some(k=>k==="airborne_assault" || k==="amphibious_assault"));
+    const origins=b.retreatOrigins?.map(zone).filter(Boolean);
+    const steps=[];
+    if(mobile.length && origins?.length!==0){
+        const target=origins?.length && origins.length<=3?new Intl.ListFormat("en",{type:"disjunction"}).format(origins):
+            "a friendly zone the attack came from";
+        const force=mobile.length===1 && ["artillery","infantry","cavalry","militia"].includes(mobile[0].type)?
+            piece(mobile[0].type).toLowerCase():mobile.length===1?"ground unit":"ground units";
+        steps.push("Move your "+force+" to "+target);
+    }
+    if(aircraft.length){
+        const plane=aircraft.length===1 && aircraft[0].type==="fighter"?"fighter":"aircraft";
+        steps.push((steps.length?"land":"Land")+" your "+plane);
+    }
+    const loss=land.length>mobile.length || (land.length && origins?.length===0);
+    return [steps.length?steps.join(", then ")+".":"",loss?"Ground units unable to retreat are eliminated.":""].filter(Boolean).join(" ");
+}
+
 function combatSummary(b) {
     const who=b.invasion ? b.cargo : b.attackers;
     const dead=new Set([...(b.pending_dead||[]),...(b.naval_pending_dead||[]),...(b.air_pending_dead||[]),
         ...(b.airborne_return_fire||[]),...(b.retreated_units||[])]);
     const present=id=>!dead.has(id) && !b.naval_excluded?.[id] && !b.grounded?.[id];
-    const title=[zone(b.zone),b.round?"Round "+b.round:null,b.surprise?"Surprise attack":null,
+    const notice=battleNotice(b);
+    const title=[zone(b.zone),notice?.city?"City":null,notice?.count||(b.round?"Round "+b.round:null),b.surprise?"Surprise attack":null,
         b.landing?"Landing":null,b.airborne?"Airborne":null,b.attrition?"Attrition":null,
         b.context==="port_attack"?"Port attack":null].filter(Boolean).join(" · ");
     const box=el("div","battleBox",el("div","spread",el("b","",title),
         button("Locate",()=>{if($("dialog").open)closeDialog();board.center(b.zone);},"quiet")));
+    if(notice?.reason)box.append(small(notice.reason+" "+notice.source));
     if(b.plan) {
         const screening=b.screening || [];
         const ships=b.fleet || b.selected || b.attackers;
@@ -935,15 +980,16 @@ function render() {
             text(title,"longTitle"),text(shortPhases[i],"shortTitle"));
         return item;
     }));
+    const currentFight=snap.battles[snap.decisionBattle],rule=battleNotice(currentFight);
     const head=snap.terminal?victoryLabel(snap.score.winner):snap.prompt?
-        decisions[snap.prompt]||pretty(snap.prompt.replace(/^world_/,"")):phases[snap.phase];
+        decisionTitle(snap.prompt,rule):phases[snap.phase];
     const extra=snap.turn==="germany" && snap.world.blitzkrieg===snap.round ?
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
     const status=snap.terminal?"Game over":(info.hotseat?"Playing as":yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
     const instruction=movement?.size?"Choose a green zone. Units that can’t reach it stay behind.":
         movement?.enabled?"Hold the right mouse button and drag a box to select units. Left-drag a stack to move it.":
         building?"Review the location and cost before confirming.":snap.terminal?"Final scores are recorded.":snap.prompt?
-        (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
+        (yourTurn?decisionHint(snap.prompt,rule):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
     empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
     if(engagement && !engagement.preview)
@@ -1674,6 +1720,10 @@ function confirmOrder(order,all=[order]) {
         " must agree before "+order.label+(a.params.project?" places":" pays for")+" this railroad."));
     if(repairing)parts.push(el("p","muted","Repairs finish at the end of Place units."));
     const currentBattle=snap.battles[a.params.battle];
+    if(a.kind==="land_retreat_begin"){
+        const rule=battleNotice(currentBattle);
+        if(rule?.forced)parts.push(el("p","note",rule.reason," ",retreatSteps(currentBattle)));
+    }
     if (currentBattle && !snap.prompt) parts.push(combatSummary(currentBattle));
     const price=el("div");
     const total=()=>{

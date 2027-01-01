@@ -202,6 +202,12 @@ shows base values. Read the adjusted target beside each die. Gold marks
 a hit. Choose a highlighted unit or a listed order, then confirm your
 choice. A pending loss can still fire back before removal.
 
+The round counter shows terrain limits from the start. A city such as
+Madrid allows three rounds per turn unless Japan uses Surprise Attack.
+If the defenders hold, **Retreat required** explains why. Choose **Begin
+retreat**, confirm, then choose each [retreat destination](../../docs/engine/land_combat.md#4-retreat)
+and any aircraft landings (RB §1.7.7 p13 and §10.3 p62).
+
 **Skip animation** shows the results immediately. **Replay dice** plays
 the [host’s recorded rolls](../../tools/world_engine.cpp) again. Use the
 round selector for earlier rolls and **Current round** to resume.

@@ -615,7 +615,7 @@ export class Board {
 // revision check as the sidebar. Playback never submits an order.
 const results={
     attacker_wins:"Attacker wins",defender_wins:"Defender wins",mutual_destruction:"Both forces destroyed",
-    retreated:"Attackers retreated",stalemate:"Stalemate",one_round:"Engagement complete",
+    retreated:"Attackers retreated",forced_retreat:"Forced retreat",stalemate:"Stalemate",one_round:"Engagement complete",
     attrition_complete:"Attrition complete",port_empty:"Port evacuated",cancelled:"Attack cancelled",
     clash_complete:"Border clash complete",
 };
@@ -638,7 +638,8 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
     const root=el("dialog","battleWindow");
     root.id="battleBoard";
     root.setAttribute("aria-labelledby","battleTitle");
-    const heading=el("header","battleTitle"),commands=el("footer","battleCommands");
+    const heading=el("header","battleTitle"),rule=el("div","battleRule"),commands=el("footer","battleCommands");
+    rule.id="battleRule";
     const flash=el("span","battleLive");
     flash.setAttribute("role","status");
     const trays=el("div","battleSides rollTrays");
@@ -655,7 +656,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
     const who=id=>power(meta,id),piece=type=>pieceLabel(type,what(meta,type));
     const remarks=new Map(),effects=el("details","battleEffects");
     const field=el("div","battleField",sides,reel,counter,effects);
-    root.append(heading,field,lower);
+    root.append(heading,rule,field,lower);
     root.oncancel=event=>{event.preventDefault();onClose();};
     root.onkeydown=e=>{if(e.key==="Escape" && frame){e.preventDefault();skipPlayback();}};
     select.onchange=()=>{queue=[];round=Number(select.value);showRound();field.scrollTop=0;select.focus();};
@@ -669,17 +670,25 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
             queue=[];showRound();
         }else finish();
     }
-    function head(){
+    function head(notice){
         const b=report.battle;
         const title=el("h2","",zoneName(meta,b.zone));title.id="battleTitle";
-        const label=el("div","battlePlace",text(combatKind(b)+(b.surprise?" · Surprise attack":""),"battleKicker"),title);
+        const kind=notice?.city && !b.landing && !b.airborne?"City battle":combatKind(b);
+        const label=el("div","battlePlace",text(kind+(b.surprise?" · Surprise attack":""),"battleKicker"),title);
         const done=b.result?results[b.result]||pretty(b.result):report.ended?
             b.invasion?"Shore fire complete":b.raid?"Raid complete":"Battle complete":"";
         const status=done?text(done,"battleResult"):null;
-        const count=b.raid || b.invasion?null:text("Round "+report.round,"combatRound");
+        const count=b.raid || b.invasion?null:text(notice?.count||"Round "+report.round,"combatRound");
         const exit=button("×",onClose,"battleClose");
         exit.setAttribute("aria-label","Close battle board");
         empty(heading,label,count,status,el("div","battleTools",close,exit));
+        rule.hidden=!notice?.reason;
+        if(rule.hidden)root.removeAttribute("aria-describedby");
+        else {
+            root.setAttribute("aria-describedby","battleRule");
+            rule.classList.toggle("required",!!notice.forced);
+            empty(rule,text(notice.reason),notice.source?small(notice.source):null);
+        }
     }
     function army(side){
         const nation=report.battle[side],attack=side==="attacker";
@@ -869,13 +878,13 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         round=queue.shift();showRound();field.scrollTop=0;
         play(report.newRolls.filter(v=>v.round===round));
     }
-    function update(next,footer,animate){
+    function update(next,footer,animate,notice){
         if(frame)finish();
         report=next;round=next.rounds.size?Math.max(...next.rounds.keys()):next.round;
         queue=animate && !reduced.matches && !document.hidden?[...new Set(next.newRolls.map(v=>v.round))]:[];
         remarks.clear();
-        head();empty(sides);empty(counter,army("attacker"),army("defender"));
-        empty(commands,footer(remarks));
+        head(notice);empty(sides);empty(counter,army("attacker"),army("defender"));
+        empty(commands,footer(remarks,notice));
         effects.open=false;
         effects.hidden=!report.effects.length;
         empty(effects,el("summary","","Battle changes"),...report.effects.map(s=>el("p","",s)));

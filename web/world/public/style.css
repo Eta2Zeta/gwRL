@@ -457,6 +457,10 @@ details .fields{margin:14px 0 3px}
 .combatRound,.battleResult{font-weight:650;font-size:13px;color:#ffda98}
 .combatRound{padding:5px 10px;background:#f3c27517;border:1px solid #f3c2754f;border-radius:5px;white-space:nowrap}
 .battleResult{color:#f0f4ed;border-left:1px solid #ffffff35;padding-left:16px}
+.battleRule{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px 12px;
+    flex:none;background:#e7efe9;color:#244f49;padding:9px 22px;font-size:13px;font-weight:570;border-bottom:1px solid #cbd9cc}
+.battleRule.required{background:#fff0cd;color:#6d3c0d;border-color:#e7c37d}
+.battleRule small{font-weight:500;color:inherit}
 .battleField{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#73908b transparent}
 .battleSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .battleReel{background:linear-gradient(145deg,#1b4246,#163541 85%);color:#fffdf3;box-shadow:inset 0 1px #ffffff21}
@@ -528,6 +532,7 @@ details .fields{margin:14px 0 3px}
 .battleAction,.battleReview{justify-content:space-between;flex-wrap:wrap;gap:14px}
 .battleQuestion{flex:1 1 210px;display:grid;gap:4px}
 .battleQuestion b{font-size:17px}
+.battleQuestion small{color:#475d5c;margin:0}
 .battleQuestion .battleKicker{color:var(--teal);letter-spacing:.06em}
 .battleOptions,.battleConfirm{flex-wrap:wrap}
 .battleOptions{flex:1 1 auto;justify-content:flex-end;align-items:stretch}
@@ -539,6 +544,7 @@ details .fields{margin:14px 0 3px}
 .battleOptions button.primary canvas{background:var(--page);border-radius:4px;padding:2px}
 .battleChoiceName{text-align:left;min-width:0;overflow-wrap:anywhere;max-width:29ch}
 .battleReview{justify-content:flex-start;gap:10px}
+.battleReview .battleChoiceName{max-width:52ch}
 .battleReview select{max-width:100%}
 .battleReview b{font-size:16px}
 .battleConfirm{margin-left:auto}
@@ -566,6 +572,8 @@ details .fields{margin:14px 0 3px}
  .battlePlace{flex:1;min-width:92px}
  .battleTitle h2{font-size:22px}
  .battleTitle .battleKicker{font-size:10px}
+ .battleRule{display:block;padding:8px 12px;font-size:12px}
+ .battleRule small{font-size:11px;margin-left:6px}
  .combatRound{font-size:12px;padding:4px 6px}
  .battleResult{order:1;width:100%;border:none;padding:0}
  .battleTools{gap:6px}
@@ -618,12 +626,20 @@ details .fields{margin:14px 0 3px}
  .battleConfirm{width:100%;justify-content:flex-end}
  .battleConfirm button{flex:1}
 }
+@media(max-width:360px){
+ .battleTitle{gap:5px;padding:8px}
+ .battleTitle .battlePlace{min-width:74px}
+ .battleTitle .battleKicker{letter-spacing:.04em}
+ .battleTools .battleMap{padding-inline:6px}
+ .battleRule small{white-space:nowrap}
+}
 @media(max-height:540px){
  #panelHeading:has(.battleOpen){display:block;padding:5px 10px}
  #panelHeading:has(.battleOpen)>:not(.battleOpen){display:none}
  #panelHeading .battleOpen{margin:0;padding:4px}
  .battleTitle{padding:6px 12px}
  .battleTitle h2{font-size:20px}
+ .battleRule{font-size:12px;padding:5px 12px}
  .battleCommands{padding:7px 10px}
  .battleDeck{padding-block:5px}
  .battleAction,.battleOptions{gap:6px}

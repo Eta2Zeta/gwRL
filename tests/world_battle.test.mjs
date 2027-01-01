@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {battleReport,combatChanges,combatIn,combatDice,shotResult} from "../web/world/public/updates.js";
+import {landBattleNotice} from "../web/world/public/orders.js";
 
 const zone="sea_a43";
 const units={
@@ -21,6 +22,46 @@ test("Movement plans and declared attacks stay off the battle board until combat
     const battles={land:{stage:"post_capture"},fleet:{stage:"naval_air_defence"}};
     assert.equal(combatIn({battles},[entry(5,"fleet")]),"fleet");
     assert.equal(combatIn({battles,decisionBattle:"land"},[entry(5,"fleet")]),"land");
+});
+
+test("A city announces its limit before the last round and requires a retreat only when unresolved",()=>{
+    const meta={zones:{madrid:{name:"Madrid",city:true,terrain:"mountain"}}};
+    const city={zone:"madrid",roundLimit:3,stage:"retreat"};
+    const early=landBattleNotice(meta,{...city,round:2,forced_retreat:false});
+    assert.equal(early.count,"Round 2 of 3");
+    assert(!early.forced);
+    const final={...city,round:3,forced_retreat:true};
+    const watching=landBattleNotice(meta,final,[]);
+    assert.equal(watching.count,"Round 3 of 3");
+    assert(watching.forced);
+    assert.match(watching.reason,/Madrid is a city.*three rounds.*must retreat/);
+    assert.match(watching.source,/1\.7\.7/);
+    assert(!landBattleNotice(meta,{...city,round:3,result:"attacker_wins",stage:"finished"}).reason);
+    for(const key of ["raid","invasion","attrition","clash","cancelled","plan"])
+        assert.equal(landBattleNotice(meta,{...final,[key]:true}),null);
+    assert.equal(landBattleNotice(meta,{...final,context:"port_attack"}),null);
+    assert.equal(landBattleNotice(meta,{...final,zone:"sea_m1"}),null);
+    const surprise=landBattleNotice(meta,{...city,attacker:"japan",roundLimit:0,surprise:true,round:4});
+    assert.equal(surprise.count,"Round 4");
+    assert.match(surprise.reason,/Surprise Attack/);
+    assert(!surprise.forced);
+});
+
+test("The battle board distinguishes the one-round terrain rule, no possible fire, and optional retreats",()=>{
+    const meta={zones:{field:{name:"Field",terrain:"normal"},city:{name:"Rome",city:true}}};
+    const b={zone:"field",round:1,stage:"retreat"};
+    const cold=landBattleNotice(meta,{...b,roundLimit:1,forced_retreat:true});
+    assert(cold.forced);
+    assert.match(cold.source,/1\.7\.5/);
+    const stuck=landBattleNotice(meta,{...b,roundLimit:0,forced_retreat:true});
+    assert.match(stuck.reason,/Neither side can fire/);
+    assert.equal(landBattleNotice(meta,b),null);
+    const old={...b,zone:"city",round:3};
+    const retreat={kind:"land_retreat_begin"};
+    assert(landBattleNotice(meta,old,[retreat]).forced);
+    assert(!landBattleNotice(meta,old,[retreat,{kind:"land_continue_fighting"}]).forced);
+    assert(!landBattleNotice(meta,{...old,stage:"choose_hits"}).forced);
+    assert(!landBattleNotice(meta,{...old,surprise:true}).forced);
 });
 
 test("An interception that begins and ends inside one order retains both sides and the actual dice",()=>{

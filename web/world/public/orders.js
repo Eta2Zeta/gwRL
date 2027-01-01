@@ -18,6 +18,46 @@ export const power=(m,k)=>m.participants[k]?.name || (k?pretty(k):"Unoccupied");
 export const zoneName=(m,k)=>m.zones[k]?.name ?? "";
 export const what=(m,k)=>m.units[k]?.name||m.facilities[k]?.name||m.tech[k]?.name||pretty(k);
 
+// The same prompt covers an optional withdrawal and a mandatory one. Use
+// the engine's decision, including for the player watching the other side.
+export function landBattleNotice(meta,b,offers=[]){
+    if(!b || b.plan || b.raid || b.invasion || b.attrition || b.clash || b.cancelled ||
+        b.context==="port_attack" || b.zone.startsWith("sea_"))return null;
+    const zone=meta.zones[b.zone],city=zone?.city??zone?.is_city;
+    const round=b.round||1;
+    // Hosts already running at the time of the UI update lack roundLimit
+    // and forced_retreat. A missing menu alone never implies a retreat.
+    const cold=[zone?.terrain].flat().some(t=>["ice","tundra","tundra/ice"].includes(t));
+    const limit=b.roundLimit??(cold?1:city && !b.surprise?3:0);
+    const offered=kind=>offers.some(o=>o.kind===kind && !o.interrupt);
+    const reached=limit>0 && round>=limit;
+    const retreatOnly=b.stage==="retreat" && !offered("land_continue_fighting") &&
+        (offered("land_retreat_begin") || reached);
+    const done=b.result==="forced_retreat";
+    const forced=done || (b.forced_retreat??retreatOnly);
+    const count="Round "+round+(limit?" of "+limit:"");
+    if(forced && !reached){
+        const reason=b.roundLimit!=null?"Neither side can fire in another round. Retreat is mandatory.":
+            "The attackers must retreat. No further combat round is available.";
+        return {count,city,forced,reason,source:b.roundLimit!=null?"Table ruling RCL-023":""};
+    }
+    if(b.result && !forced)return limit?{count,city}:null;
+    if(limit===3){
+        const reason=done?"The defenders held "+zone.name+" for all three rounds allowed this turn.":
+            forced?zone.name+" is a city. The defenders held for three rounds, so the attackers must retreat.":
+            "City combat lasts up to three rounds per turn. If defenders remain, the attackers must retreat.";
+        return {count,city,forced,reason,source:"Rulebook §1.7.7, p. 13"};
+    }
+    if(limit===1){
+        const reason="Tundra or ice limits combat to one round per turn."+(done?"":forced?
+            " The attackers must retreat.":" If defenders remain, the attackers must retreat.");
+        return {count,forced,reason,source:"Rulebook §1.7.5, p. 12"};
+    }
+    if(city && (b.surprise || (b.attacker==="japan" && b.roundLimit===0)))
+        return {count,city,reason:"Japan’s Surprise Attack lifts the three-round city limit.",source:"Rulebook §1.7.7, p. 13"};
+    return null;
+}
+
 const words={
     economy_research:"Research",economy_finish_research:"Finish research",economy_purchase:"Purchase",
     economy_place:"Place",economy_advance:"Advance construction",economy_request_rail:"Request rail access",
@@ -263,6 +303,9 @@ export function describe(meta,state,action) {
     if(battle?.cancelled && (k==="land_begin_battle"||k==="naval_begin_battle")){
         title="Stand down in "+fmt(battle.zone);
         detail.push("No enemy remains after France changed hands");
+    }else if(k==="land_progress_battle" && battle && ["retreat_air","finished"].includes(battle.stage)){
+        title=battle.stage==="finished"?"Finish battle":"Finish retreat";
+        detail.push(fmt(battle.zone));
     }else if(k==="economy_purchase"||k==="economy_request_rail"){
         title=(a.fromType?what(meta,a.fromType)+" → ":"")+what(meta,type);
         if(k==="economy_request_rail")title="Request "+title;

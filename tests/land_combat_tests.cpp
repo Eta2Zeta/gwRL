@@ -446,13 +446,16 @@ void cityRoundLimitAndRetreatChoice() {
     editNode(s, hopeh, [](O &n) { n["is_city"] = V(true); });
     add(s, "a", "japan", hopeh);
     add(s, "d", "kmt", hopeh);
-    battle(s);
+    const auto id = battle(s);
+    check(landCombatRoundLimit(s, s.battles.at(id)) == 3, "City preview did not show the three-round limit");
     Engine e(s, rules());
     e.setDiceTapeForTesting({12, 12, 12, 12, 12, 12});
     begin(e);
     for (int round = 0; round < 3; ++round) {
         e.resolveChance();
         e.resolveChance();
+        check(e.state().battles.at(id).data.require("forced_retreat").asBool() == (round == 2),
+              "Only round three should require retreat");
         if (round < 2)
             choose(e, "land_continue_fighting");
     }
@@ -467,6 +470,21 @@ void cityRoundLimitAndRetreatChoice() {
     choose(e, "land_retreat_unit", "a");
     check(e.state().units.at("a").zone == zoneNumber(e.state(), beiping) && e.state().units.at("a").movementRemaining == 0,
           "Retreat did not exhaust movement");
+
+    s.nations.at(nationNumber(s, "japan")).turnFlags[MarkKey(mark::surprise_attack_zone, hopeh)] = 1;
+    check(landCombatRoundLimit(s, s.battles.at(id)) == 0, "Surprise Attack preview imposed a city limit");
+    Engine surprise(s, rules());
+    surprise.setDiceTapeForTesting({12, 12, 12, 12, 12, 12});
+    begin(surprise);
+    for (int round = 1; round <= 3; ++round) {
+        surprise.resolveChance();
+        surprise.resolveChance();
+        check(landCombatRoundLimit(surprise.state(), surprise.state().battles.at(id)) == 0,
+              "Surprise Attack lost its exception after being used");
+        choose(surprise, "land_continue_fighting");
+    }
+    check(surprise.state().battles.at(id).data.require("round").asInt() == 4,
+          "Japan could not continue past round three during Surprise Attack");
 }
 void terrainAndJapaneseModifiers() {
     auto s = fixture();

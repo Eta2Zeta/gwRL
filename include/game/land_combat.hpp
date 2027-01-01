@@ -22,6 +22,8 @@ struct LandCombatStats {
 LandCombatStats landCombatStats(const State &, const BattleState &, const Id &unit, bool attacking,
                                 int round);
 bool citySurrounded(const State &, ZoneId zone, NationId defender);
+// Zero means terrain does not cap the number of rounds in this battle.
+int landCombatRoundLimit(const State &, const BattleState &);
 std::set<ZoneId> landRetreatOrigins(const State &, const BattleState &);
 std::vector<Id> blitzEligible(const State &, const BattleState &);
 // The combat menu's "progress battle" actions that clear finished land battles.

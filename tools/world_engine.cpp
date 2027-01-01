@@ -2,6 +2,7 @@
 // Clients may select a menu entry. Dice, private state and checkpoints stay here.
 #include "game/world.hpp"
 #include "game/air.hpp"
+#include "game/land_combat.hpp"
 #include "game/world_battle.hpp"
 #include "game/campaign_audit.hpp"
 #include "game/naval.hpp"
@@ -184,6 +185,16 @@ V snapshot(const Engine& e) {
         if (b.flags.value(mark::amphibious_assault)) battle["landing"]=true;
         if (b.flags.value(mark::airborne_assault)) battle["airborne"]=true;
         if (b.flags.value(mark::attrition)) battle["attrition"]=true;
+        if (world::clash(s,b)) battle["clash"]=true;
+        if (b.data.find("land_entry_origins") && !battle.contains("clash") && !battle.contains("cancelled")) {
+            battle["roundLimit"]=num(landCombatRoundLimit(s,b));
+            if (const auto* forced=b.data.find("forced_retreat")) battle["forced_retreat"]=*forced;
+            if (b.stage=="retreat") {
+                A zones;
+                for (const auto z:landRetreatOrigins(s,b)) zones.emplace_back(zoneName(s,z));
+                battle["retreatOrigins"]=std::move(zones);
+            }
+        }
         if (const auto* r=b.data.find("request")) {
             battle["path"]=r->require("path");
             battle["fleet"]=r->require("units");

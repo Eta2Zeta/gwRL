@@ -435,6 +435,67 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     assert.deepEqual(errors,[]);
 });
 
+test("Madrid explains the forced retreat on the board, in Orders and after reopening the table",{
+    skip:!enabled,timeout:65000,
+},async t=>{
+    // Keep both sides alive until the city limit, without using a player's save.
+    const request=Engine.prototype.request;
+    const tape=t.mock.method(Engine.prototype,"request",async function(command){
+        const result=await request.call(this,command);
+        if(command.op!=="open")return result;
+        const save=await request.call(this,{op:"save"});
+        save.random.test_tape=Array(40).fill(12);
+        return {...result,...await request.call(this,{op:"restore",save})};
+    });
+    const {room,state,page,errors}=await boardGame(t);
+    tape.mock.restore();
+    const step=async kind=>{
+        const {revision,offers,snapshot}=state();
+        const a=offers.find(o=>o.kind===kind && (kind!=="movement_route" ||
+            (o.params.path[0]==="land_esp_galicia_and_leon" && o.params.path.at(-1)==="land_esp_madrid" &&
+                snapshot.units[o.params.unit].type==="infantry")));
+        assert(a,kind);
+        await room.select(HOTSEAT,{index:a.index,revision});
+    };
+    await step("movement_route");await step("end_phase");
+    await page.reload();
+    await page.locator('[data-order="land_begin_battle"]').first().click();
+    const board=await settledBattle(page);
+    assert.equal(await board.locator(".combatRound").innerText(),"Round 1 of 3");
+    assert.match(await board.locator(".battleRule").innerText(),/three rounds per turn/);
+    const act=async kind=>{
+        const n=room.revision+1;
+        await playBattleOrder(page,kind);
+        await page.waitForFunction(n=>document.querySelector("#ticker").textContent.includes("#"+n+" "),n);
+        await settledBattle(page);
+    };
+    for(const k of ["land_begin_battle","air_ground","air_ground","land_progress_battle","land_continue_fighting"])
+        await act(k);
+    assert.equal(await board.locator(".combatRound").innerText(),"Round 2 of 3");
+    assert.match(await board.locator(".battleQuestion").innerText(),/Continue or retreat/);
+    await act("land_continue_fighting");
+    assert.equal(await board.locator(".combatRound").innerText(),"Round 3 of 3");
+    assert.equal(await battleOrder(page,"land_continue_fighting").count(),0);
+    assert.match(await board.locator(".battleRule").innerText(),/Madrid is a city.*three rounds.*must retreat/);
+    assert.match(await board.locator(".battleQuestion").innerText(),/Retreat required.*\s+.*Galicia and Leon/);
+    const rev=room.revision;
+    await page.reload();
+    await settledBattle(page);
+    await board.locator(".battleClose").click();
+    assert.equal(await page.locator("#panelHeading h2").innerText(),"Retreat required");
+    assert.match(await page.locator(".battleBox").innerText(),/Madrid is a city/);
+    await page.locator('[data-order="land_retreat_begin"]').first().click();
+    assert.match(await page.locator("#dialog").innerText(),/three rounds/);
+    await page.keyboard.press("Escape");
+    await page.locator(".battleOpen").click();
+    assert.equal(room.revision,rev);
+    await act("land_retreat_begin");
+    assert.match(await board.locator(".battleQuestion").innerText(),/Choose a retreat destination/);
+    await act("land_retreat_unit");
+    assert.equal(await board.locator(".battleResult").innerText(),"Forced retreat");
+    assert.deepEqual(errors,[]);
+});
+
 test("The shore bombardment and landing have separate dice, even if the engine advances a round",{
     skip:!enabled,timeout:64000,
 },async t=>{

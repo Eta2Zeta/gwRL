@@ -143,6 +143,12 @@ bool city(const State &s, ZoneId zone) {
     const auto *c = node(s, zone).find("is_city");
     return c && c->isBool() && c->asBool();
 }
+bool surpriseSelected(const State &s, const BattleState &b) {
+    if (b.attacker != knownNations(s).japan) return false;
+    const auto &flags = s.nations.at(b.attacker).turnFlags;
+    return marked(flags, MarkKey(mark::surprise_attack_zone, zoneName(s, b.zone))) &&
+           !marked(flags, mark::surprise_attack_used);
+}
 bool fortBorder(const State &s, const FacilityState &f, ZoneId fromZone) {
     if (f.type != knownFacilityTypes(s).fortification || f.damage || marked(f.flags, mark::under_construction) || !fromZone.valid())
         return false;
@@ -1059,28 +1065,38 @@ void advance(State &s, BattleState &b) {
         }
         if (endIfOver(s, b))
             return;
-        auto t = terrain(node(s, b.zone).find("terrain"));
-        if (integer(b, "round", 1) == 1)
-            for (const auto &id : living(s, b, true))
-                if (edge(s, approach(s, b, id), b.zone)) {
-                    auto border = borderApproach(s, approach(s, b, id), b.zone).borderTerrain;
-                    t.insert(border.begin(), border.end());
-                }
         // The attacker must retreat when a city battle has had its three
         // rounds or a tundra or ice battle its one, and when no unit of either
         // side could roll a die in the next round, so that the battle could
         // never end by fighting (RCL-023). Units that cannot retreat are then
         // eliminated.
-        bool forced = (city(s, b.zone) && integer(b, "round", 1) >= 3 &&
-                       !marked(b.flags, mark::japanese_surprise_attack)) ||
-                      t.contains("tundra") || t.contains("ice") || t.contains("tundra/ice") ||
-                      !someoneRolls(s, b, integer(b, "round", 1) + 1);
+        const int limit = landCombatRoundLimit(s, b);
+        const int round = integer(b, "round", 1);
+        const bool forced = (limit && round >= limit) || !someoneRolls(s, b, round + 1);
         setStage(b, "retreat");
         retreatDecision(s, b, forced);
         return;
     }
 }
 } // namespace
+
+int landCombatRoundLimit(const State &s, const BattleState &b) {
+    // RB 1.7.5 and 1.7.7. An approach border contributes terrain only
+    // in the first round. Use the same calculation for the battle preview.
+    auto t = terrain(node(s, b.zone).find("terrain"));
+    if (integer(b, "round", 1) == 1)
+        for (const auto &id : living(s, b, true)) {
+            const auto from = approach(s, b, id);
+            if (edge(s, from, b.zone)) {
+                const auto border = borderApproach(s, from, b.zone).borderTerrain;
+                t.insert(border.begin(), border.end());
+            }
+        }
+    if (t.contains("tundra") || t.contains("ice") || t.contains("tundra/ice")) return 1;
+    if (!city(s, b.zone) || marked(b.flags, mark::japanese_surprise_attack) ||
+        (b.stage == "awaiting_combat_rules" && surpriseSelected(s, b))) return 0;
+    return 3;
+}
 
 bool citySurrounded(const State &s, ZoneId zone, NationId defender) {
     if (!city(s, zone))
@@ -1387,8 +1403,7 @@ void beginLandBattle(State &s, const Id &id) {
     }
     preparePortLandDefence(s, id);
     if (!s.decisions.empty()) return;
-    if (b.attacker == knownNations(s).japan && marked(s.nations.at(nationNumber(s, "japan")).turnFlags, MarkKey(mark::surprise_attack_zone, zoneName(s, b.zone))) &&
-        !marked(s.nations.at(nationNumber(s, "japan")).turnFlags, mark::surprise_attack_used)) {
+    if (surpriseSelected(s, b)) {
         b.flags[mark::japanese_surprise_attack] = 1;
         s.nations.at(nationNumber(s, "japan")).turnFlags[mark::surprise_attack_used] = 1;
     }
