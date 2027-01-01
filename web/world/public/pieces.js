@@ -33,8 +33,21 @@ const palette={
 export const nationCode=id=>palette[id]?.[0]||"";
 export const nationInk=id=>palette[id]?.[1]||"#3c555c";
 
+// Use US Navy hull symbols where they fit, with distinct labels for game
+// variants such as heavy battleships and advanced submarines.
+const ships=new Map([
+    ["torpedo_boat_destroyer","TBD"],["destroyer","DD"],["coastal_defense_ship","CDS"],
+    ["light_cruiser","CL"],["heavy_cruiser","CA"],["battlecruiser","CC"],
+    ["battleship","BB"],["heavy_battleship","HBB"],
+    ["light_carrier","CVL"],["fleet_carrier","CV"],["heavy_fleet_carrier","CVB"],
+    ["coastal_submarine","SSC"],["submarine","SS"],["advanced_submarine","SSA"],
+    ["naval_transport","AP"],["attack_naval_transport","APA"],
+]);
+export const shipCode=type=>ships.get(type)||"";
+export const pieceLabel=(type,name)=>ships.has(type)?name+" ("+shipCode(type)+")":name;
+
 const cache=new Map();
-export function paintPiece(ctx,type,nation,x,y,width,paper="#fffcf5") {
+export function paintPiece(ctx,type,nation,x,y,width,paper="#fffcf5",height=width*50/72) {
     if(!cache.has(type)){
         const {ink,cut}=silhouettes[type];
         // Fill component paths individually. Intersecting parts may be wound
@@ -45,7 +58,7 @@ export function paintPiece(ctx,type,nation,x,y,width,paper="#fffcf5") {
     const [parts,relief]=cache.get(type);
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(width/72,width/72);
+    ctx.scale(width/72,height/50);
     ctx.translate(-36,-25);
     ctx.fillStyle=nationInk(nation);
     for(const p of parts)ctx.fill(p);
@@ -60,8 +73,10 @@ export function pieceIcon(type,nation) {
     const canvas=document.createElement("canvas");
     canvas.className="pieceIcon";
     canvas.dataset.piece=type;
-    canvas.width=144;canvas.height=100;
+    const code=shipCode(type);
+    if(code)canvas.dataset.ship=code;
+    canvas.width=code?180:144;canvas.height=100;
     canvas.setAttribute("aria-hidden","true");
-    paintPiece(canvas.getContext("2d"),type,nation,72,50,144);
+    paintPiece(canvas.getContext("2d"),type,nation,canvas.width/2,50,canvas.width,"#fffcf5",canvas.height);
     return canvas;
 }

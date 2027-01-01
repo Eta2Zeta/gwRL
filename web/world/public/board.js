@@ -1,7 +1,7 @@
 import {zoneAt} from "./outlines.js";
 import {areasFor,arrangeForces,arrangeSites,allowedSpot,facilityScale,radiusRatio} from "./placement.js";
 import {paintCounter,paintFacility,countersFor} from "./counters.js";
-import {nationInk} from "./pieces.js";
+import {nationCode,nationInk,pieceLabel} from "./pieces.js";
 
 // Hit testing, counter placement and saved locations share the original board
 // coordinate system. A route always uses the engine's actual path.
@@ -173,7 +173,7 @@ export class Board {
             return {id:allowedSpot(this.areas.get(id).rings,...point.map(Math.round))?id:null};
         }
         this.projectUnits();
-        const counter=this.counters.find(p=>Math.abs(p.x-x)<=p.w/2 && Math.abs(p.y-y)<=p.w*(p.compact ? .4 : .37));
+        const counter=this.counters.find(p=>Math.abs(p.x-x)<=p.w/2 && Math.abs(p.y-y)<=p.h/2);
         const site=!counter && this.sites.find(p=>Math.max(Math.abs(p.x-x),Math.abs(p.y-y))<=p.w/2);
         const inside=zoneAt(this.areas,...point);
         const id=this.targets.has(inside)?inside:counter?.id || site?.f.zone || inside;
@@ -293,7 +293,7 @@ export class Board {
             paintCounter(c,token,selected);
             if((this.box?.ids || this.movement?.size) && selected && token.w>=17){
                 c.save();
-                c.translate(token.x+token.w*.45,token.y-token.w*.31);
+                c.translate(token.x+token.w/2,token.y-token.h/2);
                 c.beginPath();c.arc(0,0,7,0,Math.PI*2);
                 c.fillStyle="#146b58";c.fill();
                 c.strokeStyle="#fffef0";c.lineWidth=1.7;c.stroke();
@@ -359,7 +359,7 @@ export class Board {
             const w=c.measureText(name).width+10;
             const offsets=drawArt?[30,-27,52,-52,0]:[0,24,-24,48,-48];
             const dy=offsets.find(i=>!drawn.some(a=>Math.abs(x-a.x)<(w+a.w)/2+3 && Math.abs(y+i-a.y)<19) &&
-                !this.counters.some(t=>Math.abs(x-t.x)<(w+t.w)/2+1&&Math.abs(y+i-t.y)<t.w*.4+10) &&
+                !this.counters.some(t=>Math.abs(x-t.x)<(w+t.w)/2+1&&Math.abs(y+i-t.y)<t.h/2+10) &&
                 !this.sites.some(t=>Math.abs(x-t.x)<(w+t.w)/2+1&&Math.abs(y+i-t.y)<t.w/2+10));
             if(dy===undefined)continue;
             const ty=y+dy;
@@ -434,7 +434,8 @@ export class Board {
         }
         const area=this.state.land[id],where=this.places.get(id),n=this.targets.get(id);
         const nation=key=>this.meta.participants[key]?.name||"Unoccupied";
-        const show=s=>s.ids.length+" × "+this.meta.units[s.u.type].name+" · "+nation(s.u.owner)+
+        const show=s=>s.ids.length+" × "+pieceLabel(s.u.type,this.meta.units[s.u.type].name)+
+            " · "+nation(s.u.owner)+" ("+nationCode(s.u.owner)+")"+
             (s.u.damage?" · "+s.u.damage+" damage":"")+(s.u.port?" · In port":s.u.aboard?" · Aboard":"");
         const stack=counter&&!counter.compact?counter.stack:null;
         const force=stack?[show(stack)]:where?.stacks.slice(0,6).map(show)||[];

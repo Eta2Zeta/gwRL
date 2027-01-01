@@ -94,7 +94,14 @@ to select the sea underneath. Tap a total or choose **Zoom to pieces** for indiv
 A total includes cargo. If a tile runs out of space, a plus and number
 indicate additional stacks in the list.
 
-[Colors and two-letter labels](public/pieces.js) identify nations.
+The [colored strip](public/pieces.js) shows the nation and count.
+**SN** means Spanish Nationalists. The letters under a ship identify its
+type. A **BB** with **FR** and **2** represents two French battleships.
+Hover over a stack or open **Zone** to see its full name.
+To look up a ship code, open **? → Technology, units and facilities**.
+The [ship codes](public/pieces.js) use [US Navy symbols](https://www.history.navy.mil/research/histories/ship-histories/abbreviations.html)
+where they fit and distinct labels for game variants like **HBB** for a heavy battleship.
+
 Gold rims show your forces, a red badge shows damage, an anchor means
 in port and an up arrow means aboard. Check **Zone** for the ship,
 its cargo and the coast a facility serves.

@@ -3,13 +3,14 @@ import {stacksIn,stackPoint,stackOrder} from "./stacks.js";
 
 // Leave room for the rounded counter and its rim. All measurements through
 // arrangeZone are in source pixels, shared by every viewport and zoom level.
-export const radiusRatio=.66;
+export const radiusRatio=.66, shipRadiusRatio=.61;
 export const minPin=5;
-export const detailScale=.39, facilityScale=.35, stackWidth=42, totalWidth=26;
+export const detailScale=.39, facilityScale=.35, stackWidth=42, shipWidth=52, totalWidth=26;
 const markerRadius=20;
 // Reserve space for both views at the lowest zoom that can show a
 // detailed counter or a facility next to a total (see countersFor).
-const stackRadius=stackWidth*radiusRatio/detailScale, totalRadius=totalWidth*radiusRatio/facilityScale;
+const stackRadius=Math.max(stackWidth*radiusRatio,shipWidth*shipRadiusRatio)/detailScale;
+const totalRadius=totalWidth*radiusRatio/facilityScale;
 
 export function allowedSpot(rings,x,y) {
     return Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&contains(rings,x,y)&&clearance(rings,x,y)>=minPin;

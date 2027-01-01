@@ -129,9 +129,9 @@ export const silhouettes={
         "M17 32V18H22V32ZM24 32V16H28V32ZM36 16V7H39V16Z",portHoles),
     battlecruiser:shape(hull+wake+tower+turret(16,26,-1)+turret(46,24)+turret(52,29)+
         "M18 32V12H20V32ZM24 32V16H27V32ZM47 31V17H51V31Z",bridgeLight),
-    battleship:shape(hull+wake+tower+turret(12,27,-1)+turret(21,23,-1)+turret(43,23)+turret(52,27)+
+    battleship:shape(hull+wake+tower+turret(17,27,-1)+turret(24,23,-1)+turret(43,23)+turret(52,27)+
         "M19 26V15H23V26ZM43 23V11H46V23ZM30 11H42V14H30Z",portHoles+bridgeLight),
-    heavy_battleship:shape("M2 28H70L65 41H9Z"+tower+turret(12,24,-1)+turret(23,18,-1)+turret(46,18)+turret(55,24)+
+    heavy_battleship:shape("M2 28H70L65 41H9Z"+tower+turret(17,24,-1)+turret(25,18,-1)+turret(46,18)+turret(55,24)+
         "M18 28V20H52V28ZM25 19V10H30V19ZM32 7H42V12H32ZM42 17V10H46V19Z"+wake,bridgeLight+"M10 33H61V36H10Z"),
     light_carrier:shape("M8 25H65L62 30H56L53 40H19L14 30H9ZM32 25V17H39V10H41V17H47V25Z"+wake,"M17 28H54V30H17Z"),
     fleet_carrier:shape(deck+island+wake+"M9 21H18L20 13H23L25 20H33V23H9Z",portHoles),

@@ -1,5 +1,5 @@
 import {Board, ownerColor, colors} from "./board.js";
-import {pieceIcon,nationInk} from "./pieces.js";
+import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,
@@ -614,7 +614,7 @@ function forces(label,ids) {
     for(const id of ids) {
         const u=snap.units[id];
         if(!u)continue;
-        const name=(mixed?nationName(u.owner)+" ":"")+piece(u.type)+(u.damage?" (damaged)":"");
+        const name=(mixed?nationName(u.owner)+" ":"")+pieceLabel(u.type,piece(u.type))+(u.damage?" (damaged)":"");
         if(!totals.has(name))totals.set(name,{u,n:0});
         totals.get(name).n++;
     }
@@ -1236,6 +1236,8 @@ function phaseIssues(){
     }
     return box;
 }
+const orderTitle=o=>o.action.kind==="economy_purchase" || o.action.kind==="economy_advance"?
+    pieceLabel(o.type,o.title):o.title;
 function renderOrders(){
     const pane=$("pane");
     if(building)return renderSites();
@@ -1249,7 +1251,7 @@ function renderOrders(){
         if (payer&&a.nation!==payer)return false;
         if (selected&&!order.related.has(selected))return false;
         if (seatFilter && !Object.values(a.params).flat().some(id=>seatFilter.includes(id))) return false;
-        return !term || order.query.includes(term) ||
+        return !term || order.query.includes(term) || shipCode(order.type).toLowerCase()===term ||
             (isSiteOrder(a) && facilityFamily(a.type).toLowerCase().includes(term));
     });
     markDestinations(visible);
@@ -1328,7 +1330,7 @@ function renderOrders(){
                 const includeName=(a.nation!==snap.turn||a.interrupt||catalog && snap.turn==="great_britain") && !o.note.startsWith(o.label+" · ");
                 const detail=plans?"Choose payment plan":o.note;
                 const note=(includeName?o.label+(detail?" · ":""):"")+detail;
-                empty(order,orderIcon(a),el("span","grow",el("b","",o.title),note?small(note):null),
+                empty(order,orderIcon(a),el("span","grow",el("b","",orderTitle(o)),note?small(note):null),
                     !plans&&matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(plans?purchasePrice(matches):o.cost,"cost"):null);
                 order.onmouseenter=order.onfocus=()=>board.preview(o.route);
                 order.onmouseleave=order.onblur=()=>board.preview([]);
@@ -1407,14 +1409,17 @@ function buildInfo(type){
 function referenceBook(){
     const tabs=[["Technology",meta.tech],["Units",meta.units],["Facilities",meta.facilities]];
     const body=el("div","referenceList");
-    const search=el("input");search.type="search";search.placeholder="Find a unit, class, technology or facility";
+    const search=el("input");search.type="search";search.placeholder="Name, class or ship code";
     search.setAttribute("aria-label","Search reference");
     const repaint=()=>{
         const q=search.value.trim().toLowerCase();
+        const code=q.toUpperCase();
+        const ship=code && Object.keys(meta.units).find(id=>shipCode(id)===code);
         const category=/^(warship|surface ship|surface warship|capital ship)s?$/.exec(q)?.[1].replace(" ","_");
         empty(body);
         for(const [name,items] of tabs){
             const rows=Object.entries(items).filter(([id,x])=>{
+                if(ship)return id===ship;
                 const classes=unitClasses(x);
                 if(category)return classes.includes(category);
                 return [id,x.name,x.summary,...classes].filter(Boolean).join(" ").toLowerCase()
@@ -1423,8 +1428,9 @@ function referenceBook(){
             if(!rows.length)continue;
             body.append(el("h3","",name));
             for(const [id,x]of rows){
-                const label=x.name+(x.thresholds?" · "+(snap.highResearch?"≥ ":"≤ ")+x.thresholds[0]+" / 12":
-                    id==="railroad"?" · 2 or 4 IPP":x.cost.length?" · "+x.cost.join(" / ")+" IPP":"");
+                const price=x.thresholds?(snap.highResearch?"≥ ":"≤ ")+x.thresholds[0]+" / 12":
+                    id==="railroad"?"2 or 4 IPP":x.cost.length?x.cost.join(" / ")+" IPP":"";
+                const label=el("span","referenceName",pieceLabel(id,x.name),price?text(price,"referenceCost"):null);
                 const info=x.thresholds?technologyInfo(id):buildInfo(id);
                 const item=details(label,info);
                 if(!x.thresholds)item.firstChild.prepend(pieceIcon(id,x.owners?.[0]));
@@ -1501,7 +1507,7 @@ function confirmOrder(order,all=[order]) {
     const phase=a.kind==="end_phase";
     const skip=a.kind==="economy_finish_research";
     const title=skip?"Skip the remaining research?":phase?
-        (snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):order.title;
+        (snap.phase==="place_units"?"End "+nationName(snap.turn)+"’s turn?":"End "+phases[snap.phase].toLowerCase()+"?"):orderTitle(order);
     const declaration=["politics_declare_war","naval_entry_declare","naval_entry_defender_declare",
         "politics_priority_declare"].includes(a.kind);
     const irreversible=phase||skip||declaration||a.kind.includes("break_pact")||
@@ -1698,7 +1704,7 @@ function zonePane(){
             u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
             u.cargo?.length?"Carrying "+u.cargo.map(c=>piece(snap.units[c]?.type)).join(", "):"",
             port?"In port · "+facilityName(meta,u.port,port)+" "+facing(meta,u.port,port).map(zone).join(" / "):""].filter(Boolean).join(" · ");
-        empty(row,pieceIcon(u.type,u.owner),el("span","grow",ids.length+" × "+piece(u.type),small(detail)),
+        empty(row,pieceIcon(u.type,u.owner),el("span","grow",ids.length+" × "+pieceLabel(u.type,piece(u.type)),small(detail)),
             text(canAct?"Orders ›":"Locate","badge"));
         if(!snap.terminal && record.powers.includes(u.owner)){
             const slot=el("div","slot");
@@ -2159,7 +2165,8 @@ function controls(){
     };
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
-        el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
+        el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see individual stacks. The colored strip shows the nation and count. Gold rims mark your forces. A red badge marks damage."),
+        el("p","","The letters below a ship identify its type. BB means battleship and DD means destroyer. Look up a code in Technology, units and facilities."),
         el("p","","During either movement phase, hold the right mouse button and drag a box around your stacks. Release to select them. Hold Shift to add another box, or right-click a single stack to toggle it. Adjust the counts and click a green destination. Only units that can reach it go. On touchscreens, use Select in Zone, then Add units."),
         el("p","","A simple move happens immediately. Drag a unit back to its origin or use × beside its move. Cancel attack returns the attackers together. Undo and Redo work until a roll, declaration, response or the end of movement."),
         el("p","","Drag within the same tile to arrange a stack for everyone. Zone also offers Position, Auto-arrange, supply and borders. Click a stack for individual orders and route previews."),

@@ -7,7 +7,7 @@ import {serve} from "../web/world/server.mjs";
 import {Room} from "../web/world/room.mjs";
 import {Board} from "../web/world/public/board.js";
 import {outlines} from "../web/world/geometry.mjs";
-import {areasFor,arrangeForces,arrangeSites,arrangeZone,allowedSpot,radiusRatio} from "../web/world/public/placement.js";
+import {areasFor,arrangeForces,arrangeSites,arrangeZone,allowedSpot} from "../web/world/public/placement.js";
 import {contains} from "../web/world/public/outlines.js";
 import {countersFor} from "../web/world/public/counters.js";
 import {afterOrder,stacksIn} from "../web/world/public/stacks.js";
@@ -27,9 +27,9 @@ function checkInside(areas,id,place){
         assert(!p.compact,id);
         assert(allowedSpot(rings,p.x,p.y),id);
         for(const sign of [1,-1])for(const flip of [1,-1])
-            assert(contains(rings,p.x+sign*p.w/12,p.y+flip*p.w*.37/6),id+" corner");
+            assert(contains(rings,p.x+sign*p.w/12,p.y+flip*p.h/12),id+" corner");
         for(const q of pieces)if(p!==q)
-            assert(Math.hypot(p.x-q.x,p.y-q.y)*6>=(p.w+q.w)*radiusRatio-.01,id+" overlap");
+            assert(Math.hypot(p.x-q.x,p.y-q.y)*6>=(Math.hypot(p.w,p.h)+Math.hypot(q.w,q.h))/2-.01,id+" overlap");
     }
     const [total]=countersFor(place,.1);
     assert(total.compact && contains(rings,total.x,total.y));
@@ -54,6 +54,19 @@ test("An old pin across a corrected border falls back to the unit's own zone",()
     const {spots:[p]}=arrangeZone(area,[stack],{points:{rider:[6584,1477]}});
     assert(!p.pinned);
     assert(allowedSpot(area.rings,p.x,p.y));
+});
+
+test("Ships widen without growing taller, and a fleet total has no single type",()=>{
+    const stacks=["battleship","destroyer","fighter"].map(type=>({ids:[type],u:{type}}));
+    const zone={stacks,radius:100,spots:stacks.map(stack=>({stack,radius:100})),compact:{radius:100}};
+    for(const scale of [.4,.67,1,1.25,6]){
+        const [bb,dd,air]=countersFor(zone,scale);
+        assert.equal(bb.code,"BB");assert.equal(dd.code,"DD");assert.equal(air.code,"");
+        assert(bb.w>air.w && bb.w===dd.w);
+        assert(Math.abs(bb.h-air.h)<1);
+    }
+    const [total]=countersFor(zone,.2);
+    assert(total.compact && !total.code);
 });
 
 test("A click before repaint finds the shipyard, while Position checks the shoreline",()=>{
@@ -147,13 +160,14 @@ test("Shared positions are seat-scoped, durable and separate from game orders",{
     const sites=arrangeSites(areas,state,board.symbols,places);
     assert.equal(sites.length,Object.keys(state.facilities).length);
     for(const p of sites)if(!p.printed)assert(contains(areas.get(p.f.zone).rings,...p.center));
-    for(const scale of [.52,.67,1,1.25])for(const [id,place] of places){
+    for(const scale of [.39,.52,.67,1,1.25])for(const [id,place] of places){
         const counters=countersFor(place,scale);
         if(scale===1.25)assert(counters.every(c=>!c.compact && !c.more),id);
+        for(const p of counters)assert(Math.hypot(p.w,p.h)/2<=p.radius*scale,id+" corner clearance");
         for(const p of counters)for(const site of sites){
             const w=site.printed?Math.min(37,scale*30):Math.min(29,scale*Math.min(31,site.radius*1.3));
             const [x,y]=site.center;
-            assert(Math.abs(p.x-x)*scale>=(p.w+w)/2 || Math.abs(p.y-y)*scale>=p.w*.4+w/2,
+            assert(Math.abs(p.x-x)*scale>=(p.w+w)/2 || Math.abs(p.y-y)*scale>=(p.h+w)/2,
                 id+" overlaps "+site.id+" at zoom "+scale);
         }
     }

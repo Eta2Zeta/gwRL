@@ -424,6 +424,64 @@ async function boardGame(t,noncombat=false){
     return {room,state,btn,page,errors,find,target,stack,select,box,drop,wait,destination};
 }
 
+test("A ship's wider ends identify that stack, and its code finds the full unit name",{
+    skip:!enabled,timeout:45000,
+},async t=>{
+    const {page,find,stack,btn,errors}=await boardGame(t);
+    const zone="sea_a29";
+    await find(zone);
+    for(const [type,name,code] of [["battleship","Battleship","BB"],["destroyer","Destroyer","DD"]]){
+        const row=page.locator('.stack[data-unit="'+type+'"]');
+        assert((await row.innerText()).includes("2 × "+name+" ("+code+")"));
+        const icon=row.locator("canvas");
+        assert.equal(await icon.getAttribute("data-ship"),code);
+        const {width,height}=await icon.boundingBox();
+        assert(width>height*1.7);
+        const [x,y]=stack(zone,type);
+        for(const dx of [-24,24]){
+            await page.mouse.move(x+dx,y);
+            const tip=await page.locator("#hover").innerText();
+            assert(tip.includes("2 × "+name+" ("+code+") · France (FR)"),tip);
+            assert(!tip.includes(type==="battleship"?"Destroyer":"Battleship"),tip);
+        }
+        await page.mouse.move(x,y+18);
+        const overview=await page.locator("#hover").innerText();
+        assert(overview.includes("Destroyer (DD)") && overview.includes("Battleship (BB)"),overview);
+    }
+    await page.setViewportSize({width:796,height:1000});
+    await find("sea_a44");
+    const cruiser=page.locator('.slot .stack[data-unit="heavy_cruiser"]');
+    const icon=await cruiser.locator("canvas").boundingBox();
+    const badge=await cruiser.locator(".badge").boundingBox();
+    const title=await cruiser.locator(".grow").boundingBox();
+    assert(badge.y>=icon.y+icon.height-1 && badge.x+badge.width<=title.x);
+    await btn("How to play").click();
+    await btn("Technology, units and facilities").click();
+    const summaries=page.locator(".referenceList summary:has(canvas[data-ship])");
+    // A clipped list icon can conceal a gun that spills over the rim on the board.
+    const spills=await summaries.locator("canvas").evaluateAll(async icons=>{
+        const {paintPiece}=await import("/pieces.js");
+        const pad=document.createElement("canvas");
+        pad.width=176;pad.height=132;
+        const ctx=pad.getContext("2d",{willReadFrequently:true});
+        return icons.map(icon=>icon.dataset.piece).filter(type=>{
+            ctx.clearRect(0,0,pad.width,pad.height);
+            paintPiece(ctx,type,"france",88,66,144);
+            ctx.clearRect(16,16,144,100);
+            return ctx.getImageData(0,0,pad.width,pad.height).data.some(value=>value!==0);
+        });
+    });
+    assert.deepEqual(spills,[]);
+    const names=await summaries.allInnerTexts();
+    assert.equal(names.length,16);
+    for(const name of names){
+        const [,code]=name.match(/\(([A-Z]{2,3})\)/);
+        await page.getByLabel("Search reference").fill(code.toLowerCase());
+        assert.deepEqual(await page.locator(".referenceList summary").allInnerTexts(),[name]);
+    }
+    assert.deepEqual(errors,[]);
+});
+
 test("Right-drag selects only eligible counters, including across tiles and in a mixed battle",{
     skip:!enabled,timeout:75000,
 },async t=>{
@@ -816,7 +874,14 @@ test("Production keeps payment plans and repair amounts inside the purchase",{
     const ships=await group("Ships");
     const battleship=ships.locator(".order").filter({hasText:"Battleship"});
     assert.equal(await battleship.count(),1);
+    await p.getByLabel("Filter orders").fill("bb");
+    const filtered=await p.locator(".order").allInnerTexts();
+    assert.equal(filtered.length,2);
+    assert(filtered.every(title=>title.includes("Battleship (BB)")));
+    await p.getByLabel("Filter orders").fill("");
+    await group("Ships");
     await battleship.click();
+    assert.match(await modal.innerText(),/Battleship \(BB\)/);
     const plan=modal.getByLabel("Payment plan");
     const quantity=modal.getByLabel("Quantity");
     await quantity.selectOption("2");
