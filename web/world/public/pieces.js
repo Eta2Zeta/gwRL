@@ -80,3 +80,76 @@ export function pieceIcon(type,nation) {
     paintPiece(canvas.getContext("2d"),type,nation,canvas.width/2,50,canvas.width,"#fffcf5",canvas.height);
     return canvas;
 }
+
+// A cube for bombing and a dodecahedron for combat. Each corner lies where
+// three neighboring faces meet. Face zero settles toward the player.
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+const normal=a=>a.map(x=>x/Math.hypot(...a));
+function dieFaces(sides){
+    const normals=[[0,0,1],[0,0,-1]];
+    if(sides===6)normals.push([1,0,0],[-1,0,0],[0,1,0],[0,-1,0]);
+    else for(let i=0;i<10;i++){
+        const a=i*Math.PI/5+Math.PI/2;
+        normals.push(normal([2*Math.cos(a),2*Math.sin(a),i%2?-1:1]));
+    }
+    return normals.map(n=>{
+        const right=normal(cross(Math.abs(n[1])>.9?[0,0,1]:[0,1,0],n)),down=cross(n,right);
+        const angle=p=>Math.atan2(dot(p,down),dot(p,right));
+        const neighbors=normals.filter(p=>Math.abs(dot(p,n)-(sides===6?0:1/Math.sqrt(5)))<.001)
+            .sort((p,q)=>angle(p)-angle(q));
+        const corners=neighbors.map((p,i)=>normal(n.map((v,k)=>v+p[k]+neighbors[(i+1)%neighbors.length][k])));
+        return {n,right,down,corners};
+    });
+}
+const dice={6:dieFaces(6),12:dieFaces(12)};
+
+// The face comes from the host. Rotation, bounce and lighting are visual
+// only. Replaying or skipping the animation never samples a game die.
+export function drawDie(canvas,face,sides,hit,progress=1,index=0){
+    const c=canvas.getContext("2d"),done=progress>=1;
+    const spin=(1-progress)**2,dir=index%2?-1:1;
+    const a=spin*(8.6+index%3)+(sides===6 ? .24 : 0),b=spin*dir*6.8+(sides===6 ? -.21 : 0),d=spin*dir*4.9;
+    const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
+    function rotate([x,y,z]){
+        const v=y*ca-z*sa,w=y*sa+z*ca,u=x*cb+w*sb;
+        return [u*cd-v*sd,v*cd+u*sd,w*cb-x*sb];
+    }
+    const bounce=progress<.65?Math.sin(Math.PI*progress/.65):.24*Math.sin(Math.PI*(progress-.65)/.35);
+    const r=(sides===6?29-6*Math.min(1,spin*12):23)*(1-spin*.28);
+    c.clearRect(0,0,canvas.width,canvas.height);
+    c.save();
+    c.scale(canvas.width/52,canvas.height/52);
+    c.fillStyle="rgba(5,16,26,"+(.29-.19*bounce)+")";
+    c.beginPath();c.ellipse(26,47,18-6*bounce,3,0,0,2*Math.PI);c.fill();
+    c.translate(26+dir*spin*5,26-3*bounce);
+    c.lineJoin="round";
+    const faces=dice[sides].map((f,i)=>({...f,i,axis:rotate(f.n)}))
+        .filter(f=>f.axis[2]>.001).sort((x,y)=>x.axis[2]-y.axis[2]);
+    for(const {axis,right,down,corners,i} of faces){
+        const points=corners.map(rotate),depth=axis[2];
+        const light=Math.max(0,dot(axis,[-.34,-.58,.75]));
+        c.beginPath();
+        for(const [x,y]of points)c.lineTo(x*r,y*r);
+        c.closePath();
+        c.fillStyle=done && hit?"#cf8a32":"#8ba4ac";c.fill();
+        c.fillStyle="rgba(8,28,37,"+(.47*(1-light))+")";c.fill();
+        if(i===0 && done){
+            const shade=c.createLinearGradient(0,-14,0,14);
+            shade.addColorStop(0,hit?"#fff1ba":"#ffffff");
+            shade.addColorStop(1,hit?"#ffcf67":"#d5e1df");
+            c.fillStyle=shade;c.fill();
+        }
+        c.strokeStyle="rgba(255,255,255,.62)";c.lineWidth=1.3;c.stroke();
+        if(done?i!==0:depth<.4)continue;
+        const u=rotate(right),v=rotate(down),distance=dot(corners[0],dice[sides][i].n)*r;
+        c.save();c.clip();
+        c.transform(u[0],u[1],v[0],v[1],axis[0]*distance,axis[1]*distance);
+        c.fillStyle=done?"#122e38":"#f6faf6";
+        c.textAlign="center";c.textBaseline="middle";
+        c.font="800 "+(done?17:14)+"px system-ui";
+        c.fillText(String((face+i-1)%sides+1),0,.5,sides===6?30:21);
+        c.restore();
+    }
+    c.restore();
+}

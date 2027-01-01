@@ -173,7 +173,7 @@ V snapshot(const Engine& e) {
         O battle{{"zone",zoneName(s,b.zone)},{"stage",b.stage},{"attacker",nationName(s,b.attacker)},
             {"defender",nationName(s,b.defender)},{"attackers",attacking},{"defenders",defending}};
         for (const auto& k:{"round","context","target_kind","target","facility","sea","rolling_phase","result","selected",
-                           "screening","entry_nation","entry_zone","reaction_units","reaction_context","pending_dead","naval_pending_dead","grounded","retreated_units",
+                           "screening","entry_nation","entry_zone","reaction_units","reaction_context","pending_dead","naval_pending_dead","air_pending_dead","airborne_return_fire","grounded","retreated_units",
                            "amphibious_waiting","cargo","bombarding","naval_excluded","air_landing_queue"})
             if (const auto* v=b.data.find(k)) battle[k]=*v;
         if (b.data.find(world::battle::standDown)) battle["cancelled"]=true;
@@ -352,16 +352,45 @@ O rollContext(const State& s,const ChanceRequest& request) {
     const auto& b=battle->second;
     info["battle"]=b.id;
     info["zone"]=zoneName(s,b.zone);
+    // A reaction can open and finish between two public positions. Record
+    // the participants before firing, even when a hit leaves no decision.
+    if (b.flags.value(mark::naval_movement_immediate) || b.flags.value(mark::air_mission)) {
+        A attackers,defenders;
+        for (const auto& id:b.attackers) attackers.emplace_back(id);
+        for (const auto& id:b.defenders) defenders.emplace_back(id);
+        info["forces"]=O{{"attacker",nationName(s,b.attacker)},{"defender",nationName(s,b.defender)},
+                         {"attackers",std::move(attackers)},{"defenders",std::move(defenders)}};
+    }
+    info["stage"]=b.stage;
+    if (request.purpose=="land_combat_roll" && b.data.find("rolling_phase"))
+        info["stage"]=b.data.require("rolling_phase");
+    if (!request.dice.empty()) info["sides"]=num(request.dice.front().sides);
     if (auto r=b.data.find("round")) info["round"]=*r;
+    if (request.purpose=="naval_shore_dispute") info["contestants"]=b.data.require("shore_disputing_nations");
     if (request.purpose=="naval_casualty_dispute" || request.purpose=="land_casualty_dispute")
         info["contestants"]=b.data.require(request.purpose=="naval_casualty_dispute"?
             "naval_disputing_nations":"disputing_nations");
+    if (request.purpose=="naval_port_aa" || request.purpose=="air_facility_aa" || request.purpose=="air_rocket_aa") {
+        const auto threshold=request.purpose=="naval_port_aa"?portAirDefenseThreshold:aaThreshold(s,b);
+        info["fire"]=A(request.dice.size(),V(O{{"nation",nationName(s,b.defender)},{"type","anti_aircraft_fire"},
+                                               {"threshold",num(threshold)},{"side","defender"}}));
+        return info;
+    }
     const Id key=request.purpose=="land_combat_roll"?"shots":request.purpose=="naval_combat_roll"?"naval_shots":
         request.purpose=="air_interception_roll"?"air_shots":request.purpose=="naval_shore_roll"?"shore_shots":"";
     if (key.empty() || !b.data.find(key)) return info;
     A lines;
     for (const auto& shot:b.data.require(key).asArray()) {
         O line{{"threshold",shot.require("threshold")}};
+        if (const auto* victim=shot.find("victim_attacker"))
+            line["side"]=victim->asBool()?"defender":"attacker";
+        if (const auto* bonus=shot.find("asw_sub_bonus"); bonus && bonus->asInt()>0) {
+            const auto& eligible=shot.require("eligible").asArray();
+            line["submarine_target"]=std::any_of(eligible.begin(),eligible.end(),[&](const V& item) {
+                const auto it=s.units.find(item.asString());
+                return it!=s.units.end() && s.definition->catalog->unit(it->second.type).classes.contains(knownUnitClasses(s).submarine);
+            });
+        }
         if (const auto* country=shot.find("nation")) line["nation"]=*country;
         if (const auto* shooter=shot.find("unit")) {
             const auto& id=shooter->asString();
@@ -375,9 +404,12 @@ O rollContext(const State& s,const ChanceRequest& request) {
         if (!line.contains("nation") && key=="shore_shots") {
             const bool incoming=shot.require("owner").asString()==nationName(s,b.attacker);
             line["nation"]=nationName(s,incoming?b.defender:b.attacker);
+            line["side"]=incoming?"defender":"attacker";
             line["type"]=incoming?(shot.find("target")?"kamikaze":"coastal_artillery"):"shore_bombardment";
         } else if (key=="air_shots") {
-            line["nation"]=nationName(s,shot.require("target").asString()=="attacker"?b.defender:b.attacker);
+            const bool defending=shot.require("target").asString()=="attacker";
+            line["nation"]=nationName(s,defending?b.defender:b.attacker);
+            line["side"]=defending?"defender":"attacker";
             line["type"]="interception";
         }
         for (const auto& k:{"low_morale","asw_sub_bonus","target"})
@@ -406,7 +438,7 @@ void settle(Engine& e,A& events) {
             details["purpose"]=request.purpose;
             details["nation"]=request.nation;
             details["faces"]=outcome.require("faces");
-            if (details.contains("fire") || details.contains("threshold")) {
+            if (details.contains("battle") || details.contains("fire") || details.contains("threshold")) {
                 A values;
                 for (auto v:effectiveResults(request,outcomeFromJson(outcome))) values.push_back(num(v));
                 details["values"]=std::move(values);

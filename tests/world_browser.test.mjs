@@ -17,6 +17,22 @@ import { areasFor,arrangeForces } from "../web/world/public/placement.js";
 const enabled=process.env.GWRL_BROWSER_TEST==="1";
 const require=createRequire(import.meta.url);
 
+const battlePanel=page=>page.locator("#battleBoard");
+const battleOrder=(page,kind)=>battlePanel(page).locator('[data-battle-order="'+kind+'"]').first();
+async function settledBattle(page){
+    const panel=battlePanel(page);
+    await panel.waitFor();
+    await page.locator("#battleBoard.rolling").waitFor({state:"hidden"});
+    return panel;
+}
+async function playBattleOrder(page,kind){
+    const panel=battlePanel(page);
+    if(!await panel.isVisible())await page.locator('[data-order="'+kind+'"]').first().click();
+    await settledBattle(page);
+    await battleOrder(page,kind).click();
+    if(await panel.locator(".battleConfirm").isVisible())await panel.locator(".battleConfirm .primary").click();
+}
+
 async function expandProduction(page,name){
     const panel=page.locator('details[data-group="'+name+'"]');
     const summary=panel.locator(":scope > summary");
@@ -277,26 +293,85 @@ test("Hotseat passes a decision to another side and back in the same tab",{
         await confirm(page.locator('[data-order="movement_route"]').filter({hasText:"Infantry → West Poland"}).first());
     }
     await endPhase();
-    await confirm(page.locator('[data-order="land_begin_battle"]').first());
+    const battle=async kind=>{
+        const n=app.room.revision+1;
+        await playBattleOrder(page,kind);
+        await page.waitForFunction(n=>document.querySelector("#ticker").textContent.includes("#"+n+" "),n);
+    };
+    const panel=battlePanel(page);
+    await page.locator('[data-order="land_begin_battle"]').first().click();
+    assert.match(await panel.innerText(),/West Poland/);
+    assert.equal(await panel.locator(".battleDie").count(),0);
+    await battle("land_begin_battle");
     // Both decisions have the same prompt and combat zone, but opposite sides.
     await actor("Poland");
-    const casualty=page.locator('[data-order="land_take_casualty"]').first();
+    const casualty=battleOrder(page,"land_take_casualty");
+    await settledBattle(page);
     await casualty.waitFor();
+    assert.match(await panel.locator(".battleQuestion").innerText(),/Poland/i);
+    const faces=()=>panel.locator(".dieBox").evaluateAll(dice=>dice.map(d=>Number(d.dataset.value)));
+    assert.deepEqual(await faces(),app.room.journal()[0].events[0].values);
+    assert.equal(await panel.locator('[data-outcome="Hit"]').count(),1);
+    const rev=app.room.revision;
+    await panel.locator(".replayDice").click();
+    await panel.locator(".battleDie").first().waitFor();
+    assert(await panel.evaluate(d=>d.classList.contains("rolling") && d.querySelector(".battleCommands").inert));
+    await panel.locator(".skipDice").click();
+    assert.deepEqual(await faces(),app.room.journal()[0].events[0].values);
+    assert.equal(app.room.revision,rev);
+    await panel.locator(".battleMap").click();
+    assert.equal(await panel.count(),0);
+    assert.match(await page.locator(".zoneName").innerText(),/West Poland/);
+    await page.locator(".battleOpen").click();
+    assert.deepEqual(await faces(),app.room.journal()[0].events[0].values);
+    await panel.locator('.battleRank.eligible[data-type="infantry"]').click();
+    await panel.getByRole("button",{name:"Back"}).click();
+    assert.equal(app.room.revision,rev);
     await shot("defense");
-    await confirm(casualty);
+    await battle("land_take_casualty");
     await actor("Germany");
+    await settledBattle(page);
     await casualty.waitFor();
+    assert.match(await panel.locator(".battleQuestion").innerText(),/Germany/i);
+    assert.equal(await panel.locator('[data-status="Pending loss"]').count(),1);
+    assert.match(await panel.locator('.rollTray[data-side="defender"]').innerText(),/1 hit/);
     await shot("return");
-    await confirm(casualty);
+    await battle("land_take_casualty");
     assert.deepEqual(app.room.journal().slice(0,2).map(row=>row.seat),[1,3]);
+    assert.equal(await panel.locator('[data-status="Lost"]').count(),2);
+    const firstRound=await faces();
     await page.setViewportSize({width:390,height:844});
+    await page.reload();
+    await settledBattle(page);
+    assert.deepEqual(await faces(),firstRound,"Reopening should show settled dice");
+    assert.equal(await panel.locator('[data-status="Lost"]').count(),2);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await battle("land_continue_fighting");
+    assert(!await panel.locator(".skipDice").isVisible());
+    const secondRound=await faces();
+    assert.deepEqual(secondRound,app.room.journal()[0].events.flatMap(r=>r.values));
+    const viewed=app.room.revision;
+    await panel.getByLabel("Show dice for round").selectOption("1");
+    assert.deepEqual(await faces(),firstRound);
+    assert(!await panel.locator(".battleCommands").isVisible());
+    await panel.getByRole("button",{name:"Current round"}).click();
+    assert.deepEqual(await faces(),secondRound);
+    assert.equal(viewed,app.room.revision);
+    assert(await panel.locator(".battleCommands").isVisible());
+    for(const [width,height] of [[320,586],[844,390],[796,1200],[390,844]]){
+        await page.setViewportSize({width,height});
+        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll(".battleTitle,.battleField,.battleBottom,.battleDeck,.rollTray,.combatArmy")]
+            .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
+        assert.deepEqual(overflow,[],String(width));
+    }
     for(let step=0;step<30 && app.room.position.snapshot.turn==="germany";step++){
         const {snapshot,actingSeat}=app.room.state(0);
         const end=page.locator("#phaseActions button.primary");
         // Spain's recruitment and the starting placement can block End turn.
         const required=app.room.state(actingSeat).offers.find(a=>!a.interrupt);
         if(snapshot.actor==="spanish_nationalists")await actor("Spanish Nationalists");
-        await confirm(await end.count()?end:page.locator('[data-order="'+required.kind+'"]').first());
+        if(await panel.isVisible())await battle(required.kind);
+        else await confirm(await end.count()?end:page.locator('[data-order="'+required.kind+'"]').first());
     }
     await actor("CCP","CCP");
     assert.equal(app.room.state(0).actingSeat,2);
@@ -357,6 +432,61 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     await page.getByRole("button",{name:"End phase",exact:true}).waitFor();
     await click("Log");
     assert.doesNotMatch(await page.locator("#pane").innerText(),/Bavaria|Berlin|Western Germany|factory/i);
+    assert.deepEqual(errors,[]);
+});
+
+test("The shore bombardment and landing have separate dice, even if the engine advances a round",{
+    skip:!enabled,timeout:64000,
+},async t=>{
+    const request=Engine.prototype.request;
+    const seed=t.mock.method(Engine.prototype,"request",function(command){
+        return request.call(this,command.op==="open"?{...command,seed:"19"}:command);
+    });
+    const {room,state,page,errors}=await boardGame(t);
+    seed.mock.restore();
+    const step=async(kind,test=()=>true)=>{
+        const {revision,offers}=state();
+        const order=offers.find(o=>o.kind===kind && test(o.params));
+        assert(order,kind);
+        await room.select(HOTSEAT,{revision,index:order.index});
+    };
+    const zone="land_esp_basque_country";
+    for(const type of ["infantry","artillery"])await step("naval_load",p=>{
+        const {units}=state().snapshot;
+        return units[p.unit].zone==="land_spanish_morocco" && units[p.unit].type===type &&
+            units[p.transport].zone==="sea_a44";
+    });
+    const {snapshot,offers,revision}=state();
+    const indices=offers.filter(a=>a.kind==="naval_start_move" && snapshot.units[a.params.unit].zone==="sea_a44")
+        .map(o=>o.index);
+    const position=snapshot.key,routes=await room.fleet(HOTSEAT,{revision,position,indices});
+    const route=routes.findIndex(a=>a.params.request.path.at(-1)==="sea_a28");
+    await room.select(HOTSEAT,{revision,position,zone:"sea_a28",moves:[{indices,route}]});
+    for(const type of ["artillery","infantry"])await step("naval_declare_assault",p=>
+        p.zone===zone && state().snapshot.units[p.cargo].type===type);
+    await step("end_phase");
+    await page.reload();
+    const panel=battlePanel(page);
+    const act=async kind=>{
+        const rev=room.revision+1;
+        await playBattleOrder(page,kind);
+        await page.waitForFunction(n=>document.querySelector("#ticker").textContent.includes("#"+n+" "),rev);
+        await settledBattle(page);
+    };
+    await act("naval_begin_assault");
+    await act("naval_select_bombardment");
+    await act("naval_finish_shore_selection");
+    assert.match(await panel.innerText(),/Shore fire complete/);
+    assert.equal(await panel.locator(".dieBox").count(),1);
+    const before=room.revision;
+    await panel.getByRole("button",{name:"Review land battle"}).click();
+    assert.equal(room.revision,before);
+    assert.equal(await panel.locator(".dieBox").count(),0);
+    await act("land_begin_battle");
+    assert.equal(await panel.locator(".dieBox").count(),2);
+    assert.equal(await panel.locator(".roundPicker").inputValue(),"1");
+    assert.match(await panel.locator(".combatRound").innerText(),/Round 2/);
+    assert(await battleOrder(page,"land_pair_artillery").isVisible());
     assert.deepEqual(errors,[]);
 });
 
@@ -1551,7 +1681,12 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await a.keyboard.press("Escape");
     await click(a,"Orders");
     await end(a);
-    await select(a,"land_begin_battle");
+    const orderInBattle=async(p,kind)=>{
+        const next=app.room.revision+1;
+        await playBattleOrder(p,kind);
+        await revision(p,next);
+    };
+    await orderInBattle(a,"land_begin_battle");
     const actions=[];
     for (let n=0;n<45;++n){
         const {snapshot,actingSeat,revision:r}=app.room.state(0);
@@ -1559,6 +1694,14 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         const p=actingSeat===1?a:b;
         await revision(p,r);
         await contained(p);
+        const view=await settledBattle(p);
+        assert.match(await view.innerText(),/West Poland/);
+        const waiting=p===a?b:a;
+        await revision(waiting,r);
+        await settledBattle(waiting);
+        assert.equal(await battlePanel(waiting).locator("[data-battle-order]").count(),0);
+        const shown=page=>battlePanel(page).locator(".dieBox").evaluateAll(all=>all.map(d=>d.dataset.value));
+        assert.deepEqual(await shown(waiting),await shown(p));
         if(snapshot.decisionBattle) {
             const area=p.locator("#pane .battleBox");
             await area.waitFor();
@@ -1567,9 +1710,9 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
             const rolls=app.room.state(0).recent.flatMap(r=>r.events).filter(e=>e.fire &&
                 e.battle===snapshot.decisionBattle && e.round===battle.round);
             if(rolls.length){
-                const recap=area.locator("details");
-                await recap.locator("summary").click();
-                assert.equal(await recap.locator(".shot").count(),rolls.reduce((n,r)=>n+r.fire.length,0));
+                const count=rolls.reduce((n,r)=>n+r.fire.length,0);
+                assert.equal(await view.locator(".dieBox").count(),count);
+                assert.equal(await area.locator(".shot").count(),count);
                 await contained(p);
             }
             if (p===b) await photo(p,"response");
@@ -1582,7 +1725,7 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
         assert(which,"No way to finish the battle");
         if (which==="end_phase") break;
         actions.push(which);
-        await select(p,which);
+        await orderInBattle(p,which);
     }
     assert(!app.room.state(0).snapshot.prompt);
     assert(app.room.state(1).offers.some(o=>o.kind==="end_phase"),"Battle stalled");

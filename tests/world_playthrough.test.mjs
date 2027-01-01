@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Engine } from "../web/world/engine.mjs";
 import { HOTSEAT } from "../web/world/room.mjs";
-import { applyUpdate } from "../web/world/public/updates.js";
+import { applyUpdate, battleReport } from "../web/world/public/updates.js";
 import { areasFor,arrangeForces,allowedSpot } from "../web/world/public/placement.js";
 import { silhouettes } from "../web/world/public/silhouettes.js";
 import { serve } from "../web/world/server.mjs";
@@ -117,7 +117,7 @@ test((hotseat?"Hotseat":count+" connected seats")+" · production and combat thr
         assert.deepEqual(after.layout,layout);
         for(const [key,value] of Object.entries(settings))assert.equal(after.config.settings[key],value);
     };
-    let turn="",steps=0,turns=0,round=0,automatic=0,defenses=0;
+    let turn="",steps=0,turns=0,round=0,automatic=0,defenses=0,report=null;
     while(!app.room.position.snapshot.terminal){
         const {snapshot:s,revision,actingSeat}=app.room.state(0);
         if(s.round!==round) {
@@ -191,6 +191,14 @@ test((hotseat?"Hotseat":count+" connected seats")+" · production and combat thr
         }else assert(updated && result.update.patch);
         assert.equal(updated.revision,result.revision);
         assert.deepEqual(updated.snapshot,app.room.position.snapshot);
+        report=battleReport(report,view,updated);
+        const events=result.events.filter(e=>e.battle);
+        assert.deepEqual((report?.newRolls||[]).map(v=>v.roll),events,"Battle rolls at "+revision);
+        for(const [i,event] of events.entries()){
+            const seen=report.newRolls[i];
+            assert.deepEqual(seen.dice.map(d=>d.value),event.values);
+            if(event.fire)assert(seen.dice.every(d=>d.side && Number.isInteger(d.threshold)),event.purpose);
+        }
         assert.deepEqual(updated.layout,app.room.layout);
         if(steps===1 || revision%75===0){
             const full=await call("state",keys[seat]);

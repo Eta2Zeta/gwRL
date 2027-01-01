@@ -532,10 +532,6 @@ int damageDice(const State &s, const UnitState &u) {
             return mode.dice;
     return 0;
 }
-int aaThreshold(const State &s, const BattleState &b) {
-    if (s.isWorld() && (str(b,"target_kind")=="city" || marked(b.flags,mark::rocket_mission))) return 3;
-    return hasTechnology(s, b.attacker, knownTechnologies(s).heavy_strategic_bombers) ? 2 : 3;
-}
 void continueBombing(State &s, BattleState &b) {
     auto stage = str(b, "air_stage");
     if (stage == "interception_choices") {
@@ -704,6 +700,10 @@ bool recallMission(const State& s,const BattleState& b) {
 }
 } // namespace
 
+int aaThreshold(const State &s, const BattleState &b) {
+    if (s.isWorld() && (str(b,"target_kind")=="city" || marked(b.flags,mark::rocket_mission))) return 3;
+    return hasTechnology(s, b.attacker, knownTechnologies(s).heavy_strategic_bombers) ? 2 : 3;
+}
 bool isAircraft(const State &s, const UnitState &u) {
     return has(s, u, knownUnitClasses(s).aircraft);
 }

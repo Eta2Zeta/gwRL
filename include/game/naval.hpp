@@ -65,6 +65,8 @@ void offerScreeningContinuation(State&);
 bool raiderWouldCombine(const State &, ZoneId zone, NationId attacker,
                         const std::vector<Id> &attackers, const Id &context);
 
+inline constexpr int portAirDefenseThreshold = 3;
+
 // Options are serialized in BattleState.data. Contexts distinguish ordinary
 // combat from movement reactions, screening, raiders and port attacks.
 Id registerNavalBattle(State &, ZoneId zone, NationId attacker,

@@ -1,7 +1,8 @@
 import {zoneAt} from "./outlines.js";
 import {areasFor,arrangeForces,arrangeSites,allowedSpot,facilityScale,radiusRatio} from "./placement.js";
 import {paintCounter,paintFacility,countersFor} from "./counters.js";
-import {nationCode,nationInk,pieceLabel} from "./pieces.js";
+import {drawDie,nationCode,nationInk,pieceIcon,pieceLabel} from "./pieces.js";
+import {power,pretty,what,zoneName} from "./orders.js";
 
 // Hit testing, counter placement and saved locations share the original board
 // coordinate system. A route always uses the engine's actual path.
@@ -607,4 +608,284 @@ export class Board {
             label.append(input,name);byId("layers").append(label);
         }
     }
+}
+
+// The combat window is a second view of the public board. The application
+// supplies the current seat's legal orders and commits them through the same
+// revision check as the sidebar. Playback never submits an order.
+const results={
+    attacker_wins:"Attacker wins",defender_wins:"Defender wins",mutual_destruction:"Both forces destroyed",
+    retreated:"Attackers retreated",stalemate:"Stalemate",one_round:"Engagement complete",
+    attrition_complete:"Attrition complete",port_empty:"Port evacuated",cancelled:"Attack cancelled",
+    clash_complete:"Border clash complete",
+};
+const fireNames={
+    naval_shore_roll:"Shore fire",air_interception_roll:"Interception",air_bomb_damage:"Bomb damage",
+    air_facility_aa:"Anti-aircraft fire",air_rocket_aa:"Rocket defense",naval_port_aa:"Port defense",
+    naval_raider_discovery:"Raider search",naval_shore_dispute:"Casualty dispute",
+    land_casualty_dispute:"Casualty dispute",naval_casualty_dispute:"Casualty dispute",
+};
+const phasesOfFire={first_strike:"First strike",naval_first_strike:"First strike",
+    naval_air_superiority:"Air superiority",air_fire:"Air fire",city_airborne_aaa:"Air defense",
+    attrition_fire:"Attrition",naval_attacker_fire:"Attack",naval_defender_fire:"Return fire",
+    attacker_fire:"Attack",defender_fire:"Return fire"};
+const countLabel=(n,name)=>n+" "+name+(n===1?"":"s");
+const combatKind=b=>b.invasion?"Shore bombardment":b.raid?"Air raid":b.landing?"Amphibious assault":
+    b.airborne?"Airborne assault":b.attrition?"Attrition attack":b.context==="port_attack"?"Port attack":
+    b.zone.startsWith("sea_")?"Naval battle":"Land battle";
+
+export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
+    const root=el("dialog","battleWindow");
+    root.id="battleBoard";
+    root.setAttribute("aria-labelledby","battleTitle");
+    const heading=el("header","battleTitle"),commands=el("footer","battleCommands");
+    const flash=el("span","battleLive");
+    flash.setAttribute("role","status");
+    const trays=el("div","battleSides rollTrays");
+    const deck=el("div","battleDeck"),replay=button("Replay dice",()=>play(volleys),"replayDice");
+    const skip=button("Skip animation",skipPlayback,"skipDice");
+    const select=el("select","roundPicker");
+    select.setAttribute("aria-label","Show dice for round");
+    const counts={},reel=el("div","battleReel",deck,trays);
+    const sides=el("div","battleSides combatants"),counter=el("div","battleSides armies");
+    const lower=el("div","battleBottom",commands,flash);
+    const close=button("View map",()=>onMap(report.battle.zone),"battleMap");
+    let report,round,volleys=[],cells=[],frame=0,queue=[];
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    const who=id=>power(meta,id),piece=type=>pieceLabel(type,what(meta,type));
+    const remarks=new Map(),effects=el("details","battleEffects");
+    const field=el("div","battleField",sides,reel,counter,effects);
+    root.append(heading,field,lower);
+    root.oncancel=event=>{event.preventDefault();onClose();};
+    root.onkeydown=e=>{if(e.key==="Escape" && frame){e.preventDefault();skipPlayback();}};
+    select.onchange=()=>{queue=[];round=Number(select.value);showRound();field.scrollTop=0;select.focus();};
+    function hide(){
+        cancelAnimationFrame(frame);frame=0;queue=[];
+        root.close();root.remove();
+    }
+    function skipPlayback(){
+        if(queue.length){
+            round=queue.at(-1);
+            queue=[];showRound();
+        }else finish();
+    }
+    function head(){
+        const b=report.battle;
+        const title=el("h2","",zoneName(meta,b.zone));title.id="battleTitle";
+        const label=el("div","battlePlace",text(combatKind(b)+(b.surprise?" · Surprise attack":""),"battleKicker"),title);
+        const done=b.result?results[b.result]||pretty(b.result):report.ended?
+            b.invasion?"Shore fire complete":b.raid?"Raid complete":"Battle complete":"";
+        const status=done?text(done,"battleResult"):null;
+        const count=b.raid || b.invasion?null:text("Round "+report.round,"combatRound");
+        const exit=button("×",onClose,"battleClose");
+        exit.setAttribute("aria-label","Close battle board");
+        empty(heading,label,count,status,el("div","battleTools",close,exit));
+    }
+    function army(side){
+        const nation=report.battle[side],attack=side==="attacker";
+        const list=el("section","combatArmy battleRanks");
+        list.dataset.side=side;
+        list.setAttribute("aria-label",who(nation)+" forces");
+        const rows=new Map();
+        let active=0,lost=0;
+        for(const [id,{unit:u,side:member,status}] of report.forces){
+            if(member!==side)continue;
+            const stat=attack?u.attack:u.defense;
+            const label=status || (u.damage?"Damage "+u.damage:"");
+            if(status==="Lost")lost++;
+            if(!status || status==="Bombarding" || status==="On shore")active++;
+            const key=[u.owner,u.type,stat,label].join("/");
+            if(!rows.has(key))rows.set(key,{u,stat,label,status,ids:[]});
+            rows.get(key).ids.push(id);
+        }
+        const name=el("div","combatName",text(attack?"Attacker":"Defender","battleKicker"),el("h3","",who(nation)));
+        const badge=text(nationCode(nation),"armyMark");badge.style.backgroundColor=nationInk(nation);
+        const aboard=report.battle.invasion && attack;
+        if(aboard)active=[...report.forces.values()].filter(f=>f.side===side && f.status!=="Lost").length;
+        const numbers=el("div","armyNumbers",el("b","",aboard?countLabel(active,"unit"):active+" active"),lost?small(lost+" lost"):null);
+        sides.append(el("header","combatIdentity",badge,name,numbers));
+        const labels=el("div","battleLabels",text("Forces"),text(attack?"Base attack":"Base defense"));
+        list.append(labels);
+        for(const {u,stat,label,status,ids} of [...rows.values()].sort((a,b)=>Number(!!a.status)-Number(!!b.status))){
+            const note=[u.owner!==nation?who(u.owner):"",label].filter(Boolean).join(" · ");
+            const row=el("div","battleRank",pieceIcon(u.type,u.owner),
+                text("×"+ids.length,"battleQuantity"),el("span","rankName",piece(u.type),note?small(note):null),
+                text(stat==null?"–":String(stat),"baseStat"));
+            row.dataset.type=u.type;
+            if(status)row.dataset.status=status;
+            if(u.damage && !status)row.classList.add("damaged");
+            if(ids.some(id=>report.changed.has(id)))row.classList.add("justChanged");
+            for(const id of ids)remarks.set(id,row);
+            list.append(row);
+        }
+        if(!rows.size)list.append(el("p","noRanks",report.battle.raid && !attack?"Target defenses":"No units engaged"));
+        return list;
+    }
+    function showRound(){
+        volleys=[...(report.rounds.get(round)?.values()||[])];
+        const rounds=[...new Set([...report.rounds.keys(),report.round])].sort((a,b)=>b-a);
+        empty(select,...rounds.map(r=>new Option("Round "+r,r)));
+        select.value=round;
+        cells=[];
+        const sizes=[...new Set(volleys.flatMap(v=>v.dice.map(d=>"D"+d.sides)))];
+        const label=el("div","battleDeckName",text(sizes.length?sizes.join(" / ")+" rolls":"Dice","battleKicker"),rounds.length>1?select:null);
+        // Keep the last volley visible beside the new orders when the
+        // engine has already advanced to a round with no rolls of its own.
+        const latest=Math.max(...report.rounds.keys(),0);
+        const past=round<latest;
+        const current=button("Current round",()=>{round=report.round;showRound();select.focus();},"currentRound");
+        empty(deck,label,el("div","playControls",past?current:null,skip,replay));
+        root.classList.toggle("pastRound",past);
+        if(!past && round!==report.round)label.prepend(text("Last rolls","lastRolls"));
+        empty(trays);reel.hidden=!volleys.length && rounds.length===1;
+        const shared=volleys.some(v=>v.dice.some(d=>!d.side));
+        for(const side of shared?["attacker","defender","shared"]:["attacker","defender"]){
+            const panel=el("div","rollTray");
+            panel.dataset.side=side;
+            const count=el("strong","hitTotal");
+            counts[side]=count;
+            panel.append(el("div","trayHead",text(side==="shared"?"Other rolls":side==="attacker"?"Attack":"Defense"),count));
+            const groups=new Map();
+            for(const volley of volleys){
+                for(const die of volley.dice){
+                    if((die.side||"shared")!==side)continue;
+                    const {owner,type,threshold,bonus}=die;
+                    const key=[volley.key,owner,type,threshold,bonus].join("/");
+                    if(!groups.has(key))groups.set(key,{volley,owner,type,threshold,bonus,dice:[]});
+                    groups.get(key).dice.push(die);
+                }
+            }
+            const groupsView=el("div","volleyList");
+            panel.append(groupsView);
+            for(const {volley,owner,type,threshold,bonus,dice} of groups.values()){
+                const {roll}=volley;
+                const title=type && type!=="anti_aircraft_fire"?piece(type):fireNames[roll.purpose]||pretty(roll.purpose);
+                const thresholdText=threshold===0?"Morale check":threshold===1?"Hit on 1":"Hit on "+threshold+" or less";
+                const target=threshold!=null?thresholdText:"D"+dice[0].sides;
+                const origin=owner && (owner!==report.battle[side] || volley.roll.contestants)?who(owner)+" · ":"";
+                const name=el("div","volleyName",el("b","",origin+title),small(target),
+                    bonus?small("+"+bonus+" vs submarines"):null);
+                if(phasesOfFire[roll.stage] && !["attacker_fire","defender_fire","naval_attacker_fire","naval_defender_fire"].includes(roll.stage))
+                    name.prepend(text(phasesOfFire[roll.stage],"firePhase"));
+                const group=el("div","thrownDice");
+                for(const die of dice){
+                    const canvas=el("canvas","battleDie"),result=el("span","dieOutcome");
+                    canvas.width=canvas.height=136;canvas.setAttribute("aria-hidden","true");
+                    const box=el("div","dieBox",canvas,result);
+                    box.setAttribute("role","img");
+                    box.dataset.sides=die.sides;
+                    const raw=die.faces.at(-1);
+                    const detail=die.faces.join(" → ")+(raw===die.value?"":" → "+die.value);
+                    const source=[phasesOfFire[roll.stage],origin+title,target,volley.automatic?"Automatic":""].filter(Boolean).join(" · ");
+                    box.title=source;
+                    group.append(box);
+                    cells.push({die,volley,box,canvas,result,source,side,detail});
+                }
+                groupsView.append(el("div","volley"+(dice.length>1?" multiple":""),name,group));
+            }
+            if(!groups.size)panel.append(el("p","noDice",volleys.length?"No dice for this side":"No rolls yet"));
+            trays.append(panel);
+        }
+        finish();
+    }
+    function settle(cell){
+        const {die,box,canvas,result,detail,volley,source}=cell;
+        const face=die.faces.at(-1);
+        drawDie(canvas,face,die.sides,die.hit);
+        box.dataset.value=die.value;
+        box.dataset.outcome=die.outcome;
+        const changed=face!==die.value || die.faces.length>1;
+        let label=die.outcome;
+        if(!label && volley.roll.contestants){
+            const top=Math.max(...volley.dice.map(d=>d.value));
+            label=die.value<top?"Low":volley.dice.filter(d=>d.value===top).length===1?"Chooses":"Tie";
+        }
+        label ||= volley.roll.purpose==="air_bomb_damage"?"Damage":"Rolled";
+        result.textContent=(changed?detail+" · ":"")+label;
+        box.title=source+" · "+detail+" · "+label;
+        box.setAttribute("aria-label",box.title);
+        box.classList.remove("tossing","queued");
+    }
+    function finish(){
+        cancelAnimationFrame(frame);frame=0;
+        for(const cell of cells)if(cell.box.dataset.value===undefined)settle(cell);
+        const totals=[];
+        for(const side of ["attacker","defender","shared"]){
+            const group=cells.filter(c=>c.side===side);
+            if(!counts[side])continue;
+            const values=[];
+            if(group.some(c=>c.die.outcome))values.push(countLabel(group.filter(c=>c.die.hit).length,"hit"));
+            const bombs=group.filter(c=>c.volley.roll.purpose==="air_bomb_damage");
+            if(bombs.length)values.push(bombs.reduce((n,c)=>n+c.die.value,0)+" damage rolled");
+            counts[side].textContent=values.join(" · ");
+            if(values.length)totals.push(pretty(side)+" "+counts[side].textContent);
+        }
+        skip.hidden=true;replay.hidden=!cells.length || reduced.matches;
+        root.classList.remove("rolling");
+        commands.inert=counter.inert=root.classList.contains("pastRound");select.disabled=false;
+        flash.textContent=totals.join(". ");
+    }
+    function play(list){
+        if(!list.length || reduced.matches || document.hidden)return;
+        const selected=cells.filter(c=>list.includes(c.volley));
+        if(!selected.length)return;
+        const start=performance.now(),waves=[...new Set(list.map(v=>v.key))];
+        const gap=Math.min(810,3100/Math.max(1,waves.length-1));
+        root.classList.add("rolling");
+        commands.inert=true;counter.inert=true;select.disabled=true;
+        skip.hidden=false;replay.hidden=true;
+        flash.textContent="Rolling dice";
+        for(const [i,c]of selected.entries()){
+            c.delay=waves.indexOf(c.volley.key)*gap + (i%6)*46;
+            delete c.box.dataset.value;delete c.box.dataset.outcome;
+            c.box.removeAttribute("aria-label");
+            c.box.title=c.source;
+            c.box.classList.add("queued");c.result.textContent="";
+            counts[c.side].textContent="Rolling…";
+        }
+        function animate(now){
+            let done=true;
+            for(const [i,cell] of selected.entries()){
+                if(cell.box.dataset.value!==undefined)continue;
+                const progress=Math.min(1,(now-start-cell.delay)/785);
+                if(progress===1){settle(cell);continue;}
+                done=false;
+                if(progress<0)continue;
+                if(cell.box.classList.contains("queued")){
+                    cell.box.classList.remove("queued");cell.box.classList.add("tossing");
+                }
+                drawDie(cell.canvas,cell.die.faces.at(-1),cell.die.sides,cell.die.hit,progress,i);
+            }
+            if(reduced.matches || document.hidden)skipPlayback();
+            else if(done){
+                finish();
+                if(queue.length)playNext();
+            }
+            else frame=requestAnimationFrame(animate);
+        }
+        frame=requestAnimationFrame(animate);
+    }
+    function playNext(){
+        round=queue.shift();showRound();field.scrollTop=0;
+        play(report.newRolls.filter(v=>v.round===round));
+    }
+    function update(next,footer,animate){
+        if(frame)finish();
+        report=next;round=next.rounds.size?Math.max(...next.rounds.keys()):next.round;
+        queue=animate && !reduced.matches && !document.hidden?[...new Set(next.newRolls.map(v=>v.round))]:[];
+        remarks.clear();
+        head();empty(sides);empty(counter,army("attacker"),army("defender"));
+        empty(commands,footer(remarks));
+        effects.open=false;
+        effects.hidden=!report.effects.length;
+        empty(effects,el("summary","","Battle changes"),...report.effects.map(s=>el("p","",s)));
+        if(!root.open){
+            document.body.append(root);
+            root.showModal();
+        }
+        field.scrollTop=0;lower.scrollTop=0;
+        if(queue.length)playNext();
+        else showRound();
+    }
+    return {update,hide,open:()=>root.open};
 }

@@ -1,7 +1,7 @@
-import {Board, ownerColor, colors} from "./board.js";
+import {Board, battleWindow, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
-import {applyUpdate} from "./updates.js";
+import {applyUpdate,battleReport,scored,shotResult} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,
     dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,
     constructionSites,constructionLocation,facilityFamily,paymentMethod,purchaseOptions,purchasePrice,repairLocation} from "./orders.js";
@@ -62,6 +62,7 @@ function storage(store,name,value){
 }
 const remembered=()=>storage("sessionStorage",stateKey()) || storage("localStorage",stateKey());
 function forget(){
+    combat?.hide();engagement=null;dismissed=null;
     movement?.clear();
     building=null;openProduction="";
     if(host)storage("sessionStorage",adminKey(),null);
@@ -490,7 +491,7 @@ async function refresh(first=false,reply=null) {
     if(!key || key!==auth || (record && record.revision>message.revision))return;
     const data=applyUpdate(record,message)||await api("state");
     if(!key || key!==auth || (record && record.revision>data.revision))return;
-    const previous=snap,wasCurrent=record?.actingSeat;
+    const prior=record,previous=snap,wasCurrent=record?.actingSeat;
     if(building && (first || data.revision!==building.revision)){
         building=null;board.focus(selected);
     }
@@ -539,6 +540,7 @@ async function refresh(first=false,reply=null) {
     if (focus && (first || responderChanged || snap.prompt!==previous?.prompt || snap.decisionBattle!==previous?.decisionBattle ||
         record.actingSeat!==wasCurrent)) board.center(focus);
     else if(responderChanged && !handoff && !focus && !snap.terminal)board.active();
+    updateBattle(prior,first);
     render();
 }
 
@@ -624,9 +626,142 @@ function forces(label,ids) {
         list.append(el("span","force",pieceIcon(u.type,u.owner),(n>1?n+" × ":"")+name));
     return list;
 }
+// A battle can pause between decisions without a decisionBattle. Restore the
+// window from the actual engagement, not the set of declared attacks.
+const openings=new Set(["land_begin_battle","naval_begin_battle","air_begin_bombing","naval_begin_assault"]);
+const advances=new Set([...openings,"land_progress_battle","naval_progress_battle",
+    "naval_finish_battle","air_progress_mission","air_resume_bombing"]);
+let combat=null,engagement=null,dismissed=null;
+
+function closeBattle(){
+    // Closing a preview does not mute the engagement once it actually starts.
+    dismissed=engagement?.preview?null:engagement?.id;
+    combat?.hide();
+}
+function showBattle(animate=false){
+    if(!engagement || $("dialog").open)return;
+    if(!combat)combat=battleWindow({meta,el,button,text,small,empty,
+        onClose:closeBattle,onMap:id=>{closeBattle();inspect(id);}});
+    dismissed=null;
+    combat.update(engagement,battleChoices,animate);
+}
+function updateBattle(previous,first){
+    const prior=first?null:engagement;
+    engagement=battleReport(prior,first?null:previous,record);
+    // A manual close-out has already shown the result. A complete engagement
+    // in a single automatic batch still needs its final screen.
+    if(engagement?.ended && prior?.id===engagement.id && !engagement.newRolls.length &&
+        ["finished","naval_complete"].includes(prior.battle.stage))engagement=null;
+    if(!engagement){
+        dismissed=null;combat?.hide();
+    }else if(engagement.id!==dismissed && (prior!==engagement || !combat?.open())){
+        showBattle(!first);
+    }
+}
+function battleChoices(ranks){
+    const {id,battle:b,revision,ended}=engagement;
+    const action=el("div","battleAction");
+    if(ended || snap.terminal){
+        const outcome=snap.land[b.zone]?.owner;
+        const next=orders.find(o=>o.action.kind==="land_begin_battle" && snap.battles[o.action.params.battle]?.zone===b.zone);
+        const change=b.raid && engagement.effects[0];
+        const label=change || (outcome?zone(b.zone)+" · "+nationName(outcome):"Combat has ended");
+        const follow=b.invasion && next && record.actingSeat===record.seat;
+        action.append(el("b","",label),follow?button("Review land battle",()=>confirmOrder(next),"primary"):
+            button("Done",closeBattle,"primary"));
+        return action;
+    }
+    const mine=record.seat===record.actingSeat;
+    const choices=orders.filter(o=>!o.action.interrupt && (o.action.params.battle===id ||
+        (snap.decisionBattle===id && !o.action.params.battle)));
+    const prompt=decisions[snap.prompt] || (snap.prompt?pretty(snap.prompt):"");
+    if(!mine || !choices.length){
+        const title=mine?"View the next orders":who(record.actingSeat)+" is deciding for "+nationName(snap.actor);
+        action.append(el("div","grow",el("b","",title),prompt?small(prompt):null),
+            button("View orders",()=>{closeBattle();showOrders();}));
+        return action;
+    }
+    const owner=nationName(choices[0].action.nation);
+    const losing=choices.every(o=>o.action.kind.endsWith("_casualty"));
+    const ready=["finished","naval_complete"].includes(b.stage);
+    const heading=el("div","battleQuestion",
+        text((engagement.preview || ready?"National turn · "+nationName(snap.turn):
+            (info.hotseat?"Playing as":"Your decision")+" · "+owner),"battleKicker"),
+        el("b","",choices.some(o=>o.action.params.targeted)?"Choose one enemy unit":
+            losing?"Assign one hit":prompt || (ready?"Battle resolved":engagement.preview?"Ready to begin":"Continue combat")));
+    const menu=el("div","battleOptions");
+    action.append(heading,menu);
+    const rows=orderRows(snap,choices);
+    const eligible=new Map();
+    const selectRow=(group)=>{
+        if(pending || revision!==record.revision || !action.contains(menu))return;
+        const o=group[0],a=o.action;
+        if(advances.has(a.kind))return submit(o,revision,menu,1);
+        // Keep declarations, payments and any special order review in the
+        // regular dialog. A battle may be interrupted by other decisions.
+        if(previewOrders.has(a.kind) || o.cost || quantityLimit(snap,a,group.length)>1)
+            return confirmOrder(o,group);
+        let chosen=o;
+        const target=a.params.companion||a.params.unit;
+        const note=el("div","battleChoiceName",el("b","",o.title),o.note?small(o.note):null);
+        const review=el("div","battleReview",orderIcon(a),note);
+        if(group.length>1){
+            const names=Object.fromEntries(group.map(({action:{params:p}},i)=>{
+                const u=snap.units[p.unit||p.companion];
+                const info=u?[u.damage?"Damage "+u.damage:"",u.aboard?"Aboard "+piece(snap.units[u.aboard]?.type):"",
+                    u.cargo?.length?"Carrying "+u.cargo.map(id=>piece(snap.units[id]?.type)).join(", "):"",
+                    "Move "+u.move].filter(Boolean).join(" · "):"";
+                return [i,"Piece "+(i+1)+" of "+group.length+(info?" · "+info:"")];
+            }));
+            review.append(select(names,0,i=>{
+                chosen=group[Number(i)];
+                highlight(chosen.action.params.companion||chosen.action.params.unit);
+            },"Choose a piece"));
+        }
+        const back=button("Back",()=>{
+            empty(action,heading,menu);highlight();menu.querySelector("button")?.focus({preventScroll:true});
+        });
+        const ok=button(losing?"Confirm one hit":"Confirm",()=>submit(chosen,revision,ok,1),"primary");
+        highlight(target);
+        empty(action,review,el("div","battleConfirm",back,ok));
+        ok.focus({preventScroll:true});
+    };
+    const highlight=id=>{for(const row of ranks.values())row.classList.toggle("marked",!!id && ranks.get(id)===row);};
+    for(const group of rows){
+        const o=group[0],a=o.action;
+        const title=ready && advances.has(a.kind)?"Finish battle":o.title;
+        const item=button("",()=>selectRow(group),rows.length===1?"primary":"");
+        item.dataset.battleOrder=a.kind;
+        const unit=a.params.companion||a.params.unit;
+        const u=snap.units[unit];
+        const note=o.note!==zone(b.zone) && o.note!==owner+" · "+zone(b.zone)?o.note:"";
+        const detail=group.length>1?(losing?"Choose 1 of ":"Choose from ")+group.length:note;
+        empty(item,u?pieceIcon(u.type,u.owner):orderIcon(a),
+            el("span","battleChoiceName",title,detail?small(detail):null));
+        item.onfocus=item.onmouseenter=()=>highlight(unit);
+        item.onblur=item.onmouseleave=()=>highlight();
+        menu.append(item);
+        if(a.kind.endsWith("_casualty") || a.kind==="land_pair_artillery"){
+            for(const {action:{params:p}} of group){
+                const row=ranks.get(p.companion||p.unit);
+                if(row)eligible.set(row,eligible.has(row) && eligible.get(row)!==group?null:group);
+            }
+        }
+    }
+    for(const [row,group] of eligible)if(group){
+        row.tabIndex=0;row.setAttribute("role","button");
+        row.setAttribute("aria-label",group[0].title);
+        row.classList.add("eligible");
+        row.onclick=()=>selectRow(group);
+        row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();row.click();}};
+    }
+    return action;
+}
+
 function combatSummary(b) {
     const who=b.invasion ? b.cargo : b.attackers;
-    const dead=new Set([...(b.pending_dead||[]),...(b.naval_pending_dead||[]),...(b.retreated_units||[])]);
+    const dead=new Set([...(b.pending_dead||[]),...(b.naval_pending_dead||[]),...(b.air_pending_dead||[]),
+        ...(b.airborne_return_fire||[]),...(b.retreated_units||[])]);
     const present=id=>!dead.has(id) && !b.naval_excluded?.[id] && !b.grounded?.[id];
     const title=[zone(b.zone),b.round?"Round "+b.round:null,b.surprise?"Surprise attack":null,
         b.landing?"Landing":null,b.airborne?"Airborne":null,b.attrition?"Attrition":null,
@@ -811,6 +946,8 @@ function render() {
         (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
     empty($("panelHeading"),text(status,"tag"),el("h2","",head),el("p","",instruction));
+    if(engagement && !engagement.preview)
+        $("panelHeading").append(button("Battle board · "+zone(engagement.battle.zone),()=>showBattle(),"battleOpen"));
     const tabs=["Orders","Zone","Nations","Score","Log"];
     empty($("tabs"),...tabs.map(name=>{
         const b=button(name,()=>updateTab(name),tab===name?"now":"");
@@ -1503,6 +1640,13 @@ async function showConsequences(order,revision,box,ok) {
 function confirmOrder(order,all=[order]) {
     if(pending)return;
     const {action:a}=order;
+    const fight=a.params.battle;
+    if(openings.has(a.kind) && snap.battles[fight] && !snap.battles[fight].cancelled){
+        if($("dialog").open)closeDialog();
+        engagement=battleReport(null,null,record,fight);
+        showBattle();
+        return;
+    }
     board.preview(order.route);
     const phase=a.kind==="end_phase";
     const skip=a.kind==="economy_finish_research";
@@ -1529,8 +1673,8 @@ function confirmOrder(order,all=[order]) {
     if(consent)parts.push(el("p","note",nationName(snap.land[a.params.border].owner)+
         " must agree before "+order.label+(a.params.project?" places":" pays for")+" this railroad."));
     if(repairing)parts.push(el("p","muted","Repairs finish at the end of Place units."));
-    const combat=snap.battles[a.params.battle];
-    if (combat && !snap.prompt) parts.push(combatSummary(combat));
+    const currentBattle=snap.battles[a.params.battle];
+    if (currentBattle && !snap.prompt) parts.push(combatSummary(currentBattle));
     const price=el("div");
     const total=()=>{
         if(!chosen.cost)return;
@@ -1596,8 +1740,10 @@ function confirmOrder(order,all=[order]) {
     if(preview)showConsequences(chosen,revision,preview,ok);
 }
 async function submit(order,revision,control,quantity) {
-    if(pending)return;
+    if(pending || revision!==record.revision)return;
     pending=true;control.disabled=true;
+    const inBattle=combat?.open();
+    if(inBattle)control.inert=true;
     try {
         const result=await api("order",{revision,index:order.action.index,quantity,position:snap.key});
         online=true;
@@ -1606,13 +1752,14 @@ async function submit(order,revision,control,quantity) {
         const count=result.events.length;
         const status=(quantity>1?result.completed+" of "+quantity+" orders recorded. ":"")+
             (result.automatic?result.automatic+" automatic combat step"+(result.automatic===1?"":"s")+". ":"");
-        if(result.stopped)notify(status+result.stopped,true);
+        if(result.stopped){if(combat?.open())closeBattle();notify(status+result.stopped,true);}
+        else if(combat?.open())$("toast").hidden=true;
         else if(count)notify(status+rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
         else notify(status||"Order recorded.");
     } catch(e) {
-        closeDialog();notify(e.message,true);
+        closeDialog();if(inBattle)closeBattle();notify(e.message,true);
         try {await refresh();}catch{}
-    } finally {pending=false;}
+    } finally {pending=false;control.disabled=false;control.inert=false;}
 }
 
 
@@ -2026,7 +2173,7 @@ function rollLabel(roll){
         return piece(roll.technology)+" · "+values[0]+" · "+(success?"Stage "+roll.stage+" reached":"No advance");
     }
     if(roll.fire){
-        const count=roll.fire.filter((shot,i)=>values[i]<=shot.threshold+(shot.asw_sub_bonus||0)).length;
+        const count=roll.fire.filter((shot,i)=>scored(shotResult(shot,values[i]))).length;
         const shooters=[...new Set(roll.fire.map(shot=>shot.nation))];
         return (shooters.length===1 && shooters[0]?nationName(shooters[0]):zone(roll.zone))+
             " · "+count+" "+(count===1?"hit":"hits")+" on "+roll.fire.length+(roll.fire.length===1?" die":" dice");
@@ -2035,11 +2182,10 @@ function rollLabel(roll){
 }
 
 function firingLine(shot,value){
-    const result=value<=shot.threshold?"Hit":shot.low_morale&&value>=10?"Low morale":
-        shot.asw_sub_bonus && value<=shot.threshold+shot.asw_sub_bonus?"Submarine hit":"Miss";
+    const result=shotResult(shot,value);
     const source=[shot.nation?nationName(shot.nation):null,shot.type?piece(shot.type):null].filter(Boolean).join(" · ");
     return el("div","shot",el("span","force",pieceIcon(shot.type,shot.nation),source),
-        text(value+" vs "+shot.threshold,"dice"),text(result,result==="Hit"?"hit":"muted"));
+        text(value+" vs "+shot.threshold,"dice"),text(result,scored(result)?"hit":"muted"));
 }
 
 function logPane(){
@@ -2134,6 +2280,7 @@ function controls(){
         if(!e.target.closest("#layers,[data-view=layers]"))$("layers").hidden=true;
     });
     window.addEventListener("keydown",e=>{
+        if(combat?.open())return;
         if(movement?.enabled && !$("dialog").open && !e.defaultPrevented && !e.repeat){
             if(e.key==="Escape" && movement.size){e.preventDefault();movement.choose([]);return;}
             if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="z" &&
@@ -2174,9 +2321,10 @@ function controls(){
         el("p","","Open Research, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
             "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
-        el("p","","The engine rolls the dice automatically. "+
-            (record.config.quickCombat?"The table also resolves forced combat steps. ":"")+
-            "Log shows orders and results. Each accepted order is saved on the host’s computer."),
+        el("p","","Choose a battle in Orders. The battle board shows both forces. The target beside each die includes combat modifiers. Gold means a hit. Select a highlighted unit to assign one hit, then confirm."),
+        el("p","","Replay dice shows the same rolls. View map leaves the decision open. Use Battle board to return. "+
+            (record.config.quickCombat?"The table resolves forced combat steps automatically. ":"")+
+            "The host saves each accepted order and its dice in Log."),
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
 }
 

@@ -432,3 +432,201 @@ details .fields{margin:14px 0 3px}
 @media(max-width:345px){#header .date{display:none}}
 @media(max-width:400px){#scores button{font-size:10px;padding:4px}#header{gap:5px;padding-inline:7px}
  #header #people{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#active strong{font-size:13px}}
+
+/* Combat shares the map's country colors. Gold dice scored hits. */
+.battleOpen{margin-top:9px;width:100%;border-color:#b3cec3;color:#105749;background:#e6efe8;padding:8px 10px}
+.battleWindow{width:min(970px,96vw);max-width:none;max-height:94dvh;border:none;background:var(--page);
+    border-radius:15px;overflow:hidden;box-shadow:0 24px 70px #0315218c,0 0 0 1px #ffffff55}
+.battleWindow[open]{display:flex;flex-direction:column}
+.battleWindow::backdrop{background:#061e2b8f;backdrop-filter:blur(3px)}
+.battleWindow :is(h2,h3,p){margin:0}
+.battleTitle,.battleTools,.playControls,.battleDeck,.trayHead,.combatIdentity,.battleLabels,
+.battleAction,.battleOptions,.battleConfirm,.battleReview,.volley,.thrownDice,.battleOptions button{
+    display:flex;align-items:center;gap:10px;min-width:0}
+.battleTitle{background:var(--navy);color:var(--page);padding:13px 22px;gap:16px;flex-shrink:0}
+.battleKicker,.battleLabels,.trayHead{font-size:11px;font-weight:720;text-transform:uppercase;letter-spacing:.1em}
+.battlePlace{min-width:0;overflow-wrap:anywhere}
+.battleTitle .battleKicker{color:#efc385}
+.battleTitle h2{font-size:clamp(22px,3vw,34px);line-height:1.1;letter-spacing:-.018em}
+.battleTools{margin-left:auto;flex-shrink:0}
+.battleTools button,.battleDeck button,.battleDeck select{color:#e8f2ef;background:transparent;border:1px solid #e3e9e243;
+    font-size:13px;min-height:34px;padding:6px 11px}
+.battleDeck select{color-scheme:dark;background:#183944}
+.battleTools button:hover:not(:disabled),.battleDeck button:hover:not(:disabled){background:#ffffff17}
+.battleTools .battleClose{font-size:23px;width:34px;line-height:1;border-radius:50%;padding:0}
+.combatRound,.battleResult{font-weight:650;font-size:13px;color:#ffda98}
+.combatRound{padding:5px 10px;background:#f3c27517;border:1px solid #f3c2754f;border-radius:5px;white-space:nowrap}
+.battleResult{color:#f0f4ed;border-left:1px solid #ffffff35;padding-left:16px}
+.battleField{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#73908b transparent}
+.battleSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.battleReel{background:linear-gradient(145deg,#1b4246,#163541 85%);color:#fffdf3;box-shadow:inset 0 1px #ffffff21}
+.battleDeck{padding:9px 22px 1px;justify-content:space-between}
+.battleDeckName{display:flex;align-items:center;gap:12px}
+.battleDeckName .battleKicker{color:#c4d9d8}
+.lastRolls{font-size:12px;color:#ffdda1;font-weight:600}
+.battleDeck button{font-size:12px;min-height:30px;font-weight:600}
+.battleDeck .skipDice{color:#ffdda1;border-color:#ffdf926e}
+.battleEffects{padding:10px 22px 12px;font-size:13px;color:#29484d}
+.battleEffects summary{color:var(--teal)}
+.battleEffects p{margin-top:7px}
+.rollTrays{padding:0 0 12px}
+.rollTray{padding:0 22px;min-width:0;container-type:inline-size}
+.rollTray[data-side=defender]{border-left:1px solid #ffffff2e}
+.rollTray[data-side=shared]{grid-column:1/-1;border-top:1px solid #ffffff2e}
+.trayHead,.battleLabels{justify-content:space-between}
+.trayHead{font-size:13px;color:#edeeda;min-height:32px;border-bottom:1px solid #ffffff26;padding-bottom:4px}
+.hitTotal{color:#ffda91;font-size:15px;letter-spacing:0;text-transform:none;text-align:right}
+.noDice{font-size:14px;color:#b5d0cf;text-align:center;padding:25px 0}
+.volleyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.volley{justify-content:space-between;padding:7px 0 3px;gap:5px}
+.volley.multiple,.volley:only-child{grid-column:1/-1}
+.volley:nth-child(n+3),.volley.multiple+.volley{border-top:1px solid #ffffff15}
+.volleyName{min-width:0;flex:0 1 auto;max-width:calc(100% - 56px);line-height:1.3;overflow-wrap:anywhere}
+.volley.multiple .volleyName{max-width:43%}
+.volleyName b{font-size:14px}
+.firePhase{display:block;color:#ffe1a8;font-size:11px;margin-bottom:2px;font-weight:600}
+.volleyName small,.battleChoiceName small,.battleAction small,.battleRank small{display:block;margin-top:3px;line-height:1.3}
+.volleyName small{font-size:12px;color:#b9d3d1}
+.thrownDice{flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap;gap:5px;width:0;min-width:51px}
+.dieBox{display:flex;flex-direction:column;align-items:center;width:51px;line-height:1.1;min-width:0}
+.battleDie{width:48px;height:48px;display:block;filter:drop-shadow(0 2px 2px #0924304d)}
+.dieBox.queued .battleDie{visibility:hidden}
+.dieOutcome{color:#c6d6da;font-size:11px;min-height:13px;font-weight:600;text-align:center}
+.dieBox:is([data-outcome="Hit"],[data-outcome="Submarine hit"]) .dieOutcome{color:#ffda91;font-weight:750}
+.dieBox:is([data-outcome="Hit"],[data-outcome="Submarine hit"]) .battleDie{filter:drop-shadow(0 0 5px #ffc45673)}
+.combatArmy{min-width:0}
+.combatArmy+.combatArmy,.combatIdentity+.combatIdentity{border-left:1px solid var(--line)}
+.combatIdentity{padding:13px 22px;background:#f3f0e6;border-bottom:1px solid var(--line)}
+.combatName{min-width:0;overflow-wrap:anywhere}
+.combatName .battleKicker{color:#576e6a}
+.combatName h3{font-family:Georgia,serif;font-size:clamp(17px,2.25vw,24px);font-weight:500;letter-spacing:-.028em}
+.armyMark{height:40px;width:40px;display:grid;place-items:center;color:white;border-radius:50%;
+    border:2px solid #fffdf3;box-shadow:0 0 0 1px #1637452a;font-size:13px;font-weight:750;flex:none}
+.armyNumbers{margin-left:auto;text-align:right;flex-shrink:0}
+.armyNumbers b,.armyNumbers small{display:block}
+.armyNumbers small,.battleRank[data-status="Lost"] small,.battleRank[data-status="Pending loss"] small,.battleRank.damaged small{color:#9d412c;font-weight:650}
+.battleRanks{padding:7px 22px 13px}
+.battleLabels{color:#566d6b;min-height:28px;font-size:10px;letter-spacing:.08em}
+.battleRank{display:grid;grid-template-columns:58px auto minmax(0,1fr) auto;align-items:center;gap:10px;
+    font-size:14px;min-height:46px;border-top:1px solid #e1e3d7;padding:5px 1px}
+.battleRank .pieceIcon{justify-self:center;max-width:100%;width:43px;height:30px;object-fit:contain}
+.battleQuantity{font-size:14px;font-weight:720}
+.rankName{font-weight:580;overflow-wrap:anywhere}
+.baseStat{font-size:17px;font-weight:640;min-width:31px;text-align:center;padding:4px;background:#eeefe6;border-radius:5px}
+.battleRank[data-status]{color:#687872}
+.battleRank[data-status] .pieceIcon{opacity:.58}
+.battleRank[data-status="Lost"] .pieceIcon{filter:grayscale(1);opacity:.42}
+.battleRank[data-status="Lost"] .baseStat{visibility:hidden}
+.battleRank.eligible{cursor:pointer;border-radius:6px;border:1px solid #61a294;background:#eef6f0;padding-inline:6px}
+.battleRank.eligible+.eligible{margin-top:3px}
+.battleRank.eligible:is(:hover,:focus),.battleRank.marked{background:#ffedc7;box-shadow:inset 0 0 0 2px #d79e4c}
+.noRanks{padding:12px 0;font-size:13px;color:#536e70}
+.battleBottom{position:relative;flex:none;max-height:34dvh;overflow:auto;background:#f3f1e8;
+    border-top:1px solid #d1d4c7;overscroll-behavior:contain}
+.battleCommands{padding:16px 22px}
+.battleLive{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.battleAction,.battleReview{justify-content:space-between;flex-wrap:wrap;gap:14px}
+.battleQuestion{flex:1 1 210px;display:grid;gap:4px}
+.battleQuestion b{font-size:17px}
+.battleQuestion .battleKicker{color:var(--teal);letter-spacing:.06em}
+.battleOptions,.battleConfirm{flex-wrap:wrap}
+.battleOptions{flex:1 1 auto;justify-content:flex-end;align-items:stretch}
+.battleOptions:has(button:nth-child(3)){flex:1 1 66%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr))}
+.battleOptions button,.battleConfirm button,.battleAction>button{font-size:14px;min-height:44px;padding:10px 16px}
+.battleOptions button{justify-content:center;gap:8px}
+.battleOptions button small{font-weight:450}
+.battleOptions button.primary small{color:#e8f5ed}
+.battleOptions button.primary canvas{background:var(--page);border-radius:4px;padding:2px}
+.battleChoiceName{text-align:left;min-width:0;overflow-wrap:anywhere;max-width:29ch}
+.battleReview{justify-content:flex-start;gap:10px}
+.battleReview select{max-width:100%}
+.battleReview b{font-size:16px}
+.battleConfirm{margin-left:auto}
+.rolling .battleCommands{position:relative}
+.rolling .battleCommands>*{visibility:hidden}
+.rolling .battleCommands::after{content:"Rolling dice…";display:grid;place-items:center;position:absolute;inset:0;color:var(--teal);font-weight:650}
+.pastRound .battleCommands,.pastRound .armies,.pastRound .battleEffects,.pastRound .armyNumbers{display:none}
+.pastRound .battleBottom::before{content:"Viewing earlier rolls. Return to the current round to issue orders.";
+    display:block;padding:12px 20px;text-align:center;font-size:13px}
+.pastRound .battleDeck{flex-wrap:wrap;padding-bottom:4px}
+.pastRound .battleDeck .playControls{flex-wrap:wrap}
+.rolling .currentRound{display:none}
+.rolling :is(.battleResult,.battleEffects,.armyNumbers,.justChanged small){visibility:hidden}
+.rolling .battleRanks .eligible{cursor:auto;pointer-events:none;border-color:transparent;background:transparent}
+.rolling .battleRank.justChanged .pieceIcon{opacity:1;filter:none}
+.rolling .battleRank.justChanged{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes combatChange{from{background:#ffd99a}to{background:transparent}}
+ .battleWindow:not(.rolling) .battleRank.justChanged{animation:combatChange 1.1s ease-out}
+}
+@container (max-width:315px){.volleyList{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .battleWindow{width:98vw;max-height:97dvh;border-radius:10px}
+ .battleTitle{padding:11px 12px;gap:8px;flex-wrap:wrap}
+ .battlePlace{flex:1;min-width:92px}
+ .battleTitle h2{font-size:22px}
+ .battleTitle .battleKicker{font-size:10px}
+ .combatRound{font-size:12px;padding:4px 6px}
+ .battleResult{order:1;width:100%;border:none;padding:0}
+ .battleTools{gap:6px}
+ .battleTools button{padding:6px 9px;font-size:12px}
+ .battleDeck{padding:7px 10px}
+ .battleDeckName{gap:5px;flex-wrap:wrap}
+ .battleDeckName:has(.lastRolls) .battleKicker{display:none}
+ .battleDeck select{max-width:100%;font-size:13px;padding:5px}
+ .playControls{flex:none}
+ .rollTray{padding-inline:10px}
+ .trayHead{font-size:11px;letter-spacing:.05em}
+ .hitTotal{font-size:12px}
+ .volley{flex-wrap:wrap;gap:3px;align-items:center}
+ .volleyName{flex:auto;max-width:calc(100% - 44px)}
+ .volley.multiple .volleyName{max-width:none}
+ .volleyName b{font-size:13px}
+ .volleyName small{font-size:11px}
+ .thrownDice{width:auto;min-width:40px;gap:3px}
+ .multiple .thrownDice{width:100%;justify-content:flex-start}
+ .dieBox{width:40px}
+ .battleDie{width:40px;height:40px}
+ .dieOutcome{font-size:10px}
+ .combatIdentity{padding:9px;display:grid;grid-template-columns:auto 1fr;gap:5px}
+ .armyMark{width:29px;height:29px;font-size:10px}
+ .combatName h3{font-size:15px}
+ .combatName .battleKicker{font-size:9px}
+ .armyNumbers{grid-column:1/-1;display:flex;gap:8px;font-size:12px;margin:0}
+ .battleRanks{padding:6px 9px 10px}
+ .battleLabels{font-size:9px;letter-spacing:0;min-height:23px}
+ .battleRank{gap:4px;grid-template-columns:35px minmax(0,1fr) auto;min-height:46px;padding:6px 0}
+ .battleRank .pieceIcon{width:34px;height:22px;grid-column:1;grid-row:1}
+ .battleQuantity{font-size:12px;grid-row:1;grid-column:2}
+ .rankName{grid-area:2/1/3/4;font-size:12px}
+ .battleRank small{font-size:11px}
+ .baseStat{min-width:23px;font-size:14px;padding:3px;grid-row:1;grid-column:3}
+ .battleCommands{padding:10px}
+ .battleQuestion{gap:2px;flex-basis:100%}
+ .battleQuestion b{font-size:15px}
+ .battleQuestion .battleKicker{font-size:10px}
+ .battleEffects{padding:9px 12px}
+ .battleAction,.battleOptions{gap:7px}
+ .battleOptions{justify-content:flex-start}
+ .battleOptions:has(button:nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+ .battleOptions button{flex:1 1 auto;gap:5px;font-size:13px;padding:8px}
+ .battleOptions button small{font-size:11px}
+ .battleOptions .pieceIcon{height:20px;width:29px}
+ .battleReview{width:100%;gap:7px;font-size:12px}
+ .battleReview b{font-size:14px}
+ .battleReview .pieceIcon{height:21px;width:30px}
+ .battleConfirm{width:100%;justify-content:flex-end}
+ .battleConfirm button{flex:1}
+}
+@media(max-height:540px){
+ #panelHeading:has(.battleOpen){display:block;padding:5px 10px}
+ #panelHeading:has(.battleOpen)>:not(.battleOpen){display:none}
+ #panelHeading .battleOpen{margin:0;padding:4px}
+ .battleTitle{padding:6px 12px}
+ .battleTitle h2{font-size:20px}
+ .battleCommands{padding:7px 10px}
+ .battleDeck{padding-block:5px}
+ .battleAction,.battleOptions{gap:6px}
+ .battleOptions button,.battleConfirm button{min-height:35px;padding:5px 9px}
+ .battleBottom{max-height:37dvh}
+}

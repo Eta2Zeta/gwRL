@@ -8,7 +8,7 @@ import { outlines } from "./geometry.mjs";
 import { allowedSpot, minPin } from "./public/placement.js";
 import { afterOrder, stacksIn } from "./public/stacks.js";
 import { outcomes } from "./history.mjs";
-import { changes } from "./public/updates.js";
+import { changes, combatChanges } from "./public/updates.js";
 import { quantityLimit, stackKey, summarize } from "./public/orders.js";
 import { movementPhase, movement } from "./public/movement.js";
 import { canEdit, editableOrders, editMoves, addMove, commandFor, fleetOrders, replayMoves, resolveMove, restorePins } from "./moves.mjs";
@@ -622,6 +622,8 @@ export class Room {
                          at:new Date().toISOString(),action:publicAction(action),events:next.events,
                          ...outcomes(actionMeta,before,next.snapshot),
                          name:automatic?null:this.roster().find(p=>p.id===seat).name,automatic};
+            const combat=combatChanges(before,next.snapshot,action,next.events);
+            if(combat)entry.combat=combat;
             entry.caption=summarize(actionMeta,before,entry);
             const moves=canEdit(before,next,action)?addMove(this.moves,before,entry,batch,this.layout):null;
             await this.storePosition(before,next,entry,moves);

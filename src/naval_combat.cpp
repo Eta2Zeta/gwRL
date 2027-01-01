@@ -1008,7 +1008,7 @@ bool applyNavalCombatChance(State& s, const ChanceRequest& request, const Chance
         auto& b = s.battles.at(request.continuation); const auto results = effectiveResults(request, outcome);
         A hits; auto eligible = living(s, b, true);
         eligible.erase(std::remove_if(eligible.begin(), eligible.end(), [&](const Id& id) { return !plane(s, s.units.at(id)); }), eligible.end());
-        for (const auto result : results) if (result <= 3)
+        for (const auto result : results) if (result <= portAirDefenseThreshold)
             hits.emplace_back(O{{"victim_attacker", V(true)}, {"nation", V(nationName(s, b.defender))}, {"targeted", V(false)},
                                 {"target_classes", V(A{})}, {"eligible", V(ids(eligible))}, {"air_priority", V(false)}});
         put(b, "naval_hits", V(hits)); put(b, "naval_hit_index", num(0)); put(b, "naval_after_roll", V(std::string("naval_round_end")));

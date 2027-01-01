@@ -196,7 +196,18 @@ player’s aligned territory. They can also grant it from their own orders.
 Building track across a border needs separate consent. The receiving
 player sees the builder and both ends of the proposed line.
 
-The engine rolls the dice on the host’s Mac. **Log** records orders,
+**Combat.** Choose a battle in **Orders**. The [battle board](public/board.js)
+shows the attacker on the left and defender on the right. The unit list
+shows base values. Read the adjusted target beside each die. Gold marks
+a hit. Choose a highlighted unit or a listed order, then confirm your
+choice. A pending loss can still fire back before removal.
+
+**Skip animation** shows the results immediately. **Replay dice** plays
+the [host’s recorded rolls](../../tools/world_engine.cpp) again. Use the
+round selector for earlier rolls and **Current round** to resume.
+**View map** leaves the decision open. Choose **Battle board** to return.
+
+**Log** records orders,
 income, losses and combat rolls. Filter by **Highlights** for turn changes,
 wars, conquests and scoring, or **Rolls** for dice. Select a linked result
 to locate it on the map. **Score** shows
@@ -240,7 +251,7 @@ Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
 choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` to check
-production menus, group movement, cancellations, single-tab handoffs and multiplayer
+production menus, group movement, cancellations, battle dice, single-tab handoffs and multiplayer
 through a temporary local HTTPS proxy.
 The test never opens a public tunnel.
 Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.
