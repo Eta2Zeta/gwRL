@@ -65,6 +65,7 @@ export class Board {
     setLayout(layout){
         if(this.layout && layout.version<this.layout.version)return;
         const repositioned=this.layout && layout.version!==this.layout.version;
+        if(repositioned)this.cancelBox();
         if((this.drag||this.placing) && this.layout.version!==layout.version){
             this.cancelDrag();
             this.placing=null;
@@ -81,6 +82,7 @@ export class Board {
 
     get minScale() { return Math.min(this.w/WIDTH,this.h/HEIGHT); }
     resize() {
+        this.cancelBox();
         const rect=this.canvas.getBoundingClientRect();
         this.w=rect.width;this.h=rect.height;
         this.ratio=Math.min(window.devicePixelRatio||1,2);
@@ -91,6 +93,7 @@ export class Board {
         this.draw();
     }
     constrain() {
+        this.cancelBox();
         this.unitsDirty=true;
         this.cx=wrapped(this.cx);
         const dh=this.h/(2*this.scale);
@@ -143,7 +146,7 @@ export class Board {
         this.cy+=(y-this.h/2)*(1/this.scale-1/next);
         this.scale=next;this.constrain();this.draw();
     }
-    focus(z) {this.select=z;this.placing=null;this.draw();}
+    focus(z) {this.cancelBox();this.select=z;this.placing=null;this.draw();}
     emphasize(ids) {this.highlight=new Set(ids||[]);this.draw();}
     preview(route) {this.route=route || [];this.draw();}
     destinations(targets,building=false) {
@@ -233,7 +236,7 @@ export class Board {
                 c.lineWidth=weight/s;c.strokeStyle=ink;c.stroke(a.path);
             };
             for(const id of this.war)mark(id,"#ff855a","#ee5c363d",2.1);
-            for(const id of this.targets.keys())mark(id,"#59ffd6","#30edab50",2.3);
+            if(!this.box?.ids)for(const id of this.targets.keys())mark(id,"#59ffd6","#30edab50",2.3);
             if(this.hover && this.hover!==this.select)mark(this.hover,"#fffbe6","#fbfbea26",1.45);
             if(this.select)mark(this.select,"#ffe595","#f8cc5a32",2.6);
             if(this.drag?.active){
@@ -282,12 +285,13 @@ export class Board {
             if(!art || !printed || f.damage || this.scale>=1.2)
                 paintFacility(c,x,y,w,f,this.state.land[f.zone]?.owner);
         }
+        const highlighted=this.box?.ids??this.highlight;
         for(const token of this.counters){
             if(this.drag?.active && token.stack===this.drag.token.stack)c.globalAlpha=.28;
-            const selected=token.compact?token.zone.stacks.some(s=>s.ids.some(k=>this.highlight.has(k))):
-                token.stack.ids.some(k=>this.highlight.has(k));
+            const selected=token.compact?token.zone.stacks.some(s=>s.ids.some(k=>highlighted.has(k))):
+                token.stack.ids.some(k=>highlighted.has(k));
             paintCounter(c,token,selected);
-            if(this.movement?.size && selected && token.w>=17){
+            if((this.box?.ids || this.movement?.size) && selected && token.w>=17){
                 c.save();
                 c.translate(token.x+token.w*.45,token.y-token.w*.31);
                 c.beginPath();c.arc(0,0,7,0,Math.PI*2);
@@ -330,7 +334,7 @@ export class Board {
             for(const [to,,,river]of z.neighbors)if(river && id<to)this.line([id,to],"#8ae5f9",3);
         if(this.options.convoys) for(const r of this.meta.convoys)
             this.line([r.endpoints[0],...r.zones,r.endpoints[1]],"#ffe59e",2,[6,5]);
-        if (this.options.neighbors && !this.building && !this.movement?.size && !this.drag?.active) for (const [to,passable] of near)
+        if (this.options.neighbors && !this.building && !this.movement?.size && !this.drag?.active && !this.box?.ids) for (const [to,passable] of near)
             this.line([this.select,to],passable?"#fff9bfca":"#f38b76",1.8,passable?[]:[3,6]);
         const visual=this.route.filter(z=>this.meta.zones[z]);
         // A two-coast facility faces each sea from its land zone. A line
@@ -344,7 +348,7 @@ export class Board {
         const labels=[];
         for(const [id,z]of this.zones) {
             const primary=id===this.select || id===this.hover || visual.includes(id) || id===this.contested;
-            const target=this.targets.has(id),major=z.victory;
+            const target=!this.box?.ids && this.targets.has(id),major=z.victory;
             if(!primary && !target && !((this.options.names||!drawArt)&&(s>.29||major)))continue;
             this.copies(z.pos,(x,y)=>labels.push({x,y,name:z.name,primary,target,major}));
         }
@@ -370,9 +374,39 @@ export class Board {
             c.strokeStyle=allowedSpot(this.areas.get(id).rings,x,y)?"#e5ff96":"#ff6d45";
             c.lineWidth=3;c.stroke();
         }
+        if(this.box?.ids){
+            const {left,top,right,bottom}=this.box;
+            c.beginPath();c.rect(left,top,right-left,bottom-top);
+            c.fillStyle="#5bffca20";c.fill();
+            c.lineWidth=4;c.strokeStyle="#092f3bcb";c.stroke();
+            c.lineWidth=2;c.strokeStyle="#87ffea";c.stroke();
+        }
         c.restore();
     }
+    // Use the projected centers, including user positions and copies on
+    // either side of the map seam. Preview locally until the button lifts.
+    updateBox(x,y){
+        const b=this.box;
+        if(!b.ids && Math.hypot(x-b.x,y-b.y)<=5)return;
+        x=clamp(x,0,this.w);y=clamp(y,0,this.h);
+        b.left=Math.min(b.x,x);b.right=Math.max(b.x,x);
+        b.top=Math.min(b.y,y);b.bottom=Math.max(b.y,y);
+        this.projectUnits();
+        const inside=this.counters.filter(p=>p.x>=b.left && p.x<=b.right && p.y>=b.top && p.y<=b.bottom);
+        b.ids=this.movement.boxUnits(inside,b.add);
+        const n=b.ids.size;
+        this.tip(x,y,[n+" unit"+(n===1?"":"s")+" selected"]);
+        this.draw();
+    }
+    cancelBox(){
+        if(!this.box)return;
+        const {pointerId}=this.box;
+        this.box=null;
+        if(this.canvas.hasPointerCapture(pointerId))this.canvas.releasePointerCapture(pointerId);
+        this.clearHover();
+    }
     cancelDrag(){
+        this.cancelBox();
         if(this.drag?.active)this.movement?.endDrag();
         this.drag=null;
         this.canvas.style.cursor="";
@@ -382,8 +416,13 @@ export class Board {
         const hover=byId("hover");
         hover.textContent=lines.filter(Boolean).join("\n");
         hover.hidden=false;
-        hover.style.left=clamp(x+14,3,this.w-hover.offsetWidth-5)+"px";
-        hover.style.top=clamp(y>hover.offsetHeight+20?y-hover.offsetHeight-13:y+16,3,this.h-hover.offsetHeight-3)+"px";
+        const w=hover.offsetWidth,h=hover.offsetHeight;
+        // Keep the count outside the box when there is room, including
+        // when selecting from bottom right to top left.
+        const left=this.box && x<this.box.x?x-w-14:x+14;
+        const above=this.box?y<this.box.y:y>h+20;
+        hover.style.left=clamp(left,3,this.w-w-5)+"px";
+        hover.style.top=clamp(above?y-h-13:y+16,3,this.h-h-3)+"px";
     }
     hoverInfo(x,y,{id,counter,site}) {
         this.hover=id;
@@ -418,16 +457,23 @@ export class Board {
         const clear=()=>{hover.hidden=true;this.hover=null;el.style.cursor="";this.draw();};
         this.clearHover=clear;
         const pointer=this.pointer;
-        el.addEventListener("contextmenu",e=>{
-            if(!this.movement?.enabled || this.placing || this.building)return;
-            e.preventDefault();
-            if(pointer.size || !this.state)return;
-            const {counter}=this.hit(...position(e));
-            clear();
-            this.movement.toggleCounter(counter);
-        });
+        const canBox=()=>this.movement?.enabled && !this.placing && !this.building;
+        // Browsers can fire contextmenu on either press or release. Only
+        // pointerup decides whether this was a single click or a box.
+        el.addEventListener("contextmenu",e=>{if(canBox())e.preventDefault();});
         el.addEventListener("pointerdown",e=>{
-            if(e.button!==0||!this.state || (e.ctrlKey && this.movement?.enabled))return;
+            if(!this.state || this.box)return;
+            if(canBox() && (e.button===2 || (e.button===0 && e.ctrlKey))){
+                if(pointer.size)return;
+                e.preventDefault();clear();
+                el.focus({preventScroll:true});
+                el.setPointerCapture(e.pointerId);
+                const [x,y]=position(e);
+                this.box={pointerId:e.pointerId,x,y,add:e.shiftKey};
+                el.style.cursor="crosshair";
+                return;
+            }
+            if(e.button!==0)return;
             clear();el.setPointerCapture(e.pointerId);
             const [x,y]=position(e);
             pointer.set(e.pointerId,[x,y]);this.start=[x,y];
@@ -441,6 +487,10 @@ export class Board {
         el.addEventListener("pointermove",e=>{
             if (!this.state) return;
             const [x,y]=position(e);
+            if(this.box){
+                if(e.pointerId===this.box.pointerId)this.updateBox(x,y);
+                return;
+            }
             if (!pointer.has(e.pointerId)) {
                 if(pointer.size)return;
                 const hit=this.hit(x,y);
@@ -475,6 +525,14 @@ export class Board {
             pointer.set(e.pointerId,[x,y]);this.draw();
         });
         el.addEventListener("pointerup",e=>{
+            if(this.box?.pointerId===e.pointerId){
+                if(!canBox())return this.cancelBox();
+                this.updateBox(...position(e));
+                const {ids,x,y}=this.box;
+                this.cancelBox();
+                if(ids)return this.movement.choose(ids);
+                return this.movement.toggleCounter(this.hit(x,y).counter);
+            }
             if(!pointer.delete(e.pointerId))return;
             const [x,y]=position(e),d=this.drag;
             this.cancelDrag();clear();
@@ -501,11 +559,14 @@ export class Board {
             }
         });
         el.addEventListener("pointercancel",e=>{pointer.delete(e.pointerId);this.moved=true;this.cancelDrag();clear();});
-        el.addEventListener("pointerleave",()=>{if(!pointer.size)clear();});
-        el.addEventListener("wheel",e=>{e.preventDefault();if(!pointer.size)this.zoom(Math.exp(-e.deltaY*.0018),...position(e));},{passive:false});
+        el.addEventListener("lostpointercapture",e=>{if(this.box?.pointerId===e.pointerId)this.cancelBox();});
+        el.addEventListener("blur",()=>this.cancelBox());
+        window.addEventListener("blur",()=>this.cancelBox());
+        el.addEventListener("pointerleave",()=>{if(!pointer.size&&!this.box)clear();});
+        el.addEventListener("wheel",e=>{e.preventDefault();if(!pointer.size&&!this.box)this.zoom(Math.exp(-e.deltaY*.0018),...position(e));},{passive:false});
         el.addEventListener("keydown",e=>{
             if(e.key==="Escape"){
-                if(this.drag || this.placing)e.stopPropagation();
+                if(this.box || this.drag || this.placing)e.stopPropagation();
                 this.moved=true;this.placing=null;this.cancelDrag();clear();return;
             }
             if (["-","+","="].includes(e.key))this.zoom(e.key==="-"?.76:1.31);
@@ -537,6 +598,7 @@ export class Board {
             input.id="layer-"+key;
             input.checked=this.options[key];
             input.onchange=()=>{
+                this.cancelBox();
                 this.options[key]=input.checked;
                 if(key==="pieces" || key==="facilities")this.unitsDirty=true;
                 this.draw();

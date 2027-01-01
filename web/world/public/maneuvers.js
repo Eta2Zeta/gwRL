@@ -133,6 +133,14 @@ export function movementControls({meta,board,current,busy,send,api,open,closeDia
         if(counter.compact)return counter.zone.stacks.flatMap(s=>s.ids);
         return counter.stack.ids;
     }
+    // A zoomed-out total can include both sides. Check each unit against
+    // the same movement and return orders used for individual clicks.
+    function boxUnits(counters,add){
+        const ids=new Set(add?selected:[]);
+        for(const counter of counters)
+            for(const id of counterIds(counter))if(canSelect(id))ids.add(id);
+        return ids;
+    }
     function toggleCounter(counter){
         if(!counter){
             if(selected.size)choose([]);
@@ -452,7 +460,7 @@ export function movementControls({meta,board,current,busy,send,api,open,closeDia
         pane.append(box);
     }
     return {get enabled(){return enabled();},get size(){return selected.size;},
-        update,clear,panel,history,shortcut,hasOrders,choose,toggle,toggleCounter,hint,pick,quickPick,drop,dragHint,endDrag,startDrag,
+        update,clear,panel,history,shortcut,hasOrders,choose,toggle,toggleCounter,boxUnits,hint,pick,quickPick,drop,dragHint,endDrag,startDrag,
         draggable:counter=>enabled() && (counter.zone.stacks.length===1 && hasOrders(counter.stack) ||
             counterIds(counter).some(id=>selected.has(id)))};
 }

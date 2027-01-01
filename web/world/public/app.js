@@ -806,7 +806,7 @@ function render() {
         " · Blitzkrieg "+(snap.world.sequence_two===snap.round?"2":"1")+"/2":"";
     const status=snap.terminal?"Game over":(info.hotseat?"Playing as":yourTurn?"Your decision":who(record.actingSeat)+" to act")+" · "+nationName(snap.actor)+extra;
     const instruction=movement?.size?"Choose a green zone. Units that can’t reach it stay behind.":
-        movement?.enabled?"Right-click stacks to select them, or drag a stack to move.":
+        movement?.enabled?"Hold the right mouse button and drag a box to select units. Left-drag a stack to move it.":
         building?"Review the location and cost before confirming.":snap.terminal?"Final scores are recorded.":snap.prompt?
         (yourTurn?decisionHint(snap.prompt):"Waiting for "+who(record.actingSeat)+"."):
         yourTurn?hints[snap.phase]:host?"You are watching the game.":"You can inspect the board and make eligible interruptions.";
@@ -2160,7 +2160,7 @@ function controls(){
     $("help").onclick=()=>explain("Playing a turn",
         button("Technology, units and facilities",referenceBook,"primary"),
         el("p","","Drag the map to pan. Scroll or pinch to zoom. Tap a total to see the individual stacks. Each shows its nation and count. Gold rims mark your forces. A red badge marks damage."),
-        el("p","","In Combat movement or Noncombat movement, drag a stack across a border to move it. Right-click or Shift-click stacks to select several, adjust counts, then choose a green zone. Only units that can reach it go. You can also use Select in Zone."),
+        el("p","","During either movement phase, hold the right mouse button and drag a box around your stacks. Release to select them. Hold Shift to add another box, or right-click a single stack to toggle it. Adjust the counts and click a green destination. Only units that can reach it go. On touchscreens, use Select in Zone, then Add units."),
         el("p","","A simple move happens immediately. Drag a unit back to its origin or use × beside its move. Cancel attack returns the attackers together. Undo and Redo work until a roll, declaration, response or the end of movement."),
         el("p","","Drag within the same tile to arrange a stack for everyone. Zone also offers Position, Auto-arrange, supply and borders. Click a stack for individual orders and route previews."),
         el("p","","In Production, open Land units, Aircraft & rockets or Ships to buy pieces. Under Facilities, choose a type, then a location from the list or a green zone on the map. Check the border or sea access and the cost before confirming."),

@@ -136,13 +136,17 @@ Each roll saves separately.
 The [research rules](../../docs/engine/economy.md#6-research) explain how
 the game counts rolls and keeps factories available for movement.
 
-**Movement.** In Combat movement or Noncombat movement, drag a stack onto
-another tile to send the whole stack. To combine forces, right-click or
-Shift-click each stack, even in different zones. Repeat to deselect.
-On a touchscreen, use **Select** in **Zone**, then **Add units**.
-Adjust the count to send part of a stack. Select a green destination on
+**Movement.** In Combat movement or Noncombat movement, hold the right
+mouse button and drag a box around your units. Release to select the
+eligible stacks whose centers are inside, even across several zones.
+Hold Shift to add another box. Right-click or Shift-click a stack to
+toggle it. Press Escape while dragging to cancel the box, or afterward
+to clear the selection. On a touchscreen, use **Select** in **Zone**,
+then **Add units**.
+
+Adjust the count to send part of a stack. Click a green destination on
 the map or in the list. Only units with a legal order there go.
-Escape clears the selection.
+You can also drag a stack to another tile with the left mouse button.
 
 For example, drag the Spanish Nationalist infantry from Galicia and Leon
 to Madrid. The attack appears immediately. Other attackers can join

@@ -403,6 +403,16 @@ async function boardGame(t,noncombat=false){
         return at([c.x,c.y]);
     };
     const select=(z,type,owner)=>page.mouse.click(...stack(z,type,owner),{button:"right"});
+    const box=async (from,to,{add=false,cancel=false,preview}={})=>{
+        if(add)await page.keyboard.down("Shift");
+        await page.mouse.move(...from);
+        await page.mouse.down({button:"right"});
+        await page.mouse.move(...to,{steps:7});
+        if(preview)assert.equal(await page.locator("#hover").innerText(),preview);
+        if(cancel)await page.keyboard.press("Escape");
+        await page.mouse.up({button:"right"});
+        if(add)await page.keyboard.up("Shift");
+    };
     const drop=async (point,z,abort=false)=>{
         await page.mouse.move(...point);await page.mouse.down();
         await page.mouse.move(...target(z),{steps:9});
@@ -411,8 +421,102 @@ async function boardGame(t,noncombat=false){
     };
     const wait=async rev=>page.waitForFunction(n=>document.querySelector("#ticker").innerText.includes("#"+n+" "),rev);
     const destination=z=>page.locator('[data-destination="'+z+'"]');
-    return {room,state,btn,page,errors,find,target,stack,select,drop,wait,destination};
+    return {room,state,btn,page,errors,find,target,stack,select,box,drop,wait,destination};
 }
+
+test("Right-drag selects only eligible counters, including across tiles and in a mixed battle",{
+    skip:!enabled,timeout:75000,
+},async t=>{
+    const {room,state,btn,page,errors,find,target,stack,box,wait,destination}=await boardGame(t);
+    const gal="land_esp_galicia_and_leon",west="land_esp_western_andalucia",madrid="land_esp_madrid";
+    const east="land_esp_eastern_andalucia";
+    const status=page.locator("#selection");
+    const bounds=(...points)=>{
+        const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+        return [[Math.min(...xs)-22,Math.min(...ys)-22],[Math.max(...xs)+22,Math.max(...ys)+22]];
+    };
+    const start=state().snapshot.key;
+    const layout=room.layout;
+    await find(gal);
+    const corners=bounds(...["infantry","cavalry","fighter","artillery"].map(type=>stack(gal,type)));
+    // Enclose the Basque Country defenders and a possible destination
+    // without issuing a move. The preview must not include the defenders.
+    const area=bounds(...corners,stack("land_esp_basque_country","infantry"),target(madrid));
+    await box(...area,{preview:"4 units selected"});
+    assert.match(await status.innerText(),/4 units selected/);
+    assert.doesNotMatch(await page.locator(".moveUnits").innerText(),/Republicans/);
+    assert.equal(await page.locator(".moveUnits .moveUnit").count(),4);
+    assert.match(await destination(east).innerText(),/2 of 4/);
+    assert.match(await destination(madrid).innerText(),/All 4/);
+    const other=bounds(stack(west,"infantry"));
+    await box(...other,{cancel:true,preview:"1 unit selected"});
+    assert.match(await status.innerText(),/4 units selected/);
+    await box(...other,{add:true,preview:"5 units selected"});
+    assert.match(await destination(madrid).innerText(),/All 5/);
+    await box(...corners,{add:true,preview:"5 units selected"});
+    // Losing focus during selection must preserve the last committed box.
+    await page.mouse.move(...other[0]);await page.mouse.down({button:"right"});
+    await page.mouse.move(...other[1],{steps:4});
+    await page.getByLabel("Find a zone or sea").focus();
+    await page.mouse.up({button:"right"});
+    await page.keyboard.press("Escape");
+    assert.match(await status.innerText(),/5 units selected/);
+    await box(...other,{preview:"1 unit selected"});
+    assert.match(await btn("Deselect Infantry from Western Andalucia").innerText(),/×/);
+    await box(...corners.toReversed(),{preview:"4 units selected"});
+    assert.equal(room.revision,3);
+    assert.equal(state().snapshot.key,start);
+    assert.deepEqual(room.layout,layout);
+    await page.mouse.click(...target(east));await wait(5);
+    assert.deepEqual(state().movement.moves.map(o=>state().snapshot.units[o.units[0]].type).sort(),["cavalry","fighter"]);
+    await btn("Cancel attack").click();await wait(6);
+    await box(...bounds(...corners,...other),{preview:"5 units selected"});
+    await page.mouse.click(...target(madrid));await wait(11);
+    await box(...bounds(stack(east,"infantry")),{preview:"0 units selected"});
+    assert.equal(await page.locator("#moveTargets").count(),0);
+    // Zoom out until Madrid is a single total containing attackers and
+    // defenders. Only the five Spanish Nationalists have an editable order.
+    await find(madrid);
+    await btn("Zoom out").click();await btn("Zoom out").click();
+    await box(...bounds(target(madrid)),{preview:"5 units selected"});
+    assert.match(await status.innerText(),/5 units selected/);
+    assert.equal(await destination(gal).count(),1);
+    assert.equal(await destination(west).count(),1);
+    assert.doesNotMatch(await page.locator(".moveUnits").innerText(),/Republicans/);
+    assert.equal(room.revision,11);
+    await btn("Clear").click();
+    await btn("Cancel attack").click();await wait(12);
+    assert.equal(state().snapshot.key,start);
+    assert.deepEqual(errors,[]);
+});
+
+test("Right-drag in noncombat respects stack quantities, hidden pieces and cancelled gestures",{
+    skip:!enabled,timeout:60000,
+},async t=>{
+    const {room,state,btn,page,errors,find,target,stack,box,wait}=await boardGame(t,true);
+    const eastern="land_ger_eastern_germany",berlin="land_ger_berlin";
+    const initial=state().snapshot;
+    await find(eastern);
+    const [x,y]=stack(eastern,"infantry"),[mx,my]=stack(eastern,"militia");
+    // Start directly on a unit, dragging over a second stack.
+    await box([Math.floor(x),Math.floor(y)],[mx+18,my+18],{preview:"3 units selected"});
+    assert.equal(room.layout.version,0);
+    assert.equal(room.revision,5);
+    await page.getByLabel("Selected Infantry from Eastern Germany").selectOption("1");
+    assert.match(await page.locator("#selection").innerText(),/2 units selected/);
+    await box([x+20,y+20],[x-20,y-20],{cancel:true});
+    assert.equal(await page.getByLabel("Selected Infantry from Eastern Germany").inputValue(),"1");
+    await page.mouse.click(...target(berlin));await wait(7);
+    assert.deepEqual(state().movement.moves.map(o=>state().snapshot.units[o.units[0]].type).sort(),["infantry","militia"]);
+    await btn("Undo").click();await wait(8);
+    assert.deepEqual(state().snapshot,initial);
+    await btn("Map layers").click();
+    await page.getByLabel("Unit stacks",{exact:true}).uncheck();
+    await box([x-20,y-20],[x+20,y+20],{preview:"0 units selected"});
+    assert.equal(await page.locator("#moveTargets").count(),0);
+    assert.equal(room.revision,8);
+    assert.deepEqual(errors,[]);
+});
 
 test("Board movement sends only reachable stacks, supports drag-back, and restores a cancelled battle",{
     skip:!enabled,timeout:90000,
@@ -515,7 +619,7 @@ test("Board movement handles whole and partial stacks, rail allowances, and touc
 test("Board movement previews declarations and assembles ships without committing an intermediate order",{
     skip:!enabled,timeout:80000,
 },async t=>{
-    const {room,state,btn,page,errors,find,stack,select,drop,wait,destination}=await boardGame(t);
+    const {room,state,btn,page,errors,find,stack,select,box,drop,wait,destination}=await boardGame(t);
     const ships="sea_a44",to="sea_a35";
     await find("land_ger_eastern_germany");
     await drop(stack("land_ger_eastern_germany","infantry"),"land_pol_west_poland");
@@ -524,6 +628,11 @@ test("Board movement previews declarations and assembles ships without committin
     await btn("Cancel").click();
     assert.equal(room.revision,3);
     await find(ships);
+    const [x,y]=stack(ships,"heavy_cruiser"),[tx,ty]=stack(ships,"naval_transport");
+    await box([x-18,y-18],[tx+18,ty+18],{preview:"2 units selected"});
+    await destination(to).waitFor();
+    assert.match(await destination(to).innerText(),/All 2 can reach/);
+    await btn("Clear").click();
     await select(ships,"heavy_cruiser");
     await select(ships,"naval_transport");
     await destination(to).waitFor();
