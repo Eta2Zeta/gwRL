@@ -3,6 +3,7 @@ import {areasFor,arrangeForces,arrangeSites,allowedSpot,facilityScale,radiusRati
 import {paintCounter,paintFacility,countersFor} from "./counters.js";
 import {drawDie,nationCode,nationInk,pieceIcon,pieceLabel} from "./pieces.js";
 import {power,pretty,what,zoneName} from "./orders.js";
+import {rollName,rollRows} from "./updates.js";
 
 // Hit testing, counter placement and saved locations share the original board
 // coordinate system. A route always uses the engine's actual path.
@@ -610,6 +611,145 @@ export class Board {
     }
 }
 
+// Both windows animate the recorded faces. Skipping, hiding the page or
+// replaying a throw never requests another order or another random value.
+function toss(cells,settle,done,skip){
+    const start=performance.now();
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    const interrupt=()=>{if(document.hidden)skip();};
+    const cancel=()=>{
+        cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange",interrupt);
+    };
+    function animate(now){
+        let pending=false;
+        for(const [i,c] of cells.entries()){
+            if(c.box.dataset.value!==undefined)continue;
+            const progress=Math.min(1,(now-start-c.delay)/785);
+            if(progress===1){settle(c);continue;}
+            pending=true;
+            if(progress<0)continue;
+            if(c.box.classList.contains("queued")){
+                c.box.classList.remove("queued");c.box.classList.add("tossing");
+            }
+            drawDie(c.canvas,c.die.faces.at(-1),c.die.sides,c.die.hit,progress,i);
+        }
+        if(document.hidden || reduced.matches)skip();
+        else if(pending)frame=requestAnimationFrame(animate);
+        else {cancel();done();}
+    }
+    document.addEventListener("visibilitychange",interrupt);
+    frame=requestAnimationFrame(animate);
+    return cancel;
+}
+
+// A result has no connection to the order endpoint. The same view works
+// for a live throw, a group of research orders, or a replay from the log.
+export function rollWindow({meta,el,button,text,small},rolls,{caption,footer,error,close,passive=false}){
+    const names=[...new Set(rolls.map(rollName))],single=names.length===1;
+    const title=single?(names[0]==="Research"?"Research results":names[0]):"Dice results";
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    const root=el("div","rollWindow"),body=el("div","rollBody"),cells=[];
+    const live=el("span","battleLive");live.setAttribute("role","status");
+    const exit=button("×",close,"battleClose");
+    exit.setAttribute("aria-label","Close dice results");
+    const heading=el("h2","",title);heading.id=passive?"rollPreviewTitle":"rollTitle";
+    const head=el("header","battleTitle",el("div","battlePlace",text(caption,"battleKicker"),heading),
+        el("div","battleTools",exit));
+    const skip=button("Skip animation",()=>finish(true),"skipDice");
+    const replay=button("Replay dice",()=>play(true),"replayDice");
+    const rows=rolls.flatMap((r,i)=>rollRows(meta,r).map(row=>({...row,r,i})));
+    const solo=rows.length===1;
+    root.classList.toggle("solo",solo);
+    const spoken=[];
+    for(const {r,i,title,target,result,dice,success} of rows){
+        const group=el("div","resultDice"),label=el("div","rollInfo");
+        const source=[!single?rollName(r):"",title!==power(meta,r.nation) && !r.fire && !r.contestants &&
+            !r.shots && !r.interdiction && !(single && r.technology)?
+            power(meta,r.nation):""].filter(Boolean).join(" · ");
+        if(source)label.append(text(source,"rollSource"));
+        const identity=el("div","rollIdentity");
+        if(title===power(meta,r.nation) && nationCode(r.nation)){
+            const mark=text(nationCode(r.nation),"armyMark");mark.style.backgroundColor=nationInk(r.nation);
+            mark.setAttribute("aria-hidden","true");identity.append(mark);
+        }
+        identity.append(el("b","",title));label.append(identity);
+        const add=r.purpose==="world_income" || r.purpose==="air_bomb_damage";
+        const values=dice.map(d=>d.value).join(add?" + ":", ");
+        const recorded=dice.some(d=>d.faces.length>1 || d.faces.at(-1)!==d.value)?
+            dice.map(d=>d.faces.join(" → ")+(d.faces.at(-1)!==d.value?" → "+d.value:"")).join(", "):values;
+        const calculated=r.purpose==="world_income" || r.raids || r.bonuses || r.purpose==="world_game_end";
+        const detail=el("div","rollDetail",target?text(target,calculated?"rollChange":""):null);
+        const number=text(recorded,"recordedValue");
+        if(dice.length===1)number.classList.add("dice");
+        const value=el("span","rollValue","Rolled ",number);
+        detail.append(value);label.append(detail);
+        if(r.purpose==="recruitment_roll" && r.threshold!=null && !passive){
+            const track=el("div","recruitScale");
+            track.setAttribute("aria-hidden","true");
+            for(let n=1;n<=12;n++){
+                const point=text(n,n<=r.threshold?"qualifies":"");
+                if(n===dice[0].value)point.classList.add("rolled");
+                track.append(point);
+            }
+            label.append(track);
+        }
+        const outcome=el("strong","rollOutcome",result);
+        if(success!==undefined)outcome.classList.add(success?"positive":"negative");
+        label.append(el("div","rollVerdict",outcome));
+        if(r.territories?.length && !passive){
+            const n=r.territories.length;
+            label.append(el("details","rollPlaces",el("summary","",n+(n===1?" territory counts":" territories count")),
+                small(r.territories.map(place=>zoneName(meta,place)).join(", "))));
+        }
+        const row=el("section","rollRow"+(r.technology?" researchResult":""),group,label);
+        row.dataset.purpose=r.purpose;
+        for(const d of dice){
+            const die={...d,hit:!!success},box=el("div","rolledDie");
+            box.dataset.sides=d.sides||"";
+            const canvas=el("canvas","resultDie");canvas.width=canvas.height=solo?224:156;
+            const draw=[6,12].includes(d.sides);
+            if(draw)box.append(canvas);
+            else {box.append(text(d.faces.at(-1),"savedFace"));box.dataset.value=d.value;}
+            if(d.label || dice.length===1)box.append(small(d.label || (d.sides?"D"+d.sides:"Saved die")));
+            box.setAttribute("aria-hidden","true");
+            group.append(box);
+            if(draw)cells.push({box,canvas,die,delay:Math.min(i*160,650)+(cells.length%5)*42});
+        }
+        if(dice.length>1 && dice[0].sides)group.dataset.size=dice.length+"D"+dice[0].sides;
+        body.append(row);
+        spoken.push([title,"Rolled "+recorded,target,result].filter(Boolean).join(". "));
+    }
+    if(error)body.append(el("p","rollError",error));
+    const commands=el("footer","rollActions",skip,replay,footer);
+    root.append(head,body,commands,live);
+    let stop=null;
+    function settle({box,canvas,die}){
+        drawDie(canvas,die.faces.at(-1),die.sides,die.hit);
+        box.dataset.value=die.value;
+        box.classList.remove("queued","tossing");
+    }
+    function finish(focus=false){
+        stop?.();stop=null;
+        for(const cell of cells)if(cell.box.dataset.value===undefined)settle(cell);
+        root.classList.remove("rolling");footer.inert=false;
+        skip.hidden=true;replay.hidden=passive || !cells.length || reduced.matches;
+        live.textContent=spoken.join(". ");
+        if(focus)footer.focus({preventScroll:true});
+    }
+    function play(focus=false){
+        if(reduced.matches || document.hidden || !cells.length){finish(focus);return;}
+        root.classList.add("rolling");footer.inert=true;
+        live.textContent="Rolling dice";body.scrollTop=0;
+        replay.hidden=true;skip.hidden=passive;
+        for(const cell of cells){delete cell.box.dataset.value;cell.box.classList.add("queued");}
+        if(focus)skip.focus({preventScroll:true});
+        stop=toss(cells,settle,()=>finish(document.activeElement===skip),finish);
+    }
+    return {root,play,finish,stop:()=>stop?.(),rolling:()=>!!stop};
+}
+
 // The combat window is a second view of the public board. The application
 // supplies the current seat's legal orders and commits them through the same
 // revision check as the sidebar. Playback never submits an order.
@@ -651,24 +791,28 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
     const sides=el("div","battleSides combatants"),counter=el("div","battleSides armies");
     const lower=el("div","battleBottom",commands,flash);
     const close=button("View map",()=>onMap(report.battle.zone),"battleMap");
-    let report,round,volleys=[],cells=[],frame=0,queue=[];
+    let report,round,volleys=[],cells=[],cancelToss=null,queue=[],onSettled;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     const who=id=>power(meta,id),piece=type=>pieceLabel(type,what(meta,type));
     const remarks=new Map(),effects=el("details","battleEffects");
     const field=el("div","battleField",sides,reel,counter,effects);
     root.append(heading,rule,field,lower);
     root.oncancel=event=>{event.preventDefault();onClose();};
-    root.onkeydown=e=>{if(e.key==="Escape" && frame){e.preventDefault();skipPlayback();}};
+    root.onkeydown=e=>{if(e.key==="Escape" && cancelToss){e.preventDefault();skipPlayback();}};
     select.onchange=()=>{queue=[];round=Number(select.value);showRound();field.scrollTop=0;select.focus();};
-    function hide(){
-        cancelAnimationFrame(frame);frame=0;queue=[];
+    function hide(reveal=true){
+        cancelToss?.();cancelToss=null;queue=[];
         root.close();root.remove();
+        if(reveal)flush();else onSettled=null;
     }
+    function flush(){const callback=onSettled;onSettled=null;callback?.();}
+    function afterPlayback(fn){if(cancelToss)onSettled=fn;else fn();}
     function skipPlayback(){
         if(queue.length){
             round=queue.at(-1);
             queue=[];showRound();
         }else finish();
+        flush();
     }
     function head(notice){
         const b=report.battle;
@@ -770,7 +914,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
                 const {roll}=volley;
                 const title=type && type!=="anti_aircraft_fire"?piece(type):fireNames[roll.purpose]||pretty(roll.purpose);
                 const thresholdText=threshold===0?"Morale check":threshold===1?"Hit on 1":"Hit on "+threshold+" or less";
-                const target=threshold!=null?thresholdText:"D"+dice[0].sides;
+                const target=dice[0].bonusText || (threshold!=null?thresholdText:"D"+dice[0].sides);
                 const origin=owner && (owner!==report.battle[side] || volley.roll.contestants)?who(owner)+" · ":"";
                 const name=el("div","volleyName",el("b","",origin+title),small(target),
                     bonus?small("+"+bonus+" vs submarines"):null);
@@ -804,7 +948,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         box.dataset.value=die.value;
         box.dataset.outcome=die.outcome;
         const changed=face!==die.value || die.faces.length>1;
-        let label=die.outcome;
+        let label=die.outcome || die.searchResult;
         if(!label && volley.roll.contestants){
             const top=Math.max(...volley.dice.map(d=>d.value));
             label=die.value<top?"Low":volley.dice.filter(d=>d.value===top).length===1?"Chooses":"Tie";
@@ -816,7 +960,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         box.classList.remove("tossing","queued");
     }
     function finish(){
-        cancelAnimationFrame(frame);frame=0;
+        cancelToss?.();cancelToss=null;
         for(const cell of cells)if(cell.box.dataset.value===undefined)settle(cell);
         const totals=[];
         for(const side of ["attacker","defender","shared"]){
@@ -838,7 +982,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         if(!list.length || reduced.matches || document.hidden)return;
         const selected=cells.filter(c=>list.includes(c.volley));
         if(!selected.length)return;
-        const start=performance.now(),waves=[...new Set(list.map(v=>v.key))];
+        const waves=[...new Set(list.map(v=>v.key))];
         const gap=Math.min(810,3100/Math.max(1,waves.length-1));
         root.classList.add("rolling");
         commands.inert=true;counter.inert=true;select.disabled=true;
@@ -852,34 +996,18 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
             c.box.classList.add("queued");c.result.textContent="";
             counts[c.side].textContent="Rolling…";
         }
-        function animate(now){
-            let done=true;
-            for(const [i,cell] of selected.entries()){
-                if(cell.box.dataset.value!==undefined)continue;
-                const progress=Math.min(1,(now-start-cell.delay)/785);
-                if(progress===1){settle(cell);continue;}
-                done=false;
-                if(progress<0)continue;
-                if(cell.box.classList.contains("queued")){
-                    cell.box.classList.remove("queued");cell.box.classList.add("tossing");
-                }
-                drawDie(cell.canvas,cell.die.faces.at(-1),cell.die.sides,cell.die.hit,progress,i);
-            }
-            if(reduced.matches || document.hidden)skipPlayback();
-            else if(done){
-                finish();
-                if(queue.length)playNext();
-            }
-            else frame=requestAnimationFrame(animate);
-        }
-        frame=requestAnimationFrame(animate);
+        cancelToss=toss(selected,settle,()=>{
+            finish();
+            if(queue.length)playNext();
+            else flush();
+        },skipPlayback);
     }
     function playNext(){
         round=queue.shift();showRound();field.scrollTop=0;
         play(report.newRolls.filter(v=>v.round===round));
     }
     function update(next,footer,animate,notice){
-        if(frame)finish();
+        if(cancelToss){finish();flush();}
         report=next;round=next.rounds.size?Math.max(...next.rounds.keys()):next.round;
         queue=animate && !reduced.matches && !document.hidden?[...new Set(next.newRolls.map(v=>v.round))]:[];
         remarks.clear();
@@ -896,5 +1024,5 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         if(queue.length)playNext();
         else showRound();
     }
-    return {update,hide,open:()=>root.open};
+    return {update,hide,afterPlayback,open:()=>root.open};
 }

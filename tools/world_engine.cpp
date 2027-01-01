@@ -327,10 +327,59 @@ V menu(const Engine& e) {
     return list;
 }
 
-// Capture firing units before casualties alter the battle. A die belongs to its
-// firing nation even when an opposing player started the combat.
+// The public journal must still describe a ship or project after a surrender
+// has removed it. Keep the same order as the engine's dice, without exposing
+// the pending decision or the random stream.
+O rollSubject(const State& s,const Id& id) {
+    if (s.units.contains(id)) {
+        const auto& unit=s.units.at(id);
+        return {{"type",unitTypeName(s,unit.type)},{"owner",nationName(s,unit.owner)},
+                {"zone",zoneName(s,unit.zone)}};
+    }
+    if (s.construction.contains(id)) {
+        const auto& project=s.construction.at(id);
+        return {{"type",buildTypeName(s,project.type)},{"owner",nationName(s,project.owner)},{"project",true}};
+    }
+    return {};
+}
+
 O rollContext(const State& s,const ChanceRequest& request) {
     O info;
+    if (!request.dice.empty()) info["sides"]=num(request.dice.front().sides);
+    if (request.purpose=="world_income") {
+        info["before"]=num(income(s,request.nation));
+        info["ceiling"]=num(ceiling(s,request.nation));
+    }
+    if (request.purpose=="world_game_end") {
+        const auto tally=score(s);
+        for (const auto* field:{"leader","lost_capitals","threshold"}) info[field]=tally.require(field);
+    }
+    if (request.purpose=="warlord_alignment") {
+        const auto& data=pendingPolitical(s,request.continuation);
+        for (const auto* field:{"warlord","ccp_neighbor","dadao_neighbor"}) info[field]=data.require(field);
+    }
+    if (request.purpose=="world_force_strait" || request.purpose=="world_coastal_fire") {
+        const auto& data=pendingPolitical(s,request.continuation);
+        A targets;
+        for (const auto& target:data.require("targets").asArray())
+            targets.emplace_back(rollSubject(s,target.asString()));
+        info["targets"]=std::move(targets);
+        info["threshold"]=num(3);
+    }
+    if (request.purpose=="naval_port_capture") {
+        info["ship"]=rollSubject(s,request.continuation);
+        info["threshold"]=num(10);
+    }
+    if (request.purpose=="politics_surrender_queues" || request.purpose=="world_french_surrender") {
+        const auto& data=pendingPolitical(s,request.continuation);
+        A subjects;
+        for (const auto* key:{"ships","projects"})
+            if (const auto* items=data.find(key))
+                for (const auto& item:items->asArray()) subjects.emplace_back(rollSubject(s,item.asString()));
+        if (const auto* groups=data.find("territories"))
+            for (const auto& group:groups->asArray()) subjects.emplace_back(O{{"zones",group.require("zones")}});
+        info["subjects"]=std::move(subjects);
+    }
     if (request.purpose.starts_with("economy_research:")) {
         auto n=nationNumber(s,request.nation);
         const auto tech=technologyNumber(s,request.continuation);
@@ -356,13 +405,25 @@ O rollContext(const State& s,const ChanceRequest& request) {
         if (const auto* target=parameters.find("target")) {
             info["target"]=*target;
             info["spend"]=parameters.require("spend");
+        } else {
+            A territories;
+            for (const auto z:recruitmentTerritories(s,nationNumber(s,request.nation)))
+                territories.emplace_back(zoneName(s,z));
+            info["territories"]=std::move(territories);
         }
     }
     const auto battle=s.battles.find(request.continuation);
     if (battle==s.battles.end()) return info;
     const auto& b=battle->second;
-    info["battle"]=b.id;
     info["zone"]=zoneName(s,b.zone);
+    if (request.purpose=="naval_movement_slip" || request.purpose=="naval_raider_discovery") {
+        const bool moving=request.purpose=="naval_movement_slip";
+        const auto bonus=moving?raiderSlipModifiers(s,b):raiderDiscoveryModifiers(s,b);
+        info["bonuses"]=A{num(bonus.raider),num(bonus.pursuers)};
+        // A movement plan can disappear on success. It is not a battle.
+        if (moving) return info;
+    }
+    info["battle"]=b.id;
     // A reaction can open and finish between two public positions. Record
     // the participants before firing, even when a hit leaves no decision.
     if (b.flags.value(mark::naval_movement_immediate) || b.flags.value(mark::air_mission)) {
@@ -375,7 +436,6 @@ O rollContext(const State& s,const ChanceRequest& request) {
     info["stage"]=b.stage;
     if (request.purpose=="land_combat_roll" && b.data.find("rolling_phase"))
         info["stage"]=b.data.require("rolling_phase");
-    if (!request.dice.empty()) info["sides"]=num(request.dice.front().sides);
     if (auto r=b.data.find("round")) info["round"]=*r;
     if (request.purpose=="naval_shore_dispute") info["contestants"]=b.data.require("shore_disputing_nations");
     if (request.purpose=="naval_casualty_dispute" || request.purpose=="land_casualty_dispute")
@@ -431,16 +491,47 @@ O rollContext(const State& s,const ChanceRequest& request) {
     return info;
 }
 
+// Some outcomes depend on more than the face (a production ceiling, a
+// surrendered power, a captured port). Record the ruling when it happens.
+void rollResult(const State& s,const ChanceRequest& request,const V& context,O& info) {
+    const auto& kind=request.purpose;
+    if (kind=="world_income") info["after"]=num(income(s,request.nation));
+    if (kind=="world_game_end") info["modified"]=s.world.at("end_roll").require("modified");
+    if (kind=="warlord_alignment" || kind=="influence_roll") {
+        const auto n=nationNumber(s,info.at(kind=="influence_roll"?"target":"warlord").asString());
+        if (auto owner=s.nations.at(n).controllerNation) info["recipient"]=nationName(s,*owner);
+    }
+    if (kind=="naval_port_capture" && s.units.contains(request.continuation))
+        info["recipient"]=nationName(s,s.units.at(request.continuation).owner);
+    if (info.contains("subjects")) {
+        A recipients;
+        for (const auto* key:{"ships","projects"})
+            if (const auto* items=context.find(key))
+                for (const auto& item:items->asArray()) {
+                    const auto row=rollSubject(s,item.asString());
+                    recipients.emplace_back(row.contains("owner")?row.at("owner"):V(nullptr));
+                }
+        if (const auto* groups=context.find("territories"))
+            for (const auto& group:groups->asArray()) {
+                const auto z=zoneNumber(s,group.require("zones").asArray().front().asString());
+                const auto n=s.territories.at(z).possessor;
+                recipients.emplace_back(n?nationName(s,*n):Id{});
+            }
+        info["recipients"]=std::move(recipients);
+    }
+}
+
 void settle(Engine& e,A& events) {
     for (int steps=0;steps<1024;++steps) {
         const auto& s=e.state();
         if (s.terminal) return;
         if (s.chance) {
             auto request=*s.chance;
-            V raid;
+            V context;
             if (request.purpose=="world_convoy" || request.purpose=="world_convoy_defense" ||
-                request.purpose=="world_interdiction" || request.purpose=="world_interdict_escort")
-                raid=pendingPolitical(s,request.continuation);
+                request.purpose=="world_interdiction" || request.purpose=="world_interdict_escort" ||
+                request.purpose=="world_french_surrender" || request.purpose=="politics_surrender_queues")
+                context=pendingPolitical(s,request.continuation);
             auto details=rollContext(s,request);
             e.resolveChance();
             const auto& event=e.state().history[e.state().history.size()-1];
@@ -449,18 +540,17 @@ void settle(Engine& e,A& events) {
             details["purpose"]=request.purpose;
             details["nation"]=request.nation;
             details["faces"]=outcome.require("faces");
-            if (details.contains("battle") || details.contains("fire") || details.contains("threshold")) {
-                A values;
-                for (auto v:effectiveResults(request,outcomeFromJson(outcome))) values.push_back(num(v));
-                details["values"]=std::move(values);
-            }
-            if (!raid.isNull()) {
-                details["sea"]=raid.require("sea");
-                if (request.purpose=="world_convoy") details["raids"]=raid.require("raids");
-                else if (request.purpose=="world_convoy_defense") details["shots"]=raid.require("shots");
+            A values;
+            for (auto v:effectiveResults(request,outcomeFromJson(outcome))) values.push_back(num(v));
+            details["values"]=std::move(values);
+            rollResult(e.state(),request,context,details);
+            if (!context.isNull() && context.find("sea")) {
+                details["sea"]=context.require("sea");
+                if (request.purpose=="world_convoy") details["raids"]=context.require("raids");
+                else if (request.purpose=="world_convoy_defense") details["shots"]=context.require("shots");
                 else {
-                    details["shipment"]=raid.require("type");
-                    details["interdiction"]=raid.require(request.purpose=="world_interdiction"?"chosen":"return_fire");
+                    details["shipment"]=context.require("type");
+                    details["interdiction"]=context.require(request.purpose=="world_interdiction"?"chosen":"return_fire");
                 }
             }
             events.emplace_back(std::move(details));
@@ -561,6 +651,9 @@ V preview(const State& before,const State& after) {
     if (after.chance) result["rollPending"]=true;
     if (after.chance && (after.chance->purpose=="influence_roll" || after.chance->purpose=="recruitment_roll"))
         result["attempt"]=rollContext(after,*after.chance);
+    else if (after.chance && !after.chance->dice.empty() && after.chance->purpose!="world_income")
+        result["throw"]=O{{"count",num(static_cast<int>(after.chance->dice.size()))},
+                          {"sides",num(after.chance->dice.front().sides)}};
     if (!after.decisions.empty()) {
         result["decision"]=after.decisions.back().kind;
         result["responder"]=after.decisions.back().nation;

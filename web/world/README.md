@@ -143,6 +143,18 @@ Each roll saves separately.
 The [research rules](../../docs/engine/economy.md#6-research) explain how
 the game counts rolls and keeps factories available for movement.
 
+**Dice.** The [results window](public/board.js) shows what each die was
+for, the target or modifiers and the outcome. For recruitment, check
+which territories count, then choose **Roll D12**. Green numbers succeed.
+On success, **Choose benefit** opens the legal orders. If a declaration
+triggers several income rolls, each country shows the increase it received.
+Other players can open **Review** when the dice appear on their map.
+
+**Skip animation** reveals the result immediately. **Last roll** reopens
+the most recent throw. For an earlier order, open **Log**, filter by
+**Rolls** and choose **Replay dice**. Replay uses the
+[saved faces](../../tools/world_engine.cpp) and never changes the game.
+
 **Movement.** In Combat movement or Noncombat movement, hold the right
 mouse button and drag a box around your units. Release to select the
 eligible stacks whose centers are inside, even across several zones.
@@ -178,8 +190,7 @@ that joined afterward, preserving the declaration and rolls.
 
 The map wraps east to west. Hover over an order to preview its route.
 Before an attack, check which wars start immediately, who pays and which
-income rolls follow. For recruitment and influence, check the success range before
-rolling. The preview stops before dice or another player’s reply.
+income rolls follow. The preview stops before dice or another player’s reply.
 **Quantity** repeats
 matching purchases, placements, moves and fleet selections. Each order
 is checked and saved separately. A roll, new war, new decision or loss of
@@ -208,14 +219,11 @@ If the defenders hold, **Retreat required** explains why. Choose **Begin
 retreat**, confirm, then choose each [retreat destination](../../docs/engine/land_combat.md#4-retreat)
 and any aircraft landings (RB §1.7.7 p13 and §10.3 p62).
 
-**Skip animation** shows the results immediately. **Replay dice** plays
-the [host’s recorded rolls](../../tools/world_engine.cpp) again. Use the
-round selector for earlier rolls and **Current round** to resume.
+Use the round selector for earlier rolls and **Current round** to resume.
 **View map** leaves the decision open. Choose **Battle board** to return.
 
-**Log** records orders,
-income, losses and combat rolls. Filter by **Highlights** for turn changes,
-wars, conquests and scoring, or **Rolls** for dice. Select a linked result
+**Log** records orders, income, losses and dice. Filter by **Highlights**
+for turn changes, wars, conquests and scoring. Select a linked result
 to locate it on the map. **Score** shows
 victory cities and each objective. Select an objective to see its bonus,
 current progress and scoring conditions. Select a territory there to locate it.
@@ -257,7 +265,8 @@ Use `GWRL_TEST_RULINGS=followups` to check all six alternate follow-up
 choices and neutral Danish passage for transports across restarts.
 With Playwright, Chromium and OpenSSL installed, run
 `GWRL_BROWSER_TEST=1 node --test tests/world_browser.test.mjs` to check
-production menus, group movement, cancellations, battle dice, single-tab handoffs and multiplayer
+production menus, group movement, cancellations, battle and recruitment dice,
+replay, single-tab handoffs and multiplayer
 through a temporary local HTTPS proxy.
 The test never opens a public tunnel.
 Set `GWRL_BROWSER_CHANNEL=chrome` to use installed Chrome.

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Engine } from "../web/world/engine.mjs";
 import { HOTSEAT } from "../web/world/room.mjs";
-import { applyUpdate, battleReport } from "../web/world/public/updates.js";
+import { applyUpdate, battleReport, rollsSince, rollRows } from "../web/world/public/updates.js";
 import { areasFor,arrangeForces,allowedSpot } from "../web/world/public/placement.js";
 import { silhouettes } from "../web/world/public/silhouettes.js";
 import { serve } from "../web/world/server.mjs";
@@ -194,6 +194,17 @@ test((hotseat?"Hotseat":count+" connected seats")+" · production and combat thr
         report=battleReport(report,view,updated);
         const events=result.events.filter(e=>e.battle);
         assert.deepEqual((report?.newRolls||[]).map(v=>v.roll),events,"Battle rolls at "+revision);
+        const others=rollsSince(view,updated,report?.newRolls);
+        assert.deepEqual(others,result.events.filter(e=>!e.battle),"Other rolls at "+revision);
+        for(const e of result.events){
+            const rows=rollRows(meta,e);
+            const dice=rows.flatMap(r=>r.dice);
+            assert.deepEqual(dice.map(d=>d.faces),e.faces,e.purpose);
+            assert.deepEqual(dice.map(d=>d.value),e.values,e.purpose);
+            assert(dice.every(d=>[6,12].includes(d.sides)),e.purpose);
+            for(const r of rows)assert(r.title && r.result && !/undefined|NaN|\[object Object\]/.test(
+                [r.title,r.target,r.result].join(" ")),JSON.stringify(r));
+        }
         for(const [i,event] of events.entries()){
             const seen=report.newRolls[i];
             assert.deepEqual(seen.dice.map(d=>d.value),event.values);

@@ -18,6 +18,17 @@ const enabled=process.env.GWRL_BROWSER_TEST==="1";
 const require=createRequire(import.meta.url);
 
 const battlePanel=page=>page.locator("#battleBoard");
+async function settledRolls(page){
+    const panel=page.locator("#dialog[open] .rollWindow:not(.rolling)");
+    await panel.waitFor();
+    return panel;
+}
+async function checkRolls(page,events){
+    const panel=await settledRolls(page);
+    const faces=await panel.locator(".rolledDie").evaluateAll(nodes=>nodes.map(n=>[+n.dataset.sides,+n.dataset.value]));
+    assert.deepEqual(faces,events.flatMap(r=>r.values.map(v=>[r.sides,v])));
+    return panel;
+}
 const battleOrder=(page,kind)=>battlePanel(page).locator('[data-battle-order="'+kind+'"]').first();
 async function settledBattle(page){
     const panel=battlePanel(page);
@@ -253,6 +264,12 @@ test("Hotseat passes a decision to another side and back in the same tab",{
         await order.click();
         await page.locator("dialog .dialogActions button:last-child").click();
         await page.waitForFunction(n=>document.querySelector("#ticker").textContent.includes("#"+n+" "),revision);
+        const dice=app.room.journal()[0].events.filter(r=>!r.battle);
+        if(dice.length){
+            const tray=await checkRolls(page,dice);
+            if(dice.some(r=>r.purpose==="world_income"))await shot("income");
+            await tray.locator(".primary").click();
+        }
     };
     await page.goto(app.local);
     await actor("Germany");
@@ -418,6 +435,7 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     await click("Roll 3 dice");
     await page.getByRole("heading",{name:"Research results"}).waitFor();
     const rolls=custom.room.journal().reverse();
+    await checkRolls(page,rolls.flatMap(r=>r.events));
     assert.deepEqual(rolls.map(r=>r.action.params.technology),["radar","advanced_artillery","jet_fighters"]);
     assert.equal(await modal.locator(".researchResult").count(),3);
     assert.deepEqual(await modal.locator(".dice").allTextContents(),rolls.map(r=>String(r.events[0].values[0])));
@@ -493,6 +511,85 @@ test("Madrid explains the forced retreat on the board, in Orders and after reope
     assert.match(await board.locator(".battleQuestion").innerText(),/Choose a retreat destination/);
     await act("land_retreat_unit");
     assert.equal(await board.locator(".battleResult").innerText(),"Forced retreat");
+    assert.deepEqual(errors,[]);
+});
+
+for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"failed")+" throw and replays without spending another roll",{
+    skip:!enabled,timeout:55000,
+},async t=>{
+    const request=Engine.prototype.request;
+    const tape=t.mock.method(Engine.prototype,"request",async function(command){
+        const reply=await request.call(this,command);
+        if(command.op!=="open")return reply;
+        const save=await request.call(this,{op:"save"});
+        save.random.test_tape=[face];
+        return {...reply,...await request.call(this,{op:"restore",save})};
+    });
+    const {page,room,state,btn,errors,wait}=await boardGame(t,true);
+    tape.mock.restore();
+    const start=room.revision;
+    await btn("End phase").click();
+    await page.locator("#dialog .dialogActions button:last-child").click();
+    await wait(start+1);
+    const attempt=page.locator('[data-order="recruitment_roll"]').first();
+    await attempt.click();
+    await btn("Roll D12").waitFor();
+    assert.match(await page.locator("#dialog .preview").innerText(),/1–4 · 33%[\s\S]*Galicia and Leon/);
+    await btn("Cancel").click();
+    assert.equal(room.revision,start+1);
+    await attempt.click();
+    await btn("Roll D12").click();
+    const dialog=page.locator("#dialog");
+    await dialog.locator(".rollWindow.rolling .resultDie").waitFor();
+    assert.equal(await dialog.locator(".rollOutcome").isVisible(),false);
+    await page.keyboard.press("Escape");
+    const saved=room.revision;
+    assert.equal(saved,start+2);
+    const events=room.journal()[0].events;
+    const panel=await checkRolls(page,events);
+    assert.equal(await panel.locator(".rollIdentity b").innerText(),"Spanish Nationalists");
+    assert.equal(await panel.locator(".recruitScale .qualifies").count(),4);
+    assert.equal(await panel.locator(".recruitScale .rolled").innerText(),String(face));
+    assert.equal(await panel.locator(".rollOutcome").innerText(),face===4?"Recruitment successful":"No recruits");
+    assert.match(await panel.innerText(),/Needed 4 or less/);
+    await panel.locator(".rollPlaces summary").click();
+    assert.match(await panel.locator(".rollPlaces").innerText(),/Balearic Islands.*Galicia and Leon.*Spanish Morocco/);
+    for(const [width,height] of [[320,560],[390,844],[844,390],[1280,768]]){
+        await page.setViewportSize({width,height});
+        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll(".rollRow,.rollActions,.rollInfo,.rollBody")]
+            .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
+        assert.deepEqual(overflow,[],String(width));
+        if(process.env.GWRL_BROWSER_SHOTS)await page.screenshot({
+            path:join(process.env.GWRL_BROWSER_SHOTS,"recruit-"+face+"-"+width+".png")});
+    }
+    await panel.getByRole("button",{name:"Replay dice"}).click();
+    await btn("Skip animation").click();
+    await checkRolls(page,events);
+    await panel.locator(".primary").click();
+    assert.equal(state().snapshot.prompt==="recruitment_choice",face===4);
+    if(face===4)await page.locator('[data-order="recruitment_place_infantry"]').first().waitFor();
+    await page.reload();
+    await btn("Last roll").waitFor();
+    assert(!await dialog.isVisible());
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await btn("Last roll").click();await checkRolls(page,events);
+    assert(!await btn("Skip animation").isVisible());
+    await btn("Done").click();
+    await btn("Log").click();
+    await page.getByLabel("Log filter").selectOption("rolls");
+    await page.locator(".logDice").first().click();
+    await checkRolls(page,events);
+    await btn("Done").click();
+    assert.equal(room.revision,saved);
+    assert.deepEqual(room.journal()[0].events,events);
+    if(face===4){
+        await btn("Orders").click();
+        await page.locator('[data-order="recruitment_place_infantry"]').first().click();
+        await btn("Confirm").click();
+        await wait(saved+1);
+        assert.equal(room.journal()[0].events.length,0);
+        assert(!await dialog.isVisible());
+    }
     assert.deepEqual(errors,[]);
 });
 
@@ -902,6 +999,12 @@ test("Board movement previews declarations and assembles ships without committin
     await btn("Confirm war").waitFor();
     assert.match(await page.locator("dialog").innerText(),/2 units ordered to West Poland/);
     await btn("Confirm war").click();await wait(9);
+    const rolls=room.journal().flatMap(r=>r.events);
+    assert.deepEqual(rolls.map(r=>r.nation),["great_britain","france"]);
+    const tray=await checkRolls(page,rolls);
+    assert.equal(await tray.locator(".resultDie").count(),4);
+    assert.deepEqual(await tray.locator(".rollOutcome").allInnerTexts(),rolls.map(r=>"+"+(r.after-r.before)+" IPP"));
+    await tray.getByRole("button",{name:"Done"}).click();
     const attackers=()=>Object.values(state().snapshot.battles).find(b=>b.zone==="land_pol_west_poland").attackers;
     assert.equal(attackers().length,2);
     await btn("Recall reinforcements").click();await wait(10);
@@ -1541,11 +1644,15 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await order(a,"Advanced Artillery").click();
     await click(a,"Roll 1 die");
     await a.getByRole("heading",{name:"Research results"}).waitFor();
+    await checkRolls(a,app.room.journal()[0].events);
     await click(a,"Done");
     await revision(b,2);
     assert.equal(await b.getByLabel("Search reference").inputValue(),"armour");
+    assert.equal(await b.locator(".rollPreview").count(),0);
     await b.locator("dialog .icon").click();
     await b.locator("dialog").waitFor({state:"hidden"});
+    await b.locator(".rollPreview .researchResult").waitFor();
+    await b.locator(".rollPreview .battleClose").click();
     assert.match(await a.locator("#pane").innerText(),/2 research rolls left/);
     assert.equal(await a.locator(".technologyChoice").count(),15);
     assert.equal(await a.locator(".technologyChoice").filter({hasText:"Advanced Artillery"}).count(),0);
@@ -1704,6 +1811,13 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     await photo(a,"attack");
     await confirm(a,order(a,"Infantry → West Poland"),2,1);
     await revision(b,8);
+    const income=app.room.journal()[0].events;
+    await checkRolls(a,income);
+    await click(a,"Done");
+    await b.locator(".rollPreview .reviewRolls").click();
+    await checkRolls(b,income);
+    await click(b,"Done");
+    assert.equal(app.room.revision,8);
     assert(app.room.state(1).snapshot.nations.germany.enemies.includes("poland"));
     await contained(b);await photo(b,"defender");
     await a.reload();

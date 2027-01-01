@@ -133,6 +133,8 @@ bool continueCombatPoliticalResolution(State&);
 void terminateChineseTruce(State&, NationId breaker, bool evolution = false);
 
 // Influence and the distinct CCP / controlled-minor recruitment rules.
+// The territories counted for a roll can differ from the legal placement zones.
+std::vector<ZoneId> recruitmentTerritories(const State&, NationId);
 std::vector<Action> influenceActions(const State&);
 bool applyInfluenceAction(State&, const Action&);
 bool applyInfluenceChance(State&, const ChanceRequest&, const ChanceOutcome&);

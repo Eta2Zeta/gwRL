@@ -521,6 +521,11 @@ test("Quantities recheck each piece, bill and seat and stop for war or dice",opt
     assert.equal((await preview(7)).status,409);
     assert.equal(partial.data.completed,1);
     assert(partial.data.events.some(e=>e.purpose==="world_income"));
+    for(const roll of partial.data.events.filter(e=>e.purpose==="world_income")){
+        assert.equal(roll.sides,12);
+        assert.equal(roll.after,Math.min(roll.ceiling,roll.before+roll.values.reduce((a,b)=>a+b,0)));
+        assert.equal(roll.after,state().snapshot.nations[roll.nation].production);
+    }
     assert(state().snapshot.nations.germany.enemies.includes("poland"));
     const filtered=async mode=>call(local,"/api/journal?mode="+mode,first);
     assert.equal((await filtered("other")).status,400);
@@ -709,7 +714,11 @@ test("A builder requests track across a named border and pays only after the oth
             assert.equal(room.state(0).snapshot.key,s.key);
             const {events}=await submit(seat,attempt);
             const roll=events.find(e=>e.purpose===attempt.kind);
-            for(const k in odds)assert.equal(roll[k],odds[k]);
+            for(const k in odds)assert.deepEqual(roll[k],odds[k]);
+            if(attempt.kind==="recruitment_roll"){
+                assert.equal(roll.territories.length,roll.threshold);
+                assert(roll.territories.every(z=>s.land[z].owner===roll.nation));
+            }
             assert(roll.values[0]>=1 && roll.values[0]<=12);
             attempts.add(attempt.kind);
         } else {
@@ -907,6 +916,12 @@ test("A surrendered nation passes its national turn without a player, including 
         assert.equal(handoff.snapshot.turn,next);
         assert.equal(handoff.snapshot.phase,"production");
         assert.equal(handoff.events.some(e=>e.purpose==="world_game_end"),country==="usa");
+        if(country==="usa"){
+            const end=handoff.events.find(e=>e.purpose==="world_game_end");
+            assert.equal(end.sides,12);
+            assert.equal(end.modified,end.values[0]-end.lost_capitals);
+            assert.equal(end.threshold,handoff.snapshot.world.end_roll.target);
+        }
         const resume=await engine.request({op:"restore",save:await engine.request({op:"save"})});
         assert.equal(resume.snapshot.key,handoff.snapshot.key);
         assert.deepEqual(resume.events,[]);

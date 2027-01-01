@@ -972,17 +972,24 @@ bool applyNavalCombatAction(State& s, const Action& a) {
     }
     return false;
 }
+RaiderSearch raiderDiscoveryModifiers(const State& s, const BattleState& b) {
+    const auto owner = s.units.at(string(b, "naval_discovering_raider")).owner;
+    int opponent = 0;
+    for (const auto& id : living(s, b, true)) {
+        const auto& u = s.units.at(id);
+        if (has(s, u, knownUnitClasses(s).surface_warship)) ++opponent;
+        if (plane(s, u) && s.definition->catalog->stats(u.type, u.damage, catalogContext(s, u.owner, u.zone)).attack) opponent += 4;
+    }
+    return {6 + hasTechnology(s, owner, knownTechnologies(s).radar),
+            opponent + hasTechnology(s, b.attacker, knownTechnologies(s).radar)};
+}
 bool applyNavalCombatChance(State& s, const ChanceRequest& request, const ChanceOutcome& outcome) {
     if (request.purpose == "naval_raider_discovery") {
         auto& b = s.battles.at(request.continuation); const auto results = effectiveResults(request, outcome);
         require(results.size() == 2, "Raider discovery requires two dice"); const auto unit = string(b, "naval_discovering_raider");
-        const auto owner = s.units.at(unit).owner; int opponent = 0;
-        for (const auto& id : living(s, b, true)) {
-            const auto& u = s.units.at(id); if (has(s, u, knownUnitClasses(s).surface_warship)) ++opponent;
-            if (plane(s, u) && s.definition->catalog->stats(u.type, u.damage, catalogContext(s, u.owner, u.zone)).attack) opponent += 4;
-        }
-        const int raider = results[0] + 6 + (hasTechnology(s, owner, knownTechnologies(s).radar) ? 1 : 0);
-        const int attack = results[1] + opponent + (hasTechnology(s, b.attacker, knownTechnologies(s).radar) ? 1 : 0);
+        const auto owner = s.units.at(unit).owner;
+        const auto bonus = raiderDiscoveryModifiers(s, b);
+        const int raider = results[0] + bonus.raider, attack = results[1] + bonus.pursuers;
         if (raider == attack) { roll(s, b, "naval_raider_discovery", 2); return true; }
         if (raider > attack) {
             decision(s, b, owner, "naval_raider_slip_choice", {

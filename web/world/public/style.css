@@ -249,19 +249,10 @@ canvas.pieceIcon[data-ship]{width:auto}
 .technologyRow button:focus-visible{position:relative;z-index:1}
 #phaseActions.researchActions{gap:6px}
 #phaseActions.researchActions .quiet{flex:none;color:var(--teal);font-size:13px}
-.researchResult{display:flex;align-items:center;gap:12px;font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
-.researchResult .dice{display:grid;place-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;white-space:nowrap;
- border-radius:7px;font-size:17px;font-weight:650;background:#f3ede1;color:#594e3f;border-color:#ded7c8}
-.researchResult small{display:block;margin-top:4px;color:#566660}
-.researchResult .success{background:#dcece2;color:#115043;border-color:#bed9cc}
-.researchResult b{display:block}
-.researchResult .outcome{font-size:12px;text-align:right;font-weight:600;color:var(--faint)}
-.researchResult .outcome.advanced{color:var(--teal)}
 @media(max-width:760px){
  .researchCount{gap:2px 8px;padding:7px 9px;font-size:13px}
  .technologyRow .order{padding:6px 8px;gap:7px}
  .researchCount+.orderGroup{margin-top:8px}
- .researchResult{gap:8px}
 }
 .event{display:block;line-height:1.4;font-weight:450}
 .event p{margin:5px 0 0}
@@ -432,6 +423,96 @@ details .fields{margin:14px 0 3px}
 @media(max-width:345px){#header .date{display:none}}
 @media(max-width:400px){#scores button{font-size:10px;padding:4px}#header{gap:5px;padding-inline:7px}
  #header #people{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#active strong{font-size:13px}}
+
+/* A throw stays in its own order and keeps the recorded face on replay. */
+#ticker .lastRoll{flex:none;white-space:nowrap;margin-left:auto;padding:3px 10px;color:#ffda98;
+    background:transparent;border:1px solid #ffda985e;font-size:12px;line-height:1.35}
+#ticker .lastRoll:hover{background:#ffe4b526}
+.logDice{margin-top:8px;padding:6px 10px;font-size:12px;color:var(--teal);background:#eef3ec}
+#dialog.showRolls{width:min(535px,94vw);max-width:none;max-height:95dvh;overflow:hidden;
+    box-shadow:0 24px 70px #0315218c,0 0 0 1px #ffffff55;border:0}
+#dialog.showRolls::backdrop{background:#061e2b8f;backdrop-filter:blur(3px)}
+#dialog.showRolls #dialogBody{padding:0}
+.rollWindow{color:var(--ink);background:var(--page);display:flex;flex-direction:column;max-height:94dvh;overflow-wrap:anywhere}
+#dialogBody .rollWindow h2,.rollWindow h2{margin:2px 0 0;font-size:28px}
+.rollWindow .battleTitle{padding:16px 21px}
+.rollBody{min-height:0;overflow:auto;overscroll-behavior:contain}
+.rollRow{display:grid;grid-template-columns:28% minmax(0,1fr);border-bottom:1px solid var(--line)}
+.rollRow:last-child{border-bottom:0}
+.rollWindow.solo .rollRow{min-height:180px;grid-template-columns:32% minmax(0,1fr)}
+.resultDice{display:flex;padding:13px 5px;align-items:center;align-content:center;justify-content:center;flex-wrap:wrap;
+    gap:7px 3px;background:linear-gradient(135deg,#1c494a,#13323e);color:#fffcf5;position:relative}
+.resultDice[data-size]::after{content:attr(data-size);display:block;flex-basis:100%;text-align:center;font-size:11px;
+    font-weight:650;letter-spacing:.1em;color:#c0d9d6}
+.rolledDie{display:grid;justify-items:center;gap:4px;max-width:100%}
+.rolledDie small{font-size:11px;line-height:1.2;font-weight:650;letter-spacing:.045em;color:#c0d9d6;text-align:center}
+.resultDie{display:block;width:60px;max-width:100%;height:auto;aspect-ratio:1}
+.solo .rolledDie:only-child .resultDie{width:96px}
+.resultDice[data-size] .resultDie{width:50px}
+.rolledDie.queued canvas{visibility:hidden}
+.savedFace{font-size:30px;font-weight:750}
+.rollInfo{min-width:0;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;padding:15px 20px;gap:6px}
+.rollIdentity{display:flex;gap:9px;align-items:center;font-size:16px}
+.rollIdentity .armyMark{font-size:11px;width:28px;height:28px;flex-shrink:0}
+.solo .rollIdentity{font-size:18px}
+.rollSource{font-size:12px;color:#485d5a}
+.rollDetail{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 13px;font-size:13px;color:#415b5d}
+.rollDetail .recordedValue{background:transparent;border:0;display:inline;margin:0;padding:0;font-weight:700}
+.rollOutcome{color:var(--teal);font-size:15px}
+.solo .rollOutcome{font-size:19px}
+.rollPlaces{border:0;padding:0;color:#49625e;font-size:12px}
+.rollPlaces summary{padding:4px 0}
+.rollPlaces small{display:block;margin:3px 0 5px;color:inherit}
+.rollOutcome.negative,.rollError{color:var(--red)}
+.rollError{font-size:13px;padding:12px 18px;margin:0}
+.rollWindow.rolling :is(.rollChange,.rollValue,.rollOutcome,.rollActions .primary,.reviewRolls){visibility:hidden}
+.rollVerdict{display:grid;align-items:center}
+.rollVerdict .rollOutcome{grid-area:1/1}
+.rollWindow.rolling .rollVerdict::after{content:"Rolling…";font-size:13px;grid-area:1/1;color:var(--teal);font-weight:700}
+.recruitScale{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:100%;margin:6px 0}
+.recruitScale span{background:#ece9df;color:#5b625d;font-size:12px;font-weight:650;
+    padding:5px 0;border-radius:3px;text-align:center}
+.recruitScale .qualifies{background:#d6eadc;color:#154d41}
+.rollWindow:not(.rolling) .recruitScale .rolled{color:white;outline:2px solid #9d4433;
+    outline-offset:1px;background:#9d4433}
+.rollWindow:not(.rolling) .recruitScale .rolled.qualifies{background:var(--teal);outline-color:var(--teal)}
+.rollActions{flex:none;display:flex;align-items:stretch;justify-content:space-between;gap:10px;padding:13px 18px;
+    border-top:1px solid var(--line);background:#f1efe5}
+.rollActions button{font-size:13px;min-height:41px}
+.rollActions .primary{min-width:104px;margin-left:auto}
+.rollActions :is(.skipDice,.replayDice){color:#174e4a}
+.rollPreview{position:fixed;bottom:45px;right:12px;max-width:calc(100vw - 24px);width:355px;max-height:min(54dvh,395px);
+    z-index:12;border-radius:11px;overflow:hidden;box-shadow:0 5px 28px #0315215e}
+.rollPreview .battleTitle{padding:8px 14px}
+.rollPreview .battleKicker{font-size:10px}
+.rollPreview h2{font-size:21px}
+.rollPreview .rollBody .rollRow{min-height:90px}
+.rollPreview .rollInfo{padding:11px;gap:4px}
+.rollPreview .rollIdentity,.rollPreview .rollOutcome{font-size:14px}
+.rollPreview .resultDice .rolledDie .resultDie{width:52px}
+.rollPreview .rollActions{padding:5px 10px;justify-content:flex-end}
+.rollPreview .rollActions button{min-height:30px;padding:4px 10px}
+@media(max-width:530px){
+ .rollWindow .battleTitle{padding:12px 14px}
+ #dialogBody .rollWindow h2{font-size:23px}
+ .rollInfo{padding:12px;gap:6px}
+ .rollWindow.solo .rollRow{grid-template-columns:25% minmax(0,1fr)}
+ .rollWindow .rollIdentity,.rollWindow.solo .rollIdentity{font-size:15px;gap:6px}
+ .rollIdentity .armyMark{width:24px;height:24px}
+ .solo .rollOutcome{font-size:17px}
+ .recruitScale span{font-size:10px}
+ .rollActions{padding:10px;gap:6px}
+ .rollActions button{padding:7px 10px;min-height:44px}
+ .rollDetail{gap:3px 8px;font-size:12px}
+ #ticker .lastRoll{padding:2px 6px;font-size:11px}
+}
+@media(max-height:475px){
+ .rollWindow .battleTitle,.rollActions{padding:7px 13px}
+ .rollWindow .battleKicker{font-size:10px}
+ .rollWindow.solo .rollRow{min-height:120px}
+ .rollInfo{padding:10px 14px}
+ #ticker .lastRoll{padding-block:1px}
+}
 
 /* Combat shares the map's country colors. Gold dice scored hits. */
 .battleOpen{margin-top:9px;width:100%;border-color:#b3cec3;color:#105749;background:#e6efe8;padding:8px 10px}

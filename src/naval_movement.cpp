@@ -2203,6 +2203,16 @@ bool applyNavalMovementAction(State &s, const Action &a) {
   }
   return false;
 }
+RaiderSearch raiderSlipModifiers(const State &s, const BattleState &b) {
+  int opponent = 0;
+  bool radar = false;
+  for (const auto &id : blockers(s, b.attacker, b.zone)) {
+    const auto &u = s.units.at(id);
+    opponent += isAircraft(s, u) ? 4 : has(s, u, knownUnitClasses(s).surface_warship) ? 1 : 0;
+    radar |= hasTechnology(s, u.owner, knownTechnologies(s).radar);
+  }
+  return {6 + hasTechnology(s, b.attacker, knownTechnologies(s).radar), opponent + radar};
+}
 bool applyNavalMovementChance(State &s, const ChanceRequest &request,
                               const ChanceOutcome &outcome) {
   if (request.purpose != "naval_movement_slip")
@@ -2210,16 +2220,8 @@ bool applyNavalMovementChance(State &s, const ChanceRequest &request,
   const auto rolls = effectiveResults(request, outcome);
   auto &b = s.battles.at(request.continuation);
   const auto r = readRequest(s, b.data.require("request"));
-  const auto enemies = blockers(s, b.attacker, b.zone);
-  int opponent = 0;
-  bool radar = false;
-  for (const auto &id : enemies) {
-    const auto &u = s.units.at(id);
-    opponent += isAircraft(s, u) ? 4 : has(s, u, knownUnitClasses(s).surface_warship) ? 1 : 0;
-    radar |= hasTechnology(s, u.owner, knownTechnologies(s).radar);
-  }
-  const int own = rolls[0] + 6 + (hasTechnology(s, b.attacker, knownTechnologies(s).radar) ? 1 : 0),
-            enemy = rolls[1] + opponent + (radar ? 1 : 0);
+  const auto bonus = raiderSlipModifiers(s, b);
+  const int own = rolls[0] + bonus.raider, enemy = rolls[1] + bonus.pursuers;
   if (own == enemy) {
     s.chance = request;
     return true;
@@ -2229,7 +2231,7 @@ bool applyNavalMovementChance(State &s, const ChanceRequest &request,
     continueRoute(s, b.id);
   else
     beginBattleFromPlan(s, b.id, r.units,
-        s.isWorld()?fightingBlockers(s,b.attacker,b.zone,r.units):enemies,"raider");
+        s.isWorld()?fightingBlockers(s,b.attacker,b.zone,r.units):blockers(s,b.attacker,b.zone),"raider");
   return true;
 }
 bool navalMovementPhaseComplete(const State &s) {

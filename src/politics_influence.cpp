@@ -127,17 +127,6 @@ bool recruitmentAvailable(const State& state, NationId minor) {
     return controlledRecruitment(state, minor);
 }
 
-int recruitmentThreshold(const State& state, NationId minor) {
-    int count = 0;
-    for (const auto& zone : possessedLand(state, minor))
-        if (state.isWorld() && isNation(state,minor,"vichy")) {
-            if (nationFaction(state,minor).homeZones.contains(zone)) ++count;
-        } else if (minor == knownNations(state).ccp || !offshore(state, zone) ||
-            (state.isWorld() && nationName(state,minor).starts_with("spanish_") &&
-             !state.world.contains("spain"))) ++count;
-    return count;
-}
-
 std::vector<ZoneId> recruitmentZones(const State& state, NationId minor) {
     std::vector<ZoneId> zones;
     for (const auto& zone : possessedLand(state, minor)) {
@@ -246,6 +235,16 @@ void applyRecruitmentChoice(State& state, const Action& action) {
 }
 } // namespace
 
+std::vector<ZoneId> recruitmentTerritories(const State& state, NationId minor) {
+    auto places = possessedLand(state, minor);
+    if (state.isWorld() && isNation(state,minor,"vichy"))
+        std::erase_if(places,[&](ZoneId z){ return !nationFaction(state,minor).homeZones.contains(z); });
+    else if (minor != knownNations(state).ccp && !(state.isWorld() &&
+             nationName(state,minor).starts_with("spanish_") && !state.world.contains("spain")))
+        std::erase_if(places,[&](ZoneId z){ return offshore(state,z); });
+    return places;
+}
+
 std::vector<Action> influenceActions(const State& state) {
     std::vector<Action> actions;
     if (!quietPlacement(state)) return actions;
@@ -259,7 +258,7 @@ std::vector<Action> influenceActions(const State& state) {
                 V(O{{"target", V(nationName(state, target))}, {"spend", number(spend)}})));
     }
     for (const auto& [minor, nation] : state.nations)
-        if (recruitmentAvailable(state, minor) && recruitmentThreshold(state, minor) > 0
+        if (recruitmentAvailable(state, minor) && !recruitmentTerritories(state, minor).empty()
                 && !recruitmentChoices(state, minor).empty())
             actions.push_back(politicalAction(state, actor, "recruitment_roll",
                 V(O{{"beneficiary", V(nationName(state, minor))}})));
@@ -289,7 +288,7 @@ bool applyInfluenceAction(State& state, const Action& action) {
         const auto minor = nationNumber(state, minorName);
         ++state.nations.at(minor).turnFlags[mark::recruitment_attempted];
         requestPoliticalRoll(state, minor, "recruitment_roll", 12,
-            V(O{{"beneficiary", V(minorName)}, {"threshold", number(recruitmentThreshold(state, minor))}}));
+            V(O{{"beneficiary", V(minorName)}, {"threshold", number(static_cast<int>(recruitmentTerritories(state, minor).size()))}}));
     }
     return true;
 }

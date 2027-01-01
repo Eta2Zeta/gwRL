@@ -298,7 +298,7 @@ export function movementControls({meta,board,current,busy,send,api,open,closeDia
         }
         const sent=result.moved.length;
         const left=staying+total-sent;
-        const detail=result.review?"Another decision is required.":result.events.length?"See rolls in Log.":"";
+        const detail=result.review?"Another decision is required.":"";
         if(result.moved.length && enabled())focus=z;
         if(enabled())open();
         notify([sent?count(sent)+" sent to "+zone(z):"No units moved.",left?left+" stayed behind":"",detail].filter(Boolean).join(" · "));

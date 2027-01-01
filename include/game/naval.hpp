@@ -52,6 +52,12 @@ std::vector<Action> forwardNavalOrderActions(const State &, std::vector<Action>)
 void forwardNavalOrderDecision(State &);
 bool applyNavalMovementAction(State &, const Action &);
 bool applyNavalMovementChance(State &, const ChanceRequest &, const ChanceOutcome &);
+// The raider always rolls first. Movement and combat count different pursuers.
+struct RaiderSearch {
+    int raider, pursuers;
+};
+RaiderSearch raiderSlipModifiers(const State &, const BattleState &);
+RaiderSearch raiderDiscoveryModifiers(const State &, const BattleState &);
 bool navalMovementPhaseComplete(const State &);
 void beginNavalMovementTurn(State &);
 void finishNavalMovementPhase(State &);

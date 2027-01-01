@@ -1,7 +1,7 @@
-import {Board, battleWindow, ownerColor, colors} from "./board.js";
+import {Board, battleWindow, rollWindow, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
-import {applyUpdate,battleReport,scored,shotResult} from "./updates.js";
+import {applyUpdate,battleReport,scored,shotResult,rollName,rollRows,rollsSince} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,landBattleNotice,
     dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,
     constructionSites,constructionLocation,facilityFamily,paymentMethod,purchaseOptions,purchasePrice,repairLocation} from "./orders.js";
@@ -36,6 +36,7 @@ const details=(title,...nodes)=>el("details","",el("summary","",title),...nodes)
 let info,key,host=false,meta,record,snap,board,selected=null,tab="Orders",query="",category="",payer="",
     orders=[],roster=[],pending=false,epoch=-1,online=true,lobby,loginName,seatFilter=null;
 let toastId,polling=false,logMode="all",logVersion=0,railExpanded=false;
+let shownRolls=null,rollPreview=null,previewTimer,waitingRolls=[],lastRoll=null;
 // The selection is unsent. It follows the technology across filters and
 // purchases, never the menu index from an earlier position.
 const researchPicks=new Set();
@@ -62,7 +63,8 @@ function storage(store,name,value){
 }
 const remembered=()=>storage("sessionStorage",stateKey()) || storage("localStorage",stateKey());
 function forget(){
-    combat?.hide();engagement=null;dismissed=null;
+    combat?.hide(false);engagement=null;dismissed=null;
+    clearRolls();hidePreview();waitingRolls=[];lastRoll=null;
     movement?.clear();
     building=null;openProduction="";
     if(host)storage("sessionStorage",adminKey(),null);
@@ -75,12 +77,68 @@ function notify(message,error=false) {
     clearTimeout(toastId);box.hidden=false;box.textContent=message;box.className=error?"error":"";
     toastId=setTimeout(()=>box.hidden=true,error?7200:2900);
 }
-function closeDialog(){ $("dialog").close();board?.preview([]); }
+function closeDialog(){ clearRolls();$("dialog").close();board?.preview([]); }
 function dialog(...children) {
+    clearRolls();
     delete $("dialog").dataset.reference;
     empty($("dialogBody"),...children);
     if (!$("dialog").open)$("dialog").showModal();
     $("dialog").scrollTop=0;
+}
+function clearRolls(){
+    if(!shownRolls)return;
+    shownRolls.stop();shownRolls.root.remove();shownRolls=null;
+    $("dialog").classList.remove("showRolls");
+    $("dialog").removeAttribute("aria-labelledby");
+}
+function hidePreview(){
+    clearTimeout(previewTimer);
+    rollPreview?.stop();rollPreview?.root.remove();rollPreview=null;
+}
+function showRolls(rolls,{history,caption,error,passive=false}={}){
+    if(!rolls.length)return;
+    const entry=record.recent.find(row=>row.events.includes(rolls[0]));
+    if(passive && $("dialog").open){
+        waitingRolls.push(...rolls);
+        return;
+    }
+    if(passive && rollPreview && rolls.every(r=>r.technology && r.nation===rolls[0].nation) &&
+        rollPreview.rolls.every(r=>r.technology && r.nation===rolls[0].nation))
+        rolls=[...rollPreview.rolls,...rolls];
+    hidePreview();
+    const saved=history?(rolls.every(r=>r.technology)?nationName(rolls[0].nation)+" · ":"")+
+        dateLabel(history.date)+" · Log #"+history.revision:"";
+    const phase=entry?.phase||snap.phase;
+    const label=caption || saved || (rolls.every(r=>r.technology)?nationName(rolls[0].nation):
+        dateLabel(entry?.date||snap.date))+" · "+phases[phase];
+    const recruit=!history && snap.prompt==="recruitment_choice" && record.actingSeat===record.seat &&
+        rolls.some(r=>r.purpose==="recruitment_roll" && r.nation===snap.actor);
+    const done=()=>{
+        closeDialog();
+        if(recruit)showOrders();
+        else if(engagement && !engagement.preview && engagement.id!==dismissed && !combat?.open())showBattle();
+    };
+    const footer=passive?button("Review",()=>showRolls(rolls,{caption:label}),"reviewRolls"):
+        button(recruit?"Choose benefit":"Done",done,"primary");
+    const view=rollWindow({meta,el,button,text,small},rolls,
+        {caption:label,footer,error,close:passive?hidePreview:done,passive});
+    if(passive){
+        // A remote throw should never steal focus from a player reading
+        // a reference, measuring a move, or preparing an interruption.
+        rollPreview={...view,rolls};
+        view.root.classList.add("rollPreview");
+        view.root.setAttribute("role","region");
+        view.root.setAttribute("aria-labelledby","rollPreviewTitle");
+        $("map").append(view.root);
+        previewTimer=setTimeout(hidePreview,8000);
+    }else{
+        $("toast").hidden=true;
+        dialog(view.root);
+        shownRolls=view;
+        const modal=$("dialog");
+        modal.classList.add("showRolls");modal.setAttribute("aria-labelledby","rollTitle");
+    }
+    view.play(!passive);
 }
 function explain(title,...content){
     dialog(el("div","spread",el("h2","",title),button("×",closeDialog,"icon")),...content);
@@ -484,14 +542,31 @@ async function openTable(){
     poll();
 }
 
-async function refresh(first=false,reply=null) {
+async function refresh(first=false,reply=null,batch=null) {
     const auth=key;
     const base=!first && record?"?since="+record.revision+"&position="+encodeURIComponent(record.snapshot.key):"";
     const message=reply||await api("state"+base);
     if(!key || key!==auth || (record && record.revision>message.revision))return;
     const data=applyUpdate(record,message)||await api("state");
     if(!key || key!==auth || (record && record.revision>data.revision))return;
+    // A big move may have more orders than the short journal in the
+    // snapshot. Retrieve only missing rolls before discarding the old view.
+    const earlier=[];
+    const recentRoll=data.recent.find(row=>row.events.length);
+    if(data.recent.length && (first?!recentRoll:record)){
+        const from=first?1:record.revision;
+        let cursor=data.recent.at(-1).revision;
+        while(cursor>from+1){
+            const rows=await api("journal?mode=rolls&before="+cursor);
+            earlier.push(...rows.filter(row=>row.revision>from));
+            if(first || rows.length<200 || rows.at(-1).revision>=cursor)break;
+            cursor=rows.at(-1).revision;
+        }
+        if(!key || key!==auth || (!first && !record) || record?.revision>data.revision)return;
+    }
     const prior=record,previous=snap,wasCurrent=record?.actingSeat;
+    if(first){waitingRolls=[];hidePreview();lastRoll=null;}
+    lastRoll=recentRoll||earlier[0]||lastRoll;
     if(building && (first || data.revision!==building.revision)){
         building=null;board.focus(selected);
     }
@@ -499,7 +574,8 @@ async function refresh(first=false,reply=null) {
         !data.offers.some(a=>a.kind==="economy_finish_research");
     if(record && data.revision!==record.revision && $("dialog").open &&
         (!$("dialog").dataset.reference || data.actingSeat===data.seat || data.snapshot.terminal)) {
-        closeDialog();notify("The position changed. Review the latest orders.");
+        const reading=!!shownRolls;
+        closeDialog();if(!reading)notify("The position changed. Review the latest orders.");
     }
     if(record && record.layout.version>data.layout.version)data.layout=record.layout;
     record=data;snap=data.snapshot;
@@ -542,6 +618,18 @@ async function refresh(first=false,reply=null) {
     else if(responderChanged && !handoff && !focus && !snap.terminal)board.active();
     updateBattle(prior,first);
     render();
+    if(!first && prior && data.revision>prior.revision){
+        const covered=combat?.open()?engagement?.newRolls:[];
+        const rolls=rollsSince(prior,earlier.length?{...data,recent:[...data.recent,...earlier]}:data,covered);
+        if(batch)batch.push(...rolls);
+        else if(rolls.length){
+            const own=info.hotseat || !!reply || record.actingSeat===record.seat || snap.terminal;
+            // A capture can start a political roll in the same order as
+            // combat. Let the battle dice finish first, then show the rest.
+            if(combat?.open())combat.afterPlayback(()=>showRolls(rolls));
+            else showRolls(rolls,{passive:!own || $("dialog").open});
+        }
+    }
 }
 
 
@@ -616,6 +704,9 @@ function decisionHint(prompt,rule) {
 }
 function orderIcon(a){
     const p=a.params;
+    if(a.kind==="recruitment_roll" || a.kind==="recruitment_place_infantry")
+        return pieceIcon(p.beneficiary==="vichy"?"foreign_legion":"infantry",p.beneficiary);
+    if(a.kind==="recruitment_place_militia")return pieceIcon("militia",p.beneficiary);
     if(p.technology) {
         const [unlocked]=meta.tech[p.technology]?.unlocks||[];
         return pieceIcon(unlocked,a.nation);
@@ -945,8 +1036,15 @@ async function submitMove(command){
 }
 function renderTicker() {
     const latest=record.recent[0];
-    empty($("ticker"),text(latest?"#"+latest.revision+"   "+summarize(meta,snap,latest):"July 1936 · Germany opens the game"),
-        text(online?"●  Connected · "+record.revision:"Reconnecting…","tag"+(online?"":" off")));
+    const ticker=$("ticker");
+    if(!ticker.children.length)empty(ticker,text(""),
+        button("Last roll",()=>showRolls(lastRoll.events,{history:lastRoll}),"lastRoll"),text(""));
+    const [summary,last,status]=ticker.children;
+    summary.textContent=latest?"#"+latest.revision+"   "+summarize(meta,snap,latest):"July 1936 · Germany opens the game";
+    last.hidden=!lastRoll;
+    if(lastRoll)last.title=[...new Set(lastRoll.events.map(rollName))].join(" · ");
+    status.className="tag"+(online?"":" off");
+    status.textContent=online?"●  Connected · "+record.revision:"Reconnecting…";
 }
 function updateTab(next){
     movement?.clear();
@@ -1125,16 +1223,15 @@ async function rollResearch(picks,revision){
                 o.action.params.technology===id);
             if(!current)throw new Error(piece(id)+" is no longer available.");
             const result=await api("order",{revision,index:current.action.index,position:snap.key});
-            results.push(...result.events);
             revision=result.revision;
-            await refresh(false,result.update);
+            await refresh(false,result.update,results);
             if(result.events.length!==1 || result.events[0].technology!==id)
                 throw new Error("Another event interrupted research.");
         }
         online=true;
     } catch(e) {
         error=e.message+" Check the log before rolling again.";
-        try {await refresh();}catch{online=false;}
+        try {await refresh(false,null,results);}catch{online=false;}
     } finally {
         pending=rollingResearch=false;
         researchPicks.clear();
@@ -1144,9 +1241,7 @@ async function rollResearch(picks,revision){
     }
     if(!record)return;
     if(!results.length)return notify(error,true);
-    dialog(text(nationName(nation)+" · Production","tag"),el("h2","","Research results"),
-        ...results.map(researchResult),
-        error?el("p","note",error):null,el("div","dialogActions",button("Done",closeDialog,"primary")));
+    showRolls(results,{caption:nationName(nation)+" · Production",error});
 }
 
 function productionOrder(a,b){
@@ -1636,7 +1731,8 @@ const previewOrders=new Set(["politics_declare_war","politics_priority_declare",
     "world_break_pact","air_assault","air_bomb","air_rocket_attack","air_artillery_city_bomb","air_blitz",
     "air_ground_attack","naval_declare_assault","naval_route","naval_port_attack","land_declare_attrition",
     "world_special_sailing","world_accept_pact","world_vichy_income","world_moscow_treaty",
-    "recruitment_roll","influence_roll"]);
+    "recruitment_roll","influence_roll","world_anti_diplomacy","world_diplomacy","world_resolve_convoy",
+    "world_coastal_fire","naval_roll_capture","world_try_game_end"]);
 async function showConsequences(order,revision,box,ok) {
     const {index}=order.action;
     box.dataset.index=index;
@@ -1659,21 +1755,32 @@ async function showConsequences(order,revision,box,ok) {
         }
         for(const roll of rolls)rows.push(line(nationName(roll.nation)+" income",roll.dice+"D"+roll.sides));
         if(result.attempt){
-            const {threshold,spend}=result.attempt;
+            const {threshold,spend,territories}=result.attempt;
             const target=spend==null?Math.min(threshold,12):Math.min(threshold+spend,11);
-            rows.push(line("Success on a D12",target===1?"1":"1–"+target));
+            rows.push(line("Success on a D12",(target===1?"1":"1–"+target)+" · "+Math.round(target/12*100)+"%"));
             if(spend!=null)rows.push(small("Base "+threshold+" + "+spend+" IPP"));
+            if(territories?.length)rows.push(small(territories.map(zone).join(", ")));
+        }
+        const next=result.throw;
+        if(next){
+            const size=next.count+"D"+next.sides;
+            if(order.action.kind==="world_try_game_end")
+                rows.push(line("Game ends on "+snap.score.threshold+" or less",size+" − "+snap.score.lost_capitals));
+            else if(order.action.kind==="naval_roll_capture")rows.push(line("Capture on 10 or more",size));
+            else if(order.action.kind==="world_resolve_convoy")rows.push(line("One pair per raider",size));
         }
         if(decision==="politics_declaration_priority")
             rows.push(el("p","",nationName(responder)+" gets a chance to declare first. The war is still pending."));
         if(rows.length) {
             box.className="note preview"+(wars.length?" war":"");
-            rows.push(small("Immediate effects of the first order. Dice and responses follow confirmation."));
+            if(wars.length || rolls.length || payments.length && !result.attempt)
+                rows.push(small("Dice and responses follow confirmation."));
         } else box.className="";
         empty(box,...rows);
         ok.classList.toggle("danger",wars.length>0||ok.dataset.danger==="true");
         ok.classList.toggle("primary",!ok.classList.contains("danger"));
-        ok.textContent=wars.length?"Confirm war":"Confirm";
+        ok.textContent=wars.length?"Confirm war":result.attempt?"Roll D12":
+            next?"Roll "+(next.count===1?"":next.count)+"D"+next.sides:"Confirm";
         ok.disabled=false;
     } catch(e) {
         if(!current())return;
@@ -1799,12 +1906,10 @@ async function submit(order,revision,control,quantity) {
         online=true;
         closeDialog();
         await refresh(false,result.update);
-        const count=result.events.length;
         const status=(quantity>1?result.completed+" of "+quantity+" orders recorded. ":"")+
             (result.automatic?result.automatic+" automatic combat step"+(result.automatic===1?"":"s")+". ":"");
         if(result.stopped){if(combat?.open())closeBattle();notify(status+result.stopped,true);}
-        else if(combat?.open())$("toast").hidden=true;
-        else if(count)notify(status+rollLabel(result.events[count-1])+(count>1?" · More in Log":""));
+        else if(combat?.open() || shownRolls)$("toast").hidden=true;
         else notify(status||"Order recorded.");
     } catch(e) {
         closeDialog();if(inBattle)closeBattle();notify(e.message,true);
@@ -2189,46 +2294,15 @@ function scorePane(){
     pane.append(el("h3","","Strategic objectives"));
     for (const entry of v.objectives)pane.append(objectiveButton(entry));
 }
-function researchResult(roll){
-    if(!roll.technology)return el("div","researchResult",rollLabel(roll));
-    const [value]=roll.values;
-    const success=roll.high?value>=roll.threshold:value<=roll.threshold;
-    const target=roll.threshold+(roll.high?"+":" or less");
-    return el("div","researchResult",
-        text(value,"dice"+(success?" success":"")),
-        el("div","grow",el("b","",piece(roll.technology)),small("Stage "+roll.stage+" · Needed "+target)),
-        text(success?(roll.stage===4?"Complete":"Advanced"):"No advance","outcome"+(success?" advanced":"")));
-}
 function rollLabel(roll){
-    const values=roll.values || roll.faces.map(f=>f.at(-1));
-    if(roll.purpose==="world_diplomacy" || roll.purpose==="world_anti_diplomacy"){
-        const change=values[0]<=roll.threshold;
-        const to=roll.rival?0:roll.stage+1;
-        return nationName(roll.rival||roll.nation)+" in "+nationName(roll.target)+" · "+values[0]+" · "+
-            (change?"Stage "+roll.stage+" → "+to:"Stayed at stage "+roll.stage);
-    }
-    if(roll.contestants){
-        const winners=roll.contestants.filter((_,i)=>values[i]===Math.max(...values));
-        const result=winners.length===1?nationName(winners[0])+" chooses":"Tie · roll again";
-        return roll.contestants.map((n,i)=>nationName(n)+" "+values[i]).join(", ")+" · "+result;
-    }
-    if(roll.purpose==="influence_roll" && roll.threshold!=null){
-        const result=values[0]===12?"Joins the KMT":values[0]<=roll.threshold+roll.spend?"Success":"No change";
-        return "Influence "+nationName(roll.target)+" · "+values[0]+" · "+result;
-    }
-    if(roll.purpose==="recruitment_roll" && roll.threshold!=null)
-        return nationName(roll.nation)+" recruitment · "+values[0]+" · "+(values[0]<=roll.threshold?"Success":"No recruits");
-    if(roll.technology){
-        const success=roll.high?values[0]>=roll.threshold:values[0]<=roll.threshold;
-        return piece(roll.technology)+" · "+values[0]+" · "+(success?"Stage "+roll.stage+" reached":"No advance");
-    }
     if(roll.fire){
+        const values=roll.values || roll.faces.map(f=>f.at(-1));
         const count=roll.fire.filter((shot,i)=>scored(shotResult(shot,values[i]))).length;
         const shooters=[...new Set(roll.fire.map(shot=>shot.nation))];
         return (shooters.length===1 && shooters[0]?nationName(shooters[0]):zone(roll.zone))+
             " · "+count+" "+(count===1?"hit":"hits")+" on "+roll.fire.length+(roll.fire.length===1?" die":" dice");
     }
-    return pretty(roll.purpose.replace(/^world_/,"").split(":")[0])+" · "+values.slice(0,8).join(", ")+(values.length>8?"…":"");
+    return rollRows(meta,roll).map(row=>[row.title,row.dice.map(d=>d.value).join(", "),row.result].join(" · ")).join(" / ");
 }
 
 function firingLine(shot,value){
@@ -2267,25 +2341,9 @@ function logPane(){
                 if(roll.fire){
                     box.append(el("b","fireHead",rollLabel(roll)));
                     roll.fire.forEach((shot,i)=>box.append(firingLine(shot,roll.values[i])));
-                }else if(roll.technology || roll.contestants || roll.threshold!=null)
-                    box.append(small(rollLabel(roll)));
-                else box.append(el("div","",small(nationName(roll.nation)+" · "+pretty(roll.purpose.split(":")[0])),
-                    ...roll.faces.map(f=>text(f.join(" → "),"dice"))));
-                if (roll.interdiction) {
-                    const hits=roll.interdiction.filter((r,i)=>roll.faces[i][0]<=r.target);
-                    box.append(small(zone(roll.sea)+" · "+pretty(roll.shipment)+" · "+
-                        (roll.purpose==="world_interdict_escort"?"Escort fire · "+hits.length+" hits":
-                        hits.length?"Supply cut":"No hit")));
-                }
-                if (roll.raids) for(const [i,raid] of roll.raids.entries()){
-                    const a=roll.faces[2*i][0],d=roll.faces[2*i+1][0];
-                    box.append(small(zone(roll.sea)+" · "+a+" + "+raid.attack+" vs "+d+" + "+raid.defense+
-                        " · up to "+Math.max(0,a+raid.attack-d-raid.defense)+" IPP"));
-                }
-                if (roll.shots) for(const [i,shot] of roll.shots.entries())
-                    box.append(small((shot.escort?"Escort":"ASW")+" · "+roll.faces[i][0]+" vs "+shot.target+
-                        (roll.faces[i][0]<=shot.target?" · hit":" · miss")));
+                }else box.append(small(rollName(roll)+" · "+rollLabel(roll)));
             }
+            if(r.events.length)box.append(button("Replay dice",()=>showRolls(r.events,{history:r}),"logDice"));
             const path=r.action.params.path || r.action.params.request?.path;
             if(path?.length)box.append(button("Show route",()=>{board.center(path[0]);board.preview(path);},"quiet"));
             pane.append(box);
@@ -2306,7 +2364,15 @@ function toggleMap(){
     $("mapOrders").textContent=full?"Show panel":"Full map";
 }
 function controls(){
-    $("dialog").addEventListener("close",()=>board.preview([]));
+    $("dialog").addEventListener("close",()=>{
+        if(!$("dialog").open){
+            clearRolls();board.preview([]);
+            if(record && waitingRolls.length)showRolls(waitingRolls.splice(0),{passive:true});
+        }
+    });
+    $("dialog").addEventListener("keydown",e=>{
+        if(e.key==="Escape" && shownRolls?.rolling()){e.preventDefault();shownRolls.finish(true);}
+    });
     $("mapOrders").textContent="Full map";$("mapOrders").onclick=toggleMap;
     const find=$("find"),matches=$("matches");
     const search=()=>{
@@ -2372,7 +2438,8 @@ function controls(){
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
             "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
         el("p","","Choose a battle in Orders. The battle board shows both forces. The target beside each die includes combat modifiers. Gold means a hit. Select a highlighted unit to assign one hit, then confirm."),
-        el("p","","Replay dice shows the same rolls. View map leaves the decision open. Use Battle board to return. "+
+        el("p","","Recruitment, research and other rolls show the dice and their results. Choose Last roll, or open Log and select Replay dice for an earlier order. Replaying never rolls again."),
+        el("p","","View map leaves the battle decision open. Use Battle board to return. "+
             (record.config.quickCombat?"The table resolves forced combat steps automatically. ":"")+
             "The host saves each accepted order and its dice in Log."),
         el("p","","Press / to find a zone. Use the arrow keys with the map focused to pan. Press Escape to dismiss a dialog."));
