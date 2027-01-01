@@ -611,10 +611,69 @@ export class Board {
     }
 }
 
+// The shadow stays on the felt while the die rises. The stage keeps its
+// place in the layout even when the die is still crossing the tray.
+function dieStage(el,canvas){
+    const stage=el("span","dieStage",el("span","contactShadow"),canvas);
+    stage.setAttribute("aria-hidden","true");
+    return stage;
+}
+function land(cell){
+    const {canvas,die,box,index}=cell;
+    drawDie(canvas,die.faces.at(-1),die.sides,die.hit,1,index);
+    canvas.style.transform="";
+    canvas.style.opacity="";
+    const shadow=canvas.previousElementSibling;
+    shadow.style.transform="";
+    shadow.style.opacity="";
+    box.dataset.value=die.value;
+    box.classList.remove("queued","tossing");
+}
+
+// Measure once before animation. Dice in a row travel in the same
+// direction, starting at the end furthest from the throw. Reserve room
+// above them for the bounce, without crossing a label or another row.
+function launch(cells){
+    const rows=new Map();
+    for(const cell of cells){
+        const {canvas,box}=cell,group=box.parentElement;
+        const rect=canvas.getBoundingClientRect();
+        const tray=group.getBoundingClientRect();
+        const size=Math.max(1,rect.width);
+        const key=Math.round(rect.top);
+        if(!rows.has(group))rows.set(group,new Map());
+        const lines=rows.get(group);
+        if(!lines.has(key)){
+            // Only the first row can use the tray's top padding. Leave
+            // the unit name and the previous row's results uncovered.
+            const top=group.closest(".volley")?.getBoundingClientRect().top??tray.top;
+            const above=lines.size?2:rect.top-Math.max(top,tray.top-7);
+            lines.set(key,{left:(rect.left-tray.left)/size,rise:Math.min(.5,above/size+.11),cells:[]});
+        }
+        const line=lines.get(key);
+        line.cells.push(cell);
+        line.right=(tray.right-rect.right)/size;
+    }
+    for(const lines of rows.values())for(const {left,right,rise,cells:line} of lines.values()){
+        const fromLeft=Math.abs(left-right)<.01?line[0].index%2===0:left>right;
+        const gap=Math.max(0,fromLeft?left:right);
+        const run=Math.min(1.48,gap+.13);
+        for(const [i,c] of line.entries()){
+            c.direction=fromLeft?1:-1;
+            c.run=run;
+            c.rise=rise;
+            c.duration=865+(c.index*47+c.die.faces.at(-1)*29)%95;
+            const order=fromLeft?line.length-1-i:i;
+            c.delay+=Math.min(180,order*42);
+        }
+    }
+}
+
 // Both windows animate the recorded faces. Skipping, hiding the page or
 // replaying a throw never requests another order or another random value.
 function toss(cells,settle,done,skip){
-    const start=performance.now();
+    launch(cells);
+    let start;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     let frame;
     const interrupt=()=>{if(document.hidden)skip();};
@@ -623,17 +682,28 @@ function toss(cells,settle,done,skip){
         document.removeEventListener("visibilitychange",interrupt);
     };
     function animate(now){
+        start??=now;
         let pending=false;
-        for(const [i,c] of cells.entries()){
+        for(const c of cells){
             if(c.box.dataset.value!==undefined)continue;
-            const progress=Math.min(1,(now-start-c.delay)/785);
+            const progress=Math.min(1,(now-start-c.delay)/c.duration);
             if(progress===1){settle(c);continue;}
             pending=true;
             if(progress<0)continue;
             if(c.box.classList.contains("queued")){
                 c.box.classList.remove("queued");c.box.classList.add("tossing");
             }
-            drawDie(c.canvas,c.die.faces.at(-1),c.die.sides,c.die.hit,progress,i);
+            const {canvas,die,index,direction}=c;
+            const pose=drawDie(canvas,die.faces.at(-1),die.sides,die.hit,progress,index,direction);
+            const x=direction*(pose.rock*24-pose.travel*c.run*100);
+            const y=-pose.travel*c.rise*13+pose.rock*10;
+            const height=pose.lift*c.rise*76;
+            const fade=Math.min(1,progress*13);
+            canvas.style.transform="translate("+x+"%,"+(y-height)+"%)";
+            canvas.style.opacity=fade;
+            const shadow=canvas.previousElementSibling;
+            shadow.style.transform="translate("+x+"%,"+y+"%) scale("+(1-.27*pose.lift)+")";
+            shadow.style.opacity=fade*(1-.74*pose.lift);
         }
         if(document.hidden || reduced.matches)skip();
         else if(pending)frame=requestAnimationFrame(animate);
@@ -708,14 +778,14 @@ export function rollWindow({meta,el,button,text,small},rolls,{caption,footer,err
         for(const d of dice){
             const die={...d,hit:!!success},box=el("div","rolledDie");
             box.dataset.sides=d.sides||"";
-            const canvas=el("canvas","resultDie");canvas.width=canvas.height=solo?224:156;
+            const canvas=el("canvas","resultDie");canvas.width=canvas.height=solo?288:164;
             const draw=[6,12].includes(d.sides);
-            if(draw)box.append(canvas);
+            if(draw)box.append(dieStage(el,canvas));
             else {box.append(text(d.faces.at(-1),"savedFace"));box.dataset.value=d.value;}
             if(d.label || dice.length===1)box.append(small(d.label || (d.sides?"D"+d.sides:"Saved die")));
             box.setAttribute("aria-hidden","true");
             group.append(box);
-            if(draw)cells.push({box,canvas,die,delay:Math.min(i*160,650)+(cells.length%5)*42});
+            if(draw)cells.push({box,canvas,die,index:cells.length,wave:i});
         }
         if(dice.length>1 && dice[0].sides)group.dataset.size=dice.length+"D"+dice[0].sides;
         body.append(row);
@@ -725,10 +795,10 @@ export function rollWindow({meta,el,button,text,small},rolls,{caption,footer,err
     const commands=el("footer","rollActions",skip,replay,footer);
     root.append(head,body,commands,live);
     let stop=null;
-    function settle({box,canvas,die}){
-        drawDie(canvas,die.faces.at(-1),die.sides,die.hit);
-        box.dataset.value=die.value;
-        box.classList.remove("queued","tossing");
+    function settle(cell){
+        land(cell);
+        const row=cell.box.closest(".rollRow");
+        if(!row.querySelector(".queued,.tossing"))row.classList.add("landed");
     }
     function finish(focus=false){
         stop?.();stop=null;
@@ -743,7 +813,11 @@ export function rollWindow({meta,el,button,text,small},rolls,{caption,footer,err
         root.classList.add("rolling");footer.inert=true;
         live.textContent="Rolling dice";body.scrollTop=0;
         replay.hidden=true;skip.hidden=passive;
-        for(const cell of cells){delete cell.box.dataset.value;cell.box.classList.add("queued");}
+        for(const row of body.children)row.classList.remove("landed");
+        for(const cell of cells){
+            cell.delay=Math.min(cell.wave*155,560);
+            delete cell.box.dataset.value;cell.box.classList.add("queued");
+        }
         if(focus)skip.focus({preventScroll:true});
         stop=toss(cells,settle,()=>finish(document.activeElement===skip),finish);
     }
@@ -923,8 +997,8 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
                 const group=el("div","thrownDice");
                 for(const die of dice){
                     const canvas=el("canvas","battleDie"),result=el("span","dieOutcome");
-                    canvas.width=canvas.height=136;canvas.setAttribute("aria-hidden","true");
-                    const box=el("div","dieBox",canvas,result);
+                    canvas.width=canvas.height=144;
+                    const box=el("div","dieBox",dieStage(el,canvas),result);
                     box.setAttribute("role","img");
                     box.dataset.sides=die.sides;
                     const raw=die.faces.at(-1);
@@ -932,7 +1006,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
                     const source=[phasesOfFire[roll.stage],origin+title,target,volley.automatic?"Automatic":""].filter(Boolean).join(" · ");
                     box.title=source;
                     group.append(box);
-                    cells.push({die,volley,box,canvas,result,source,side,detail});
+                    cells.push({die,volley,box,canvas,result,source,side,detail,index:cells.length});
                 }
                 groupsView.append(el("div","volley"+(dice.length>1?" multiple":""),name,group));
             }
@@ -942,10 +1016,9 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         finish();
     }
     function settle(cell){
-        const {die,box,canvas,result,detail,volley,source}=cell;
+        const {die,box,result,detail,volley,source}=cell;
         const face=die.faces.at(-1);
-        drawDie(canvas,face,die.sides,die.hit);
-        box.dataset.value=die.value;
+        land(cell);
         box.dataset.outcome=die.outcome;
         const changed=face!==die.value || die.faces.length>1;
         let label=die.outcome || die.searchResult;
@@ -957,7 +1030,6 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         result.textContent=(changed?detail+" · ":"")+label;
         box.title=source+" · "+detail+" · "+label;
         box.setAttribute("aria-label",box.title);
-        box.classList.remove("tossing","queued");
     }
     function finish(){
         cancelToss?.();cancelToss=null;
@@ -983,18 +1055,17 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
         const selected=cells.filter(c=>list.includes(c.volley));
         if(!selected.length)return;
         const waves=[...new Set(list.map(v=>v.key))];
-        const gap=Math.min(810,3100/Math.max(1,waves.length-1));
+        const gap=Math.min(460,1850/Math.max(1,waves.length-1));
         root.classList.add("rolling");
         commands.inert=true;counter.inert=true;select.disabled=true;
         skip.hidden=false;replay.hidden=true;
         flash.textContent="Rolling dice";
-        for(const [i,c]of selected.entries()){
-            c.delay=waves.indexOf(c.volley.key)*gap + (i%6)*46;
+        for(const c of selected){
+            c.delay=waves.indexOf(c.volley.key)*gap;
             delete c.box.dataset.value;delete c.box.dataset.outcome;
             c.box.removeAttribute("aria-label");
             c.box.title=c.source;
-            c.box.classList.add("queued");c.result.textContent="";
-            counts[c.side].textContent="Rolling…";
+            c.box.classList.add("queued");
         }
         cancelToss=toss(selected,settle,()=>{
             finish();

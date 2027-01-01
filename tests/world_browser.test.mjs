@@ -565,7 +565,7 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     assert.match(await panel.locator(".rollPlaces").innerText(),/Balearic Islands.*Galicia and Leon.*Spanish Morocco/);
     for(const [width,height] of [[320,560],[390,844],[844,390],[1280,768]]){
         await page.setViewportSize({width,height});
-        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll(".rollRow,.rollActions,.rollInfo,.rollBody")]
+        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll(".rollRow,.rollActions,.rollInfo,.rollBody,.resultDice,.rolledDie")]
             .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
         assert.deepEqual(overflow,[],String(width));
         if(process.env.GWRL_BROWSER_SHOTS)await page.screenshot({
@@ -574,6 +574,26 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     await panel.getByRole("button",{name:"Replay dice"}).click();
     await btn("Skip animation").click();
     await checkRolls(page,events);
+    // Compare a skipped throw with a full replay. The die should rise
+    // above its moving shadow and return to exactly the same drawing.
+    const die=dialog.locator(".resultDie");
+    const drawing=()=>die.evaluate(c=>c.toDataURL());
+    const skipped=await drawing();
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now()+2000));
+    await panel.locator(".replayDice").evaluate(b=>b.click());
+    await page.clock.runFor(192);
+    const pose=await die.evaluate(c=>{
+        const face=c.getBoundingClientRect(),stage=c.parentElement.getBoundingClientRect();
+        const shadow=c.previousElementSibling.getBoundingClientRect();
+        return {travel:Math.abs(face.x-stage.x),lift:shadow.y+shadow.height/2-face.y-face.height/2};
+    });
+    assert(pose.travel>5 && pose.lift>5);
+    assert.notEqual(await drawing(),skipped);
+    await page.clock.runFor(1100);
+    await page.clock.resume();
+    await checkRolls(page,events);
+    assert.equal(await drawing(),skipped);
     await panel.locator(".primary").click();
     assert.equal(state().snapshot.prompt==="recruitment_choice",face===4);
     if(face===4)await page.locator('[data-order="recruitment_place_infantry"]').first().waitFor();
@@ -583,6 +603,7 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     await page.emulateMedia({reducedMotion:"reduce"});
     await btn("Last roll").click();await checkRolls(page,events);
     assert(!await btn("Skip animation").isVisible());
+    assert.equal(await drawing(),skipped);
     await btn("Done").click();
     await btn("Log").click();
     await page.getByLabel("Log filter").selectOption("rolls");

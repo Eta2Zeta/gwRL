@@ -150,8 +150,10 @@ On success, **Choose benefit** opens the legal orders. If a declaration
 triggers several income rolls, each country shows the increase it received.
 Other players can open **Review** when the dice appear on their map.
 
-**Skip animation** reveals the result immediately. **Last roll** reopens
-the most recent throw. For an earlier order, open **Log**, filter by
+The [dice](public/pieces.js) turn gold on a hit or a successful check.
+Choose **Skip animation** for an instant result, or enable reduced motion
+on your device to skip every animation. **Last roll** reopens the most
+recent throw. For an earlier order, open **Log**, filter by
 **Rolls** and choose **Replay dice**. Replay uses the
 [saved faces](../../tools/world_engine.cpp) and never changes the game.
 

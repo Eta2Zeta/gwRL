@@ -2,7 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {silhouettes} from "../web/world/public/silhouettes.js";
-import {nationCode,nationInk,pieceLabel,shipCode} from "../web/world/public/pieces.js";
+import {diePose,nationCode,nationInk,pieceLabel,shipCode} from "../web/world/public/pieces.js";
+
+test("A throw loses height on each bounce and settles identically from either direction",()=>{
+    for(let i=0;i<12;i++){
+        const frames=Array.from({length:241},(_,step)=>diePose(step/240,i));
+        const peaks=frames.filter(({lift},n)=>lift>frames[n-1]?.lift && lift>=frames[n+1]?.lift);
+        assert.equal(peaks.length,3);
+        assert(peaks[0].lift>peaks[1].lift && peaks[1].lift>peaks[2].lift);
+        assert(frames.every((p,n)=>p.lift>=0 && (!n || p.travel<=frames[n-1].travel)));
+        const end=frames.at(-1);
+        assert.equal(end.angle,0);
+        assert.equal(end.lift,0);
+        assert.equal(end.travel,0);
+        assert.equal(end.spin,diePose(1,i,-1).spin);
+    }
+});
 
 const load=file=>JSON.parse(readFileSync(new URL("../game_content/"+file+".json",import.meta.url)));
 test("Every catalog piece has its own drawing and every national counter has a distinct label",()=>{
