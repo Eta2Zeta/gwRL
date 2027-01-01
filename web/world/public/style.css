@@ -197,16 +197,16 @@ canvas.pieceIcon[data-ship]{width:auto}
 #pane .productionGroup{border:1px solid var(--line);border-radius:8px;background:var(--page);margin:0 0 6px;padding:0}
 .buying #pane{scroll-padding-top:50px}
 .productionGroup[open]>summary{position:sticky;top:-1px;z-index:2}
-.productionGroup summary{display:flex;align-items:center;gap:10px;min-height:45px;padding:8px 13px;
+:is(.productionGroup,.diplomacyGroup) summary{display:flex;align-items:center;gap:10px;min-height:45px;padding:8px 13px;
  border-radius:7px;list-style:none;line-height:1.25}
-.productionGroup summary::-webkit-details-marker{display:none}
-.productionGroup summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+:is(.productionGroup,.diplomacyGroup) summary::-webkit-details-marker{display:none}
+:is(.productionGroup,.diplomacyGroup) summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
  transform:translateY(-2px) rotate(45deg);color:var(--teal);margin-inline:4px 2px}
-.productionGroup summary:hover{background:#eef4ec}
+:is(.productionGroup,.diplomacyGroup) summary:hover{background:#eef4ec}
 .productionGroup[open]>summary{background:#e2eee7;color:#115449;border-radius:7px 7px 0 0;border-bottom:1px solid #c9d9cf}
-.productionGroup[open]>summary::after,.facilityGroup[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+:is(.productionGroup,.facilityGroup,.diplomacyGroup)[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .productionGroup>summary .pieceIcon{width:30px;height:22px}
-.productionGroup .groupCount{font-size:12px;color:#52675e;font-weight:500}
+.groupCount{font-size:12px;color:#52675e;font-weight:500}
 .productionGroup .rollCount{font-size:12px;color:#115449}
 .productionGroup .orderGroup{padding:6px;background:#f8f6ee;border-radius:0 0 7px 7px}
 .productionGroup .orderGroup>:last-child{margin-bottom:0}
@@ -216,6 +216,26 @@ canvas.pieceIcon[data-ship]{width:auto}
 .facilityGroup>summary{min-height:41px;padding:8px 10px 8px 12px;font-size:13px;color:#385650}
 .facilityGroup[open]>summary{color:var(--teal)}
 .facilityList{padding:0 2px 3px 8px}
+.diplomacyGroup{border:1px solid var(--line);border-radius:7px;background:var(--page);padding:0;margin-bottom:6px}
+.diplomacyGroup>summary{font-size:13px}
+.diplomacyGroup[open]>summary{color:#115449;background:#e7f0e9;border-radius:7px 7px 0 0}
+.diplomacyGroup[data-group="Declare war"]>summary{color:#8b3b2a}
+.diplomacyGroup[data-group="Declare war"]>summary:hover{background:#faefe7}
+.diplomacyGroup[data-group="Declare war"]>summary::after{color:inherit}
+.diplomacyGroup[data-group="Declare war"][open]>summary{background:#f8e9df}
+.diplomacyOrders{padding:0 11px 4px;border-top:1px solid var(--line)}
+.diplomacyOrders .order{border:none;margin:0;padding:10px 2px;border-radius:0;gap:8px}
+.diplomacyOrders .order+.order,.declarations+.declarations{border-top:1px solid var(--line)}
+.diplomacyOrders .order:hover:not(:disabled){background:#edf5ed}
+.declarations{padding-bottom:10px}
+.warNation{font-weight:650;display:flex;gap:7px;align-items:center;font-size:13px;padding:10px 0 7px;
+    position:sticky;top:0;background:var(--page);z-index:1}
+.productionGroup .warNation{top:44px}
+.warTargets button{scroll-margin-block:35px 4px}
+.warTargets{display:flex;flex-wrap:wrap;gap:6px}
+.warTarget{background:#f7f5ee;font-size:12px;padding:7px 10px;min-height:35px}
+.warTarget:hover:not(:disabled){background:#f9e8da;border-color:#c48a6f;color:#843723}
+@media(pointer:coarse){.warTarget{min-height:42px}}
 .next{color:var(--teal);font-size:20px;line-height:1}
 .buildHeading{display:flex;align-items:center;gap:7px;min-height:43px}
 .buildHeading button{flex:none;color:var(--teal);padding:8px 6px 8px 0;font-size:13px}
@@ -226,6 +246,7 @@ canvas.pieceIcon[data-ship]{width:auto}
 .buildSite,.buildFacing{min-height:45px}
 @media(max-width:760px){
  .productionGroup>summary{min-height:42px;padding:7px 11px;gap:8px}
+ .productionGroup .warNation{top:41px}
  .productionGroup .orderGroup{padding:4px}
  .productionGroup .order{padding:8px;gap:6px}
  .productionGroup .pieceIcon{width:28px;height:21px}
@@ -413,6 +434,7 @@ details .fields{margin:14px 0 3px}
 @media(max-height:680px){
  .buying #pane{scroll-padding-top:4px}
  .productionGroup[open]>summary{position:static}
+ .productionGroup .warNation{top:0}
 }
 
 #scores button{gap:0}#scores .side{margin-right:7px}#scores b{margin-left:7px}

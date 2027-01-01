@@ -280,13 +280,22 @@ test("Hotseat passes a decision to another side and back in the same tab",{
     await shot("controls");
     await page.keyboard.press("Escape");
     await page.getByLabel("Filter orders").fill("pact");
-    await confirm(page.locator('[data-order="world_offer_pact"]').filter({hasText:"To USSR"}));
+    await confirm(page.getByRole("button",{name:"Japan · Offer Japanese–Soviet non-aggression to USSR"}));
     await actor("USSR");
     await page.reload();
     await actor("USSR");
     await shot("response");
+    assert.equal(await page.locator(".diplomacyGroup").count(),0);
+    assert.equal(await page.locator('[data-order="world_decline_pact"]:visible').count(),1);
     await confirm(page.locator('[data-order="world_accept_pact"]'));
     await actor("Germany");
+    await expandProduction(page,"Diplomacy");
+    await expandProduction(page,"Break pact");
+    assert.equal(await page.locator('[data-order="world_offer_pact"]').count(),0);
+    const withdraw=page.locator('[data-order="world_break_pact"]').first();
+    assert.match(await withdraw.innerText(),/5 IPP/);
+    await withdraw.click();await click("Cancel");
+    assert.equal(app.room.revision,3);
     await page.setViewportSize({width:390,height:844});
     await expandProduction(page,"Canals and straits");
     await confirm(page.locator('[data-order="world_request_passage"]').filter({hasText:"Great Britain"}));
@@ -1058,6 +1067,115 @@ async function productionTable(t,prepare){
     return {app,p,click,modal,item,site,group,confirm,builds,cash,shot,errors,restart};
 }
 
+test("Diplomacy separates pact offers and war targets without hiding required replies",{
+    skip:!enabled,timeout:65000,
+},async t=>{
+    const {app,p,click,group,confirm,modal,shot,errors}=await productionTable(t);
+    const state=()=>app.room.state(HOTSEAT);
+    await p.goto(app.local);
+    const panel=await group("Diplomacy");
+    const submenu=name=>p.locator('.diplomacyGroup[data-group="'+name+'"]');
+    const offer=submenu("Offer pact"),war=submenu("Declare war");
+    const offers=state().offers.filter(a=>a.kind==="world_offer_pact");
+    const attacks=state().offers.filter(a=>a.kind==="politics_declare_war");
+    assert(offers.length>1 && attacks.length>offers.length);
+    for(const [sub,kind,list] of [[offer,"world_offer_pact",offers],[war,"politics_declare_war",attacks]]){
+        assert.equal(await sub.locator(".groupCount").innerText(),String(list.length));
+        assert.equal(await sub.locator('[data-order="'+kind+'"]').count(),list.length);
+        assert.equal(await sub.locator("button:visible").count(),0);
+    }
+    assert.equal(await panel.locator(".diplomacyGroup").count(),2);
+    const start=app.room.revision;
+    await p.waitForFunction(()=>{
+        const view=document.querySelector("#pane").getBoundingClientRect();
+        return [...document.querySelectorAll(".diplomacyGroup summary")].every(s=>{
+            const r=s.getBoundingClientRect();return r.top>=view.top && r.bottom<=view.bottom;
+        });
+    });
+    await shot("diplomacy");
+    await offer.locator("summary").press("Enter");
+    assert.equal(await offer.locator("button:visible").count(),offers.length);
+    assert.equal(await war.locator("button:visible").count(),0);
+    await click("Japan · Offer Japanese–Soviet non-aggression to USSR");
+    assert.match(await modal.innerText(),/JAPAN[\s\S]*To USSR/i);
+    await click("Cancel");
+    await war.locator("summary").press("Space");
+    assert.equal(await offer.locator("button:visible").count(),0);
+    const targets=war.locator(".warTarget");
+    assert.deepEqual(await targets.evaluateAll(buttons=>buttons.map(b=>b.dataset.nation+"/"+b.dataset.target).sort()),
+        attacks.map(a=>a.nation+"/"+a.params.target).sort());
+    await click("Germany · Declare war on USA");
+    await p.getByRole("button",{name:"Confirm war"}).waitFor();
+    assert.match(await modal.innerText(),/GERMANY[\s\S]*Declare war on USA/i);
+    await click("Cancel");
+    assert.equal(app.room.revision,start);
+    const category=p.getByLabel("Order category"),filter=p.getByLabel("Filter orders");
+    await category.selectOption("Diplomacy");
+    await filter.fill("offer pact");
+    assert.equal(await war.count(),0);
+    assert.equal(await offer.locator("button:visible").count(),offers.length);
+    await filter.fill("declaration of war");
+    assert.equal(await offer.count(),0);
+    assert.equal(await war.locator("button:visible").count(),attacks.length);
+    await filter.fill("");
+    await p.getByLabel("Order nation").selectOption("japan");
+    assert.equal(await war.locator(".warNation").innerText(),"Japan");
+    assert.equal(await offer.locator("button:visible").count(),1);
+    await p.getByLabel("Order nation").selectOption("");
+    await category.selectOption("");
+    await p.getByLabel("Order nation").selectOption("ussr");
+    assert.equal(await offer.locator("button:visible").count(),1);
+    assert.equal(await war.count(),0);
+    await p.getByLabel("Order nation").selectOption("");
+    for(const [width,height] of [[390,844],[320,640],[844,390],[1280,800]]){
+        await p.setViewportSize({width,height});
+        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll("summary,.warTargets,.order,.diplomacyGroup")]
+            .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
+        assert.deepEqual(overflow,[],String(width));
+    }
+    await click("Skip research");await confirm("Skip research");
+    await click("End phase");await confirm("End phase");
+    await category.selectOption("Diplomacy");
+    assert.equal(await p.locator(".diplomacyGroup[open]").count(),0);
+    await war.locator("summary").click();
+    await click("CCP · Declare war on Japan");
+    await modal.getByText(/chance to declare first/).waitFor();
+    await confirm();
+    assert.equal(state().snapshot.prompt,"politics_declaration_priority");
+    assert.equal(await p.locator(".diplomacyGroup").count(),0);
+    await p.locator('[data-order="politics_priority_decline"]').waitFor();
+    assert(await p.locator('[data-order="politics_priority_declare"]:visible').count());
+    assert.deepEqual(errors,[]);
+});
+
+test("Diplomats, pact offers and declarations share a category and keep their own orders",{
+    skip:!enabled,timeout:45000,
+},async t=>{
+    const {app,p,group,modal,click,errors}=await productionTable(t);
+    const {room}=app;
+    const {offers,revision}=room.state(HOTSEAT);
+    const war=offers.find(a=>a.kind==="politics_declare_war" && a.nation==="germany" && a.params.target==="great_britain");
+    await room.select(HOTSEAT,{index:war.index,revision});
+    const expected=room.state(HOTSEAT).offers.filter(a=>a.kind==="world_diplomacy");
+    assert(expected.length);
+    await p.goto(app.local);
+    const diplomacy=await group("Diplomacy");
+    assert.equal(await p.locator('details.productionGroup[data-group^="Diplomacy"]').count(),1);
+    assert.deepEqual(await diplomacy.locator(".diplomacyGroup").evaluateAll(items=>items.map(e=>e.dataset.group)),
+        ["Send a diplomat","Offer pact","Declare war"]);
+    const diplomats=await group("Send a diplomat");
+    const options=diplomats.locator('[data-order="world_diplomacy"]');
+    assert.equal(await options.count(),expected.length);
+    assert.equal(await diplomacy.locator(".warTarget:visible").count(),0);
+    await options.first().click();
+    await modal.getByRole("button",{name:"Roll D12"}).waitFor();
+    await click("Cancel");
+    assert.equal(room.revision,revision+1);
+    await group("Offer pact");
+    assert.equal(await options.first().isVisible(),false);
+    assert.deepEqual(errors,[]);
+});
+
 test("Production groups purchases, then asks for a legal site, facing or sea access",{
     skip:!enabled,timeout:110000,
 },async t=>{
@@ -1826,6 +1944,9 @@ test("A local host and remote players can fight, reconnect and replace a seat",{
     const select=async(p,which)=>confirm(p,p.locator('[data-order="'+which+'"]').first());
     // Off-turn consent is guaranteed, unlike casualties on a random combat roll.
     await b.locator("#phaseActions button").filter({hasText:"interrupts"}).click();
+    await b.locator('.diplomacyGroup[data-group="Offer pact"] summary').click();
+    assert.equal(await b.locator('.warTarget:visible').count(),0);
+    assert.equal(await b.locator('[data-order="world_offer_pact"]:visible').count(),1);
     await select(b,"world_offer_pact");
     await revision(a,9);
     assert.equal(app.room.state(0).snapshot.actor,"japan");

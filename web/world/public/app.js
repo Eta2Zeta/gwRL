@@ -3,7 +3,7 @@ import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate,battleReport,scored,shotResult,rollName,rollRows,rollsSince} from "./updates.js";
 import {phases,shortPhases,pretty,railName,treatyName,victoryLabel,verb,power,what,zoneName,facilityName,facing,landBattleNotice,
-    dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,
+    dateLabel,hints,describe,summarize,quantityLimit,researchOrder,productionGroups,orderRows,isSiteOrder,diplomacyGroups,
     constructionSites,constructionLocation,facilityFamily,paymentMethod,purchaseOptions,purchasePrice,repairLocation} from "./orders.js";
 
 const $=id=>document.getElementById(id);
@@ -41,7 +41,8 @@ let shownRolls=null,rollPreview=null,previewTimer,waitingRolls=[],lastRoll=null;
 // purchases, never the menu index from an earlier position.
 const researchPicks=new Set();
 let researchNation="",rollingResearch=false;
-let openProduction="",openFamily="Factories",building=null;
+const openSection={production:"",facility:"Factories",diplomacy:""};
+let building=null;
 let movement=null;
 const productionMenu=()=>snap.phase==="production" && !snap.terminal && !snap.prompt && record.seat===record.actingSeat;
 const nationName=id=>power(meta,id);
@@ -66,7 +67,7 @@ function forget(){
     combat?.hide(false);engagement=null;dismissed=null;
     clearRolls();hidePreview();waitingRolls=[];lastRoll=null;
     movement?.clear();
-    building=null;openProduction="";
+    building=null;openSection.production=openSection.diplomacy="";
     if(host)storage("sessionStorage",adminKey(),null);
     else for(const store of ["sessionStorage","localStorage"])
         if(storage(store,stateKey())===key)storage(store,stateKey(),null);
@@ -590,7 +591,7 @@ async function refresh(first=false,reply=null,batch=null) {
         if (!seatFilter.length) seatFilter=null;
     }
     if(first || handoff || responderChanged || researchChanged || previous?.phase!==snap.phase || previous?.prompt!==snap.prompt || wasCurrent!==record.actingSeat){
-        openProduction="";openFamily="Factories";
+        openSection.production=openSection.diplomacy="";openSection.facility="Factories";
         category="";payer="";query="";seatFilter=null;
         if(first||handoff||responderChanged||snap.prompt||snap.terminal||previous?.phase!==snap.phase){selected=null;board.focus(null);}
         if(handoff && record.actingSeat===record.seat)board.active();
@@ -1256,38 +1257,45 @@ const categoryIcons={"Land units":"infantry","Aircraft & rockets":"fighter",Ship
     Facilities:"major_factory",Upgrades:"motorized_infantry",Construction:"major_shipyard",
     Repairs:"major_dockyard","Lend-lease":"naval_transport"};
 
-function productionSection(heading,rows,box,expanded,family=false){
-    const group=el("details",family?"facilityGroup":"productionGroup");
-    const icon=family?null:pieceIcon(categoryIcons[heading],snap.actor);
+function orderSection(heading,rows,box,expanded,kind="production"){
+    const group=el("details",kind+"Group");
+    const icon=kind==="production"?pieceIcon(categoryIcons[heading],snap.actor):null;
     const title=el("summary","",icon,text(heading,"grow"));
     title.setAttribute("aria-label",heading);
     const rolls=heading==="Research" && researchNation?rollsLeft(researchNation):null;
     const count=rolls===null?rows.length:rolls+" research roll"+(rolls===1?"":"s")+" left";
+    if(kind==="diplomacy" && rows[0][0].action.interrupt)
+        title.title="Available during another player’s turn.";
     title.append(text(count,rolls===null?"groupCount":"rollCount"));
-    title.setAttribute("aria-description",rolls===null?count+(count===1?" choice":" choices"):count);
+    const description=rolls===null?count+(count===1?" choice":" choices"):count;
+    title.setAttribute("aria-description",title.title?description+". "+title.title:description);
     group.append(title,box);
     group.dataset.group=heading;
-    const remembered=family?openFamily:openProduction;
-    group.open=expanded || remembered===heading;
+    group.open=expanded || openSection[kind]===heading;
     // Searching opens all matches. In the full menu only the current
     // category expands, so the next choice stays within easy reach.
     if(expanded)return group;
-    group.name=family?"facilities":"production";
+    group.name=kind;
     // A filter can rebuild the list before the browser dispatches the
     // deferred toggle event. Remember the selection on activation.
-    title.onclick=()=>{
-        const next=group.open?"":heading;
-        if(family)openFamily=next;
-        else openProduction=next;
-    };
+    title.onclick=()=>{openSection[kind]=group.open?"":heading;};
     group.ontoggle=()=>{
         // Factories starts open inside a closed Facilities section. Its
         // initial toggle must not scroll the first purchases out of view.
         if(!group.isConnected || !group.open || group.closest("details:not([open])"))return;
         const pane=$("pane");
         const rect=group.getBoundingClientRect(),view=pane.getBoundingClientRect();
-        if(rect.height && (rect.bottom>view.bottom || rect.top<view.top))
-            pane.scrollTop+=rect.top-view.top;
+        const parent=kind==="production"?null:group.parentElement.closest(".productionGroup");
+        const sticky=parent?.firstElementChild;
+        const inset=sticky && getComputedStyle(sticky).position==="sticky"?sticky.offsetHeight:0;
+        if(rect.height && (rect.bottom>view.bottom || rect.top<view.top+inset)){
+            // Keep the other headings in reach if the first choice fits too.
+            const start=parent?.getBoundingClientRect().top;
+            const first=box.querySelector("button");
+            const fits=first && first.getBoundingClientRect().bottom-start<=view.height;
+            const top=parent && fits?start:rect.top-inset;
+            pane.scrollTop+=top-view.top;
+        }
     };
     return group;
 }
@@ -1302,7 +1310,7 @@ function facilityList(box,rows){
     for(const [name,items] of groups){
         const choices=el("div","facilityList",...items.map(facilityChoice));
         const expanded=!!query.trim() || groups.size===1;
-        box.append(productionSection(name,items,choices,expanded,true));
+        box.append(orderSection(name,items,choices,expanded,"facility"));
     }
 }
 
@@ -1516,6 +1524,64 @@ function phaseIssues(){
 }
 const orderTitle=o=>o.action.kind==="economy_purchase" || o.action.kind==="economy_advance"?
     pieceLabel(o.type,o.title):o.title;
+
+function orderButton(matches,catalog){
+    const o=matches[0],a=o.action;
+    if(catalog && isSiteOrder(a))return facilityChoice(matches);
+    if(catalog && a.kind==="economy_repair" && matches.length>1)return repairChoice(matches);
+    const order=button("",()=>confirmOrder(o,matches),"order");
+    order.dataset.order=a.kind;
+    const plans=catalog && a.kind==="economy_purchase" && matches.length>1;
+    const includeName=(a.nation!==snap.turn||a.interrupt||catalog && snap.turn==="great_britain") && !o.note.startsWith(o.label+" · ");
+    const detail=plans?"Choose payment plan":o.note;
+    const note=(includeName?o.label+(detail?" · ":""):"")+detail;
+    empty(order,orderIcon(a),el("span","grow",el("b","",orderTitle(o)),note?small(note):null),
+        !plans&&matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(plans?purchasePrice(matches):o.cost,"cost"):null);
+    order.onmouseenter=order.onfocus=()=>board.preview(o.route);
+    order.onmouseleave=order.onblur=()=>board.preview([]);
+    return order;
+}
+
+function diplomacyList(box,rows){
+    for(const [name,items] of diplomacyGroups(rows)){
+        const choices=el("div","diplomacyOrders");
+        const nations=new Map();
+        for(const matches of items){
+            const o=matches[0],a=o.action;
+            if(a.kind==="politics_declare_war"){
+                // Several nations may declare on the same target in hotseat.
+                // Each button keeps the original declaring nation's order.
+                if(!nations.has(a.nation)){
+                    const targets=el("div","warTargets");
+                    const country=el("div","warNation",marker(nationInk(a.nation)),o.label);
+                    const group=el("section","declarations",country,targets);
+                    group.setAttribute("aria-label",o.label);
+                    choices.append(group);
+                    nations.set(a.nation,targets);
+                }
+                const choice=button(nationName(a.params.target),()=>confirmOrder(o,matches),"warTarget");
+                choice.dataset.order=a.kind;
+                choice.dataset.nation=a.nation;
+                choice.dataset.target=a.params.target;
+                choice.setAttribute("aria-label",o.label+" · "+o.title);
+                choice.title=o.label+" · "+o.title;
+                nations.get(a.nation).append(choice);
+            }else if(a.kind==="world_offer_pact"){
+                const choice=button("",()=>confirmOrder(o,matches),"order");
+                choice.dataset.order=a.kind;
+                const to=nationName(a.params.to),treaty=treatyName(a.params.treaty);
+                choice.setAttribute("aria-label",o.label+" · Offer "+treaty+" to "+to);
+                empty(choice,marker(nationInk(a.nation)),el("span","grow",
+                    el("b","",o.label+" → "+to),small(treaty)));
+                choices.append(choice);
+            }else choices.append(orderButton(matches,false));
+        }
+        const term=query.trim().toLowerCase();
+        const expanded=!!(payer || selected || term && term!=="diplomacy");
+        box.append(orderSection(name,items,choices,expanded,"diplomacy"));
+    }
+}
+
 function renderOrders(){
     const pane=$("pane");
     if(building)return renderSites();
@@ -1542,7 +1608,7 @@ function renderOrders(){
     if(researchNation && !snap.prompt && record.actingSeat===record.seat && !visible.some(o=>researchOrder(o.action))){
         const count=rollsLeft(researchNation);
         const name=snap.turn==="great_britain"?"Commonwealth · ":"";
-        const message=button("Show technologies",()=>{openProduction="Research";showOrders();},"quiet");
+        const message=button("Show technologies",()=>{openSection.production="Research";showOrders();},"quiet");
         pane.append(el("div","researchCount",el("b","",name+count+" research roll"+(count===1?"":"s")+" left"),message));
     }
     if (snap.remaining && !snap.prompt && record.actingSeat===record.seat) {
@@ -1567,23 +1633,28 @@ function renderOrders(){
     }
     const grouped=new Map();
     for (const item of visible) {
-        const heading=item.group+(item.action.interrupt?" · interrupt":"");
+        const heading=item.group+(item.action.interrupt && item.group!=="Diplomacy"?" · interrupt":"");
         if(!grouped.has(heading))grouped.set(heading,[]);
         grouped.get(heading).push(item);
     }
+    const interruptOnly=heading=>grouped.get(heading).every(o=>o.action.interrupt);
     const headings=Array.from(grouped.keys()).sort(catalog?productionOrder:
-        (a,b)=>Number(a.includes("interrupt"))-Number(b.includes("interrupt")));
+        (a,b)=>Number(interruptOnly(a))-Number(interruptOnly(b)));
     for(const heading of headings) {
         const list=grouped.get(heading);
         const rows=orderRows(snap,list,catalog);
         const box=el("section","orderGroup");
         if(catalog){
-            const expanded=!!(query.trim() || category || selected || headings.length===1);
-            const group=productionSection(heading,rows,box,expanded);
+            const expanded=!!(query.trim() || category || selected || headings.length===1 || (payer && heading==="Diplomacy"));
+            const group=orderSection(heading,rows,box,expanded);
             pane.append(group);
         }else{
             box.append(el("h3","",heading+" · "+list.length));
             pane.append(box);
+        }
+        if(heading==="Diplomacy" && !snap.prompt){
+            diplomacyList(box,rows);
+            continue;
         }
         if(list.every(o=>researchOrder(o.action))){
             box.append(...list.map(researchChoice));
@@ -1596,24 +1667,7 @@ function renderOrders(){
         let rendered=0;
         const more=()=>{
             const chunk=rows.slice(rendered,rendered+60);
-            for(const matches of chunk) {
-                const o=matches[0],a=o.action;
-                if(catalog && isSiteOrder(a)){box.append(facilityChoice(matches));continue;}
-                if(catalog && a.kind==="economy_repair" && matches.length>1){
-                    box.append(repairChoice(matches));continue;
-                }
-                const order=button("",()=>confirmOrder(o,matches),"order");
-                order.dataset.order=a.kind;
-                const plans=catalog && a.kind==="economy_purchase" && matches.length>1;
-                const includeName=(a.nation!==snap.turn||a.interrupt||catalog && snap.turn==="great_britain") && !o.note.startsWith(o.label+" · ");
-                const detail=plans?"Choose payment plan":o.note;
-                const note=(includeName?o.label+(detail?" · ":""):"")+detail;
-                empty(order,orderIcon(a),el("span","grow",el("b","",orderTitle(o)),note?small(note):null),
-                    !plans&&matches.length>1?text("×"+matches.length,"badge"):null,o.cost?text(plans?purchasePrice(matches):o.cost,"cost"):null);
-                order.onmouseenter=order.onfocus=()=>board.preview(o.route);
-                order.onmouseleave=order.onblur=()=>board.preview([]);
-                box.append(order);
-            }
+            for(const matches of chunk)box.append(orderButton(matches,catalog));
             rendered+=chunk.length;
             if(rendered<rows.length)box.append(button("Show "+Math.min(60,rows.length-rendered)+" more",ev=>{
                 ev.currentTarget.remove();more();
@@ -2437,6 +2491,7 @@ function controls(){
         el("p","","Open Research, select different technologies and press Roll to confirm them together. Use the i button for details. You can spend fewer rolls and choose the rest later in Production."),
         el("p","",info.hotseat?"You control every side. The header shows whose turn it is. Playing as shows who decides next. Open Hotseat to save a copy or check the rulings.":
             "Other players may get a response during your turn. The active nation stays in the header. The panel shows who decides next."),
+        el("p","","In Orders, open Diplomacy, then Offer pact or Declare war. Choose a target under the nation declaring war. Review the consequences before confirming."),
         el("p","","Choose a battle in Orders. The battle board shows both forces. The target beside each die includes combat modifiers. Gold means a hit. Select a highlighted unit to assign one hit, then confirm."),
         el("p","","Recruitment, research and other rolls show the dice and their results. Choose Last roll, or open Log and select Replay dice for an earlier order. Replaying never rolls again."),
         el("p","","View map leaves the battle decision open. Use Battle board to return. "+

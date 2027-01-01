@@ -134,6 +134,32 @@ export const facilityFamily=type=>familyByType.get(type)||"Other facilities";
 export const productionGroups=["Research","Land units","Aircraft & rockets","Ships","Facilities","Upgrades","Construction","Repairs","Lend-lease"];
 export const isSiteOrder=a=>(a.kind==="economy_purchase" || a.kind==="economy_request_rail") && !!a.params.zone;
 
+// A pending response (for example, accepting a pact or passing declaration
+// priority) stays directly in Orders. Only voluntary actions need menus.
+const diplomaticActions={
+    world_diplomacy:"Send a diplomat",
+    world_recall_diplomat:"Recall a diplomat",
+    world_anti_diplomacy:"Disrupt diplomacy",
+    world_offer_pact:"Offer pact",
+    world_break_pact:"Break pact",
+    truce_break:"End truce",
+    world_revoke_passage:"Revoke passage",
+    politics_declare_war:"Declare war",
+};
+
+export function diplomacyGroups(rows){
+    const groups=new Map();
+    for(const matches of rows){
+        const {kind}=matches[0].action;
+        const label=diplomaticActions[kind]||verb(kind);
+        if(!groups.has(label))groups.set(label,[]);
+        groups.get(label).push(matches);
+    }
+    // Keep the longest list below the pact and diplomat controls.
+    const order=Object.values(diplomaticActions);
+    return [...groups].sort(([a],[b])=>order.indexOf(a)-order.indexOf(b));
+}
+
 // At a particular site, prices are alternatives for the same order only
 // when all other parameters (including the two sea accesses) agree.
 export function purchaseOptions(orders){
@@ -623,7 +649,8 @@ export function describe(meta,state,action) {
     const route=path.length?path:[start,p.zone,p.border,p.border2,...(project?.borders||[]),end].filter((z,i,arr)=>meta.zones[z]&&arr.indexOf(z)===i);
     const note=[...new Set(detail)].join(" · ");
     return {action:a,title,note,cost,group:groupName,label,route,start,end,related,type,
-        query:[title,note,label,groupName,...Array.from(related).map(fmt)].join(" ").toLowerCase()};
+        query:[title,note,label,groupName,diplomaticActions[k],k==="politics_declare_war"?"declaration of war":"",
+            ...Array.from(related).map(fmt)].join(" ").toLowerCase()};
 }
 
 export function summarize(meta,state,entry){

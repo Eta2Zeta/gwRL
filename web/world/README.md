@@ -196,9 +196,16 @@ matching purchases, placements, moves and fleet selections. Each order
 is checked and saved separately. A roll, new war, new decision or loss of
 eligibility stops the sequence. The panel names the
 next player to act, including defenders, even when the turn belongs to someone
-else. Eligible players can interrupt with declarations and treaty offers.
+else.
+
+**Diplomacy.** In **Orders**, open **Diplomacy** and choose **Offer pact** or
+**Declare war**. Each pact shows the sender and recipient. For war, choose
+a target under the declaring nation and review the consequences before
+confirming. Eligible players can do either during another player’s turn.
+Pact replies and declaration priority appear directly in **Orders**.
 If a different alliance declares war, each eligible nation in the active
 alliance gets a separate chance to declare first (RB §5.1 p35).
+
 For a joint defense, each affected player can accept or dispute a casualty
 proposal. A disputed choice goes to the high roller (RB §§0.3–0.4 pp8–9).
 In Noncombat Movement open **Strategic moves left** to see the rail
