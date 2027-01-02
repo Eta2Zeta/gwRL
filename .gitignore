@@ -17,6 +17,8 @@ __pycache__/
 *.[sS][vV][gG]
 *.[hH][eE][iI][cC]
 *.[aA][vV][iI][fF]
+# Only the finished, locally served Blender dice clips belong to the game.
+!/web/world/public/dice/*.webp
 # Documentation figures are drawn as SVG and tracked.
 !/docs/design/figures/*.svg
 !/docs/engine/figures/*.svg

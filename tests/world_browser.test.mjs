@@ -536,6 +536,11 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     });
     const {page,room,state,btn,errors,wait}=await boardGame(t,true);
     tape.mock.restore();
+    const clips=[];
+    page.on("request",r=>{
+        const path=new URL(r.url()).pathname;
+        if(path.startsWith("/dice/") && /\/\d+-\d+\.webp$/.test(path))clips.push(path.split("/").at(-1));
+    });
     const start=room.revision;
     await btn("End phase").click();
     await page.locator("#dialog .dialogActions button:last-child").click();
@@ -582,7 +587,7 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now()+2000));
     await panel.locator(".replayDice").evaluate(b=>b.click());
-    await page.clock.runFor(192);
+    await page.clock.runFor(96);
     const pose=await die.evaluate(c=>{
         const face=c.getBoundingClientRect(),stage=c.parentElement.getBoundingClientRect();
         const shadow=c.previousElementSibling.getBoundingClientRect();
@@ -590,7 +595,7 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     });
     assert(pose.travel>5 && pose.lift>5);
     assert.notEqual(await drawing(),skipped);
-    await page.clock.runFor(1100);
+    await page.clock.runFor(1300);
     await page.clock.resume();
     await checkRolls(page,events);
     assert.equal(await drawing(),skipped);
@@ -610,6 +615,7 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     await page.locator(".logDice").first().click();
     await checkRolls(page,events);
     await btn("Done").click();
+    assert.deepEqual(clips,["12-"+face+".webp"]);
     assert.equal(room.revision,saved);
     assert.deepEqual(room.journal()[0].events,events);
     if(face===4){
@@ -620,6 +626,36 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
         assert.equal(room.journal()[0].events.length,0);
         assert(!await dialog.isVisible());
     }
+    assert.deepEqual(errors,[]);
+});
+
+test("A missing throw never blocks the next order or changes the saved result",{
+    skip:!enabled,timeout:35000,
+},async t=>{
+    const {page,room,btn,errors,wait}=await boardGame(t,true);
+    const start=room.revision;
+    await btn("End phase").click();
+    await page.locator("#dialog .dialogActions button:last-child").click();
+    await wait(start+1);
+    const requested=[];
+    await page.route(/\/dice\/[^/]+\/12-\d+\.webp$/,async r=>{
+        requested.push(r.request().url());
+        await r.abort();
+    },{times:1});
+    await page.locator('[data-order="recruitment_roll"]').first().click();
+    await btn("Roll D12").click();
+    await wait(start+2);
+    const events=room.journal()[0].events;
+    const result=await checkRolls(page,events);
+    assert.equal(requested.length,1);
+    assert(await result.locator(".primary").isEnabled());
+    await btn("Replay dice").click();
+    await btn("Skip animation").waitFor();
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await checkRolls(page,events);
+    assert(!await btn("Replay dice").isVisible());
+    assert.equal(room.revision,start+2);
+    assert.deepEqual(room.journal()[0].events,events);
     assert.deepEqual(errors,[]);
 });
 

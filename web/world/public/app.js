@@ -1,4 +1,4 @@
-import {Board, battleWindow, rollWindow, ownerColor, colors} from "./board.js";
+import {Board, battleWindow, rollWindow, prepareDice, ownerColor, colors} from "./board.js";
 import {pieceIcon,nationInk,pieceLabel,shipCode} from "./pieces.js";
 import {stacksIn,stackPoint} from "./stacks.js";
 import {applyUpdate,battleReport,scored,shotResult,rollName,rollRows,rollsSince} from "./updates.js";
@@ -526,6 +526,7 @@ async function openTable(){
     if (!meta)meta=await api("meta");
     $("game").hidden=false;$("welcome").hidden=true;
     if (!board) {
+        prepareDice(info.dice);
         board=new Board(meta,pickZone,arrange,notify);
         controls();
     }

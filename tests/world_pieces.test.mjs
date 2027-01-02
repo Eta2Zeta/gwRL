@@ -2,20 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {silhouettes} from "../web/world/public/silhouettes.js";
-import {diePose,nationCode,nationInk,pieceLabel,shipCode} from "../web/world/public/pieces.js";
+import {nationCode,nationInk,pieceLabel,shipCode} from "../web/world/public/pieces.js";
 
-test("A throw loses height on each bounce and settles identically from either direction",()=>{
-    for(let i=0;i<12;i++){
-        const frames=Array.from({length:241},(_,step)=>diePose(step/240,i));
-        const peaks=frames.filter(({lift},n)=>lift>frames[n-1]?.lift && lift>=frames[n+1]?.lift);
-        assert.equal(peaks.length,3);
-        assert(peaks[0].lift>peaks[1].lift && peaks[1].lift>peaks[2].lift);
-        assert(frames.every((p,n)=>p.lift>=0 && (!n || p.travel<=frames[n-1].travel)));
-        const end=frames.at(-1);
-        assert.equal(end.angle,0);
-        assert.equal(end.lift,0);
-        assert.equal(end.travel,0);
-        assert.equal(end.spin,diePose(1,i,-1).spin);
+test("Every D6 and D12 result has a recorded throw ending at rest and a separate still",()=>{
+    const asset=file=>readFileSync(new URL("../web/world/public/dice/"+file,import.meta.url));
+    const motion=JSON.parse(asset("motion.json"));
+    const checkSheet=(key,cols,rows)=>{
+        const data=asset(key+".webp");
+        assert.equal(data.toString("ascii",8,16),"WEBPVP8X",key);
+        const width=data.readUIntLE(24,3)+1,height=data.readUIntLE(27,3)+1;
+        assert.equal(width%cols,0,key);
+        assert.equal(width/cols*rows,height,key);
+    };
+    checkSheet("faces",6,6);
+    for(const sides of [6,12])for(let face=1;face<=sides;face++){
+        const key=sides+"-"+face,frames=motion[key];
+        assert(frames.every(p=>p.length===6 && p.every(Number.isFinite)),key);
+        checkSheet(key,8,Math.ceil(frames.length/8));
+        const [x,y,shadowY]=frames.at(-1);
+        assert(Math.abs(x)+Math.abs(y)+Math.abs(shadowY)<25,key);
+        assert(frames.some(([,y,shadowY])=>shadowY-y>100),key);
     }
 });
 

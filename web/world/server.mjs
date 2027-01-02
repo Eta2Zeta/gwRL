@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { resolve4, resolve6 } from "node:dns/promises";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, createReadStream, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,6 +21,22 @@ const files = new Map([
     ["/movement.js","movement.js"], ["/maneuvers.js","maneuvers.js"],
 ]);
 const types = {html:"text/html", js:"text/javascript", css:"text/css"};
+// Only these public, pre-rendered clips are cacheable. A new render gets a
+// new URL, including when the same port is reused for another saved game.
+const diceFiles=new Map(),diceUrls={};
+function addDiceFile(name,extension="webp"){
+    const file=name+"."+extension;
+    const path=join(publicDir,"dice",file);
+    if(!existsSync(path))return;
+    const bytes=readFileSync(path);
+    const version=createHash("sha256").update(bytes).digest("hex").slice(0,16);
+    const url="/dice/"+version+"/"+file;
+    diceFiles.set(url,{bytes,type:extension==="json"?"application/json":"image/webp"});
+    diceUrls[name]=url;
+}
+addDiceFile("motion","json");
+addDiceFile("faces");
+for(const sides of [6,12])for(let face=1;face<=sides;face++)addDiceFile(sides+"-"+face);
 const auth = req => (req.headers.authorization || "").replace(/^Bearer /,"");
 const read = file => JSON.parse(readFileSync(file,"utf8"));
 const defaultFolder = join(root,"output/world");
@@ -213,8 +229,14 @@ export async function serve({folder=defaultFolder,hotseat=false,name=hotseat?"ho
             const file=files.get(path);
             return send(req,res,readFileSync(join(publicDir,file)),types[file.split(".").pop()]);
         }
+        if(get && diceFiles.has(path)){
+            const {bytes,type}=diceFiles.get(path);
+            res.writeHead(200,{"Content-Type":type,"Content-Length":bytes.length,
+                "Cache-Control":"public, max-age=31536000, immutable"});
+            return res.end(bytes);
+        }
         if (probe) return reply({health});
-        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote,hotseat,boardMoves:true});
+        if (path==="/api/info" && get) return reply({room:name,started:Boolean(room.config),hostAvailable:!remote,hotseat,boardMoves:true,dice:diceUrls});
         if (path==="/api/claim" && !get) {
             const address=trusted?"localhost":(req.headers["cf-connecting-ip"]||req.socket.remoteAddress);
             const params=await body(req);

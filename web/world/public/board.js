@@ -1,7 +1,7 @@
 import {zoneAt} from "./outlines.js";
 import {areasFor,arrangeForces,arrangeSites,allowedSpot,facilityScale,radiusRatio} from "./placement.js";
 import {paintCounter,paintFacility,countersFor} from "./counters.js";
-import {drawDie,nationCode,nationInk,pieceIcon,pieceLabel} from "./pieces.js";
+import {nationCode,nationInk,pieceIcon,pieceLabel} from "./pieces.js";
 import {power,pretty,what,zoneName} from "./orders.js";
 import {rollName,rollRows} from "./updates.js";
 
@@ -611,106 +611,168 @@ export class Board {
     }
 }
 
-// The shadow stays on the felt while the die rises. The stage keeps its
-// place in the layout even when the die is still crossing the tray.
+// Blender rendered a throw for every D6 and D12 face. Each WebP contains
+// eight frames per row. The small sheet of resting faces also works alone.
+let diceUrls,faces,motion;
+const loading=new Map();
+function loadSheet(key){
+    if(!diceUrls?.[key])return Promise.resolve(null);
+    if(!loading.has(key)){
+        const image=new Image();
+        image.decoding="async";
+        image.src=diceUrls[key];
+        const ready=image.decode().then(()=>image,()=>{loading.delete(key);return null;});
+        loading.set(key,ready);
+    }
+    return loading.get(key);
+}
+export function prepareDice(urls){
+    if(!urls || diceUrls)return;
+    diceUrls=urls;
+    loadSheet("faces").then(sheet=>faces=sheet);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)loadMotion();
+}
+function loadMotion(){
+    if(!diceUrls?.motion)return null;
+    return motion??=fetch(diceUrls.motion).then(r=>r.ok?r.json():null).catch(()=>null)
+        .then(data=>{if(!data)motion=null;return data;});
+}
+const keyFor=d=>d.sides+"-"+d.faces.at(-1);
 function dieStage(el,canvas){
     const stage=el("span","dieStage",el("span","contactShadow"),canvas);
     stage.setAttribute("aria-hidden","true");
     return stage;
 }
-function land(cell){
-    const {canvas,die,box,index}=cell;
-    drawDie(canvas,die.faces.at(-1),die.sides,die.hit,1,index);
+
+function drawFrame(canvas,sheet,cols,i){
+    const ctx=canvas.getContext("2d"),size=sheet.naturalWidth/cols;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(sheet,i%cols*size,Math.floor(i/cols)*size,size,size,0,0,canvas.width,canvas.height);
+}
+
+function land({canvas,die,box}){
+    box.dataset.value=die.value;
+    box.classList.remove("queued","tossing");
     canvas.style.transform="";
     canvas.style.opacity="";
     const shadow=canvas.previousElementSibling;
     shadow.style.transform="";
     shadow.style.opacity="";
-    box.dataset.value=die.value;
-    box.classList.remove("queued","tossing");
+    const face=die.faces.at(-1);
+    const index=face-1+(die.sides===12?6:0)+(die.hit?18:0);
+    if(faces)drawFrame(canvas,faces,6,index);
+    else{
+        // Older running hosts and unavailable artwork must never block a decision.
+        const ctx=canvas.getContext("2d"),size=canvas.width;
+        ctx.clearRect(0,0,size,size);
+        ctx.fillStyle=die.hit?"#ffd784":"#fffbed";
+        ctx.font="bold "+size*.51+"px system-ui";
+        ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText(face,size/2,size/2);
+        if(diceUrls)loadSheet("faces").then(sheet=>{
+            if(!sheet)return;
+            faces=sheet;
+            if(box.dataset.value!==undefined)drawFrame(canvas,sheet,6,index);
+        });
+    }
 }
 
-// Measure once before animation. Dice in a row travel in the same
-// direction, starting at the end furthest from the throw. Reserve room
-// above them for the bounce, without crossing a label or another row.
+// Fit the recorded travel to the free space on this line. Stagger the
+// farthest die first so a second one can follow it across the tray.
 function launch(cells){
     const rows=new Map();
     for(const cell of cells){
-        const {canvas,box}=cell,group=box.parentElement;
-        const rect=canvas.getBoundingClientRect();
-        const tray=group.getBoundingClientRect();
-        const size=Math.max(1,rect.width);
-        const key=Math.round(rect.top);
+        const group=cell.box.parentElement;
+        const rect=cell.canvas.getBoundingClientRect(),tray=group.getBoundingClientRect();
+        const size=Math.max(1,rect.width),key=Math.round(rect.top);
         if(!rows.has(group))rows.set(group,new Map());
         const lines=rows.get(group);
         if(!lines.has(key)){
-            // Only the first row can use the tray's top padding. Leave
-            // the unit name and the previous row's results uncovered.
             const top=group.closest(".volley")?.getBoundingClientRect().top??tray.top;
             const above=lines.size?2:rect.top-Math.max(top,tray.top-7);
-            lines.set(key,{left:(rect.left-tray.left)/size,rise:Math.min(.5,above/size+.11),cells:[]});
+            lines.set(key,{left:(rect.left-tray.left)/size,above:above/size,cells:[]});
         }
-        const line=lines.get(key);
-        line.cells.push(cell);
-        line.right=(tray.right-rect.right)/size;
+        lines.get(key).cells.push(cell);
     }
-    for(const lines of rows.values())for(const {left,right,rise,cells:line} of lines.values()){
-        const fromLeft=Math.abs(left-right)<.01?line[0].index%2===0:left>right;
-        const gap=Math.max(0,fromLeft?left:right);
-        const run=Math.min(1.48,gap+.13);
+    for(const lines of rows.values())for(const {left,above,cells:line} of lines.values()){
         for(const [i,c] of line.entries()){
-            c.direction=fromLeft?1:-1;
-            c.run=run;
-            c.rise=rise;
-            c.duration=865+(c.index*47+c.die.faces.at(-1)*29)%95;
-            const order=fromLeft?line.length-1-i:i;
-            c.delay+=Math.min(180,order*42);
+            // The corners of a tumbling cube project further than its
+            // face at rest. Reserve that space on the leading edges.
+            const margin=c.die.sides===6 ? .13 : .012;
+            c.run=clamp(left-margin,0,line.length>1?1.18:1.9);
+            const highest=Math.max(...c.frames.map(p=>-p[1]));
+            c.vertical=clamp((above-margin)*1000/Math.max(1,highest),.06,1);
+            c.delay+=Math.min(240,(line.length-i-1)*74);
         }
     }
 }
 
-// Both windows animate the recorded faces. Skipping, hiding the page or
-// replaying a throw never requests another order or another random value.
+// Only blit the recorded image and place its shadow. Browser frames can
+// be skipped on a busy device without slowing the throw.
+function display(cell,index){
+    if(cell.last===index)return;
+    cell.last=index;
+    const {canvas,sheet,frames,run,vertical}=cell;
+    if(cell.box.classList.contains("queued")){
+        cell.box.classList.remove("queued");cell.box.classList.add("tossing");
+    }
+    const [dx,dy,shadowY,scale,shadowScale,alpha]=frames[index];
+    const x=dx*run/10;
+    const top=Math.min(6,dy*vertical/10);
+    const fade=Math.min(1,(index+1)/4);
+    drawFrame(canvas,sheet,8,index);
+    canvas.style.transform="translate("+x+"%,"+top+"%) scale("+scale/1000+")";
+    canvas.style.opacity=fade;
+    const shadow=canvas.previousElementSibling;
+    shadow.style.transform="translate("+x+"%,"+shadowY*vertical/10+"%) scale("+shadowScale/1000+")";
+    shadow.style.opacity=fade*alpha/1000;
+}
+
 function toss(cells,settle,done,skip){
-    launch(cells);
-    let start;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-    let frame;
-    const interrupt=()=>{if(document.hidden)skip();};
-    const cancel=()=>{
+    let frame,start,timer,cancelled=false;
+    const interrupt=()=>{if(document.hidden || reduced.matches)skip();};
+    function cancel(){
+        cancelled=true;
+        clearTimeout(timer);
         cancelAnimationFrame(frame);
         document.removeEventListener("visibilitychange",interrupt);
-    };
+        reduced.removeEventListener("change",interrupt);
+    }
     function animate(now){
         start??=now;
         let pending=false;
         for(const c of cells){
             if(c.box.dataset.value!==undefined)continue;
-            const progress=Math.min(1,(now-start-c.delay)/c.duration);
-            if(progress===1){settle(c);continue;}
+            const elapsed=now-start-c.delay;
+            if(!c.sheet || !c.frames?.length || elapsed>=c.duration){settle(c);continue;}
             pending=true;
-            if(progress<0)continue;
-            if(c.box.classList.contains("queued")){
-                c.box.classList.remove("queued");c.box.classList.add("tossing");
-            }
-            const {canvas,die,index,direction}=c;
-            const pose=drawDie(canvas,die.faces.at(-1),die.sides,die.hit,progress,index,direction);
-            const x=direction*(pose.rock*24-pose.travel*c.run*100);
-            const y=-pose.travel*c.rise*13+pose.rock*10;
-            const height=pose.lift*c.rise*76;
-            const fade=Math.min(1,progress*13);
-            canvas.style.transform="translate("+x+"%,"+(y-height)+"%)";
-            canvas.style.opacity=fade;
-            const shadow=canvas.previousElementSibling;
-            shadow.style.transform="translate("+x+"%,"+y+"%) scale("+(1-.27*pose.lift)+")";
-            shadow.style.opacity=fade*(1-.74*pose.lift);
+            if(elapsed>=0)display(c,Math.floor(elapsed*c.frames.length/c.duration));
         }
-        if(document.hidden || reduced.matches)skip();
-        else if(pending)frame=requestAnimationFrame(animate);
+        if(pending)frame=requestAnimationFrame(animate);
         else {cancel();done();}
     }
+    async function load(){
+        const [positions,...sheets]=await Promise.all([loadMotion(),...cells.map(c=>loadSheet(keyFor(c.die)))]);
+        if(cancelled)return;
+        clearTimeout(timer);
+        for(const [i,c] of cells.entries()){
+            c.sheet=sheets[i];
+            c.frames=positions?.[keyFor(c.die)];
+            c.duration=Math.min(1160,Math.max(820,(c.frames?.length||0)*1000/60));
+            c.last=-1;
+            c.canvas.style.transform="";
+        }
+        const ready=cells.filter(c=>c.sheet && c.frames?.length);
+        if(ready.length!==cells.length){skip();return;}
+        launch(ready);
+        frame=requestAnimationFrame(animate);
+    }
     document.addEventListener("visibilitychange",interrupt);
-    frame=requestAnimationFrame(animate);
+    reduced.addEventListener("change",interrupt);
+    // Do not keep the decision disabled behind a stalled asset request.
+    timer=setTimeout(skip,375);
+    load();
     return cancel;
 }
 
@@ -785,7 +847,7 @@ export function rollWindow({meta,el,button,text,small},rolls,{caption,footer,err
             if(d.label || dice.length===1)box.append(small(d.label || (d.sides?"D"+d.sides:"Saved die")));
             box.setAttribute("aria-hidden","true");
             group.append(box);
-            if(draw)cells.push({box,canvas,die,index:cells.length,wave:i});
+            if(draw)cells.push({box,canvas,die,wave:i});
         }
         if(dice.length>1 && dice[0].sides)group.dataset.size=dice.length+"D"+dice[0].sides;
         body.append(row);
@@ -1006,7 +1068,7 @@ export function battleWindow({meta,el,button,text,small,empty,onMap,onClose}){
                     const source=[phasesOfFire[roll.stage],origin+title,target,volley.automatic?"Automatic":""].filter(Boolean).join(" · ");
                     box.title=source;
                     group.append(box);
-                    cells.push({die,volley,box,canvas,result,source,side,detail,index:cells.length});
+                    cells.push({die,volley,box,canvas,result,source,side,detail});
                 }
                 groupsView.append(el("div","volley"+(dice.length>1?" multiple":""),name,group));
             }

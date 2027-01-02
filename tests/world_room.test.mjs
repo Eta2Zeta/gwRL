@@ -225,7 +225,22 @@ test("Only player invitations reach the public origin and a seat is claimed once
     assert.equal((await call(local,"/api/lobby",admin)).data.canHotseat,false);
     assert.equal((await call(local,"/api/state",null,null,{"X-World-Hotseat":"1"})).status,401);
     const playerRoute={Host:"board.example",Origin:"https://board.example"};
-    assert.equal((await call(local,"/api/info",null,null,playerRoute)).data.hostAvailable,false);
+    const info=(await call(local,"/api/info",null,null,playerRoute)).data;
+    assert.equal(info.hostAvailable,false);
+    // Only the public clip library can be cached across games.
+    assert.equal(Object.keys(info.dice).length,20);
+    const state=await fetch(local+"/api/info");
+    assert.equal(state.headers.get("cache-control"),"no-store");
+    assert.deepEqual((await state.json()).dice,info.dice);
+    const directions=(await call(local,info.dice.motion,null,null,playerRoute)).data;
+    assert.equal(Object.keys(directions).length,18);
+    for(const key of ["faces",...Object.keys(directions)]){
+        const clip=await fetch(local+info.dice[key]);
+        assert.equal(clip.headers.get("content-type"),"image/webp");
+        assert.match(clip.headers.get("cache-control"),/immutable/);
+        assert.equal(Buffer.from(await clip.arrayBuffer()).toString("ascii",8,12),"WEBP");
+    }
+    assert.equal((await call(local,"/dice/unlisted.webp")).status,401);
     assert.equal((await call(local,"/api/info")).data.hostAvailable,true);
     assert.equal((await call(local,"/api/lobby",admin,null,playerRoute)).status,401);
     assert.equal((await call(local,"/api/lobby",admin,null,{"X-Forwarded-For":"127.0.0.1"})).status,401);

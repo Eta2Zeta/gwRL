@@ -459,7 +459,7 @@ details .fields{margin:14px 0 3px}
 #dialogBody .rollWindow h2,.rollWindow h2{margin:2px 0 0;font-size:28px}
 .rollWindow .battleTitle{padding:16px 21px}
 .rollBody{min-height:0;overflow:auto;overscroll-behavior:contain}
-.rollRow{display:grid;grid-template-columns:28% minmax(0,1fr);border-bottom:1px solid var(--line)}
+.rollRow{display:grid;grid-template-columns:34% minmax(0,1fr);border-bottom:1px solid var(--line)}
 .rollRow:last-child{border-bottom:0}
 .rollWindow.solo .rollRow{min-height:202px;grid-template-columns:36% minmax(0,1fr)}
 .resultDice,.battleReel{background-color:#153937;background-image:
@@ -475,8 +475,8 @@ details .fields{margin:14px 0 3px}
 .dieStage{display:block;position:relative;isolation:isolate;max-width:100%;min-width:0;aspect-ratio:1}
 .dieStage canvas{position:relative;display:block;width:100%;height:100%;aspect-ratio:1}
 .contactShadow{position:absolute;inset:0;background:
-    radial-gradient(ellipse 44% 15% at 50% 88%,#001812c7,transparent 95%),
-    radial-gradient(ellipse 51% 40% at 53% 63%,#00181cbc,transparent 100%)}
+    radial-gradient(ellipse 38% 13% at 50% 84%,#00100efa,transparent 99%),
+    radial-gradient(ellipse 50% 39% at 56% 67%,#000d0cd9,transparent 100%)}
 .queued .dieStage,:is(.queued,.tossing) .dieOutcome{visibility:hidden}
 .rolledDie .dieStage{width:68px}
 .solo .rolledDie:only-child .dieStage{width:122px}
@@ -526,11 +526,31 @@ details .fields{margin:14px 0 3px}
 .rollPreview .resultDice .rolledDie .dieStage{width:52px}
 .rollPreview .rollActions{padding:5px 10px;justify-content:flex-end}
 .rollPreview .rollActions button{min-height:30px;padding:4px 10px}
+/* A single throw can use the whole table width. Keep its target and
+   result below the throw, in the same place before and after landing. */
+@media(min-height:550px){
+ #dialog .rollWindow.solo .rollRow:has(.rolledDie:only-child .dieStage){
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ #dialog .solo .resultDice:has(.rolledDie:only-child .dieStage){
+    height:clamp(146px,25dvh,224px);padding:22px 0 6px;
+    background-image:radial-gradient(ellipse at 44% 37%,#36817266,transparent 71%),
+        repeating-linear-gradient(115deg,#ffffff07 0 1px,#09242108 1px 3px),
+        linear-gradient(140deg,#174540,#102f37 90%);
+    box-shadow:inset 0 2px 16px #0316109e,inset 0 -1px #c9b0796b}
+ #dialog .solo .rolledDie:only-child .dieStage{width:clamp(110px,18dvh,154px)}
+ #dialog .solo .rolledDie:only-child:has(.dieStage) small{
+    position:absolute;right:16px;bottom:11px;color:#c0d9d6;letter-spacing:.1em}
+ #dialog .solo .rollRow:has(.rolledDie:only-child .dieStage) .rollInfo{
+    padding:15px 22px;display:grid;align-items:center;grid-template-columns:1fr auto;gap:6px 12px}
+ #dialog .solo .rollRow:has(.rolledDie:only-child .dieStage) .rollInfo>:not(.rollDetail,.rollIdentity){grid-column:1/-1}
+ #dialog .solo .rollRow:has(.rolledDie:only-child .dieStage) .rollDetail{justify-content:flex-end}
+}
 @media(max-width:530px){
  .rollWindow .battleTitle{padding:12px 14px}
  #dialogBody .rollWindow h2{font-size:23px}
  .rollInfo{padding:12px;gap:6px}
  .rollWindow.solo .rollRow{grid-template-columns:29% minmax(0,1fr)}
+ .rollRow{grid-template-columns:29% minmax(0,1fr)}
  .resultDice[data-size] .dieStage{width:48px}
  .rollWindow.solo .rolledDie:only-child .dieStage{width:min(110px,23vw)}
  .rollWindow .rollIdentity,.rollWindow.solo .rollIdentity{font-size:15px;gap:6px}
@@ -541,6 +561,10 @@ details .fields{margin:14px 0 3px}
  .rollActions button{padding:7px 10px;min-height:44px}
  .rollDetail{gap:3px 8px;font-size:12px}
  #ticker .lastRoll{padding:2px 6px;font-size:11px}
+}
+@media(max-width:530px) and (min-height:550px){
+ #dialog .solo .rollRow:has(.rolledDie:only-child .dieStage) .rollInfo{display:flex;align-items:flex-start;padding:12px 16px}
+ #dialog .solo .rollRow:has(.rolledDie:only-child .dieStage) .rollDetail{justify-content:flex-start}
 }
 @media(max-height:475px){
  .rollWindow .battleTitle,.rollActions{padding:7px 13px}
