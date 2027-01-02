@@ -156,10 +156,15 @@ Choose **Last roll** to replay the latest throw. For an earlier order, open
 **Log**, filter by **Rolls** and choose **Replay dice**. The [host](../../tools/world_engine.cpp)
 saves the result before playback. Replaying never changes the game.
 
-The browser plays a [recorded throw](public/dice/) for each saved face.
-The [Blender script](../../tools/render_world_dice.py) simulates and renders
-the dice offline. The [packing script](../../tools/pack_world_dice.py)
-prepares the clips. Neither tool is needed to play.
+In the [Blender script](../../tools/render_world_dice.py), `simulate` releases
+a spinning die above the felt. Blender’s Bullet physics engine calculates
+the bounces. For each possible result, `place` positions the whole throw
+once so it ends in the center. The camera stays fixed.
+
+The [packing script](../../tools/pack_world_dice.py) stores the die, its
+shadow and the position of each frame. The [browser](public/board.js)
+plays the [recording](public/dice/) that landed on the saved face.
+No physics engine runs during play.
 
 **Movement.** In Combat movement or Noncombat movement, hold the right
 mouse button and drag a box around your units. Release to select the

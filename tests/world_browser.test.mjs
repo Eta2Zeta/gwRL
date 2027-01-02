@@ -570,8 +570,17 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     assert.match(await panel.locator(".rollPlaces").innerText(),/Balearic Islands.*Galicia and Leon.*Spanish Morocco/);
     for(const [width,height] of [[320,560],[390,844],[844,390],[1280,768]]){
         await page.setViewportSize({width,height});
-        const overflow=await panel.evaluate(d=>[d,...d.querySelectorAll(".rollRow,.rollActions,.rollInfo,.rollBody,.resultDice,.rolledDie")]
-            .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
+        const overflow=await panel.evaluate(d=>{
+            const spills=[d,...d.querySelectorAll(".rollRow,.rollActions,.rollInfo,.rollBody")]
+                .filter(e=>e.scrollWidth>e.clientWidth+1);
+            // The transparent shadow canvas extends past the box on purpose.
+            // The die and the type label must both fit inside the felt.
+            for(const el of d.querySelectorAll(".resultDie,.rolledDie small")){
+                const f=el.getBoundingClientRect(),r=el.closest(".resultDice").getBoundingClientRect();
+                if(f.left<r.left-1 || f.right>r.right+1 || f.top<r.top-1 || f.bottom>r.bottom+1)spills.push(el);
+            }
+            return spills.map(e=>e.className||e.tagName);
+        });
         assert.deepEqual(overflow,[],String(width));
         if(process.env.GWRL_BROWSER_SHOTS)await page.screenshot({
             path:join(process.env.GWRL_BROWSER_SHOTS,"recruit-"+face+"-"+width+".png")});
@@ -579,25 +588,39 @@ for(const face of [4,12])test("Recruitment shows a "+(face===4?"successful":"fai
     await panel.getByRole("button",{name:"Replay dice"}).click();
     await btn("Skip animation").click();
     await checkRolls(page,events);
-    // Compare a skipped throw with a full replay. The die should rise
-    // above its moving shadow and return to exactly the same drawing.
+    // The die enters from the left. The felt, landing spot and magnification
+    // must stay fixed through the bounce and the reveal of the saved face.
     const die=dialog.locator(".resultDie");
     const drawing=()=>die.evaluate(c=>c.toDataURL());
     const skipped=await drawing();
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now()+2000));
     await panel.locator(".replayDice").evaluate(b=>b.click());
-    await page.clock.runFor(96);
-    const pose=await die.evaluate(c=>{
-        const face=c.getBoundingClientRect(),stage=c.parentElement.getBoundingClientRect();
-        const shadow=c.previousElementSibling.getBoundingClientRect();
-        return {travel:Math.abs(face.x-stage.x),lift:shadow.y+shadow.height/2-face.y-face.height/2};
+    const pose=()=>die.evaluate(c=>{
+        const f=c.getBoundingClientRect(),tray=c.closest(".resultDice").getBoundingClientRect();
+        const stage=c.parentElement.getBoundingClientRect(),shadow=c.previousElementSibling;
+        const pixels=shadow.getContext("2d").getImageData(0,0,shadow.width,shadow.height);
+        return {x:f.x+f.width/2,y:f.y+f.height/2,hasShadow:pixels.data.some((v,i)=>i%4===3 && v>100),
+            anchored:[tray.toJSON(),stage.toJSON()],sameSize:Math.abs(f.width-stage.width)<.01 && Math.abs(f.height-stage.height)<.01};
     });
-    assert(pose.travel>5 && pose.lift>5);
+    await page.clock.runFor(32);
+    const launch=await pose();
+    const [tray,stage]=launch.anchored;
+    assert(launch.x<tray.left && launch.hasShadow && launch.sameSize);
+    await page.clock.runFor(320);
+    const bounce=await pose();
+    assert(bounce.x>tray.left && bounce.x<tray.left+tray.width/2);
+    assert(bounce.hasShadow && bounce.sameSize);
+    assert.deepEqual(bounce.anchored,launch.anchored);
     assert.notEqual(await drawing(),skipped);
     await page.clock.runFor(1300);
     await page.clock.resume();
     await checkRolls(page,events);
+    const rest=await pose();
+    assert.deepEqual(rest.anchored,launch.anchored);
+    assert(Math.abs(rest.x-tray.left-tray.width/2)<1);
+    assert.equal(rest.y,stage.top+stage.height/2);
+    assert(rest.hasShadow && rest.sameSize);
     assert.equal(await drawing(),skipped);
     await panel.locator(".primary").click();
     assert.equal(state().snapshot.prompt==="recruitment_choice",face===4);

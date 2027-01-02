@@ -639,25 +639,33 @@ function loadMotion(){
 }
 const keyFor=d=>d.sides+"-"+d.faces.at(-1);
 function dieStage(el,canvas){
-    const stage=el("span","dieStage",el("span","contactShadow"),canvas);
+    const shadow=el("canvas","contactShadow");
+    shadow.width=shadow.height=canvas.width/2;
+    const stage=el("span","dieStage",shadow,canvas);
     stage.setAttribute("aria-hidden","true");
     return stage;
 }
 
-function drawFrame(canvas,sheet,cols,i){
-    const ctx=canvas.getContext("2d"),size=sheet.naturalWidth/cols;
+function paint(canvas,sheet,x,y,size){
+    const ctx=canvas.getContext("2d");
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(sheet,i%cols*size,Math.floor(i/cols)*size,size,size,0,0,canvas.width,canvas.height);
+    ctx.drawImage(sheet,x,y,size,size,0,0,canvas.width,canvas.height);
+}
+
+function drawFrame(canvas,sheet,cols,i){
+    // The shadow is a smaller exposure below each row of die images.
+    // Hosts still serving older artwork only have the resting faces.
+    const size=sheet.naturalWidth/cols,shadow=canvas.previousElementSibling;
+    const paired=cols===8 || sheet.naturalHeight===9*size;
+    const x=i%cols*size,y=Math.floor(i/cols)*size*(paired?1.5:1);
+    paint(canvas,sheet,x,y,size);
+    if(paired)paint(shadow,sheet,x,y+size,size/2);
 }
 
 function land({canvas,die,box}){
     box.dataset.value=die.value;
     box.classList.remove("queued","tossing");
-    canvas.style.transform="";
-    canvas.style.opacity="";
-    const shadow=canvas.previousElementSibling;
-    shadow.style.transform="";
-    shadow.style.opacity="";
+    canvas.style.translate=canvas.previousElementSibling.style.translate="";
     const face=die.faces.at(-1);
     const index=face-1+(die.sides===12?6:0)+(die.hit?18:0);
     if(faces)drawFrame(canvas,faces,6,index);
@@ -677,55 +685,47 @@ function land({canvas,die,box}){
     }
 }
 
-// Fit the recorded travel to the free space on this line. Stagger the
-// farthest die first so a second one can follow it across the tray.
+// A fixed camera records a strip of the table. A narrower tray just
+// clips the approach. Do not fit the path to each window or zoom the die.
 function launch(cells){
     const rows=new Map();
-    for(const cell of cells){
-        const group=cell.box.parentElement;
-        const rect=cell.canvas.getBoundingClientRect(),tray=group.getBoundingClientRect();
-        const size=Math.max(1,rect.width),key=Math.round(rect.top);
+    for(const c of cells){
+        const group=c.box.parentElement;
         if(!rows.has(group))rows.set(group,new Map());
         const lines=rows.get(group);
-        if(!lines.has(key)){
-            const top=group.closest(".volley")?.getBoundingClientRect().top??tray.top;
-            const above=lines.size?2:rect.top-Math.max(top,tray.top-7);
-            lines.set(key,{left:(rect.left-tray.left)/size,above:above/size,cells:[]});
-        }
-        lines.get(key).cells.push(cell);
+        const y=Math.round(c.canvas.getBoundingClientRect().top);
+        if(!lines.has(y))lines.set(y,[]);
+        lines.get(y).push(c);
     }
-    for(const lines of rows.values())for(const {left,above,cells:line} of lines.values()){
-        for(const [i,c] of line.entries()){
-            // The corners of a tumbling cube project further than its
-            // face at rest. Reserve that space on the leading edges.
-            const margin=c.die.sides===6 ? .13 : .012;
-            c.run=clamp(left-margin,0,line.length>1?1.18:1.9);
-            const highest=Math.max(...c.frames.map(p=>-p[1]));
-            c.vertical=clamp((above-margin)*1000/Math.max(1,highest),.06,1);
-            c.delay+=Math.min(240,(line.length-i-1)*74);
+    // Let the rightmost die arrive first. Compare the recorded positions
+    // so a faster throw cannot overtake one ahead of it in the same row.
+    for(const lines of rows.values())for(const line of lines.values()){
+        let ahead;
+        for(const c of line.reverse()){
+            if(ahead){
+                let delay=4;
+                for(let i=0;i<c.frames.length;i++){
+                    while(i+delay<ahead.frames.length && ahead.frames[i+delay][0]<c.frames[i][0]-85)delay++;
+                }
+                c.delay=Math.max(c.delay,ahead.delay+delay*1000/60);
+            }
+            ahead=c;
         }
     }
 }
 
-// Only blit the recorded image and place its shadow. Browser frames can
-// be skipped on a busy device without slowing the throw.
+// Restore the original Blender crop. The cast shadow moves inside that
+// same crop, so playback has no camera, zoom or separate shadow animation.
 function display(cell,index){
     if(cell.last===index)return;
     cell.last=index;
-    const {canvas,sheet,frames,run,vertical}=cell;
+    const {canvas,sheet,frames}=cell;
     if(cell.box.classList.contains("queued")){
         cell.box.classList.remove("queued");cell.box.classList.add("tossing");
     }
-    const [dx,dy,shadowY,scale,shadowScale,alpha]=frames[index];
-    const x=dx*run/10;
-    const top=Math.min(6,dy*vertical/10);
-    const fade=Math.min(1,(index+1)/4);
+    const [x,y]=frames[index];
     drawFrame(canvas,sheet,8,index);
-    canvas.style.transform="translate("+x+"%,"+top+"%) scale("+scale/1000+")";
-    canvas.style.opacity=fade;
-    const shadow=canvas.previousElementSibling;
-    shadow.style.transform="translate("+x+"%,"+shadowY*vertical/10+"%) scale("+shadowScale/1000+")";
-    shadow.style.opacity=fade*alpha/1000;
+    canvas.style.translate=canvas.previousElementSibling.style.translate=x/10+"% "+y/10+"%";
 }
 
 function toss(cells,settle,done,skip){
@@ -759,11 +759,10 @@ function toss(cells,settle,done,skip){
         for(const [i,c] of cells.entries()){
             c.sheet=sheets[i];
             c.frames=positions?.[keyFor(c.die)];
-            c.duration=Math.min(1160,Math.max(820,(c.frames?.length||0)*1000/60));
+            c.duration=(c.frames?.length||0)*1000/60;
             c.last=-1;
-            c.canvas.style.transform="";
         }
-        const ready=cells.filter(c=>c.sheet && c.frames?.length);
+        const ready=cells.filter(c=>c.sheet && c.frames?.[0]?.length===2);
         if(ready.length!==cells.length){skip();return;}
         launch(ready);
         frame=requestAnimationFrame(animate);
